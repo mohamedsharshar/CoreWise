@@ -1,14 +1,12 @@
 {{-- Navigation Bar Component --}}
-<nav class="w-full fixed top-0 left-0 right-0 bg-[#E7E9F8] backdrop-blur-sm z-[60] shadow-sm">
+<nav class="w-full fixed top-0 left-0 right-0 bg-[#E7E9F8] backdrop-blur-sm z-[60] shadow-sm font-['Almarai']">
     <div class="max-w-[1400px] mx-auto flex items-center justify-between py-3 px-4 md:px-8 font-sans">
     
     {{-- Logo Section (Right for RTL) --}}
     <div class="flex items-center shrink-0">
-        <a href="/" class="flex items-center gap-2">
-            {{-- HR Genie Text Logo --}}
-            <span class="text-2xl font-black tracking-tight text-gray-800">
-                HR<span class="text-[#00838f]">Genie</span>
-            </span>
+        <a href="/" class="flex items-center gap-3">
+            {{-- Logo SVG --}}
+            <img src="/images/Hrgenie.svg" alt="HR Genie" class="h-50 w-50">
         </a>
     </div>
 
