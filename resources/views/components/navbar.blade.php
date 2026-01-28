@@ -421,17 +421,18 @@
 
 {{-- Mobile Menu Script --}}
 <script>
+(function() {
     const mobileMenuButton = document.getElementById('mobile-menu-button');
     const mobileMenuClose = document.getElementById('mobile-menu-close');
     const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
     const mobileMenuSidebar = document.getElementById('mobile-menu-sidebar');
-    const isRTL = document.documentElement.lang === 'ar';
+    const navIsRTL = document.documentElement.lang === 'ar';
 
     function openMobileMenu() {
         mobileMenuOverlay.classList.remove('hidden');
         setTimeout(() => {
             mobileMenuOverlay.classList.add('opacity-100');
-            if (isRTL) {
+            if (navIsRTL) {
                 mobileMenuSidebar.classList.remove('translate-x-full');
             } else {
                 mobileMenuSidebar.classList.remove('-translate-x-full');
@@ -442,7 +443,7 @@
 
     function closeMobileMenu() {
         mobileMenuOverlay.classList.remove('opacity-100');
-        if (isRTL) {
+        if (navIsRTL) {
             mobileMenuSidebar.classList.add('translate-x-full');
         } else {
             mobileMenuSidebar.classList.add('-translate-x-full');
@@ -480,6 +481,11 @@
         const menu = document.getElementById('profile-dropdown-menu');
         const chevron = document.getElementById('profile-chevron');
 
+        // Don't close if clicking inside the menu (allow links to work)
+        if (menu && menu.contains(event.target)) {
+            return;
+        }
+
         if (container && !container.contains(event.target)) {
             menu?.classList.add('invisible', 'opacity-0');
             menu?.classList.remove('visible', 'opacity-100');
@@ -489,4 +495,5 @@
 
     // Make function available globally
     window.toggleProfileDropdown = toggleProfileDropdown;
+})();
 </script>
