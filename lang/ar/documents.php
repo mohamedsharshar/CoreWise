@@ -132,6 +132,10 @@ return [
     'access_description' => 'حدد المستخدمين الذين يمكنهم الوصول لهذا المجلد',
     'search_users_placeholder' => 'ابحث عن مستخدم...',
     'update' => 'تحديث',
-    'confirm_delete_folder' => 'هل أنت متأكد من حذف هذا المجلد؟',
+    'confirm_delete_folder' => 'حذف المجلد',
+    'confirm_delete_file' => 'حذف الملف',
+    'confirm_delete' => 'تأكيد الحذف',
+    'folder_delete_warning' => 'سيتم حذف هذا المجلد وجميع محتوياته نهائياً. لا يمكن التراجع عن هذا الإجراء.',
+    'file_delete_warning' => 'سيتم حذف هذا الملف نهائياً. لا يمكن التراجع عن هذا الإجراء.',
     'edit' => 'تعديل',
 ];

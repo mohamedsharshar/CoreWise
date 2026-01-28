@@ -132,6 +132,10 @@ return [
     'access_description' => 'Sélectionnez les utilisateurs qui peuvent accéder à ce dossier',
     'search_users_placeholder' => 'Rechercher un utilisateur...',
     'update' => 'Mettre à jour',
-    'confirm_delete_folder' => 'Êtes-vous sûr de vouloir supprimer ce dossier?',
+    'confirm_delete_folder' => 'Supprimer le dossier',
+    'confirm_delete_file' => 'Supprimer le fichier',
+    'confirm_delete' => 'Confirmer la suppression',
+    'folder_delete_warning' => 'Ce dossier et tout son contenu seront définitivement supprimés. Cette action ne peut pas être annulée.',
+    'file_delete_warning' => 'Ce fichier sera définitivement supprimé. Cette action ne peut pas être annulée.',
     'edit' => 'Modifier',
 ];

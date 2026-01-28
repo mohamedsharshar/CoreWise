@@ -132,6 +132,10 @@ return [
     'access_description' => 'Select users who can access this folder',
     'search_users_placeholder' => 'Search for user...',
     'update' => 'Update',
-    'confirm_delete_folder' => 'Are you sure you want to delete this folder?',
+    'confirm_delete_folder' => 'Delete Folder',
+    'confirm_delete_file' => 'Delete File',
+    'confirm_delete' => 'Confirm Delete',
+    'folder_delete_warning' => 'This folder and all its contents will be permanently deleted. This action cannot be undone.',
+    'file_delete_warning' => 'This file will be permanently deleted. This action cannot be undone.',
     'edit' => 'Edit',
 ];

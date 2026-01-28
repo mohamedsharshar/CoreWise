@@ -373,6 +373,58 @@ class DocumentFolderController extends Controller
     }
 
     /**
+     * Delete a document.
+     */
+    public function destroyDocument(Document $document): JsonResponse
+    {
+        if ($document->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        try {
+            // Delete file from storage
+            if (Storage::disk('public')->exists($document->file_path)) {
+                Storage::disk('public')->delete($document->file_path);
+            }
+
+            // Delete database record
+            $document->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.file_deleted'),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.file_delete_error'),
+            ], 500);
+        }
+    }
+
+    /**
+     * Download a document.
+     */
+    public function downloadDocument(Document $document): StreamedResponse
+    {
+        if ($document->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        if (!Storage::disk('public')->exists($document->file_path)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->download(
+            $document->file_path,
+            $document->file_name
+        );
+    }
+
+    /**
      * Get folder access list.
      */
     public function getFolderAccess(DocumentFolder $folder): JsonResponse

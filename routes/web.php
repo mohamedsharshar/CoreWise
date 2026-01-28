@@ -55,6 +55,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/documents/upload', [DocumentFolderController::class, 'uploadDocument'])->name('dashboard.documents.upload');
         Route::get('/documents/{document}/details', [DocumentFolderController::class, 'showDocument'])->name('dashboard.documents.details');
         Route::patch('/documents/{document}/move', [DocumentFolderController::class, 'moveDocument'])->name('dashboard.documents.move');
+        Route::delete('/documents/{document}', [DocumentFolderController::class, 'destroyDocument'])->name('dashboard.documents.destroy');
+        Route::get('/documents/{document}/download', [DocumentFolderController::class, 'downloadDocument'])->name('dashboard.documents.download');
 
         // Folders
         Route::post('/folders', [DocumentFolderController::class, 'store'])->name('dashboard.folders.store');

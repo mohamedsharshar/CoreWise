@@ -246,10 +246,13 @@
                         <span class="font-semibold text-gray-800" id="document-type">-</span>
                     </div>
                 </div>
-                <div class="mt-5">
+                <div class="mt-5 space-y-2">
                     <a href="#" id="document-preview-link" class="block w-full px-4 py-2.5 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm text-center">
                         <i class="fa-solid fa-download {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.download') }}
                     </a>
+                    <button onclick="deleteSelectedDocument()" class="w-full px-4 py-2.5 bg-red-50 text-red-500 border border-red-200 rounded-xl hover:bg-red-500 hover:text-white transition font-semibold text-sm">
+                        <i class="fa-solid fa-trash {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.delete') }}
+                    </button>
                 </div>
             </div>
         </div>
@@ -359,39 +362,64 @@
 <div id="access-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div class="flex items-start justify-center min-h-screen pt-20 px-4">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeAccessModal()"></div>
-        <div class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-6">
-            <div class="flex items-center justify-between mb-4">
+        <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+            {{-- Header --}}
+            <div class="flex items-center justify-between mb-2">
                 <h3 class="text-xl font-bold text-gray-900">{{ __('documents.manage_access') }}</h3>
-                <button onclick="closeAccessModal()" class="text-gray-400 hover:text-gray-600">
+                <button onclick="closeAccessModal()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center">
                     <i class="fa-solid fa-times text-xl"></i>
                 </button>
             </div>
             <p class="text-sm text-gray-500 mb-6">{{ __('documents.access_description') }}</p>
 
             {{-- Search Input --}}
-            <div class="mb-4">
-                <div class="relative">
-                    <input type="text" id="user-search" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] {{ app()->getLocale() == 'ar' ? 'pr-10' : 'pl-10' }}" placeholder="{{ __('documents.search_users_placeholder') }}">
-                    <i class="fa-solid fa-search absolute {{ app()->getLocale() == 'ar' ? 'right-4' : 'left-4' }} top-1/2 -translate-y-1/2 text-gray-400"></i>
-                </div>
+            <div class="relative mb-4">
+                <input type="email" id="user-search" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-[#00838f] text-sm" placeholder="EX: Eliza Maguire@Cloudora.com">
                 <div id="user-search-results" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg hidden max-h-48 overflow-y-auto"></div>
             </div>
 
             {{-- Selected Users --}}
             <div class="flex flex-wrap gap-2 mb-6" id="selected-users">
                 {{-- Add button --}}
-                <button type="button" onclick="document.getElementById('user-search').focus()" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-gray-300 rounded-full hover:border-[#00838f] transition">
-                    <i class="fa-solid fa-plus text-gray-400"></i>
+                <button type="button" onclick="document.getElementById('user-search').focus()" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-teal-400 rounded-full hover:border-[#00838f] transition">
+                    <i class="fa-solid fa-plus text-teal-400"></i>
                 </button>
             </div>
 
             {{-- Action Buttons --}}
             <div class="flex gap-3">
-                <button type="button" onclick="closeAccessModal()" class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-100 transition font-semibold">
+                <button type="button" onclick="closeAccessModal()" class="flex-1 px-6 py-3 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-100 transition font-semibold text-sm">
                     {{ __('documents.cancel') }}
                 </button>
-                <button type="button" onclick="saveAccess()" class="flex-1 px-6 py-3 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold">
+                <button type="button" onclick="saveAccess()" class="flex-1 px-6 py-3 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm">
                     {{ __('documents.update') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Delete Confirmation Modal --}}
+<div id="delete-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeDeleteModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center">
+            {{-- Icon --}}
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center">
+                <i class="fa-solid fa-trash text-2xl text-red-500"></i>
+            </div>
+
+            {{-- Title --}}
+            <h3 class="text-xl font-bold text-gray-900 mb-2" id="delete-modal-title">{{ __('documents.confirm_delete') }}</h3>
+            <p class="text-sm text-gray-500 mb-6" id="delete-modal-message">{{ __('documents.delete_warning') }}</p>
+
+            {{-- Buttons --}}
+            <div class="flex gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 px-6 py-3 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-100 transition font-semibold text-sm">
+                    {{ __('documents.cancel') }}
+                </button>
+                <button type="button" onclick="confirmDelete()" class="flex-1 px-6 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition font-semibold text-sm">
+                    {{ __('documents.delete') }}
                 </button>
             </div>
         </div>
@@ -402,6 +430,7 @@
 <script>
     let selectedItem = { type: null, id: null };
     let accessUsers = [];
+    let deleteTarget = { type: null, id: null };
     const currentFolderId = {{ $currentFolder?->id ?? 'null' }};
 
     // Folder Modal
@@ -653,11 +682,54 @@
 
     // Delete folder
     async function deleteSelectedFolder() {
-        if (!selectedItem.id || selectedItem.type !== 'folder') return;
-        if (!confirm('{{ __("documents.confirm_delete_folder") }}')) return;
+        if (!selectedItem.id || (selectedItem.type !== 'folder' && selectedItem.type !== 'uncategorized')) return;
+
+        deleteTarget = { ...selectedItem };
+        document.getElementById('delete-modal-title').textContent = '{{ __("documents.confirm_delete_folder") }}';
+        document.getElementById('delete-modal-message').textContent = '{{ __("documents.folder_delete_warning") }}';
+        document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    // Delete document
+    function deleteSelectedDocument() {
+        if (!selectedItem.id || selectedItem.type !== 'document') return;
+
+        deleteTarget = { ...selectedItem };
+        document.getElementById('delete-modal-title').textContent = '{{ __("documents.confirm_delete_file") }}';
+        document.getElementById('delete-modal-message').textContent = '{{ __("documents.file_delete_warning") }}';
+        document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    // Close delete modal
+    function closeDeleteModal() {
+        document.getElementById('delete-modal').classList.add('hidden');
+        deleteTarget = { type: null, id: null };
+    }
+
+    // Confirm delete
+    async function confirmDelete() {
+        if (!deleteTarget.type || !deleteTarget.id) {
+            closeDeleteModal();
+            return;
+        }
+
+        const btn = document.querySelector('#delete-modal button[onclick="confirmDelete()"]');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
 
         try {
-            const response = await fetch(`/dashboard/folders/${selectedItem.id}`, {
+            let url, method;
+            if (deleteTarget.type === 'folder') {
+                url = `/dashboard/folders/${deleteTarget.id}`;
+            } else if (deleteTarget.type === 'document') {
+                url = `/dashboard/documents/${deleteTarget.id}`;
+            } else {
+                closeDeleteModal();
+                return;
+            }
+
+            const response = await fetch(url, {
                 method: 'DELETE',
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
@@ -666,12 +738,16 @@
             });
             const data = await response.json();
             if (data.success) {
+                closeDeleteModal();
                 location.reload();
             } else {
-                alert(data.message);
+                btn.disabled = false;
+                btn.innerHTML = originalText;
             }
         } catch (error) {
             console.error('Error:', error);
+            btn.disabled = false;
+            btn.innerHTML = originalText;
         }
     }
 
@@ -725,22 +801,22 @@
     function renderSelectedUsers() {
         const container = document.getElementById('selected-users');
         container.innerHTML = `
-            <button type="button" onclick="document.getElementById('user-search').focus()" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-gray-300 rounded-full hover:border-[#00838f] transition">
-                <i class="fa-solid fa-plus text-gray-400"></i>
+            <button type="button" onclick="document.getElementById('user-search').focus()" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-teal-400 rounded-full hover:border-[#00838f] transition">
+                <i class="fa-solid fa-plus text-teal-400"></i>
             </button>
         `;
 
         accessUsers.forEach(user => {
             const userEl = document.createElement('div');
-            userEl.className = 'flex items-center gap-2 bg-gray-100 rounded-full px-3 py-1.5';
+            userEl.className = 'flex items-center gap-2 bg-gray-50 rounded-full px-2 py-1.5 border border-gray-100';
             userEl.innerHTML = `
-                <img src="${user.avatar || '/images/default-avatar.png'}" class="w-8 h-8 rounded-full object-cover" alt="${user.name}">
+                <img src="${user.avatar || '/images/default-avatar.png'}" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm" alt="${user.name}">
                 <div class="flex flex-col">
                     <span class="text-sm font-semibold text-gray-800">${user.name}</span>
-                    <span class="text-xs text-gray-500">${user.email}</span>
+                    <span class="text-xs text-gray-400">${user.email}</span>
                 </div>
-                <button type="button" onclick="removeAccessUser(${user.user_id})" class="text-gray-400 hover:text-red-500 {{ app()->getLocale() == 'ar' ? 'mr-2' : 'ml-2' }}">
-                    <i class="fa-solid fa-times"></i>
+                <button type="button" onclick="removeAccessUser(${user.user_id})" class="w-6 h-6 flex items-center justify-center text-gray-400 hover:text-red-500 {{ app()->getLocale() == 'ar' ? 'mr-1' : 'ml-1' }}">
+                    <i class="fa-solid fa-times text-sm"></i>
                 </button>
             `;
             container.appendChild(userEl);
@@ -770,6 +846,11 @@
     async function saveAccess() {
         if (!selectedItem.id || selectedItem.type !== 'folder') return;
 
+        const btn = document.querySelector('#access-modal button[onclick="saveAccess()"]');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
         try {
             const response = await fetch(`/dashboard/folders/${selectedItem.id}/access`, {
                 method: 'POST',
@@ -788,12 +869,12 @@
             const data = await response.json();
             if (data.success) {
                 closeAccessModal();
-                alert('{{ __("documents.access_updated") }}');
-            } else {
-                alert(data.message);
             }
         } catch (error) {
             console.error('Error:', error);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
         }
     }
 
