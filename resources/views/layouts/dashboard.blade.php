@@ -30,6 +30,16 @@
             color: var(--color-text-main);
         }
 
+        /* Global Link Fix - Prevent double-click issues */
+        a, button {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        a > i, a > svg, button > i, button > svg,
+        a > span > i, a > span > svg {
+            pointer-events: none;
+        }
+
         .num-font { font-family: 'Inter', sans-serif; }
 
         ::-webkit-scrollbar { width: 5px; }
