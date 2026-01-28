@@ -1,47 +1,206 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - HR Genie</title>
+    
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-bg {
+            background: #defbfd;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="custom-bg flex items-center justify-center p-4 relative overflow-x-hidden">
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+    <!-- App Store / Play Store Badges -->
+    <div class="fixed bottom-4 right-4 z-10 flex flex-col gap-2 hidden md:flex">
+        <button class="bg-white border border-gray-300 rounded-lg px-3 py-1 flex items-center gap-2 shadow-sm hover:shadow-md transition">
+            <i class="fab fa-google-play text-xl text-gray-700"></i>
+            <div class="text-right">
+                <p class="text-[10px] uppercase font-bold text-gray-500 leading-none">احصل عليه من</p>
+                <p class="text-sm font-bold text-gray-800 leading-none">Google Play</p>
+            </div>
+        </button>
+        <button class="bg-white border border-gray-300 rounded-lg px-3 py-1 flex items-center gap-2 shadow-sm hover:shadow-md transition">
+            <i class="fab fa-apple text-2xl text-gray-800"></i>
+            <div class="text-right">
+                <p class="text-[10px] uppercase font-bold text-gray-500 leading-none">حمّل من</p>
+                <p class="text-sm font-bold text-gray-800 leading-none">App Store</p>
+            </div>
+        </button>
+    </div>
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+    <!-- Main Card Container -->
+    <div class="w-full max-w-[550px] bg-white rounded-[30px] shadow-2xl border-2 border-[#0d7e8c] relative overflow-hidden my-8">
+        
+        <!-- Form Content -->
+        <div class="p-8 pb-4">
+            
+            <!-- Logo Section -->
+            <div class="flex justify-center mb-2">
+                <div class="text-center">
+                    <img src="/images/logo.png" alt="HR Genie" class="h-12 mx-auto">
+                </div>
+            </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+            <!-- Headings -->
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold text-[#006064] mb-1">مرحباً بعودتك!</h1>
+                <p class="text-sm text-[#00838f] font-medium">سجل دخولك للوصول إلى حسابك</p>
+            </div>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
+            <!-- Session Status -->
+            @if (session('status'))
+                <div class="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg text-sm">
+                    {{ session('status') }}
+                </div>
             @endif
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+            <!-- Laravel Form Start -->
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
+
+                <!-- Email -->
+                <div class="mb-4">
+                    <label for="email" class="block text-sm font-semibold text-[#00695c] mb-1">البريد الإلكتروني</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                            <i class="fa-regular fa-envelope text-[#00838f]"></i>
+                        </div>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            value="{{ old('email') }}"
+                            class="block w-full pr-10 pl-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d7e8c] focus:border-transparent placeholder-gray-300 text-sm" 
+                            placeholder="البريد الإلكتروني" 
+                            required 
+                            autofocus>
+                    </div>
+                    @error('email')
+                        <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <!-- Password -->
+                <div class="mb-2">
+                    <label for="password" class="block text-sm font-semibold text-[#00695c] mb-1">كلمة المرور</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-lock text-[#00838f]"></i>
+                        </div>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="block w-full pr-10 pl-10 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d7e8c] focus:border-transparent placeholder-gray-300 text-sm" 
+                            placeholder="كلمة المرور" 
+                            required>
+                        <!-- Eye Toggle -->
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center cursor-pointer" onclick="togglePassword('password')">
+                            <i class="fa-regular fa-eye-slash text-[#006064]" id="password-eye"></i>
+                        </div>
+                    </div>
+                    @error('password')
+                        <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="flex items-center justify-between mb-6">
+                    <label class="flex items-center">
+                        <input type="checkbox" name="remember" class="rounded border-gray-300 text-[#0d7e8c] focus:ring-[#0d7e8c]">
+                        <span class="mr-2 text-sm text-gray-600">تذكرني</span>
+                    </label>
+                    
+                    @if (Route::has('password.request'))
+                        <a href="{{ route('password.request') }}" class="text-sm text-[#0d7e8c] hover:text-[#0a6270] font-medium">
+                            نسيت كلمة المرور؟
+                        </a>
+                    @endif
+                </div>
+
+                <!-- Submit Button -->
+                <button 
+                    type="submit" 
+                    class="w-full bg-[#0d7e8c] hover:bg-[#0a6270] text-white font-bold py-3 px-4 rounded-lg shadow-md transition duration-200 ease-in-out mb-4">
+                    تسجيل الدخول
+                </button>
+
+                <!-- Register Link -->
+                <div class="text-center text-sm font-medium text-gray-600 mb-4">
+                    ليس لديك حساب؟ 
+                    <a href="{{ route('register') }}" class="text-yellow-500 font-bold hover:text-yellow-600">إنشاء حساب جديد</a>
+                </div>
+            </form>
         </div>
-    </form>
-</x-guest-layout>
+
+        <!-- Card Footer -->
+        <div class="bg-[#e0f2f1] border-t border-gray-200 px-6 py-3 flex flex-wrap justify-between items-center text-xs text-gray-500">
+            <!-- Left Links -->
+            <div class="flex gap-3 mb-2 sm:mb-0">
+                <a href="#" class="hover:text-[#0d7e8c]">الشروط</a>
+                <span>•</span>
+                <a href="#" class="hover:text-[#0d7e8c]">الخصوصية</a>
+                <span>•</span>
+                <a href="#" class="hover:text-[#0d7e8c]">المساعدة</a>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-4">
+                <!-- Language Selector -->
+                <div class="flex items-center gap-1 cursor-pointer hover:text-[#0d7e8c]">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>العربية</span>
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </div>
+
+                <!-- Dark/Light Toggle -->
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] text-gray-400">داكن</span>
+                    <button class="w-10 h-5 rounded-full bg-gradient-to-r from-teal-500 to-green-400 relative p-1 flex items-center">
+                        <div class="w-3 h-3 bg-white rounded-full shadow-md absolute left-1"></div>
+                    </button>
+                    <span class="text-[10px] text-gray-500">فاتح</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copyright Footer -->
+        <div class="bg-[#e0f2f1] text-[9px] text-center text-gray-400 pb-2">
+            &copy; 2025 HR Genie. جميع الحقوق محفوظة. تم التصميم والتطوير بواسطة فريق HR Genie
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const eye = document.getElementById(fieldId + '-eye');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                eye.classList.remove('fa-eye-slash');
+                eye.classList.add('fa-eye');
+            } else {
+                field.type = 'password';
+                eye.classList.remove('fa-eye');
+                eye.classList.add('fa-eye-slash');
+            }
+        }
+    </script>
+
+</body>
+</html>
