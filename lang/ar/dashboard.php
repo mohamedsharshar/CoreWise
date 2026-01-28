@@ -3,47 +3,73 @@
 return [
     'title' => 'لوحة التحكم',
     'welcome' => 'مرحباً',
+    'dashboard' => 'لوحة التحكم',
+    'performance' => 'لوحة الأداء',
+    'search' => 'بحث',
+    'branch' => 'فرع',
     
-    // Stats Cards
+    // Sidebar
+    'tasks' => 'المهام',
+    'employees' => 'الموظفين',
+    'payroll' => 'الرواتب',
+    'attendance' => 'الحضور',
+    'documents' => 'المستندات',
+    'reports' => 'التقارير',
+    
+    // Leave Balance
+    'leave_balance' => 'رصيد إجازاتك',
+    'request_leave' => 'اطلب مغادرة',
     'annual_leave' => 'الإجازة السنوية',
     'sick_leave' => 'الإجازة المرضية',
     'personal_leave' => 'إجازة شخصية',
     'work_hours' => 'ساعات العمل',
     'days' => 'يوم',
+    'day' => 'يوم',
     'hours' => 'ساعة',
-    'travel_hours' => 'ساعات السفر',
+    'travel_hours' => 'معاملات تذاكر',
     
-    // Calendar
-    'calendar' => 'التقويم',
+    // Quick Actions
+    'quick_actions' => 'إجراءات سريعة',
+    'my_schedule' => 'جدولي',
+    'my_approvals' => 'موافقاتي',
+    'view' => 'عرض',
+    
+    // Attendance
+    'todays_movements' => 'حركات الدوام لليوم',
+    'check_in' => 'تسجيل الحضور',
+    'check_out' => 'تسجيل الخروج',
+    'lunch' => 'استراحة الغداء',
+    'break' => 'استراحة تدخين',
+    'start' => 'بدء',
+    'end' => 'إنهاء',
+    'check_in_time' => 'تسجيل الدخول',
+    'check_out_time' => 'وقت الخروج',
+    'lunch_time' => 'وقت الغداء',
+    'am' => 'ص',
+    'pm' => 'م',
     
     // Who's Out
-    'whos_out' => 'من في إجازة',
+    'who_in_out' => 'من في إجازة / من يعمل عن بعد',
     'remote_work' => 'عمل عن بعد',
-    'on_leave' => 'في إجازة',
+    'on_leave' => 'إجازة سنوية',
     'today' => 'اليوم',
+    'user_name' => 'مستخدم',
+    'january' => 'يناير',
     
     // Birthdays
     'upcoming_birthdays' => 'أعياد الميلاد القادمة',
     'no_birthdays' => 'لا توجد أعياد ميلاد',
     'this_week' => 'هذا الأسبوع',
     
-    // Who In/Out
-    'who_in_out' => 'من في إجازة / من يعمل عن بعد',
+    // Calendar & Events
+    'calendar' => 'التقويم',
+    'meeting_1' => 'اجتماع مع ياسمين علي',
+    'meeting_2' => 'تقرير الحالة الشهري',
+    'meeting_3' => 'جلسة مشاركة مع نورة فهد',
+    'meeting_4' => 'اجتماع مع خالد المري',
     
-    // Today's Movements
-    'todays_movements' => 'حركات اليوم',
-    'check_in' => 'تسجيل الدخول',
-    'check_out' => 'تسجيل الخروج',
-    'lunch' => 'الغداء',
-    'start' => 'بدء',
-    'check_in_time' => 'وقت الدخول',
-    'check_out_time' => 'وقت الخروج',
-    'lunch_time' => 'وقت الغداء',
-    
-    // Quick Actions
-    'quick_actions' => 'إجراءات سريعة',
+    // Stats Cards
     'profile' => 'الملف الشخصي',
-    'documents' => 'المستندات',
     'settings' => 'الإعدادات',
     'chat' => 'المحادثة',
 ];

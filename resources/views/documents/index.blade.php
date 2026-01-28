@@ -1,23 +1,15 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', __('documents.title'))
+@section('page_title', __('documents.resources_documents'))
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-[#E7E9F8] via-[#F0E6F0] to-[#E6EBF5]">
-    <div class="flex">
-        {{-- Main Content --}}
-        <div class="flex-1 p-6">
-            <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-lg p-6 min-h-[80vh]">
-                {{-- Header --}}
-                <div class="mb-6">
-                    <h1 class="text-2xl font-bold text-[#00838f]">{{ __('documents.resources_documents') }}</h1>
-                </div>
-
+            <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-lg p-6 min-h-[70vh]">
                 {{-- Breadcrumbs & Actions --}}
                 <div class="flex items-center justify-between mb-6">
                     {{-- Breadcrumbs --}}
                     <div class="flex items-center gap-2 text-sm">
-                        <a href="{{ route('documents.index') }}" class="text-[#00838f] font-semibold hover:underline">
+                        <a href="{{ route('dashboard.documents') }}" class="text-[#00838f] font-semibold hover:underline">
                             {{ __('documents.all_folders') }}
                         </a>
                         @foreach($breadcrumbs ?? [] as $crumb)
@@ -26,7 +18,7 @@
                                 @if($loop->last)
                                     <span class="text-[#00838f] font-semibold">{{ $crumb['name'] }}</span>
                                 @else
-                                    <a href="{{ route('documents.index', ['folder' => $crumb['id']]) }}" class="text-[#00838f] hover:underline">
+                                    <a href="{{ route('dashboard.documents', ['folder' => $crumb['id']]) }}" class="text-[#00838f] hover:underline">
                                         {{ $crumb['name'] }}
                                     </a>
                                 @endif
@@ -476,7 +468,7 @@
         const formData = new FormData(this);
 
         try {
-            const response = await fetch('{{ route("folders.store") }}', {
+            const response = await fetch('{{ route("dashboard.folders.store") }}', {
                 method: 'POST',
                 body: formData,
                 headers: {
@@ -506,7 +498,7 @@
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
 
         try {
-            const response = await fetch('{{ route("documents.upload") }}', {
+            const response = await fetch('{{ route("dashboard.documents.upload") }}', {
                 method: 'POST',
                 body: formData,
                 headers: {
@@ -553,7 +545,7 @@
         document.getElementById('sidebar-document').classList.add('hidden');
 
         if (type === 'folder') {
-            const response = await fetch(`/folders/${id}`);
+            const response = await fetch(`/dashboard/folders/${id}`);
             const data = await response.json();
             if (data.success) {
                 const f = data.folder;
@@ -568,7 +560,7 @@
                 document.getElementById('sidebar-folder').classList.remove('hidden');
             }
         } else if (type === 'document') {
-            const response = await fetch(`/documents/${id}/details`);
+            const response = await fetch(`/dashboard/documents/${id}/details`);
             const data = await response.json();
             if (data.success) {
                 const d = data.document;
@@ -588,11 +580,11 @@
     // Load Folder (navigate)
     function loadFolder(id, isUncategorized = false) {
         if (isUncategorized) {
-            window.location.href = '{{ route("documents.index") }}?uncategorized=1';
+            window.location.href = '{{ route("dashboard.documents") }}?uncategorized=1';
         } else if (id) {
-            window.location.href = '{{ route("documents.index") }}?folder=' + id;
+            window.location.href = '{{ route("dashboard.documents") }}?folder=' + id;
         } else {
-            window.location.href = '{{ route("documents.index") }}';
+            window.location.href = '{{ route("dashboard.documents") }}';
         }
     }
 
@@ -602,7 +594,7 @@
         if (!confirm('{{ __("documents.confirm_delete_folder") }}')) return;
 
         try {
-            const response = await fetch(`/folders/${selectedItem.id}`, {
+            const response = await fetch(`/dashboard/folders/${selectedItem.id}`, {
                 method: 'DELETE',
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
@@ -650,7 +642,7 @@
 
     async function loadFolderAccess(folderId) {
         try {
-            const response = await fetch(`/folders/${folderId}/access`);
+            const response = await fetch(`/dashboard/folders/${folderId}/access`);
             const data = await response.json();
             if (data.success) {
                 accessUsers = data.access.map(a => ({
@@ -716,7 +708,7 @@
         if (!selectedItem.id || selectedItem.type !== 'folder') return;
 
         try {
-            const response = await fetch(`/folders/${selectedItem.id}/access`, {
+            const response = await fetch(`/dashboard/folders/${selectedItem.id}/access`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -755,7 +747,7 @@
 
         searchTimeout = setTimeout(async () => {
             try {
-                const response = await fetch(`/users/search?q=${encodeURIComponent(query)}`);
+                const response = await fetch(`/dashboard/users/search?q=${encodeURIComponent(query)}`);
                 const data = await response.json();
 
                 const resultsContainer = document.getElementById('user-search-results');

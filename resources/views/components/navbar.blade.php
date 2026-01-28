@@ -228,12 +228,12 @@
                                     <span class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
                                 </a>
 
-                                <a href="{{ route('documents.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                <a href="{{ route('dashboard.documents') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                     <i class="fa-solid fa-folder-open text-[#00838f]"></i>
                                     <span class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.documents') }}</span>
                                 </a>
 
-                                <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                <a href="{{ route('dashboard.settings') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                     <i class="fa-solid fa-gear text-[#00838f]"></i>
                                     <span class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.settings') }}</span>
                                 </a>
@@ -345,11 +345,11 @@
                             <i class="fa-solid fa-user text-[#00838f]"></i>
                             <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
                         </a>
-                        <a href="{{ route('documents.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                        <a href="{{ route('dashboard.documents') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                             <i class="fa-solid fa-folder-open text-[#00838f]"></i>
                             <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.documents') }}</span>
                         </a>
-                        <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                        <a href="{{ route('dashboard.settings') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                             <i class="fa-solid fa-gear text-[#00838f]"></i>
                             <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.settings') }}</span>
                         </a>
@@ -481,7 +481,16 @@
         const menu = document.getElementById('profile-dropdown-menu');
         const chevron = document.getElementById('profile-chevron');
 
-        // Don't close if clicking inside the menu (allow links to work)
+        // If clicking a link inside the menu, let it navigate (don't interfere)
+        if (event.target.closest('a') && menu && menu.contains(event.target)) {
+            // Close menu visually but allow navigation
+            menu?.classList.add('invisible', 'opacity-0');
+            menu?.classList.remove('visible', 'opacity-100');
+            chevron?.classList.remove('rotate-180');
+            return;
+        }
+
+        // Don't close if clicking inside the menu (for forms/buttons)
         if (menu && menu.contains(event.target)) {
             return;
         }

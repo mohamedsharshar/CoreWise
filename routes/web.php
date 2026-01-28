@@ -8,15 +8,12 @@ use App\Http\Controllers\DocumentFolderController;
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('home');
 
 // Language Switcher
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
 
     // Profile Routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
@@ -27,34 +24,49 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Document Routes (Profile)
+    Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
     Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
     Route::patch('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 
-    // Documents Management Page
-    Route::get('/documents', [DocumentFolderController::class, 'index'])->name('documents.index');
+    // Dashboard Routes Group
+    Route::prefix('dashboard')->group(function () {
 
-    // Folder Routes
-    Route::post('/folders', [DocumentFolderController::class, 'store'])->name('folders.store');
-    Route::get('/folders/{folder}', [DocumentFolderController::class, 'show'])->name('folders.show');
-    Route::patch('/folders/{folder}', [DocumentFolderController::class, 'update'])->name('folders.update');
-    Route::delete('/folders/{folder}', [DocumentFolderController::class, 'destroy'])->name('folders.destroy');
-    Route::get('/folders/{folder}/access', [DocumentFolderController::class, 'getFolderAccess'])->name('folders.access');
-    Route::post('/folders/{folder}/access', [DocumentFolderController::class, 'updateFolderAccess'])->name('folders.access.update');
+        // Main Dashboard
+        Route::get('/', function () {
+            return view('dashboard');
+        })->name('dashboard');
 
-    // Document Management
-    Route::post('/documents/upload', [DocumentFolderController::class, 'uploadDocument'])->name('documents.upload');
-    Route::get('/documents/{document}/details', [DocumentFolderController::class, 'showDocument'])->name('documents.details');
-    Route::patch('/documents/{document}/move', [DocumentFolderController::class, 'moveDocument'])->name('documents.move');
+        // Jobs
+        Route::view('/jobs', 'jobs.index')->name('jobs.index');
 
-    // User Search for Sharing
-    Route::get('/users/search', [DocumentFolderController::class, 'searchUsers'])->name('users.search');
+        // Candidates
+        Route::view('/candidates', 'candidates.index')->name('candidates.index');
+        
+        // Chat
+        Route::view('/chat', 'chat.index')->name('chat.index');
 
-    Route::view('/jobs', 'jobs.index')->name('jobs.index');
-    Route::view('/candidates', 'candidates.index')->name('candidates.index');
-    Route::view('/chat', 'chat.index')->name('chat.index');
-    Route::view('/settings', 'settings.index')->name('settings.index');
+        // Settings
+        Route::view('/settings', 'settings.index')->name('settings.index');
+
+        // Documents Management
+        Route::get('/documents', [DocumentFolderController::class, 'index'])->name('dashboard.documents');
+        Route::post('/documents/upload', [DocumentFolderController::class, 'uploadDocument'])->name('dashboard.documents.upload');
+        Route::get('/documents/{document}/details', [DocumentFolderController::class, 'showDocument'])->name('dashboard.documents.details');
+        Route::patch('/documents/{document}/move', [DocumentFolderController::class, 'moveDocument'])->name('dashboard.documents.move');
+
+        // Folders
+        Route::post('/folders', [DocumentFolderController::class, 'store'])->name('dashboard.folders.store');
+        Route::get('/folders/{folder}', [DocumentFolderController::class, 'show'])->name('dashboard.folders.show');
+        Route::patch('/folders/{folder}', [DocumentFolderController::class, 'update'])->name('dashboard.folders.update');
+        Route::delete('/folders/{folder}', [DocumentFolderController::class, 'destroy'])->name('dashboard.folders.destroy');
+        Route::get('/folders/{folder}/access', [DocumentFolderController::class, 'getFolderAccess'])->name('dashboard.folders.access');
+        Route::post('/folders/{folder}/access', [DocumentFolderController::class, 'updateFolderAccess'])->name('dashboard.folders.access.update');
+
+        // User Search for Sharing
+        Route::get('/users/search', [DocumentFolderController::class, 'searchUsers'])->name('dashboard.users.search');
+    });
 });
 
 require __DIR__.'/auth.php';
