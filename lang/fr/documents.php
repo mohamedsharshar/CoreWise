@@ -59,4 +59,16 @@ return [
     'file_deleted' => 'Fichier supprimé avec succès!',
     'confirm_delete_folder' => 'Êtes-vous sûr de vouloir supprimer ce dossier? Tous les fichiers à l\'intérieur seront déplacés vers non classés.',
     'confirm_delete_file' => 'Êtes-vous sûr de vouloir supprimer ce fichier?',
+
+    // Gérer l'accès
+    'manage_access' => 'Gérer l\'accès',
+    'access_description' => 'L\'utilisateur sélectionné se voit accorder la permission de modifier ce dossier exclusivement, y compris la possibilité de supprimer, renommer, prévisualiser et télécharger tous les fichiers contenus.',
+    'search_users_placeholder' => 'EX: Eliza.Maguire@Cloudora.com',
+    'no_users_found' => 'Aucun utilisateur trouvé',
+    'access_updated' => 'Accès mis à jour avec succès!',
+    'access_update_error' => 'Échec de la mise à jour de l\'accès',
+    'update' => 'Mettre à jour',
+    'unauthorized' => 'Vous n\'êtes pas autorisé à effectuer cette action.',
+    'file_moved' => 'Fichier déplacé avec succès!',
+    'file_move_error' => 'Échec du déplacement du fichier',
 ];

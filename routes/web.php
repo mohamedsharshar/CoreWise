@@ -40,11 +40,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/folders/{folder}', [DocumentFolderController::class, 'show'])->name('folders.show');
     Route::patch('/folders/{folder}', [DocumentFolderController::class, 'update'])->name('folders.update');
     Route::delete('/folders/{folder}', [DocumentFolderController::class, 'destroy'])->name('folders.destroy');
+    Route::get('/folders/{folder}/access', [DocumentFolderController::class, 'getFolderAccess'])->name('folders.access');
+    Route::post('/folders/{folder}/access', [DocumentFolderController::class, 'updateFolderAccess'])->name('folders.access.update');
 
     // Document Management
     Route::post('/documents/upload', [DocumentFolderController::class, 'uploadDocument'])->name('documents.upload');
     Route::get('/documents/{document}/details', [DocumentFolderController::class, 'showDocument'])->name('documents.details');
     Route::patch('/documents/{document}/move', [DocumentFolderController::class, 'moveDocument'])->name('documents.move');
+
+    // User Search for Sharing
+    Route::get('/users/search', [DocumentFolderController::class, 'searchUsers'])->name('users.search');
 
     Route::view('/jobs', 'jobs.index')->name('jobs.index');
     Route::view('/candidates', 'candidates.index')->name('candidates.index');

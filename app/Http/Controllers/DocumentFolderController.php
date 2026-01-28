@@ -371,4 +371,109 @@ class DocumentFolderController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Get folder access list.
+     */
+    public function getFolderAccess(DocumentFolder $folder): JsonResponse
+    {
+        if ($folder->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        $accessList = $folder->accessPermissions()
+            ->with('user:id,name,email,avatar')
+            ->get()
+            ->map(function ($access) {
+                return [
+                    'id' => $access->id,
+                    'user_id' => $access->user_id,
+                    'name' => $access->user->name,
+                    'email' => $access->user->email,
+                    'avatar' => $access->user->avatar,
+                    'permission' => $access->permission,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'access' => $accessList,
+        ]);
+    }
+
+    /**
+     * Update folder access.
+     */
+    public function updateFolderAccess(Request $request, DocumentFolder $folder): JsonResponse
+    {
+        if ($folder->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        $request->validate([
+            'users' => 'required|array',
+            'users.*.user_id' => 'required|exists:users,id',
+            'users.*.permission' => 'required|in:view,edit,full',
+        ]);
+
+        try {
+            // Remove all existing access
+            $folder->accessPermissions()->delete();
+
+            // Add new access
+            foreach ($request->users as $userData) {
+                \App\Models\DocumentAccess::create([
+                    'folder_id' => $folder->id,
+                    'user_id' => $userData['user_id'],
+                    'granted_by' => Auth::id(),
+                    'permission' => $userData['permission'],
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.access_updated'),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.access_update_error'),
+            ], 500);
+        }
+    }
+
+    /**
+     * Search users for sharing.
+     */
+    public function searchUsers(Request $request): JsonResponse
+    {
+        $query = $request->get('q', '');
+
+        if (strlen($query) < 2) {
+            return response()->json([
+                'success' => true,
+                'users' => [],
+            ]);
+        }
+
+        $users = \App\Models\User::where('id', '!=', Auth::id())
+            ->where(function ($q) use ($query) {
+                $q->where('name', 'LIKE', "%{$query}%")
+                  ->orWhere('email', 'LIKE', "%{$query}%");
+            })
+            ->select('id', 'name', 'email', 'avatar')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'users' => $users,
+        ]);
+    }
 }

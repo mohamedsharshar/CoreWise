@@ -67,6 +67,24 @@ class DocumentFolder extends Model
     }
 
     /**
+     * Get the access permissions for this folder.
+     */
+    public function accessPermissions(): HasMany
+    {
+        return $this->hasMany(DocumentAccess::class, 'folder_id');
+    }
+
+    /**
+     * Get users who have access to this folder.
+     */
+    public function sharedWith()
+    {
+        return $this->belongsToMany(User::class, 'document_access', 'folder_id', 'user_id')
+            ->withPivot('permission', 'granted_by')
+            ->withTimestamps();
+    }
+
+    /**
      * Get total files count including subfolders.
      */
     public function getTotalFilesAttribute(): int

@@ -59,4 +59,16 @@ return [
     'file_deleted' => 'File deleted successfully!',
     'confirm_delete_folder' => 'Are you sure you want to delete this folder? All files inside will be moved to uncategorized.',
     'confirm_delete_file' => 'Are you sure you want to delete this file?',
+
+    // Manage Access
+    'manage_access' => 'Manage access',
+    'access_description' => 'The selected user is granted permission to modify this folder exclusively, including the ability to delete, rename, preview, and download all contained files.',
+    'search_users_placeholder' => 'EX: Eliza Maguire@Cloudora.com',
+    'no_users_found' => 'No users found',
+    'access_updated' => 'Access updated successfully!',
+    'access_update_error' => 'Failed to update access',
+    'update' => 'Update',
+    'unauthorized' => 'You are not authorized to perform this action.',
+    'file_moved' => 'File moved successfully!',
+    'file_move_error' => 'Failed to move file',
 ];

@@ -308,7 +308,6 @@
                         <button class="tab-btn px-6 py-4 text-sm font-bold active transition" data-tab="overview">{{ __('profile.tabs.overview') }}</button>
                         <button class="tab-btn px-6 py-4 text-sm font-bold text-gray-500 hover:text-[#00838f] transition" data-tab="personal">{{ __('profile.tabs.personal_info') }}</button>
                         <button class="tab-btn px-6 py-4 text-sm font-bold text-gray-500 hover:text-[#00838f] transition" data-tab="job">{{ __('profile.tabs.job_salary') }}</button>
-                        <button class="tab-btn px-6 py-4 text-sm font-bold text-gray-500 hover:text-[#00838f] transition" data-tab="documents">{{ __('profile.tabs.documents') }}</button>
                     </nav>
                 </div>
 
@@ -328,11 +327,6 @@
                     <!-- Job & Salary Tab -->
                     <div class="tab-content" id="tab-job">
                         @include('profile.partials.job-info')
-                    </div>
-
-                    <!-- Documents Tab -->
-                    <div class="tab-content" id="tab-documents">
-                        @include('profile.partials.documents')
                     </div>
 
                 </div>

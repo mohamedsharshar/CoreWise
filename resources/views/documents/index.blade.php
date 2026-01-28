@@ -365,9 +365,53 @@
     </div>
 </div>
 
+{{-- Manage Access Modal --}}
+<div id="access-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-start justify-center min-h-screen pt-20 px-4">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeAccessModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold text-gray-900">{{ __('documents.manage_access') }}</h3>
+                <button onclick="closeAccessModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+            <p class="text-sm text-gray-500 mb-6">{{ __('documents.access_description') }}</p>
+
+            {{-- Search Input --}}
+            <div class="mb-4">
+                <div class="relative">
+                    <input type="text" id="user-search" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] {{ app()->getLocale() == 'ar' ? 'pr-10' : 'pl-10' }}" placeholder="{{ __('documents.search_users_placeholder') }}">
+                    <i class="fa-solid fa-search absolute {{ app()->getLocale() == 'ar' ? 'right-4' : 'left-4' }} top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <div id="user-search-results" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg hidden max-h-48 overflow-y-auto"></div>
+            </div>
+
+            {{-- Selected Users --}}
+            <div class="flex flex-wrap gap-2 mb-6" id="selected-users">
+                {{-- Add button --}}
+                <button type="button" onclick="document.getElementById('user-search').focus()" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-gray-300 rounded-full hover:border-[#00838f] transition">
+                    <i class="fa-solid fa-plus text-gray-400"></i>
+                </button>
+            </div>
+
+            {{-- Action Buttons --}}
+            <div class="flex gap-3">
+                <button type="button" onclick="closeAccessModal()" class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-100 transition font-semibold">
+                    {{ __('documents.cancel') }}
+                </button>
+                <button type="button" onclick="saveAccess()" class="flex-1 px-6 py-3 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold">
+                    {{ __('documents.update') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @push('scripts')
 <script>
     let selectedItem = { type: null, id: null };
+    let accessUsers = [];
     const currentFolderId = {{ $currentFolder?->id ?? 'null' }};
 
     // Folder Modal
@@ -587,6 +631,165 @@
             'jpg': '<svg class="w-16 h-16" viewBox="0 0 80 80"><rect width="80" height="80" rx="8" fill="#E0E7FF"/><path d="M25 55L35 40L45 50L55 35L65 55H25Z" fill="#818CF8"/></svg>',
         };
         return icons[type?.toLowerCase()] || '<svg class="w-16 h-16" viewBox="0 0 80 80"><rect width="80" height="80" rx="8" fill="#F3F4F6"/><text x="40" y="50" text-anchor="middle" fill="#9CA3AF" font-size="14" font-weight="bold">FILE</text></svg>';
+    }
+
+    // ========== MANAGE ACCESS ==========
+    function openAccessModal() {
+        if (!selectedItem.id || selectedItem.type !== 'folder') return;
+        document.getElementById('access-modal').classList.remove('hidden');
+        loadFolderAccess(selectedItem.id);
+    }
+
+    function closeAccessModal() {
+        document.getElementById('access-modal').classList.add('hidden');
+        accessUsers = [];
+        renderSelectedUsers();
+        document.getElementById('user-search').value = '';
+        document.getElementById('user-search-results').classList.add('hidden');
+    }
+
+    async function loadFolderAccess(folderId) {
+        try {
+            const response = await fetch(`/folders/${folderId}/access`);
+            const data = await response.json();
+            if (data.success) {
+                accessUsers = data.access.map(a => ({
+                    user_id: a.user_id,
+                    name: a.name,
+                    email: a.email,
+                    avatar: a.avatar,
+                    permission: a.permission
+                }));
+                renderSelectedUsers();
+            }
+        } catch (error) {
+            console.error('Error loading access:', error);
+        }
+    }
+
+    function renderSelectedUsers() {
+        const container = document.getElementById('selected-users');
+        container.innerHTML = `
+            <button type="button" onclick="document.getElementById('user-search').focus()" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-gray-300 rounded-full hover:border-[#00838f] transition">
+                <i class="fa-solid fa-plus text-gray-400"></i>
+            </button>
+        `;
+
+        accessUsers.forEach(user => {
+            const userEl = document.createElement('div');
+            userEl.className = 'flex items-center gap-2 bg-gray-100 rounded-full px-3 py-1.5';
+            userEl.innerHTML = `
+                <img src="${user.avatar || '/images/default-avatar.png'}" class="w-8 h-8 rounded-full object-cover" alt="${user.name}">
+                <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-gray-800">${user.name}</span>
+                    <span class="text-xs text-gray-500">${user.email}</span>
+                </div>
+                <button type="button" onclick="removeAccessUser(${user.user_id})" class="text-gray-400 hover:text-red-500 {{ app()->getLocale() == 'ar' ? 'mr-2' : 'ml-2' }}">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            `;
+            container.appendChild(userEl);
+        });
+    }
+
+    function removeAccessUser(userId) {
+        accessUsers = accessUsers.filter(u => u.user_id !== userId);
+        renderSelectedUsers();
+    }
+
+    function addAccessUser(user) {
+        if (!accessUsers.find(u => u.user_id === user.id)) {
+            accessUsers.push({
+                user_id: user.id,
+                name: user.name,
+                email: user.email,
+                avatar: user.avatar,
+                permission: 'view'
+            });
+            renderSelectedUsers();
+        }
+        document.getElementById('user-search').value = '';
+        document.getElementById('user-search-results').classList.add('hidden');
+    }
+
+    async function saveAccess() {
+        if (!selectedItem.id || selectedItem.type !== 'folder') return;
+
+        try {
+            const response = await fetch(`/folders/${selectedItem.id}/access`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    users: accessUsers.map(u => ({
+                        user_id: u.user_id,
+                        permission: u.permission || 'full'
+                    }))
+                })
+            });
+            const data = await response.json();
+            if (data.success) {
+                closeAccessModal();
+                alert('{{ __("documents.access_updated") }}');
+            } else {
+                alert(data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    // User search with debounce
+    let searchTimeout;
+    document.getElementById('user-search')?.addEventListener('input', function(e) {
+        clearTimeout(searchTimeout);
+        const query = e.target.value.trim();
+
+        if (query.length < 2) {
+            document.getElementById('user-search-results').classList.add('hidden');
+            return;
+        }
+
+        searchTimeout = setTimeout(async () => {
+            try {
+                const response = await fetch(`/users/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                const resultsContainer = document.getElementById('user-search-results');
+                if (data.users.length > 0) {
+                    resultsContainer.innerHTML = data.users.map(user => `
+                        <button type="button" onclick='addAccessUser(${JSON.stringify(user)})' class="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
+                            <img src="${user.avatar || '/images/default-avatar.png'}" class="w-10 h-10 rounded-full object-cover" alt="${user.name}">
+                            <div>
+                                <p class="font-semibold text-gray-800">${user.name}</p>
+                                <p class="text-sm text-gray-500">${user.email}</p>
+                            </div>
+                        </button>
+                    `).join('');
+                    resultsContainer.classList.remove('hidden');
+                } else {
+                    resultsContainer.innerHTML = '<p class="px-4 py-3 text-gray-500 text-sm">{{ __("documents.no_users_found") }}</p>';
+                    resultsContainer.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Error searching users:', error);
+            }
+        }, 300);
+    });
+
+    // Close search results when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('#user-search') && !e.target.closest('#user-search-results')) {
+            document.getElementById('user-search-results')?.classList.add('hidden');
+        }
+    });
+
+    // Edit folder - add manage access button
+    function editSelectedFolder() {
+        openAccessModal();
     }
 </script>
 @endpush
