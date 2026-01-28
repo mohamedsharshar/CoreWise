@@ -245,7 +245,7 @@
         </div>
 
         {{-- Mobile Menu Toggle (Visible only on mobile) --}}
-        <button class="lg:hidden text-gray-700 text-2xl ml-2" id="mobile-menu-button">
+        <button class="lg:hidden text-gray-700 text-2xl" id="mobile-menu-button">
             <i class="fa-solid fa-bars"></i>
         </button>
 
@@ -253,39 +253,174 @@
     </div>
 </nav>
 
-{{-- Mobile Menu --}}
-<div class="hidden lg:hidden fixed top-[60px] left-0 right-0 bg-white border-b border-gray-200 shadow-lg z-40" id="mobile-menu">
-    <div class="px-4 py-4 space-y-3">
-        <a href="#features" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-[#00838f] rounded-lg transition">
-            برامج HR Genie
-        </a>
-        <a href="#modules" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-[#00838f] rounded-lg transition">
-            الموارد
-        </a>
-        <a href="#pricing" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-[#00838f] rounded-lg transition">
-            من نحن
-        </a>
-        <a href="#contact" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-[#00838f] rounded-lg transition">
-            السوق
-        </a>
-        <a href="#contact" class="block px-4 py-2 text-[#00838f] font-semibold hover:bg-gray-50 rounded-lg transition">
-            لنلتقي!
-        </a>
-        @guest
-            <a href="{{ route('login') }}" class="block px-4 py-2 text-center text-gray-700 border border-gray-300 rounded-full hover:border-[#00838f] hover:text-[#00838f] transition">
-                تسجيل الدخول
-            </a>
-        @endguest
+{{-- Mobile Menu Overlay --}}
+<div class="fixed inset-0 bg-black bg-opacity-50 z-[70] hidden transition-opacity duration-300" id="mobile-menu-overlay"></div>
+
+{{-- Mobile Menu Sidebar --}}
+<div class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-[80] transform translate-x-full transition-transform duration-300 ease-in-out" id="mobile-menu-sidebar">
+    <div class="flex flex-col h-full">
+        
+        {{-- Header --}}
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <div class="flex items-center gap-3">
+                <img src="/images/logo.svg" alt="HR Genie" class="h-10 w-10">
+                <span class="text-xl font-black text-gray-800">
+                    HR<span class="text-[#00838f]">Genie</span>
+                </span>
+            </div>
+            <button class="text-gray-600 hover:text-gray-800 text-2xl" id="mobile-menu-close">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        
+        {{-- Menu Content --}}
+        <div class="flex-1 overflow-y-auto p-6">
+            
+            @auth
+                {{-- User Info --}}
+                <div class="flex items-center gap-3 p-4 bg-[#e0f2f1] rounded-xl mb-6">
+                    <div class="relative">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold text-lg shadow-md">
+                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                        </div>
+                        <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-bold text-gray-800">{{ Auth::user()->name }}</p>
+                        <p class="text-xs text-gray-500">{{ Auth::user()->email }}</p>
+                    </div>
+                </div>
+            @endauth
+            
+            {{-- Navigation Links --}}
+            <div class="space-y-2 mb-6">
+                <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                    <i class="fa-solid fa-briefcase text-[#00838f]"></i>
+                    <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.programs') }}</span>
+                </a>
+                <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                    <i class="fa-solid fa-book text-[#00838f]"></i>
+                    <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.resources') }}</span>
+                </a>
+                <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                    <i class="fa-solid fa-info-circle text-[#00838f]"></i>
+                    <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.about') }}</span>
+                </a>
+                <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                    <i class="fa-solid fa-store text-[#00838f]"></i>
+                    <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.market') }}</span>
+                </a>
+            </div>
+            
+            @auth
+                {{-- Profile Links --}}
+                <div class="border-t border-gray-200 pt-4 mb-6">
+                    <p class="text-xs font-bold text-gray-500 uppercase mb-3 px-4">الحساب</p>
+                    <div class="space-y-2">
+                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                            <i class="fa-solid fa-gauge text-[#00838f]"></i>
+                            <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.dashboard') }}</span>
+                        </a>
+                        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                            <i class="fa-solid fa-user text-[#00838f]"></i>
+                            <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
+                        </a>
+                        <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                            <i class="fa-solid fa-gear text-[#00838f]"></i>
+                            <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.settings') }}</span>
+                        </a>
+                    </div>
+                </div>
+            @endauth
+            
+            {{-- Language Switcher --}}
+            <div class="border-t border-gray-200 pt-4 mb-6">
+                <p class="text-xs font-bold text-gray-500 uppercase mb-3 px-4">{{ __('navbar.change_language') }}</p>
+                <div class="space-y-2">
+                    <a href="{{ route('locale.switch', 'ar') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors {{ app()->getLocale() == 'ar' ? 'bg-[#e0f2f1]' : '' }}">
+                        <div class="w-8 h-8 rounded-full {{ app()->getLocale() == 'ar' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
+                            <span class="{{ app()->getLocale() == 'ar' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">ع</span>
+                        </div>
+                        <span class="text-sm font-semibold {{ app()->getLocale() == 'ar' ? 'text-[#00838f]' : 'text-gray-800' }}">العربية</span>
+                        @if(app()->getLocale() == 'ar')
+                            <i class="fa-solid fa-check text-[#00838f] text-sm mr-auto"></i>
+                        @endif
+                    </a>
+                    <a href="{{ route('locale.switch', 'en') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors {{ app()->getLocale() == 'en' ? 'bg-[#e0f2f1]' : '' }}">
+                        <div class="w-8 h-8 rounded-full {{ app()->getLocale() == 'en' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
+                            <span class="{{ app()->getLocale() == 'en' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">EN</span>
+                        </div>
+                        <span class="text-sm font-semibold {{ app()->getLocale() == 'en' ? 'text-[#00838f]' : 'text-gray-800' }}">English</span>
+                        @if(app()->getLocale() == 'en')
+                            <i class="fa-solid fa-check text-[#00838f] text-sm mr-auto"></i>
+                        @endif
+                    </a>
+                    <a href="{{ route('locale.switch', 'fr') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors {{ app()->getLocale() == 'fr' ? 'bg-[#e0f2f1]' : '' }}">
+                        <div class="w-8 h-8 rounded-full {{ app()->getLocale() == 'fr' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
+                            <span class="{{ app()->getLocale() == 'fr' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">FR</span>
+                        </div>
+                        <span class="text-sm font-semibold {{ app()->getLocale() == 'fr' ? 'text-[#00838f]' : 'text-gray-800' }}">Français</span>
+                        @if(app()->getLocale() == 'fr')
+                            <i class="fa-solid fa-check text-[#00838f] text-sm mr-auto"></i>
+                        @endif
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+        
+        {{-- Footer Actions --}}
+        <div class="p-6 border-t border-gray-200 space-y-3">
+            @auth
+                <form method="POST" action="{{ route('logout') }}" class="w-full">
+                    @csrf
+                    <button type="submit" class="w-full flex items-center justify-center gap-2 px-6 py-3 bg-red-50 text-red-600 font-semibold rounded-lg hover:bg-red-100 transition-colors">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>{{ __('navbar.profile.logout') }}</span>
+                    </button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" class="w-full flex items-center justify-center px-6 py-3 border-2 border-[#00838f] text-[#00838f] font-semibold rounded-lg hover:bg-[#e0f2f1] transition-colors">
+                    {{ __('navbar.auth.login') }}
+                </a>
+                <a href="{{ route('register') }}" class="w-full flex items-center justify-center px-6 py-3 bg-[#00838f] text-white font-semibold rounded-lg hover:bg-[#006064] transition-colors shadow-md">
+                    {{ __('navbar.auth.demo') }}
+                </a>
+            @endauth
+        </div>
+        
     </div>
 </div>
 
 {{-- Spacer for fixed nav --}}
 <div class="h-[60px]"></div>
 
-{{-- Mobile Menu Toggle Script --}}
+{{-- Mobile Menu Script --}}
 <script>
-    document.getElementById('mobile-menu-button')?.addEventListener('click', function() {
-        const menu = document.getElementById('mobile-menu');
-        menu.classList.toggle('hidden');
-    });
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenuClose = document.getElementById('mobile-menu-close');
+    const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+    const mobileMenuSidebar = document.getElementById('mobile-menu-sidebar');
+    
+    function openMobileMenu() {
+        mobileMenuOverlay.classList.remove('hidden');
+        setTimeout(() => {
+            mobileMenuOverlay.classList.add('opacity-100');
+            mobileMenuSidebar.classList.remove('translate-x-full');
+        }, 10);
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMobileMenu() {
+        mobileMenuOverlay.classList.remove('opacity-100');
+        mobileMenuSidebar.classList.add('translate-x-full');
+        setTimeout(() => {
+            mobileMenuOverlay.classList.add('hidden');
+        }, 300);
+        document.body.style.overflow = '';
+    }
+    
+    mobileMenuButton?.addEventListener('click', openMobileMenu);
+    mobileMenuClose?.addEventListener('click', closeMobileMenu);
+    mobileMenuOverlay?.addEventListener('click', closeMobileMenu);
 </script>

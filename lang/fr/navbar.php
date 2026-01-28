@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'programs' => 'Programmes HR Genie',
+    'resources' => 'Ressources',
+    'about' => 'À Propos',
+    'market' => 'Marché',
+    'lets_meet' => 'Rencontrons-nous!',
+    'language' => 'Français',
+    'change_country' => 'Changer de Pays',
+    'change_language' => 'Langue',
+    'countries' => [
+        'uae' => 'Émirats Arabes Unis',
+        'saudi' => 'Arabie Saoudite',
+        'egypt' => 'Égypte',
+        'jordan' => 'Jordanie',
+        'kuwait' => 'Koweït',
+        'iraq' => 'Irak',
+        'mena' => 'Moyen-Orient',
+    ],
+    'profile' => [
+        'dashboard' => 'Tableau de Bord',
+        'profile' => 'Profil',
+        'settings' => 'Paramètres',
+        'logout' => 'Déconnexion',
+    ],
+    'auth' => [
+        'login' => 'Connexion',
+        'demo' => 'Demander une Démo',
+    ],
+];
