@@ -18,10 +18,15 @@ class ProfileController extends Controller
      */
     public function index(Request $request): View
     {
+        $folders = \App\Models\DocumentFolder::withCount('documents')
+            ->orderBy('order')
+            ->get();
+
         return view('profile.index', [
             'user' => $request->user()->load('manager'),
             'pendingTasks' => 0, // TODO: Get from tasks table
             'documents' => collect(), // TODO: Get from documents table
+            'folders' => $folders,
         ]);
     }
 

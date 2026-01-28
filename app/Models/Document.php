@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+
+class Document extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'folder_id',
+        'uploaded_by',
+        'title',
+        'description',
+        'file_name',
+        'file_path',
+        'file_type',
+        'file_size',
+        'mime_type',
+        'category',
+    ];
+
+    protected $casts = [
+        'file_size' => 'integer',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function folder()
+    {
+        return $this->belongsTo(DocumentFolder::class, 'folder_id');
+    }
+
+    public function uploader()
+    {
+        return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    public function getFileUrlAttribute()
+    {
+        return Storage::url($this->file_path);
+    }
+
+    public function getFileSizeFormattedAttribute()
+    {
+        $bytes = $this->file_size;
+        if ($bytes >= 1073741824) {
+            return number_format($bytes / 1073741824, 2) . ' GB';
+        } elseif ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 2) . ' MB';
+        } elseif ($bytes >= 1024) {
+            return number_format($bytes / 1024, 2) . ' KB';
+        } else {
+            return $bytes . ' B';
+        }
+    }
+
+    public function getFileIconAttribute()
+    {
+        $extension = strtolower($this->file_type);
+
+        $icons = [
+            'pdf' => 'fa-file-pdf',
+            'doc' => 'fa-file-word',
+            'docx' => 'fa-file-word',
+            'xls' => 'fa-file-excel',
+            'xlsx' => 'fa-file-excel',
+            'ppt' => 'fa-file-powerpoint',
+            'pptx' => 'fa-file-powerpoint',
+            'jpg' => 'fa-file-image',
+            'jpeg' => 'fa-file-image',
+            'png' => 'fa-file-image',
+            'gif' => 'fa-file-image',
+            'zip' => 'fa-file-zipper',
+            'rar' => 'fa-file-zipper',
+            'txt' => 'fa-file-lines',
+        ];
+
+        return $icons[$extension] ?? 'fa-file';
+    }
+
+    public function getFileIconColorAttribute()
+    {
+        $extension = strtolower($this->file_type);
+
+        $colors = [
+            'pdf' => 'text-red-500',
+            'doc' => 'text-blue-500',
+            'docx' => 'text-blue-500',
+            'xls' => 'text-green-500',
+            'xlsx' => 'text-green-500',
+            'ppt' => 'text-orange-500',
+            'pptx' => 'text-orange-500',
+            'jpg' => 'text-purple-500',
+            'jpeg' => 'text-purple-500',
+            'png' => 'text-purple-500',
+            'gif' => 'text-purple-500',
+            'zip' => 'text-yellow-600',
+            'rar' => 'text-yellow-600',
+            'txt' => 'text-gray-500',
+        ];
+
+        return $colors[$extension] ?? 'text-gray-400';
+    }
+
+    public function getCategoryLabelAttribute()
+    {
+        $labels = [
+            'cv' => __('profile.doc_categories.cv'),
+            'certificate' => __('profile.doc_categories.certificate'),
+            'contract' => __('profile.doc_categories.contract'),
+            'id' => __('profile.doc_categories.id'),
+            'passport' => __('profile.doc_categories.passport'),
+            'training' => __('profile.doc_categories.training'),
+            'other' => __('profile.doc_categories.other'),
+        ];
+
+        return $labels[$this->category] ?? $this->category;
+    }
+
+    public static function allowedTypes(): array
+    {
+        return ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'txt', 'zip', 'rar'];
+    }
+
+    public static function maxSize(): int
+    {
+        return 10 * 1024 * 1024; // 10MB
+    }
+
+    public static function categories(): array
+    {
+        return ['cv', 'certificate', 'contract', 'id', 'passport', 'training', 'other'];
+    }
+}

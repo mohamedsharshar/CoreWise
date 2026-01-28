@@ -132,4 +132,12 @@ class User extends Authenticatable
         }
         return null;
     }
+
+    /**
+     * Get the user's documents.
+     */
+    public function documents()
+    {
+        return $this->hasMany(Document::class);
+    }
 }
