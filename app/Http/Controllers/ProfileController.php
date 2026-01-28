@@ -39,13 +39,28 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $validated = $request->validated();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        // Handle skills - ensure it's an array or null
+        if (isset($validated['skills'])) {
+            if (is_string($validated['skills'])) {
+                // If comma-separated string
+                $validated['skills'] = !empty($validated['skills'])
+                    ? array_map('trim', explode(',', $validated['skills']))
+                    : null;
+            } elseif (is_array($validated['skills']) && empty($validated['skills'])) {
+                $validated['skills'] = null;
+            }
         }
 
-        $request->user()->save();
+        $user->fill($validated);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
 
         return Redirect::route('profile.index')->with('success', __('profile.profile_updated'));
     }

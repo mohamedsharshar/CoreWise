@@ -3,18 +3,27 @@
 return [
     'title' => 'Profile',
     'edit' => 'Edit',
+    'edit_profile' => 'Edit Profile',
+    'edit_profile_desc' => 'Update your personal information and contact details',
     'settings' => 'Settings',
     'save' => 'Save',
+    'save_changes' => 'Save Changes',
     'cancel' => 'Cancel',
+    'select' => 'Select...',
 
     // Header
     'joined_since' => 'Joined since',
+    'basic_info' => 'Basic Information',
+    'arabic' => 'Arabic',
+    'english' => 'English',
 
     // Contact Info
     'contact_info' => 'Contact Information',
     'email' => 'Email',
     'phone' => 'Phone Number',
     'linkedin' => 'LinkedIn',
+    'bio' => 'About Me',
+    'bio_placeholder' => 'Write a brief description about yourself...',
 
     // Manager
     'direct_manager' => 'Direct Manager',
@@ -23,6 +32,10 @@ return [
     // Skills
     'skills' => 'Skills',
     'more_skills' => 'more',
+    'add_skills' => 'Add Your Skills',
+    'no_skills' => 'No skills added yet',
+    'no_skills_added' => 'No skills added yet',
+    'skills_placeholder' => 'Type a skill and press Enter or click add',
 
     // Stats
     'vacation_balance' => 'Vacation Balance',

@@ -221,19 +221,38 @@
                 @endif
 
                 <!-- Skills Card -->
-                @if($user->skills && count($user->skills) > 0)
                 <div class="glass-card p-6">
-                    <h3 class="font-bold text-lg mb-4">{{ __('profile.skills') }}</h3>
-                    <div class="flex flex-wrap gap-2">
-                        @foreach(array_slice($user->skills, 0, 4) as $skill)
-                            <span class="px-3 py-1 bg-gray-100 rounded-full text-xs font-semibold text-gray-600">{{ $skill }}</span>
-                        @endforeach
-                        @if(count($user->skills) > 4)
-                            <span class="px-3 py-1 bg-teal-50 rounded-full text-xs font-semibold text-[#00838f]">+{{ count($user->skills) - 4 }} {{ __('profile.more_skills') }}</span>
+                    <h3 class="font-bold text-lg mb-4 border-b pb-2">{{ __('profile.skills') }}</h3>
+                    @if($user->skills && count($user->skills) > 0)
+                        @php
+                            $displaySkills = array_slice($user->skills, 0, 5);
+                            $remainingCount = count($user->skills) - 5;
+                        @endphp
+                        <div class="flex flex-wrap gap-2">
+                            @foreach($displaySkills as $skill)
+                                <span class="px-4 py-2 bg-gray-100 rounded-full text-sm font-semibold text-gray-700 hover:bg-teal-50 hover:text-[#00838f] transition cursor-default">{{ $skill }}</span>
+                            @endforeach
+                            @if($remainingCount > 0)
+                                <button class="px-4 py-2 bg-[#00838f] text-white rounded-full text-sm font-semibold hover:bg-[#006064] transition" onclick="toggleAllSkills()">
+                                    +{{ $remainingCount }} {{ __('profile.more_skills') }}
+                                </button>
+                            @endif
+                        </div>
+                        @if($remainingCount > 0)
+                            <div id="all-skills" class="hidden flex-wrap gap-2 mt-3 pt-3 border-t border-dashed">
+                                @foreach(array_slice($user->skills, 5) as $skill)
+                                    <span class="px-4 py-2 bg-gray-100 rounded-full text-sm font-semibold text-gray-700 hover:bg-teal-50 hover:text-[#00838f] transition cursor-default">{{ $skill }}</span>
+                                @endforeach
+                            </div>
                         @endif
-                    </div>
+                    @else
+                        <p class="text-gray-400 text-sm">{{ __('profile.no_skills') }}</p>
+                        <a href="{{ route('profile.edit') }}" class="inline-flex items-center gap-2 mt-3 text-sm text-[#00838f] hover:underline">
+                            <i class="fa-solid fa-plus"></i>
+                            {{ __('profile.add_skills') }}
+                        </a>
+                    @endif
                 </div>
-                @endif
 
             </div>
 
@@ -329,6 +348,15 @@
                 document.getElementById('tab-' + this.dataset.tab).classList.add('active');
             });
         });
+
+        // Toggle all skills visibility
+        function toggleAllSkills() {
+            const container = document.getElementById('all-skills');
+            if (container) {
+                container.classList.toggle('hidden');
+                container.classList.toggle('flex');
+            }
+        }
 
         // Auto-hide success message
         const successAlert = document.getElementById('success-alert');

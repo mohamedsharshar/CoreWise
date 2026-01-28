@@ -3,18 +3,27 @@
 return [
     'title' => 'Profil',
     'edit' => 'Modifier',
+    'edit_profile' => 'Modifier le Profil',
+    'edit_profile_desc' => 'Mettez à jour vos informations personnelles et coordonnées',
     'settings' => 'Paramètres',
     'save' => 'Enregistrer',
+    'save_changes' => 'Enregistrer les Modifications',
     'cancel' => 'Annuler',
+    'select' => 'Sélectionner...',
 
     // Header
     'joined_since' => 'Membre depuis',
+    'basic_info' => 'Informations de Base',
+    'arabic' => 'Arabe',
+    'english' => 'Anglais',
 
     // Contact Info
     'contact_info' => 'Informations de Contact',
     'email' => 'Email',
     'phone' => 'Numéro de Téléphone',
     'linkedin' => 'LinkedIn',
+    'bio' => 'À Propos de Moi',
+    'bio_placeholder' => 'Écrivez une brève description de vous-même...',
 
     // Manager
     'direct_manager' => 'Manager Direct',
@@ -23,6 +32,10 @@ return [
     // Skills
     'skills' => 'Compétences',
     'more_skills' => 'autres',
+    'add_skills' => 'Ajoutez Vos Compétences',
+    'no_skills' => 'Aucune compétence ajoutée',
+    'no_skills_added' => 'Aucune compétence ajoutée',
+    'skills_placeholder' => 'Tapez une compétence et appuyez sur Entrée ou cliquez sur ajouter',
 
     // Stats
     'vacation_balance' => 'Solde de Congés',

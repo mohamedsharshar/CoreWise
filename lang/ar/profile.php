@@ -3,18 +3,27 @@
 return [
     'title' => 'الملف الشخصي',
     'edit' => 'تعديل',
+    'edit_profile' => 'تعديل الملف الشخصي',
+    'edit_profile_desc' => 'قم بتحديث معلوماتك الشخصية وبيانات الاتصال',
     'settings' => 'الإعدادات',
     'save' => 'حفظ',
+    'save_changes' => 'حفظ التغييرات',
     'cancel' => 'إلغاء',
+    'select' => 'اختر...',
 
     // Header
     'joined_since' => 'انضم منذ',
+    'basic_info' => 'المعلومات الأساسية',
+    'arabic' => 'عربي',
+    'english' => 'إنجليزي',
 
     // Contact Info
     'contact_info' => 'بيانات الاتصال',
     'email' => 'البريد الإلكتروني',
     'phone' => 'رقم الهاتف',
     'linkedin' => 'لينكد إن',
+    'bio' => 'نبذة عني',
+    'bio_placeholder' => 'اكتب نبذة مختصرة عن نفسك...',
 
     // Manager
     'direct_manager' => 'المدير المباشر',
@@ -23,6 +32,10 @@ return [
     // Skills
     'skills' => 'المهارات',
     'more_skills' => 'أخرى',
+    'add_skills' => 'أضف مهاراتك',
+    'no_skills' => 'لم تتم إضافة مهارات بعد',
+    'no_skills_added' => 'لم تتم إضافة مهارات بعد',
+    'skills_placeholder' => 'اكتب المهارة واضغط Enter أو زر الإضافة',
 
     // Stats
     'vacation_balance' => 'رصيد الإجازات',

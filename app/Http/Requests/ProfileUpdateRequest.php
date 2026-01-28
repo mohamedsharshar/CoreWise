@@ -16,7 +16,9 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // Basic Info
             'name' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
             'email' => [
                 'required',
                 'string',
@@ -25,6 +27,45 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+
+            // Personal Info
+            'birth_date' => ['nullable', 'date', 'before:today'],
+            'nationality' => ['nullable', 'string', 'max:100'],
+            'gender' => ['nullable', 'in:male,female'],
+            'marital_status' => ['nullable', 'in:single,married,divorced,widowed'],
+            'national_id' => ['nullable', 'string', 'max:50'],
+
+            // Contact Info
+            'phone' => ['nullable', 'string', 'max:20'],
+            'linkedin' => ['nullable', 'url', 'max:255'],
+
+            // Address
+            'city' => ['nullable', 'string', 'max:100'],
+            'district' => ['nullable', 'string', 'max:100'],
+            'street' => ['nullable', 'string', 'max:255'],
+            'building_number' => ['nullable', 'string', 'max:50'],
+            'zip_code' => ['nullable', 'string', 'max:20'],
+            'country' => ['nullable', 'string', 'max:100'],
+
+            // Job Info (some may be admin-only, but included for completeness)
+            'job_title' => ['nullable', 'string', 'max:255'],
+            'job_title_en' => ['nullable', 'string', 'max:255'],
+            'department' => ['nullable', 'string', 'max:255'],
+            'bio' => ['nullable', 'string', 'max:1000'],
+            'skills' => ['nullable', 'array'],
+            'skills.*' => ['string', 'max:100'],
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     */
+    public function messages(): array
+    {
+        return [
+            'email.unique' => __('validation.unique', ['attribute' => __('profile.email')]),
+            'birth_date.before' => __('validation.before', ['attribute' => __('profile.birth_date'), 'date' => __('today')]),
+            'linkedin.url' => __('validation.url', ['attribute' => __('profile.linkedin')]),
         ];
     }
 }
