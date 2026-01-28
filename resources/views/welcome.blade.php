@@ -7,10 +7,10 @@
     
     @vite(['resources/css/app.css', 'resources/css/home.css', 'resources/js/app.js'])
     
-    <!-- Google Fonts - Almarai & Reenie Beanie -->
+    <!-- Google Fonts - Almarai, Aref Ruqaa & Reenie Beanie -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Reenie+Beanie&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Aref+Ruqaa:wght@400;700&family=Reenie+Beanie&display=swap" rel="stylesheet">
     
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -55,9 +55,9 @@
         {{-- Trust Badge --}}
         <div class="hero-trust-badge">
             <div class="hero-trust-platforms">
-                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/693a8fbf1696f5773c80294c_Capterra.svg" alt="Capterra">
-                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/693a8fbf34d6b0c31dac93ec_G2.svg" alt="G2">
-                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/693a8fbfa3a22a60cd8f3e9a_GetApp.svg" alt="GetApp">
+                <img src="/images/MNU-removebg-preview.png" alt="Capterra">
+                <img src="/images/Ai.jpg" alt="G2">
+                <img src="/images/menufia.jpg" alt="GetApp">
             </div>
             <div class="w-px h-4 bg-gray-300 mx-1"></div>
             <div class="hero-trust-rating">

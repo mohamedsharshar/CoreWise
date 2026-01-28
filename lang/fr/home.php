@@ -5,7 +5,7 @@ return [
     'hero' => [
         'headline' => 'Système de Ressources Humaines',
         'headline_highlight' => 'Qui Vous Rassure',
-        'subheadline' => 'Le système RH le mieux noté en Arabie Saoudite, aux Émirats Arabes Unis, en Égypte, en Irak, en Jordanie, au Koweït et dans la région MENA.',
+        'subheadline' => 'La plateforme RH intelligente qui réalise vos rêves de gestion. Solutions intégrées pour la paie, la présence et la performance conçues pour évoluer avec l\'ambition de votre entreprise.',
         'handwritten_text' => 'Tranquillité',
         'cta_demo' => 'Demander une Démo',
         'cta_dashboard' => 'Aller au Tableau de Bord',

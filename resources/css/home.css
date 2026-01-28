@@ -121,8 +121,8 @@ body {
 /* Arrow Container - positioned to point at the green button */
 .arrow-container {
     position: absolute;
-    bottom: -70px;
-    left: -220px;
+    bottom: -75px;
+    left: -300px;
     width: 150px;
     pointer-events: none;
     display: flex;
@@ -137,14 +137,14 @@ body {
     color: black;
     white-space: nowrap;
     margin-bottom: 0px;
-    margin-left: 40px;
+    margin-left: 50px;
 }
 
 .hero-handwritten-arrow {
-    width: 100px;
+    width: 120px;
     transform: rotate(-20deg);
-    margin-left: 55px;
-    margin-top: -5px;
+    margin-left: 150px;
+    margin-top: -20px;
 }
 
 /* Buttons */

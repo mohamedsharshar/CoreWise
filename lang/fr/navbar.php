@@ -9,6 +9,7 @@ return [
     'language' => 'Français',
     'change_country' => 'Changer de Pays',
     'change_language' => 'Langue',
+    'account' => 'Compte',
     'countries' => [
         'uae' => 'Émirats Arabes Unis',
         'saudi' => 'Arabie Saoudite',

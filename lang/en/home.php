@@ -5,7 +5,7 @@ return [
     'hero' => [
         'headline' => 'Human Resources System',
         'headline_highlight' => 'That Gives You Peace of Mind',
-        'subheadline' => 'The highest-rated HR system in Saudi Arabia, UAE, Egypt, Iraq, Jordan, Kuwait, and the Middle East and North Africa region.',
+        'subheadline' => 'The smart HR platform that fulfills your management dreams. Integrated solutions for payroll, attendance, and performance designed to grow with your company\'s ambition.',
         'handwritten_text' => 'Peace of Mind',
         'cta_demo' => 'Request a Demo',
         'cta_dashboard' => 'Go to Dashboard',
