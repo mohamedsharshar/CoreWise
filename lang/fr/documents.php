@@ -138,4 +138,17 @@ return [
     'folder_delete_warning' => 'Ce dossier et tout son contenu seront définitivement supprimés. Cette action ne peut pas être annulée.',
     'file_delete_warning' => 'Ce fichier sera définitivement supprimé. Cette action ne peut pas être annulée.',
     'edit' => 'Modifier',
+
+    // New features
+    'create_file' => 'Créer un fichier',
+    'file_name_placeholder' => 'Entrez le nom du fichier',
+    'file_created' => 'Fichier créé avec succès',
+    'file_create_error' => 'Erreur lors de la création du fichier',
+    'preview' => 'Aperçu',
+    'preview_error' => 'Erreur lors du chargement de l\'aperçu',
+    'preview_not_supported' => 'Aperçu non pris en charge pour ce type de fichier',
+    'file_saved' => 'Fichier enregistré avec succès',
+    'file_save_error' => 'Erreur lors de l\'enregistrement du fichier',
+    'not_editable' => 'Ce fichier ne peut pas être modifié',
+    'download_folder' => 'Télécharger le dossier',
 ];

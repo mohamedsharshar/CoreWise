@@ -53,7 +53,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Documents Management
         Route::get('/documents', [DocumentFolderController::class, 'index'])->name('dashboard.documents');
         Route::post('/documents/upload', [DocumentFolderController::class, 'uploadDocument'])->name('dashboard.documents.upload');
+        Route::post('/documents/create', [DocumentFolderController::class, 'createDocument'])->name('dashboard.documents.create');
         Route::get('/documents/{document}/details', [DocumentFolderController::class, 'showDocument'])->name('dashboard.documents.details');
+        Route::get('/documents/{document}/preview', [DocumentFolderController::class, 'previewDocument'])->name('dashboard.documents.preview');
+        Route::get('/documents/{document}/content', [DocumentFolderController::class, 'getDocumentContent'])->name('dashboard.documents.content');
+        Route::post('/documents/{document}/save', [DocumentFolderController::class, 'saveDocumentContent'])->name('dashboard.documents.save');
         Route::patch('/documents/{document}/move', [DocumentFolderController::class, 'moveDocument'])->name('dashboard.documents.move');
         Route::delete('/documents/{document}', [DocumentFolderController::class, 'destroyDocument'])->name('dashboard.documents.destroy');
         Route::get('/documents/{document}/download', [DocumentFolderController::class, 'downloadDocument'])->name('dashboard.documents.download');
@@ -63,6 +67,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/folders/{folder}', [DocumentFolderController::class, 'show'])->name('dashboard.folders.show');
         Route::patch('/folders/{folder}', [DocumentFolderController::class, 'update'])->name('dashboard.folders.update');
         Route::delete('/folders/{folder}', [DocumentFolderController::class, 'destroy'])->name('dashboard.folders.destroy');
+        Route::get('/folders/{folder}/download', [DocumentFolderController::class, 'downloadFolder'])->name('dashboard.folders.download');
         Route::get('/folders/{folder}/access', [DocumentFolderController::class, 'getFolderAccess'])->name('dashboard.folders.access');
         Route::post('/folders/{folder}/access', [DocumentFolderController::class, 'updateFolderAccess'])->name('dashboard.folders.access.update');
 

@@ -528,4 +528,238 @@ class DocumentFolderController extends Controller
             'users' => $users,
         ]);
     }
+
+    /**
+     * Download folder as ZIP.
+     */
+    public function downloadFolder(DocumentFolder $folder)
+    {
+        if ($folder->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $zipFileName = Str::slug($folder->name) . '.zip';
+        $zipPath = storage_path('app/temp/' . $zipFileName);
+
+        // Ensure temp directory exists
+        if (!file_exists(storage_path('app/temp'))) {
+            mkdir(storage_path('app/temp'), 0755, true);
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            return response()->json(['error' => 'Cannot create zip file'], 500);
+        }
+
+        // Add all documents in this folder
+        $this->addFolderToZip($zip, $folder, '');
+
+        $zip->close();
+
+        return response()->download($zipPath, $zipFileName)->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Recursively add folder contents to ZIP.
+     */
+    private function addFolderToZip(\ZipArchive $zip, DocumentFolder $folder, string $path)
+    {
+        $folderPath = $path ? $path . '/' . $folder->name : $folder->name;
+
+        // Add documents
+        foreach ($folder->documents as $document) {
+            $filePath = Storage::disk('public')->path($document->file_path);
+            if (file_exists($filePath)) {
+                $zip->addFile($filePath, $folderPath . '/' . $document->file_name);
+            }
+        }
+
+        // Add child folders
+        foreach ($folder->children as $child) {
+            $this->addFolderToZip($zip, $child, $folderPath);
+        }
+    }
+
+    /**
+     * Create a new document (Word, Text, etc.)
+     */
+    public function createDocument(Request $request): JsonResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|in:txt,html,md',
+            'folder_id' => 'nullable|exists:document_folders,id',
+            'content' => 'nullable|string',
+        ]);
+
+        try {
+            $user = Auth::user();
+
+            // Verify folder belongs to user
+            if ($request->folder_id) {
+                DocumentFolder::where('user_id', $user->id)
+                    ->findOrFail($request->folder_id);
+            }
+
+            // Create file
+            $fileName = Str::uuid() . '.' . $request->type;
+            $content = $request->content ?? '';
+
+            // Set default content based on type
+            if (empty($content)) {
+                switch ($request->type) {
+                    case 'html':
+                        $content = '<!DOCTYPE html><html><head><title>' . $request->name . '</title></head><body></body></html>';
+                        break;
+                    case 'md':
+                        $content = '# ' . $request->name;
+                        break;
+                    default:
+                        $content = '';
+                }
+            }
+
+            $path = 'documents/' . $user->id . '/' . $fileName;
+            Storage::disk('public')->put($path, $content);
+
+            // Create document record
+            $document = Document::create([
+                'user_id' => $user->id,
+                'folder_id' => $request->folder_id,
+                'uploaded_by' => $user->id,
+                'title' => $request->name,
+                'file_name' => $request->name . '.' . $request->type,
+                'file_path' => $path,
+                'file_type' => $request->type,
+                'file_size' => strlen($content),
+                'mime_type' => $this->getMimeType($request->type),
+                'category' => 'other',
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.file_created'),
+                'document' => [
+                    'id' => $document->id,
+                    'title' => $document->title,
+                    'file_name' => $document->file_name,
+                    'file_type' => $document->file_type,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.file_create_error'),
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Get MIME type for file extension.
+     */
+    private function getMimeType(string $extension): string
+    {
+        $mimeTypes = [
+            'txt' => 'text/plain',
+            'html' => 'text/html',
+            'md' => 'text/markdown',
+        ];
+        return $mimeTypes[$extension] ?? 'application/octet-stream';
+    }
+
+    /**
+     * Preview document (for images, PDFs, etc.)
+     */
+    public function previewDocument(Document $document)
+    {
+        if ($document->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        if (!Storage::disk('public')->exists($document->file_path)) {
+            abort(404);
+        }
+
+        $path = Storage::disk('public')->path($document->file_path);
+        $mimeType = $document->mime_type ?? mime_content_type($path);
+
+        return response()->file($path, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="' . $document->file_name . '"',
+        ]);
+    }
+
+    /**
+     * Get document content for editing.
+     */
+    public function getDocumentContent(Document $document): JsonResponse
+    {
+        if ($document->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        $editableTypes = ['txt', 'html', 'md', 'css', 'js', 'json', 'xml'];
+
+        if (!in_array($document->file_type, $editableTypes)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.not_editable'),
+                'editable' => false,
+            ]);
+        }
+
+        $content = Storage::disk('public')->get($document->file_path);
+
+        return response()->json([
+            'success' => true,
+            'editable' => true,
+            'content' => $content,
+            'document' => [
+                'id' => $document->id,
+                'title' => $document->title,
+                'file_name' => $document->file_name,
+                'file_type' => $document->file_type,
+            ],
+        ]);
+    }
+
+    /**
+     * Save document content.
+     */
+    public function saveDocumentContent(Request $request, Document $document): JsonResponse
+    {
+        if ($document->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        $request->validate([
+            'content' => 'required|string',
+        ]);
+
+        try {
+            Storage::disk('public')->put($document->file_path, $request->content);
+
+            $document->update([
+                'file_size' => strlen($request->content),
+                'updated_at' => now(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.file_saved'),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.file_save_error'),
+            ], 500);
+        }
+    }
 }

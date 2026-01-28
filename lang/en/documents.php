@@ -138,4 +138,17 @@ return [
     'folder_delete_warning' => 'This folder and all its contents will be permanently deleted. This action cannot be undone.',
     'file_delete_warning' => 'This file will be permanently deleted. This action cannot be undone.',
     'edit' => 'Edit',
+
+    // New features
+    'create_file' => 'Create File',
+    'file_name_placeholder' => 'Enter file name',
+    'file_created' => 'File created successfully',
+    'file_create_error' => 'Error creating file',
+    'preview' => 'Preview',
+    'preview_error' => 'Error loading preview',
+    'preview_not_supported' => 'Preview not supported for this file type',
+    'file_saved' => 'File saved successfully',
+    'file_save_error' => 'Error saving file',
+    'not_editable' => 'This file cannot be edited',
+    'download_folder' => 'Download Folder',
 ];

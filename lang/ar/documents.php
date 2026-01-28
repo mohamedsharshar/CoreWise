@@ -138,4 +138,17 @@ return [
     'folder_delete_warning' => 'سيتم حذف هذا المجلد وجميع محتوياته نهائياً. لا يمكن التراجع عن هذا الإجراء.',
     'file_delete_warning' => 'سيتم حذف هذا الملف نهائياً. لا يمكن التراجع عن هذا الإجراء.',
     'edit' => 'تعديل',
+
+    // New features
+    'create_file' => 'إنشاء ملف',
+    'file_name_placeholder' => 'أدخل اسم الملف',
+    'file_created' => 'تم إنشاء الملف بنجاح',
+    'file_create_error' => 'حدث خطأ أثناء إنشاء الملف',
+    'preview' => 'معاينة',
+    'preview_error' => 'حدث خطأ أثناء المعاينة',
+    'preview_not_supported' => 'هذا النوع من الملفات لا يدعم المعاينة',
+    'file_saved' => 'تم حفظ الملف بنجاح',
+    'file_save_error' => 'حدث خطأ أثناء حفظ الملف',
+    'not_editable' => 'هذا الملف غير قابل للتعديل',
+    'download_folder' => 'تحميل المجلد',
 ];

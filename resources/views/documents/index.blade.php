@@ -45,6 +45,10 @@
 
                 {{-- Right Actions --}}
                 <div class="flex items-center gap-3">
+                    <button onclick="openCreateFileModal()" class="px-5 py-2.5 bg-white border-2 border-purple-500 text-purple-500 rounded-xl hover:bg-purple-500 hover:text-white transition font-semibold text-sm">
+                        <i class="fa-solid fa-file-circle-plus {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                        {{ __('documents.create_file') }}
+                    </button>
                     <button onclick="openUploadModal()" class="px-5 py-2.5 bg-white border-2 border-[#00838f] text-[#00838f] rounded-xl hover:bg-[#00838f] hover:text-white transition font-semibold text-sm">
                         <i class="fa-solid fa-upload {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.upload_file') }}
@@ -70,23 +74,6 @@
 
         {{-- Folders Grid --}}
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4" id="items-grid">
-            {{-- Uncategorized Files Folder --}}
-            @if(!$currentFolder && $uncategorizedCount > 0)
-                <div class="folder-card cursor-pointer group relative" onclick="selectItem('uncategorized', 0)" ondblclick="loadFolder(null, true)" data-type="uncategorized" data-id="0">
-                    <div class="bg-white rounded-2xl border-2 border-dashed border-amber-200 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
-                        <div class="text-5xl mb-3 text-amber-400">
-                            <i class="fa-solid fa-folder"></i>
-                        </div>
-                        <h4 class="text-sm font-bold text-amber-600 text-center">{{ __('documents.uncategorized_files') }}</h4>
-                    </div>
-                    <div class="absolute top-3 {{ app()->getLocale() == 'ar' ? 'left-3' : 'right-3' }} opacity-0 group-hover:opacity-100 transition">
-                        <button class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
-                            <i class="fa-solid fa-ellipsis"></i>
-                        </button>
-                    </div>
-                </div>
-            @endif
-
             {{-- Folders --}}
             @foreach($folders as $folder)
                 <div class="folder-card cursor-pointer group relative" onclick="selectItem('folder', {{ $folder->id }})" ondblclick="loadFolder({{ $folder->id }})" data-type="folder" data-id="{{ $folder->id }}">
@@ -199,6 +186,9 @@
 
                 {{-- Action Buttons --}}
                 <div class="mt-5 space-y-2">
+                    <button onclick="downloadSelectedFolder()" class="w-full px-4 py-2.5 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm">
+                        <i class="fa-solid fa-download {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.download_folder') }}
+                    </button>
                     <button onclick="openAccessModal()" class="w-full px-4 py-2.5 border border-[#00838f] text-[#00838f] rounded-xl hover:bg-[#00838f] hover:text-white transition font-semibold text-sm">
                         <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.manage_access') }}
                     </button>
@@ -247,6 +237,12 @@
                     </div>
                 </div>
                 <div class="mt-5 space-y-2">
+                    <button onclick="previewSelectedDocument()" id="preview-btn" class="w-full px-4 py-2.5 bg-purple-500 text-white rounded-xl hover:bg-purple-600 transition font-semibold text-sm">
+                        <i class="fa-solid fa-eye {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.preview') }}
+                    </button>
+                    <button onclick="editSelectedDocument()" id="edit-btn" class="hidden w-full px-4 py-2.5 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition font-semibold text-sm">
+                        <i class="fa-solid fa-edit {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.edit') }}
+                    </button>
                     <a href="#" id="document-preview-link" class="block w-full px-4 py-2.5 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm text-center">
                         <i class="fa-solid fa-download {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.download') }}
                     </a>
@@ -426,12 +422,112 @@
     </div>
 </div>
 
+{{-- Create File Modal --}}
+<div id="create-file-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-start justify-center min-h-screen pt-20 px-4">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeCreateFileModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-4">
+                <i class="fa-solid fa-file-circle-plus text-purple-500 {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                {{ __('documents.create_file') }}
+            </h3>
+            <form id="create-file-form">
+                @csrf
+                <input type="hidden" name="folder_id" value="{{ $currentFolder?->id }}">
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_name') }} <span class="text-red-500">*</span></label>
+                    <input type="text" name="name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-purple-500" placeholder="{{ __('documents.file_name_placeholder') }}" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_type') }} <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="type" value="txt" class="hidden peer" checked>
+                            <div class="p-3 border-2 border-gray-200 rounded-xl text-center peer-checked:border-purple-500 peer-checked:bg-purple-50 transition">
+                                <i class="fa-solid fa-file-lines text-2xl text-gray-400 peer-checked:text-purple-500"></i>
+                                <p class="text-xs mt-1 font-semibold">TXT</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="type" value="html" class="hidden peer">
+                            <div class="p-3 border-2 border-gray-200 rounded-xl text-center peer-checked:border-purple-500 peer-checked:bg-purple-50 transition">
+                                <i class="fa-brands fa-html5 text-2xl text-gray-400 peer-checked:text-purple-500"></i>
+                                <p class="text-xs mt-1 font-semibold">HTML</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="type" value="md" class="hidden peer">
+                            <div class="p-3 border-2 border-gray-200 rounded-xl text-center peer-checked:border-purple-500 peer-checked:bg-purple-50 transition">
+                                <i class="fa-brands fa-markdown text-2xl text-gray-400 peer-checked:text-purple-500"></i>
+                                <p class="text-xs mt-1 font-semibold">Markdown</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex gap-3 justify-end">
+                    <button type="button" onclick="closeCreateFileModal()" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition font-semibold">
+                        {{ __('documents.cancel') }}
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition font-semibold">
+                        {{ __('documents.create') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{-- Preview Modal --}}
+<div id="preview-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-start justify-center min-h-screen pt-10 px-4 pb-10">
+        <div class="fixed inset-0 bg-gray-900 bg-opacity-90 transition-opacity" onclick="closePreviewModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] overflow-hidden">
+            <div class="flex items-center justify-between p-4 border-b">
+                <h3 class="text-lg font-bold text-gray-900" id="preview-title">{{ __('documents.preview') }}</h3>
+                <button onclick="closePreviewModal()" class="text-gray-400 hover:text-gray-600 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-4 overflow-auto" style="max-height: calc(90vh - 80px);" id="preview-content">
+                {{-- Content will be loaded here --}}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Edit File Modal --}}
+<div id="edit-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-start justify-center min-h-screen pt-10 px-4 pb-10">
+        <div class="fixed inset-0 bg-gray-900 bg-opacity-90 transition-opacity" onclick="closeEditModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] overflow-hidden">
+            <div class="flex items-center justify-between p-4 border-b">
+                <h3 class="text-lg font-bold text-gray-900" id="edit-title">{{ __('documents.edit') }}</h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="saveEditedDocument()" class="px-4 py-2 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition font-semibold text-sm">
+                        <i class="fa-solid fa-save {{ app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1' }}"></i>
+                        {{ __('documents.save') }}
+                    </button>
+                    <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">
+                        <i class="fa-solid fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-4" style="height: calc(90vh - 80px);">
+                <textarea id="edit-content" class="w-full h-full p-4 border border-gray-200 rounded-xl font-mono text-sm resize-none focus:outline-none focus:border-[#00838f]"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
 @push('scripts')
 <script>
     let selectedItem = { type: null, id: null };
     let accessUsers = [];
     let deleteTarget = { type: null, id: null };
+    let currentEditDocId = null;
     const currentFolderId = {{ $currentFolder?->id ?? 'null' }};
+    const editableTypes = ['txt', 'html', 'md', 'css', 'js', 'json', 'xml'];
+    const previewableTypes = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'txt', 'html', 'md'];
 
     // Folder Modal
     function openCreateFolderModal() {
@@ -450,6 +546,34 @@
         document.getElementById('upload-modal').classList.add('hidden');
         document.getElementById('upload-form').reset();
         document.getElementById('file-name').textContent = '{{ __("documents.drag_drop") }}';
+    }
+
+    // Create File Modal
+    function openCreateFileModal() {
+        document.getElementById('create-file-modal').classList.remove('hidden');
+    }
+    function closeCreateFileModal() {
+        document.getElementById('create-file-modal').classList.add('hidden');
+        document.getElementById('create-file-form').reset();
+    }
+
+    // Preview Modal
+    function openPreviewModal() {
+        document.getElementById('preview-modal').classList.remove('hidden');
+    }
+    function closePreviewModal() {
+        document.getElementById('preview-modal').classList.add('hidden');
+        document.getElementById('preview-content').innerHTML = '';
+    }
+
+    // Edit Modal
+    function openEditModal() {
+        document.getElementById('edit-modal').classList.remove('hidden');
+    }
+    function closeEditModal() {
+        document.getElementById('edit-modal').classList.add('hidden');
+        document.getElementById('edit-content').value = '';
+        currentEditDocId = null;
     }
 
     // File input handling
@@ -652,6 +776,7 @@
                     const docSizeEl = document.getElementById('document-size');
                     const docTypeEl = document.getElementById('document-type');
                     const docLinkEl = document.getElementById('document-preview-link');
+                    const editBtn = document.getElementById('edit-btn');
 
                     if (docNameEl) docNameEl.textContent = d.file_name;
                     if (docIconEl) docIconEl.innerHTML = getFileIconSvg(d.file_type);
@@ -660,6 +785,16 @@
                     if (docSizeEl) docSizeEl.textContent = d.file_size || '-';
                     if (docTypeEl) docTypeEl.textContent = d.file_type ? d.file_type.toUpperCase() : '-';
                     if (docLinkEl) docLinkEl.href = `/dashboard/documents/${id}/download`;
+
+                    // Show edit button for editable files
+                    if (editBtn) {
+                        if (editableTypes.includes(d.file_type?.toLowerCase())) {
+                            editBtn.classList.remove('hidden');
+                        } else {
+                            editBtn.classList.add('hidden');
+                        }
+                    }
+
                     if (sidebarDocument) sidebarDocument.classList.remove('hidden');
                 }
             } catch (error) {
@@ -927,6 +1062,142 @@
     function editSelectedFolder() {
         openAccessModal();
     }
+
+    // Download folder as ZIP
+    function downloadSelectedFolder() {
+        if (!selectedItem.id || selectedItem.type !== 'folder') return;
+        window.location.href = `/dashboard/folders/${selectedItem.id}/download`;
+    }
+
+    // Preview document
+    async function previewSelectedDocument() {
+        if (!selectedItem.id || selectedItem.type !== 'document') return;
+
+        const docType = document.getElementById('document-type')?.textContent?.toLowerCase();
+        const previewContent = document.getElementById('preview-content');
+        const previewTitle = document.getElementById('preview-title');
+        const docName = document.getElementById('document-name-preview')?.textContent;
+
+        previewTitle.textContent = docName || '{{ __("documents.preview") }}';
+
+        if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(docType)) {
+            previewContent.innerHTML = `<img src="/dashboard/documents/${selectedItem.id}/preview" class="max-w-full max-h-full mx-auto rounded-lg" alt="${docName}">`;
+        } else if (docType === 'pdf') {
+            previewContent.innerHTML = `<iframe src="/dashboard/documents/${selectedItem.id}/preview" class="w-full h-[70vh] rounded-lg border"></iframe>`;
+        } else if (['txt', 'html', 'md', 'css', 'js', 'json', 'xml'].includes(docType)) {
+            try {
+                const response = await fetch(`/dashboard/documents/${selectedItem.id}/content`);
+                const data = await response.json();
+                if (data.success) {
+                    previewContent.innerHTML = `<pre class="bg-gray-50 p-4 rounded-lg overflow-auto text-sm font-mono whitespace-pre-wrap">${escapeHtml(data.content)}</pre>`;
+                }
+            } catch (error) {
+                previewContent.innerHTML = '<p class="text-center text-gray-500">{{ __("documents.preview_error") }}</p>';
+            }
+        } else {
+            previewContent.innerHTML = '<p class="text-center text-gray-500 py-8">{{ __("documents.preview_not_supported") }}</p>';
+        }
+
+        openPreviewModal();
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Edit document
+    async function editSelectedDocument() {
+        if (!selectedItem.id || selectedItem.type !== 'document') return;
+
+        try {
+            const response = await fetch(`/dashboard/documents/${selectedItem.id}/content`);
+            const data = await response.json();
+
+            if (data.success && data.editable) {
+                document.getElementById('edit-title').textContent = data.document.file_name;
+                document.getElementById('edit-content').value = data.content;
+                currentEditDocId = selectedItem.id;
+                openEditModal();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    // Save edited document
+    async function saveEditedDocument() {
+        if (!currentEditDocId) return;
+
+        const content = document.getElementById('edit-content').value;
+        const btn = document.querySelector('#edit-modal button[onclick="saveEditedDocument()"]');
+        const originalText = btn.innerHTML;
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+        try {
+            const response = await fetch(`/dashboard/documents/${currentEditDocId}/save`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ content })
+            });
+            const data = await response.json();
+            if (data.success) {
+                closeEditModal();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    }
+
+    // Create File Form
+    document.getElementById('create-file-form')?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+        try {
+            const response = await fetch('{{ route("dashboard.documents.create") }}', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: formData.get('name'),
+                    type: formData.get('type'),
+                    folder_id: formData.get('folder_id') || null
+                }),
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                closeCreateFileModal();
+                location.reload();
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
 </script>
 @endpush
 @endsection
