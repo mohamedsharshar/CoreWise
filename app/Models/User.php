@@ -19,9 +19,38 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'name_en',
         'username',
         'email',
         'password',
+        'avatar',
+        'birth_date',
+        'nationality',
+        'gender',
+        'marital_status',
+        'national_id',
+        'phone',
+        'phone_secondary',
+        'linkedin',
+        'city',
+        'district',
+        'street',
+        'building_number',
+        'zip_code',
+        'country',
+        'job_title',
+        'job_title_en',
+        'department',
+        'employee_id',
+        'hire_date',
+        'employment_type',
+        'employment_status',
+        'manager_id',
+        'salary',
+        'salary_currency',
+        'vacation_balance',
+        'skills',
+        'bio',
     ];
 
     /**
@@ -32,6 +61,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'salary',
     ];
 
     /**
@@ -44,6 +74,62 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'birth_date' => 'date',
+            'hire_date' => 'date',
+            'skills' => 'array',
+            'salary' => 'decimal:2',
+            'vacation_balance' => 'integer',
         ];
+    }
+
+    /**
+     * Get the user's manager.
+     */
+    public function manager()
+    {
+        return $this->belongsTo(User::class, 'manager_id');
+    }
+
+    /**
+     * Get the users managed by this user.
+     */
+    public function subordinates()
+    {
+        return $this->hasMany(User::class, 'manager_id');
+    }
+
+    /**
+     * Get the user's initials.
+     */
+    public function getInitialsAttribute(): string
+    {
+        $names = explode(' ', $this->name);
+        $initials = '';
+        foreach (array_slice($names, 0, 2) as $name) {
+            $initials .= mb_substr($name, 0, 1);
+        }
+        return $initials;
+    }
+
+    /**
+     * Get the user's avatar URL.
+     */
+    public function getAvatarUrlAttribute(): string
+    {
+        if ($this->avatar) {
+            return asset('storage/' . $this->avatar);
+        }
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=00838f&color=fff&size=200';
+    }
+
+    /**
+     * Get years of service.
+     */
+    public function getYearsOfServiceAttribute(): ?int
+    {
+        if ($this->hire_date) {
+            return $this->hire_date->diffInYears(now());
+        }
+        return null;
     }
 }

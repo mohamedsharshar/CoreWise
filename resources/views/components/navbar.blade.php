@@ -223,7 +223,7 @@
                                     <span class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.dashboard') }}</span>
                                 </a>
 
-                                <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                <a href="{{ route('profile.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                     <i class="fa-solid fa-user text-[#00838f]"></i>
                                     <span class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
                                 </a>
@@ -336,7 +336,7 @@
                             <i class="fa-solid fa-gauge text-[#00838f]"></i>
                             <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.dashboard') }}</span>
                         </a>
-                        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                        <a href="{{ route('profile.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                             <i class="fa-solid fa-user text-[#00838f]"></i>
                             <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
                         </a>

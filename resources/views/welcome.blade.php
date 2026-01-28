@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ __('home.title') }}</title>
     
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
+    
     @vite(['resources/css/app.css', 'resources/css/home.css', 'resources/js/app.js'])
     
     <!-- Google Fonts - Almarai, Aref Ruqaa & Reenie Beanie -->
