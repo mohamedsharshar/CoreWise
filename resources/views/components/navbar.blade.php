@@ -1,283 +1,363 @@
 {{-- Navigation Bar Component --}}
-<nav class="w-full fixed top-0 left-0 right-0 bg-[#E7E9F8] backdrop-blur-sm z-[60] shadow-sm font-['Almarai']" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
-    <div class="max-w-[1400px] mx-auto flex items-center justify-between py-3 px-4 md:px-8 font-sans {{ app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse' }}">
+<nav class="w-full fixed top-0 left-0 right-0 bg-[#E7E9F8] backdrop-blur-sm z-[60] shadow-sm font-['Almarai']"
+    dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+    <div
+        class="max-w-[1400px] mx-auto flex items-center justify-between py-3 px-4 md:px-8 font-sans {{ app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse' }}">
 
-    {{-- Logo Section (Right for RTL) --}}
-    <div class="flex items-center shrink-0">
-        <a href="/" class="flex items-center gap-3">
-            {{-- Logo SVG --}}
-            <img src="/images/Hrgenie.svg" alt="HR Genie" class="h-50 w-50">
-        </a>
-    </div>
-
-    {{-- Center Pill Menu (Hidden on mobile) --}}
-    <div class="hidden lg:flex items-center bg-[#E7EDFA] backdrop-blur-sm border border-white/50 rounded-full px-6 py-2.5 shadow-sm gap-6 mx-4 {{ app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse' }}">
-
-        {{-- Menu Item 1 --}}
-        <div class="relative group cursor-pointer">
-            <button class="flex items-center gap-1.5 text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
-                {{ __('navbar.programs') }}
-                <i class="fa-solid fa-chevron-down text-[10px] pt-0.5 opacity-60"></i>
-            </button>
+        {{-- Logo Section (Right for RTL) --}}
+        <div class="flex items-center shrink-0">
+            <a href="/" class="flex items-center gap-3">
+                {{-- Logo SVG --}}
+                <img src="/images/Hrgenie.svg" alt="HR Genie" class="h-50 w-50">
+            </a>
         </div>
 
-        {{-- Menu Item 2 --}}
-        <div class="relative group cursor-pointer">
-            <button class="flex items-center gap-1.5 text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
-                {{ __('navbar.resources') }}
-                <i class="fa-solid fa-chevron-down text-[10px] pt-0.5 opacity-60"></i>
-            </button>
-        </div>
+        {{-- Center Pill Menu (Hidden on mobile) --}}
+        <div
+            class="hidden lg:flex items-center bg-[#E7EDFA] backdrop-blur-sm border border-white/50 rounded-full px-6 py-2.5 shadow-sm gap-6 mx-4 {{ app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse' }}">
 
-        {{-- Menu Item 3 --}}
-        <div class="relative group cursor-pointer">
-            <button class="flex items-center gap-1.5 text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
-                {{ __('navbar.about') }}
-                <i class="fa-solid fa-chevron-down text-[10px] pt-0.5 opacity-60"></i>
-            </button>
-        </div>
-
-        {{-- Menu Item 4 --}}
-        <div class="relative group cursor-pointer">
-            <button class="flex items-center gap-1.5 text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
-                {{ __('navbar.market') }}
-                <i class="fa-solid fa-chevron-down text-[10px] pt-0.5 opacity-60"></i>
-            </button>
-        </div>
-
-    </div>
-
-    {{-- Left Actions Section (Left for RTL) --}}
-    <div class="flex items-center gap-4 xl:gap-6 shrink-0 {{ app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse' }}">
-
-        {{-- Let's Meet Link --}}
-        <a href="#contact" class="hidden xl:block text-[#00838f] font-bold text-sm hover:underline decoration-2 underline-offset-4">
-            {{ __('navbar.lets_meet') }}
-        </a>
-
-        {{-- Country Switcher (Globe Icon) --}}
-        <div class="relative group">
-            <button class="flex items-center justify-center w-9 h-9 rounded-full hover:bg-[#e0f2f1] text-gray-700 hover:text-[#00838f] transition-colors cursor-pointer">
-                <i class="fa-solid fa-globe text-lg"></i>
-            </button>
-
-            {{-- Countries Dropdown Menu --}}
-            <div class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[100]">
-                <div class="p-3">
-                    {{-- Countries Section --}}
-                    <div class="px-3 py-2 border-b border-gray-100 mb-2">
-                        <p class="text-xs font-bold text-gray-500 uppercase">{{ __('navbar.change_country') }}</p>
-                    </div>
-
-                    <div class="space-y-1 max-h-72 overflow-y-auto">
-                        {{-- UAE --}}
-                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050ea0f413f2695ebc39_uae-flag-32.webp" alt="UAE" class="w-6 h-6 rounded-sm object-cover">
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.countries.uae') }}</p>
-                            </div>
-                        </a>
-
-                        {{-- Saudi Arabia --}}
-                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050da4bd408ef8efa17a_saudi-flag-32.webp" alt="Saudi" class="w-6 h-6 rounded-sm object-cover">
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.countries.saudi') }}</p>
-                            </div>
-                        </a>
-
-                        {{-- Egypt --}}
-                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d809a3e529cea2377_egypt-flag-32.webp" alt="Egypt" class="w-6 h-6 rounded-sm object-cover">
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.countries.egypt') }}</p>
-                            </div>
-                        </a>
-
-                        {{-- Jordan --}}
-                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d75eaf45083632b30_jordan-flag-32.webp" alt="Jordan" class="w-6 h-6 rounded-sm object-cover">
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.countries.jordan') }}</p>
-                            </div>
-                        </a>
-
-                        {{-- Kuwait --}}
-                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d608741b4a2232cd0_kuwait-flag-32.webp" alt="Kuwait" class="w-6 h-6 rounded-sm object-cover">
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.countries.kuwait') }}</p>
-                            </div>
-                        </a>
-
-                        {{-- Iraq --}}
-                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d1c7325da5123cca9_iraq-flag-32.webp" alt="Iraq" class="w-6 h-6 rounded-sm object-cover">
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.countries.iraq') }}</p>
-                            </div>
-                        </a>
-
-                        {{-- Middle East (General) --}}
-                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item border-t border-gray-100 mt-2 pt-3">
-                            <div class="w-6 h-6 rounded-sm bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center">
-                                <i class="fa-solid fa-earth-americas text-white text-xs"></i>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.countries.mena') }}</p>
-                            </div>
-                        </a>
-                    </div>
-                </div>
+            {{-- Menu Item 1 --}}
+            <div class="relative group cursor-pointer">
+                <button
+                    class="flex items-center gap-1.5 text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
+                    {{ __('navbar.programs') }}
+                    <i class="fa-solid fa-chevron-down text-[10px] pt-0.5 opacity-60"></i>
+                </button>
             </div>
-        </div>
 
-        {{-- Language Switcher --}}
-        <div class="relative group">
-            <button class="flex items-center gap-2 text-gray-800 font-semibold text-sm cursor-pointer hover:text-[#00838f] transition-colors px-3 py-2 rounded-full hover:bg-[#e0f2f1]">
-                <i class="fa-solid fa-language text-lg"></i>
-                <span class="hidden sm:inline">{{ __('navbar.language') }}</span>
-                <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
-            </button>
-
-            {{-- Languages Dropdown Menu --}}
-            <div class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-48 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[100]">
-                <div class="p-3">
-                    <div class="px-3 py-2 border-b border-gray-100 mb-2">
-                        <p class="text-xs font-bold text-gray-500 uppercase">{{ __('navbar.change_language') }}</p>
-                    </div>
-
-                    <div class="space-y-1">
-                        {{-- Arabic --}}
-                        <a href="{{ route('locale.switch', 'ar') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item {{ app()->getLocale() == 'ar' ? 'bg-[#e0f2f1]' : '' }}">
-                            <div class="w-6 h-6 rounded-full {{ app()->getLocale() == 'ar' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
-                                <span class="{{ app()->getLocale() == 'ar' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">ع</span>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold {{ app()->getLocale() == 'ar' ? 'text-[#00838f]' : 'text-gray-800 group-hover/item:text-[#00838f]' }}">العربية</p>
-                            </div>
-                            @if(app()->getLocale() == 'ar')
-                                <i class="fa-solid fa-check text-[#00838f] text-sm"></i>
-                            @endif
-                        </a>
-
-                        {{-- English --}}
-                        <a href="{{ route('locale.switch', 'en') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item {{ app()->getLocale() == 'en' ? 'bg-[#e0f2f1]' : '' }}">
-                            <div class="w-6 h-6 rounded-full {{ app()->getLocale() == 'en' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
-                                <span class="{{ app()->getLocale() == 'en' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">EN</span>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold {{ app()->getLocale() == 'en' ? 'text-[#00838f]' : 'text-gray-800 group-hover/item:text-[#00838f]' }}">English</p>
-                            </div>
-                            @if(app()->getLocale() == 'en')
-                                <i class="fa-solid fa-check text-[#00838f] text-sm"></i>
-                            @endif
-                        </a>
-
-                        {{-- French --}}
-                        <a href="{{ route('locale.switch', 'fr') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item {{ app()->getLocale() == 'fr' ? 'bg-[#e0f2f1]' : '' }}">
-                            <div class="w-6 h-6 rounded-full {{ app()->getLocale() == 'fr' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
-                                <span class="{{ app()->getLocale() == 'fr' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">FR</span>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold {{ app()->getLocale() == 'fr' ? 'text-[#00838f]' : 'text-gray-800 group-hover/item:text-[#00838f]' }}">Français</p>
-                            </div>
-                            @if(app()->getLocale() == 'fr')
-                                <i class="fa-solid fa-check text-[#00838f] text-sm"></i>
-                            @endif
-                        </a>
-                    </div>
-                </div>
+            {{-- Menu Item 2 --}}
+            <div class="relative group cursor-pointer">
+                <button
+                    class="flex items-center gap-1.5 text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
+                    {{ __('navbar.resources') }}
+                    <i class="fa-solid fa-chevron-down text-[10px] pt-0.5 opacity-60"></i>
+                </button>
             </div>
+
+            {{-- Menu Item 3 --}}
+            <div class="relative group cursor-pointer">
+                <button
+                    class="flex items-center gap-1.5 text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
+                    {{ __('navbar.about') }}
+                    <i class="fa-solid fa-chevron-down text-[10px] pt-0.5 opacity-60"></i>
+                </button>
+            </div>
+
+            {{-- Menu Item 4 --}}
+            <div class="relative group cursor-pointer">
+                <button
+                    class="flex items-center gap-1.5 text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
+                    {{ __('navbar.market') }}
+                    <i class="fa-solid fa-chevron-down text-[10px] pt-0.5 opacity-60"></i>
+                </button>
+            </div>
+
         </div>
 
-        {{-- Action Buttons --}}
-        <div class="flex items-center gap-3 {{ app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse' }}">
-            @auth
-                {{-- Profile Dropdown --}}
-                <div class="relative" id="profile-dropdown-container">
-                    <button onclick="toggleProfileDropdown(event)" class="flex items-center gap-2 hover:opacity-80 transition">
-                        <div class="relative">
-                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold shadow-md">
-                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                            </div>
-                            {{-- Green Online Indicator --}}
-                            <div class="absolute bottom-0 {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} w-3 h-3 bg-green-500 rounded-full border-2 border-[#E7E9F8]"></div>
+        {{-- Left Actions Section (Left for RTL) --}}
+        <div
+            class="flex items-center gap-4 xl:gap-6 shrink-0 {{ app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse' }}">
+
+            {{-- Let's Meet Link --}}
+            <a href="#contact"
+                class="hidden xl:block text-[#00838f] font-bold text-sm hover:underline decoration-2 underline-offset-4">
+                {{ __('navbar.lets_meet') }}
+            </a>
+
+            {{-- Country Switcher (Globe Icon) --}}
+            <div class="relative group">
+                <button
+                    class="flex items-center justify-center w-9 h-9 rounded-full hover:bg-[#e0f2f1] text-gray-700 hover:text-[#00838f] transition-colors cursor-pointer">
+                    <i class="fa-solid fa-globe text-lg"></i>
+                </button>
+
+                {{-- Countries Dropdown Menu --}}
+                <div
+                    class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[100]">
+                    <div class="p-3">
+                        {{-- Countries Section --}}
+                        <div class="px-3 py-2 border-b border-gray-100 mb-2">
+                            <p class="text-xs font-bold text-gray-500 uppercase">{{ __('navbar.change_country') }}</p>
                         </div>
-                        <i class="fa-solid fa-chevron-down text-[10px] text-gray-600 hidden md:block transition-transform" id="profile-chevron"></i>
-                    </button>
 
-                    {{-- Profile Dropdown Menu --}}
-                    <div id="profile-dropdown-menu" class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible transition-all duration-200 z-[100]">
-                        <div class="p-3">
-                            {{-- User Info --}}
-                            <div class="px-3 py-3 border-b border-gray-100 mb-2">
-                                <p class="text-sm font-bold text-gray-800">{{ Auth::user()->name }}</p>
-                                <p class="text-xs text-gray-500 mt-1">{{ Auth::user()->email }}</p>
-                            </div>
+                        <div class="space-y-1 max-h-72 overflow-y-auto">
+                            {{-- UAE --}}
+                            <a href="#"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050ea0f413f2695ebc39_uae-flag-32.webp"
+                                    alt="UAE" class="w-6 h-6 rounded-sm object-cover">
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">
+                                        {{ __('navbar.countries.uae') }}
+                                    </p>
+                                </div>
+                            </a>
 
-                            {{-- Menu Items --}}
-                            <div class="space-y-1">
-                                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                    <i class="fa-solid fa-gauge text-[#00838f]"></i>
-                                    <span class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.dashboard') }}</span>
-                                </a>
+                            {{-- Saudi Arabia --}}
+                            <a href="#"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050da4bd408ef8efa17a_saudi-flag-32.webp"
+                                    alt="Saudi" class="w-6 h-6 rounded-sm object-cover">
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">
+                                        {{ __('navbar.countries.saudi') }}
+                                    </p>
+                                </div>
+                            </a>
 
-                                <a href="{{ route('profile.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                    <i class="fa-solid fa-user text-[#00838f]"></i>
-                                    <span class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
-                                </a>
+                            {{-- Egypt --}}
+                            <a href="#"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d809a3e529cea2377_egypt-flag-32.webp"
+                                    alt="Egypt" class="w-6 h-6 rounded-sm object-cover">
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">
+                                        {{ __('navbar.countries.egypt') }}
+                                    </p>
+                                </div>
+                            </a>
 
-                                <a href="{{ route('dashboard.documents') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                    <i class="fa-solid fa-folder-open text-[#00838f]"></i>
-                                    <span class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.documents') }}</span>
-                                </a>
+                            {{-- Jordan --}}
+                            <a href="#"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d75eaf45083632b30_jordan-flag-32.webp"
+                                    alt="Jordan" class="w-6 h-6 rounded-sm object-cover">
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">
+                                        {{ __('navbar.countries.jordan') }}
+                                    </p>
+                                </div>
+                            </a>
 
-                                <a href="{{ route('dashboard.settings') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                    <i class="fa-solid fa-gear text-[#00838f]"></i>
-                                    <span class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.settings') }}</span>
-                                </a>
+                            {{-- Kuwait --}}
+                            <a href="#"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d608741b4a2232cd0_kuwait-flag-32.webp"
+                                    alt="Kuwait" class="w-6 h-6 rounded-sm object-cover">
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">
+                                        {{ __('navbar.countries.kuwait') }}
+                                    </p>
+                                </div>
+                            </a>
 
-                                <div class="border-t border-gray-100 my-2"></div>
+                            {{-- Iraq --}}
+                            <a href="#"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d1c7325da5123cca9_iraq-flag-32.webp"
+                                    alt="Iraq" class="w-6 h-6 rounded-sm object-cover">
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">
+                                        {{ __('navbar.countries.iraq') }}
+                                    </p>
+                                </div>
+                            </a>
 
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-red-50 transition-colors group/item">
-                                        <i class="fa-solid fa-right-from-bracket text-red-500"></i>
-                                        <span class="text-sm font-semibold text-gray-800 group-hover/item:text-red-500">{{ __('navbar.profile.logout') }}</span>
-                                    </button>
-                                </form>
-                            </div>
+                            {{-- Middle East (General) --}}
+                            <a href="#"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item border-t border-gray-100 mt-2 pt-3">
+                                <div
+                                    class="w-6 h-6 rounded-sm bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center">
+                                    <i class="fa-solid fa-earth-americas text-white text-xs"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">
+                                        {{ __('navbar.countries.mena') }}
+                                    </p>
+                                </div>
+                            </a>
                         </div>
                     </div>
                 </div>
-            @else
-                {{-- Login Button (Ghost/Outline style) --}}
-                <a href="{{ route('login') }}" class="hidden md:flex items-center justify-center border border-gray-400 text-gray-800 font-semibold py-2 px-6 rounded-full hover:bg-gray-50 transition duration-200 text-sm h-10 min-w-[90px]">
-                    {{ __('navbar.auth.login') }}
-                </a>
+            </div>
 
-                {{-- Request Demo Button (Solid Teal style) --}}
-                <a href="{{ route('register') }}" class="flex items-center justify-center bg-[#00838f] text-white font-bold py-2 px-6 rounded-full hover:bg-[#006064] transition duration-200 shadow-md hover:shadow-lg text-sm h-10 whitespace-nowrap">
-                    {{ __('navbar.auth.demo') }}
-                </a>
-            @endauth
+            {{-- Language Switcher --}}
+            <div class="relative group">
+                <button
+                    class="flex items-center gap-2 text-gray-800 font-semibold text-sm cursor-pointer hover:text-[#00838f] transition-colors px-3 py-2 rounded-full hover:bg-[#e0f2f1]">
+                    <i class="fa-solid fa-language text-lg"></i>
+                    <span class="hidden sm:inline">{{ __('navbar.language') }}</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
+                </button>
+
+                {{-- Languages Dropdown Menu --}}
+                <div
+                    class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-48 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[100]">
+                    <div class="p-3">
+                        <div class="px-3 py-2 border-b border-gray-100 mb-2">
+                            <p class="text-xs font-bold text-gray-500 uppercase">{{ __('navbar.change_language') }}</p>
+                        </div>
+
+                        <div class="space-y-1">
+                            {{-- Arabic --}}
+                            <a href="{{ route('locale.switch', 'ar') }}"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item {{ app()->getLocale() == 'ar' ? 'bg-[#e0f2f1]' : '' }}">
+                                <div
+                                    class="w-6 h-6 rounded-full {{ app()->getLocale() == 'ar' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
+                                    <span
+                                        class="{{ app()->getLocale() == 'ar' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">ع</span>
+                                </div>
+                                <div class="flex-1">
+                                    <p
+                                        class="text-sm font-semibold {{ app()->getLocale() == 'ar' ? 'text-[#00838f]' : 'text-gray-800 group-hover/item:text-[#00838f]' }}">
+                                        العربية</p>
+                                </div>
+                                @if(app()->getLocale() == 'ar')
+                                    <i class="fa-solid fa-check text-[#00838f] text-sm"></i>
+                                @endif
+                            </a>
+
+                            {{-- English --}}
+                            <a href="{{ route('locale.switch', 'en') }}"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item {{ app()->getLocale() == 'en' ? 'bg-[#e0f2f1]' : '' }}">
+                                <div
+                                    class="w-6 h-6 rounded-full {{ app()->getLocale() == 'en' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
+                                    <span
+                                        class="{{ app()->getLocale() == 'en' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">EN</span>
+                                </div>
+                                <div class="flex-1">
+                                    <p
+                                        class="text-sm font-semibold {{ app()->getLocale() == 'en' ? 'text-[#00838f]' : 'text-gray-800 group-hover/item:text-[#00838f]' }}">
+                                        English</p>
+                                </div>
+                                @if(app()->getLocale() == 'en')
+                                    <i class="fa-solid fa-check text-[#00838f] text-sm"></i>
+                                @endif
+                            </a>
+
+                            {{-- French --}}
+                            <a href="{{ route('locale.switch', 'fr') }}"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item {{ app()->getLocale() == 'fr' ? 'bg-[#e0f2f1]' : '' }}">
+                                <div
+                                    class="w-6 h-6 rounded-full {{ app()->getLocale() == 'fr' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
+                                    <span
+                                        class="{{ app()->getLocale() == 'fr' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">FR</span>
+                                </div>
+                                <div class="flex-1">
+                                    <p
+                                        class="text-sm font-semibold {{ app()->getLocale() == 'fr' ? 'text-[#00838f]' : 'text-gray-800 group-hover/item:text-[#00838f]' }}">
+                                        Français</p>
+                                </div>
+                                @if(app()->getLocale() == 'fr')
+                                    <i class="fa-solid fa-check text-[#00838f] text-sm"></i>
+                                @endif
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Action Buttons --}}
+            <div class="flex items-center gap-3 {{ app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse' }}">
+                @auth
+                    {{-- Profile Dropdown --}}
+                    <div class="relative" id="profile-dropdown-container">
+                        <button onclick="toggleProfileDropdown(event)"
+                            class="flex items-center gap-2 hover:opacity-80 transition">
+                            <div class="relative">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold shadow-md">
+                                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                </div>
+                                {{-- Green Online Indicator --}}
+                                <div
+                                    class="absolute bottom-0 {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} w-3 h-3 bg-green-500 rounded-full border-2 border-[#E7E9F8]">
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-gray-600 hidden md:block transition-transform"
+                                id="profile-chevron"></i>
+                        </button>
+
+                        {{-- Profile Dropdown Menu --}}
+                        <div id="profile-dropdown-menu"
+                            class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible transition-all duration-200 z-[100]">
+                            <div class="p-3">
+                                {{-- User Info --}}
+                                <div class="px-3 py-3 border-b border-gray-100 mb-2">
+                                    <p class="text-sm font-bold text-gray-800">{{ Auth::user()->name }}</p>
+                                    <p class="text-xs text-gray-500 mt-1">{{ Auth::user()->email }}</p>
+                                </div>
+
+                                {{-- Menu Items --}}
+                                <div class="space-y-1">
+                                    <a href="{{ route('dashboard') }}"
+                                        onclick="event.stopPropagation()"
+                                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                        <i class="fa-solid fa-gauge text-[#00838f] pointer-events-none"></i>
+                                        <span
+                                            class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.dashboard') }}</span>
+                                    </a>
+
+                                    <a href="{{ route('profile.index') }}"
+                                        onclick="event.stopPropagation()"
+                                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                        <i class="fa-solid fa-user text-[#00838f] pointer-events-none"></i>
+                                        <span
+                                            class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
+                                    </a>
+
+                                    <a href="{{ route('dashboard.documents') }}"
+                                        onclick="event.stopPropagation()"
+                                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                        <i class="fa-solid fa-folder-open text-[#00838f] pointer-events-none"></i>
+                                        <span
+                                            class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.documents') }}</span>
+                                    </a>
+
+                                    <a href="{{ route('dashboard.settings') }}"
+                                        onclick="event.stopPropagation()"
+                                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                        <i class="fa-solid fa-gear text-[#00838f] pointer-events-none"></i>
+                                        <span
+                                            class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.settings') }}</span>
+                                    </a>
+
+                                    <div class="border-t border-gray-100 my-2"></div>
+
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit"
+                                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-red-50 transition-colors group/item">
+                                            <i class="fa-solid fa-right-from-bracket text-red-500 pointer-events-none"></i>
+                                            <span
+                                                class="text-sm font-semibold text-gray-800 group-hover/item:text-red-500">{{ __('navbar.profile.logout') }}</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    {{-- Login Button (Ghost/Outline style) --}}
+                    <a href="{{ route('login') }}"
+                        class="hidden md:flex items-center justify-center border border-gray-400 text-gray-800 font-semibold py-2 px-6 rounded-full hover:bg-gray-50 transition duration-200 text-sm h-10 min-w-[90px]">
+                        {{ __('navbar.auth.login') }}
+                    </a>
+
+                    {{-- Request Demo Button (Solid Teal style) --}}
+                    <a href="{{ route('register') }}"
+                        class="flex items-center justify-center bg-[#00838f] text-white font-bold py-2 px-6 rounded-full hover:bg-[#006064] transition duration-200 shadow-md hover:shadow-lg text-sm h-10 whitespace-nowrap">
+                        {{ __('navbar.auth.demo') }}
+                    </a>
+                @endauth
+            </div>
+
+            {{-- Mobile Menu Toggle (Visible only on mobile) --}}
+            <button class="lg:hidden text-gray-700 text-2xl" id="mobile-menu-button">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
         </div>
-
-        {{-- Mobile Menu Toggle (Visible only on mobile) --}}
-        <button class="lg:hidden text-gray-700 text-2xl" id="mobile-menu-button">
-            <i class="fa-solid fa-bars"></i>
-        </button>
-
-    </div>
     </div>
 </nav>
 
 {{-- Mobile Menu Overlay --}}
-<div class="fixed inset-0 bg-black bg-opacity-50 z-[70] hidden transition-opacity duration-300" id="mobile-menu-overlay"></div>
+<div class="fixed inset-0 bg-black bg-opacity-50 z-[70] hidden transition-opacity duration-300"
+    id="mobile-menu-overlay"></div>
 
 {{-- Mobile Menu Sidebar --}}
-<div class="fixed top-0 {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} h-full w-80 bg-white shadow-2xl z-[80] transform {{ app()->getLocale() == 'ar' ? 'translate-x-full' : '-translate-x-full' }} transition-transform duration-300 ease-in-out" id="mobile-menu-sidebar" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<div class="fixed top-0 {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} h-full w-80 bg-white shadow-2xl z-[80] transform {{ app()->getLocale() == 'ar' ? 'translate-x-full' : '-translate-x-full' }} transition-transform duration-300 ease-in-out"
+    id="mobile-menu-sidebar" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
     <div class="flex flex-col h-full">
 
         {{-- Header --}}
@@ -300,10 +380,12 @@
                 {{-- User Info --}}
                 <div class="flex items-center gap-3 p-4 bg-[#e0f2f1] rounded-xl mb-6">
                     <div class="relative">
-                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold text-lg shadow-md">
+                        <div
+                            class="w-12 h-12 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold text-lg shadow-md">
                             {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                         </div>
-                        <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+                        <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white">
+                        </div>
                     </div>
                     <div class="flex-1">
                         <p class="text-sm font-bold text-gray-800">{{ Auth::user()->name }}</p>
@@ -314,21 +396,29 @@
 
             {{-- Navigation Links --}}
             <div class="space-y-2 mb-6">
-                <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                <a href="#"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                     <i class="fa-solid fa-briefcase text-[#00838f]"></i>
-                    <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.programs') }}</span>
+                    <span
+                        class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.programs') }}</span>
                 </a>
-                <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                <a href="#"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                     <i class="fa-solid fa-book text-[#00838f]"></i>
-                    <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.resources') }}</span>
+                    <span
+                        class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.resources') }}</span>
                 </a>
-                <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                <a href="#"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                     <i class="fa-solid fa-info-circle text-[#00838f]"></i>
-                    <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.about') }}</span>
+                    <span
+                        class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.about') }}</span>
                 </a>
-                <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                <a href="#"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                     <i class="fa-solid fa-store text-[#00838f]"></i>
-                    <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.market') }}</span>
+                    <span
+                        class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.market') }}</span>
                 </a>
             </div>
 
@@ -337,21 +427,29 @@
                 <div class="border-t border-gray-200 pt-4 mb-6">
                     <p class="text-xs font-bold text-gray-500 uppercase mb-3 px-4">{{ __('navbar.account') }}</p>
                     <div class="space-y-2">
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                        <a href="{{ route('dashboard') }}"
+                            class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                             <i class="fa-solid fa-gauge text-[#00838f]"></i>
-                            <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.dashboard') }}</span>
+                            <span
+                                class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.dashboard') }}</span>
                         </a>
-                        <a href="{{ route('profile.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                        <a href="{{ route('profile.index') }}"
+                            class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                             <i class="fa-solid fa-user text-[#00838f]"></i>
-                            <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
+                            <span
+                                class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
                         </a>
-                        <a href="{{ route('dashboard.documents') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                        <a href="{{ route('dashboard.documents') }}"
+                            class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                             <i class="fa-solid fa-folder-open text-[#00838f]"></i>
-                            <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.documents') }}</span>
+                            <span
+                                class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.documents') }}</span>
                         </a>
-                        <a href="{{ route('dashboard.settings') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                        <a href="{{ route('dashboard.settings') }}"
+                            class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                             <i class="fa-solid fa-gear text-[#00838f]"></i>
-                            <span class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.settings') }}</span>
+                            <span
+                                class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.settings') }}</span>
                         </a>
                     </div>
                 </div>
@@ -361,29 +459,41 @@
             <div class="border-t border-gray-200 pt-4 mb-6">
                 <p class="text-xs font-bold text-gray-500 uppercase mb-3 px-4">{{ __('navbar.change_language') }}</p>
                 <div class="space-y-2">
-                    <a href="{{ route('locale.switch', 'ar') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors {{ app()->getLocale() == 'ar' ? 'bg-[#e0f2f1]' : '' }}">
-                        <div class="w-8 h-8 rounded-full {{ app()->getLocale() == 'ar' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
-                            <span class="{{ app()->getLocale() == 'ar' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">ع</span>
+                    <a href="{{ route('locale.switch', 'ar') }}"
+                        class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors {{ app()->getLocale() == 'ar' ? 'bg-[#e0f2f1]' : '' }}">
+                        <div
+                            class="w-8 h-8 rounded-full {{ app()->getLocale() == 'ar' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
+                            <span
+                                class="{{ app()->getLocale() == 'ar' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">ع</span>
                         </div>
-                        <span class="text-sm font-semibold {{ app()->getLocale() == 'ar' ? 'text-[#00838f]' : 'text-gray-800' }}">العربية</span>
+                        <span
+                            class="text-sm font-semibold {{ app()->getLocale() == 'ar' ? 'text-[#00838f]' : 'text-gray-800' }}">العربية</span>
                         @if(app()->getLocale() == 'ar')
                             <i class="fa-solid fa-check text-[#00838f] text-sm mr-auto"></i>
                         @endif
                     </a>
-                    <a href="{{ route('locale.switch', 'en') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors {{ app()->getLocale() == 'en' ? 'bg-[#e0f2f1]' : '' }}">
-                        <div class="w-8 h-8 rounded-full {{ app()->getLocale() == 'en' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
-                            <span class="{{ app()->getLocale() == 'en' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">EN</span>
+                    <a href="{{ route('locale.switch', 'en') }}"
+                        class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors {{ app()->getLocale() == 'en' ? 'bg-[#e0f2f1]' : '' }}">
+                        <div
+                            class="w-8 h-8 rounded-full {{ app()->getLocale() == 'en' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
+                            <span
+                                class="{{ app()->getLocale() == 'en' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">EN</span>
                         </div>
-                        <span class="text-sm font-semibold {{ app()->getLocale() == 'en' ? 'text-[#00838f]' : 'text-gray-800' }}">English</span>
+                        <span
+                            class="text-sm font-semibold {{ app()->getLocale() == 'en' ? 'text-[#00838f]' : 'text-gray-800' }}">English</span>
                         @if(app()->getLocale() == 'en')
                             <i class="fa-solid fa-check text-[#00838f] text-sm mr-auto"></i>
                         @endif
                     </a>
-                    <a href="{{ route('locale.switch', 'fr') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors {{ app()->getLocale() == 'fr' ? 'bg-[#e0f2f1]' : '' }}">
-                        <div class="w-8 h-8 rounded-full {{ app()->getLocale() == 'fr' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
-                            <span class="{{ app()->getLocale() == 'fr' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">FR</span>
+                    <a href="{{ route('locale.switch', 'fr') }}"
+                        class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors {{ app()->getLocale() == 'fr' ? 'bg-[#e0f2f1]' : '' }}">
+                        <div
+                            class="w-8 h-8 rounded-full {{ app()->getLocale() == 'fr' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
+                            <span
+                                class="{{ app()->getLocale() == 'fr' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">FR</span>
                         </div>
-                        <span class="text-sm font-semibold {{ app()->getLocale() == 'fr' ? 'text-[#00838f]' : 'text-gray-800' }}">Français</span>
+                        <span
+                            class="text-sm font-semibold {{ app()->getLocale() == 'fr' ? 'text-[#00838f]' : 'text-gray-800' }}">Français</span>
                         @if(app()->getLocale() == 'fr')
                             <i class="fa-solid fa-check text-[#00838f] text-sm mr-auto"></i>
                         @endif
@@ -398,18 +508,20 @@
             @auth
                 <form method="POST" action="{{ route('logout') }}" class="w-full">
                     @csrf
-                    <button type="submit" class="w-full flex items-center justify-center gap-2 px-6 py-3 bg-red-50 text-red-600 font-semibold rounded-lg hover:bg-red-100 transition-colors">
+                    <button type="submit"
+                        class="w-full flex items-center justify-center gap-2 px-6 py-3 bg-red-50 text-red-600 font-semibold rounded-lg hover:bg-red-100 transition-colors">
                         <i class="fa-solid fa-right-from-bracket"></i>
                         <span>{{ __('navbar.profile.logout') }}</span>
                     </button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="w-full flex items-center justify-center px-6 py-3 border-2 border-[#00838f] text-[#00838f] font-semibold rounded-lg hover:bg-[#e0f2f1] transition-colors">
-                    {{ __('navbar.auth.login') }}
-                </a>
-                <a href="{{ route('register') }}" class="w-full flex items-center justify-center px-6 py-3 bg-[#00838f] text-white font-semibold rounded-lg hover:bg-[#006064] transition-colors shadow-md">
-                    {{ __('navbar.auth.demo') }}
-                </a>
+                <a href="{{ route('login') }}"
+                    class="w-full flex items-center justify-center px-6 py-3 border-2 border-[#00838f] text-[#00838f] font-semibold rounded-lg hover:bg-[#e0f2f1] transition-colors">
+                        {{ __('navbar.auth.login') }}
+                    </a>
+                    <a href="{{ route('register') }}" class="w-full flex items-center justify-center px-6 py-3 bg-[#00838f] text-white font-semibold rounded-lg hover:bg-[#006064] transition-colors shadow-md">
+                        {{ __('navbar.auth.demo') }}
+                    </a>
             @endauth
         </div>
 
@@ -481,13 +593,10 @@
         const menu = document.getElementById('profile-dropdown-menu');
         const chevron = document.getElementById('profile-chevron');
 
-        // If clicking a link inside the menu, let it navigate (don't interfere)
+        // If clicking a link inside the menu, just let it navigate normally
+        // The browser will handle the navigation, no need to close menu manually
         if (event.target.closest('a') && menu && menu.contains(event.target)) {
-            // Close menu visually but allow navigation
-            menu?.classList.add('invisible', 'opacity-0');
-            menu?.classList.remove('visible', 'opacity-100');
-            chevron?.classList.remove('rotate-180');
-            return;
+            return; // Allow default link behavior
         }
 
         // Don't close if clicking inside the menu (for forms/buttons)

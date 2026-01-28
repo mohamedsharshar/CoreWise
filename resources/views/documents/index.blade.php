@@ -464,25 +464,45 @@
     document.getElementById('create-folder-form')?.addEventListener('submit', async function(e) {
         e.preventDefault();
         const formData = new FormData(this);
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
 
         try {
             const response = await fetch('{{ route("dashboard.folders.store") }}', {
                 method: 'POST',
                 body: formData,
                 headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
                     'Accept': 'application/json'
                 }
             });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || 'Error creating folder');
+            }
+
             const data = await response.json();
             if (data.success) {
                 closeCreateFolderModal();
-                location.reload();
+                // Navigate to the new folder
+                if (data.folder && data.folder.id) {
+                    window.location.href = '{{ route("dashboard.documents") }}?folder=' + data.folder.id;
+                } else {
+                    location.reload();
+                }
             } else {
-                alert(data.message);
+                alert(data.message || '{{ __("documents.folder_create_error") }}');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
             }
         } catch (error) {
             console.error('Error:', error);
+            alert(error.message || '{{ __("documents.folder_create_error") }}');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
         }
     });
 

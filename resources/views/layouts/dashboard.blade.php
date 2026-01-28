@@ -95,7 +95,7 @@
 
         <!-- Menu -->
         <nav class="flex-1 flex flex-col items-center gap-1 w-full">
-            <a href="{{ route('welcome') }}" class="sidebar-item {{ request()->routeIs('welcome') ? 'active' : '' }}" title="{{ __('navbar.home') }}">
+            <a href="{{ route('home') }}" class="sidebar-item {{ request()->routeIs('home') ? 'active' : '' }}" title="{{ __('navbar.home') }}">
                 <i class="fa-solid fa-house"></i>
             </a>
             <a href="{{ route('dashboard') }}" class="sidebar-item {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
@@ -154,21 +154,21 @@
                 </button>
 
                 <!-- Language Switcher -->
-                <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                <div class="relative" x-data="{ open: false }">
                     <button class="circle-btn" @click="open = !open">
                         <i class="fa-solid fa-globe"></i>
                     </button>
-                    <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-32 bg-white rounded-xl shadow-lg border z-50" style="display: none;">
-                        <a href="{{ route('locale.switch', 'ar') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-t-xl {{ app()->getLocale() == 'ar' ? 'text-teal-600 font-bold' : '' }}">العربية</a>
-                        <a href="{{ route('locale.switch', 'en') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 {{ app()->getLocale() == 'en' ? 'text-teal-600 font-bold' : '' }}">English</a>
-                        <a href="{{ route('locale.switch', 'fr') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-b-xl {{ app()->getLocale() == 'fr' ? 'text-teal-600 font-bold' : '' }}">Français</a>
+                    <div x-show="open" @click.outside="open = false" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-32 bg-white rounded-xl shadow-lg border z-50" style="display: none;">
+                        <a href="{{ route('locale.switch', 'ar') }}" @click.stop class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-t-xl {{ app()->getLocale() == 'ar' ? 'text-teal-600 font-bold' : '' }}">العربية</a>
+                        <a href="{{ route('locale.switch', 'en') }}" @click.stop class="block px-4 py-2 text-sm hover:bg-gray-100 {{ app()->getLocale() == 'en' ? 'text-teal-600 font-bold' : '' }}">English</a>
+                        <a href="{{ route('locale.switch', 'fr') }}" @click.stop class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-b-xl {{ app()->getLocale() == 'fr' ? 'text-teal-600 font-bold' : '' }}">Français</a>
                     </div>
                 </div>
 
                 <!-- Profile -->
-                <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                <div class="relative" x-data="{ open: false }">
                     <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-10 h-10 rounded-full border-2 border-white shadow-md cursor-pointer object-cover" @click="open = !open">
-                    <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-48 bg-white rounded-xl shadow-lg border z-50" style="display: none;">
+                    <div x-show="open" @click.outside="open = false" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-48 bg-white rounded-xl shadow-lg border z-50" style="display: none;">
                         <div class="p-3 border-b flex items-center gap-3">
                             <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-full object-cover">
                             <div>
@@ -176,18 +176,18 @@
                                 <p class="text-xs text-gray-400">{{ Auth::user()->email }}</p>
                             </div>
                         </div>
-                        <a href="{{ route('profile.index') }}" class="block px-4 py-2 text-sm hover:bg-gray-100">
-                            <i class="fa-regular fa-user {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                        <a href="{{ route('profile.index') }}" @click.stop class="block px-4 py-2 text-sm hover:bg-gray-100">
+                            <i class="fa-regular fa-user {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} pointer-events-none"></i>
                             {{ __('dashboard.nav.profile') }}
                         </a>
-                        <a href="{{ route('dashboard.settings') }}" class="block px-4 py-2 text-sm hover:bg-gray-100">
-                            <i class="fa-solid fa-gear {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                        <a href="{{ route('dashboard.settings') }}" @click.stop class="block px-4 py-2 text-sm hover:bg-gray-100">
+                            <i class="fa-solid fa-gear {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} pointer-events-none"></i>
                             {{ __('dashboard.nav.settings') }}
                         </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="w-full text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} px-4 py-2 text-sm text-red-500 hover:bg-red-50 rounded-b-xl">
-                                <i class="fa-solid fa-right-from-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                                <i class="fa-solid fa-right-from-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} pointer-events-none"></i>
                                 {{ __('dashboard.nav.logout') }}
                             </button>
                         </form>

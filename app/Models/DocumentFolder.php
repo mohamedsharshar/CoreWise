@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class DocumentFolder extends Model
 {
@@ -16,6 +17,7 @@ class DocumentFolder extends Model
         'parent_id',
         'created_by',
         'name',
+        'slug',
         'description',
         'color',
         'icon',
@@ -25,6 +27,17 @@ class DocumentFolder extends Model
     protected $casts = [
         'is_system' => 'boolean',
     ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($folder) {
+            if (empty($folder->slug)) {
+                $folder->slug = Str::slug($folder->name) . '-' . Str::random(6);
+            }
+        });
+    }
 
     /**
      * Get the user that owns the folder.
