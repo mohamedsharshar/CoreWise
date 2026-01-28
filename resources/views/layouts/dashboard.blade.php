@@ -45,8 +45,18 @@
             margin-bottom: 12px;
             transition: all 0.2s;
             font-size: 1.2rem;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            user-select: none;
+            text-decoration: none;
+        }
+        .sidebar-item i,
+        .sidebar-item svg {
+            pointer-events: none;
         }
         .sidebar-item:hover { color: var(--color-active); background: #e2e8f0; }
+        .sidebar-item:active { transform: scale(0.95); }
         .sidebar-item.active {
             background-color: var(--color-active);
             color: white;
@@ -85,6 +95,9 @@
 
         <!-- Menu -->
         <nav class="flex-1 flex flex-col items-center gap-1 w-full">
+            <a href="{{ route('welcome') }}" class="sidebar-item {{ request()->routeIs('welcome') ? 'active' : '' }}" title="{{ __('navbar.home') }}">
+                <i class="fa-solid fa-house"></i>
+            </a>
             <a href="{{ route('dashboard') }}" class="sidebar-item {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
                 <i class="fa-solid fa-table-columns"></i>
             </a>

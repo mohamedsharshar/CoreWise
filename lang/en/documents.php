@@ -3,6 +3,7 @@
 return [
     'title' => 'Documents',
     'documents' => 'Documents',
+    'description' => 'Description',
     'resources_documents' => 'Documents & Files',
     'manage_your_documents' => 'Manage your documents and files',
 

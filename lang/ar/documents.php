@@ -3,6 +3,7 @@
 return [
     'title' => 'المستندات',
     'documents' => 'المستندات',
+    'description' => 'الوصف',
     'resources_documents' => 'المستندات والملفات',
     'manage_your_documents' => 'إدارة مستنداتك وملفاتك',
 
