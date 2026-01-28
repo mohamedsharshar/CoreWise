@@ -152,9 +152,6 @@
 
             <!-- Actions -->
             <div class="flex gap-3 mb-2">
-                <a href="{{ route('settings.index') }}" class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-bold py-2 px-6 rounded-lg shadow-sm transition">
-                    <i class="fa-solid fa-gear {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i> {{ __('profile.settings') }}
-                </a>
                 <a href="{{ route('profile.edit') }}" class="bg-[#00838f] hover:bg-[#006064] text-white font-bold py-2 px-6 rounded-lg shadow-md transition">
                     <i class="fa-solid fa-pen-to-square {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i> {{ __('profile.edit') }}
                 </a>
