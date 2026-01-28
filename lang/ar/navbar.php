@@ -22,6 +22,7 @@ return [
     'profile' => [
         'dashboard' => 'لوحة التحكم',
         'profile' => 'الملف الشخصي',
+        'documents' => 'المستندات',
         'settings' => 'الإعدادات',
         'logout' => 'تسجيل الخروج',
     ],

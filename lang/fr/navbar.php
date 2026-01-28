@@ -22,6 +22,7 @@ return [
     'profile' => [
         'dashboard' => 'Tableau de Bord',
         'profile' => 'Profil',
+        'documents' => 'Documents',
         'settings' => 'Paramètres',
         'logout' => 'Déconnexion',
     ],

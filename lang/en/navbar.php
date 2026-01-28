@@ -22,6 +22,7 @@ return [
     'profile' => [
         'dashboard' => 'Dashboard',
         'profile' => 'Profile',
+        'documents' => 'Documents',
         'settings' => 'Settings',
         'logout' => 'Logout',
     ],

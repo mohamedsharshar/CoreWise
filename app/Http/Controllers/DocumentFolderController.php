@@ -1,0 +1,374 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Document;
+use App\Models\DocumentFolder;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class DocumentFolderController extends Controller
+{
+    /**
+     * Display the documents page.
+     */
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+        $folderId = $request->get('folder');
+        $currentFolder = null;
+        $breadcrumbs = [];
+
+        if ($folderId) {
+            $currentFolder = DocumentFolder::where('user_id', $user->id)
+                ->findOrFail($folderId);
+            $breadcrumbs = $currentFolder->breadcrumbs;
+        }
+
+        // Get folders
+        $folders = DocumentFolder::where('user_id', $user->id)
+            ->where('parent_id', $folderId)
+            ->orderBy('is_system', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Get documents in current folder (or uncategorized if at root)
+        $documents = Document::where('user_id', $user->id)
+            ->where('folder_id', $folderId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Get uncategorized files count
+        $uncategorizedCount = Document::where('user_id', $user->id)
+            ->whereNull('folder_id')
+            ->count();
+
+        return view('documents.index', compact(
+            'folders',
+            'documents',
+            'currentFolder',
+            'breadcrumbs',
+            'uncategorizedCount'
+        ));
+    }
+
+    /**
+     * Store a new folder.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'parent_id' => 'nullable|exists:document_folders,id',
+            'description' => 'nullable|string|max:1000',
+            'color' => 'nullable|string|max:20',
+        ]);
+
+        try {
+            $user = Auth::user();
+
+            // Verify parent belongs to user
+            if ($request->parent_id) {
+                $parent = DocumentFolder::where('user_id', $user->id)
+                    ->findOrFail($request->parent_id);
+            }
+
+            $folder = DocumentFolder::create([
+                'user_id' => $user->id,
+                'parent_id' => $request->parent_id,
+                'created_by' => $user->id,
+                'name' => $request->name,
+                'description' => $request->description,
+                'color' => $request->color ?? '#00838f',
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.folder_created'),
+                'folder' => [
+                    'id' => $folder->id,
+                    'name' => $folder->name,
+                    'color' => $folder->color,
+                    'total_files' => 0,
+                    'formatted_size' => '0 B',
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.folder_create_error'),
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Update a folder.
+     */
+    public function update(Request $request, DocumentFolder $folder): JsonResponse
+    {
+        if ($folder->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        if ($folder->is_system) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.cannot_edit_system_folder'),
+            ], 403);
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string|max:1000',
+            'color' => 'nullable|string|max:20',
+        ]);
+
+        try {
+            $folder->update([
+                'name' => $request->name,
+                'description' => $request->description,
+                'color' => $request->color ?? $folder->color,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.folder_updated'),
+                'folder' => [
+                    'id' => $folder->id,
+                    'name' => $folder->name,
+                    'description' => $folder->description,
+                    'color' => $folder->color,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.folder_update_error'),
+            ], 500);
+        }
+    }
+
+    /**
+     * Delete a folder.
+     */
+    public function destroy(DocumentFolder $folder): JsonResponse
+    {
+        if ($folder->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        if ($folder->is_system) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.cannot_delete_system_folder'),
+            ], 403);
+        }
+
+        try {
+            // Delete all documents in folder
+            foreach ($folder->documents as $document) {
+                if (Storage::disk('public')->exists($document->file_path)) {
+                    Storage::disk('public')->delete($document->file_path);
+                }
+                $document->delete();
+            }
+
+            // Recursively delete child folders
+            foreach ($folder->children as $child) {
+                $this->destroy($child);
+            }
+
+            $folder->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.folder_deleted'),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.folder_delete_error'),
+            ], 500);
+        }
+    }
+
+    /**
+     * Get folder details for sidebar.
+     */
+    public function show(DocumentFolder $folder): JsonResponse
+    {
+        if ($folder->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        return response()->json([
+            'success' => true,
+            'folder' => [
+                'id' => $folder->id,
+                'name' => $folder->name,
+                'description' => $folder->description,
+                'color' => $folder->color,
+                'total_files' => $folder->total_files,
+                'formatted_size' => $folder->formatted_size,
+                'file_types' => $folder->file_types,
+                'created_by' => $folder->creator?->name ?? 'Unknown',
+                'created_at' => $folder->created_at->format('Y/m/d'),
+                'is_system' => $folder->is_system,
+            ],
+        ]);
+    }
+
+    /**
+     * Upload document to folder.
+     */
+    public function uploadDocument(Request $request): JsonResponse
+    {
+        $request->validate([
+            'file' => [
+                'required',
+                'file',
+                'max:10240', // 10MB
+            ],
+            'folder_id' => 'nullable|exists:document_folders,id',
+            'title' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:1000',
+        ]);
+
+        try {
+            $file = $request->file('file');
+            $user = Auth::user();
+
+            // Verify folder belongs to user
+            if ($request->folder_id) {
+                DocumentFolder::where('user_id', $user->id)
+                    ->findOrFail($request->folder_id);
+            }
+
+            // Generate unique filename
+            $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+
+            // Store file
+            $path = $file->storeAs(
+                'documents/' . $user->id,
+                $fileName,
+                'public'
+            );
+
+            // Create document record
+            $document = Document::create([
+                'user_id' => $user->id,
+                'folder_id' => $request->folder_id,
+                'uploaded_by' => $user->id,
+                'title' => $request->title ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
+                'description' => $request->description,
+                'file_name' => $file->getClientOriginalName(),
+                'file_path' => $path,
+                'file_type' => strtolower($file->getClientOriginalExtension()),
+                'file_size' => $file->getSize(),
+                'mime_type' => $file->getMimeType(),
+                'category' => 'other',
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.file_uploaded'),
+                'document' => [
+                    'id' => $document->id,
+                    'title' => $document->title,
+                    'file_name' => $document->file_name,
+                    'file_type' => $document->file_type,
+                    'file_size' => $document->file_size_formatted,
+                    'file_icon' => $document->file_icon,
+                    'file_icon_color' => $document->file_icon_color,
+                    'created_at' => $document->created_at->format('Y/m/d'),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.file_upload_error'),
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Get document details for sidebar.
+     */
+    public function showDocument(Document $document): JsonResponse
+    {
+        if ($document->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        return response()->json([
+            'success' => true,
+            'document' => [
+                'id' => $document->id,
+                'title' => $document->title,
+                'file_name' => $document->file_name,
+                'description' => $document->description,
+                'file_type' => $document->file_type,
+                'file_size' => $document->file_size_formatted,
+                'file_icon' => $document->file_icon,
+                'file_icon_color' => $document->file_icon_color,
+                'uploaded_by' => $document->uploader?->name ?? 'Unknown',
+                'created_at' => $document->created_at->format('Y/m/d'),
+            ],
+        ]);
+    }
+
+    /**
+     * Move document to folder.
+     */
+    public function moveDocument(Request $request, Document $document): JsonResponse
+    {
+        if ($document->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        $request->validate([
+            'folder_id' => 'nullable|exists:document_folders,id',
+        ]);
+
+        try {
+            // Verify folder belongs to user
+            if ($request->folder_id) {
+                DocumentFolder::where('user_id', Auth::id())
+                    ->findOrFail($request->folder_id);
+            }
+
+            $document->update(['folder_id' => $request->folder_id]);
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.file_moved'),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.file_move_error'),
+            ], 500);
+        }
+    }
+}
