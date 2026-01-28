@@ -33,9 +33,15 @@ return [
     'skills' => 'Skills',
     'more_skills' => 'more',
     'add_skills' => 'Add Your Skills',
+    'edit_skills' => 'Edit Skills',
     'no_skills' => 'No skills added yet',
     'no_skills_added' => 'No skills added yet',
-    'skills_placeholder' => 'Type a skill and press Enter or click add',
+    'no_skills_yet' => 'No skills added yet',
+    'skills_placeholder' => 'Type a skill and press Enter',
+    'skills_hint' => 'Click X to remove a skill',
+    'skills_updated' => 'Skills updated successfully',
+    'saving' => 'Saving',
+    'error_saving' => 'Error saving changes',
 
     // Stats
     'vacation_balance' => 'Vacation Balance',

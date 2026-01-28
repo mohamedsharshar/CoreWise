@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -43,15 +44,25 @@ class ProfileController extends Controller
         $validated = $request->validated();
 
         // Handle skills - ensure it's an array or null
-        if (isset($validated['skills'])) {
-            if (is_string($validated['skills'])) {
+        if ($request->has('skills')) {
+            $skills = $request->input('skills');
+            
+            if (is_array($skills)) {
+                // Filter out empty values
+                $skills = array_filter($skills, function($skill) {
+                    return !empty(trim($skill));
+                });
+                $validated['skills'] = !empty($skills) ? array_values($skills) : null;
+            } elseif (is_string($skills)) {
                 // If comma-separated string
-                $validated['skills'] = !empty($validated['skills'])
-                    ? array_map('trim', explode(',', $validated['skills']))
+                $validated['skills'] = !empty($skills)
+                    ? array_map('trim', explode(',', $skills))
                     : null;
-            } elseif (is_array($validated['skills']) && empty($validated['skills'])) {
+            } else {
                 $validated['skills'] = null;
             }
+        } else {
+            $validated['skills'] = null;
         }
 
         $user->fill($validated);
@@ -86,6 +97,40 @@ class ProfileController extends Controller
         $user->update(['avatar' => $path]);
 
         return Redirect::route('profile.index')->with('success', __('profile.avatar_updated'));
+    }
+
+    /**
+     * Update the user's skills via AJAX.
+     */
+    public function updateSkills(Request $request): JsonResponse
+    {
+        try {
+            $request->validate([
+                'skills' => ['nullable', 'array'],
+                'skills.*' => ['string', 'max:100'],
+            ]);
+
+            $user = $request->user();
+            $skills = $request->input('skills', []);
+
+            // Filter out empty skills
+            $skills = array_filter($skills, fn($skill) => !empty(trim($skill)));
+            $skills = array_values($skills); // Re-index array
+
+            $user->skills = empty($skills) ? null : $skills;
+            $user->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => __('profile.skills_updated'),
+                'skills' => $user->fresh()->skills
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**

@@ -110,32 +110,6 @@
         select.form-input {
             cursor: pointer;
         }
-
-        .skill-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.375rem 0.75rem;
-            background: var(--color-primary-light);
-            color: var(--color-primary);
-            border-radius: 9999px;
-            font-size: 0.875rem;
-            font-weight: 500;
-        }
-        .skill-tag button {
-            width: 1.25rem;
-            height: 1.25rem;
-            border-radius: 9999px;
-            background: rgba(0, 131, 143, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-        }
-        .skill-tag button:hover {
-            background: #dc2626;
-            color: white;
-        }
     </style>
 </head>
 <body class="bg-slate-50 relative min-h-screen pb-12">
@@ -403,37 +377,6 @@
                 </div>
             </div>
 
-            {{-- Skills Section --}}
-            <div class="form-section">
-                <h3 class="form-section-title">
-                    <i class="fa-solid fa-lightbulb"></i>
-                    {{ __('profile.skills') }}
-                </h3>
-
-                <div>
-                    <label class="form-label" for="skills_input">{{ __('profile.add_skills') }}</label>
-                    <div class="flex gap-2 mb-4">
-                        <input type="text" id="skills_input" class="form-input flex-1" placeholder="{{ __('profile.skills_placeholder') }}">
-                        <button type="button" onclick="addSkill()" class="px-4 py-2 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
-                    </div>
-
-                    <div id="skills_container" class="flex flex-wrap gap-2 mb-4">
-                        @if($user->skills)
-                            @foreach($user->skills as $index => $skill)
-                                <span class="skill-tag" data-skill="{{ $skill }}">
-                                    {{ $skill }}
-                                    <button type="button" onclick="removeSkill(this)"><i class="fa-solid fa-times text-xs"></i></button>
-                                </span>
-                            @endforeach
-                        @endif
-                    </div>
-
-                    <input type="hidden" name="skills_json" id="skills_json" value="{{ json_encode($user->skills ?? []) }}">
-                </div>
-            </div>
-
             {{-- Action Buttons --}}
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 mt-8 pt-6 border-t">
                 <a href="{{ route('profile.index') }}" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition text-center font-semibold">
@@ -448,92 +391,6 @@
         </form>
 
     </div>
-
-    <script>
-        // Skills management
-        let skills = @json($user->skills ?? []);
-
-        // Ensure skills is an array
-        if (!Array.isArray(skills)) {
-            skills = [];
-        }
-
-        function updateSkillsInput() {
-            document.getElementById('skills_json').value = JSON.stringify(skills);
-        }
-
-        function addSkill() {
-            const input = document.getElementById('skills_input');
-            const skill = input.value.trim();
-
-            if (skill && !skills.includes(skill)) {
-                skills.push(skill);
-                renderSkills();
-                updateSkillsInput();
-                input.value = '';
-            }
-            input.focus();
-        }
-
-        function removeSkill(button) {
-            const tag = button.closest('.skill-tag');
-            const skill = tag.dataset.skill;
-            skills = skills.filter(s => s !== skill);
-            renderSkills();
-            updateSkillsInput();
-        }
-
-        function renderSkills() {
-            const container = document.getElementById('skills_container');
-            if (skills.length === 0) {
-                container.innerHTML = '<p class="text-gray-400 text-sm">{{ __("profile.no_skills_added") }}</p>';
-            } else {
-                container.innerHTML = skills.map(skill => `
-                    <span class="skill-tag" data-skill="${skill}">
-                        ${skill}
-                        <button type="button" onclick="removeSkill(this)"><i class="fa-solid fa-times text-xs"></i></button>
-                    </span>
-                `).join('');
-            }
-        }
-
-        // Allow adding skill with Enter key
-        document.getElementById('skills_input').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                addSkill();
-            }
-        });
-
-        // Form submission - convert skills to array
-        document.querySelector('form').addEventListener('submit', function(e) {
-            // Remove any existing skills inputs
-            const form = e.target;
-            const existingInputs = form.querySelectorAll('input[name="skills[]"]');
-            existingInputs.forEach(input => input.remove());
-
-            // Create hidden inputs for skills array
-            skills.forEach(skill => {
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = 'skills[]';
-                input.value = skill;
-                form.appendChild(input);
-            });
-
-            // If no skills, add an empty array indicator
-            if (skills.length === 0) {
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = 'skills';
-                input.value = '';
-                form.appendChild(input);
-            }
-        });
-
-        // Initial render
-        renderSkills();
-    </script>
 
 </body>
 </html>

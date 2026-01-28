@@ -195,8 +195,8 @@
         <div class="flex items-center gap-3 {{ app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse' }}">
             @auth
                 {{-- Profile Dropdown --}}
-                <div class="relative group">
-                    <button class="flex items-center gap-2 hover:opacity-80 transition">
+                <div class="relative" id="profile-dropdown-container">
+                    <button onclick="toggleProfileDropdown(event)" class="flex items-center gap-2 hover:opacity-80 transition">
                         <div class="relative">
                             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold shadow-md">
                                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
@@ -204,11 +204,11 @@
                             {{-- Green Online Indicator --}}
                             <div class="absolute bottom-0 {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} w-3 h-3 bg-green-500 rounded-full border-2 border-[#E7E9F8]"></div>
                         </div>
-                        <i class="fa-solid fa-chevron-down text-[10px] text-gray-600 hidden md:block"></i>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-gray-600 hidden md:block transition-transform" id="profile-chevron"></i>
                     </button>
 
                     {{-- Profile Dropdown Menu --}}
-                    <div class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[100]">
+                    <div id="profile-dropdown-menu" class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible transition-all duration-200 z-[100]">
                         <div class="p-3">
                             {{-- User Info --}}
                             <div class="px-3 py-3 border-b border-gray-100 mb-2">
@@ -447,4 +447,37 @@
     mobileMenuButton?.addEventListener('click', openMobileMenu);
     mobileMenuClose?.addEventListener('click', closeMobileMenu);
     mobileMenuOverlay?.addEventListener('click', closeMobileMenu);
+
+    // Profile Dropdown Toggle
+    function toggleProfileDropdown(event) {
+        event.stopPropagation();
+        const menu = document.getElementById('profile-dropdown-menu');
+        const chevron = document.getElementById('profile-chevron');
+
+        if (menu.classList.contains('invisible')) {
+            menu.classList.remove('invisible', 'opacity-0');
+            menu.classList.add('visible', 'opacity-100');
+            chevron?.classList.add('rotate-180');
+        } else {
+            menu.classList.add('invisible', 'opacity-0');
+            menu.classList.remove('visible', 'opacity-100');
+            chevron?.classList.remove('rotate-180');
+        }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const container = document.getElementById('profile-dropdown-container');
+        const menu = document.getElementById('profile-dropdown-menu');
+        const chevron = document.getElementById('profile-chevron');
+
+        if (container && !container.contains(event.target)) {
+            menu?.classList.add('invisible', 'opacity-0');
+            menu?.classList.remove('visible', 'opacity-100');
+            chevron?.classList.remove('rotate-180');
+        }
+    });
+
+    // Make function available globally
+    window.toggleProfileDropdown = toggleProfileDropdown;
 </script>

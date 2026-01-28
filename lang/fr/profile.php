@@ -33,9 +33,15 @@ return [
     'skills' => 'Compétences',
     'more_skills' => 'autres',
     'add_skills' => 'Ajoutez Vos Compétences',
+    'edit_skills' => 'Modifier les Compétences',
     'no_skills' => 'Aucune compétence ajoutée',
     'no_skills_added' => 'Aucune compétence ajoutée',
-    'skills_placeholder' => 'Tapez une compétence et appuyez sur Entrée ou cliquez sur ajouter',
+    'no_skills_yet' => 'Aucune compétence ajoutée pour le moment',
+    'skills_placeholder' => 'Tapez une compétence et appuyez sur Entrée',
+    'skills_hint' => 'Cliquez sur X pour supprimer une compétence',
+    'skills_updated' => 'Compétences mises à jour avec succès',
+    'saving' => 'Enregistrement',
+    'error_saving' => 'Erreur lors de l\'enregistrement',
 
     // Stats
     'vacation_balance' => 'Solde de Congés',

@@ -7,6 +7,7 @@
     <title>HR Genie - {{ __('profile.title') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
 
     <!-- Fonts: Almarai + Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -222,36 +223,44 @@
 
                 <!-- Skills Card -->
                 <div class="glass-card p-6">
-                    <h3 class="font-bold text-lg mb-4 border-b pb-2">{{ __('profile.skills') }}</h3>
-                    @if($user->skills && count($user->skills) > 0)
-                        @php
-                            $displaySkills = array_slice($user->skills, 0, 5);
-                            $remainingCount = count($user->skills) - 5;
-                        @endphp
-                        <div class="flex flex-wrap gap-2">
-                            @foreach($displaySkills as $skill)
-                                <span class="px-4 py-2 bg-gray-100 rounded-full text-sm font-semibold text-gray-700 hover:bg-teal-50 hover:text-[#00838f] transition cursor-default">{{ $skill }}</span>
-                            @endforeach
-                            @if($remainingCount > 0)
-                                <button class="px-4 py-2 bg-[#00838f] text-white rounded-full text-sm font-semibold hover:bg-[#006064] transition" onclick="toggleAllSkills()">
-                                    +{{ $remainingCount }} {{ __('profile.more_skills') }}
-                                </button>
-                            @endif
-                        </div>
-                        @if($remainingCount > 0)
-                            <div id="all-skills" class="hidden flex-wrap gap-2 mt-3 pt-3 border-t border-dashed">
-                                @foreach(array_slice($user->skills, 5) as $skill)
-                                    <span class="px-4 py-2 bg-gray-100 rounded-full text-sm font-semibold text-gray-700 hover:bg-teal-50 hover:text-[#00838f] transition cursor-default">{{ $skill }}</span>
+                    <div class="flex items-center justify-between mb-4 border-b pb-2">
+                        <h3 class="font-bold text-lg">{{ __('profile.skills') }}</h3>
+                        <button onclick="openSkillsModal()" class="text-[#00838f] hover:text-[#006064] text-sm font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-pen"></i>
+                            {{ __('profile.edit') }}
+                        </button>
+                    </div>
+                    <div id="skills-display">
+                        @if($user->skills && count($user->skills) > 0)
+                            @php
+                                $displaySkills = array_slice($user->skills, 0, 5);
+                                $remainingCount = count($user->skills) - 5;
+                            @endphp
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($displaySkills as $skill)
+                                    <span class="skill-display-tag px-4 py-2 bg-gray-100 rounded-full text-sm font-semibold text-gray-700 hover:bg-teal-50 hover:text-[#00838f] transition cursor-default">{{ $skill }}</span>
                                 @endforeach
+                                @if($remainingCount > 0)
+                                    <button class="px-4 py-2 bg-[#00838f] text-white rounded-full text-sm font-semibold hover:bg-[#006064] transition" onclick="toggleAllSkills()">
+                                        +{{ $remainingCount }} {{ __('profile.more_skills') }}
+                                    </button>
+                                @endif
                             </div>
+                            @if($remainingCount > 0)
+                                <div id="all-skills" class="hidden flex-wrap gap-2 mt-3 pt-3 border-t border-dashed">
+                                    @foreach(array_slice($user->skills, 5) as $skill)
+                                        <span class="skill-display-tag px-4 py-2 bg-gray-100 rounded-full text-sm font-semibold text-gray-700 hover:bg-teal-50 hover:text-[#00838f] transition cursor-default">{{ $skill }}</span>
+                                    @endforeach
+                                </div>
+                            @endif
+                        @else
+                            <p class="text-gray-400 text-sm" id="no-skills-msg">{{ __('profile.no_skills') }}</p>
+                            <button onclick="openSkillsModal()" class="inline-flex items-center gap-2 mt-3 text-sm text-[#00838f] hover:underline">
+                                <i class="fa-solid fa-plus"></i>
+                                {{ __('profile.add_skills') }}
+                            </button>
                         @endif
-                    @else
-                        <p class="text-gray-400 text-sm">{{ __('profile.no_skills') }}</p>
-                        <a href="{{ route('profile.edit') }}" class="inline-flex items-center gap-2 mt-3 text-sm text-[#00838f] hover:underline">
-                            <i class="fa-solid fa-plus"></i>
-                            {{ __('profile.add_skills') }}
-                        </a>
-                    @endif
+                    </div>
                 </div>
 
             </div>
@@ -335,7 +344,207 @@
         </div>
     </div>
 
+    <!-- Skills Edit Modal -->
+    <div id="skills-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-start justify-center min-h-screen pt-20 px-4 pb-20 text-center sm:block sm:p-0 sm:pt-20">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeSkillsModal()"></div>
+
+            <!-- Modal panel -->
+            <div class="relative inline-block align-top bg-white rounded-2xl text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
+                <div class="bg-white px-6 pt-6 pb-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-900" id="modal-title">
+                            <i class="fa-solid fa-lightbulb text-[#00838f] {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                            {{ __('profile.edit_skills') }}
+                        </h3>
+                        <button onclick="closeSkillsModal()" class="text-gray-400 hover:text-gray-600">
+                            <i class="fa-solid fa-times text-xl"></i>
+                        </button>
+                    </div>
+
+                    <!-- Add skill input -->
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="modal-skill-input" class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f]/20" placeholder="{{ __('profile.skills_placeholder') }}" onkeypress="if(event.key==='Enter'){event.preventDefault();addSkillFromModal();}">
+                        <button type="button" onclick="addSkillFromModal()" class="px-4 py-3 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <!-- Skills container -->
+                    <div id="modal-skills-container" class="flex flex-wrap gap-2 min-h-[100px] max-h-[250px] overflow-y-auto p-3 bg-gray-50 rounded-xl border border-gray-200">
+                        <!-- Skills will be rendered here -->
+                    </div>
+
+                    <p class="text-xs text-gray-400 mt-2">{{ __('profile.skills_hint') }}</p>
+                </div>
+
+                <div class="bg-gray-50 px-6 py-4 flex flex-col-reverse sm:flex-row justify-end gap-3">
+                    <button type="button" onclick="closeSkillsModal()" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition font-semibold">
+                        {{ __('profile.cancel') }}
+                    </button>
+                    <button type="button" onclick="saveSkills()" id="save-skills-btn" class="px-6 py-2 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition font-semibold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i>
+                        {{ __('profile.save') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // Skills management
+        let modalSkills = @json($user->skills ?? []);
+        if (!Array.isArray(modalSkills)) modalSkills = [];
+
+        function openSkillsModal() {
+            document.getElementById('skills-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            renderModalSkills();
+            setTimeout(() => document.getElementById('modal-skill-input').focus(), 100);
+        }
+
+        function closeSkillsModal() {
+            document.getElementById('skills-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function renderModalSkills() {
+            const container = document.getElementById('modal-skills-container');
+            if (modalSkills.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-sm w-full text-center py-4">{{ __("profile.no_skills_added") }}</p>';
+            } else {
+                container.innerHTML = modalSkills.map(skill => `
+                    <span class="inline-flex items-center gap-2 px-4 py-2 bg-[#e0f7fa] text-[#00838f] rounded-full text-sm font-semibold" data-skill="${skill}">
+                        ${skill}
+                        <button type="button" onclick="removeSkillFromModal(this)" class="w-5 h-5 rounded-full bg-[#00838f]/20 hover:bg-red-500 hover:text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-times text-xs"></i>
+                        </button>
+                    </span>
+                `).join('');
+            }
+        }
+
+        function addSkillFromModal() {
+            const input = document.getElementById('modal-skill-input');
+            const skill = input.value.trim();
+
+            if (skill && !modalSkills.includes(skill)) {
+                modalSkills.push(skill);
+                renderModalSkills();
+                input.value = '';
+            }
+            input.focus();
+        }
+
+        function removeSkillFromModal(button) {
+            const tag = button.closest('[data-skill]');
+            const skill = tag.dataset.skill;
+            modalSkills = modalSkills.filter(s => s !== skill);
+            renderModalSkills();
+        }
+
+        function saveSkills() {
+            const btn = document.getElementById('save-skills-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> {{ __("profile.saving") }}...';
+
+            console.log('Saving skills:', modalSkills);
+            console.log('URL:', '{{ route("profile.skills.update") }}');
+
+            fetch('{{ route("profile.skills.update") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ skills: modalSkills })
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                if (!response.ok) {
+                    throw new Error('HTTP error! status: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.success) {
+                    // Update the display
+                    updateSkillsDisplay();
+                    closeSkillsModal();
+                    showSuccessMessage(data.message);
+                } else {
+                    alert(data.message || '{{ __("profile.error_saving") }}');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('{{ __("profile.error_saving") }}: ' + error.message);
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> {{ __("profile.save") }}';
+            });
+        }
+
+        function updateSkillsDisplay() {
+            const container = document.getElementById('skills-display');
+            const allSkillsContainer = document.getElementById('all-skills');
+
+            if (modalSkills.length === 0) {
+                container.innerHTML = `
+                    <p class="text-gray-400 text-sm" id="no-skills-msg">{{ __('profile.no_skills') }}</p>
+                    <button onclick="openSkillsModal()" class="inline-flex items-center gap-2 mt-3 text-sm text-[#00838f] hover:underline">
+                        <i class="fa-solid fa-plus"></i>
+                        {{ __('profile.add_skills') }}
+                    </button>
+                `;
+            } else {
+                const displaySkills = modalSkills.slice(0, 5);
+                const remainingCount = modalSkills.length - 5;
+
+                let html = '<div class="flex flex-wrap gap-2">';
+                displaySkills.forEach(skill => {
+                    html += `<span class="skill-display-tag px-4 py-2 bg-gray-100 rounded-full text-sm font-semibold text-gray-700 hover:bg-teal-50 hover:text-[#00838f] transition cursor-default">${skill}</span>`;
+                });
+
+                if (remainingCount > 0) {
+                    html += `<button class="px-4 py-2 bg-[#00838f] text-white rounded-full text-sm font-semibold hover:bg-[#006064] transition" onclick="toggleAllSkills()">+${remainingCount} {{ __('profile.more_skills') }}</button>`;
+                }
+                html += '</div>';
+
+                if (remainingCount > 0) {
+                    html += '<div id="all-skills" class="hidden flex-wrap gap-2 mt-3 pt-3 border-t border-dashed">';
+                    modalSkills.slice(5).forEach(skill => {
+                        html += `<span class="skill-display-tag px-4 py-2 bg-gray-100 rounded-full text-sm font-semibold text-gray-700 hover:bg-teal-50 hover:text-[#00838f] transition cursor-default">${skill}</span>`;
+                    });
+                    html += '</div>';
+                }
+
+                container.innerHTML = html;
+            }
+        }
+
+        function showSuccessMessage(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3';
+            alertDiv.innerHTML = `
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                alertDiv.style.opacity = '0';
+                alertDiv.style.transition = 'opacity 0.5s';
+                setTimeout(() => alertDiv.remove(), 500);
+            }, 3000);
+        }
+
         // Tab switching
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', function() {

@@ -33,9 +33,15 @@ return [
     'skills' => 'المهارات',
     'more_skills' => 'أخرى',
     'add_skills' => 'أضف مهاراتك',
+    'edit_skills' => 'تعديل المهارات',
     'no_skills' => 'لم تتم إضافة مهارات بعد',
     'no_skills_added' => 'لم تتم إضافة مهارات بعد',
-    'skills_placeholder' => 'اكتب المهارة واضغط Enter أو زر الإضافة',
+    'no_skills_yet' => 'لم تتم إضافة أي مهارات بعد',
+    'skills_placeholder' => 'اكتب المهارة واضغط Enter',
+    'skills_hint' => 'اضغط على X لحذف المهارة',
+    'skills_updated' => 'تم تحديث المهارات بنجاح',
+    'saving' => 'جاري الحفظ',
+    'error_saving' => 'حدث خطأ أثناء الحفظ',
 
     // Stats
     'vacation_balance' => 'رصيد الإجازات',

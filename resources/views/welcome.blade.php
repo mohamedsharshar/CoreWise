@@ -134,5 +134,169 @@
         
     </main>
 
+    {{-- Compliance Section --}}
+    <section class="compliance-section">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <p class="text-[#00838f] font-bold text-sm mb-2 tracking-wide">{{ __('home.compliance.subtitle') }}</p>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-gray-800 leading-tight">{{ __('home.compliance.title') }}</h2>
+                <div class="hidden md:flex justify-center gap-4 mt-8">
+                    <button class="scroll-btn scroll-left w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#00838f] hover:text-[#00838f] transition">
+                        <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}"></i>
+                    </button>
+                    <button class="scroll-btn scroll-right w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#00838f] hover:text-[#00838f] transition">
+                        <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }}"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="cards-scroll-container">
+                {{-- Saudi Arabia --}}
+                <div class="country-card">
+                    <div>
+                        <div class="flex items-center gap-3 mb-6">
+                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050da4bd408ef8efa17a_saudi-flag-32.webp" alt="Saudi Arabia" class="w-8 h-8 rounded-full shadow-sm object-cover">
+                            <span class="font-bold text-gray-500 text-sm">{{ __('navbar.countries.saudi') }}</span>
+                        </div>
+                        <h3 class="text-xl font-black text-gray-800 mb-4 leading-snug">{{ __('home.compliance.saudi.title') }}</h3>
+                        <ul class="card-list">
+                            <li>{{ __('home.compliance.saudi.feature1') }}</li>
+                            <li>{{ __('home.compliance.saudi.feature2') }}</li>
+                            <li>{{ __('home.compliance.saudi.feature3') }}</li>
+                            <li>{{ __('home.compliance.saudi.feature4') }}</li>
+                        </ul>
+                    </div>
+                    <button class="w-full mt-6 border border-gray-300 py-3 rounded-full font-bold text-gray-700 hover:bg-gray-50 transition flex items-center justify-center gap-2 group">
+                        {{ __('home.compliance.read_more') }} <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-xs group-hover:{{ app()->getLocale() == 'ar' ? 'translate-x-1' : '-translate-x-1' }} transition-transform"></i>
+                    </button>
+                </div>
+
+                {{-- UAE --}}
+                <div class="country-card">
+                    <div>
+                        <div class="flex items-center gap-3 mb-6">
+                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050ea0f413f2695ebc39_uae-flag-32.webp" alt="UAE" class="w-8 h-8 rounded-full shadow-sm object-cover">
+                            <span class="font-bold text-gray-500 text-sm">{{ __('navbar.countries.uae') }}</span>
+                        </div>
+                        <h3 class="text-xl font-black text-gray-800 mb-4 leading-snug">{{ __('home.compliance.uae.title') }}</h3>
+                        <ul class="card-list">
+                            <li>{{ __('home.compliance.uae.feature1') }}</li>
+                            <li>{{ __('home.compliance.uae.feature2') }}</li>
+                            <li>{{ __('home.compliance.uae.feature3') }}</li>
+                            <li>{{ __('home.compliance.uae.feature4') }}</li>
+                        </ul>
+                    </div>
+                    <button class="w-full mt-6 border border-gray-300 py-3 rounded-full font-bold text-gray-700 hover:bg-gray-50 transition flex items-center justify-center gap-2 group">
+                        {{ __('home.compliance.read_more') }} <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-xs group-hover:{{ app()->getLocale() == 'ar' ? 'translate-x-1' : '-translate-x-1' }} transition-transform"></i>
+                    </button>
+                </div>
+
+                {{-- Egypt --}}
+                <div class="country-card">
+                    <div>
+                        <div class="flex items-center gap-3 mb-6">
+                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d809a3e529cea2377_egypt-flag-32.webp" alt="Egypt" class="w-8 h-8 rounded-full shadow-sm object-cover">
+                            <span class="font-bold text-gray-500 text-sm">{{ __('navbar.countries.egypt') }}</span>
+                        </div>
+                        <h3 class="text-xl font-black text-gray-800 mb-4 leading-snug">{{ __('home.compliance.egypt.title') }}</h3>
+                        <ul class="card-list">
+                            <li>{{ __('home.compliance.egypt.feature1') }}</li>
+                            <li>{{ __('home.compliance.egypt.feature2') }}</li>
+                            <li>{{ __('home.compliance.egypt.feature3') }}</li>
+                            <li>{{ __('home.compliance.egypt.feature4') }}</li>
+                        </ul>
+                    </div>
+                    <button class="w-full mt-6 border border-gray-300 py-3 rounded-full font-bold text-gray-700 hover:bg-gray-50 transition flex items-center justify-center gap-2 group">
+                        {{ __('home.compliance.read_more') }} <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-xs group-hover:{{ app()->getLocale() == 'ar' ? 'translate-x-1' : '-translate-x-1' }} transition-transform"></i>
+                    </button>
+                </div>
+
+                {{-- Iraq --}}
+                <div class="country-card">
+                    <div>
+                        <div class="flex items-center gap-3 mb-6">
+                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d1c7325da5123cca9_iraq-flag-32.webp" alt="Iraq" class="w-8 h-8 rounded-full shadow-sm object-cover">
+                            <span class="font-bold text-gray-500 text-sm">{{ __('navbar.countries.iraq') }}</span>
+                        </div>
+                        <h3 class="text-xl font-black text-gray-800 mb-4 leading-snug">{{ __('home.compliance.iraq.title') }}</h3>
+                        <ul class="card-list">
+                            <li>{{ __('home.compliance.iraq.feature1') }}</li>
+                            <li>{{ __('home.compliance.iraq.feature2') }}</li>
+                            <li>{{ __('home.compliance.iraq.feature3') }}</li>
+                            <li>{{ __('home.compliance.iraq.feature4') }}</li>
+                        </ul>
+                    </div>
+                    <button class="w-full mt-6 border border-gray-300 py-3 rounded-full font-bold text-gray-700 hover:bg-gray-50 transition flex items-center justify-center gap-2 group">
+                        {{ __('home.compliance.read_more') }} <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-xs group-hover:{{ app()->getLocale() == 'ar' ? 'translate-x-1' : '-translate-x-1' }} transition-transform"></i>
+                    </button>
+                </div>
+
+                {{-- Jordan --}}
+                <div class="country-card">
+                    <div>
+                        <div class="flex items-center gap-3 mb-6">
+                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d75eaf45083632b30_jordan-flag-32.webp" alt="Jordan" class="w-8 h-8 rounded-full shadow-sm object-cover">
+                            <span class="font-bold text-gray-500 text-sm">{{ __('navbar.countries.jordan') }}</span>
+                        </div>
+                        <h3 class="text-xl font-black text-gray-800 mb-4 leading-snug">{{ __('home.compliance.jordan.title') }}</h3>
+                        <ul class="card-list">
+                            <li>{{ __('home.compliance.jordan.feature1') }}</li>
+                            <li>{{ __('home.compliance.jordan.feature2') }}</li>
+                            <li>{{ __('home.compliance.jordan.feature3') }}</li>
+                            <li>{{ __('home.compliance.jordan.feature4') }}</li>
+                        </ul>
+                    </div>
+                    <button class="w-full mt-6 border border-gray-300 py-3 rounded-full font-bold text-gray-700 hover:bg-gray-50 transition flex items-center justify-center gap-2 group">
+                        {{ __('home.compliance.read_more') }} <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-xs group-hover:{{ app()->getLocale() == 'ar' ? 'translate-x-1' : '-translate-x-1' }} transition-transform"></i>
+                    </button>
+                </div>
+
+                {{-- Kuwait --}}
+                <div class="country-card">
+                    <div>
+                        <div class="flex items-center gap-3 mb-6">
+                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d608741b4a2232cd0_kuwait-flag-32.webp" alt="Kuwait" class="w-8 h-8 rounded-full shadow-sm object-cover">
+                            <span class="font-bold text-gray-500 text-sm">{{ __('navbar.countries.kuwait') }}</span>
+                        </div>
+                        <h3 class="text-xl font-black text-gray-800 mb-4 leading-snug">{{ __('home.compliance.kuwait.title') }}</h3>
+                        <ul class="card-list">
+                            <li>{{ __('home.compliance.kuwait.feature1') }}</li>
+                            <li>{{ __('home.compliance.kuwait.feature2') }}</li>
+                            <li>{{ __('home.compliance.kuwait.feature3') }}</li>
+                            <li>{{ __('home.compliance.kuwait.feature4') }}</li>
+                        </ul>
+                    </div>
+                    <button class="w-full mt-6 border border-gray-300 py-3 rounded-full font-bold text-gray-700 hover:bg-gray-50 transition flex items-center justify-center gap-2 group">
+                        {{ __('home.compliance.read_more') }} <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-xs group-hover:{{ app()->getLocale() == 'ar' ? 'translate-x-1' : '-translate-x-1' }} transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Horizontal scroll for compliance cards
+        const scrollContainer = document.querySelector('.cards-scroll-container');
+        const scrollLeft = document.querySelector('.scroll-left');
+        const scrollRight = document.querySelector('.scroll-right');
+        const isRTL = document.documentElement.dir === 'rtl';
+
+        if (scrollLeft && scrollRight && scrollContainer) {
+            scrollLeft.addEventListener('click', () => {
+                scrollContainer.scrollBy({
+                    left: isRTL ? 350 : -350,
+                    behavior: 'smooth'
+                });
+            });
+
+            scrollRight.addEventListener('click', () => {
+                scrollContainer.scrollBy({
+                    left: isRTL ? -350 : 350,
+                    behavior: 'smooth'
+                });
+            });
+        }
+    </script>
+
 </body>
 </html>

@@ -52,8 +52,8 @@ class ProfileUpdateRequest extends FormRequest
             'job_title_en' => ['nullable', 'string', 'max:255'],
             'department' => ['nullable', 'string', 'max:255'],
             'bio' => ['nullable', 'string', 'max:1000'],
-            'skills' => ['nullable', 'array'],
-            'skills.*' => ['string', 'max:100'],
+            'skills' => ['nullable', 'array', 'max:50'],
+            'skills.*' => ['nullable', 'string', 'max:100'],
         ];
     }
 
