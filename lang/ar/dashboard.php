@@ -7,7 +7,7 @@ return [
     'performance' => 'لوحة الأداء',
     'search' => 'بحث',
     'branch' => 'فرع',
-    
+
     // Sidebar
     'tasks' => 'المهام',
     'employees' => 'الموظفين',
@@ -15,7 +15,7 @@ return [
     'attendance' => 'الحضور',
     'documents' => 'المستندات',
     'reports' => 'التقارير',
-    
+
     // Leave Balance
     'leave_balance' => 'رصيد إجازاتك',
     'request_leave' => 'اطلب مغادرة',
@@ -27,13 +27,13 @@ return [
     'day' => 'يوم',
     'hours' => 'ساعة',
     'travel_hours' => 'معاملات تذاكر',
-    
+
     // Quick Actions
     'quick_actions' => 'إجراءات سريعة',
     'my_schedule' => 'جدولي',
     'my_approvals' => 'موافقاتي',
     'view' => 'عرض',
-    
+
     // Attendance
     'todays_movements' => 'حركات الدوام لليوم',
     'check_in' => 'تسجيل الحضور',
@@ -47,7 +47,7 @@ return [
     'lunch_time' => 'وقت الغداء',
     'am' => 'ص',
     'pm' => 'م',
-    
+
     // Who's Out
     'who_in_out' => 'من في إجازة / من يعمل عن بعد',
     'remote_work' => 'عمل عن بعد',
@@ -55,21 +55,52 @@ return [
     'today' => 'اليوم',
     'user_name' => 'مستخدم',
     'january' => 'يناير',
-    
+
     // Birthdays
     'upcoming_birthdays' => 'أعياد الميلاد القادمة',
     'no_birthdays' => 'لا توجد أعياد ميلاد',
     'this_week' => 'هذا الأسبوع',
-    
+
     // Calendar & Events
     'calendar' => 'التقويم',
     'meeting_1' => 'اجتماع مع ياسمين علي',
     'meeting_2' => 'تقرير الحالة الشهري',
     'meeting_3' => 'جلسة مشاركة مع نورة فهد',
     'meeting_4' => 'اجتماع مع خالد المري',
-    
+
     // Stats Cards
     'profile' => 'الملف الشخصي',
     'settings' => 'الإعدادات',
     'chat' => 'المحادثة',
+    'employee' => 'موظف',
+    'this_month' => 'هذا الشهر',
+
+    // Navigation
+    'nav' => [
+        'dashboard' => 'لوحة التحكم',
+        'jobs' => 'الوظائف',
+        'candidates' => 'المرشحين',
+        'documents' => 'المستندات',
+        'chat' => 'المحادثة',
+        'profile' => 'الملف الشخصي',
+        'settings' => 'الإعدادات',
+        'logout' => 'تسجيل الخروج',
+    ],
+
+    // Stats
+    'stats' => [
+        'active_jobs' => 'الوظائف النشطة',
+        'total_candidates' => 'إجمالي المرشحين',
+        'interviews_today' => 'مقابلات اليوم',
+        'hired_this_month' => 'تم توظيفهم هذا الشهر',
+    ],
+
+    // Dashboard Content
+    'recent_applications' => 'آخر الطلبات',
+    'upcoming_interviews' => 'المقابلات القادمة',
+    'view_all' => 'عرض الكل',
+    'candidate' => 'المرشح',
+    'position' => 'المنصب',
+    'status' => 'الحالة',
+    'date' => 'التاريخ',
 ];

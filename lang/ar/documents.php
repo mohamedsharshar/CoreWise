@@ -2,73 +2,117 @@
 
 return [
     'title' => 'المستندات',
-    'resources_documents' => 'الموارد والمستندات',
+    'documents' => 'المستندات',
+    'resources_documents' => 'المستندات والملفات',
+    'manage_your_documents' => 'إدارة مستنداتك وملفاتك',
+
+    // Navigation & Breadcrumbs
     'all_folders' => 'كل المجلدات',
+    'back' => 'رجوع',
+
+    // Actions
+    'new_folder' => 'مجلد جديد',
     'create_folder' => 'إنشاء مجلد',
-    'upload' => 'رفع',
-    'upload_file' => 'رفع ملف',
+    'upload' => 'رفع ملف',
+    'download' => 'تحميل',
+    'rename' => 'إعادة تسمية',
+    'delete' => 'حذف',
+    'move' => 'نقل',
+    'share' => 'مشاركة',
+    'manage_access' => 'إدارة الصلاحيات',
+
+    // Sorting
     'newest_first' => 'الأحدث أولاً',
     'oldest_first' => 'الأقدم أولاً',
     'name_asc' => 'الاسم (أ-ي)',
-    'uncategorized_files' => 'ملفات غير مصنفة',
-    'uncategorized_notice' => 'لديك :count ملف(ات) غير مصنفة تحتاج إلى تنظيم.',
+    'name_desc' => 'الاسم (ي-أ)',
+
+    // Items
+    'folders' => 'المجلدات',
     'files' => 'ملفات',
-    'empty_folder' => 'هذا المجلد فارغ. ابدأ بإنشاء مجلد أو رفع ملف.',
-    'select_item_hint' => 'اختر مجلد أو ملف لعرض تفاصيله',
+    'file' => 'ملف',
+    'folder' => 'مجلد',
 
-    // تفاصيل المجلد
-    'folder_details' => 'تفاصيل المجلد',
-    'folder_overview' => 'نظرة عامة على المجلد',
-    'total_files' => 'إجمالي الملفات',
-    'created_by' => 'أنشأ بواسطة',
-    'created_on' => 'تاريخ الإنشاء',
-    'size' => 'الحجم',
-    'file_types' => 'أنواع الملفات',
-    'description' => 'الوصف',
-    'edit' => 'تعديل',
-    'delete' => 'حذف',
+    // Empty States
+    'no_documents' => 'لا توجد مستندات',
+    'no_files' => 'لا توجد ملفات',
+    'no_folders' => 'لا توجد مجلدات',
+    'start_by_creating_folder' => 'ابدأ بإنشاء مجلد لتنظيم ملفاتك',
+    'create_first_folder' => 'إنشاء أول مجلد',
 
-    // تفاصيل الملف
-    'file_details' => 'تفاصيل الملف',
-    'file_overview' => 'نظرة عامة على الملف',
-    'uploaded_by' => 'رُفع بواسطة',
-    'uploaded_on' => 'تاريخ الرفع',
-    'file_type' => 'نوع الملف',
-    'preview_manage' => 'معاينة وإدارة الوصول',
+    // Uncategorized
+    'uncategorized_files' => 'ملفات غير مصنفة',
+    'uncategorized_notice' => 'لديك :count ملف غير مصنف',
+    'uncategorized_files_notice' => 'لديك ملفات غير مصنفة',
+    'you_have' => 'لديك',
+    'view' => 'عرض',
 
-    // نافذة إنشاء مجلد
+    // Modals
     'folder_name' => 'اسم المجلد',
     'folder_name_placeholder' => 'أدخل اسم المجلد',
-    'folder_description_placeholder' => 'وصف اختياري للمجلد',
-    'folder_color' => 'لون المجلد',
+    'file_name' => 'اسم الملف',
+    'select_file' => 'اختر ملف',
+    'select_files' => 'اختر ملفات',
+    'drag_drop' => 'اسحب وأفلت الملفات هنا',
+    'or' => 'أو',
+    'browse' => 'تصفح',
     'cancel' => 'إلغاء',
+    'save' => 'حفظ',
     'create' => 'إنشاء',
+    'confirm' => 'تأكيد',
+    'close' => 'إغلاق',
 
-    // نافذة الرفع
-    'drag_drop' => 'اسحب وأفلت الملفات هنا أو انقر للتصفح',
-    'max_size' => 'الحد الأقصى لحجم الملف: 10 ميجابايت',
-    'file_title' => 'عنوان الملف (اختياري)',
-    'file_title_placeholder' => 'عنوان مخصص للملف',
-    'file_description_placeholder' => 'وصف اختياري للملف',
-
-    // الرسائل
-    'folder_created' => 'تم إنشاء المجلد بنجاح!',
-    'folder_updated' => 'تم تحديث المجلد بنجاح!',
-    'folder_deleted' => 'تم حذف المجلد بنجاح!',
-    'file_uploaded' => 'تم رفع الملف بنجاح!',
-    'file_deleted' => 'تم حذف الملف بنجاح!',
-    'confirm_delete_folder' => 'هل أنت متأكد من حذف هذا المجلد؟ سيتم نقل جميع الملفات بداخله إلى غير مصنف.',
-    'confirm_delete_file' => 'هل أنت متأكد من حذف هذا الملف؟',
-
-    // إدارة الوصول
-    'manage_access' => 'إدارة الوصول',
-    'access_description' => 'يُمنح المستخدم المحدد الإذن لتعديل هذا المجلد حصرياً، بما في ذلك القدرة على الحذف وإعادة التسمية والمعاينة وتنزيل جميع الملفات الموجودة.',
-    'search_users_placeholder' => 'مثال: Ahmed_elshrief@Cloudora.com',
+    // Access & Permissions
+    'access' => 'الصلاحيات',
+    'public' => 'عام',
+    'private' => 'خاص',
+    'shared' => 'مشترك',
+    'owner' => 'المالك',
+    'can_view' => 'عرض',
+    'can_edit' => 'تعديل',
+    'can_delete' => 'حذف',
+    'add_user' => 'إضافة مستخدم',
+    'search_users' => 'البحث عن مستخدمين',
     'no_users_found' => 'لم يتم العثور على مستخدمين',
-    'access_updated' => 'تم تحديث الوصول بنجاح!',
-    'access_update_error' => 'فشل في تحديث الوصول',
-    'update' => 'تحديث',
-    'unauthorized' => 'ليس لديك صلاحية لتنفيذ هذا الإجراء.',
-    'file_moved' => 'تم نقل الملف بنجاح!',
-    'file_move_error' => 'فشل في نقل الملف',
+
+    // Details Panel
+    'details' => 'التفاصيل',
+    'select_item_hint' => 'اختر ملف أو مجلد لعرض التفاصيل',
+    'type' => 'النوع',
+    'size' => 'الحجم',
+    'created_at' => 'تاريخ الإنشاء',
+    'updated_at' => 'آخر تحديث',
+    'uploaded_by' => 'رفع بواسطة',
+    'created_by' => 'أنشأه',
+
+    // Messages
+    'folder_created' => 'تم إنشاء المجلد بنجاح',
+    'folder_create_error' => 'حدث خطأ أثناء إنشاء المجلد',
+    'folder_updated' => 'تم تحديث المجلد بنجاح',
+    'folder_update_error' => 'حدث خطأ أثناء تحديث المجلد',
+    'folder_deleted' => 'تم حذف المجلد بنجاح',
+    'folder_delete_error' => 'حدث خطأ أثناء حذف المجلد',
+    'file_uploaded' => 'تم رفع الملف بنجاح',
+    'file_upload_error' => 'حدث خطأ أثناء رفع الملف',
+    'file_moved' => 'تم نقل الملف بنجاح',
+    'file_move_error' => 'حدث خطأ أثناء نقل الملف',
+    'file_deleted' => 'تم حذف الملف بنجاح',
+    'file_delete_error' => 'حدث خطأ أثناء حذف الملف',
+    'unauthorized' => 'غير مصرح لك بهذا الإجراء',
+    'cannot_edit_system_folder' => 'لا يمكن تعديل مجلد النظام',
+    'cannot_delete_system_folder' => 'لا يمكن حذف مجلد النظام',
+    'access_updated' => 'تم تحديث الصلاحيات بنجاح',
+    'access_update_error' => 'حدث خطأ أثناء تحديث الصلاحيات',
+
+    // Confirmations
+    'delete_folder_confirm' => 'هل أنت متأكد من حذف هذا المجلد؟',
+    'delete_file_confirm' => 'هل أنت متأكد من حذف هذا الملف؟',
+    'delete_warning' => 'لا يمكن التراجع عن هذا الإجراء',
+
+    // Additional
+    'empty_folder' => 'هذا المجلد فارغ',
+    'upload_file' => 'رفع ملف',
+    'folder_details' => 'تفاصيل المجلد',
+    'folder_overview' => 'نظرة عامة',
+    'total_files' => 'إجمالي الملفات',
 ];

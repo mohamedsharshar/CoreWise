@@ -2,73 +2,117 @@
 
 return [
     'title' => 'Documents',
-    'resources_documents' => 'Resources & Documents',
+    'documents' => 'Documents',
+    'resources_documents' => 'Documents & Files',
+    'manage_your_documents' => 'Manage your documents and files',
+
+    // Navigation & Breadcrumbs
     'all_folders' => 'All Folders',
+    'back' => 'Back',
+
+    // Actions
+    'new_folder' => 'New Folder',
     'create_folder' => 'Create Folder',
     'upload' => 'Upload',
-    'upload_file' => 'Upload File',
+    'download' => 'Download',
+    'rename' => 'Rename',
+    'delete' => 'Delete',
+    'move' => 'Move',
+    'share' => 'Share',
+    'manage_access' => 'Manage Access',
+
+    // Sorting
     'newest_first' => 'Newest First',
     'oldest_first' => 'Oldest First',
     'name_asc' => 'Name (A-Z)',
-    'uncategorized_files' => 'Uncategorized Files',
-    'uncategorized_notice' => 'You have :count uncategorized file(s) that need organization.',
+    'name_desc' => 'Name (Z-A)',
+
+    // Items
+    'folders' => 'Folders',
     'files' => 'files',
-    'empty_folder' => 'This folder is empty. Start by creating a folder or uploading a file.',
-    'select_item_hint' => 'Select a folder or file to see its details',
+    'file' => 'file',
+    'folder' => 'folder',
 
-    // Folder details
-    'folder_details' => 'Folder Details',
-    'folder_overview' => 'Folder Overview',
-    'total_files' => 'Total Files',
-    'created_by' => 'Created By',
-    'created_on' => 'Created On',
-    'size' => 'Size',
-    'file_types' => 'File Types',
-    'description' => 'Description',
-    'edit' => 'Edit',
-    'delete' => 'Delete',
+    // Empty States
+    'no_documents' => 'No documents',
+    'no_files' => 'No files',
+    'no_folders' => 'No folders',
+    'start_by_creating_folder' => 'Start by creating a folder to organize your files',
+    'create_first_folder' => 'Create First Folder',
 
-    // File details
-    'file_details' => 'File Details',
-    'file_overview' => 'File Overview',
-    'uploaded_by' => 'Uploaded By',
-    'uploaded_on' => 'Uploaded On',
-    'file_type' => 'File Type',
-    'preview_manage' => 'Preview & Manage Access',
+    // Uncategorized
+    'uncategorized_files' => 'Uncategorized Files',
+    'uncategorized_notice' => 'You have :count uncategorized files',
+    'uncategorized_files_notice' => 'You have uncategorized files',
+    'you_have' => 'You have',
+    'view' => 'View',
 
-    // Create folder modal
+    // Modals
     'folder_name' => 'Folder Name',
     'folder_name_placeholder' => 'Enter folder name',
-    'folder_description_placeholder' => 'Optional description for the folder',
-    'folder_color' => 'Folder Color',
+    'file_name' => 'File Name',
+    'select_file' => 'Select File',
+    'select_files' => 'Select Files',
+    'drag_drop' => 'Drag and drop files here',
+    'or' => 'or',
+    'browse' => 'Browse',
     'cancel' => 'Cancel',
+    'save' => 'Save',
     'create' => 'Create',
+    'confirm' => 'Confirm',
+    'close' => 'Close',
 
-    // Upload modal
-    'drag_drop' => 'Drag & drop files here or click to browse',
-    'max_size' => 'Max file size: 10MB',
-    'file_title' => 'File Title (Optional)',
-    'file_title_placeholder' => 'Custom title for the file',
-    'file_description_placeholder' => 'Optional description for the file',
+    // Access & Permissions
+    'access' => 'Access',
+    'public' => 'Public',
+    'private' => 'Private',
+    'shared' => 'Shared',
+    'owner' => 'Owner',
+    'can_view' => 'View',
+    'can_edit' => 'Edit',
+    'can_delete' => 'Delete',
+    'add_user' => 'Add User',
+    'search_users' => 'Search users',
+    'no_users_found' => 'No users found',
+
+    // Details Panel
+    'details' => 'Details',
+    'select_item_hint' => 'Select a file or folder to view details',
+    'type' => 'Type',
+    'size' => 'Size',
+    'created_at' => 'Created At',
+    'updated_at' => 'Updated At',
+    'uploaded_by' => 'Uploaded By',
+    'created_by' => 'Created By',
 
     // Messages
-    'folder_created' => 'Folder created successfully!',
-    'folder_updated' => 'Folder updated successfully!',
-    'folder_deleted' => 'Folder deleted successfully!',
-    'file_uploaded' => 'File uploaded successfully!',
-    'file_deleted' => 'File deleted successfully!',
-    'confirm_delete_folder' => 'Are you sure you want to delete this folder? All files inside will be moved to uncategorized.',
-    'confirm_delete_file' => 'Are you sure you want to delete this file?',
+    'folder_created' => 'Folder created successfully',
+    'folder_create_error' => 'Error creating folder',
+    'folder_updated' => 'Folder updated successfully',
+    'folder_update_error' => 'Error updating folder',
+    'folder_deleted' => 'Folder deleted successfully',
+    'folder_delete_error' => 'Error deleting folder',
+    'file_uploaded' => 'File uploaded successfully',
+    'file_upload_error' => 'Error uploading file',
+    'file_moved' => 'File moved successfully',
+    'file_move_error' => 'Error moving file',
+    'file_deleted' => 'File deleted successfully',
+    'file_delete_error' => 'Error deleting file',
+    'unauthorized' => 'Unauthorized action',
+    'cannot_edit_system_folder' => 'Cannot edit system folder',
+    'cannot_delete_system_folder' => 'Cannot delete system folder',
+    'access_updated' => 'Access updated successfully',
+    'access_update_error' => 'Error updating access',
 
-    // Manage Access
-    'manage_access' => 'Manage access',
-    'access_description' => 'The selected user is granted permission to modify this folder exclusively, including the ability to delete, rename, preview, and download all contained files.',
-    'search_users_placeholder' => 'EX: Eliza Maguire@Cloudora.com',
-    'no_users_found' => 'No users found',
-    'access_updated' => 'Access updated successfully!',
-    'access_update_error' => 'Failed to update access',
-    'update' => 'Update',
-    'unauthorized' => 'You are not authorized to perform this action.',
-    'file_moved' => 'File moved successfully!',
-    'file_move_error' => 'Failed to move file',
+    // Confirmations
+    'delete_folder_confirm' => 'Are you sure you want to delete this folder?',
+    'delete_file_confirm' => 'Are you sure you want to delete this file?',
+    'delete_warning' => 'This action cannot be undone',
+
+    // Additional
+    'empty_folder' => 'This folder is empty',
+    'upload_file' => 'Upload File',
+    'folder_details' => 'Folder Details',
+    'folder_overview' => 'Overview',
+    'total_files' => 'Total Files',
 ];

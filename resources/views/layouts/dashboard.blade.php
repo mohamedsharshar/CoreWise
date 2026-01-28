@@ -15,157 +15,178 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
+        :root {
+            --color-bg-body: #f3f6fc;
+            --color-card-bg: #ffffff;
+            --color-text-main: #1e293b;
+            --color-text-sub: #64748b;
+            --color-active: #1e293b;
+            --color-accent: #00cba9;
+        }
+
         body {
             font-family: 'Almarai', sans-serif;
-            background: linear-gradient(135deg, #E7E9F8 0%, #F0E6F0 50%, #E6EBF5 100%);
+            background-color: var(--color-bg-body);
+            color: var(--color-text-main);
         }
+
         .num-font { font-family: 'Inter', sans-serif; }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        /* Sidebar Item */
+        .sidebar-item {
+            width: 45px; height: 45px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 12px;
+            color: #64748b;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            font-size: 1.2rem;
         }
-        .sidebar-link {
-            @apply flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-[#e0f2f1] hover:text-[#00838f] transition-all;
+        .sidebar-item:hover { color: var(--color-active); background: #e2e8f0; }
+        .sidebar-item.active {
+            background-color: var(--color-active);
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 41, 59, 0.2);
         }
-        .sidebar-link.active {
-            @apply bg-[#00838f] text-white shadow-lg;
+
+        /* Dashboard Cards */
+        .dash-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.01);
+            border: 1px solid #ffffff;
         }
-        .sidebar-link.active i {
-            @apply text-white;
+
+        /* Circle Button */
+        .circle-btn {
+            width: 40px; height: 40px; border-radius: 50%; background: white;
+            display: flex; align-items: center; justify-content: center;
+            color: #64748b; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: 0.2s;
         }
+        .circle-btn:hover { color: var(--color-active); transform: scale(1.05); }
     </style>
     @stack('styles')
 </head>
-<body class="min-h-screen">
+<body class="flex {{ app()->getLocale() == 'ar' ? 'flex-row-reverse' : 'flex-row' }} h-screen overflow-hidden">
 
-    <div class="flex min-h-screen">
+    <!-- SIDEBAR (ICON ONLY) -->
+    <aside class="w-20 bg-[#f3f6fc] flex flex-col items-center py-6 shrink-0 z-20">
+        <!-- Brand Icon -->
+        <div class="mb-8">
+            <a href="{{ route('dashboard') }}" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-teal-400 flex items-center justify-center text-white font-bold text-xl shadow-md">
+                <i class="fa-solid fa-layer-group"></i>
+            </a>
+        </div>
 
-        {{-- Sidebar --}}
-        <aside class="w-20 lg:w-64 bg-white/90 backdrop-blur-md border-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }} border-gray-200 fixed h-screen z-40 flex flex-col">
+        <!-- Menu -->
+        <nav class="flex-1 flex flex-col items-center gap-1 w-full">
+            <a href="{{ route('dashboard') }}" class="sidebar-item {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
+                <i class="fa-solid fa-table-columns"></i>
+            </a>
+            <a href="{{ route('dashboard.jobs') }}" class="sidebar-item {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
+                <i class="fa-solid fa-briefcase"></i>
+            </a>
+            <a href="{{ route('dashboard.candidates') }}" class="sidebar-item {{ request()->routeIs('dashboard.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
+                <i class="fa-regular fa-user"></i>
+            </a>
+            <a href="#" class="sidebar-item" title="{{ __('dashboard.payroll') }}">
+                <i class="fa-solid fa-wallet"></i>
+            </a>
+            <a href="#" class="sidebar-item" title="{{ __('dashboard.attendance') }}">
+                <i class="fa-regular fa-clock"></i>
+            </a>
+            <a href="{{ route('dashboard.documents') }}" class="sidebar-item {{ request()->routeIs('dashboard.documents*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.nav.documents') }}">
+                <i class="fa-regular fa-folder"></i>
+            </a>
+            <a href="#" class="sidebar-item" title="{{ __('dashboard.reports') }}">
+                <i class="fa-solid fa-chart-pie"></i>
+            </a>
+        </nav>
 
-            {{-- Logo --}}
-            <div class="p-4 lg:p-6 border-b border-gray-100">
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                    <img src="/images/Hrgenie.svg" alt="HR Genie" class="h-10 w-10">
-                    <span class="hidden lg:block text-xl font-bold text-[#00838f]">HR Genie</span>
-                </a>
+        <!-- Bottom Actions -->
+        <div class="mt-auto flex flex-col items-center gap-2">
+            <a href="#" class="sidebar-item"><i class="fa-regular fa-circle-question"></i></a>
+            <a href="{{ route('dashboard.settings') }}" class="sidebar-item {{ request()->routeIs('dashboard.settings*') ? 'active' : '' }}"><i class="fa-solid fa-gear"></i></a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col h-screen overflow-y-auto px-6 py-6 scroll-smooth">
+
+        <!-- HEADER -->
+        <header class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 mb-8">
+
+            <!-- Welcome & Page Title -->
+            <div class="flex flex-col gap-2">
+                <h1 class="text-3xl font-bold text-gray-800">@yield('page_title', __('dashboard.nav.dashboard'))</h1>
             </div>
 
-            {{-- User Info --}}
-            <div class="p-4 border-b border-gray-100 hidden lg:block">
-                <div class="flex items-center gap-3">
-                    <div class="relative">
-                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold shadow-md">
-                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                        </div>
-                        <div class="absolute bottom-0 {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-bold text-gray-800 truncate">{{ Auth::user()->name }}</p>
-                        <p class="text-xs text-gray-500 truncate">{{ Auth::user()->job_title ?? __('dashboard.employee') }}</p>
-                    </div>
+            <!-- Top Bar Actions -->
+            <div class="flex items-center gap-4 w-full xl:w-auto flex-wrap">
+                <!-- Search -->
+                <div class="relative flex-1 xl:w-80">
+                    <input type="text" placeholder="{{ __('dashboard.search') }}..." class="w-full bg-white border-none rounded-full py-3 px-5 {{ app()->getLocale() == 'ar' ? 'pr-10' : 'pl-10' }} shadow-sm text-sm focus:ring-2 focus:ring-teal-100 outline-none placeholder-gray-400">
+                    <i class="fa-solid fa-magnifying-glass absolute top-3.5 {{ app()->getLocale() == 'ar' ? 'right-4' : 'left-4' }} text-gray-400"></i>
                 </div>
-            </div>
 
-            {{-- Navigation --}}
-            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
-                <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <i class="fa-solid fa-grid-2 text-lg w-6 text-center {{ request()->routeIs('dashboard') ? '' : 'text-[#00838f]' }}"></i>
-                    <span class="hidden lg:block font-semibold">{{ __('dashboard.nav.dashboard') }}</span>
-                </a>
+                <!-- Notification -->
+                <button class="circle-btn relative">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="absolute top-0 {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} w-3 h-3 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
 
-                <a href="{{ route('dashboard.jobs') }}" class="sidebar-link {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}">
-                    <i class="fa-solid fa-briefcase text-lg w-6 text-center {{ request()->routeIs('dashboard.jobs*') ? '' : 'text-[#00838f]' }}"></i>
-                    <span class="hidden lg:block font-semibold">{{ __('dashboard.nav.jobs') }}</span>
-                </a>
-
-                <a href="{{ route('dashboard.candidates') }}" class="sidebar-link {{ request()->routeIs('dashboard.candidates*') ? 'active' : '' }}">
-                    <i class="fa-solid fa-users text-lg w-6 text-center {{ request()->routeIs('dashboard.candidates*') ? '' : 'text-[#00838f]' }}"></i>
-                    <span class="hidden lg:block font-semibold">{{ __('dashboard.nav.candidates') }}</span>
-                </a>
-
-                <a href="{{ route('dashboard.documents') }}" class="sidebar-link {{ request()->routeIs('dashboard.documents*') ? 'active' : '' }}">
-                    <i class="fa-solid fa-folder-open text-lg w-6 text-center {{ request()->routeIs('dashboard.documents*') ? '' : 'text-[#00838f]' }}"></i>
-                    <span class="hidden lg:block font-semibold">{{ __('dashboard.nav.documents') }}</span>
-                </a>
-
-                <a href="{{ route('dashboard.chat') }}" class="sidebar-link {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }}">
-                    <i class="fa-solid fa-comments text-lg w-6 text-center {{ request()->routeIs('dashboard.chat*') ? '' : 'text-[#00838f]' }}"></i>
-                    <span class="hidden lg:block font-semibold">{{ __('dashboard.nav.chat') }}</span>
-                </a>
-
-                <div class="pt-4 border-t border-gray-100 mt-4">
-                    <a href="{{ route('profile.index') }}" class="sidebar-link {{ request()->routeIs('profile*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-user text-lg w-6 text-center {{ request()->routeIs('profile*') ? '' : 'text-[#00838f]' }}"></i>
-                        <span class="hidden lg:block font-semibold">{{ __('dashboard.nav.profile') }}</span>
-                    </a>
-
-                    <a href="{{ route('dashboard.settings') }}" class="sidebar-link {{ request()->routeIs('dashboard.settings*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-gear text-lg w-6 text-center {{ request()->routeIs('dashboard.settings*') ? '' : 'text-[#00838f]' }}"></i>
-                        <span class="hidden lg:block font-semibold">{{ __('dashboard.nav.settings') }}</span>
-                    </a>
-                </div>
-            </nav>
-
-            {{-- Logout --}}
-            <div class="p-4 border-t border-gray-100">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="sidebar-link w-full text-red-500 hover:bg-red-50 hover:text-red-600">
-                        <i class="fa-solid fa-right-from-bracket text-lg w-6 text-center"></i>
-                        <span class="hidden lg:block font-semibold">{{ __('dashboard.nav.logout') }}</span>
+                <!-- Language Switcher -->
+                <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                    <button class="circle-btn" @click="open = !open">
+                        <i class="fa-solid fa-globe"></i>
                     </button>
-                </form>
-            </div>
-        </aside>
-
-        {{-- Main Content --}}
-        <main class="flex-1 {{ app()->getLocale() == 'ar' ? 'mr-20 lg:mr-64' : 'ml-20 lg:ml-64' }}">
-
-            {{-- Top Bar --}}
-            <header class="bg-white/80 backdrop-blur-md border-b border-gray-200 px-6 py-4 sticky top-0 z-30">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-4">
-                        <h1 class="text-xl font-bold text-gray-800">@yield('page_title', __('dashboard.nav.dashboard'))</h1>
+                    <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-32 bg-white rounded-xl shadow-lg border z-50" style="display: none;">
+                        <a href="{{ route('locale.switch', 'ar') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-t-xl {{ app()->getLocale() == 'ar' ? 'text-teal-600 font-bold' : '' }}">العربية</a>
+                        <a href="{{ route('locale.switch', 'en') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 {{ app()->getLocale() == 'en' ? 'text-teal-600 font-bold' : '' }}">English</a>
+                        <a href="{{ route('locale.switch', 'fr') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-b-xl {{ app()->getLocale() == 'fr' ? 'text-teal-600 font-bold' : '' }}">Français</a>
                     </div>
+                </div>
 
-                    <div class="flex items-center gap-4">
-                        {{-- Search --}}
-                        <div class="hidden md:flex items-center gap-2 bg-gray-100 rounded-full px-4 py-2">
-                            <i class="fa-solid fa-search text-gray-400"></i>
-                            <input type="text" placeholder="{{ __('dashboard.search') }}" class="bg-transparent border-none outline-none text-sm w-48">
-                        </div>
-
-                        {{-- Notifications --}}
-                        <button class="relative w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center">
-                            <i class="fa-solid fa-bell text-gray-600"></i>
-                            <span class="absolute top-1 {{ app()->getLocale() == 'ar' ? 'left-1' : 'right-1' }} w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">3</span>
-                        </button>
-
-                        {{-- Language Switcher --}}
-                        <div class="relative group">
-                            <button class="w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center">
-                                <i class="fa-solid fa-globe text-gray-600"></i>
-                            </button>
-                            <div class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-32 bg-white rounded-xl shadow-lg border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-                                <a href="{{ route('locale.switch', 'ar') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 {{ app()->getLocale() == 'ar' ? 'text-[#00838f] font-bold' : '' }}">العربية</a>
-                                <a href="{{ route('locale.switch', 'en') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 {{ app()->getLocale() == 'en' ? 'text-[#00838f] font-bold' : '' }}">English</a>
-                                <a href="{{ route('locale.switch', 'fr') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 {{ app()->getLocale() == 'fr' ? 'text-[#00838f] font-bold' : '' }}">Français</a>
+                <!-- Profile -->
+                <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                    <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-10 h-10 rounded-full border-2 border-white shadow-md cursor-pointer object-cover" @click="open = !open">
+                    <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-48 bg-white rounded-xl shadow-lg border z-50" style="display: none;">
+                        <div class="p-3 border-b flex items-center gap-3">
+                            <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-full object-cover">
+                            <div>
+                                <p class="font-bold text-gray-800 text-sm">{{ Auth::user()->name }}</p>
+                                <p class="text-xs text-gray-400">{{ Auth::user()->email }}</p>
                             </div>
                         </div>
+                        <a href="{{ route('profile.index') }}" class="block px-4 py-2 text-sm hover:bg-gray-100">
+                            <i class="fa-regular fa-user {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                            {{ __('dashboard.nav.profile') }}
+                        </a>
+                        <a href="{{ route('dashboard.settings') }}" class="block px-4 py-2 text-sm hover:bg-gray-100">
+                            <i class="fa-solid fa-gear {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                            {{ __('dashboard.nav.settings') }}
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="w-full text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} px-4 py-2 text-sm text-red-500 hover:bg-red-50 rounded-b-xl">
+                                <i class="fa-solid fa-right-from-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                                {{ __('dashboard.nav.logout') }}
+                            </button>
+                        </form>
                     </div>
                 </div>
-            </header>
-
-            {{-- Page Content --}}
-            <div class="p-6">
-                @yield('content')
             </div>
+        </header>
 
-        </main>
+        <!-- Page Content -->
+        @yield('content')
 
-    </div>
+    </main>
 
     @stack('scripts')
 </body>

@@ -35,20 +35,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Main Dashboard
         Route::get('/', function () {
-            return view('dashboard');
+            return view('dashboard.index');
         })->name('dashboard');
 
         // Jobs
-        Route::view('/jobs', 'jobs.index')->name('jobs.index');
+        Route::view('/jobs', 'jobs.index')->name('dashboard.jobs');
 
         // Candidates
-        Route::view('/candidates', 'candidates.index')->name('candidates.index');
-        
+        Route::view('/candidates', 'candidates.index')->name('dashboard.candidates');
+
         // Chat
-        Route::view('/chat', 'chat.index')->name('chat.index');
+        Route::view('/chat', 'chat.index')->name('dashboard.chat');
 
         // Settings
-        Route::view('/settings', 'settings.index')->name('settings.index');
+        Route::view('/settings', 'settings.index')->name('dashboard.settings');
 
         // Documents Management
         Route::get('/documents', [DocumentFolderController::class, 'index'])->name('dashboard.documents');

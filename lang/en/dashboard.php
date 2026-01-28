@@ -3,8 +3,77 @@
 return [
     'title' => 'Dashboard',
     'welcome' => 'Welcome',
+    'dashboard' => 'Dashboard',
+    'performance' => 'Performance',
+    'search' => 'Search',
+    'branch' => 'Branch',
+
+    // Sidebar
+    'tasks' => 'Tasks',
+    'employees' => 'Employees',
+    'payroll' => 'Payroll',
+    'attendance' => 'Attendance',
+    'documents' => 'Documents',
+    'reports' => 'Reports',
+
+    // Leave Balance
+    'leave_balance' => 'Leave Balance',
+    'request_leave' => 'Request Leave',
+    'annual_leave' => 'Annual Leave',
+    'sick_leave' => 'Sick Leave',
+    'personal_leave' => 'Personal Leave',
+    'work_hours' => 'Work Hours',
+    'days' => 'days',
+    'day' => 'day',
+    'hours' => 'hours',
+    'travel_hours' => 'Travel Tickets',
+
+    // Quick Actions
+    'quick_actions' => 'Quick Actions',
+    'my_schedule' => 'My Schedule',
+    'my_approvals' => 'My Approvals',
+    'view' => 'View',
+
+    // Attendance
+    'todays_movements' => 'Today\'s Attendance',
+    'check_in' => 'Check In',
+    'check_out' => 'Check Out',
+    'lunch' => 'Lunch Break',
+    'break' => 'Smoke Break',
+    'start' => 'Start',
+    'end' => 'End',
+    'check_in_time' => 'Check-in time',
+    'check_out_time' => 'Check-out time',
+    'lunch_time' => 'Lunch time',
+    'am' => 'AM',
+    'pm' => 'PM',
+
+    // Who's Out
+    'who_in_out' => 'Who\'s On Leave / Remote',
+    'remote_work' => 'Remote Work',
+    'on_leave' => 'On Leave',
+    'today' => 'Today',
+    'user_name' => 'User',
+    'january' => 'January',
+
+    // Birthdays
+    'upcoming_birthdays' => 'Upcoming Birthdays',
+    'no_birthdays' => 'No birthdays',
+    'this_week' => 'This week',
+
+    // Calendar & Events
+    'calendar' => 'Calendar',
+    'meeting_1' => 'Meeting with Yasmin Ali',
+    'meeting_2' => 'Monthly Status Report',
+    'meeting_3' => 'Sharing Session with Noura Fahd',
+    'meeting_4' => 'Meeting with Khaled Al-Marri',
+
+    // Stats Cards
+    'profile' => 'Profile',
+    'settings' => 'Settings',
+    'chat' => 'Chat',
     'employee' => 'Employee',
-    'search' => 'Search...',
+    'this_month' => 'This Month',
 
     // Navigation
     'nav' => [
@@ -18,63 +87,20 @@ return [
         'logout' => 'Logout',
     ],
 
-    // Stats Cards
-    'annual_leave' => 'Annual Leave',
-    'sick_leave' => 'Sick Leave',
-    'personal_leave' => 'Personal Leave',
-    'work_hours' => 'Work Hours',
-    'days' => 'days',
-    'hours' => 'hours',
-    'travel_hours' => 'Travel Hours',
-    'remaining' => 'remaining',
-    'used' => 'used',
+    // Stats
+    'stats' => [
+        'active_jobs' => 'Active Jobs',
+        'total_candidates' => 'Total Candidates',
+        'interviews_today' => 'Interviews Today',
+        'hired_this_month' => 'Hired This Month',
+    ],
 
-    // Calendar
-    'calendar' => 'Calendar',
-
-    // Who's Out
-    'whos_out' => 'Who\'s Out',
-    'remote_work' => 'Remote Work',
-    'remote' => 'Remote',
-    'on_leave' => 'On Leave',
-    'sick' => 'Sick',
-    'today' => 'Today',
-    'developer' => 'Developer',
-
-    // Birthdays
-    'upcoming_birthdays' => 'Upcoming Birthdays',
-    'no_birthdays' => 'No birthdays',
-    'this_week' => 'This week',
-    'tomorrow' => 'Tomorrow',
-
-    // Meetings
-    'todays_meetings' => 'Today\'s Meetings',
+    // Dashboard Content
+    'recent_applications' => 'Recent Applications',
+    'upcoming_interviews' => 'Upcoming Interviews',
     'view_all' => 'View All',
-    'team_meeting' => 'Team Meeting',
-    'project_review' => 'Project Review',
-    'conference_room_a' => 'Conference Room A',
-    'online' => 'Online',
-
-    // Who In/Out
-    'who_in_out' => 'Who\'s In / Out',
-
-    // Today's Movements
-    'todays_movements' => 'Today\'s Attendance',
-    'check_in' => 'Check In',
-    'check_out' => 'Check Out',
-    'lunch' => 'Lunch',
-    'start' => 'Start',
-    'check_in_time' => 'Check-in time',
-    'check_out_time' => 'Check-out time',
-    'lunch_time' => 'Lunch time',
-    'current_status' => 'Current Status',
-    'working' => 'Working',
-    'since' => 'Since',
-
-    // Quick Actions
-    'quick_actions' => 'Quick Actions',
-    'profile' => 'Profile',
-    'documents' => 'Documents',
-    'settings' => 'Settings',
-    'chat' => 'Chat',
+    'candidate' => 'Candidate',
+    'position' => 'Position',
+    'status' => 'Status',
+    'date' => 'Date',
 ];

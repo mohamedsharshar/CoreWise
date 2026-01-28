@@ -13,6 +13,20 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class DocumentController extends Controller
 {
     /**
+     * Display a listing of the user's documents.
+     */
+    public function index()
+    {
+        $folders = \App\Models\DocumentFolder::withCount('documents')
+            ->orderBy('order')
+            ->get();
+
+        return view('documents.index', [
+            'folders' => $folders,
+        ]);
+    }
+
+    /**
      * Store a newly uploaded document.
      */
     public function store(Request $request): JsonResponse

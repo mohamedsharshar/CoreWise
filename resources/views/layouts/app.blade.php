@@ -13,10 +13,10 @@
             <div class="p-4 font-bold text-xl">HR Genie</div>
             <nav class="px-2 space-y-1">
                 <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Dashboard</a>
-                <a href="{{ route('jobs.index') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Jobs</a>
-                <a href="{{ route('candidates.index') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Candidates</a>
-                <a href="{{ route('chat.index') }}" class="block px-3 py-2 rounded hover:bg-gray-100">HR Chat</a>
-                <a href="{{ route('settings.index') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Settings</a>
+                <a href="{{ route('dashboard.jobs') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Jobs</a>
+                <a href="{{ route('dashboard.candidates') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Candidates</a>
+                <a href="{{ route('dashboard.chat') }}" class="block px-3 py-2 rounded hover:bg-gray-100">HR Chat</a>
+                <a href="{{ route('dashboard.settings') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Settings</a>
             </nav>
         </aside>
 

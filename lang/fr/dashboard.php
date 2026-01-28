@@ -1,80 +1,106 @@
 <?php
 
 return [
-    'title' => 'Tableau de Bord',
+    'title' => 'Tableau de bord',
     'welcome' => 'Bienvenue',
+    'dashboard' => 'Tableau de bord',
+    'performance' => 'Performance',
+    'search' => 'Rechercher',
+    'branch' => 'Succursale',
+
+    // Sidebar
+    'tasks' => 'Tâches',
+    'employees' => 'Employés',
+    'payroll' => 'Paie',
+    'attendance' => 'Présence',
+    'documents' => 'Documents',
+    'reports' => 'Rapports',
+
+    // Leave Balance
+    'leave_balance' => 'Solde de congés',
+    'request_leave' => 'Demander un congé',
+    'annual_leave' => 'Congé annuel',
+    'sick_leave' => 'Congé maladie',
+    'personal_leave' => 'Congé personnel',
+    'work_hours' => 'Heures de travail',
+    'days' => 'jours',
+    'day' => 'jour',
+    'hours' => 'heures',
+    'travel_hours' => 'Billets de voyage',
+
+    // Quick Actions
+    'quick_actions' => 'Actions rapides',
+    'my_schedule' => 'Mon horaire',
+    'my_approvals' => 'Mes approbations',
+    'view' => 'Voir',
+
+    // Attendance
+    'todays_movements' => 'Présence d\'aujourd\'hui',
+    'check_in' => 'Arrivée',
+    'check_out' => 'Départ',
+    'lunch' => 'Pause déjeuner',
+    'break' => 'Pause cigarette',
+    'start' => 'Commencer',
+    'end' => 'Terminer',
+    'check_in_time' => 'Heure d\'arrivée',
+    'check_out_time' => 'Heure de départ',
+    'lunch_time' => 'Heure du déjeuner',
+    'am' => 'AM',
+    'pm' => 'PM',
+
+    // Who's Out
+    'who_in_out' => 'Qui est en congé / à distance',
+    'remote_work' => 'Travail à distance',
+    'on_leave' => 'En congé',
+    'today' => 'Aujourd\'hui',
+    'user_name' => 'Utilisateur',
+    'january' => 'Janvier',
+
+    // Birthdays
+    'upcoming_birthdays' => 'Anniversaires à venir',
+    'no_birthdays' => 'Pas d\'anniversaires',
+    'this_week' => 'Cette semaine',
+
+    // Calendar & Events
+    'calendar' => 'Calendrier',
+    'meeting_1' => 'Réunion avec Yasmin Ali',
+    'meeting_2' => 'Rapport d\'état mensuel',
+    'meeting_3' => 'Session de partage avec Noura Fahd',
+    'meeting_4' => 'Réunion avec Khaled Al-Marri',
+
+    // Stats Cards
+    'profile' => 'Profil',
+    'settings' => 'Paramètres',
+    'chat' => 'Chat',
     'employee' => 'Employé',
-    'search' => 'Rechercher...',
+    'this_month' => 'Ce Mois',
 
     // Navigation
     'nav' => [
-        'dashboard' => 'Tableau de Bord',
+        'dashboard' => 'Tableau de bord',
         'jobs' => 'Emplois',
         'candidates' => 'Candidats',
         'documents' => 'Documents',
-        'chat' => 'Chat',
+        'chat' => 'Discussion',
         'profile' => 'Profil',
         'settings' => 'Paramètres',
         'logout' => 'Déconnexion',
     ],
 
-    // Stats Cards
-    'annual_leave' => 'Congé Annuel',
-    'sick_leave' => 'Congé Maladie',
-    'personal_leave' => 'Congé Personnel',
-    'work_hours' => 'Heures de Travail',
-    'days' => 'jours',
-    'hours' => 'heures',
-    'travel_hours' => 'Heures de Voyage',
-    'remaining' => 'restant',
-    'used' => 'utilisé',
+    // Stats
+    'stats' => [
+        'active_jobs' => 'Emplois Actifs',
+        'total_candidates' => 'Total Candidats',
+        'interviews_today' => 'Entretiens Aujourd\'hui',
+        'hired_this_month' => 'Embauchés Ce Mois',
+    ],
 
-    // Calendar
-    'calendar' => 'Calendrier',
-
-    // Who's Out
-    'whos_out' => 'Qui est Absent',
-    'remote_work' => 'Travail à Distance',
-    'remote' => 'À distance',
-    'on_leave' => 'En Congé',
-    'sick' => 'Malade',
-    'today' => 'Aujourd\'hui',
-    'developer' => 'Développeur',
-
-    // Birthdays
-    'upcoming_birthdays' => 'Anniversaires à Venir',
-    'no_birthdays' => 'Pas d\'anniversaires',
-    'this_week' => 'Cette semaine',
-    'tomorrow' => 'Demain',
-
-    // Meetings
-    'todays_meetings' => 'Réunions du Jour',
+    // Dashboard Content
+    'recent_applications' => 'Candidatures Récentes',
+    'upcoming_interviews' => 'Entretiens à Venir',
     'view_all' => 'Voir Tout',
-    'team_meeting' => 'Réunion d\'Équipe',
-    'project_review' => 'Revue de Projet',
-    'conference_room_a' => 'Salle de Conférence A',
-    'online' => 'En Ligne',
-
-    // Who In/Out
-    'who_in_out' => 'Qui est Présent / Absent',
-
-    // Today's Movements
-    'todays_movements' => 'Présence du Jour',
-    'check_in' => 'Arrivée',
-    'check_out' => 'Départ',
-    'lunch' => 'Déjeuner',
-    'start' => 'Commencer',
-    'check_in_time' => 'Heure d\'arrivée',
-    'check_out_time' => 'Heure de départ',
-    'lunch_time' => 'Heure du déjeuner',
-    'current_status' => 'Statut Actuel',
-    'working' => 'En Travail',
-    'since' => 'Depuis',
-
-    // Quick Actions
-    'quick_actions' => 'Actions Rapides',
-    'profile' => 'Profil',
-    'documents' => 'Documents',
-    'settings' => 'Paramètres',
-    'chat' => 'Chat',
+    'candidate' => 'Candidat',
+    'position' => 'Poste',
+    'status' => 'Statut',
+    'date' => 'Date',
 ];
