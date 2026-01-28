@@ -8,6 +8,9 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet" />
     
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
     <style>
@@ -38,135 +41,8 @@
         </script>
     @endif
     
-    {{-- Navigation --}}
-    <nav class="fixed w-full bg-white border-b border-gray-200 z-50 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                {{-- Logo --}}
-                <div class="flex items-center">
-                    <a href="/" class="flex items-center">
-                        <img src="/images/logo.png" alt="HR Genie" class="h-10">
-                    </a>
-                </div>
-                
-                {{-- Desktop Menu --}}
-                <div class="hidden lg:flex items-center space-x-8 space-x-reverse">
-                    {{-- Dropdown: HR Software --}}
-                    <div class="relative group">
-                        <button class="flex items-center gap-1 text-gray-700 hover:text-[#0d7e8c] transition font-medium py-2">
-                            برامج الموارد البشرية
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
-                    </div>
-                    
-                    {{-- Dropdown: Resources --}}
-                    <div class="relative group">
-                        <button class="flex items-center gap-1 text-gray-700 hover:text-[#0d7e8c] transition font-medium py-2">
-                            الموارد
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
-                    </div>
-                    
-                    {{-- Dropdown: About Us --}}
-                    <div class="relative group">
-                        <button class="flex items-center gap-1 text-gray-700 hover:text-[#0d7e8c] transition font-medium py-2">
-                            من نحن
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
-                    </div>
-                    
-                    {{-- Dropdown: Marketplace --}}
-                    <div class="relative group">
-                        <button class="flex items-center gap-1 text-gray-700 hover:text-[#0d7e8c] transition font-medium py-2">
-                            السوق
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
-                    </div>
-                    
-                    {{-- Let's Meet --}}
-                    <a href="#contact" class="text-[#0d7e8c] hover:text-[#0a6270] transition font-semibold py-2">
-                        لنلتقي!
-                    </a>
-                </div>
-                
-                {{-- Right Side Actions --}}
-                <div class="flex items-center gap-4">
-                    {{-- Language Selector --}}
-                    <button class="hidden lg:flex items-center gap-2 text-gray-700 hover:text-[#0d7e8c] transition">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span class="font-medium">العربية</span>
-                    </button>
-                    
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="px-6 py-2.5 text-sm font-semibold text-white bg-[#0d7e8c] rounded-full hover:bg-[#0a6270] transition">
-                            لوحة التحكم
-                        </a>
-                    @else
-                        {{-- Login Button --}}
-                        <a href="{{ route('login') }}" class="hidden lg:block px-6 py-2.5 text-sm font-semibold text-gray-700 border border-gray-300 rounded-full hover:border-[#0d7e8c] hover:text-[#0d7e8c] transition">
-                            تسجيل الدخول
-                        </a>
-                        
-                        {{-- Request Demo Button --}}
-                        <a href="{{ route('register') }}" class="px-6 py-2.5 text-sm font-semibold text-white bg-[#0d7e8c] rounded-full hover:bg-[#0a6270] transition shadow-md hover:shadow-lg">
-                            طلب عرض توضيحي
-                        </a>
-                    @endauth
-                    
-                    {{-- Mobile Menu Button --}}
-                    <button class="lg:hidden p-2 text-gray-700 hover:text-[#0d7e8c]" id="mobile-menu-button">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-        
-        {{-- Mobile Menu --}}
-        <div class="hidden lg:hidden border-t border-gray-200" id="mobile-menu">
-            <div class="px-4 py-4 space-y-3">
-                <a href="#features" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-[#0d7e8c] rounded-lg transition">
-                    برامج الموارد البشرية
-                </a>
-                <a href="#modules" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-[#0d7e8c] rounded-lg transition">
-                    الموارد
-                </a>
-                <a href="#pricing" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-[#0d7e8c] rounded-lg transition">
-                    من نحن
-                </a>
-                <a href="#contact" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-[#0d7e8c] rounded-lg transition">
-                    السوق
-                </a>
-                <a href="#contact" class="block px-4 py-2 text-[#0d7e8c] font-semibold hover:bg-gray-50 rounded-lg transition">
-                    لنلتقي!
-                </a>
-                @guest
-                    <a href="{{ route('login') }}" class="block px-4 py-2 text-center text-gray-700 border border-gray-300 rounded-full hover:border-[#0d7e8c] hover:text-[#0d7e8c] transition">
-                        تسجيل الدخول
-                    </a>
-                @endguest
-            </div>
-        </div>
-    </nav>
-    
-    {{-- Mobile Menu Toggle Script --}}
-    <script>
-        document.getElementById('mobile-menu-button')?.addEventListener('click', function() {
-            const menu = document.getElementById('mobile-menu');
-            menu.classList.toggle('hidden');
-        });
-    </script>
+    {{-- Include Navbar Component --}}
+    @include('components.navbar')
 
     {{-- Hero Section --}}
     <section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-[#effdfe] via-white to-[#defbfd]">
