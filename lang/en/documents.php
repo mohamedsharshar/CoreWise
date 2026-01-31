@@ -151,4 +151,9 @@ return [
     'file_save_error' => 'Error saving file',
     'not_editable' => 'This file cannot be edited',
     'download_folder' => 'Download Folder',
+    'content' => 'Content',
+    'code_editor' => 'Code Editor',
+    'markdown_editor' => 'Markdown Editor',
+    'preview' => 'Preview',
+    'create_file' => 'Create File',
 ];

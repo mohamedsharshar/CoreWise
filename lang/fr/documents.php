@@ -151,4 +151,9 @@ return [
     'file_save_error' => 'Erreur lors de l\'enregistrement du fichier',
     'not_editable' => 'Ce fichier ne peut pas être modifié',
     'download_folder' => 'Télécharger le dossier',
+    'content' => 'Contenu',
+    'code_editor' => 'Éditeur de code',
+    'markdown_editor' => 'Éditeur Markdown',
+    'preview' => 'Aperçu',
+    'create_file' => 'Créer un fichier',
 ];

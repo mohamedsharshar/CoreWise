@@ -15,6 +15,98 @@
         border-color: #00838f !important;
         background-color: rgba(0, 131, 143, 0.05);
     }
+    
+    /* Code Editor Styles */
+    #html-content {
+        font-family: 'Courier New', Courier, monospace;
+        line-height: 1.5;
+        tab-size: 4;
+    }
+    
+    #html-content::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    #html-content::-webkit-scrollbar-track {
+        background: #1a1a1a;
+    }
+    
+    #html-content::-webkit-scrollbar-thumb {
+        background: #4a4a4a;
+        border-radius: 4px;
+    }
+    
+    #html-content::-webkit-scrollbar-thumb:hover {
+        background: #5a5a5a;
+    }
+    
+    /* Markdown Preview Styles */
+    #md-preview h1 {
+        font-size: 2em;
+        font-weight: bold;
+        margin-bottom: 0.5em;
+        border-bottom: 2px solid #e5e7eb;
+        padding-bottom: 0.3em;
+    }
+    
+    #md-preview h2 {
+        font-size: 1.5em;
+        font-weight: bold;
+        margin-top: 1em;
+        margin-bottom: 0.5em;
+    }
+    
+    #md-preview h3 {
+        font-size: 1.25em;
+        font-weight: bold;
+        margin-top: 0.8em;
+        margin-bottom: 0.4em;
+    }
+    
+    #md-preview ul, #md-preview ol {
+        margin-left: 1.5em;
+        margin-bottom: 1em;
+    }
+    
+    #md-preview li {
+        margin-bottom: 0.25em;
+    }
+    
+    #md-preview pre {
+        background: #f3f4f6;
+        padding: 1em;
+        border-radius: 0.5em;
+        overflow-x: auto;
+        margin: 1em 0;
+    }
+    
+    #md-preview code {
+        background: #f3f4f6;
+        padding: 0.2em 0.4em;
+        border-radius: 0.25em;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 0.9em;
+    }
+    
+    #md-preview pre code {
+        background: transparent;
+        padding: 0;
+    }
+    
+    #md-preview p {
+        margin-bottom: 1em;
+        line-height: 1.6;
+    }
+    
+    #md-preview a {
+        color: #2563eb;
+        text-decoration: underline;
+    }
+    
+    #md-preview a:hover {
+        color: #1d4ed8;
+    }
 </style>
 @endpush
 
@@ -424,51 +516,150 @@
 
 {{-- Create File Modal --}}
 <div id="create-file-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div class="flex items-start justify-center min-h-screen pt-20 px-4">
+    <div class="flex items-start justify-center min-h-screen pt-10 px-4 pb-10" id="create-file-modal-container">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeCreateFileModal()"></div>
-        <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
-            <h3 class="text-xl font-bold text-gray-900 mb-4">
-                <i class="fa-solid fa-file-circle-plus text-purple-500 {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                {{ __('documents.create_file') }}
-            </h3>
-            <form id="create-file-form">
+        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-6xl max-h-[90vh] overflow-hidden transition-all duration-300" id="create-file-modal-content">
+            <div class="flex items-center justify-between p-6 border-b">
+                <h3 class="text-xl font-bold text-gray-900">
+                    <i class="fa-solid fa-file-circle-plus text-purple-500 {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                    {{ __('documents.create_file') }}
+                </h3>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleFullscreenModal()" class="text-gray-400 hover:text-gray-600 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition" title="Fullscreen">
+                        <i class="fa-solid fa-expand text-lg" id="fullscreen-icon"></i>
+                    </button>
+                    <button type="button" onclick="closeCreateFileModal()" class="text-gray-400 hover:text-gray-600 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition">
+                        <i class="fa-solid fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <form id="create-file-form" class="flex flex-col" style="height: calc(90vh - 140px);">
                 @csrf
                 <input type="hidden" name="folder_id" value="{{ $currentFolder?->id }}">
-                <div class="mb-4">
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_name') }} <span class="text-red-500">*</span></label>
-                    <input type="text" name="name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-purple-500" placeholder="{{ __('documents.file_name_placeholder') }}" required>
-                </div>
-                <div class="mb-4">
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_type') }} <span class="text-red-500">*</span></label>
-                    <div class="grid grid-cols-3 gap-3">
-                        <label class="cursor-pointer">
-                            <input type="radio" name="type" value="txt" class="hidden peer" checked>
-                            <div class="p-3 border-2 border-gray-200 rounded-xl text-center peer-checked:border-purple-500 peer-checked:bg-purple-50 transition">
-                                <i class="fa-solid fa-file-lines text-2xl text-gray-400 peer-checked:text-purple-500"></i>
-                                <p class="text-xs mt-1 font-semibold">TXT</p>
+                <div class="p-6 space-y-4 overflow-y-auto flex-1">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_name') }} <span class="text-red-500">*</span></label>
+                            <input type="text" name="name" id="file-name-input" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-purple-500" placeholder="{{ __('documents.file_name_placeholder') }}" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_type') }} <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="type" value="txt" class="hidden peer" checked onchange="switchFileEditor('txt')">
+                                    <div class="p-3 border-2 border-gray-200 rounded-xl text-center peer-checked:border-purple-500 peer-checked:bg-purple-50 transition">
+                                        <i class="fa-solid fa-file-lines text-2xl text-gray-400 peer-checked:text-purple-500"></i>
+                                        <p class="text-xs mt-1 font-semibold">TXT</p>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="type" value="html" class="hidden peer" onchange="switchFileEditor('html')">
+                                    <div class="p-3 border-2 border-gray-200 rounded-xl text-center peer-checked:border-purple-500 peer-checked:bg-purple-50 transition">
+                                        <i class="fa-brands fa-html5 text-2xl text-gray-400 peer-checked:text-purple-500"></i>
+                                        <p class="text-xs mt-1 font-semibold">HTML</p>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="type" value="md" class="hidden peer" onchange="switchFileEditor('md')">
+                                    <div class="p-3 border-2 border-gray-200 rounded-xl text-center peer-checked:border-purple-500 peer-checked:bg-purple-50 transition">
+                                        <i class="fa-brands fa-markdown text-2xl text-gray-400 peer-checked:text-purple-500"></i>
+                                        <p class="text-xs mt-1 font-semibold">Markdown</p>
+                                    </div>
+                                </label>
                             </div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="type" value="html" class="hidden peer">
-                            <div class="p-3 border-2 border-gray-200 rounded-xl text-center peer-checked:border-purple-500 peer-checked:bg-purple-50 transition">
-                                <i class="fa-brands fa-html5 text-2xl text-gray-400 peer-checked:text-purple-500"></i>
-                                <p class="text-xs mt-1 font-semibold">HTML</p>
+                        </div>
+                    </div>
+
+                    {{-- TXT Editor --}}
+                    <div id="txt-editor" class="editor-container">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.content') }}</label>
+                        <textarea name="content_txt" id="txt-content" class="w-full h-96 p-4 border border-gray-300 rounded-xl focus:outline-none focus:border-purple-500 font-mono text-sm resize-none" placeholder="Enter your text content here..."></textarea>
+                    </div>
+
+                    {{-- HTML Editor --}}
+                    <div id="html-editor" class="editor-container hidden">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-sm font-semibold text-gray-700">{{ __('documents.code_editor') }}</label>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="formatHTMLCode()" class="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Format
+                                </button>
+                                <button type="button" onclick="toggleHTMLPreview()" class="px-3 py-1 text-xs bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition">
+                                    <i class="fa-solid fa-eye mr-1"></i> Preview
+                                </button>
                             </div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="type" value="md" class="hidden peer">
-                            <div class="p-3 border-2 border-gray-200 rounded-xl text-center peer-checked:border-purple-500 peer-checked:bg-purple-50 transition">
-                                <i class="fa-brands fa-markdown text-2xl text-gray-400 peer-checked:text-purple-500"></i>
-                                <p class="text-xs mt-1 font-semibold">Markdown</p>
+                        </div>
+                        <div class="grid grid-cols-1" id="html-editor-grid">
+                            <div class="border border-gray-300 rounded-xl overflow-hidden">
+                                <div class="bg-gray-800 text-white px-4 py-2 text-xs font-mono flex items-center justify-between">
+                                    <span>HTML/CSS/JS Editor</span>
+                                    <span class="text-gray-400">Ctrl+S to save</span>
+                                </div>
+                                <textarea name="content_html" id="html-content" class="w-full h-96 p-4 bg-gray-900 text-green-400 font-mono text-sm resize-none focus:outline-none" placeholder="<!DOCTYPE html>
+<html>
+<head>
+    <title>My Page</title>
+    <style>
+        /* Your CSS here */
+    </style>
+</head>
+<body>
+    <!-- Your HTML here -->
+    
+    <script>
+        // Your JavaScript here
+    </script>
+</body>
+</html>" spellcheck="false"></textarea>
                             </div>
-                        </label>
+                            <div id="html-preview-panel" class="border border-gray-300 rounded-xl overflow-hidden hidden">
+                                <div class="bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700 flex items-center justify-between">
+                                    <span>Live Preview</span>
+                                    <button type="button" onclick="refreshHTMLPreview()" class="text-purple-600 hover:text-purple-700">
+                                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                                    </button>
+                                </div>
+                                <iframe id="html-preview-iframe" class="w-full h-96 bg-white"></iframe>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Markdown Editor --}}
+                    <div id="md-editor" class="editor-container hidden">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-sm font-semibold text-gray-700">{{ __('documents.markdown_editor') }}</label>
+                            <button type="button" onclick="toggleMDPreview()" class="px-3 py-1 text-xs bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition">
+                                <i class="fa-solid fa-eye mr-1"></i> Toggle Preview
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="border border-gray-300 rounded-xl overflow-hidden">
+                                <div class="bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700">Markdown</div>
+                                <textarea name="content_md" id="md-content" class="w-full h-96 p-4 font-mono text-sm resize-none focus:outline-none focus:border-purple-500" placeholder="# Heading 1
+## Heading 2
+
+**Bold text** and *italic text*
+
+- List item 1
+- List item 2
+
+[Link](https://example.com)
+
+```code block```" oninput="updateMDPreview()"></textarea>
+                            </div>
+                            <div class="border border-gray-300 rounded-xl overflow-hidden">
+                                <div class="bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700">Preview</div>
+                                <div id="md-preview" class="h-96 p-4 overflow-y-auto prose prose-sm max-w-none bg-white"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="flex gap-3 justify-end">
+                <div class="flex gap-3 justify-end p-6 border-t bg-gray-50">
                     <button type="button" onclick="closeCreateFileModal()" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition font-semibold">
                         {{ __('documents.cancel') }}
                     </button>
                     <button type="submit" class="px-6 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition font-semibold">
+                        <i class="fa-solid fa-save mr-1"></i>
                         {{ __('documents.create') }}
                     </button>
                 </div>
@@ -549,13 +740,206 @@
     }
 
     // Create File Modal
+    let isFullscreen = false;
+    
     function openCreateFileModal() {
         document.getElementById('create-file-modal').classList.remove('hidden');
+        switchFileEditor('txt'); // Default to TXT editor
     }
     function closeCreateFileModal() {
         document.getElementById('create-file-modal').classList.add('hidden');
         document.getElementById('create-file-form').reset();
+        // Clear all editors
+        document.getElementById('txt-content').value = '';
+        document.getElementById('html-content').value = '';
+        document.getElementById('md-content').value = '';
+        // Reset fullscreen if active
+        if (isFullscreen) {
+            toggleFullscreenModal();
+        }
     }
+
+    function toggleFullscreenModal() {
+        const modalContent = document.getElementById('create-file-modal-content');
+        const modalContainer = document.getElementById('create-file-modal-container');
+        const fullscreenIcon = document.getElementById('fullscreen-icon');
+        
+        isFullscreen = !isFullscreen;
+        
+        if (isFullscreen) {
+            // Enter fullscreen
+            modalContainer.classList.remove('pt-10', 'px-4', 'pb-10');
+            modalContainer.classList.add('p-0');
+            modalContent.classList.remove('max-w-6xl', 'max-h-[90vh]', 'rounded-2xl');
+            modalContent.classList.add('w-full', 'h-screen', 'rounded-none');
+            modalContent.querySelector('form').style.height = 'calc(100vh - 140px)';
+            fullscreenIcon.classList.remove('fa-expand');
+            fullscreenIcon.classList.add('fa-compress');
+        } else {
+            // Exit fullscreen
+            modalContainer.classList.remove('p-0');
+            modalContainer.classList.add('pt-10', 'px-4', 'pb-10');
+            modalContent.classList.remove('w-full', 'h-screen', 'rounded-none');
+            modalContent.classList.add('max-w-6xl', 'max-h-[90vh]', 'rounded-2xl');
+            modalContent.querySelector('form').style.height = 'calc(90vh - 140px)';
+            fullscreenIcon.classList.remove('fa-compress');
+            fullscreenIcon.classList.add('fa-expand');
+        }
+    }
+
+    // ESC key to exit fullscreen
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && isFullscreen) {
+            toggleFullscreenModal();
+        }
+    });
+
+    // Switch between different file editors
+    function switchFileEditor(type) {
+        // Hide all editors
+        document.getElementById('txt-editor').classList.add('hidden');
+        document.getElementById('html-editor').classList.add('hidden');
+        document.getElementById('md-editor').classList.add('hidden');
+        
+        // Show selected editor
+        if (type === 'txt') {
+            document.getElementById('txt-editor').classList.remove('hidden');
+        } else if (type === 'html') {
+            document.getElementById('html-editor').classList.remove('hidden');
+        } else if (type === 'md') {
+            document.getElementById('md-editor').classList.remove('hidden');
+            updateMDPreview(); // Initialize preview
+        }
+    }
+
+    // HTML Editor Functions
+    function toggleHTMLPreview() {
+        const previewPanel = document.getElementById('html-preview-panel');
+        const editorGrid = document.getElementById('html-editor-grid');
+        
+        if (previewPanel.classList.contains('hidden')) {
+            previewPanel.classList.remove('hidden');
+            editorGrid.classList.remove('grid-cols-1');
+            editorGrid.classList.add('grid-cols-2', 'gap-4');
+            refreshHTMLPreview();
+        } else {
+            previewPanel.classList.add('hidden');
+            editorGrid.classList.remove('grid-cols-2', 'gap-4');
+            editorGrid.classList.add('grid-cols-1');
+        }
+    }
+
+    function refreshHTMLPreview() {
+        const htmlContent = document.getElementById('html-content').value;
+        const iframe = document.getElementById('html-preview-iframe');
+        const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+        iframeDoc.open();
+        iframeDoc.write(htmlContent);
+        iframeDoc.close();
+    }
+
+    function formatHTMLCode() {
+        const textarea = document.getElementById('html-content');
+        let code = textarea.value;
+        
+        // Simple formatting (basic indentation)
+        try {
+            // Remove extra whitespace
+            code = code.replace(/>\s+</g, '><');
+            
+            // Add line breaks and indentation
+            let formatted = '';
+            let indent = 0;
+            const tab = '    ';
+            
+            code.split(/(<[^>]+>)/g).forEach(part => {
+                if (part.trim()) {
+                    if (part.match(/^<\/\w/)) {
+                        indent--;
+                    }
+                    
+                    if (part.match(/^<\w[^>]*[^\/]>$/)) {
+                        formatted += tab.repeat(Math.max(0, indent)) + part + '\n';
+                        indent++;
+                    } else if (part.match(/^<\w[^>]*\/>$/)) {
+                        formatted += tab.repeat(Math.max(0, indent)) + part + '\n';
+                    } else if (part.match(/^<\/\w/)) {
+                        formatted += tab.repeat(Math.max(0, indent)) + part + '\n';
+                    } else {
+                        formatted += part;
+                    }
+                }
+            });
+            
+            textarea.value = formatted.trim();
+        } catch (e) {
+            console.error('Format error:', e);
+        }
+    }
+
+    // Markdown Editor Functions
+    function toggleMDPreview() {
+        const mdEditor = document.getElementById('md-editor');
+        const grid = mdEditor.querySelector('.grid');
+        
+        if (grid.classList.contains('grid-cols-2')) {
+            grid.classList.remove('grid-cols-2', 'gap-4');
+            grid.classList.add('grid-cols-1');
+            grid.children[1].classList.add('hidden');
+        } else {
+            grid.classList.remove('grid-cols-1');
+            grid.classList.add('grid-cols-2', 'gap-4');
+            grid.children[1].classList.remove('hidden');
+            updateMDPreview();
+        }
+    }
+
+    function updateMDPreview() {
+        const mdContent = document.getElementById('md-content').value;
+        const preview = document.getElementById('md-preview');
+        
+        // Simple markdown to HTML conversion
+        let html = mdContent
+            // Headers
+            .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+            .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+            .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+            // Bold
+            .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+            // Italic
+            .replace(/\*(.*?)\*/gim, '<em>$1</em>')
+            // Links
+            .replace(/\[(.*?)\]\((.*?)\)/gim, '<a href="$2" class="text-blue-600 hover:underline">$1</a>')
+            // Lists
+            .replace(/^\- (.*$)/gim, '<li>$1</li>')
+            // Code blocks
+            .replace(/```([\s\S]*?)```/gim, '<pre class="bg-gray-100 p-3 rounded-lg overflow-x-auto"><code>$1</code></pre>')
+            // Inline code
+            .replace(/`([^`]+)`/gim, '<code class="bg-gray-100 px-1 rounded">$1</code>')
+            // Line breaks
+            .replace(/\n\n/g, '</p><p>')
+            .replace(/\n/g, '<br>');
+        
+        // Wrap in paragraph if not already wrapped
+        if (!html.startsWith('<')) {
+            html = '<p>' + html + '</p>';
+        }
+        
+        preview.innerHTML = html;
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl+S to save in HTML editor
+        if (e.ctrlKey && e.key === 's') {
+            const htmlEditor = document.getElementById('html-editor');
+            if (!htmlEditor.classList.contains('hidden')) {
+                e.preventDefault();
+                // Focus on submit button or trigger form validation
+                document.querySelector('#create-file-form button[type="submit"]')?.focus();
+            }
+        }
+    });
 
     // Preview Modal
     function openPreviewModal() {

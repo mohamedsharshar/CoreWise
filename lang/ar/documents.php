@@ -151,4 +151,9 @@ return [
     'file_save_error' => 'حدث خطأ أثناء حفظ الملف',
     'not_editable' => 'هذا الملف غير قابل للتعديل',
     'download_folder' => 'تحميل المجلد',
+    'content' => 'المحتوى',
+    'code_editor' => 'محرر الأكواد',
+    'markdown_editor' => 'محرر Markdown',
+    'preview' => 'معاينة',
+    'create_file' => 'إنشاء ملف',
 ];
