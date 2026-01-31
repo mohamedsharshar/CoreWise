@@ -154,6 +154,4 @@ return [
     'content' => 'Contenu',
     'code_editor' => 'Éditeur de code',
     'markdown_editor' => 'Éditeur Markdown',
-    'preview' => 'Aperçu',
-    'create_file' => 'Créer un fichier',
 ];

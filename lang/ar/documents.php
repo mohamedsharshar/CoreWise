@@ -154,6 +154,4 @@ return [
     'content' => 'المحتوى',
     'code_editor' => 'محرر الأكواد',
     'markdown_editor' => 'محرر Markdown',
-    'preview' => 'معاينة',
-    'create_file' => 'إنشاء ملف',
 ];

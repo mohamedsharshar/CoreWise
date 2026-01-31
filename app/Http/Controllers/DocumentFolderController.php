@@ -587,7 +587,7 @@ class DocumentFolderController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'type' => 'required|in:txt,html,md',
+            'type' => 'required|in:txt,html,css,js,json,xml,md,php,py,java,cpp,c,cs,sql,sh,yaml',
             'folder_id' => 'nullable|exists:document_folders,id',
             'content' => 'nullable|string',
         ]);
@@ -663,7 +663,20 @@ class DocumentFolderController extends Controller
         $mimeTypes = [
             'txt' => 'text/plain',
             'html' => 'text/html',
+            'css' => 'text/css',
+            'js' => 'application/javascript',
+            'json' => 'application/json',
+            'xml' => 'application/xml',
             'md' => 'text/markdown',
+            'php' => 'application/x-httpd-php',
+            'py' => 'text/x-python',
+            'java' => 'text/x-java-source',
+            'cpp' => 'text/x-c++src',
+            'c' => 'text/x-csrc',
+            'cs' => 'text/x-csharp',
+            'sql' => 'application/sql',
+            'sh' => 'application/x-sh',
+            'yaml' => 'application/x-yaml',
         ];
         return $mimeTypes[$extension] ?? 'application/octet-stream';
     }
@@ -702,7 +715,7 @@ class DocumentFolderController extends Controller
             ], 403);
         }
 
-        $editableTypes = ['txt', 'html', 'md', 'css', 'js', 'json', 'xml'];
+        $editableTypes = ['txt', 'html', 'md', 'css', 'js', 'json', 'xml', 'php', 'py', 'java', 'cpp', 'c', 'cs', 'sql', 'sh', 'yaml'];
 
         if (!in_array($document->file_type, $editableTypes)) {
             return response()->json([

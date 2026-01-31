@@ -688,12 +688,21 @@
 
 {{-- Edit File Modal --}}
 <div id="edit-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div class="flex items-start justify-center min-h-screen pt-10 px-4 pb-10">
+    <div class="flex items-start justify-center min-h-screen pt-4 px-4 pb-4">
         <div class="fixed inset-0 bg-gray-900 bg-opacity-90 transition-opacity" onclick="closeEditModal()"></div>
-        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] overflow-hidden">
-            <div class="flex items-center justify-between p-4 border-b">
-                <h3 class="text-lg font-bold text-gray-900" id="edit-title">{{ __('documents.edit') }}</h3>
+        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-7xl" style="height: 95vh;">
+            <div class="flex items-center justify-between p-4 border-b bg-gray-50">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-900">{{ __('documents.edit') }}</h3>
+                    <p class="text-xs text-gray-500 mt-1" id="edit-file-name"></p>
+                </div>
                 <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleEditPreview()" id="toggle-preview-btn" class="hidden px-3 py-2 text-sm bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition">
+                        <i class="fa-solid fa-eye mr-1"></i> <span id="preview-btn-text">Show Preview</span>
+                    </button>
+                    <button type="button" onclick="toggleEditFullscreen()" class="px-3 py-2 text-sm bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                        <i class="fa-solid fa-expand mr-1" id="edit-fullscreen-icon"></i> Fullscreen
+                    </button>
                     <button onclick="saveEditedDocument()" class="px-4 py-2 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition font-semibold text-sm">
                         <i class="fa-solid fa-save {{ app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1' }}"></i>
                         {{ __('documents.save') }}
@@ -703,8 +712,32 @@
                     </button>
                 </div>
             </div>
-            <div class="p-4" style="height: calc(90vh - 80px);">
-                <textarea id="edit-content" class="w-full h-full p-4 border border-gray-200 rounded-xl font-mono text-sm resize-none focus:outline-none focus:border-[#00838f]"></textarea>
+            <div class="flex" style="height: calc(95vh - 80px);">
+                <!-- Editor Panel -->
+                <div id="edit-editor-panel" class="flex-1 p-4 border-r transition-all duration-300">
+                    <div class="h-full flex flex-col">
+                        <div class="bg-gray-800 text-white px-4 py-2 text-xs font-mono flex items-center justify-between rounded-t-lg">
+                            <span id="edit-language-label">Code Editor</span>
+                            <span class="text-gray-400">Ctrl+S to save</span>
+                        </div>
+                        <textarea id="edit-content" class="flex-1 p-4 bg-gray-900 text-green-400 font-mono text-sm resize-none focus:outline-none rounded-b-lg" spellcheck="false"></textarea>
+                    </div>
+                </div>
+                
+                <!-- Preview Panel -->
+                <div id="edit-preview-panel" class="hidden flex-1 p-4 bg-gray-50 overflow-auto">
+                    <div class="h-full">
+                        <div class="bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700 rounded-t-lg flex items-center justify-between">
+                            <span>Live Preview</span>
+                            <button type="button" onclick="refreshEditPreview()" class="text-purple-600 hover:text-purple-700">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> Refresh
+                            </button>
+                        </div>
+                        <div id="edit-preview-content" class="bg-white border rounded-b-lg p-4 overflow-auto" style="height: calc(100% - 40px);">
+                            <!-- Preview content will be loaded here -->
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -713,9 +746,12 @@
 @push('scripts')
 <script>
     let selectedItem = { type: null, id: null };
+    let currentEditDocId = null;
+    let currentEditFileType = null;
+    let isEditFullscreen = false;
+    let isPreviewVisible = false;
     let accessUsers = [];
     let deleteTarget = { type: null, id: null };
-    let currentEditDocId = null;
     const currentFolderId = {{ $currentFolder?->id ?? 'null' }};
     const editableTypes = ['txt', 'html', 'md', 'css', 'js', 'json', 'xml'];
     const previewableTypes = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'txt', 'html', 'md'];
@@ -727,6 +763,15 @@
     function closeCreateFolderModal() {
         document.getElementById('create-folder-modal').classList.add('hidden');
         document.getElementById('create-folder-form').reset();
+    }
+    
+    // Create File Modal
+    function openCreateFileModal() {
+        document.getElementById('create-file-modal').classList.remove('hidden');
+    }
+    function closeCreateFileModal() {
+        document.getElementById('create-file-modal').classList.add('hidden');
+        document.getElementById('create-file-form').reset();
     }
 
     // Upload Modal
@@ -950,14 +995,105 @@
         document.getElementById('preview-content').innerHTML = '';
     }
 
-    // Edit Modal
+    // Edit Modal Functions
     function openEditModal() {
         document.getElementById('edit-modal').classList.remove('hidden');
     }
+    
     function closeEditModal() {
         document.getElementById('edit-modal').classList.add('hidden');
         document.getElementById('edit-content').value = '';
         currentEditDocId = null;
+        currentEditFileType = null;
+        isPreviewVisible = false;
+        isEditFullscreen = false;
+        autoPreviewSetup = false;
+        document.getElementById('edit-preview-panel').classList.add('hidden');
+        document.getElementById('edit-editor-panel').classList.remove('w-1/2');
+        document.getElementById('edit-editor-panel').classList.add('flex-1');
+    }
+    
+    function toggleEditFullscreen() {
+        const modal = document.querySelector('#edit-modal > div:nth-child(2)');
+        const icon = document.getElementById('edit-fullscreen-icon');
+        
+        isEditFullscreen = !isEditFullscreen;
+        
+        if (isEditFullscreen) {
+            modal.style.height = '100vh';
+            modal.style.maxWidth = '100%';
+            modal.classList.remove('rounded-2xl');
+            icon.classList.remove('fa-expand');
+            icon.classList.add('fa-compress');
+        } else {
+            modal.style.height = '95vh';
+            modal.style.maxWidth = '7xl';
+            modal.classList.add('rounded-2xl');
+            icon.classList.remove('fa-compress');
+            icon.classList.add('fa-expand');
+        }
+    }
+    
+    function toggleEditPreview() {
+        const previewPanel = document.getElementById('edit-preview-panel');
+        const editorPanel = document.getElementById('edit-editor-panel');
+        const btnText = document.getElementById('preview-btn-text');
+        
+        isPreviewVisible = !isPreviewVisible;
+        
+        if (isPreviewVisible) {
+            previewPanel.classList.remove('hidden');
+            editorPanel.classList.remove('flex-1');
+            editorPanel.classList.add('w-1/2');
+            btnText.textContent = 'Hide Preview';
+            refreshEditPreview();
+        } else {
+            previewPanel.classList.add('hidden');
+            editorPanel.classList.remove('w-1/2');
+            editorPanel.classList.add('flex-1');
+            btnText.textContent = 'Show Preview';
+        }
+    }
+    
+    function refreshEditPreview() {
+        const content = document.getElementById('edit-content').value;
+        const previewContent = document.getElementById('edit-preview-content');
+        
+        if (currentEditFileType === 'html') {
+            // Render HTML in iframe
+            previewContent.innerHTML = '<iframe id="edit-preview-iframe" class="w-full h-full border-0"></iframe>';
+            setTimeout(() => {
+                const iframe = document.getElementById('edit-preview-iframe');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                iframeDoc.open();
+                iframeDoc.write(content);
+                iframeDoc.close();
+            }, 100);
+        } else if (currentEditFileType === 'md') {
+            // Convert Markdown to HTML
+            const htmlContent = convertMarkdownToHTML(content);
+            previewContent.innerHTML = `<div class="prose prose-sm max-w-none">${htmlContent}</div>`;
+        }
+    }
+    
+    // Auto-refresh preview on input (debounced)
+    let previewTimeout;
+    let autoPreviewSetup = false;
+    
+    function setupAutoPreview() {
+        if (autoPreviewSetup) return; // Already setup
+        
+        const textarea = document.getElementById('edit-content');
+        textarea.addEventListener('input', function() {
+            if (isPreviewVisible) {
+                clearTimeout(previewTimeout);
+                previewTimeout = setTimeout(() => {
+                    refreshEditPreview();
+                }, 500); // Refresh after 500ms of no typing
+            }
+        });
+        
+        autoPreviewSetup = true;
     }
 
     // File input handling
@@ -1463,20 +1599,84 @@
         const docName = document.getElementById('document-name-preview')?.textContent;
 
         previewTitle.textContent = docName || '{{ __("documents.preview") }}';
+        previewContent.innerHTML = '<div class="flex items-center justify-center py-8"><i class="fa-solid fa-spinner fa-spin text-3xl text-gray-400"></i></div>';
 
         if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(docType)) {
             previewContent.innerHTML = `<img src="/dashboard/documents/${selectedItem.id}/preview" class="max-w-full max-h-full mx-auto rounded-lg" alt="${docName}">`;
         } else if (docType === 'pdf') {
             previewContent.innerHTML = `<iframe src="/dashboard/documents/${selectedItem.id}/preview" class="w-full h-[70vh] rounded-lg border"></iframe>`;
-        } else if (['txt', 'html', 'md', 'css', 'js', 'json', 'xml'].includes(docType)) {
+        } else if (['txt', 'html', 'md', 'css', 'js', 'json', 'xml', 'php', 'py', 'java', 'cpp', 'c', 'cs', 'sql', 'sh', 'yaml'].includes(docType)) {
             try {
                 const response = await fetch(`/dashboard/documents/${selectedItem.id}/content`);
                 const data = await response.json();
                 if (data.success) {
-                    previewContent.innerHTML = `<pre class="bg-gray-50 p-4 rounded-lg overflow-auto text-sm font-mono whitespace-pre-wrap">${escapeHtml(data.content)}</pre>`;
+                    if (docType === 'html') {
+                        // Show HTML rendered + code tabs
+                        previewContent.innerHTML = `
+                            <div class="space-y-4">
+                                <div class="flex gap-2 border-b">
+                                    <button onclick="switchPreviewTab('rendered')" id="tab-rendered" class="px-4 py-2 font-semibold text-purple-600 border-b-2 border-purple-600">
+                                        <i class="fa-solid fa-eye mr-1"></i> Rendered
+                                    </button>
+                                    <button onclick="switchPreviewTab('code')" id="tab-code" class="px-4 py-2 font-semibold text-gray-500 hover:text-gray-700">
+                                        <i class="fa-solid fa-code mr-1"></i> Code
+                                    </button>
+                                </div>
+                                <div id="preview-rendered" class="border rounded-lg overflow-hidden">
+                                    <iframe id="html-preview-frame" class="w-full h-[60vh] bg-white"></iframe>
+                                </div>
+                                <div id="preview-code" class="hidden">
+                                    <pre class="bg-gray-900 text-green-400 p-4 rounded-lg overflow-auto text-sm font-mono whitespace-pre-wrap max-h-[60vh]">${escapeHtml(data.content)}</pre>
+                                </div>
+                            </div>
+                        `;
+                        // Render HTML in iframe
+                        setTimeout(() => {
+                            const iframe = document.getElementById('html-preview-frame');
+                            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                            iframeDoc.open();
+                            iframeDoc.write(data.content);
+                            iframeDoc.close();
+                        }, 100);
+                    } else if (docType === 'md') {
+                        // Show Markdown rendered + source tabs
+                        const htmlContent = convertMarkdownToHTML(data.content);
+                        previewContent.innerHTML = `
+                            <div class="space-y-4">
+                                <div class="flex gap-2 border-b">
+                                    <button onclick="switchPreviewTab('rendered')" id="tab-rendered" class="px-4 py-2 font-semibold text-purple-600 border-b-2 border-purple-600">
+                                        <i class="fa-solid fa-eye mr-1"></i> Preview
+                                    </button>
+                                    <button onclick="switchPreviewTab('code')" id="tab-code" class="px-4 py-2 font-semibold text-gray-500 hover:text-gray-700">
+                                        <i class="fa-solid fa-code mr-1"></i> Markdown
+                                    </button>
+                                </div>
+                                <div id="preview-rendered" class="prose prose-sm max-w-none p-6 bg-white rounded-lg border max-h-[60vh] overflow-auto">
+                                    ${htmlContent}
+                                </div>
+                                <div id="preview-code" class="hidden">
+                                    <pre class="bg-gray-50 p-4 rounded-lg overflow-auto text-sm font-mono whitespace-pre-wrap max-h-[60vh]">${escapeHtml(data.content)}</pre>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        // Show code with syntax highlighting
+                        const languageLabel = getLanguageLabel(docType);
+                        previewContent.innerHTML = `
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between bg-gray-800 text-white px-4 py-2 rounded-t-lg">
+                                    <span class="font-semibold">${languageLabel}</span>
+                                    <button onclick="copyCodeToClipboard()" class="px-3 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded">
+                                        <i class="fa-solid fa-copy mr-1"></i> Copy
+                                    </button>
+                                </div>
+                                <pre class="bg-gray-900 text-green-400 p-4 rounded-b-lg overflow-auto text-sm font-mono whitespace-pre-wrap max-h-[70vh]" id="code-preview">${escapeHtml(data.content)}</pre>
+                            </div>
+                        `;
+                    }
                 }
             } catch (error) {
-                previewContent.innerHTML = '<p class="text-center text-gray-500">{{ __("documents.preview_error") }}</p>';
+                previewContent.innerHTML = '<p class="text-center text-red-500 py-8">{{ __("documents.preview_error") }}</p>';
             }
         } else {
             previewContent.innerHTML = '<p class="text-center text-gray-500 py-8">{{ __("documents.preview_not_supported") }}</p>';
@@ -1484,11 +1684,86 @@
 
         openPreviewModal();
     }
+    
+    function switchPreviewTab(tab) {
+        const renderedTab = document.getElementById('tab-rendered');
+        const codeTab = document.getElementById('tab-code');
+        const renderedContent = document.getElementById('preview-rendered');
+        const codeContent = document.getElementById('preview-code');
+        
+        if (tab === 'rendered') {
+            renderedTab.classList.add('text-purple-600', 'border-b-2', 'border-purple-600');
+            renderedTab.classList.remove('text-gray-500');
+            codeTab.classList.remove('text-purple-600', 'border-b-2', 'border-purple-600');
+            codeTab.classList.add('text-gray-500');
+            renderedContent.classList.remove('hidden');
+            codeContent.classList.add('hidden');
+        } else {
+            codeTab.classList.add('text-purple-600', 'border-b-2', 'border-purple-600');
+            codeTab.classList.remove('text-gray-500');
+            renderedTab.classList.remove('text-purple-600', 'border-b-2', 'border-purple-600');
+            renderedTab.classList.add('text-gray-500');
+            codeContent.classList.remove('hidden');
+            renderedContent.classList.add('hidden');
+        }
+    }
+    
+    function copyCodeToClipboard() {
+        const code = document.getElementById('code-preview')?.textContent;
+        if (code) {
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Code copied to clipboard!');
+            });
+        }
+    }
+    
+    function convertMarkdownToHTML(md) {
+        let html = md
+            .replace(/^### (.*$)/gim, '<h3 class="text-xl font-bold mt-4 mb-2">$1</h3>')
+            .replace(/^## (.*$)/gim, '<h2 class="text-2xl font-bold mt-6 mb-3">$1</h2>')
+            .replace(/^# (.*$)/gim, '<h1 class="text-3xl font-bold mt-8 mb-4 border-b pb-2">$1</h1>')
+            .replace(/\*\*(.*?)\*\*/gim, '<strong class="font-bold">$1</strong>')
+            .replace(/\*(.*?)\*/gim, '<em class="italic">$1</em>')
+            .replace(/\[(.*?)\]\((.*?)\)/gim, '<a href="$2" class="text-blue-600 hover:underline">$1</a>')
+            .replace(/^\- (.*$)/gim, '<li class="ml-4">$1</li>')
+            .replace(/```([\s\S]*?)```/gim, '<pre class="bg-gray-100 p-3 rounded-lg overflow-x-auto my-2"><code>$1</code></pre>')
+            .replace(/`([^`]+)`/gim, '<code class="bg-gray-100 px-1 py-0.5 rounded text-sm">$1</code>')
+            .replace(/\n\n/g, '</p><p class="mb-4">')
+            .replace(/\n/g, '<br>');
+        
+        if (!html.startsWith('<')) {
+            html = '<p class="mb-4">' + html + '</p>';
+        }
+        
+        return html;
+    }
 
     function escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+    
+    function getLanguageLabel(fileType) {
+        const labels = {
+            'txt': 'Plain Text',
+            'html': 'HTML',
+            'css': 'CSS',
+            'js': 'JavaScript',
+            'json': 'JSON',
+            'xml': 'XML',
+            'md': 'Markdown',
+            'php': 'PHP',
+            'py': 'Python',
+            'java': 'Java',
+            'cpp': 'C++',
+            'c': 'C',
+            'cs': 'C#',
+            'sql': 'SQL',
+            'sh': 'Shell',
+            'yaml': 'YAML'
+        };
+        return labels[fileType] || 'Code';
     }
 
     // Edit document
@@ -1500,10 +1775,35 @@
             const data = await response.json();
 
             if (data.success && data.editable) {
-                document.getElementById('edit-title').textContent = data.document.file_name;
-                document.getElementById('edit-content').value = data.content;
+                // Set basic info
                 currentEditDocId = selectedItem.id;
+                currentEditFileType = data.document.file_type;
+                
+                // Update UI elements
+                document.getElementById('edit-file-name').textContent = data.document.file_name;
+                document.getElementById('edit-language-label').textContent = getLanguageLabel(data.document.file_type);
+                document.getElementById('edit-content').value = data.content;
+                
+                // Show/hide preview button based on file type
+                const previewBtn = document.getElementById('toggle-preview-btn');
+                if (['html', 'md'].includes(data.document.file_type)) {
+                    previewBtn.classList.remove('hidden');
+                } else {
+                    previewBtn.classList.add('hidden');
+                }
+                
+                // Reset preview state
+                isPreviewVisible = false;
+                document.getElementById('edit-preview-panel').classList.add('hidden');
+                document.getElementById('edit-editor-panel').classList.remove('w-1/2');
+                document.getElementById('edit-editor-panel').classList.add('flex-1');
+                document.getElementById('preview-btn-text').textContent = 'Show Preview';
+                
+                // Open modal
                 openEditModal();
+                
+                // Setup auto-preview after modal is visible
+                setTimeout(setupAutoPreview, 100);
             }
         } catch (error) {
             console.error('Error:', error);
@@ -1549,6 +1849,18 @@
         const formData = new FormData(this);
         const submitBtn = this.querySelector('button[type="submit"]');
         const originalText = submitBtn.innerHTML;
+        
+        // Get content based on file type
+        const fileType = formData.get('type');
+        let content = '';
+        
+        if (fileType === 'txt') {
+            content = document.getElementById('txt-content').value;
+        } else if (fileType === 'html') {
+            content = document.getElementById('html-content').value;
+        } else if (fileType === 'md') {
+            content = document.getElementById('md-content').value;
+        }
 
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
@@ -1559,7 +1871,8 @@
                 body: JSON.stringify({
                     name: formData.get('name'),
                     type: formData.get('type'),
-                    folder_id: formData.get('folder_id') || null
+                    folder_id: formData.get('folder_id') || null,
+                    content: content
                 }),
                 headers: {
                     'Content-Type': 'application/json',
@@ -1570,14 +1883,17 @@
 
             const data = await response.json();
             if (data.success) {
+                alert('File created successfully!');
                 closeCreateFileModal();
                 location.reload();
             } else {
+                alert(data.message || 'Error creating file');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
             }
         } catch (error) {
             console.error('Error:', error);
+            alert('Error creating file');
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
         }
