@@ -2093,6 +2093,192 @@ function showNotification(type, message) {
     }, duration);
 }
 
+// ========== BREADCRUMB DROP ZONE ==========
+
+function handleBreadcrumbDragOver(event) {
+    if (!draggedItem) return;
+    
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = 'move';
+    
+    event.currentTarget.classList.add('drag-over');
+    return false;
+}
+
+function handleBreadcrumbDragLeave(event) {
+    event.currentTarget.classList.remove('drag-over');
+}
+
+async function handleBreadcrumbDrop(event) {
+    event.stopPropagation();
+    event.preventDefault();
+    
+    const target = event.currentTarget;
+    target.classList.remove('drag-over');
+    
+    if (!draggedItem) return;
+    
+    const targetFolderId = target.dataset.folderId || null;
+    const itemName = draggedItem.name;
+    const itemTypeText = draggedItem.type === 'folder' ? 'folder' : 'file';
+    
+    // Get target folder name
+    let targetName = targetFolderId ? target.textContent.trim() : 'Root';
+    
+    // Show loading notification
+    showNotification('info', `Moving ${itemTypeText}...`);
+    
+    try {
+        let url, method;
+        
+        if (draggedItem.type === 'folder') {
+            // Move folder
+            url = `/dashboard/folders/${draggedItem.id}/move`;
+            method = 'PATCH';
+        } else {
+            // Move document
+            url = `/dashboard/documents/${draggedItem.id}/move`;
+            method = 'PATCH';
+        }
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                parent_id: targetFolderId,
+                folder_id: targetFolderId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Show success message
+            showNotification('success', `${itemName} moved to ${targetName}`);
+            
+            // Reload page after a short delay
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+        } else {
+            showNotification('error', data.message || 'Error moving item');
+        }
+    } catch (error) {
+        console.error('Error moving item:', error);
+        showNotification('error', 'Error moving item');
+    }
+}
+
+// ========== GRID DROP ZONE ==========
+
+function handleGridDragOver(event) {
+    if (!draggedItem) return;
+    
+    // Only allow drop if we're not over a folder card
+    const target = event.target;
+    const folderCard = target.closest('.folder-card');
+    
+    if (folderCard) {
+        // Let the folder card handle it
+        return;
+    }
+    
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = 'move';
+    
+    const grid = document.getElementById('items-grid');
+    if (grid) {
+        grid.classList.add('drag-over-grid');
+    }
+    
+    return false;
+}
+
+function handleGridDragLeave(event) {
+    // Only remove if we're leaving the grid entirely
+    const relatedTarget = event.relatedTarget;
+    const grid = document.getElementById('items-grid');
+    
+    if (!grid) return;
+    
+    // Check if we're still inside the grid
+    if (!relatedTarget || !grid.contains(relatedTarget)) {
+        grid.classList.remove('drag-over-grid');
+    }
+}
+
+async function handleGridDrop(event) {
+    event.stopPropagation();
+    event.preventDefault();
+    
+    const grid = document.getElementById('items-grid');
+    if (grid) {
+        grid.classList.remove('drag-over-grid');
+    }
+    
+    if (!draggedItem) return;
+    
+    // Get current folder ID from the page
+    const currentFolderId = window.currentFolderId || null;
+    
+    const itemName = draggedItem.name;
+    const itemTypeText = draggedItem.type === 'folder' ? 'folder' : 'file';
+    const targetName = currentFolderId ? 'current folder' : 'Root';
+    
+    // Show loading notification
+    showNotification('info', `Moving ${itemTypeText}...`);
+    
+    try {
+        let url, method;
+        
+        if (draggedItem.type === 'folder') {
+            // Move folder
+            url = `/dashboard/folders/${draggedItem.id}/move`;
+            method = 'PATCH';
+        } else {
+            // Move document
+            url = `/dashboard/documents/${draggedItem.id}/move`;
+            method = 'PATCH';
+        }
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                parent_id: currentFolderId,
+                folder_id: currentFolderId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Show success message
+            showNotification('success', `${itemName} moved to ${targetName}`);
+            
+            // Reload page after a short delay
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+        } else {
+            showNotification('error', data.message || 'Error moving item');
+        }
+    } catch (error) {
+        console.error('Error moving item:', error);
+        showNotification('error', 'Error moving item');
+    }
+}
+
 // ========== FOLDER NAVIGATION ==========
 
 function loadFolder(folderId) {

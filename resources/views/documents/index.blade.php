@@ -74,6 +74,40 @@
         z-index: 10;
     }
 
+    /* Breadcrumb Drop Zone */
+    .drop-zone-breadcrumb {
+        position: relative;
+    }
+    
+    .drop-zone-breadcrumb.drag-over {
+        background-color: rgba(0, 131, 143, 0.2);
+        border: 2px dashed #00838f;
+    }
+    
+    /* Grid Drop Zone */
+    #items-grid.drag-over-grid {
+        background-color: rgba(0, 131, 143, 0.05);
+        border: 3px dashed #00838f;
+        border-radius: 12px;
+    }
+    
+    #items-grid.drag-over-grid::after {
+        content: "Drop here to move to current folder";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #00838f;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: bold;
+        pointer-events: none;
+        z-index: 10;
+        box-shadow: 0 4px 12px rgba(0, 131, 143, 0.3);
+    }
+
     .folder-card:hover {
         transform: translateY(-2px);
     }
@@ -208,16 +242,31 @@
 
             {{-- Actions Bar --}}
             <div class="flex items-center justify-between">
-                {{-- Breadcrumb --}}
+                {{-- Breadcrumb with Drop Zone --}}
                 <div class="flex items-center gap-2 text-[#00838f] font-semibold">
-                    <a href="{{ route('dashboard.documents') }}" class="hover:underline">{{ __('documents.all_folders') }}</a>
+                    <a href="{{ route('dashboard.documents') }}" 
+                       class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb" 
+                       data-folder-id=""
+                       ondragover="handleBreadcrumbDragOver(event)"
+                       ondrop="handleBreadcrumbDrop(event)"
+                       ondragleave="handleBreadcrumbDragLeave(event)">
+                        <i class="fa-solid fa-home mr-1"></i>
+                        {{ __('documents.all_folders') }}
+                    </a>
                     @foreach($breadcrumbs ?? [] as $crumb)
                         @if(isset($crumb['id']) && isset($crumb['name']))
                             <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }} text-gray-400 text-xs mx-1"></i>
                             @if($loop->last)
-                                <span>{{ $crumb['name'] }}</span>
+                                <span class="px-3 py-2">{{ $crumb['name'] }}</span>
                             @else
-                                <a href="{{ route('dashboard.documents', ['folder' => $crumb['id']]) }}" class="hover:underline">{{ $crumb['name'] }}</a>
+                                <a href="{{ route('dashboard.documents', ['folder' => $crumb['id']]) }}" 
+                                   class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
+                                   data-folder-id="{{ $crumb['id'] }}"
+                                   ondragover="handleBreadcrumbDragOver(event)"
+                                   ondrop="handleBreadcrumbDrop(event)"
+                                   ondragleave="handleBreadcrumbDragLeave(event)">
+                                    {{ $crumb['name'] }}
+                                </a>
                             @endif
                         @endif
                     @endforeach
@@ -253,7 +302,11 @@
         </div>
 
         {{-- Folders Grid --}}
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4" id="items-grid">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 min-h-[400px]" 
+             id="items-grid"
+             ondragover="handleGridDragOver(event)"
+             ondrop="handleGridDrop(event)"
+             ondragleave="handleGridDragLeave(event)">
             {{-- Folders --}}
             @foreach($folders as $folder)
                 <div class="folder-card cursor-pointer group relative" 
