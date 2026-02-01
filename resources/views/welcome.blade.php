@@ -17,6 +17,21 @@
     
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Global Link Fix - Prevent double-click issues */
+        a, button {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            position: relative;
+        }
+        a *, button * {
+            pointer-events: none !important;
+        }
+        form button {
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body class="flex flex-col min-h-screen text-gray-800">
     

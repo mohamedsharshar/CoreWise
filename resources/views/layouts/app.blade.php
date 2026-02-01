@@ -1,10 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'HR Genie')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        /* Global Link Fix - Prevent double-click issues */
+        a, button {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        /* Prevent click delay on mobile */
+        * {
+            touch-action: manipulation;
+        }
+    </style>
 </head>
 <body class="bg-gray-50 text-gray-900">
     <div class="min-h-screen flex">

@@ -3,35 +3,23 @@
 @tailwind utilities;
 
 /* ============================================
-   GLOBAL LINK FIX - Prevent Double-Click Issues
+   GLOBAL FIX - Prevent Double-Click Issues
    ============================================ */
 
-/* Remove tap highlight and optimize touch handling */
-a, button, [role="button"], [type="button"], [type="submit"] {
-    -webkit-tap-highlight-color: transparent;
+/* Apply touch manipulation to all elements */
+* {
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Optimize links and buttons */
+a, button, [role="button"], [type="button"], [type="submit"] {
     cursor: pointer;
 }
 
-/* Prevent icons from capturing click events */
-a > i, a > svg, a > img,
-button > i, button > svg, button > img,
-a > span > i, a > span > svg,
-button > span > i, button > span > svg,
-a span, button span,
-.fa, .fas, .far, .fab, .fal, .fad {
-    pointer-events: none;
-}
-
-/* Ensure links inside dropdowns work properly */
-[x-data] a, [x-data] button {
-    position: relative;
-    z-index: 1;
-}
-
-/* Fix for Alpine.js dropdown links */
-.dropdown-link, .nav-link, .sidebar-link {
-    pointer-events: auto !important;
+/* Ensure form buttons work properly */
+form button {
+    cursor: pointer;
 }
 
 /* ============================================ */

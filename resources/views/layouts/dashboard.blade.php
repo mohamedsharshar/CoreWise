@@ -34,10 +34,10 @@
         a, button {
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
+            position: relative;
         }
-        a > i, a > svg, button > i, button > svg,
-        a > span > i, a > span > svg {
-            pointer-events: none;
+        a *, button * {
+            pointer-events: none !important;
         }
 
         .num-font { font-family: 'Inter', sans-serif; }
@@ -60,10 +60,10 @@
             touch-action: manipulation;
             user-select: none;
             text-decoration: none;
+            position: relative;
         }
-        .sidebar-item i,
-        .sidebar-item svg {
-            pointer-events: none;
+        .sidebar-item * {
+            pointer-events: none !important;
         }
         .sidebar-item:hover { color: var(--color-active); background: #e2e8f0; }
         .sidebar-item:active { transform: scale(0.95); }
@@ -87,6 +87,10 @@
             width: 40px; height: 40px; border-radius: 50%; background: white;
             display: flex; align-items: center; justify-content: center;
             color: #64748b; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: 0.2s;
+            position: relative;
+        }
+        .circle-btn * {
+            pointer-events: none !important;
         }
         .circle-btn:hover { color: var(--color-active); transform: scale(1.05); }
     </style>
@@ -116,6 +120,12 @@
             </a>
             <a href="{{ route('dashboard.candidates') }}" class="sidebar-item {{ request()->routeIs('dashboard.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
                 <i class="fa-regular fa-user"></i>
+            </a>
+            <a href="{{ route('dashboard.chat') }}" class="sidebar-item {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }}" title="HR Genie Chatbot">
+                <i class="fa-solid fa-robot"></i>
+            </a>
+            <a href="#" class="sidebar-item" title="OCR - Upload and Extract">
+                <i class="fa-solid fa-file-image"></i>
             </a>
             <a href="#" class="sidebar-item" title="{{ __('dashboard.payroll') }}">
                 <i class="fa-solid fa-wallet"></i>
