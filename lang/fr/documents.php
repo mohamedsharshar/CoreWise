@@ -154,4 +154,7 @@ return [
     'content' => 'Contenu',
     'code_editor' => 'Éditeur de code',
     'markdown_editor' => 'Éditeur Markdown',
+    'folder_empty' => 'Le dossier est vide et ne contient aucun fichier à télécharger',
+    'zip_create_error' => 'Erreur lors de la création du fichier ZIP',
+    'save_success' => 'Enregistré avec succès',
 ];

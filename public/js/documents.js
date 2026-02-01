@@ -105,7 +105,6 @@ function initMonaco(callback) {
 
     require(['vs/editor/editor.main'], function() {
         monacoLoaded = true;
-        console.log('Monaco Editor loaded successfully');
 
         // Define custom dark theme with green text
         monaco.editor.defineTheme('custom-dark', {
@@ -138,15 +137,10 @@ function initMonaco(callback) {
 
 function createMonacoEditor(containerId, options = {}) {
     const container = document.getElementById(containerId);
-    console.log('Creating Monaco editor in container:', containerId, container);
 
     if (!container) {
-        console.error('Container not found:', containerId);
         return null;
     }
-
-    // Ensure container has dimensions and is visible
-    console.log('Container dimensions:', container.offsetWidth, container.offsetHeight);
 
     // Make sure container is interactive
     container.style.pointerEvents = 'auto';
@@ -190,7 +184,6 @@ function createMonacoEditor(containerId, options = {}) {
 
     try {
         const editor = monaco.editor.create(container, { ...defaultOptions, ...options });
-        console.log('Editor created successfully:', editor);
 
         // Ensure editor is interactive
         editor.updateOptions({ readOnly: false });
@@ -238,6 +231,11 @@ function openCreateFileModal() {
         initMonaco(function() {
             const container = document.getElementById('monaco-create-editor');
 
+            if (!container) {
+                console.error('Monaco container not found!');
+                return;
+            }
+
             // Dispose old editor if exists
             if (createEditor) {
                 createEditor.dispose();
@@ -245,43 +243,43 @@ function openCreateFileModal() {
             }
 
             // Clear container
-            if (container) {
-                container.innerHTML = '';
-            }
+            container.innerHTML = '';
+
+            // Ensure container has dimensions
+            container.style.width = '100%';
+            container.style.height = '100%';
+            container.style.minHeight = '400px';
+
+            // Get selected language or default to plaintext
+            const langSelect = document.getElementById('language-select');
+            const initialLang = langSelect ? langSelect.value : 'plaintext';
 
             // Create new editor
             createEditor = createMonacoEditor('monaco-create-editor', {
-                language: 'plaintext',
-                theme: 'custom-dark',
+                language: monacoLanguages[initialLang] || 'plaintext',
+                theme: 'vs-dark',
                 value: ''
             });
 
             if (createEditor) {
                 // Ctrl+S to save
                 createEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, function() {
-                    document.querySelector('#create-file-form button[type="submit"]').click();
+                    const submitBtn = document.querySelector('button[form="create-file-form"]');
+                    if (submitBtn) submitBtn.click();
                 });
-
-                // Add click listener to ensure focus
-                const container = document.getElementById('monaco-create-editor');
-                if (container) {
-                    container.addEventListener('click', function() {
-                        if (createEditor) createEditor.focus();
-                    });
-                }
 
                 // Force layout after creation
                 setTimeout(() => {
                     createEditor.layout();
                     createEditor.focus();
+                    setDefaultContent('plaintext');
                 }, 100);
             }
 
-            // Reset language selector
-            const langSelect = document.getElementById('language-select');
+            // Reset language selector to plaintext
             if (langSelect) langSelect.value = 'plaintext';
         });
-    }, 100);
+    }, 150);
 }
 
 function closeCreateFileModal() {
@@ -323,16 +321,6 @@ function closeUploadModal() {
     if (fileNameEl && window.translations && window.translations.drag_drop) {
         fileNameEl.textContent = window.translations.drag_drop;
     }
-}
-
-// Preview Modal
-function openPreviewModal() {
-    document.getElementById('preview-modal').classList.remove('hidden');
-}
-
-function closePreviewModal() {
-    document.getElementById('preview-modal').classList.add('hidden');
-    document.getElementById('preview-content').innerHTML = '';
 }
 
 // Edit Modal with Monaco
@@ -436,6 +424,8 @@ function changeEditorLanguage(language) {
     if (!createEditor || !monacoLoaded) return;
 
     const monacoLang = monacoLanguages[language] || 'plaintext';
+    const currentContent = createEditor.getValue().trim();
+
     monaco.editor.setModelLanguage(createEditor.getModel(), monacoLang);
 
     // Show/hide run button for executable languages
@@ -460,14 +450,19 @@ function changeEditorLanguage(language) {
         if (previewPanel) previewPanel.classList.add('hidden');
     }
 
-    // Set default content for some languages
-    if (createEditor.getValue() === '') {
+    // Set default content when:
+    // 1. Editor is empty
+    // 2. Content matches another template (user just changed language)
+    const templates = getTemplates();
+    const contentIsTemplate = Object.values(templates).some(t => t.trim() === currentContent);
+
+    if (currentContent === '' || contentIsTemplate) {
         setDefaultContent(language);
     }
 }
 
-function setDefaultContent(language) {
-    const templates = {
+function getTemplates() {
+    return {
         'html': `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -478,64 +473,334 @@ function setDefaultContent(language) {
         body {
             font-family: Arial, sans-serif;
             margin: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
         }
     </style>
 </head>
 <body>
     <h1>Hello World!</h1>
+    <p>Welcome to my page.</p>
 
     <script>
         console.log('Page loaded!');
     </script>
 </body>
 </html>`,
+        'css': `/* CSS Stylesheet */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    background-color: #f4f4f4;
+    color: #333;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+h1, h2, h3 {
+    margin-bottom: 1rem;
+}
+
+.button {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.button:hover {
+    background-color: #0056b3;
+}`,
         'python': `# Python Program
 def main():
+    """Main function"""
     print("Hello, World!")
+
+    # Example: Working with lists
+    numbers = [1, 2, 3, 4, 5]
+    squared = [x**2 for x in numbers]
+    print(f"Squared numbers: {squared}")
 
 if __name__ == "__main__":
     main()`,
         'javascript': `// JavaScript Program
 function main() {
     console.log("Hello, World!");
+
+    // Example: Working with arrays
+    const numbers = [1, 2, 3, 4, 5];
+    const doubled = numbers.map(n => n * 2);
+    console.log("Doubled:", doubled);
+
+    // Example: Async function
+    async function fetchData() {
+        try {
+            const response = await fetch('https://api.example.com/data');
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
 }
 
 main();`,
+        'typescript': `// TypeScript Program
+interface User {
+    id: number;
+    name: string;
+    email: string;
+}
+
+function greet(user: User): string {
+    return \`Hello, \${user.name}!\`;
+}
+
+const user: User = {
+    id: 1,
+    name: "John Doe",
+    email: "john@example.com"
+};
+
+console.log(greet(user));`,
         'cpp': `#include <iostream>
+#include <string>
+#include <vector>
+
 using namespace std;
 
 int main() {
     cout << "Hello, World!" << endl;
+
+    // Example: Working with vectors
+    vector<int> numbers = {1, 2, 3, 4, 5};
+
+    cout << "Numbers: ";
+    for (int num : numbers) {
+        cout << num << " ";
+    }
+    cout << endl;
+
     return 0;
 }`,
         'csharp': `using System;
+using System.Collections.Generic;
 
 class Program {
     static void Main(string[] args) {
         Console.WriteLine("Hello, World!");
+
+        // Example: Working with lists
+        List<int> numbers = new List<int> { 1, 2, 3, 4, 5 };
+
+        Console.Write("Numbers: ");
+        foreach (int num in numbers) {
+            Console.Write(num + " ");
+        }
+        Console.WriteLine();
     }
 }`,
-        'java': `public class Main {
+        'java': `import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
     public static void main(String[] args) {
         System.out.println("Hello, World!");
+
+        // Example: Working with lists
+        List<Integer> numbers = new ArrayList<>();
+        numbers.add(1);
+        numbers.add(2);
+        numbers.add(3);
+
+        System.out.print("Numbers: ");
+        for (int num : numbers) {
+            System.out.print(num + " ");
+        }
+        System.out.println();
     }
 }`,
         'php': `<?php
-echo "Hello, World!";
+/**
+ * PHP Program
+ */
+
+echo "Hello, World!\\n";
+
+// Example: Working with arrays
+$numbers = [1, 2, 3, 4, 5];
+$doubled = array_map(fn($n) => $n * 2, $numbers);
+
+echo "Doubled: " . implode(", ", $doubled) . "\\n";
+
+// Example: Simple function
+function greet(string $name): string {
+    return "Hello, {$name}!";
+}
+
+echo greet("User") . "\\n";
 ?>`,
-        'markdown': `# Title
+        'json': `{
+    "name": "My Project",
+    "version": "1.0.0",
+    "description": "A sample JSON file",
+    "author": {
+        "name": "Your Name",
+        "email": "your@email.com"
+    },
+    "settings": {
+        "theme": "dark",
+        "language": "en",
+        "notifications": true
+    },
+    "data": [
+        { "id": 1, "value": "Item 1" },
+        { "id": 2, "value": "Item 2" },
+        { "id": 3, "value": "Item 3" }
+    ]
+}`,
+        'xml': `<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <project>
+        <name>My Project</name>
+        <version>1.0.0</version>
+        <description>A sample XML file</description>
+    </project>
+    <settings>
+        <theme>dark</theme>
+        <language>en</language>
+    </settings>
+    <items>
+        <item id="1">Item 1</item>
+        <item id="2">Item 2</item>
+        <item id="3">Item 3</item>
+    </items>
+</root>`,
+        'sql': `-- SQL Script
+-- Create a sample table
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-## Subtitle
+-- Insert sample data
+INSERT INTO users (name, email) VALUES
+    ('John Doe', 'john@example.com'),
+    ('Jane Smith', 'jane@example.com'),
+    ('Bob Wilson', 'bob@example.com');
 
-This is a paragraph with **bold** and *italic* text.
+-- Select all users
+SELECT * FROM users;
 
-- List item 1
-- List item 2
+-- Select with conditions
+SELECT name, email
+FROM users
+WHERE created_at > '2024-01-01'
+ORDER BY name ASC;`,
+        'yaml': `# YAML Configuration File
+name: My Project
+version: 1.0.0
+description: A sample YAML file
 
-[Link](https://example.com)
+author:
+  name: Your Name
+  email: your@email.com
+
+settings:
+  theme: dark
+  language: en
+  notifications: true
+
+database:
+  host: localhost
+  port: 3306
+  name: myapp
+
+features:
+  - authentication
+  - notifications
+  - analytics`,
+        'shell': `#!/bin/bash
+# Shell Script
+
+echo "Hello, World!"
+
+# Variables
+NAME="User"
+echo "Welcome, $NAME!"
+
+# Example: Loop
+for i in {1..5}; do
+    echo "Number: $i"
+done
+
+# Example: Function
+greet() {
+    echo "Hello, $1!"
+}
+
+greet "Developer"`,
+        'markdown': `# My Document
+
+## Introduction
+
+This is a sample **Markdown** document with *formatted* text.
+
+## Features
+
+- Easy to read
+- Easy to write
+- Supports formatting
+
+## Code Example
+
+\`\`\`javascript
+console.log("Hello, World!");
+\`\`\`
+
+## Links
+
+[Visit Example](https://example.com)
+
+## Table
+
+| Name | Description |
+|------|-------------|
+| Item 1 | First item |
+| Item 2 | Second item |
+`,
+        'plaintext': `Welcome to the Text Editor!
+
+This is a plain text file. You can write any content here.
+
+Tips:
+- Press Ctrl+S to save
+- Use the language selector to change file type
+- Click Run to execute code (for supported languages)
 `
     };
+}
 
+function setDefaultContent(language) {
+    const templates = getTemplates();
     if (templates[language] && createEditor) {
         createEditor.setValue(templates[language]);
     }
@@ -798,38 +1063,73 @@ function refreshEditPreview() {
 }
 
 function convertMarkdownToHTML(markdown) {
-    return markdown
-        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
-        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+    if (!markdown) return '';
+    
+    let html = markdown
+        // Headers
+        .replace(/^### (.*$)/gim, '<h3 class="text-xl font-bold mt-6 mb-3">$1</h3>')
+        .replace(/^## (.*$)/gim, '<h2 class="text-2xl font-bold mt-8 mb-4">$1</h2>')
+        .replace(/^# (.*$)/gim, '<h1 class="text-3xl font-bold mt-10 mb-5 border-b pb-2">$1</h1>')
+        // Bold and Italic
+        .replace(/\*\*\*(.*?)\*\*\*/gim, '<strong><em>$1</em></strong>')
         .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
         .replace(/\*(.*?)\*/gim, '<em>$1</em>')
-        .replace(/\[(.*?)\]\((.*?)\)/gim, '<a href="$2">$1</a>')
-        .replace(/^\- (.*$)/gim, '<li>$1</li>')
-        .replace(/```([\s\S]*?)```/gim, '<pre><code>$1</code></pre>')
-        .replace(/`([^`]+)`/gim, '<code>$1</code>')
-        .replace(/\n\n/g, '</p><p>')
+        // Links
+        .replace(/\[(.*?)\]\((.*?)\)/gim, '<a href="$2" class="text-blue-600 hover:underline">$1</a>')
+        // Images
+        .replace(/!\[(.*?)\]\((.*?)\)/gim, '<img src="$2" alt="$1" class="max-w-full h-auto my-4 rounded">')
+        // Code blocks
+        .replace(/```([\s\S]*?)```/gim, '<pre class="bg-gray-800 text-gray-100 p-4 rounded-lg overflow-x-auto my-4"><code>$1</code></pre>')
+        // Inline code
+        .replace(/`([^`]+)`/gim, '<code class="bg-gray-200 text-red-600 px-2 py-1 rounded text-sm font-mono">$1</code>')
+        // Lists
+        .replace(/^\* (.*$)/gim, '<li class="ml-6 mb-1">$1</li>')
+        .replace(/^- (.*$)/gim, '<li class="ml-6 mb-1">$1</li>')
+        .replace(/^\d+\. (.*$)/gim, '<li class="ml-6 mb-1">$1</li>')
+        // Blockquotes
+        .replace(/^> (.*$)/gim, '<blockquote class="border-l-4 border-gray-300 pl-4 italic my-4">$1</blockquote>')
+        // Horizontal rule
+        .replace(/^---$/gim, '<hr class="my-8 border-gray-300">')
+        // Line breaks
+        .replace(/\n\n/g, '</p><p class="mb-4">')
         .replace(/\n/g, '<br>');
+    
+    // Wrap in paragraph if not already wrapped
+    if (!html.startsWith('<')) {
+        html = '<p class="mb-4">' + html + '</p>';
+    }
+    
+    // Wrap lists
+    html = html.replace(/(<li.*?<\/li>)+/g, '<ul class="list-disc my-4">$&</ul>');
+    
+    return html;
 }
 
 // ========== FULLSCREEN FUNCTIONS ==========
 
 function toggleFullscreenModal() {
+    const modal = document.getElementById('create-file-modal');
     const modalContent = document.getElementById('create-file-modal-content');
     const fullscreenIcon = document.getElementById('fullscreen-icon');
 
-    if (!modalContent || !fullscreenIcon) return;
+    if (!modal || !modalContent || !fullscreenIcon) return;
 
     isFullscreen = !isFullscreen;
 
     if (isFullscreen) {
+        // Fullscreen mode
+        modal.classList.remove('px-4', 'py-4');
+        modalContent.classList.remove('inset-4', 'rounded-xl');
+        modalContent.style.position = 'fixed';
         modalContent.style.inset = '0';
-        modalContent.classList.remove('rounded-xl');
         fullscreenIcon.classList.remove('fa-expand');
         fullscreenIcon.classList.add('fa-compress');
     } else {
-        modalContent.style.inset = '1rem';
-        modalContent.classList.add('rounded-xl');
+        // Normal mode
+        modal.classList.add('px-4', 'py-4');
+        modalContent.classList.add('inset-4', 'rounded-xl');
+        modalContent.style.position = '';
+        modalContent.style.inset = '';
         fullscreenIcon.classList.remove('fa-compress');
         fullscreenIcon.classList.add('fa-expand');
     }
@@ -844,21 +1144,26 @@ function toggleFullscreenModal() {
 }
 
 function toggleEditFullscreen() {
+    const modal = document.getElementById('edit-modal');
     const modalContent = document.getElementById('edit-modal-content');
     const fullscreenIcon = document.getElementById('edit-fullscreen-icon');
 
-    if (!modalContent || !fullscreenIcon) return;
+    if (!modal || !modalContent || !fullscreenIcon) return;
 
     isEditFullscreen = !isEditFullscreen;
 
     if (isEditFullscreen) {
+        // Fullscreen mode
+        modalContent.classList.remove('inset-4', 'rounded-xl');
+        modalContent.style.position = 'fixed';
         modalContent.style.inset = '0';
-        modalContent.classList.remove('rounded-xl');
         fullscreenIcon.classList.remove('fa-expand');
         fullscreenIcon.classList.add('fa-compress');
     } else {
-        modalContent.style.inset = '1rem';
-        modalContent.classList.add('rounded-xl');
+        // Normal mode
+        modalContent.classList.add('inset-4', 'rounded-xl');
+        modalContent.style.position = '';
+        modalContent.style.inset = '';
         fullscreenIcon.classList.remove('fa-compress');
         fullscreenIcon.classList.add('fa-expand');
     }
@@ -911,20 +1216,18 @@ async function loadItemDetails(type, id) {
             if (data.success) {
                 const f = data.folder;
                 const nameEl = document.getElementById('folder-name-preview');
-                const descEl = document.getElementById('folder-description-preview');
-                const filesEl = document.getElementById('folder-files-count');
+                const descEl = document.getElementById('folder-description');
+                const filesEl = document.getElementById('folder-total-files');
                 const sizeEl = document.getElementById('folder-size');
-                const createdByEl = document.getElementById('folder-created-by');
-                const createdAtEl = document.getElementById('folder-created-at');
-                const colorEl = document.getElementById('folder-color-preview');
+                const fileTypesEl = document.getElementById('folder-file-types');
+                const iconEl = document.getElementById('folder-icon-preview');
 
                 if (nameEl) nameEl.textContent = f.name;
                 if (descEl) descEl.textContent = f.description || 'No description';
-                if (filesEl) filesEl.textContent = f.total_files + ' files';
+                if (filesEl) filesEl.textContent = f.total_files;
                 if (sizeEl) sizeEl.textContent = f.formatted_size;
-                if (createdByEl) createdByEl.textContent = f.created_by;
-                if (createdAtEl) createdAtEl.textContent = f.created_at;
-                if (colorEl) colorEl.style.backgroundColor = f.color;
+                if (fileTypesEl) fileTypesEl.textContent = f.file_types || '-';
+                if (iconEl) iconEl.innerHTML = `<i class="fa-solid fa-folder" style="color: ${f.color || '#00838f'}"></i>`;
 
                 if (sidebarFolder) sidebarFolder.classList.remove('hidden');
             }
@@ -944,12 +1247,24 @@ async function loadItemDetails(type, id) {
                 const sizeEl = document.getElementById('document-size');
                 const typeEl = document.getElementById('document-type');
                 const editBtn = document.getElementById('edit-btn');
+                const downloadLink = document.getElementById('document-preview-link');
+                const iconEl = document.getElementById('document-icon-preview');
 
                 if (nameEl) nameEl.textContent = d.file_name;
                 if (byEl) byEl.textContent = d.uploaded_by;
                 if (atEl) atEl.textContent = d.created_at;
                 if (sizeEl) sizeEl.textContent = d.file_size;
                 if (typeEl) typeEl.textContent = d.file_type.toUpperCase();
+
+                // Update document icon
+                if (iconEl && d.file_icon) {
+                    iconEl.innerHTML = `<i class="fa-solid ${d.file_icon} text-4xl ${d.file_icon_color || 'text-gray-500'}"></i>`;
+                }
+
+                // Update download link
+                if (downloadLink) {
+                    downloadLink.href = `/dashboard/documents/${id}/download`;
+                }
 
                 if (editBtn) {
                     if (editableTypes.includes(d.file_type.toLowerCase())) {
@@ -1062,6 +1377,13 @@ async function editDocument(id) {
     }
 }
 
+// ========== PREVIEW MODAL ==========
+
+let previewEditor = null;
+let currentPreviewTab = 'rendered';
+let isPreviewFullscreen = false;
+let currentPreviewDocument = null;
+
 async function previewDocument(id) {
     try {
         const response = await fetch(`/dashboard/documents/${id}/details`);
@@ -1069,36 +1391,272 @@ async function previewDocument(id) {
 
         if (data.success) {
             const doc = data.document;
+            currentPreviewDocument = doc;
+            
+            // Set title and info
             const titleEl = document.getElementById('preview-title');
             if (titleEl) titleEl.textContent = doc.file_name;
-
-            const previewContent = document.getElementById('preview-content');
-            if (!previewContent) return;
+            
+            const typeEl = document.getElementById('preview-file-type');
+            if (typeEl) typeEl.textContent = doc.file_type.toUpperCase();
+            
+            const sizeEl = document.getElementById('preview-file-size');
+            if (sizeEl) sizeEl.textContent = `Size: ${doc.file_size}`;
+            
+            const dateEl = document.getElementById('preview-file-date');
+            if (dateEl) dateEl.textContent = `Modified: ${doc.created_at}`;
+            
+            const downloadBtn = document.getElementById('preview-download-btn');
+            if (downloadBtn) downloadBtn.href = `/dashboard/documents/${id}/download`;
 
             const fileType = doc.file_type.toLowerCase();
 
+            // Load content based on file type
             if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(fileType)) {
-                previewContent.innerHTML = `<img src="/dashboard/documents/${id}/preview" class="max-w-full mx-auto" alt="${doc.file_name}">`;
+                await loadImagePreview(id, doc);
             } else if (fileType === 'pdf') {
-                previewContent.innerHTML = `<iframe src="/dashboard/documents/${id}/preview" class="w-full h-[70vh]"></iframe>`;
-            } else if (['txt', 'html', 'md'].includes(fileType)) {
-                const contentRes = await fetch(`/dashboard/documents/${id}/content`);
-                const contentData = await contentRes.json();
-                if (contentData.success) {
-                    if (fileType === 'html') {
-                        previewContent.innerHTML = `<iframe srcdoc="${escapeHtml(contentData.content)}" class="w-full h-[70vh]"></iframe>`;
-                    } else if (fileType === 'md') {
-                        previewContent.innerHTML = `<div class="prose max-w-none">${convertMarkdownToHTML(contentData.content)}</div>`;
-                    } else {
-                        previewContent.innerHTML = `<pre class="bg-gray-100 p-4 rounded-lg overflow-auto">${escapeHtml(contentData.content)}</pre>`;
-                    }
-                }
+                await loadPDFPreview(id, doc);
+            } else if (['txt', 'html', 'md', 'css', 'js', 'json', 'xml', 'php', 'py', 'java', 'cpp', 'cs', 'sql', 'yaml'].includes(fileType)) {
+                await loadCodePreview(id, doc);
+            } else {
+                loadDefaultPreview(doc);
             }
 
             openPreviewModal();
         }
     } catch (error) {
         console.error('Error previewing document:', error);
+        alert('Error loading preview');
+    }
+}
+
+async function loadImagePreview(id, doc) {
+    const renderedContent = document.getElementById('preview-rendered-content');
+    if (renderedContent) {
+        renderedContent.innerHTML = `
+            <div class="flex items-center justify-center w-full h-full p-4 bg-gray-100">
+                <img src="/dashboard/documents/${id}/preview" class="max-w-full max-h-full object-contain" alt="${doc.file_name}">
+            </div>
+        `;
+    }
+    
+    // Hide code tab for images
+    const codeTab = document.getElementById('tab-code');
+    if (codeTab) codeTab.style.display = 'none';
+}
+
+async function loadPDFPreview(id, doc) {
+    const renderedContent = document.getElementById('preview-rendered-content');
+    if (renderedContent) {
+        renderedContent.innerHTML = `
+            <iframe src="/dashboard/documents/${id}/preview" class="w-full h-full border-0"></iframe>
+        `;
+    }
+    
+    // Hide code tab for PDFs
+    const codeTab = document.getElementById('tab-code');
+    if (codeTab) codeTab.style.display = 'none';
+}
+
+async function loadCodePreview(id, doc) {
+    try {
+        const contentRes = await fetch(`/dashboard/documents/${id}/content`);
+        const contentData = await contentRes.json();
+        
+        if (contentData.success) {
+            const content = contentData.content;
+            const fileType = doc.file_type.toLowerCase();
+            
+            // Show code tab
+            const codeTab = document.getElementById('tab-code');
+            if (codeTab) codeTab.style.display = 'block';
+            
+            // Load rendered view
+            const renderedContent = document.getElementById('preview-rendered-content');
+            if (renderedContent) {
+                if (fileType === 'html') {
+                    // Create iframe for HTML
+                    renderedContent.innerHTML = '<iframe id="html-render-frame" class="w-full h-full border-0"></iframe>';
+                    const iframe = document.getElementById('html-render-frame');
+                    if (iframe) {
+                        const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                        iframeDoc.open();
+                        iframeDoc.write(content);
+                        iframeDoc.close();
+                    }
+                } else if (fileType === 'md' || fileType === 'markdown') {
+                    renderedContent.innerHTML = `<div class="prose prose-sm max-w-none p-6 bg-white">${convertMarkdownToHTML(content)}</div>`;
+                } else if (fileType === 'json') {
+                    try {
+                        const formatted = JSON.stringify(JSON.parse(content), null, 2);
+                        renderedContent.innerHTML = `<pre class="p-6 text-sm font-mono text-gray-800 bg-gray-50 whitespace-pre-wrap">${escapeHtml(formatted)}</pre>`;
+                    } catch (e) {
+                        renderedContent.innerHTML = `<pre class="p-6 text-sm font-mono text-gray-800 bg-gray-50 whitespace-pre-wrap">${escapeHtml(content)}</pre>`;
+                    }
+                } else if (fileType === 'css') {
+                    renderedContent.innerHTML = `
+                        <div class="p-6 bg-white">
+                            <div class="mb-4 text-sm text-gray-600">
+                                <i class="fa-solid fa-info-circle mr-2"></i>
+                                CSS Preview - Styles are displayed below
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <style>${content}</style>
+                                <div class="space-y-4">
+                                    <div class="sample-element p-4 bg-white rounded shadow">
+                                        <h1>Heading 1</h1>
+                                        <h2>Heading 2</h2>
+                                        <h3>Heading 3</h3>
+                                        <p>This is a paragraph with <a href="#">a link</a> and <strong>bold text</strong>.</p>
+                                        <button class="btn">Button</button>
+                                        <ul>
+                                            <li>List item 1</li>
+                                            <li>List item 2</li>
+                                            <li>List item 3</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Plain text or other code files
+                    renderedContent.innerHTML = `<pre class="p-6 text-sm font-mono text-gray-800 bg-gray-50 whitespace-pre-wrap leading-relaxed">${escapeHtml(content)}</pre>`;
+                }
+            }
+            
+            // Initialize Monaco for code view
+            setTimeout(() => {
+                initMonaco(() => {
+                    if (previewEditor) {
+                        previewEditor.dispose();
+                    }
+                    
+                    const container = document.getElementById('monaco-preview-editor');
+                    if (container) {
+                        container.innerHTML = '';
+                        previewEditor = createMonacoEditor('monaco-preview-editor', {
+                            value: content,
+                            language: extToLanguage[fileType] || 'plaintext',
+                            theme: 'custom-dark',
+                            readOnly: true
+                        });
+                    }
+                });
+            }, 100);
+        }
+    } catch (error) {
+        console.error('Error loading code preview:', error);
+        const renderedContent = document.getElementById('preview-rendered-content');
+        if (renderedContent) {
+            renderedContent.innerHTML = `
+                <div class="flex items-center justify-center w-full h-full p-8">
+                    <div class="text-center">
+                        <i class="fa-solid fa-exclamation-triangle text-4xl text-red-500 mb-4"></i>
+                        <p class="text-gray-700">Error loading preview</p>
+                    </div>
+                </div>
+            `;
+        }
+    }
+}
+
+function loadDefaultPreview(doc) {
+    const renderedContent = document.getElementById('preview-rendered-content');
+    if (renderedContent) {
+        renderedContent.innerHTML = `
+            <div class="flex flex-col items-center justify-center w-full h-full p-8 text-center">
+                <i class="fa-solid fa-file text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-bold text-gray-700 mb-2">${doc.file_name}</h3>
+                <p class="text-gray-500 mb-4">Preview not available for this file type</p>
+                <a href="/dashboard/documents/${doc.id}/download" class="px-6 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition">
+                    <i class="fa-solid fa-download mr-2"></i> Download File
+                </a>
+            </div>
+        `;
+    }
+    
+    // Hide code tab
+    const codeTab = document.getElementById('tab-code');
+    if (codeTab) codeTab.style.display = 'none';
+}
+
+function switchPreviewTab(tab) {
+    currentPreviewTab = tab;
+    
+    const renderedView = document.getElementById('preview-rendered');
+    const codeView = document.getElementById('preview-code');
+    const renderedTab = document.getElementById('tab-rendered');
+    const codeTab = document.getElementById('tab-code');
+    
+    if (tab === 'rendered') {
+        if (renderedView) renderedView.classList.remove('hidden');
+        if (codeView) codeView.classList.add('hidden');
+        if (renderedTab) renderedTab.classList.add('active');
+        if (codeTab) codeTab.classList.remove('active');
+    } else {
+        if (renderedView) renderedView.classList.add('hidden');
+        if (codeView) codeView.classList.remove('hidden');
+        if (renderedTab) renderedTab.classList.remove('active');
+        if (codeTab) codeTab.classList.add('active');
+        
+        // Layout Monaco editor
+        if (previewEditor) {
+            setTimeout(() => previewEditor.layout(), 100);
+        }
+    }
+}
+
+function openPreviewModal() {
+    document.getElementById('preview-modal').classList.remove('hidden');
+    switchPreviewTab('rendered');
+}
+
+function closePreviewModal() {
+    document.getElementById('preview-modal').classList.add('hidden');
+    
+    // Dispose Monaco editor
+    if (previewEditor) {
+        previewEditor.dispose();
+        previewEditor = null;
+    }
+    
+    // Reset fullscreen
+    if (isPreviewFullscreen) {
+        togglePreviewFullscreen();
+    }
+    
+    currentPreviewDocument = null;
+}
+
+function togglePreviewFullscreen() {
+    const modal = document.getElementById('preview-modal');
+    const modalContent = document.getElementById('preview-modal-content');
+    const fullscreenIcon = document.getElementById('preview-fullscreen-icon');
+
+    if (!modal || !modalContent || !fullscreenIcon) return;
+
+    isPreviewFullscreen = !isPreviewFullscreen;
+
+    if (isPreviewFullscreen) {
+        // Fullscreen mode
+        modalContent.classList.remove('inset-4', 'rounded-xl');
+        modalContent.style.position = 'fixed';
+        modalContent.style.inset = '0';
+        fullscreenIcon.classList.remove('fa-expand');
+        fullscreenIcon.classList.add('fa-compress');
+    } else {
+        // Normal mode
+        modalContent.classList.add('inset-4', 'rounded-xl');
+        modalContent.style.position = '';
+        modalContent.style.inset = '';
+        fullscreenIcon.classList.remove('fa-compress');
+        fullscreenIcon.classList.add('fa-expand');
+    }
+
+    // Resize Monaco editor if in code view
+    if (previewEditor && currentPreviewTab === 'code') {
+        setTimeout(() => previewEditor.layout(), 100);
     }
 }
 
@@ -1535,83 +2093,108 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Create File Form with Monaco
     const createFileForm = document.getElementById('create-file-form');
-    if (createFileForm) {
-        createFileForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
+    const createFileSubmitBtn = document.querySelector('button[form="create-file-form"]');
 
-            const submitBtn = this.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
+    // Function to handle file creation
+    async function handleCreateFile() {
+        const submitBtn = document.querySelector('button[form="create-file-form"]');
+        const originalText = submitBtn ? submitBtn.innerHTML : '';
 
-            const langSelect = document.getElementById('language-select');
-            const selectedType = langSelect ? langSelect.value : 'plaintext';
-            const content = createEditor ? createEditor.getValue() : '';
-            const fileNameInput = document.getElementById('file-name-input');
-            const fileNameValue = fileNameInput ? fileNameInput.value : 'untitled';
+        const langSelect = document.getElementById('language-select');
+        const selectedType = langSelect ? langSelect.value : 'plaintext';
+        const content = createEditor ? createEditor.getValue() : '';
+        const fileNameInput = document.getElementById('file-name-input');
+        const fileNameValue = fileNameInput ? fileNameInput.value.trim() : 'untitled';
 
-            // Map Monaco language to file extension
-            const langToExt = {
-                'html': 'html',
-                'css': 'css',
-                'javascript': 'js',
-                'typescript': 'ts',
-                'python': 'py',
-                'cpp': 'cpp',
-                'csharp': 'cs',
-                'java': 'java',
-                'php': 'php',
-                'json': 'json',
-                'xml': 'xml',
-                'sql': 'sql',
-                'yaml': 'yaml',
-                'markdown': 'md',
-                'plaintext': 'txt',
-                'shell': 'sh'
-            };
+        // Validate file name
+        if (!fileNameValue) {
+            alert('Please enter a file name');
+            if (fileNameInput) fileNameInput.focus();
+            return;
+        }
 
-            const fileType = langToExt[selectedType] || 'txt';
+        // Map Monaco language to file extension
+        const langToExt = {
+            'html': 'html',
+            'css': 'css',
+            'javascript': 'js',
+            'typescript': 'ts',
+            'python': 'py',
+            'cpp': 'cpp',
+            'csharp': 'cs',
+            'java': 'java',
+            'php': 'php',
+            'json': 'json',
+            'xml': 'xml',
+            'sql': 'sql',
+            'yaml': 'yaml',
+            'markdown': 'md',
+            'plaintext': 'txt',
+            'shell': 'sh'
+        };
 
-            const formData = new FormData();
-            formData.append('_token', window.csrfToken);
-            formData.append('name', fileNameValue);
-            formData.append('type', fileType);
-            formData.append('content', content);
+        const fileType = langToExt[selectedType] || 'txt';
 
-            const folderIdInput = this.querySelector('input[name="folder_id"]');
-            if (folderIdInput && folderIdInput.value) {
-                formData.append('folder_id', folderIdInput.value);
-            }
+        const formData = new FormData();
+        formData.append('_token', window.csrfToken);
+        formData.append('name', fileNameValue);
+        formData.append('type', fileType);
+        formData.append('content', content);
 
+        const folderIdInput = document.querySelector('#create-file-form input[name="folder_id"]');
+        if (folderIdInput && folderIdInput.value) {
+            formData.append('folder_id', folderIdInput.value);
+        }
+
+        if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating...';
+        }
 
-            try {
-                const response = await fetch(window.routes.documentsCreate, {
-                    method: 'POST',
-                    body: formData,
-                    headers: { 'Accept': 'application/json' }
-                });
+        try {
+            const response = await fetch(window.routes.documentsCreate, {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'application/json' }
+            });
 
-                const data = await response.json();
-                if (data.success) {
-                    closeCreateFileModal();
-                    location.reload();
-                } else {
-                    alert(data.message || 'Error creating file');
+            const data = await response.json();
+
+            if (data.success) {
+                closeCreateFileModal();
+                location.reload();
+            } else {
+                alert(data.message || 'Error creating file');
+                if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalText;
                 }
-            } catch (error) {
-                console.error('Error:', error);
-                alert('Error creating file');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error creating file: ' + error.message);
+            if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
             }
+        }
+    }
+
+    // Listen for form submit
+    if (createFileForm) {
+        createFileForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleCreateFile();
         });
     }
 
-    // Close modals when clicking outside (on backdrop)
-    const createFileModal = document.getElementById('create-file-modal');
-    const editModal = document.getElementById('edit-modal');
+    // Also listen for button click (in case form attribute doesn't trigger submit)
+    if (createFileSubmitBtn) {
+        createFileSubmitBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            handleCreateFile();
+        });
+    }
 
     if (createFileModal) {
         createFileModal.addEventListener('click', function(e) {

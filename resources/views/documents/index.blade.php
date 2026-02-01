@@ -570,7 +570,7 @@
 
 {{-- Create File Modal with Monaco Editor --}}
 <div id="create-file-modal" class="fixed inset-0 z-50 hidden">
-    <div class="fixed inset-0 bg-gray-900 bg-opacity-80" style="z-index: -1;"></div>
+    <div class="fixed inset-0 bg-gray-900 bg-opacity-80 z-0"></div>
     <div class="fixed inset-4 bg-[#1e1e1e] rounded-xl shadow-2xl z-10 flex flex-col overflow-hidden" id="create-file-modal-content">
         {{-- Header --}}
         <div class="flex items-center justify-between px-4 py-2 bg-[#252526] border-b border-[#3c3c3c]">
@@ -591,6 +591,7 @@
                         <option value="html">HTML</option>
                         <option value="css">CSS</option>
                         <option value="javascript">JavaScript</option>
+                        <option value="typescript">TypeScript</option>
                     </optgroup>
                     <optgroup label="Programming">
                         <option value="python">Python</option>
@@ -603,16 +604,17 @@
                         <option value="json">JSON</option>
                         <option value="xml">XML</option>
                         <option value="sql">SQL</option>
+                        <option value="yaml">YAML</option>
                     </optgroup>
                     <optgroup label="Other">
+                        <option value="shell">Shell Script</option>
                         <option value="markdown">Markdown</option>
                         <option value="plaintext" selected>Plain Text</option>
                     </optgroup>
                 </select>
                 {{-- Theme Select --}}
                 <select id="theme-select" class="px-3 py-1.5 bg-[#3c3c3c] border border-[#555] rounded text-white text-sm focus:outline-none" onchange="changeEditorTheme(this.value)">
-                    <option value="custom-dark" selected>Dark (Green)</option>
-                    <option value="vs-dark">Dark (Default)</option>
+                    <option value="vs-dark" selected>Dark</option>
                     <option value="vs">Light</option>
                     <option value="hc-black">High Contrast</option>
                 </select>
@@ -654,7 +656,7 @@
 
             {{-- Monaco Editor Container - Takes Full Space --}}
             <div class="flex-1 relative">
-                <div id="monaco-create-editor" dir="ltr" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1;"></div>
+                <div id="monaco-create-editor" dir="ltr" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0;"></div>
             </div>
 
             {{-- Output Console (for code execution) - At Bottom --}}
@@ -672,44 +674,223 @@
         </form>
 
         {{-- HTML Preview Panel - Overlay --}}
-        <div id="html-preview-panel" class="hidden absolute top-12 right-4 bottom-4 w-1/2 bg-white rounded-lg shadow-2xl overflow-hidden z-20">
-            <div class="bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 flex items-center justify-between">
-                <span>Live Preview</span>
+        <div id="html-preview-panel" class="hidden absolute top-14 right-4 bottom-4 w-1/2 bg-white rounded-lg shadow-2xl overflow-hidden z-30">
+            <div class="flex items-center justify-between px-4 py-2 bg-gray-100 border-b">
+                <span class="text-sm font-semibold text-gray-700">Live Preview</span>
                 <div class="flex gap-2">
-                    <button type="button" onclick="refreshHTMLPreview()" class="text-purple-600 hover:text-purple-700">
+                    <button type="button" onclick="refreshHTMLPreview()" class="text-purple-600 hover:text-purple-700" title="Refresh">
                         <i class="fa-solid fa-rotate-right"></i>
                     </button>
-                    <button type="button" onclick="toggleHTMLPreview()" class="text-gray-500 hover:text-gray-700">
+                    <button type="button" onclick="toggleHTMLPreview()" class="text-gray-500 hover:text-gray-700" title="Close">
                         <i class="fa-solid fa-times"></i>
                     </button>
                 </div>
             </div>
-            <iframe id="html-preview-iframe" class="w-full h-full bg-white"></iframe>
+            <iframe id="html-preview-iframe" class="w-full bg-white" style="height: calc(100% - 40px);"></iframe>
         </div>
     </div>
 </div>
 
 {{-- Preview Modal --}}
-<div id="preview-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div class="flex items-start justify-center min-h-screen pt-10 px-4 pb-10">
-        <div class="fixed inset-0 bg-gray-900 bg-opacity-90 transition-opacity" onclick="closePreviewModal()"></div>
-        <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] overflow-hidden">
-            <div class="flex items-center justify-between p-4 border-b">
-                <h3 class="text-lg font-bold text-gray-900" id="preview-title">{{ __('documents.preview') }}</h3>
-                <button onclick="closePreviewModal()" class="text-gray-400 hover:text-gray-600 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">
-                    <i class="fa-solid fa-times text-xl"></i>
+<div id="preview-modal" class="fixed inset-0 z-50 hidden">
+    <div class="fixed inset-0 bg-gray-900 bg-opacity-90"></div>
+    <div class="fixed inset-4 bg-[#1e1e1e] rounded-xl shadow-2xl z-10 flex flex-col overflow-hidden" id="preview-modal-content">
+        {{-- Header --}}
+        <div class="flex items-center justify-between px-4 py-2 bg-[#252526] border-b border-[#3c3c3c]">
+            <div class="flex items-center gap-4">
+                <h3 class="text-white font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-eye text-blue-400"></i>
+                    <span id="preview-title">{{ __('documents.preview') }}</span>
+                </h3>
+                {{-- File Type Badge --}}
+                <span id="preview-file-type" class="px-2 py-1 bg-blue-500/20 text-blue-400 text-xs rounded-md font-mono"></span>
+            </div>
+            <div class="flex items-center gap-2">
+                {{-- Download Button --}}
+                <a href="#" id="preview-download-btn" class="px-4 py-1.5 bg-teal-600 text-white rounded hover:bg-teal-700 transition text-sm font-semibold">
+                    <i class="fa-solid fa-download mr-1"></i> Download
+                </a>
+                {{-- Fullscreen --}}
+                <button type="button" onclick="togglePreviewFullscreen()" class="text-gray-400 hover:text-white p-2 rounded hover:bg-[#3c3c3c] transition">
+                    <i class="fa-solid fa-expand" id="preview-fullscreen-icon"></i>
+                </button>
+                {{-- Close --}}
+                <button type="button" onclick="closePreviewModal()" class="text-gray-400 hover:text-white p-2 rounded hover:bg-[#3c3c3c] transition">
+                    <i class="fa-solid fa-times"></i>
                 </button>
             </div>
-            <div class="p-4 overflow-auto" style="max-height: calc(90vh - 80px);" id="preview-content">
-                {{-- Content will be loaded here --}}
+        </div>
+
+        {{-- Tabs --}}
+        <div class="flex items-center gap-1 px-4 py-2 bg-[#2d2d30] border-b border-[#3c3c3c]" id="preview-tabs">
+            <button onclick="switchPreviewTab('rendered')" id="tab-rendered" class="preview-tab active px-4 py-2 text-sm font-semibold rounded-t transition">
+                <i class="fa-solid fa-display mr-1"></i> Rendered
+            </button>
+            <button onclick="switchPreviewTab('code')" id="tab-code" class="preview-tab px-4 py-2 text-sm font-semibold rounded-t transition">
+                <i class="fa-solid fa-code mr-1"></i> Source Code
+            </button>
+        </div>
+
+        {{-- Content Area --}}
+        <div class="flex-1 relative overflow-hidden">
+            {{-- Rendered View --}}
+            <div id="preview-rendered" class="absolute inset-0 overflow-auto bg-white">
+                <div id="preview-rendered-content" class="w-full h-full">
+                    {{-- Rendered content will be loaded here --}}
+                </div>
             </div>
+
+            {{-- Code View (Monaco Editor) --}}
+            <div id="preview-code" class="absolute inset-0 hidden">
+                <div id="monaco-preview-editor" dir="ltr" style="width: 100%; height: 100%;"></div>
+            </div>
+        </div>
+
+        {{-- Footer Info --}}
+        <div class="flex items-center justify-between px-4 py-2 bg-[#252526] border-t border-[#3c3c3c] text-xs text-gray-400">
+            <div class="flex items-center gap-4">
+                <span id="preview-file-size"></span>
+                <span id="preview-file-date"></span>
+            </div>
+            <div id="preview-file-info"></div>
         </div>
     </div>
 </div>
 
+<style>
+    .preview-tab {
+        color: #858585;
+        background: transparent;
+    }
+    .preview-tab:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.05);
+    }
+    .preview-tab.active {
+        color: #ffffff;
+        background: #1e1e1e;
+        border-bottom: 2px solid #00cba9;
+    }
+    
+    /* Prose styles for markdown */
+    .prose {
+        color: #1f2937;
+        max-width: 65ch;
+    }
+    .prose h1 {
+        font-size: 2em;
+        font-weight: 800;
+        margin-top: 0;
+        margin-bottom: 0.8em;
+        line-height: 1.2;
+        color: #111827;
+    }
+    .prose h2 {
+        font-size: 1.5em;
+        font-weight: 700;
+        margin-top: 2em;
+        margin-bottom: 1em;
+        line-height: 1.3;
+        color: #111827;
+    }
+    .prose h3 {
+        font-size: 1.25em;
+        font-weight: 600;
+        margin-top: 1.6em;
+        margin-bottom: 0.6em;
+        line-height: 1.4;
+        color: #111827;
+    }
+    .prose p {
+        margin-top: 1.25em;
+        margin-bottom: 1.25em;
+        line-height: 1.75;
+    }
+    .prose a {
+        color: #2563eb;
+        text-decoration: underline;
+        font-weight: 500;
+    }
+    .prose a:hover {
+        color: #1d4ed8;
+    }
+    .prose strong {
+        color: #111827;
+        font-weight: 600;
+    }
+    .prose code {
+        color: #dc2626;
+        font-weight: 600;
+        font-size: 0.875em;
+        background-color: #f3f4f6;
+        padding: 0.2em 0.4em;
+        border-radius: 0.25rem;
+        font-family: 'Courier New', Courier, monospace;
+    }
+    .prose pre {
+        color: #e5e7eb;
+        background-color: #1f2937;
+        overflow-x: auto;
+        font-size: 0.875em;
+        line-height: 1.7;
+        margin-top: 1.7em;
+        margin-bottom: 1.7em;
+        border-radius: 0.375rem;
+        padding: 1em;
+    }
+    .prose pre code {
+        background-color: transparent;
+        border-width: 0;
+        border-radius: 0;
+        padding: 0;
+        font-weight: 400;
+        color: inherit;
+        font-size: inherit;
+        font-family: inherit;
+        line-height: inherit;
+    }
+    .prose ul {
+        list-style-type: disc;
+        margin-top: 1.25em;
+        margin-bottom: 1.25em;
+        padding-left: 1.625em;
+    }
+    .prose ol {
+        list-style-type: decimal;
+        margin-top: 1.25em;
+        margin-bottom: 1.25em;
+        padding-left: 1.625em;
+    }
+    .prose li {
+        margin-top: 0.5em;
+        margin-bottom: 0.5em;
+    }
+    .prose blockquote {
+        font-weight: 500;
+        font-style: italic;
+        color: #111827;
+        border-left-width: 0.25rem;
+        border-left-color: #e5e7eb;
+        quotes: "\201C""\201D""\2018""\2019";
+        margin-top: 1.6em;
+        margin-bottom: 1.6em;
+        padding-left: 1em;
+    }
+    .prose img {
+        margin-top: 2em;
+        margin-bottom: 2em;
+    }
+    .prose hr {
+        border-color: #e5e7eb;
+        border-top-width: 1px;
+        margin-top: 3em;
+        margin-bottom: 3em;
+    }
+</style>
+
 {{-- Edit File Modal with Monaco Editor --}}
 <div id="edit-modal" class="fixed inset-0 z-50 hidden">
-    <div class="fixed inset-0 bg-gray-900 bg-opacity-80 z-0" onclick="closeEditModal()"></div>
+    <div class="fixed inset-0 bg-gray-900 bg-opacity-80 z-0"></div>
     <div class="fixed inset-4 bg-[#1e1e1e] rounded-xl shadow-2xl z-10 flex flex-col overflow-hidden" id="edit-modal-content">
         {{-- Header --}}
         <div class="flex items-center justify-between px-4 py-2 bg-[#252526] border-b border-[#3c3c3c]">

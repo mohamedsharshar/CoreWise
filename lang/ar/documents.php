@@ -154,4 +154,7 @@ return [
     'content' => 'المحتوى',
     'code_editor' => 'محرر الأكواد',
     'markdown_editor' => 'محرر Markdown',
+    'folder_empty' => 'المجلد فارغ ولا يحتوي على ملفات للتحميل',
+    'zip_create_error' => 'حدث خطأ أثناء إنشاء ملف الضغط',
+    'save_success' => 'تم الحفظ بنجاح',
 ];

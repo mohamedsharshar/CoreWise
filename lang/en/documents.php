@@ -154,4 +154,7 @@ return [
     'content' => 'Content',
     'code_editor' => 'Code Editor',
     'markdown_editor' => 'Markdown Editor',
+    'folder_empty' => 'Folder is empty and has no files to download',
+    'zip_create_error' => 'Error creating ZIP file',
+    'save_success' => 'Saved successfully',
 ];

@@ -538,6 +538,13 @@ class DocumentFolderController extends Controller
             abort(403);
         }
 
+        // Check if folder has any content
+        $hasContent = $this->folderHasContent($folder);
+
+        if (!$hasContent) {
+            return back()->with('error', __('documents.folder_empty'));
+        }
+
         $zipFileName = Str::slug($folder->name) . '.zip';
         $zipPath = storage_path('app/temp/' . $zipFileName);
 
@@ -546,38 +553,77 @@ class DocumentFolderController extends Controller
             mkdir(storage_path('app/temp'), 0755, true);
         }
 
+        // Delete old zip if exists
+        if (file_exists($zipPath)) {
+            unlink($zipPath);
+        }
+
         $zip = new \ZipArchive();
-        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            return response()->json(['error' => 'Cannot create zip file'], 500);
+        $result = $zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+
+        if ($result !== true) {
+            \Log::error('Failed to create ZIP file', ['error_code' => $result, 'path' => $zipPath]);
+            return back()->with('error', __('documents.zip_create_error'));
         }
 
         // Add all documents in this folder
-        $this->addFolderToZip($zip, $folder, '');
+        $filesAdded = $this->addFolderToZip($zip, $folder, '');
 
         $zip->close();
+
+        if ($filesAdded === 0) {
+            // Clean up empty zip
+            if (file_exists($zipPath)) {
+                unlink($zipPath);
+            }
+            return back()->with('error', __('documents.folder_empty'));
+        }
 
         return response()->download($zipPath, $zipFileName)->deleteFileAfterSend(true);
     }
 
     /**
-     * Recursively add folder contents to ZIP.
+     * Check if folder has any content (documents or subfolders with documents).
      */
-    private function addFolderToZip(\ZipArchive $zip, DocumentFolder $folder, string $path)
+    private function folderHasContent(DocumentFolder $folder): bool
+    {
+        if ($folder->documents()->count() > 0) {
+            return true;
+        }
+
+        foreach ($folder->children()->get() as $child) {
+            if ($this->folderHasContent($child)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Recursively add folder contents to ZIP.
+     * Returns the number of files added.
+     */
+    private function addFolderToZip(\ZipArchive $zip, DocumentFolder $folder, string $path): int
     {
         $folderPath = $path ? $path . '/' . $folder->name : $folder->name;
+        $filesAdded = 0;
 
         // Add documents
         foreach ($folder->documents()->get() as $document) {
             $filePath = Storage::disk('public')->path($document->file_path);
             if (file_exists($filePath)) {
                 $zip->addFile($filePath, $folderPath . '/' . $document->file_name);
+                $filesAdded++;
             }
         }
 
         // Add child folders
         foreach ($folder->children()->get() as $child) {
-            $this->addFolderToZip($zip, $child, $folderPath);
+            $filesAdded += $this->addFolderToZip($zip, $child, $folderPath);
         }
+
+        return $filesAdded;
     }
 
     /**
@@ -587,7 +633,7 @@ class DocumentFolderController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'type' => 'required|in:txt,html,css,js,json,xml,md,php,py,java,cpp,c,cs,sql,sh,yaml',
+            'type' => 'required|in:txt,html,css,js,ts,json,xml,md,php,py,java,cpp,c,cs,sql,sh,yaml',
             'folder_id' => 'nullable|exists:document_folders,id',
             'content' => 'nullable|string',
         ]);
