@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ __('auth.login_title') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -23,12 +23,8 @@
             background: #defbfd;
             min-height: 100vh;
         }
-        /* Fix double-click issue */
-        a, button {
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-        }
-        * {
+        /* Ensure buttons work immediately */
+        button, a, input[type="submit"] {
             touch-action: manipulation;
         }
     </style>
@@ -213,6 +209,23 @@
                 eye.classList.add('fa-eye-slash');
             }
         }
+
+        // Fix for mobile double-click issue
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            const submitBtn = form.querySelector('button[type="submit"]');
+
+            if (submitBtn) {
+                // Add active state for visual feedback
+                submitBtn.addEventListener('touchstart', function() {
+                    this.classList.add('bg-[#0a6270]');
+                }, { passive: true });
+
+                submitBtn.addEventListener('touchend', function() {
+                    this.classList.remove('bg-[#0a6270]');
+                }, { passive: true });
+            }
+        });
     </script>
 
 </body>

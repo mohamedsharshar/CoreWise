@@ -3,49 +3,11 @@
 @tailwind utilities;
 
 /* ============================================
-   GLOBAL FIX - Prevent Double-Click Issues
+   GLOBAL STYLES
    ============================================ */
 
-/* Apply touch manipulation to all elements */
-* {
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-}
-
-/* Prevent text selection on interactive elements */
-a, button, [role="button"], [type="button"], [type="submit"] {
-    cursor: pointer;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-}
-
-/* Fix for iOS double-tap zoom */
-a, button {
-    touch-action: manipulation;
-}
-
-/* Ensure form buttons work properly */
-form button {
-    cursor: pointer;
-}
-
-/* Fix dropdown links - ensure immediate click response */
-.dropdown-container a,
-[data-dropdown] a,
-#profile-dropdown-menu a,
-#lang-dropdown-menu a,
-#sort-dropdown-menu a {
-    display: block;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-}
-
-/* ============================================ */
-
-/* Custom Styles */
 html {
+    -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
 }
 
@@ -53,6 +15,8 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
+
+/* ============================================ */
 
 .animate-fade-in {
     animation: fadeIn 0.5s ease-in-out;

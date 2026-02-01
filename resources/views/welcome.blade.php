@@ -2,39 +2,24 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ __('home.title') }}</title>
-    
+
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
-    
+
     @vite(['resources/css/app.css', 'resources/css/home.css', 'resources/js/app.js'])
-    
+
     <!-- Google Fonts - Almarai, Aref Ruqaa & Reenie Beanie -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Aref+Ruqaa:wght@400;700&family=Reenie+Beanie&display=swap" rel="stylesheet">
-    
+
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        /* Global Link Fix - Prevent double-click issues */
-        a, button {
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-            position: relative;
-        }
-        a *, button * {
-            pointer-events: none !important;
-        }
-        form button {
-            cursor: pointer;
-        }
-    </style>
 </head>
 <body class="flex flex-col min-h-screen text-gray-800">
-    
+
     {{-- Success Message --}}
     @if (session('success'))
         <div class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 animate-fade-in">
@@ -55,7 +40,7 @@
             }, 3000);
         </script>
     @endif
-    
+
     {{-- Video Background --}}
     <div class="hero-video-bg">
         <video class="hero-video" autoplay muted loop playsinline>
@@ -63,13 +48,13 @@
         </video>
         <div class="video-overlay"></div>
     </div>
-    
+
     {{-- Include Navbar Component --}}
     @include('components.navbar')
-    
+
     {{-- Hero Content --}}
     <main class="hero-section w-full max-w-7xl mx-auto px-4">
-        
+
         {{-- Trust Badge --}}
         <div class="hero-trust-badge">
             <div class="hero-trust-platforms">
@@ -83,25 +68,25 @@
                 <span>{{ __('home.trust_badge.rating') }}</span>
             </div>
         </div>
-        
+
         {{-- Headline --}}
         <h1 class="hero-headline">
             {{ __('home.hero.headline') }} <span class="text-[#00838f]">{{ __('home.hero.headline_highlight') }}</span>
         </h1>
-        
+
         {{-- Subheadline with Arrow --}}
         <div class="hero-subheadline-wrap">
             <p class="hero-subheadline">
                 {{ __('home.hero.subheadline') }}
             </p>
-            
+
             {{-- Arrow pointing to the green button --}}
             <div class="arrow-container">
                 <span class="hero-handwritten-text">{{ __('home.hero.handwritten_text') }}</span>
                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/693b63c7327181d2f7936f87_handwritten-arrow.webp" class="hero-handwritten-arrow" alt="Arrow">
             </div>
         </div>
-        
+
         {{-- CTA Buttons --}}
         <div class="hero-ctas">
             @auth
@@ -124,7 +109,7 @@
                 </a>
             @endauth
         </div>
-        
+
         {{-- Features --}}
         <div class="hero-features">
             <div class="feature-item">
@@ -146,7 +131,7 @@
                 <span>{{ __('home.hero.feature_mena') }}</span>
             </div>
         </div>
-        
+
     </main>
 
     {{-- Compliance Section --}}

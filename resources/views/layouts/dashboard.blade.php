@@ -2,7 +2,7 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') - HR Genie</title>
 
@@ -30,16 +30,6 @@
             color: var(--color-text-main);
         }
 
-        /* Global Link Fix - Prevent double-click issues */
-        a, button {
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-            position: relative;
-        }
-        a *, button * {
-            pointer-events: none !important;
-        }
-
         .num-font { font-family: 'Inter', sans-serif; }
 
         ::-webkit-scrollbar { width: 5px; }
@@ -61,9 +51,6 @@
             user-select: none;
             text-decoration: none;
             position: relative;
-        }
-        .sidebar-item * {
-            pointer-events: none !important;
         }
         .sidebar-item:hover { color: var(--color-active); background: #e2e8f0; }
         .sidebar-item:active { transform: scale(0.95); }
@@ -88,9 +75,9 @@
             display: flex; align-items: center; justify-content: center;
             color: #64748b; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: 0.2s;
             position: relative;
-        }
-        .circle-btn * {
-            pointer-events: none !important;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
         .circle-btn:hover { color: var(--color-active); transform: scale(1.05); }
     </style>

@@ -8,9 +8,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize all modals
     initModals();
 
-    // Prevent double submissions on forms
-    initFormProtection();
-
     // Initialize success messages
     initSuccessMessages();
 });
@@ -117,30 +114,6 @@ function closeModal(modalId) {
 // Make modal functions globally available
 window.openModal = openModal;
 window.closeModal = closeModal;
-
-// Form protection
-function initFormProtection() {
-    document.querySelectorAll('form').forEach(function(form) {
-        // Skip forms that are used for file uploads
-        if (form.id === 'avatar-form' || form.querySelector('input[type="file"]')) {
-            return;
-        }
-
-        form.addEventListener('submit', function(e) {
-            const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
-            if (submitBtn && submitBtn.dataset.submitting === 'true') {
-                e.preventDefault();
-                return false;
-            }
-            if (submitBtn) {
-                submitBtn.dataset.submitting = 'true';
-                setTimeout(function() {
-                    submitBtn.dataset.submitting = 'false';
-                }, 3000);
-            }
-        });
-    });
-}
 
 // Success message auto-hide
 function initSuccessMessages() {
