@@ -1471,11 +1471,38 @@ async function loadCodePreview(id, doc) {
             const codeTab = document.getElementById('tab-code');
             if (codeTab) codeTab.style.display = 'block';
             
-            // Load rendered view
+            // Load rendered view based on file type
             const renderedContent = document.getElementById('preview-rendered-content');
             if (renderedContent) {
-                if (fileType === 'html') {
-                    // Create iframe for HTML
+                // Executable languages - show output
+                if (executableLanguages.includes(fileType)) {
+                    renderedContent.innerHTML = `
+                        <div class="flex flex-col h-full">
+                            <div class="flex items-center justify-between px-6 py-4 bg-gray-100 border-b">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-terminal text-gray-600"></i>
+                                    <span class="font-semibold text-gray-700">Program Output</span>
+                                </div>
+                                <button onclick="executePreviewCode('${fileType}')" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm font-semibold">
+                                    <i class="fa-solid fa-play mr-2"></i>Run Code
+                                </button>
+                            </div>
+                            <div class="flex-1 p-6 bg-white overflow-auto">
+                                <div id="preview-output" class="font-mono text-sm">
+                                    <div class="text-gray-400 italic">
+                                        <i class="fa-solid fa-info-circle mr-2"></i>
+                                        Click "Run Code" to execute and see the output
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Store content for execution
+                    window.previewCodeContent = content;
+                    
+                } else if (fileType === 'html') {
+                    // HTML - render the page
                     renderedContent.innerHTML = '<iframe id="html-render-frame" class="w-full h-full border-0"></iframe>';
                     const iframe = document.getElementById('html-render-frame');
                     if (iframe) {
@@ -1484,44 +1511,85 @@ async function loadCodePreview(id, doc) {
                         iframeDoc.write(content);
                         iframeDoc.close();
                     }
+                    
                 } else if (fileType === 'md' || fileType === 'markdown') {
+                    // Markdown - render formatted
                     renderedContent.innerHTML = `<div class="prose prose-sm max-w-none p-6 bg-white">${convertMarkdownToHTML(content)}</div>`;
+                    
                 } else if (fileType === 'json') {
+                    // JSON - formatted view
                     try {
                         const formatted = JSON.stringify(JSON.parse(content), null, 2);
-                        renderedContent.innerHTML = `<pre class="p-6 text-sm font-mono text-gray-800 bg-gray-50 whitespace-pre-wrap">${escapeHtml(formatted)}</pre>`;
+                        renderedContent.innerHTML = `
+                            <div class="p-6 bg-white">
+                                <div class="mb-4 flex items-center gap-2 text-sm text-gray-600">
+                                    <i class="fa-solid fa-check-circle text-green-600"></i>
+                                    Valid JSON
+                                </div>
+                                <pre class="p-4 text-sm font-mono text-gray-800 bg-gray-50 rounded-lg whitespace-pre-wrap">${escapeHtml(formatted)}</pre>
+                            </div>
+                        `;
                     } catch (e) {
-                        renderedContent.innerHTML = `<pre class="p-6 text-sm font-mono text-gray-800 bg-gray-50 whitespace-pre-wrap">${escapeHtml(content)}</pre>`;
+                        renderedContent.innerHTML = `
+                            <div class="p-6 bg-white">
+                                <div class="mb-4 flex items-center gap-2 text-sm text-red-600">
+                                    <i class="fa-solid fa-exclamation-circle"></i>
+                                    Invalid JSON: ${e.message}
+                                </div>
+                                <pre class="p-4 text-sm font-mono text-gray-800 bg-gray-50 rounded-lg whitespace-pre-wrap">${escapeHtml(content)}</pre>
+                            </div>
+                        `;
                     }
+                    
                 } else if (fileType === 'css') {
+                    // CSS - show with sample elements
                     renderedContent.innerHTML = `
                         <div class="p-6 bg-white">
                             <div class="mb-4 text-sm text-gray-600">
-                                <i class="fa-solid fa-info-circle mr-2"></i>
-                                CSS Preview - Styles are displayed below
+                                <i class="fa-solid fa-palette mr-2"></i>
+                                CSS Preview - Styles applied to sample elements
                             </div>
-                            <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="bg-gray-50 rounded-lg p-6">
                                 <style>${content}</style>
-                                <div class="space-y-4">
-                                    <div class="sample-element p-4 bg-white rounded shadow">
+                                <div class="space-y-6">
+                                    <div class="sample-element">
                                         <h1>Heading 1</h1>
                                         <h2>Heading 2</h2>
                                         <h3>Heading 3</h3>
-                                        <p>This is a paragraph with <a href="#">a link</a> and <strong>bold text</strong>.</p>
+                                        <p>This is a paragraph with <a href="#">a link</a>, <strong>bold text</strong>, and <em>italic text</em>.</p>
                                         <button class="btn">Button</button>
                                         <ul>
                                             <li>List item 1</li>
                                             <li>List item 2</li>
                                             <li>List item 3</li>
                                         </ul>
+                                        <div class="box">A div element</div>
+                                        <span class="badge">Badge</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     `;
+                    
+                } else if (fileType === 'xml') {
+                    // XML - formatted tree view
+                    renderedContent.innerHTML = `
+                        <div class="p-6 bg-white">
+                            <div class="mb-4 text-sm text-gray-600">
+                                <i class="fa-solid fa-code mr-2"></i>
+                                XML Document
+                            </div>
+                            <pre class="p-4 text-sm font-mono text-gray-800 bg-gray-50 rounded-lg whitespace-pre-wrap">${escapeHtml(content)}</pre>
+                        </div>
+                    `;
+                    
                 } else {
                     // Plain text or other code files
-                    renderedContent.innerHTML = `<pre class="p-6 text-sm font-mono text-gray-800 bg-gray-50 whitespace-pre-wrap leading-relaxed">${escapeHtml(content)}</pre>`;
+                    renderedContent.innerHTML = `
+                        <div class="p-6 bg-white">
+                            <pre class="text-sm font-mono text-gray-800 whitespace-pre-wrap leading-relaxed">${escapeHtml(content)}</pre>
+                        </div>
+                    `;
                 }
             }
             
@@ -1558,6 +1626,89 @@ async function loadCodePreview(id, doc) {
                 </div>
             `;
         }
+    }
+}
+
+// Execute code in preview
+async function executePreviewCode(language) {
+    const outputDiv = document.getElementById('preview-output');
+    if (!outputDiv || !window.previewCodeContent) return;
+
+    const code = window.previewCodeContent;
+    const pistonLang = pistonLanguages[language];
+    
+    if (!pistonLang) {
+        outputDiv.innerHTML = `<div class="text-red-600"><i class="fa-solid fa-times-circle mr-2"></i>Language "${language}" is not supported for execution.</div>`;
+        return;
+    }
+
+    outputDiv.innerHTML = `
+        <div class="flex items-center gap-2 text-blue-600">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <span>Executing code...</span>
+        </div>
+    `;
+
+    try {
+        const response = await fetch(`${window.pistonAPI}/execute`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                language: pistonLang.language,
+                version: pistonLang.version,
+                files: [{ content: code }]
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.run) {
+            const output = result.run.output || result.run.stdout || '';
+            const stderr = result.run.stderr || '';
+
+            if (stderr) {
+                outputDiv.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-red-600 font-semibold">
+                            <i class="fa-solid fa-exclamation-circle"></i>
+                            <span>Error:</span>
+                        </div>
+                        <pre class="text-red-700 whitespace-pre-wrap">${escapeHtml(stderr)}</pre>
+                    </div>
+                `;
+            } else if (output) {
+                outputDiv.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-green-600 font-semibold mb-2">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>Output:</span>
+                        </div>
+                        <pre class="text-gray-800 whitespace-pre-wrap">${escapeHtml(output)}</pre>
+                    </div>
+                `;
+            } else {
+                outputDiv.innerHTML = `
+                    <div class="text-gray-600 italic">
+                        <i class="fa-solid fa-info-circle mr-2"></i>
+                        Program executed successfully with no output.
+                    </div>
+                `;
+            }
+        } else if (result.message) {
+            outputDiv.innerHTML = `
+                <div class="text-red-600">
+                    <i class="fa-solid fa-times-circle mr-2"></i>
+                    ${escapeHtml(result.message)}
+                </div>
+            `;
+        }
+    } catch (error) {
+        outputDiv.innerHTML = `
+            <div class="text-red-600">
+                <i class="fa-solid fa-times-circle mr-2"></i>
+                Error executing code: ${escapeHtml(error.message)}
+            </div>
+        `;
     }
 }
 
@@ -1767,6 +1918,179 @@ async function confirmDelete() {
         btn.disabled = false;
         btn.innerHTML = originalText;
     }
+}
+
+// ========== DRAG AND DROP ==========
+
+let draggedItem = null;
+
+function handleDragStart(event) {
+    draggedItem = {
+        type: event.currentTarget.dataset.type,
+        id: event.currentTarget.dataset.id,
+        name: event.currentTarget.dataset.name
+    };
+    
+    event.currentTarget.classList.add('dragging');
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/html', event.currentTarget.innerHTML);
+    
+    // Add visual feedback
+    event.currentTarget.style.opacity = '0.5';
+}
+
+function handleDragEnd(event) {
+    event.currentTarget.classList.remove('dragging');
+    event.currentTarget.style.opacity = '1';
+    
+    // Remove drag-over class from all items
+    document.querySelectorAll('.folder-card').forEach(card => {
+        card.classList.remove('drag-over');
+    });
+    
+    draggedItem = null;
+}
+
+function handleDragOver(event) {
+    if (!draggedItem) return;
+    
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    
+    const target = event.currentTarget;
+    const targetType = target.dataset.type;
+    const targetId = target.dataset.id;
+    
+    // Only allow dropping on folders, not on the dragged item itself
+    if (targetType === 'folder' && targetId !== draggedItem.id) {
+        target.classList.add('drag-over');
+    }
+    
+    return false;
+}
+
+function handleDragLeave(event) {
+    event.currentTarget.classList.remove('drag-over');
+}
+
+async function handleDrop(event) {
+    event.stopPropagation();
+    event.preventDefault();
+    
+    const target = event.currentTarget;
+    target.classList.remove('drag-over');
+    
+    if (!draggedItem) return;
+    
+    const targetType = target.dataset.type;
+    const targetId = target.dataset.id;
+    
+    // Only allow dropping on folders
+    if (targetType !== 'folder') {
+        return;
+    }
+    
+    // Don't allow dropping on itself
+    if (draggedItem.type === 'folder' && draggedItem.id === targetId) {
+        return;
+    }
+    
+    // Perform the move directly without confirmation
+    const targetName = target.dataset.name;
+    const itemName = draggedItem.name;
+    const itemTypeText = draggedItem.type === 'folder' ? 'folder' : 'file';
+    
+    // Show loading notification
+    showNotification('info', `Moving ${itemTypeText}...`);
+    
+    try {
+        let url, method;
+        
+        if (draggedItem.type === 'folder') {
+            // Move folder
+            url = `/dashboard/folders/${draggedItem.id}/move`;
+            method = 'PATCH';
+        } else {
+            // Move document
+            url = `/dashboard/documents/${draggedItem.id}/move`;
+            method = 'PATCH';
+        }
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                parent_id: targetId,
+                folder_id: targetId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Show success message
+            showNotification('success', `${itemName} moved to ${targetName}`);
+            
+            // Reload page after a short delay
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+        } else {
+            showNotification('error', data.message || 'Error moving item');
+        }
+    } catch (error) {
+        console.error('Error moving item:', error);
+        showNotification('error', 'Error moving item');
+    }
+}
+
+// Show notification
+function showNotification(type, message) {
+    const notification = document.createElement('div');
+    
+    let bgColor, icon;
+    if (type === 'success') {
+        bgColor = 'bg-green-600';
+        icon = 'fa-check-circle';
+    } else if (type === 'error') {
+        bgColor = 'bg-red-600';
+        icon = 'fa-exclamation-circle';
+    } else if (type === 'info') {
+        bgColor = 'bg-blue-600';
+        icon = 'fa-info-circle';
+    } else {
+        bgColor = 'bg-gray-600';
+        icon = 'fa-bell';
+    }
+    
+    notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg text-white font-semibold transition-all transform translate-x-full ${bgColor}`;
+    notification.innerHTML = `
+        <i class="fa-solid ${icon} mr-2"></i>
+        ${message}
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Animate in
+    setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+    }, 10);
+    
+    // Remove after 3 seconds (except for info which is shorter)
+    const duration = type === 'info' ? 1500 : 3000;
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+            if (notification.parentNode) {
+                document.body.removeChild(notification);
+            }
+        }, 300);
+    }, duration);
 }
 
 // ========== FOLDER NAVIGATION ==========

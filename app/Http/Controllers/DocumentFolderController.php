@@ -373,6 +373,82 @@ class DocumentFolderController extends Controller
     }
 
     /**
+     * Move folder to another folder.
+     */
+    public function moveFolder(Request $request, DocumentFolder $folder): JsonResponse
+    {
+        if ($folder->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        if ($folder->is_system) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.cannot_move_system_folder'),
+            ], 403);
+        }
+
+        $request->validate([
+            'parent_id' => 'nullable|exists:document_folders,id',
+        ]);
+
+        try {
+            $newParentId = $request->parent_id;
+
+            // Verify new parent folder belongs to user
+            if ($newParentId) {
+                $newParent = DocumentFolder::where('user_id', Auth::id())
+                    ->findOrFail($newParentId);
+
+                // Check for circular reference (can't move folder into itself or its children)
+                if ($this->isCircularReference($folder->id, $newParentId)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => __('documents.circular_reference_error'),
+                    ], 400);
+                }
+            }
+
+            $folder->update(['parent_id' => $newParentId]);
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.folder_moved'),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.folder_move_error'),
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Check if moving folder would create circular reference.
+     */
+    private function isCircularReference($folderId, $targetParentId): bool
+    {
+        if ($folderId == $targetParentId) {
+            return true;
+        }
+
+        $currentFolder = DocumentFolder::find($targetParentId);
+        
+        while ($currentFolder && $currentFolder->parent_id) {
+            if ($currentFolder->parent_id == $folderId) {
+                return true;
+            }
+            $currentFolder = DocumentFolder::find($currentFolder->parent_id);
+        }
+
+        return false;
+    }
+
+    /**
      * Delete a document.
      */
     public function destroyDocument(Document $document): JsonResponse

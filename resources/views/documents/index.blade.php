@@ -37,9 +37,43 @@
         background-color: rgba(255, 255, 255, 0.05) !important;
     }
 
+    /* Drag and Drop Styles */
     .folder-card {
         transition: all 0.2s ease;
     }
+    
+    .folder-card.dragging {
+        opacity: 0.5;
+        transform: scale(0.95);
+    }
+    
+    .folder-card.drag-over {
+        border-color: #00838f !important;
+        background-color: rgba(0, 131, 143, 0.1);
+        transform: scale(1.05);
+    }
+    
+    .folder-card.drag-over > div {
+        border-color: #00838f !important;
+        border-width: 3px;
+    }
+    
+    .folder-card[data-type="folder"].drag-over::after {
+        content: "Drop here";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #00838f;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: bold;
+        pointer-events: none;
+        z-index: 10;
+    }
+
     .folder-card:hover {
         transform: translateY(-2px);
     }
@@ -222,7 +256,18 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4" id="items-grid">
             {{-- Folders --}}
             @foreach($folders as $folder)
-                <div class="folder-card cursor-pointer group relative" onclick="selectItem('folder', {{ $folder->id }})" ondblclick="loadFolder({{ $folder->id }})" data-type="folder" data-id="{{ $folder->id }}">
+                <div class="folder-card cursor-pointer group relative" 
+                     draggable="true"
+                     data-type="folder" 
+                     data-id="{{ $folder->id }}"
+                     data-name="{{ $folder->name }}"
+                     onclick="selectItem('folder', {{ $folder->id }})" 
+                     ondblclick="loadFolder({{ $folder->id }})"
+                     ondragstart="handleDragStart(event)"
+                     ondragend="handleDragEnd(event)"
+                     ondragover="handleDragOver(event)"
+                     ondrop="handleDrop(event)"
+                     ondragleave="handleDragLeave(event)">
                     <div class="bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
                         <div class="text-5xl mb-3" style="color: {{ $folder->color ?? '#00838f' }}">
                             <i class="fa-solid fa-folder"></i>
@@ -239,7 +284,14 @@
 
             {{-- Documents --}}
             @foreach($documents as $document)
-                <div class="folder-card cursor-pointer group relative" onclick="selectItem('document', {{ $document->id }})" data-type="document" data-id="{{ $document->id }}">
+                <div class="folder-card cursor-pointer group relative" 
+                     draggable="true"
+                     data-type="document" 
+                     data-id="{{ $document->id }}"
+                     data-name="{{ $document->file_name }}"
+                     onclick="selectItem('document', {{ $document->id }})"
+                     ondragstart="handleDragStart(event)"
+                     ondragend="handleDragEnd(event)">
                     <div class="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
                         <div class="mb-3">
                             @include('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'])
