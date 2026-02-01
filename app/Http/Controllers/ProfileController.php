@@ -84,7 +84,7 @@ class ProfileController extends Controller
     /**
      * Update the user's avatar.
      */
-    public function updateAvatar(Request $request): RedirectResponse
+    public function updateAvatar(Request $request): RedirectResponse|JsonResponse
     {
         $request->validate([
             'avatar' => ['required', 'image', 'max:2048'], // Max 2MB
@@ -100,6 +100,15 @@ class ProfileController extends Controller
         // Store new avatar
         $path = $request->file('avatar')->store('avatars', 'public');
         $user->update(['avatar' => $path]);
+
+        // Return JSON for AJAX requests
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => __('profile.avatar_updated'),
+                'avatar_url' => $user->avatar_url
+            ]);
+        }
 
         return Redirect::route('profile.index')->with('success', __('profile.avatar_updated'));
     }

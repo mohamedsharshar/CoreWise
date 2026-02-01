@@ -270,7 +270,7 @@
 
                         {{-- Profile Dropdown Menu --}}
                         <div id="profile-dropdown-menu"
-                            class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible transition-all duration-200 z-[100]">
+                            class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-100 z-[100]">
                             <div class="p-3">
                                 {{-- User Info --}}
                                 <div class="px-3 py-3 border-b border-gray-100 mb-2">
@@ -281,33 +281,29 @@
                                 {{-- Menu Items --}}
                                 <div class="space-y-1">
                                     <a href="{{ route('dashboard') }}"
-                                        onclick="event.stopPropagation()"
                                         class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                        <i class="fa-solid fa-gauge text-[#00838f] pointer-events-none"></i>
+                                        <i class="fa-solid fa-gauge text-[#00838f]"></i>
                                         <span
                                             class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.dashboard') }}</span>
                                     </a>
 
                                     <a href="{{ route('profile.index') }}"
-                                        onclick="event.stopPropagation()"
                                         class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                        <i class="fa-solid fa-user text-[#00838f] pointer-events-none"></i>
+                                        <i class="fa-solid fa-user text-[#00838f]"></i>
                                         <span
                                             class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
                                     </a>
 
                                     <a href="{{ route('dashboard.documents') }}"
-                                        onclick="event.stopPropagation()"
                                         class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                        <i class="fa-solid fa-folder-open text-[#00838f] pointer-events-none"></i>
+                                        <i class="fa-solid fa-folder-open text-[#00838f]"></i>
                                         <span
                                             class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.documents') }}</span>
                                     </a>
 
                                     <a href="{{ route('dashboard.settings') }}"
-                                        onclick="event.stopPropagation()"
                                         class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                        <i class="fa-solid fa-gear text-[#00838f] pointer-events-none"></i>
+                                        <i class="fa-solid fa-gear text-[#00838f]"></i>
                                         <span
                                             class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.settings') }}</span>
                                     </a>
@@ -318,7 +314,7 @@
                                         @csrf
                                         <button type="submit"
                                             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-red-50 transition-colors group/item">
-                                            <i class="fa-solid fa-right-from-bracket text-red-500 pointer-events-none"></i>
+                                            <i class="fa-solid fa-right-from-bracket text-red-500"></i>
                                             <span
                                                 class="text-sm font-semibold text-gray-800 group-hover/item:text-red-500">{{ __('navbar.profile.logout') }}</span>
                                         </button>
@@ -573,16 +569,15 @@
     // Profile Dropdown Toggle
     function toggleProfileDropdown(event) {
         event.stopPropagation();
+        event.preventDefault();
         const menu = document.getElementById('profile-dropdown-menu');
         const chevron = document.getElementById('profile-chevron');
 
-        if (menu.classList.contains('invisible')) {
-            menu.classList.remove('invisible', 'opacity-0');
-            menu.classList.add('visible', 'opacity-100');
+        if (menu.classList.contains('hidden')) {
+            menu.classList.remove('hidden');
             chevron?.classList.add('rotate-180');
         } else {
-            menu.classList.add('invisible', 'opacity-0');
-            menu.classList.remove('visible', 'opacity-100');
+            menu.classList.add('hidden');
             chevron?.classList.remove('rotate-180');
         }
     }
@@ -593,9 +588,10 @@
         const menu = document.getElementById('profile-dropdown-menu');
         const chevron = document.getElementById('profile-chevron');
 
-        // If clicking a link inside the menu, just let it navigate normally
-        // The browser will handle the navigation, no need to close menu manually
+        // If clicking a link inside the menu, close the menu first then navigate
         if (event.target.closest('a') && menu && menu.contains(event.target)) {
+            menu.classList.add('hidden');
+            chevron?.classList.remove('rotate-180');
             return; // Allow default link behavior
         }
 
@@ -605,8 +601,7 @@
         }
 
         if (container && !container.contains(event.target)) {
-            menu?.classList.add('invisible', 'opacity-0');
-            menu?.classList.remove('visible', 'opacity-100');
+            menu?.classList.add('hidden');
             chevron?.classList.remove('rotate-180');
         }
     });

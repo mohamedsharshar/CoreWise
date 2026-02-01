@@ -163,4 +163,6 @@ return [
     // Messages
     'profile_updated' => 'Profil mis à jour avec succès',
     'avatar_updated' => 'Avatar mis à jour avec succès',
+    'invalid_image' => 'Veuillez sélectionner un fichier image valide',
+    'image_too_large' => 'L\'image est trop grande. La taille maximale est de 2 Mo',
 ];

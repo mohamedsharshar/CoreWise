@@ -12,14 +12,34 @@
     -webkit-tap-highlight-color: transparent;
 }
 
-/* Optimize links and buttons */
+/* Prevent text selection on interactive elements */
 a, button, [role="button"], [type="button"], [type="submit"] {
     cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Fix for iOS double-tap zoom */
+a, button {
+    touch-action: manipulation;
 }
 
 /* Ensure form buttons work properly */
 form button {
     cursor: pointer;
+}
+
+/* Fix dropdown links - ensure immediate click response */
+.dropdown-container a,
+[data-dropdown] a,
+#profile-dropdown-menu a,
+#lang-dropdown-menu a,
+#sort-dropdown-menu a {
+    display: block;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* ============================================ */

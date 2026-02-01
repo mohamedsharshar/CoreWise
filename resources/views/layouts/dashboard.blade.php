@@ -174,21 +174,21 @@
                 </button>
 
                 <!-- Language Switcher -->
-                <div class="relative" x-data="{ open: false }">
-                    <button class="circle-btn" @click="open = !open">
+                <div class="relative" id="lang-dropdown-container">
+                    <button class="circle-btn" onclick="toggleLangDropdown(event)">
                         <i class="fa-solid fa-globe"></i>
                     </button>
-                    <div x-show="open" @click.outside="open = false" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-32 bg-white rounded-xl shadow-lg border z-50" style="display: none;">
-                        <a href="{{ route('locale.switch', 'ar') }}" @click.stop class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-t-xl {{ app()->getLocale() == 'ar' ? 'text-teal-600 font-bold' : '' }}">العربية</a>
-                        <a href="{{ route('locale.switch', 'en') }}" @click.stop class="block px-4 py-2 text-sm hover:bg-gray-100 {{ app()->getLocale() == 'en' ? 'text-teal-600 font-bold' : '' }}">English</a>
-                        <a href="{{ route('locale.switch', 'fr') }}" @click.stop class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-b-xl {{ app()->getLocale() == 'fr' ? 'text-teal-600 font-bold' : '' }}">Français</a>
+                    <div id="lang-dropdown-menu" class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-32 bg-white rounded-xl shadow-lg border z-50">
+                        <a href="{{ route('locale.switch', 'ar') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-t-xl {{ app()->getLocale() == 'ar' ? 'text-teal-600 font-bold' : '' }}">العربية</a>
+                        <a href="{{ route('locale.switch', 'en') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 {{ app()->getLocale() == 'en' ? 'text-teal-600 font-bold' : '' }}">English</a>
+                        <a href="{{ route('locale.switch', 'fr') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-b-xl {{ app()->getLocale() == 'fr' ? 'text-teal-600 font-bold' : '' }}">Français</a>
                     </div>
                 </div>
 
                 <!-- Profile -->
-                <div class="relative" x-data="{ open: false }">
-                    <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-10 h-10 rounded-full border-2 border-white shadow-md cursor-pointer object-cover" @click="open = !open">
-                    <div x-show="open" @click.outside="open = false" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-48 bg-white rounded-xl shadow-lg border z-50" style="display: none;">
+                <div class="relative" id="profile-dropdown-container">
+                    <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-10 h-10 rounded-full border-2 border-white shadow-md cursor-pointer object-cover" onclick="toggleProfileDropdown(event)">
+                    <div id="profile-dropdown-menu" class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-48 bg-white rounded-xl shadow-lg border z-50">
                         <div class="p-3 border-b flex items-center gap-3">
                             <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-full object-cover">
                             <div>
@@ -196,18 +196,18 @@
                                 <p class="text-xs text-gray-400">{{ Auth::user()->email }}</p>
                             </div>
                         </div>
-                        <a href="{{ route('profile.index') }}" @click.stop class="block px-4 py-2 text-sm hover:bg-gray-100">
-                            <i class="fa-regular fa-user {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} pointer-events-none"></i>
+                        <a href="{{ route('profile.index') }}" class="block px-4 py-2 text-sm hover:bg-gray-100">
+                            <i class="fa-regular fa-user {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                             {{ __('dashboard.nav.profile') }}
                         </a>
-                        <a href="{{ route('dashboard.settings') }}" @click.stop class="block px-4 py-2 text-sm hover:bg-gray-100">
-                            <i class="fa-solid fa-gear {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} pointer-events-none"></i>
+                        <a href="{{ route('dashboard.settings') }}" class="block px-4 py-2 text-sm hover:bg-gray-100">
+                            <i class="fa-solid fa-gear {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                             {{ __('dashboard.nav.settings') }}
                         </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="w-full text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} px-4 py-2 text-sm text-red-500 hover:bg-red-50 rounded-b-xl">
-                                <i class="fa-solid fa-right-from-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} pointer-events-none"></i>
+                                <i class="fa-solid fa-right-from-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                                 {{ __('dashboard.nav.logout') }}
                             </button>
                         </form>
@@ -220,6 +220,48 @@
         @yield('content')
 
     </main>
+
+    <script>
+    // Dashboard dropdown handlers
+    function toggleLangDropdown(event) {
+        event.stopPropagation();
+        const menu = document.getElementById('lang-dropdown-menu');
+        const profileMenu = document.getElementById('profile-dropdown-menu');
+
+        // Close profile dropdown if open
+        profileMenu?.classList.add('hidden');
+
+        // Toggle language dropdown
+        menu?.classList.toggle('hidden');
+    }
+
+    function toggleProfileDropdown(event) {
+        event.stopPropagation();
+        const menu = document.getElementById('profile-dropdown-menu');
+        const langMenu = document.getElementById('lang-dropdown-menu');
+
+        // Close language dropdown if open
+        langMenu?.classList.add('hidden');
+
+        // Toggle profile dropdown
+        menu?.classList.toggle('hidden');
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+        const langContainer = document.getElementById('lang-dropdown-container');
+        const profileContainer = document.getElementById('profile-dropdown-container');
+        const langMenu = document.getElementById('lang-dropdown-menu');
+        const profileMenu = document.getElementById('profile-dropdown-menu');
+
+        if (langContainer && !langContainer.contains(event.target)) {
+            langMenu?.classList.add('hidden');
+        }
+        if (profileContainer && !profileContainer.contains(event.target)) {
+            profileMenu?.classList.add('hidden');
+        }
+    });
+    </script>
 
     @stack('scripts')
 </body>

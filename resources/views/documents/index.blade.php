@@ -41,23 +41,23 @@
     .folder-card {
         transition: all 0.2s ease;
     }
-    
+
     .folder-card.dragging {
         opacity: 0.5;
         transform: scale(0.95);
     }
-    
+
     .folder-card.drag-over {
         border-color: #00838f !important;
         background-color: rgba(0, 131, 143, 0.1);
         transform: scale(1.05);
     }
-    
+
     .folder-card.drag-over > div {
         border-color: #00838f !important;
         border-width: 3px;
     }
-    
+
     .folder-card[data-type="folder"].drag-over::after {
         content: "Drop here";
         position: absolute;
@@ -78,19 +78,19 @@
     .drop-zone-breadcrumb {
         position: relative;
     }
-    
+
     .drop-zone-breadcrumb.drag-over {
         background-color: rgba(0, 131, 143, 0.2);
         border: 2px dashed #00838f;
     }
-    
+
     /* Grid Drop Zone */
     #items-grid.drag-over-grid {
         background-color: rgba(0, 131, 143, 0.05);
         border: 3px dashed #00838f;
         border-radius: 12px;
     }
-    
+
     #items-grid.drag-over-grid::after {
         content: "Drop here to move to current folder";
         position: absolute;
@@ -244,8 +244,8 @@
             <div class="flex items-center justify-between">
                 {{-- Breadcrumb with Drop Zone --}}
                 <div class="flex items-center gap-2 text-[#00838f] font-semibold">
-                    <a href="{{ route('dashboard.documents') }}" 
-                       class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb" 
+                    <a href="{{ route('dashboard.documents') }}"
+                       class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
                        data-folder-id=""
                        ondragover="handleBreadcrumbDragOver(event)"
                        ondrop="handleBreadcrumbDrop(event)"
@@ -259,7 +259,7 @@
                             @if($loop->last)
                                 <span class="px-3 py-2">{{ $crumb['name'] }}</span>
                             @else
-                                <a href="{{ route('dashboard.documents', ['folder' => $crumb['id']]) }}" 
+                                <a href="{{ route('dashboard.documents', ['folder' => $crumb['id']]) }}"
                                    class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
                                    data-folder-id="{{ $crumb['id'] }}"
                                    ondragover="handleBreadcrumbDragOver(event)"
@@ -286,12 +286,12 @@
                         <i class="fa-solid fa-folder-plus {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.create_folder') }}
                     </button>
-                    <div class="relative" x-data="{ open: false }" @click.away="open = false">
-                        <button @click="open = !open" class="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:border-gray-300 transition">
+                    <div class="relative" id="sort-dropdown-container">
+                        <button onclick="toggleSortDropdown(event)" class="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:border-gray-300 transition">
                             <span>{{ __('documents.newest_first') }}</span>
                             <i class="fa-solid fa-chevron-down text-xs"></i>
                         </button>
-                        <div x-show="open" @click.away="open = false" x-transition class="absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-44 bg-white rounded-xl shadow-lg border z-20" style="display: none;">
+                        <div id="sort-dropdown-menu" class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-44 bg-white rounded-xl shadow-lg border z-20">
                             <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-t-xl">{{ __('documents.newest_first') }}</a>
                             <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('documents.oldest_first') }}</a>
                             <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-b-xl">{{ __('documents.name_asc') }}</a>
@@ -302,19 +302,19 @@
         </div>
 
         {{-- Folders Grid --}}
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 min-h-[400px]" 
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 min-h-[400px]"
              id="items-grid"
              ondragover="handleGridDragOver(event)"
              ondrop="handleGridDrop(event)"
              ondragleave="handleGridDragLeave(event)">
             {{-- Folders --}}
             @foreach($folders as $folder)
-                <div class="folder-card cursor-pointer group relative" 
+                <div class="folder-card cursor-pointer group relative"
                      draggable="true"
-                     data-type="folder" 
+                     data-type="folder"
                      data-id="{{ $folder->id }}"
                      data-name="{{ $folder->name }}"
-                     onclick="selectItem('folder', {{ $folder->id }})" 
+                     onclick="selectItem('folder', {{ $folder->id }})"
                      ondblclick="loadFolder({{ $folder->id }})"
                      ondragstart="handleDragStart(event)"
                      ondragend="handleDragEnd(event)"
@@ -337,9 +337,9 @@
 
             {{-- Documents --}}
             @foreach($documents as $document)
-                <div class="folder-card cursor-pointer group relative" 
+                <div class="folder-card cursor-pointer group relative"
                      draggable="true"
-                     data-type="document" 
+                     data-type="document"
                      data-id="{{ $document->id }}"
                      data-name="{{ $document->file_name }}"
                      onclick="selectItem('document', {{ $document->id }})"
@@ -876,7 +876,7 @@
         background: #1e1e1e;
         border-bottom: 2px solid #00cba9;
     }
-    
+
     /* Prose styles for markdown */
     .prose {
         color: #1f2937;
@@ -1123,6 +1123,22 @@
 
     // Piston API for code execution (free, no API key needed)
     window.pistonAPI = 'https://emkc.org/api/v2/piston';
+
+    // Sort dropdown toggle
+    function toggleSortDropdown(event) {
+        event.stopPropagation();
+        const menu = document.getElementById('sort-dropdown-menu');
+        menu?.classList.toggle('hidden');
+    }
+
+    // Close sort dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const container = document.getElementById('sort-dropdown-container');
+        const menu = document.getElementById('sort-dropdown-menu');
+        if (container && !container.contains(event.target)) {
+            menu?.classList.add('hidden');
+        }
+    });
 </script>
 <script src="{{ asset('js/documents.js') }}"></script>
 @endpush
