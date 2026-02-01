@@ -408,7 +408,7 @@ class DocumentFolderController extends Controller
     /**
      * Download a document.
      */
-    public function downloadDocument(Document $document): StreamedResponse
+    public function downloadDocument(Document $document)
     {
         if ($document->user_id !== Auth::id()) {
             abort(403);
@@ -418,8 +418,8 @@ class DocumentFolderController extends Controller
             abort(404);
         }
 
-        return Storage::disk('public')->download(
-            $document->file_path,
+        return response()->download(
+            Storage::disk('public')->path($document->file_path),
             $document->file_name
         );
     }
@@ -567,7 +567,7 @@ class DocumentFolderController extends Controller
         $folderPath = $path ? $path . '/' . $folder->name : $folder->name;
 
         // Add documents
-        foreach ($folder->documents as $document) {
+        foreach ($folder->documents()->get() as $document) {
             $filePath = Storage::disk('public')->path($document->file_path);
             if (file_exists($filePath)) {
                 $zip->addFile($filePath, $folderPath . '/' . $document->file_name);
@@ -575,7 +575,7 @@ class DocumentFolderController extends Controller
         }
 
         // Add child folders
-        foreach ($folder->children as $child) {
+        foreach ($folder->children()->get() as $child) {
             $this->addFolderToZip($zip, $child, $folderPath);
         }
     }
