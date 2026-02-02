@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Livewire;
+
+use Livewire\Component;
+use Livewire\WithFileUploads;
+use Illuminate\Support\Facades\Storage;
+
+class AvatarUpload extends Component
+{
+    use WithFileUploads;
+
+    public $avatar;
+    public $currentAvatar;
+    public $uploading = false;
+
+    protected $rules = [
+        'avatar' => 'required|image|max:2048', // 2MB max
+    ];
+
+    protected $messages = [
+        'avatar.required' => 'Please select an image',
+        'avatar.image' => 'The file must be an image',
+        'avatar.max' => 'The image size must not exceed 2MB',
+    ];
+
+    public function mount()
+    {
+        $this->currentAvatar = auth()->user()->avatar_url;
+    }
+
+    public function updatedAvatar()
+    {
+        $this->validate();
+        $this->uploadAvatar();
+    }
+
+    public function uploadAvatar()
+    {
+        $this->validate();
+
+        $this->uploading = true;
+
+        try {
+            $user = auth()->user();
+
+            // Delete old avatar if exists
+            if ($user->avatar) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+
+            // Store new avatar
+            $path = $this->avatar->store('avatars', 'public');
+            $user->update(['avatar' => $path]);
+
+            // Update current avatar URL
+            $this->currentAvatar = $user->fresh()->avatar_url;
+
+            session()->flash('avatar-success', __('profile.avatar_updated'));
+            
+            // Dispatch event to update avatar in navbar
+            $this->dispatch('avatarUpdated', avatarUrl: $this->currentAvatar);
+
+            $this->reset('avatar');
+
+        } catch (\Exception $e) {
+            session()->flash('avatar-error', __('profile.upload_error'));
+        } finally {
+            $this->uploading = false;
+        }
+    }
+
+    public function render()
+    {
+        return view('livewire.avatar-upload');
+    }
+}

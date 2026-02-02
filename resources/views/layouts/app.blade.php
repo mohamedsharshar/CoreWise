@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'HR Genie')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 </head>
 <body class="bg-gray-50 text-gray-900">
     <div class="min-h-screen flex">
@@ -42,5 +43,6 @@
             </section>
         </main>
     </div>
+    @livewireScripts
 </body>
 </html>

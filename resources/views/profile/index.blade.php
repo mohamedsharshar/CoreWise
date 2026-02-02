@@ -7,6 +7,7 @@
     <title>HR Genie - {{ __('profile.title') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
 
     <!-- Fonts: Almarai + Inter -->
@@ -108,22 +109,7 @@
         <div class="glass-card p-6 mb-6 flex flex-col md:flex-row items-center md:items-end gap-6 relative overflow-hidden">
 
             <!-- Avatar -->
-            <div class="relative group">
-                <div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white shadow-lg overflow-hidden relative bg-gray-200" id="avatar-container">
-                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-full h-full object-cover" id="avatar-preview">
-                    <div id="avatar-loading" class="hidden absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-                        <i class="fa-solid fa-spinner fa-spin text-white text-2xl"></i>
-                    </div>
-                </div>
-                <form action="{{ route('profile.avatar') }}" method="POST" enctype="multipart/form-data" id="avatar-form">
-                    @csrf
-                    @method('PATCH')
-                    <label class="absolute bottom-2 {{ app()->getLocale() == 'ar' ? 'left-2' : 'right-2' }} bg-white text-gray-700 w-8 h-8 rounded-full shadow-md flex items-center justify-center hover:text-[#00838f] transition cursor-pointer" id="avatar-label" style="pointer-events: auto;">
-                        <i class="fa-solid fa-camera text-sm" style="pointer-events: none;"></i>
-                        <input type="file" name="avatar" id="avatar-input" class="hidden" accept="image/*" style="pointer-events: auto;">
-                    </label>
-                </form>
-            </div>
+            <livewire:avatar-upload />
 
             <!-- Basic Info -->
             <div class="flex-1 text-center md:{{ app()->getLocale() == 'ar' ? 'text-right' : 'text-left' }} mb-2">
@@ -569,88 +555,8 @@
                 setTimeout(() => successAlert.remove(), 500);
             }, 3000);
         }
-
-        // Avatar upload handling
-        const avatarInput = document.getElementById('avatar-input');
-        const avatarForm = document.getElementById('avatar-form');
-        const avatarPreview = document.getElementById('avatar-preview');
-        const avatarLoading = document.getElementById('avatar-loading');
-        const avatarLabel = document.getElementById('avatar-label');
-
-        if (avatarInput && avatarForm) {
-            // Prevent pointer-events issue
-            if (avatarLabel) {
-                avatarLabel.style.pointerEvents = 'auto';
-                avatarLabel.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    avatarInput.click();
-                });
-            }
-
-            avatarInput.addEventListener('change', function(e) {
-                if (this.files && this.files[0]) {
-                    const file = this.files[0];
-
-                    // Validate file type
-                    if (!file.type.startsWith('image/')) {
-                        alert('{{ __("profile.invalid_image") }}');
-                        this.value = '';
-                        return;
-                    }
-
-                    // Validate file size (max 2MB)
-                    if (file.size > 2 * 1024 * 1024) {
-                        alert('{{ __("profile.image_too_large") }}');
-                        this.value = '';
-                        return;
-                    }
-
-                    // Show loading state
-                    if (avatarLoading) {
-                        avatarLoading.classList.remove('hidden');
-                    }
-
-                    // Preview the image before upload
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        if (avatarPreview) {
-                            avatarPreview.src = e.target.result;
-                        }
-                    };
-                    reader.readAsDataURL(file);
-
-                    // Submit the form using FormData for better handling
-                    const formData = new FormData(avatarForm);
-                    
-                    fetch(avatarForm.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                            'Accept': 'application/json'
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (avatarLoading) {
-                            avatarLoading.classList.add('hidden');
-                        }
-                        
-                        if (data.success || data.message) {
-                            // Reload page to show updated avatar
-                            window.location.reload();
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        if (avatarLoading) {
-                            avatarLoading.classList.add('hidden');
-                        }
-                        alert('{{ __("profile.upload_error") }}');
-                    });
-                }
-            });
-        }
     </script>
+
+    @livewireScripts
 </body>
 </html>

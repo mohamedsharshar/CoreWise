@@ -23,10 +23,6 @@
             background: #defbfd;
             min-height: 100vh;
         }
-        /* Ensure buttons work immediately */
-        button, a, input[type="submit"] {
-            touch-action: manipulation;
-        }
     </style>
 </head>
 <body class="custom-bg flex items-center justify-center p-4 relative overflow-x-hidden">

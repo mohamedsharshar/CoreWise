@@ -10,7 +10,8 @@
     </header>
 
     <x-danger-button
-        data-modal-open="modal-confirm-user-deletion"
+        x-data
+        @click="$dispatch('open-modal', 'confirm-user-deletion')"
     >{{ __('Delete Account') }}</x-danger-button>
 
     <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
@@ -41,7 +42,9 @@
             </div>
 
             <div class="mt-6 flex justify-end">
-                <x-secondary-button data-modal-close>
+                <x-secondary-button 
+                    x-data
+                    @click="$dispatch('close-modal', 'confirm-user-deletion')">
                     {{ __('Cancel') }}
                 </x-secondary-button>
 

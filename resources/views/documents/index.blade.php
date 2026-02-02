@@ -1126,6 +1126,7 @@
 
     // Sort dropdown toggle
     function toggleSortDropdown(event) {
+        // Only stop propagation, don't prevent default
         event.stopPropagation();
         const menu = document.getElementById('sort-dropdown-menu');
         menu?.classList.toggle('hidden');

@@ -568,8 +568,12 @@
 
     // Profile Dropdown Toggle
     function toggleProfileDropdown(event) {
-        event.stopPropagation();
-        event.preventDefault();
+        // Only prevent default if it's not a link
+        if (!event.target.closest('a')) {
+            event.stopPropagation();
+            event.preventDefault();
+        }
+        
         const menu = document.getElementById('profile-dropdown-menu');
         const chevron = document.getElementById('profile-chevron');
 
@@ -588,7 +592,7 @@
         const menu = document.getElementById('profile-dropdown-menu');
         const chevron = document.getElementById('profile-chevron');
 
-        // If clicking a link inside the menu, close the menu first then navigate
+        // If clicking a link inside the menu, allow navigation
         if (event.target.closest('a') && menu && menu.contains(event.target)) {
             menu.classList.add('hidden');
             chevron?.classList.remove('rotate-180');

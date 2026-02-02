@@ -157,4 +157,23 @@ return [
     'folder_empty' => 'Le dossier est vide et ne contient aucun fichier à télécharger',
     'zip_create_error' => 'Erreur lors de la création du fichier ZIP',
     'save_success' => 'Enregistré avec succès',
+    
+    // Additional translations
+    'no_items' => 'Aucun élément trouvé',
+    'create_first' => 'Créez votre premier dossier ou téléchargez un fichier pour commencer',
+    'enter_folder_name' => 'Entrez le nom du dossier',
+    'color' => 'Couleur',
+    'enter_content' => 'Entrez le contenu du fichier ici...',
+    'new_file' => 'Nouveau fichier',
+    'upload_success' => 'Fichier téléchargé avec succès',
+    'upload_error' => 'Erreur lors du téléchargement du fichier',
+    'file_updated' => 'Fichier mis à jour avec succès',
+    'or_drag_drop' => 'ou glisser-déposer',
+    'max_file_size' => 'Taille maximale du fichier: 10 Mo',
+    'uploading' => 'Téléchargement en cours',
+    'processing' => 'Traitement en cours',
+    'move_to_folder' => 'Déplacer vers le dossier',
+    'select_destination' => 'Sélectionnez le dossier de destination',
+    'root_folder' => 'Dossier racine (Aucun dossier)',
+    'select_folder' => 'Veuillez sélectionner un dossier',
 ];

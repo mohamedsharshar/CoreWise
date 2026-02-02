@@ -7,6 +7,7 @@
     <title>@yield('title', 'Dashboard') - HR Genie</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -46,9 +47,6 @@
             transition: all 0.2s;
             font-size: 1.2rem;
             cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-            user-select: none;
             text-decoration: none;
             position: relative;
         }
@@ -76,8 +74,6 @@
             color: #64748b; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: 0.2s;
             position: relative;
             cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
         }
         .circle-btn:hover { color: var(--color-active); transform: scale(1.05); }
     </style>
@@ -161,11 +157,11 @@
                 </button>
 
                 <!-- Language Switcher -->
-                <div class="relative" id="lang-dropdown-container">
-                    <button class="circle-btn" onclick="toggleLangDropdown(event)">
+                <div class="relative" id="lang-dropdown">
+                    <button class="circle-btn" onclick="toggleDropdown('lang-menu')">
                         <i class="fa-solid fa-globe"></i>
                     </button>
-                    <div id="lang-dropdown-menu" class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-32 bg-white rounded-xl shadow-lg border z-50">
+                    <div id="lang-menu" class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-32 bg-white rounded-xl shadow-lg border z-50">
                         <a href="{{ route('locale.switch', 'ar') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-t-xl {{ app()->getLocale() == 'ar' ? 'text-teal-600 font-bold' : '' }}">العربية</a>
                         <a href="{{ route('locale.switch', 'en') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 {{ app()->getLocale() == 'en' ? 'text-teal-600 font-bold' : '' }}">English</a>
                         <a href="{{ route('locale.switch', 'fr') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-b-xl {{ app()->getLocale() == 'fr' ? 'text-teal-600 font-bold' : '' }}">Français</a>
@@ -173,9 +169,12 @@
                 </div>
 
                 <!-- Profile -->
-                <div class="relative" id="profile-dropdown-container">
-                    <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-10 h-10 rounded-full border-2 border-white shadow-md cursor-pointer object-cover" onclick="toggleProfileDropdown(event)">
-                    <div id="profile-dropdown-menu" class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-48 bg-white rounded-xl shadow-lg border z-50">
+                <div class="relative" id="profile-dropdown">
+                    <img src="{{ Auth::user()->avatar_url }}" 
+                         alt="{{ Auth::user()->name }}" 
+                         class="w-10 h-10 rounded-full border-2 border-white shadow-md cursor-pointer object-cover" 
+                         onclick="toggleDropdown('profile-menu')">
+                    <div id="profile-menu" class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-48 bg-white rounded-xl shadow-lg border z-50">
                         <div class="p-3 border-b flex items-center gap-3">
                             <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-full object-cover">
                             <div>
@@ -209,47 +208,33 @@
     </main>
 
     <script>
-    // Dashboard dropdown handlers
-    function toggleLangDropdown(event) {
-        event.stopPropagation();
-        const menu = document.getElementById('lang-dropdown-menu');
-        const profileMenu = document.getElementById('profile-dropdown-menu');
-
-        // Close profile dropdown if open
-        profileMenu?.classList.add('hidden');
-
-        // Toggle language dropdown
-        menu?.classList.toggle('hidden');
-    }
-
-    function toggleProfileDropdown(event) {
-        event.stopPropagation();
-        const menu = document.getElementById('profile-dropdown-menu');
-        const langMenu = document.getElementById('lang-dropdown-menu');
-
-        // Close language dropdown if open
-        langMenu?.classList.add('hidden');
-
-        // Toggle profile dropdown
-        menu?.classList.toggle('hidden');
-    }
-
-    // Close dropdowns when clicking outside
-    document.addEventListener('click', function(event) {
-        const langContainer = document.getElementById('lang-dropdown-container');
-        const profileContainer = document.getElementById('profile-dropdown-container');
-        const langMenu = document.getElementById('lang-dropdown-menu');
-        const profileMenu = document.getElementById('profile-dropdown-menu');
-
-        if (langContainer && !langContainer.contains(event.target)) {
-            langMenu?.classList.add('hidden');
+        // Simple dropdown toggle
+        function toggleDropdown(menuId) {
+            const menu = document.getElementById(menuId);
+            const allMenus = document.querySelectorAll('[id$="-menu"]');
+            
+            // Close all other menus
+            allMenus.forEach(m => {
+                if (m.id !== menuId) {
+                    m.classList.add('hidden');
+                }
+            });
+            
+            // Toggle current menu
+            menu.classList.toggle('hidden');
         }
-        if (profileContainer && !profileContainer.contains(event.target)) {
-            profileMenu?.classList.add('hidden');
-        }
-    });
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#lang-dropdown') && !e.target.closest('#profile-dropdown')) {
+                document.querySelectorAll('[id$="-menu"]').forEach(menu => {
+                    menu.classList.add('hidden');
+                });
+            }
+        });
     </script>
 
+    @livewireScripts
     @stack('scripts')
 </body>
 </html>

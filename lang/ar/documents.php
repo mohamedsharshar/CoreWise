@@ -157,4 +157,23 @@ return [
     'folder_empty' => 'المجلد فارغ ولا يحتوي على ملفات للتحميل',
     'zip_create_error' => 'حدث خطأ أثناء إنشاء ملف الضغط',
     'save_success' => 'تم الحفظ بنجاح',
+    
+    // Additional translations
+    'no_items' => 'لا توجد عناصر',
+    'create_first' => 'أنشئ أول مجلد أو ارفع ملف للبدء',
+    'enter_folder_name' => 'أدخل اسم المجلد',
+    'color' => 'اللون',
+    'enter_content' => 'أدخل محتوى الملف هنا...',
+    'new_file' => 'ملف جديد',
+    'upload_success' => 'تم رفع الملف بنجاح',
+    'upload_error' => 'حدث خطأ أثناء رفع الملف',
+    'file_updated' => 'تم تحديث الملف بنجاح',
+    'or_drag_drop' => 'أو اسحب وأفلت',
+    'max_file_size' => 'الحد الأقصى لحجم الملف: 10 ميجابايت',
+    'uploading' => 'جاري الرفع',
+    'processing' => 'جاري المعالجة',
+    'move_to_folder' => 'نقل إلى مجلد',
+    'select_destination' => 'اختر المجلد الوجهة',
+    'root_folder' => 'المجلد الرئيسي (بدون مجلد)',
+    'select_folder' => 'الرجاء اختيار مجلد',
 ];

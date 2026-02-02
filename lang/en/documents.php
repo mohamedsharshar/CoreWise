@@ -157,4 +157,23 @@ return [
     'folder_empty' => 'Folder is empty and has no files to download',
     'zip_create_error' => 'Error creating ZIP file',
     'save_success' => 'Saved successfully',
+    
+    // Additional translations
+    'no_items' => 'No items found',
+    'create_first' => 'Create your first folder or upload a file to get started',
+    'enter_folder_name' => 'Enter folder name',
+    'color' => 'Color',
+    'enter_content' => 'Enter file content here...',
+    'new_file' => 'New File',
+    'upload_success' => 'File uploaded successfully',
+    'upload_error' => 'Error uploading file',
+    'file_updated' => 'File updated successfully',
+    'or_drag_drop' => 'or drag and drop',
+    'max_file_size' => 'Maximum file size: 10MB',
+    'uploading' => 'Uploading',
+    'processing' => 'Processing',
+    'move_to_folder' => 'Move to Folder',
+    'select_destination' => 'Select destination folder',
+    'root_folder' => 'Root Folder (No folder)',
+    'select_folder' => 'Please select a folder',
 ];
