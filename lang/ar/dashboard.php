@@ -15,6 +15,7 @@ return [
     'attendance' => 'الحضور',
     'documents' => 'المستندات',
     'reports' => 'التقارير',
+    'help' => 'المساعدة',
 
     // Leave Balance
     'leave_balance' => 'رصيد إجازاتك',

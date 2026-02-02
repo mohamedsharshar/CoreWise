@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'home' => 'الرئيسية',
     'programs' => 'برامج HR Genie',
     'resources' => 'الموارد',
     'about' => 'من نحن',

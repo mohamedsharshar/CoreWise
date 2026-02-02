@@ -15,6 +15,7 @@ return [
     'attendance' => 'Attendance',
     'documents' => 'Documents',
     'reports' => 'Reports',
+    'help' => 'Help',
 
     // Leave Balance
     'leave_balance' => 'Leave Balance',

@@ -15,6 +15,7 @@ return [
     'attendance' => 'Présence',
     'documents' => 'Documents',
     'reports' => 'Rapports',
+    'help' => 'Aide',
 
     // Leave Balance
     'leave_balance' => 'Solde de congés',
