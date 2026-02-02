@@ -47,6 +47,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Chat
         Route::view('/chat', 'chat.index')->name('dashboard.chat');
 
+        // OCR - Upload and Extract
+        Route::view('/ocr', 'ocr.index')->name('dashboard.ocr');
+
         // Settings
         Route::view('/settings', 'settings.index')->name('dashboard.settings');
 

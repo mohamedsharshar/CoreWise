@@ -37,25 +37,40 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
 
-        /* Sidebar Item */
-        .sidebar-item {
-            width: 45px; height: 45px;
-            display: flex; align-items: center; justify-content: center;
+        /* Sidebar Item with Text */
+        .sidebar-item-text {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
             border-radius: 12px;
             color: #64748b;
-            margin-bottom: 12px;
-            transition: all 0.2s;
-            font-size: 1.2rem;
+            transition: all 0.2s ease;
             cursor: pointer;
             text-decoration: none;
-            position: relative;
+            font-size: 0.95rem;
+            font-weight: 500;
         }
-        .sidebar-item:hover { color: var(--color-active); background: #e2e8f0; }
-        .sidebar-item:active { transform: scale(0.95); }
-        .sidebar-item.active {
+        .sidebar-item-text i {
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .sidebar-item-text span {
+            flex: 1;
+            white-space: nowrap;
+        }
+        .sidebar-item-text:hover {
+            color: var(--color-active);
+            background: #e2e8f0;
+        }
+        .sidebar-item-text:active {
+            transform: scale(0.98);
+        }
+        .sidebar-item-text.active {
             background-color: var(--color-active);
             color: white;
-            box-shadow: 0 4px 12px rgba(30, 41, 59, 0.2);
+            box-shadow: 0 4px 12px rgba(30, 41, 59, 0.15);
         }
 
         /* Dashboard Cards */
@@ -81,53 +96,74 @@
 </head>
 <body class="flex {{ app()->getLocale() == 'ar' ? 'flex-row-reverse' : 'flex-row' }} h-screen overflow-hidden">
 
-    <!-- SIDEBAR (ICON ONLY) -->
-    <aside class="w-20 bg-[#f3f6fc] flex flex-col items-center py-6 shrink-0 z-20">
-        <!-- Brand Icon -->
-        <div class="mb-8">
-            <a href="{{ route('dashboard') }}" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-teal-400 flex items-center justify-center text-white font-bold text-xl shadow-md">
-                <i class="fa-solid fa-layer-group"></i>
+    <!-- SIDEBAR WITH TEXT -->
+    <aside class="w-64 bg-[#f3f6fc] flex flex-col py-6 px-4 shrink-0 z-20">
+        <!-- Brand -->
+        <div class="mb-8 px-2">
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-teal-400 flex items-center justify-center text-white font-bold text-xl shadow-md">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <span class="text-xl font-black text-gray-800">
+                    HR<span class="text-[#00838f]">Genie</span>
+                </span>
             </a>
         </div>
 
         <!-- Menu -->
-        <nav class="flex-1 flex flex-col items-center gap-1 w-full">
-            <a href="{{ route('home') }}" class="sidebar-item {{ request()->routeIs('home') ? 'active' : '' }}" title="{{ __('navbar.home') }}">
-                <i class="fa-solid fa-house"></i>
+        <nav class="flex-1 flex flex-col gap-2">
+            <a href="{{ route('home') }}" class="sidebar-item-text {{ request()->routeIs('home') ? 'active' : '' }}">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span>{{ __('navbar.home') }}</span>
             </a>
-            <a href="{{ route('dashboard') }}" class="sidebar-item {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
-                <i class="fa-solid fa-table-columns"></i>
+            <a href="{{ route('dashboard') }}" class="sidebar-item-text {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-table-columns text-lg"></i>
+                <span>{{ __('dashboard.nav.dashboard') }}</span>
             </a>
-            <a href="{{ route('dashboard.jobs') }}" class="sidebar-item {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
-                <i class="fa-solid fa-briefcase"></i>
+            <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}">
+                <i class="fa-solid fa-briefcase text-lg"></i>
+                <span>{{ __('dashboard.nav.jobs') }}</span>
             </a>
-            <a href="{{ route('dashboard.candidates') }}" class="sidebar-item {{ request()->routeIs('dashboard.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
-                <i class="fa-regular fa-user"></i>
+            <a href="{{ route('dashboard.candidates') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.candidates*') ? 'active' : '' }}">
+                <i class="fa-regular fa-user text-lg"></i>
+                <span>{{ __('dashboard.nav.candidates') }}</span>
             </a>
-            <a href="{{ route('dashboard.chat') }}" class="sidebar-item {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }}" title="HR Genie Chatbot">
-                <i class="fa-solid fa-robot"></i>
+            <a href="{{ route('dashboard.chat') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }}">
+                <i class="fa-solid fa-robot text-lg"></i>
+                <span>{{ __('dashboard.nav.chat') }}</span>
             </a>
-            <a href="#" class="sidebar-item" title="OCR - Upload and Extract">
-                <i class="fa-solid fa-file-image"></i>
+            <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}">
+                <i class="fa-solid fa-file-image text-lg"></i>
+                <span>OCR</span>
             </a>
-            <a href="#" class="sidebar-item" title="{{ __('dashboard.payroll') }}">
-                <i class="fa-solid fa-wallet"></i>
+            <a href="#" class="sidebar-item-text">
+                <i class="fa-solid fa-wallet text-lg"></i>
+                <span>{{ __('dashboard.payroll') }}</span>
             </a>
-            <a href="#" class="sidebar-item" title="{{ __('dashboard.attendance') }}">
-                <i class="fa-regular fa-clock"></i>
+            <a href="#" class="sidebar-item-text">
+                <i class="fa-regular fa-clock text-lg"></i>
+                <span>{{ __('dashboard.attendance') }}</span>
             </a>
-            <a href="{{ route('dashboard.documents') }}" class="sidebar-item {{ request()->routeIs('dashboard.documents*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.nav.documents') }}">
-                <i class="fa-regular fa-folder"></i>
+            <a href="{{ route('dashboard.documents') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.documents*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}">
+                <i class="fa-regular fa-folder text-lg"></i>
+                <span>{{ __('dashboard.nav.documents') }}</span>
             </a>
-            <a href="#" class="sidebar-item" title="{{ __('dashboard.reports') }}">
-                <i class="fa-solid fa-chart-pie"></i>
+            <a href="#" class="sidebar-item-text">
+                <i class="fa-solid fa-chart-pie text-lg"></i>
+                <span>{{ __('dashboard.reports') }}</span>
             </a>
         </nav>
 
         <!-- Bottom Actions -->
-        <div class="mt-auto flex flex-col items-center gap-2">
-            <a href="#" class="sidebar-item"><i class="fa-regular fa-circle-question"></i></a>
-            <a href="{{ route('dashboard.settings') }}" class="sidebar-item {{ request()->routeIs('dashboard.settings*') ? 'active' : '' }}"><i class="fa-solid fa-gear"></i></a>
+        <div class="mt-auto flex flex-col gap-2 pt-4 border-t border-gray-200">
+            <a href="#" class="sidebar-item-text">
+                <i class="fa-regular fa-circle-question text-lg"></i>
+                <span>{{ __('dashboard.help') }}</span>
+            </a>
+            <a href="{{ route('dashboard.settings') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.settings*') ? 'active' : '' }}">
+                <i class="fa-solid fa-gear text-lg"></i>
+                <span>{{ __('dashboard.nav.settings') }}</span>
+            </a>
         </div>
     </aside>
 
