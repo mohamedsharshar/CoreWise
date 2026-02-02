@@ -8,7 +8,7 @@
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
 
-    @vite(['resources/css/app.css', 'resources/css/home.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <!-- Google Fonts - Almarai, Aref Ruqaa & Reenie Beanie -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

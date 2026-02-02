@@ -5,6 +5,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentFolderController;
+use App\Http\Controllers\OcrController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -48,7 +49,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::view('/chat', 'chat.index')->name('dashboard.chat');
 
         // OCR - Upload and Extract
-        Route::view('/ocr', 'ocr.index')->name('dashboard.ocr');
+        Route::get('/ocr', [OcrController::class, 'index'])->name('dashboard.ocr');
+        Route::post('/ocr/save', [OcrController::class, 'store'])->name('dashboard.ocr.save');
+        Route::get('/ocr/history/{id}', [OcrController::class, 'show'])->name('dashboard.ocr.show');
+        Route::get('/ocr/history-paginate', [OcrController::class, 'paginate'])->name('dashboard.ocr.paginate');
+        Route::delete('/ocr/history/{id}', [OcrController::class, 'destroy'])->name('dashboard.ocr.destroy');
 
         // Settings
         Route::view('/settings', 'settings.index')->name('dashboard.settings');
