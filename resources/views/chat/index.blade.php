@@ -1,30 +1,16 @@
-<!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chat - HR Genie</title>
-    
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
-    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body class="bg-gray-50">
+@extends('layouts.dashboard')
 
-    @include('components.navbar')
+@section('title', 'HR Genie Chat')
+@section('page_title', 'HR Genie Chatbot')
 
-    <div class="max-w-7xl mx-auto px-4 py-8">
-        <div class="bg-white rounded-2xl p-6 min-h-[70vh]">
-            <div class="text-center py-16">
-                <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-[#00838f]/10 flex items-center justify-center">
-                    <i class="fa-solid fa-comments text-4xl text-[#00838f]"></i>
-                </div>
-                <h3 class="text-xl font-bold text-gray-800 mb-2">HR Chat</h3>
-                <p class="text-gray-500">HR Chat with AI coming soon</p>
-            </div>
+@section('content')
+<div class="dash-card">
+    <div class="text-center py-16">
+        <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-[#00838f]/10 flex items-center justify-center">
+            <i class="fa-solid fa-robot text-4xl text-[#00838f]"></i>
         </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">HR Genie Chatbot</h3>
+        <p class="text-gray-500">AI-powered HR assistant coming soon</p>
     </div>
-
-</body>
-</html>
+</div>
+@endsection

@@ -1,11 +1,29 @@
 <div class="relative group">
     {{-- Avatar Container --}}
     <div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white shadow-lg overflow-hidden relative bg-gray-200">
-        @if($avatar)
-            {{-- Preview of new avatar --}}
-            <img src="{{ $avatar->temporaryUrl() }}" 
-                 alt="Preview" 
-                 class="w-full h-full object-cover">
+        @if($avatar && !$uploading)
+            {{-- Preview of new avatar - only show if not uploading --}}
+            @php
+                try {
+                    $previewUrl = $avatar->temporaryUrl();
+                } catch (\Exception $e) {
+                    $previewUrl = null;
+                }
+            @endphp
+            
+            @if($previewUrl)
+                <img src="{{ $previewUrl }}" 
+                     alt="Preview" 
+                     class="w-full h-full object-cover">
+            @else
+                {{-- Fallback if preview fails --}}
+                <img src="{{ $currentAvatar }}" 
+                     alt="{{ auth()->user()->name }}" 
+                     class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+                    <i class="fa-solid fa-spinner fa-spin text-white text-2xl"></i>
+                </div>
+            @endif
         @else
             {{-- Current avatar --}}
             <img src="{{ $currentAvatar }}" 
@@ -36,7 +54,7 @@
         <input type="file" 
                id="avatar-upload-{{ $this->getId() }}" 
                wire:model="avatar" 
-               accept="image/*" 
+               accept="image/jpeg,image/jpg,image/png,image/gif,image/webp" 
                class="hidden">
     </label>
 

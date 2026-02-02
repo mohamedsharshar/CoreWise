@@ -255,10 +255,17 @@
                         <button onclick="toggleProfileDropdown(event)"
                             class="flex items-center gap-2 hover:opacity-80 transition">
                             <div class="relative">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold shadow-md">
-                                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                </div>
+                                @if(Auth::user()->avatar)
+                                    <img src="{{ Auth::user()->avatar_url }}" 
+                                         alt="{{ Auth::user()->name }}"
+                                         id="navbar-avatar-img"
+                                         class="w-10 h-10 rounded-full object-cover shadow-md">
+                                @else
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold shadow-md">
+                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                    </div>
+                                @endif
                                 {{-- Green Online Indicator --}}
                                 <div
                                     class="absolute bottom-0 {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} w-3 h-3 bg-green-500 rounded-full border-2 border-[#E7E9F8]">
@@ -348,7 +355,7 @@
 </nav>
 
 {{-- Mobile Menu Overlay --}}
-<div class="fixed inset-0 bg-black bg-opacity-50 z-[70] hidden transition-opacity duration-300"
+<div class="fixed inset-0 bg-black bg-opacity-50 z-[50] hidden transition-opacity duration-300 pointer-events-none"
     id="mobile-menu-overlay"></div>
 
 {{-- Mobile Menu Sidebar --}}
@@ -376,10 +383,17 @@
                 {{-- User Info --}}
                 <div class="flex items-center gap-3 p-4 bg-[#e0f2f1] rounded-xl mb-6">
                     <div class="relative">
-                        <div
-                            class="w-12 h-12 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold text-lg shadow-md">
-                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                        </div>
+                        @if(Auth::user()->avatar)
+                            <img src="{{ Auth::user()->avatar_url }}" 
+                                 alt="{{ Auth::user()->name }}"
+                                 id="mobile-menu-avatar"
+                                 class="w-12 h-12 rounded-full object-cover shadow-md">
+                        @else
+                            <div
+                                class="w-12 h-12 rounded-full bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center text-white font-bold text-lg shadow-md">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                            </div>
+                        @endif
                         <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white">
                         </div>
                     </div>
@@ -537,7 +551,8 @@
     const navIsRTL = document.documentElement.lang === 'ar';
 
     function openMobileMenu() {
-        mobileMenuOverlay.classList.remove('hidden');
+        mobileMenuOverlay.classList.remove('hidden', 'pointer-events-none');
+        mobileMenuOverlay.classList.add('pointer-events-auto');
         setTimeout(() => {
             mobileMenuOverlay.classList.add('opacity-100');
             if (navIsRTL) {
@@ -550,7 +565,8 @@
     }
 
     function closeMobileMenu() {
-        mobileMenuOverlay.classList.remove('opacity-100');
+        mobileMenuOverlay.classList.remove('opacity-100', 'pointer-events-auto');
+        mobileMenuOverlay.classList.add('pointer-events-none');
         if (navIsRTL) {
             mobileMenuSidebar.classList.add('translate-x-full');
         } else {
@@ -613,4 +629,25 @@
     // Make function available globally
     window.toggleProfileDropdown = toggleProfileDropdown;
 })();
+
+// Listen for avatar update event from Livewire
+window.addEventListener('avatar-updated', (event) => {
+    if (event.detail && event.detail.avatarUrl) {
+        // Update all avatar images in navbar
+        const navbarAvatar = document.getElementById('navbar-avatar-img');
+        const mobileAvatar = document.getElementById('mobile-menu-avatar');
+        
+        [navbarAvatar, mobileAvatar].forEach(img => {
+            if (img) {
+                img.src = event.detail.avatarUrl;
+                // Add a subtle animation
+                img.style.opacity = '0';
+                setTimeout(() => {
+                    img.style.transition = 'opacity 0.3s ease';
+                    img.style.opacity = '1';
+                }, 100);
+            }
+        });
+    }
+});
 </script>

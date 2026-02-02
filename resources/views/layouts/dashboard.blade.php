@@ -171,12 +171,16 @@
                 <!-- Profile -->
                 <div class="relative" id="profile-dropdown">
                     <img src="{{ Auth::user()->avatar_url }}" 
+                         id="dashboard-avatar-main"
                          alt="{{ Auth::user()->name }}" 
                          class="w-10 h-10 rounded-full border-2 border-white shadow-md cursor-pointer object-cover" 
                          onclick="toggleDropdown('profile-menu')">
                     <div id="profile-menu" class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-48 bg-white rounded-xl shadow-lg border z-50">
                         <div class="p-3 border-b flex items-center gap-3">
-                            <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-full object-cover">
+                            <img src="{{ Auth::user()->avatar_url }}" 
+                                 id="dashboard-avatar-menu"
+                                 alt="{{ Auth::user()->name }}" 
+                                 class="w-8 h-8 rounded-full object-cover">
                             <div>
                                 <p class="font-bold text-gray-800 text-sm">{{ Auth::user()->name }}</p>
                                 <p class="text-xs text-gray-400">{{ Auth::user()->email }}</p>
@@ -229,6 +233,27 @@
             if (!e.target.closest('#lang-dropdown') && !e.target.closest('#profile-dropdown')) {
                 document.querySelectorAll('[id$="-menu"]').forEach(menu => {
                     menu.classList.add('hidden');
+                });
+            }
+        });
+
+        // Listen for avatar update event from Livewire
+        window.addEventListener('avatar-updated', (event) => {
+            if (event.detail && event.detail.avatarUrl) {
+                // Update all avatar images in dashboard
+                const avatarMain = document.getElementById('dashboard-avatar-main');
+                const avatarMenu = document.getElementById('dashboard-avatar-menu');
+                
+                [avatarMain, avatarMenu].forEach(img => {
+                    if (img) {
+                        img.src = event.detail.avatarUrl;
+                        // Add subtle animation
+                        img.style.opacity = '0';
+                        setTimeout(() => {
+                            img.style.transition = 'opacity 0.3s ease';
+                            img.style.opacity = '1';
+                        }, 100);
+                    }
                 });
             }
         });

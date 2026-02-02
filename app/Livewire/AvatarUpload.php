@@ -15,12 +15,13 @@ class AvatarUpload extends Component
     public $uploading = false;
 
     protected $rules = [
-        'avatar' => 'required|image|max:2048', // 2MB max
+        'avatar' => 'required|image|mimes:jpeg,jpg,png,gif,webp|max:2048', // 2MB max, specific formats
     ];
 
     protected $messages = [
         'avatar.required' => 'Please select an image',
         'avatar.image' => 'The file must be an image',
+        'avatar.mimes' => 'Only JPEG, PNG, GIF, and WebP images are supported',
         'avatar.max' => 'The image size must not exceed 2MB',
     ];
 
@@ -58,8 +59,8 @@ class AvatarUpload extends Component
 
             session()->flash('avatar-success', __('profile.avatar_updated'));
             
-            // Dispatch event to update avatar in navbar
-            $this->dispatch('avatarUpdated', avatarUrl: $this->currentAvatar);
+            // Dispatch browser event to update avatar in navbar
+            $this->dispatch('avatar-updated', avatarUrl: $this->currentAvatar);
 
             $this->reset('avatar');
 
