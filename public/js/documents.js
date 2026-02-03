@@ -137,6 +137,50 @@ function initMonaco(callback) {
             }
         });
 
+        // Define custom light theme with clear BLACK text
+        monaco.editor.defineTheme('custom-light', {
+            base: 'vs',
+            inherit: false,
+            rules: [
+                { token: '', foreground: '000000' },
+                { token: 'comment', foreground: '008000', fontStyle: 'italic' },
+                { token: 'keyword', foreground: '0000FF', fontStyle: 'bold' },
+                { token: 'string', foreground: 'A31515' },
+                { token: 'string.escape', foreground: 'A31515' },
+                { token: 'number', foreground: '098658' },
+                { token: 'number.float', foreground: '098658' },
+                { token: 'identifier', foreground: '000000' },
+                { token: 'type', foreground: '267f99' },
+                { token: 'type.identifier', foreground: '267f99' },
+                { token: 'function', foreground: '000000' },
+                { token: 'variable', foreground: '000000' },
+                { token: 'variable.predefined', foreground: '000000' },
+                { token: 'constant', foreground: '000000' },
+                { token: 'tag', foreground: '800000' },
+                { token: 'attribute.name', foreground: 'FF0000' },
+                { token: 'attribute.value', foreground: '0000FF' },
+                { token: 'delimiter', foreground: '000000' },
+                { token: 'delimiter.bracket', foreground: '000000' },
+                { token: 'operator', foreground: '000000' },
+                { token: 'predefined', foreground: '000000' },
+                { token: 'text', foreground: '000000' },
+                { token: 'metatag', foreground: '000000' },
+                { token: 'metatag.content', foreground: '000000' },
+            ],
+            colors: {
+                'editor.background': '#ffffff',
+                'editor.foreground': '#000000',
+                'editorCursor.foreground': '#000000',
+                'editor.lineHighlightBackground': '#f8f8f8',
+                'editorLineNumber.foreground': '#237893',
+                'editorLineNumber.activeForeground': '#0b216f',
+                'editor.selectionBackground': '#add6ff',
+                'editor.inactiveSelectionBackground': '#e5ebf1',
+                'editorIndentGuide.background': '#d3d3d3',
+                'editorIndentGuide.activeBackground': '#939393'
+            }
+        });
+
         if (callback) callback();
     });
 }

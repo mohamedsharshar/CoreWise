@@ -165,6 +165,63 @@ class AttendanceController extends Controller
     }
 
     /**
+     * Cancel check out (within 30 minutes)
+     */
+    public function cancelCheckOut(Request $request)
+    {
+        $user = Auth::user();
+        $today = today();
+        
+        $attendance = Attendance::forUser($user->id)
+            ->whereDate('date', $today)
+            ->first();
+        
+        if (!$attendance || !$attendance->check_out_time) {
+            return response()->json([
+                'success' => false,
+                'message' => __('attendance.no_checkout_to_cancel'),
+            ], 400);
+        }
+        
+        // Check if within 30 minutes
+        $checkOutTime = Carbon::parse($attendance->check_out_time);
+        $now = now();
+        $minutesSinceCheckout = $now->diffInMinutes($checkOutTime);
+        
+        if ($minutesSinceCheckout > 30) {
+            return response()->json([
+                'success' => false,
+                'message' => __('attendance.cancel_timeout_exceeded'),
+            ], 400);
+        }
+        
+        // Cancel check out
+        $attendance->check_out_time = null;
+        $attendance->check_out_ip = null;
+        $attendance->check_out_location = null;
+        $attendance->total_hours = null;
+        
+        // Restore status if it was changed to half_day
+        if ($attendance->status === 'half_day') {
+            $workStartTime = AttendanceSetting::getValue('work_start_time', '09:00');
+            $lateThreshold = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
+            
+            $checkInTime = Carbon::parse($attendance->check_in_time);
+            $startTime = Carbon::parse($today->format('Y-m-d') . ' ' . $workStartTime);
+            $minutesLate = $checkInTime->diffInMinutes($startTime, false);
+            $attendance->status = $minutesLate > $lateThreshold ? 'late' : 'present';
+        }
+        
+        $attendance->save();
+        
+        return response()->json([
+            'success' => true,
+            'message' => __('attendance.checkout_cancelled'),
+            'minutes_remaining' => 30 - $minutesSinceCheckout,
+        ]);
+    }
+
+    /**
      * Get month statistics
      */
     private function getMonthStatistics($userId)

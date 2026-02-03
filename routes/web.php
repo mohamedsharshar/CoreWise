@@ -65,6 +65,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/attendance', [AttendanceController::class, 'index'])->name('dashboard.attendance');
         Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->name('dashboard.attendance.checkin');
         Route::post('/attendance/check-out', [AttendanceController::class, 'checkOut'])->name('dashboard.attendance.checkout');
+        Route::post('/attendance/cancel-checkout', [AttendanceController::class, 'cancelCheckOut'])->name('dashboard.attendance.cancel.checkout');
         Route::get('/attendance/history', [AttendanceController::class, 'history'])->name('dashboard.attendance.history');
         Route::post('/attendance/leave-request', [AttendanceController::class, 'submitLeaveRequest'])->name('dashboard.attendance.leave.request');
 

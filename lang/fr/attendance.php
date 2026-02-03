@@ -7,12 +7,22 @@ return [
     // Status
     'check_in' => 'Pointer l\'arrivée',
     'check_out' => 'Pointer le départ',
+    'cancel_checkout' => 'Annuler le départ',
     'checked_in' => 'Arrivée pointée',
     'checked_out' => 'Départ pointé',
     'not_checked_in_yet' => 'Vous n\'avez pas encore pointé aujourd\'hui',
     'already_checked_in' => 'Vous avez déjà pointé votre arrivée aujourd\'hui',
     'already_checked_out' => 'Vous avez déjà pointé votre départ',
     'not_checked_in' => 'Vous devez d\'abord pointer votre arrivée',
+    'no_checkout_to_cancel' => 'Aucun départ à annuler',
+    'cancel_timeout_exceeded' => 'Impossible d\'annuler le départ après 30 minutes',
+    'checkout_cancelled' => 'Départ annulé avec succès',
+    'cancel_checkout_confirm' => 'Êtes-vous sûr de vouloir annuler le départ?',
+    'minutes_remaining' => 'restantes pour annuler',
+    'confirm' => 'Confirmer',
+    'cancel_checkout_info_title' => 'Informations importantes:',
+    'cancel_checkout_info_1' => 'Votre heure de départ sera annulée',
+    'cancel_checkout_info_2' => 'Vous pourrez pointer à nouveau plus tard',
     
     // Messages
     'check_in_success' => 'Arrivée pointée avec succès',

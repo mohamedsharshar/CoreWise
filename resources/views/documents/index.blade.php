@@ -16,11 +16,6 @@
         text-align: left !important;
     }
 
-    /* Improve text visibility in dark theme */
-    .monaco-editor .view-line span {
-        color: #d4d4d4 !important;
-    }
-
     /* Make cursor more visible */
     .monaco-editor .cursor {
         background-color: #00ff00 !important;
@@ -739,8 +734,8 @@
                 </select>
                 {{-- Theme Select --}}
                 <select id="theme-select" class="px-3 py-1.5 bg-[#3c3c3c] border border-[#555] rounded text-white text-sm focus:outline-none" onchange="changeEditorTheme(this.value)">
-                    <option value="vs-dark" selected>Dark</option>
-                    <option value="vs">Light</option>
+                    <option value="custom-dark" selected>Dark</option>
+                    <option value="custom-light">Light</option>
                     <option value="hc-black">High Contrast</option>
                 </select>
                 {{-- Font Size --}}
@@ -1047,8 +1042,8 @@
                 </select>
                 {{-- Theme Select --}}
                 <select id="edit-theme-select" class="px-3 py-1.5 bg-[#3c3c3c] border border-[#555] rounded text-white text-sm focus:outline-none" onchange="changeEditTheme(this.value)">
-                    <option value="vs-dark" selected>Dark</option>
-                    <option value="vs">Light</option>
+                    <option value="custom-dark" selected>Dark</option>
+                    <option value="custom-light">Light</option>
                     <option value="hc-black">High Contrast</option>
                 </select>
             </div>

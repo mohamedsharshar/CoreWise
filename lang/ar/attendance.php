@@ -7,12 +7,22 @@ return [
     // Status
     'check_in' => 'تسجيل حضور',
     'check_out' => 'تسجيل انصراف',
+    'cancel_checkout' => 'إلغاء الانصراف',
     'checked_in' => 'تم تسجيل الحضور',
     'checked_out' => 'تم تسجيل الانصراف',
     'not_checked_in_yet' => 'لم تسجل حضورك اليوم',
     'already_checked_in' => 'لقد سجلت حضورك بالفعل اليوم',
     'already_checked_out' => 'لقد سجلت انصرافك بالفعل',
     'not_checked_in' => 'يجب تسجيل الحضور أولاً',
+    'no_checkout_to_cancel' => 'لا يوجد انصراف لإلغائه',
+    'cancel_timeout_exceeded' => 'لا يمكن إلغاء الانصراف بعد مرور 30 دقيقة',
+    'checkout_cancelled' => 'تم إلغاء الانصراف بنجاح',
+    'cancel_checkout_confirm' => 'هل أنت متأكد من إلغاء الانصراف؟',
+    'minutes_remaining' => 'متبقية للإلغاء',
+    'confirm' => 'تأكيد',
+    'cancel_checkout_info_title' => 'معلومات مهمة:',
+    'cancel_checkout_info_1' => 'سيتم إلغاء وقت الانصراف المسجل',
+    'cancel_checkout_info_2' => 'يمكنك تسجيل انصراف جديد لاحقاً',
     
     // Messages
     'check_in_success' => 'تم تسجيل الحضور بنجاح',

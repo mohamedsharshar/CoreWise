@@ -7,12 +7,22 @@ return [
     // Status
     'check_in' => 'Check In',
     'check_out' => 'Check Out',
+    'cancel_checkout' => 'Cancel Check-out',
     'checked_in' => 'Checked In',
     'checked_out' => 'Checked Out',
     'not_checked_in_yet' => 'You haven\'t checked in today',
     'already_checked_in' => 'You have already checked in today',
     'already_checked_out' => 'You have already checked out',
     'not_checked_in' => 'You must check in first',
+    'no_checkout_to_cancel' => 'No check-out to cancel',
+    'cancel_timeout_exceeded' => 'Cannot cancel check-out after 30 minutes',
+    'checkout_cancelled' => 'Check-out cancelled successfully',
+    'cancel_checkout_confirm' => 'Are you sure you want to cancel check-out?',
+    'minutes_remaining' => 'remaining to cancel',
+    'confirm' => 'Confirm',
+    'cancel_checkout_info_title' => 'Important Information:',
+    'cancel_checkout_info_1' => 'Your check-out time will be cancelled',
+    'cancel_checkout_info_2' => 'You can check out again later',
     
     // Messages
     'check_in_success' => 'Checked in successfully',

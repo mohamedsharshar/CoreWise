@@ -179,94 +179,8 @@
         <div class="lg:col-span-2 bg-white rounded-3xl shadow-lg p-8">
             <h2 class="text-2xl font-bold text-gray-800 mb-6">{{ __('attendance.todays_status') }}</h2>
             
-            @if($todayAttendance)
-                {{-- Already Checked In --}}
-                <div class="space-y-6">
-                    {{-- Status Badge --}}
-                    <div class="flex items-center justify-between">
-                        <span class="status-badge status-{{ $todayAttendance->status }}">
-                            <i class="fa-solid fa-circle-check"></i>
-                            {{ __('attendance.' . $todayAttendance->status) }}
-                        </span>
-                        
-                        @if($todayAttendance->status === 'late')
-                            <span class="text-amber-600 font-semibold">
-                                <i class="fa-solid fa-clock"></i>
-                                {{ __('attendance.you_are_late') }}
-                            </span>
-                        @endif
-                    </div>
-                    
-                    {{-- Time Info --}}
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="p-4 bg-green-50 rounded-xl">
-                            <p class="text-sm text-gray-600 mb-1">{{ __('attendance.check_in_time') }}</p>
-                            <p class="text-2xl font-bold text-green-700">
-                                {{ $todayAttendance->check_in_time ? $todayAttendance->check_in_time->format('h:i A') : '--:--' }}
-                            </p>
-                        </div>
-                        
-                        <div class="p-4 bg-red-50 rounded-xl">
-                            <p class="text-sm text-gray-600 mb-1">{{ __('attendance.check_out_time') }}</p>
-                            <p class="text-2xl font-bold text-red-700">
-                                {{ $todayAttendance->check_out_time ? $todayAttendance->check_out_time->format('h:i A') : '--:--' }}
-                            </p>
-                        </div>
-                    </div>
-                    
-                    {{-- Total Hours --}}
-                    @if($todayAttendance->check_out_time)
-                        <div class="p-4 bg-blue-50 rounded-xl">
-                            <p class="text-sm text-gray-600 mb-1">{{ __('attendance.total_hours_today') }}</p>
-                            <p class="text-3xl font-bold text-blue-700">
-                                @php
-                                    $hours = floor($todayAttendance->total_hours);
-                                    $minutes = round(($todayAttendance->total_hours - $hours) * 60);
-                                @endphp
-                                {{ $hours }}h {{ $minutes }}m
-                            </p>
-                        </div>
-                    @else
-                        <div class="p-4 bg-blue-50 rounded-xl">
-                            <p class="text-sm text-gray-600 mb-1">{{ __('attendance.total_hours_today') }}</p>
-                            <p class="text-3xl font-bold text-blue-700 num-font" id="live-hours" dir="ltr" style="text-align: right;">
-                                <span id="seconds-display">0</span>s <span id="minutes-display">0</span>m <span id="hours-display">0</span>h
-                            </p>
-                            <p class="text-xs text-gray-500 mt-2">
-                                <i class="fa-solid fa-circle text-green-500 animate-pulse"></i>
-                                {{ __('attendance.counting_live') }}
-                            </p>
-                        </div>
-                    @endif
-                    
-                    {{-- Action Button --}}
-                    @if(!$todayAttendance->check_out_time)
-                        <button onclick="checkOut()" class="w-full bg-red-500 text-white py-4 rounded-xl font-bold text-lg hover:bg-red-600 transition shadow-lg hover:shadow-xl">
-                            <i class="fa-solid fa-right-from-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                            {{ __('attendance.check_out') }}
-                        </button>
-                    @else
-                        <div class="text-center py-4 bg-gray-50 rounded-xl">
-                            <i class="fa-solid fa-check-circle text-4xl text-green-500 mb-2"></i>
-                            <p class="text-gray-600 font-semibold">{{ __('attendance.checked_out') }}</p>
-                        </div>
-                    @endif
-                </div>
-            @else
-                {{-- Not Checked In Yet --}}
-                <div class="text-center py-12">
-                    <div class="w-24 h-24 bg-[#00838f] bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-6 pulse-animation">
-                        <i class="fa-solid fa-clock text-5xl text-[#00838f]"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-2">{{ __('attendance.not_checked_in_yet') }}</h3>
-                    <p class="text-gray-600 mb-6">{{ __('attendance.work_schedule') }}: {{ $workStartTime }} - {{ $workEndTime }}</p>
-                    
-                    <button onclick="checkIn()" class="px-8 py-4 bg-[#00838f] text-white rounded-xl font-bold text-lg hover:bg-[#006064] transition shadow-lg hover:shadow-xl">
-                        <i class="fa-solid fa-right-to-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                        {{ __('attendance.check_in') }}
-                    </button>
-                </div>
-            @endif
+            {{-- Livewire Component --}}
+            @livewire('attendance-manager')
         </div>
         
         {{-- Monthly Statistics --}}
@@ -500,10 +414,6 @@
 
 @push('scripts')
 <script>
-// Check-in time from server
-const checkInTime = @json($todayAttendance?->check_in_time);
-const hasCheckedOut = @json($todayAttendance?->check_out_time !== null);
-
 // Update clock every second
 function updateClock() {
     const now = new Date();
@@ -524,135 +434,8 @@ function updateClock() {
     document.getElementById('current-date').textContent = dateString;
 }
 
-// Update live hours counter
-function updateLiveHours() {
-    if (!checkInTime || hasCheckedOut) {
-        return;
-    }
-    
-    const checkIn = new Date(checkInTime);
-    const now = new Date();
-    
-    // Calculate difference in milliseconds, then convert to seconds
-    const diffInMs = now.getTime() - checkIn.getTime();
-    const totalSeconds = Math.floor(diffInMs / 1000);
-    
-    // Calculate hours, minutes, seconds
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    
-    // Update display with padding
-    const hoursDisplay = document.getElementById('hours-display');
-    const minutesDisplay = document.getElementById('minutes-display');
-    const secondsDisplay = document.getElementById('seconds-display');
-    
-    if (hoursDisplay) hoursDisplay.textContent = hours;
-    if (minutesDisplay) minutesDisplay.textContent = minutes;
-    if (secondsDisplay) secondsDisplay.textContent = seconds;
-}
-
 updateClock();
-updateLiveHours();
-
 setInterval(updateClock, 1000);
-setInterval(updateLiveHours, 1000);
-
-// Check In
-async function checkIn() {
-    const loadingOverlay = document.getElementById('loading-overlay');
-    const loadingMessage = document.getElementById('loading-message');
-    
-    loadingMessage.textContent = '{{ __("attendance.check_in") }}...';
-    loadingOverlay.classList.remove('hidden');
-    
-    try {
-        const response = await fetch('{{ route("dashboard.attendance.checkin") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                'Accept': 'application/json',
-            },
-            body: JSON.stringify({
-                location: null // We can add geolocation later
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            showToast(data.message, 'success');
-            setTimeout(() => window.location.reload(), 1500);
-        } else {
-            showToast(data.message, 'error');
-        }
-    } catch (error) {
-        console.error('Error:', error);
-        showToast('{{ __("ocr.error_processing") }}', 'error');
-    } finally {
-        loadingOverlay.classList.add('hidden');
-    }
-}
-
-// Check Out
-async function checkOut() {
-    const loadingOverlay = document.getElementById('loading-overlay');
-    const loadingMessage = document.getElementById('loading-message');
-    
-    loadingMessage.textContent = '{{ __("attendance.check_out") }}...';
-    loadingOverlay.classList.remove('hidden');
-    
-    try {
-        const response = await fetch('{{ route("dashboard.attendance.checkout") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                'Accept': 'application/json',
-            },
-            body: JSON.stringify({
-                location: null
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            const hours = Math.floor(data.total_hours);
-            const minutes = Math.round((data.total_hours - hours) * 60);
-            const timeText = hours + '{{ __("attendance.hours") }} ' + minutes + '{{ __("attendance.minutes") }}';
-            showToast(data.message + ' - ' + timeText, 'success');
-            setTimeout(() => window.location.reload(), 2000);
-        } else {
-            showToast(data.message, 'error');
-        }
-    } catch (error) {
-        console.error('Error:', error);
-        showToast('{{ __("ocr.error_processing") }}', 'error');
-    } finally {
-        loadingOverlay.classList.add('hidden');
-    }
-}
-
-// Toast Notification
-function showToast(message, type = 'success') {
-    const toast = document.createElement('div');
-    toast.className = 'fixed bottom-6 {{ app()->getLocale() == "ar" ? "left" : "right" }}-6 z-[9999] animate-fade-in';
-    toast.innerHTML = `
-        <div class="bg-${type === 'success' ? 'green' : 'red'}-500 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3">
-            <i class="fa-solid fa-${type === 'success' ? 'check' : 'exclamation'}-circle text-2xl"></i>
-            <span class="font-semibold">${message}</span>
-        </div>
-    `;
-    document.body.appendChild(toast);
-    
-    setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX({{ app()->getLocale() == "ar" ? "-" : "" }}400px)';
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
-}
 
 // Leave Request Modal Functions
 function openLeaveRequestModal() {
@@ -708,7 +491,6 @@ function calculateDuration() {
             document.getElementById('duration-display').classList.remove('hidden');
         } else {
             document.getElementById('duration-display').classList.add('hidden');
-            showToast('{{ __("attendance.end_date_error") }}', 'error');
         }
     }
 }
@@ -737,18 +519,12 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
         const data = await response.json();
         
         if (data.success) {
-            showToast(data.message, 'success');
             closeLeaveRequestModal();
-            
-            // Reload page after 2 seconds
-            setTimeout(() => window.location.reload(), 2000);
-        } else {
-            showToast(data.message, 'error');
+            setTimeout(() => window.location.reload(), 1000);
         }
         
     } catch (error) {
         console.error('Error:', error);
-        showToast('{{ __("ocr.error_processing") }}', 'error');
     } finally {
         loadingOverlay.classList.add('hidden');
     }
