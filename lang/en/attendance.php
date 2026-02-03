@@ -92,4 +92,5 @@ return [
     'end_date_error' => 'End date must be after start date',
     'submitting_request' => 'Submitting request',
     'leave_request_submitted' => 'Leave request submitted successfully',
+    'insufficient_leave_balance' => 'Insufficient leave balance',
 ];

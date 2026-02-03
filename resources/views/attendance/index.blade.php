@@ -396,7 +396,7 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
-                            <i class="fa-solid fa-calendar-days text-2xl"></i>
+                            <i class="fa-solid fa-calendar-days text-2xl" style="color: #0A6270;"></i>
                         </div>
                         <div>
                             <h3 class="text-2xl font-bold">{{ __('dashboard.request_leave') }}</h3>
@@ -404,7 +404,7 @@
                         </div>
                     </div>
                     <button onclick="closeLeaveRequestModal()" class="w-10 h-10 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-xl transition">
-                        <i class="fa-solid fa-times text-xl"></i>
+                        <i class="fa-solid fa-times text-xl" style="color: #0A6270;"></i>
                     </button>
                 </div>
             </div>
@@ -416,7 +416,7 @@
                 {{-- Leave Type --}}
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        <i class="fa-solid fa-list {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} text-[#00838f]"></i>
+                        <i class="fa-solid fa-list {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}" style="color: #0A6270;"></i>
                         {{ __('attendance.leave_type') }}
                     </label>
                     <select name="leave_type" id="leave_type" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
@@ -432,14 +432,14 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">
-                            <i class="fa-solid fa-calendar-day {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} text-[#00838f]"></i>
+                            <i class="fa-solid fa-calendar-day {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}" style="color: #0A6270;"></i>
                             {{ __('attendance.start_date') }}
                         </label>
                         <input type="date" name="start_date" id="start_date" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">
-                            <i class="fa-solid fa-calendar-check {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} text-[#00838f]"></i>
+                            <i class="fa-solid fa-calendar-check {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}" style="color: #0A6270;"></i>
                             {{ __('attendance.end_date') }}
                         </label>
                         <input type="date" name="end_date" id="end_date" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
@@ -449,7 +449,7 @@
                 {{-- Duration Display --}}
                 <div id="duration-display" class="hidden p-4 bg-blue-50 rounded-xl border-2 border-blue-200">
                     <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-clock text-2xl text-blue-600"></i>
+                        <i class="fa-solid fa-clock text-2xl" style="color: #0A6270;"></i>
                         <div>
                             <p class="text-sm text-gray-600">{{ __('attendance.total_days') }}</p>
                             <p class="text-2xl font-bold text-blue-600"><span id="total-days">0</span> {{ __('dashboard.day') }}</p>
@@ -460,7 +460,7 @@
                 {{-- Reason --}}
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        <i class="fa-solid fa-message {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} text-[#00838f]"></i>
+                        <i class="fa-solid fa-message {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}" style="color: #0A6270;"></i>
                         {{ __('attendance.reason') }}
                     </label>
                     <textarea name="reason" id="reason" rows="4" required placeholder="{{ __('attendance.reason_placeholder') }}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition resize-none"></textarea>
@@ -469,11 +469,11 @@
                 {{-- Attachment (Optional) --}}
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        <i class="fa-solid fa-paperclip {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }} text-[#00838f]"></i>
+                        <i class="fa-solid fa-paperclip {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}" style="color: #0A6270;"></i>
                         {{ __('attendance.attachment') }} <span class="text-gray-400 font-normal">({{ __('attendance.optional') }})</span>
                     </label>
                     <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-[#00838f] transition cursor-pointer" onclick="document.getElementById('attachment').click()">
-                        <i class="fa-solid fa-cloud-arrow-up text-4xl text-gray-400 mb-2"></i>
+                        <i class="fa-solid fa-cloud-arrow-up text-4xl mb-2" style="color: #0A6270;"></i>
                         <p class="text-sm text-gray-600">{{ __('attendance.click_to_upload') }}</p>
                         <p class="text-xs text-gray-400 mt-1">PDF, JPG, PNG ({{ __('attendance.max_5mb') }})</p>
                         <input type="file" name="attachment" id="attachment" accept=".pdf,.jpg,.jpeg,.png" class="hidden">
@@ -725,11 +725,26 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
     loadingOverlay.classList.remove('hidden');
     
     try {
-        // Simulate API call - will be implemented later
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        const response = await fetch('{{ route("dashboard.attendance.leave.request") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json',
+            },
+            body: formData
+        });
         
-        showToast('{{ __("attendance.leave_request_submitted") }}', 'success');
-        closeLeaveRequestModal();
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast(data.message, 'success');
+            closeLeaveRequestModal();
+            
+            // Reload page after 2 seconds
+            setTimeout(() => window.location.reload(), 2000);
+        } else {
+            showToast(data.message, 'error');
+        }
         
     } catch (error) {
         console.error('Error:', error);

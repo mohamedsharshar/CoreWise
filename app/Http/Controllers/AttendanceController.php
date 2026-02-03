@@ -234,4 +234,63 @@ class AttendanceController extends Controller
             'total' => $attendances->total(),
         ]);
     }
+
+    /**
+     * Submit leave request
+     */
+    public function submitLeaveRequest(Request $request)
+    {
+        $request->validate([
+            'leave_type' => 'required|in:annual,sick,personal,travel',
+            'start_date' => 'required|date|after_or_equal:today',
+            'end_date' => 'required|date|after_or_equal:start_date',
+            'reason' => 'required|string|min:10|max:500',
+            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120', // 5MB
+        ]);
+
+        $user = Auth::user();
+        $startDate = Carbon::parse($request->start_date);
+        $endDate = Carbon::parse($request->end_date);
+        
+        // Calculate total days
+        $totalDays = $startDate->diffInDays($endDate) + 1;
+        
+        // Get leave balance
+        $leaveBalance = LeaveBalance::getOrCreateForUser($user->id);
+        
+        // Check if user has enough balance
+        $remaining = $leaveBalance->getRemaining($request->leave_type);
+        if ($remaining < $totalDays) {
+            return response()->json([
+                'success' => false,
+                'message' => __('attendance.insufficient_leave_balance'),
+            ], 400);
+        }
+        
+        // Handle file upload
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $attachmentPath = $request->file('attachment')->store('leave_attachments', 'public');
+        }
+        
+        // Create leave request
+        $leaveRequest = \App\Models\LeaveRequest::create([
+            'user_id' => $user->id,
+            'leave_type' => $request->leave_type,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'days_count' => $totalDays,
+            'total_days' => $totalDays,
+            'reason' => $request->reason,
+            'attachment' => $attachmentPath,
+            'status' => 'pending',
+        ]);
+        
+        return response()->json([
+            'success' => true,
+            'message' => __('attendance.leave_request_submitted'),
+            'leave_request' => $leaveRequest,
+        ]);
+    }
 }
+

@@ -288,13 +288,33 @@
                     </button>
                     <div class="relative" id="sort-dropdown-container">
                         <button onclick="toggleSortDropdown(event)" class="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:border-gray-300 transition">
-                            <span>{{ __('documents.newest_first') }}</span>
+                            <span id="current-sort-text">
+                                @if(($sort ?? 'newest') == 'newest')
+                                    {{ __('documents.newest_first') }}
+                                @elseif(($sort ?? 'newest') == 'oldest')
+                                    {{ __('documents.oldest_first') }}
+                                @else
+                                    {{ __('documents.name_asc') }}
+                                @endif
+                            </span>
                             <i class="fa-solid fa-chevron-down text-xs"></i>
                         </button>
                         <div id="sort-dropdown-menu" class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-44 bg-white rounded-xl shadow-lg border z-20">
-                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-t-xl">{{ __('documents.newest_first') }}</a>
-                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('documents.oldest_first') }}</a>
-                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-b-xl">{{ __('documents.name_asc') }}</a>
+                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'newest']) }}"
+                               class="block px-4 py-2 text-sm hover:bg-gray-50 rounded-t-xl {{ ($sort ?? 'newest') == 'newest' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700' }}">
+                                <i class="fa-solid fa-clock {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                                {{ __('documents.newest_first') }}
+                            </a>
+                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'oldest']) }}"
+                               class="block px-4 py-2 text-sm hover:bg-gray-50 {{ ($sort ?? 'newest') == 'oldest' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700' }}">
+                                <i class="fa-solid fa-clock-rotate-left {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                                {{ __('documents.oldest_first') }}
+                            </a>
+                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'name']) }}"
+                               class="block px-4 py-2 text-sm hover:bg-gray-50 rounded-b-xl {{ ($sort ?? 'newest') == 'name' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700' }}">
+                                <i class="fa-solid fa-arrow-down-a-z {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                                {{ __('documents.name_asc') }}
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -341,7 +361,7 @@
                      draggable="true"
                      data-type="document"
                      data-id="{{ $document->id }}"
-                     data-name="{{ $document->file_name }}"
+                     data-name="{{ $document->name }}"
                      onclick="selectItem('document', {{ $document->id }})"
                      ondragstart="handleDragStart(event)"
                      ondragend="handleDragEnd(event)">
@@ -349,7 +369,7 @@
                         <div class="mb-3">
                             @include('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'])
                         </div>
-                        <h4 class="text-xs font-semibold text-gray-700 text-center truncate w-full">{{ $document->file_name }}</h4>
+                        <h4 class="text-xs font-semibold text-gray-700 text-center truncate w-full" title="{{ $document->name }}">{{ $document->name }}</h4>
                     </div>
                     <div class="absolute top-3 {{ app()->getLocale() == 'ar' ? 'left-3' : 'right-3' }} opacity-0 group-hover:opacity-100 transition">
                         <button onclick="event.stopPropagation(); showDocumentMenu({{ $document->id }})" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">

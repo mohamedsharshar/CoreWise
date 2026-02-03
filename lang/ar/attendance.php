@@ -92,4 +92,5 @@ return [
     'end_date_error' => 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية',
     'submitting_request' => 'جاري إرسال الطلب',
     'leave_request_submitted' => 'تم إرسال طلب الإجازة بنجاح',
+    'insufficient_leave_balance' => 'رصيد الإجازة غير كافٍ',
 ];

@@ -204,7 +204,7 @@
         const formData = new FormData(this);
 
         if (!fileInput.files.length) {
-            alert('{{ __("profile.please_select_file") }}');
+            showToast('{{ __("profile.please_select_file") }}', 'error');
             return;
         }
 

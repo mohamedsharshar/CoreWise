@@ -92,4 +92,5 @@ return [
     'end_date_error' => 'La date de fin doit être après la date de début',
     'submitting_request' => 'Soumission de la demande',
     'leave_request_submitted' => 'Demande de congé soumise avec succès',
+    'insufficient_leave_balance' => 'Solde de congé insuffisant',
 ];

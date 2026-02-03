@@ -20,6 +20,7 @@ class DocumentFolderController extends Controller
     {
         $user = Auth::user();
         $folderId = $request->get('folder');
+        $sort = $request->get('sort', 'newest'); // Default sort
         $currentFolder = null;
         $breadcrumbs = [];
 
@@ -29,17 +30,37 @@ class DocumentFolderController extends Controller
             $breadcrumbs = $currentFolder->breadcrumbs;
         }
 
+        // Determine sort order
+        $sortColumn = 'created_at';
+        $sortDirection = 'desc';
+
+        switch ($sort) {
+            case 'oldest':
+                $sortColumn = 'created_at';
+                $sortDirection = 'asc';
+                break;
+            case 'name':
+                $sortColumn = 'name';
+                $sortDirection = 'asc';
+                break;
+            case 'newest':
+            default:
+                $sortColumn = 'created_at';
+                $sortDirection = 'desc';
+                break;
+        }
+
         // Get folders
         $folders = DocumentFolder::where('user_id', $user->id)
             ->where('parent_id', $folderId)
             ->orderBy('is_system', 'desc')
-            ->orderBy('created_at', 'desc')
+            ->orderBy($sortColumn, $sortDirection)
             ->get();
 
         // Get documents in current folder (or uncategorized if at root)
         $documents = Document::where('user_id', $user->id)
             ->where('folder_id', $folderId)
-            ->orderBy('created_at', 'desc')
+            ->orderBy($sortColumn, $sortDirection)
             ->get();
 
         // Get uncategorized files count
@@ -52,7 +73,8 @@ class DocumentFolderController extends Controller
             'documents',
             'currentFolder',
             'breadcrumbs',
-            'uncategorizedCount'
+            'uncategorizedCount',
+            'sort'
         ));
     }
 
@@ -272,10 +294,8 @@ class DocumentFolderController extends Controller
             $document = Document::create([
                 'user_id' => $user->id,
                 'folder_id' => $request->folder_id,
-                'uploaded_by' => $user->id,
-                'title' => $request->title ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
+                'name' => $request->title ?? $file->getClientOriginalName(),
                 'description' => $request->description,
-                'file_name' => $file->getClientOriginalName(),
                 'file_path' => $path,
                 'file_type' => strtolower($file->getClientOriginalExtension()),
                 'file_size' => $file->getSize(),
@@ -288,8 +308,8 @@ class DocumentFolderController extends Controller
                 'message' => __('documents.file_uploaded'),
                 'document' => [
                     'id' => $document->id,
-                    'title' => $document->title,
-                    'file_name' => $document->file_name,
+                    'title' => $document->name,
+                    'file_name' => $document->name,
                     'file_type' => $document->file_type,
                     'file_size' => $document->file_size_formatted,
                     'file_icon' => $document->file_icon,
@@ -298,10 +318,16 @@ class DocumentFolderController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
+            \Log::error('Document upload error: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
             return response()->json([
                 'success' => false,
                 'message' => __('documents.file_upload_error'),
-                'error' => $e->getMessage(),
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
             ], 500);
         }
     }
@@ -322,14 +348,14 @@ class DocumentFolderController extends Controller
             'success' => true,
             'document' => [
                 'id' => $document->id,
-                'title' => $document->title,
-                'file_name' => $document->file_name,
+                'title' => $document->name,
+                'file_name' => $document->name,
                 'description' => $document->description,
                 'file_type' => $document->file_type,
                 'file_size' => $document->file_size_formatted,
                 'file_icon' => $document->file_icon,
                 'file_icon_color' => $document->file_icon_color,
-                'uploaded_by' => $document->uploader?->name ?? 'Unknown',
+                'uploaded_by' => $document->user?->name ?? 'Unknown',
                 'created_at' => $document->created_at->format('Y/m/d'),
             ],
         ]);
@@ -437,7 +463,7 @@ class DocumentFolderController extends Controller
         }
 
         $currentFolder = DocumentFolder::find($targetParentId);
-        
+
         while ($currentFolder && $currentFolder->parent_id) {
             if ($currentFolder->parent_id == $folderId) {
                 return true;
@@ -496,7 +522,7 @@ class DocumentFolderController extends Controller
 
         return response()->download(
             Storage::disk('public')->path($document->file_path),
-            $document->file_name
+            $document->name
         );
     }
 
@@ -689,7 +715,7 @@ class DocumentFolderController extends Controller
         foreach ($folder->documents()->get() as $document) {
             $filePath = Storage::disk('public')->path($document->file_path);
             if (file_exists($filePath)) {
-                $zip->addFile($filePath, $folderPath . '/' . $document->file_name);
+                $zip->addFile($filePath, $folderPath . '/' . $document->name);
                 $filesAdded++;
             }
         }
@@ -748,9 +774,7 @@ class DocumentFolderController extends Controller
             $document = Document::create([
                 'user_id' => $user->id,
                 'folder_id' => $request->folder_id,
-                'uploaded_by' => $user->id,
-                'title' => $request->name,
-                'file_name' => $request->name . '.' . $request->type,
+                'name' => $request->name . '.' . $request->type,
                 'file_path' => $path,
                 'file_type' => $request->type,
                 'file_size' => strlen($content),
@@ -763,8 +787,8 @@ class DocumentFolderController extends Controller
                 'message' => __('documents.file_created'),
                 'document' => [
                     'id' => $document->id,
-                    'title' => $document->title,
-                    'file_name' => $document->file_name,
+                    'title' => $document->name,
+                    'file_name' => $document->name,
                     'file_type' => $document->file_type,
                 ],
             ]);
@@ -821,7 +845,7 @@ class DocumentFolderController extends Controller
 
         return response()->file($path, [
             'Content-Type' => $mimeType,
-            'Content-Disposition' => 'inline; filename="' . $document->file_name . '"',
+            'Content-Disposition' => 'inline; filename="' . $document->name . '"',
         ]);
     }
 
@@ -855,8 +879,8 @@ class DocumentFolderController extends Controller
             'content' => $content,
             'document' => [
                 'id' => $document->id,
-                'title' => $document->title,
-                'file_name' => $document->file_name,
+                'title' => $document->name,
+                'file_name' => $document->name,
                 'file_type' => $document->file_type,
             ],
         ]);

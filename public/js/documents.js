@@ -14,6 +14,12 @@ let createEditor = null;
 let editEditor = null;
 let monacoLoaded = false;
 
+// Modal elements
+const createFileModal = document.getElementById('create-file-modal');
+const createFileForm = document.getElementById('create-file-form');
+const createFileSubmitBtn = document.getElementById('create-file-submit-btn');
+const editModal = document.getElementById('edit-modal');
+
 // Get current folder ID from page
 const currentFolderId = window.currentFolderId || null;
 const editableTypes = ['txt', 'html', 'md', 'css', 'js', 'json', 'xml', 'py', 'cpp', 'cs', 'java', 'php', 'sql', 'yaml', 'sh'];
@@ -832,7 +838,7 @@ function formatCode() {
 function copyCode() {
     if (createEditor) {
         navigator.clipboard.writeText(createEditor.getValue());
-        alert('Code copied to clipboard!');
+        showNotification('success', window.translations?.code_copied || 'Code copied to clipboard!');
     }
 }
 
@@ -1064,7 +1070,7 @@ function refreshEditPreview() {
 
 function convertMarkdownToHTML(markdown) {
     if (!markdown) return '';
-    
+
     let html = markdown
         // Headers
         .replace(/^### (.*$)/gim, '<h3 class="text-xl font-bold mt-6 mb-3">$1</h3>')
@@ -1093,15 +1099,15 @@ function convertMarkdownToHTML(markdown) {
         // Line breaks
         .replace(/\n\n/g, '</p><p class="mb-4">')
         .replace(/\n/g, '<br>');
-    
+
     // Wrap in paragraph if not already wrapped
     if (!html.startsWith('<')) {
         html = '<p class="mb-4">' + html + '</p>';
     }
-    
+
     // Wrap lists
     html = html.replace(/(<li.*?<\/li>)+/g, '<ul class="list-disc my-4">$&</ul>');
-    
+
     return html;
 }
 
@@ -1392,20 +1398,20 @@ async function previewDocument(id) {
         if (data.success) {
             const doc = data.document;
             currentPreviewDocument = doc;
-            
+
             // Set title and info
             const titleEl = document.getElementById('preview-title');
             if (titleEl) titleEl.textContent = doc.file_name;
-            
+
             const typeEl = document.getElementById('preview-file-type');
             if (typeEl) typeEl.textContent = doc.file_type.toUpperCase();
-            
+
             const sizeEl = document.getElementById('preview-file-size');
             if (sizeEl) sizeEl.textContent = `Size: ${doc.file_size}`;
-            
+
             const dateEl = document.getElementById('preview-file-date');
             if (dateEl) dateEl.textContent = `Modified: ${doc.created_at}`;
-            
+
             const downloadBtn = document.getElementById('preview-download-btn');
             if (downloadBtn) downloadBtn.href = `/dashboard/documents/${id}/download`;
 
@@ -1426,7 +1432,7 @@ async function previewDocument(id) {
         }
     } catch (error) {
         console.error('Error previewing document:', error);
-        alert('Error loading preview');
+        showNotification('error', window.translations?.error_loading_preview || 'Error loading preview');
     }
 }
 
@@ -1439,7 +1445,7 @@ async function loadImagePreview(id, doc) {
             </div>
         `;
     }
-    
+
     // Hide code tab for images
     const codeTab = document.getElementById('tab-code');
     if (codeTab) codeTab.style.display = 'none';
@@ -1452,7 +1458,7 @@ async function loadPDFPreview(id, doc) {
             <iframe src="/dashboard/documents/${id}/preview" class="w-full h-full border-0"></iframe>
         `;
     }
-    
+
     // Hide code tab for PDFs
     const codeTab = document.getElementById('tab-code');
     if (codeTab) codeTab.style.display = 'none';
@@ -1462,15 +1468,15 @@ async function loadCodePreview(id, doc) {
     try {
         const contentRes = await fetch(`/dashboard/documents/${id}/content`);
         const contentData = await contentRes.json();
-        
+
         if (contentData.success) {
             const content = contentData.content;
             const fileType = doc.file_type.toLowerCase();
-            
+
             // Show code tab
             const codeTab = document.getElementById('tab-code');
             if (codeTab) codeTab.style.display = 'block';
-            
+
             // Load rendered view based on file type
             const renderedContent = document.getElementById('preview-rendered-content');
             if (renderedContent) {
@@ -1497,10 +1503,10 @@ async function loadCodePreview(id, doc) {
                             </div>
                         </div>
                     `;
-                    
+
                     // Store content for execution
                     window.previewCodeContent = content;
-                    
+
                 } else if (fileType === 'html') {
                     // HTML - render the page
                     renderedContent.innerHTML = '<iframe id="html-render-frame" class="w-full h-full border-0"></iframe>';
@@ -1511,11 +1517,11 @@ async function loadCodePreview(id, doc) {
                         iframeDoc.write(content);
                         iframeDoc.close();
                     }
-                    
+
                 } else if (fileType === 'md' || fileType === 'markdown') {
                     // Markdown - render formatted
                     renderedContent.innerHTML = `<div class="prose prose-sm max-w-none p-6 bg-white">${convertMarkdownToHTML(content)}</div>`;
-                    
+
                 } else if (fileType === 'json') {
                     // JSON - formatted view
                     try {
@@ -1540,7 +1546,7 @@ async function loadCodePreview(id, doc) {
                             </div>
                         `;
                     }
-                    
+
                 } else if (fileType === 'css') {
                     // CSS - show with sample elements
                     renderedContent.innerHTML = `
@@ -1570,7 +1576,7 @@ async function loadCodePreview(id, doc) {
                             </div>
                         </div>
                     `;
-                    
+
                 } else if (fileType === 'xml') {
                     // XML - formatted tree view
                     renderedContent.innerHTML = `
@@ -1582,7 +1588,7 @@ async function loadCodePreview(id, doc) {
                             <pre class="p-4 text-sm font-mono text-gray-800 bg-gray-50 rounded-lg whitespace-pre-wrap">${escapeHtml(content)}</pre>
                         </div>
                     `;
-                    
+
                 } else {
                     // Plain text or other code files
                     renderedContent.innerHTML = `
@@ -1592,14 +1598,14 @@ async function loadCodePreview(id, doc) {
                     `;
                 }
             }
-            
+
             // Initialize Monaco for code view
             setTimeout(() => {
                 initMonaco(() => {
                     if (previewEditor) {
                         previewEditor.dispose();
                     }
-                    
+
                     const container = document.getElementById('monaco-preview-editor');
                     if (container) {
                         container.innerHTML = '';
@@ -1636,7 +1642,7 @@ async function executePreviewCode(language) {
 
     const code = window.previewCodeContent;
     const pistonLang = pistonLanguages[language];
-    
+
     if (!pistonLang) {
         outputDiv.innerHTML = `<div class="text-red-600"><i class="fa-solid fa-times-circle mr-2"></i>Language "${language}" is not supported for execution.</div>`;
         return;
@@ -1726,7 +1732,7 @@ function loadDefaultPreview(doc) {
             </div>
         `;
     }
-    
+
     // Hide code tab
     const codeTab = document.getElementById('tab-code');
     if (codeTab) codeTab.style.display = 'none';
@@ -1734,12 +1740,12 @@ function loadDefaultPreview(doc) {
 
 function switchPreviewTab(tab) {
     currentPreviewTab = tab;
-    
+
     const renderedView = document.getElementById('preview-rendered');
     const codeView = document.getElementById('preview-code');
     const renderedTab = document.getElementById('tab-rendered');
     const codeTab = document.getElementById('tab-code');
-    
+
     if (tab === 'rendered') {
         if (renderedView) renderedView.classList.remove('hidden');
         if (codeView) codeView.classList.add('hidden');
@@ -1750,7 +1756,7 @@ function switchPreviewTab(tab) {
         if (codeView) codeView.classList.remove('hidden');
         if (renderedTab) renderedTab.classList.remove('active');
         if (codeTab) codeTab.classList.add('active');
-        
+
         // Layout Monaco editor
         if (previewEditor) {
             setTimeout(() => previewEditor.layout(), 100);
@@ -1765,18 +1771,18 @@ function openPreviewModal() {
 
 function closePreviewModal() {
     document.getElementById('preview-modal').classList.add('hidden');
-    
+
     // Dispose Monaco editor
     if (previewEditor) {
         previewEditor.dispose();
         previewEditor = null;
     }
-    
+
     // Reset fullscreen
     if (isPreviewFullscreen) {
         togglePreviewFullscreen();
     }
-    
+
     currentPreviewDocument = null;
 }
 
@@ -1838,15 +1844,13 @@ async function saveEditedDocument() {
 
         if (data.success) {
             closeEditModal();
-            if (window.translations && window.translations.save_success) {
-                alert(window.translations.save_success);
-            }
+            showNotification('success', window.translations?.save_success || 'Document saved successfully!');
         } else {
-            alert(data.message || 'Error saving document');
+            showNotification('error', data.message || 'Error saving document');
         }
     } catch (error) {
         console.error('Error saving document:', error);
-        alert('Error saving document');
+        showNotification('error', window.translations?.error_saving || 'Error saving document');
     } finally {
         btn.disabled = false;
         btn.innerHTML = originalText;
@@ -1909,11 +1913,11 @@ async function confirmDelete() {
             closeDeleteModal();
             location.reload();
         } else {
-            alert(data.message || 'Error deleting');
+            showNotification('error', data.message || 'Error deleting');
         }
     } catch (error) {
         console.error('Error:', error);
-        alert('Error deleting');
+        showNotification('error', window.translations?.error_deleting || 'Error deleting');
     } finally {
         btn.disabled = false;
         btn.innerHTML = originalText;
@@ -1930,11 +1934,11 @@ function handleDragStart(event) {
         id: event.currentTarget.dataset.id,
         name: event.currentTarget.dataset.name
     };
-    
+
     event.currentTarget.classList.add('dragging');
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/html', event.currentTarget.innerHTML);
-    
+
     // Add visual feedback
     event.currentTarget.style.opacity = '0.5';
 }
@@ -1942,30 +1946,30 @@ function handleDragStart(event) {
 function handleDragEnd(event) {
     event.currentTarget.classList.remove('dragging');
     event.currentTarget.style.opacity = '1';
-    
+
     // Remove drag-over class from all items
     document.querySelectorAll('.folder-card').forEach(card => {
         card.classList.remove('drag-over');
     });
-    
+
     draggedItem = null;
 }
 
 function handleDragOver(event) {
     if (!draggedItem) return;
-    
+
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
-    
+
     const target = event.currentTarget;
     const targetType = target.dataset.type;
     const targetId = target.dataset.id;
-    
+
     // Only allow dropping on folders, not on the dragged item itself
     if (targetType === 'folder' && targetId !== draggedItem.id) {
         target.classList.add('drag-over');
     }
-    
+
     return false;
 }
 
@@ -1976,36 +1980,36 @@ function handleDragLeave(event) {
 async function handleDrop(event) {
     event.stopPropagation();
     event.preventDefault();
-    
+
     const target = event.currentTarget;
     target.classList.remove('drag-over');
-    
+
     if (!draggedItem) return;
-    
+
     const targetType = target.dataset.type;
     const targetId = target.dataset.id;
-    
+
     // Only allow dropping on folders
     if (targetType !== 'folder') {
         return;
     }
-    
+
     // Don't allow dropping on itself
     if (draggedItem.type === 'folder' && draggedItem.id === targetId) {
         return;
     }
-    
+
     // Perform the move directly without confirmation
     const targetName = target.dataset.name;
     const itemName = draggedItem.name;
     const itemTypeText = draggedItem.type === 'folder' ? 'folder' : 'file';
-    
+
     // Show loading notification
     showNotification('info', `Moving ${itemTypeText}...`);
-    
+
     try {
         let url, method;
-        
+
         if (draggedItem.type === 'folder') {
             // Move folder
             url = `/dashboard/folders/${draggedItem.id}/move`;
@@ -2015,7 +2019,7 @@ async function handleDrop(event) {
             url = `/dashboard/documents/${draggedItem.id}/move`;
             method = 'PATCH';
         }
-        
+
         const response = await fetch(url, {
             method: method,
             headers: {
@@ -2028,13 +2032,13 @@ async function handleDrop(event) {
                 folder_id: targetId
             })
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             // Show success message
             showNotification('success', `${itemName} moved to ${targetName}`);
-            
+
             // Reload page after a short delay
             setTimeout(() => {
                 location.reload();
@@ -2051,7 +2055,7 @@ async function handleDrop(event) {
 // Show notification
 function showNotification(type, message) {
     const notification = document.createElement('div');
-    
+
     let bgColor, icon;
     if (type === 'success') {
         bgColor = 'bg-green-600';
@@ -2066,20 +2070,20 @@ function showNotification(type, message) {
         bgColor = 'bg-gray-600';
         icon = 'fa-bell';
     }
-    
+
     notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg text-white font-semibold transition-all transform translate-x-full ${bgColor}`;
     notification.innerHTML = `
         <i class="fa-solid ${icon} mr-2"></i>
         ${message}
     `;
-    
+
     document.body.appendChild(notification);
-    
+
     // Animate in
     setTimeout(() => {
         notification.style.transform = 'translateX(0)';
     }, 10);
-    
+
     // Remove after 3 seconds (except for info which is shorter)
     const duration = type === 'info' ? 1500 : 3000;
     setTimeout(() => {
@@ -2097,11 +2101,11 @@ function showNotification(type, message) {
 
 function handleBreadcrumbDragOver(event) {
     if (!draggedItem) return;
-    
+
     event.preventDefault();
     event.stopPropagation();
     event.dataTransfer.dropEffect = 'move';
-    
+
     event.currentTarget.classList.add('drag-over');
     return false;
 }
@@ -2113,25 +2117,25 @@ function handleBreadcrumbDragLeave(event) {
 async function handleBreadcrumbDrop(event) {
     event.stopPropagation();
     event.preventDefault();
-    
+
     const target = event.currentTarget;
     target.classList.remove('drag-over');
-    
+
     if (!draggedItem) return;
-    
+
     const targetFolderId = target.dataset.folderId || null;
     const itemName = draggedItem.name;
     const itemTypeText = draggedItem.type === 'folder' ? 'folder' : 'file';
-    
+
     // Get target folder name
     let targetName = targetFolderId ? target.textContent.trim() : 'Root';
-    
+
     // Show loading notification
     showNotification('info', `Moving ${itemTypeText}...`);
-    
+
     try {
         let url, method;
-        
+
         if (draggedItem.type === 'folder') {
             // Move folder
             url = `/dashboard/folders/${draggedItem.id}/move`;
@@ -2141,7 +2145,7 @@ async function handleBreadcrumbDrop(event) {
             url = `/dashboard/documents/${draggedItem.id}/move`;
             method = 'PATCH';
         }
-        
+
         const response = await fetch(url, {
             method: method,
             headers: {
@@ -2154,13 +2158,13 @@ async function handleBreadcrumbDrop(event) {
                 folder_id: targetFolderId
             })
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             // Show success message
             showNotification('success', `${itemName} moved to ${targetName}`);
-            
+
             // Reload page after a short delay
             setTimeout(() => {
                 location.reload();
@@ -2178,25 +2182,25 @@ async function handleBreadcrumbDrop(event) {
 
 function handleGridDragOver(event) {
     if (!draggedItem) return;
-    
+
     // Only allow drop if we're not over a folder card
     const target = event.target;
     const folderCard = target.closest('.folder-card');
-    
+
     if (folderCard) {
         // Let the folder card handle it
         return;
     }
-    
+
     event.preventDefault();
     event.stopPropagation();
     event.dataTransfer.dropEffect = 'move';
-    
+
     const grid = document.getElementById('items-grid');
     if (grid) {
         grid.classList.add('drag-over-grid');
     }
-    
+
     return false;
 }
 
@@ -2204,9 +2208,9 @@ function handleGridDragLeave(event) {
     // Only remove if we're leaving the grid entirely
     const relatedTarget = event.relatedTarget;
     const grid = document.getElementById('items-grid');
-    
+
     if (!grid) return;
-    
+
     // Check if we're still inside the grid
     if (!relatedTarget || !grid.contains(relatedTarget)) {
         grid.classList.remove('drag-over-grid');
@@ -2216,27 +2220,27 @@ function handleGridDragLeave(event) {
 async function handleGridDrop(event) {
     event.stopPropagation();
     event.preventDefault();
-    
+
     const grid = document.getElementById('items-grid');
     if (grid) {
         grid.classList.remove('drag-over-grid');
     }
-    
+
     if (!draggedItem) return;
-    
+
     // Get current folder ID from the page
     const currentFolderId = window.currentFolderId || null;
-    
+
     const itemName = draggedItem.name;
     const itemTypeText = draggedItem.type === 'folder' ? 'folder' : 'file';
     const targetName = currentFolderId ? 'current folder' : 'Root';
-    
+
     // Show loading notification
     showNotification('info', `Moving ${itemTypeText}...`);
-    
+
     try {
         let url, method;
-        
+
         if (draggedItem.type === 'folder') {
             // Move folder
             url = `/dashboard/folders/${draggedItem.id}/move`;
@@ -2246,7 +2250,7 @@ async function handleGridDrop(event) {
             url = `/dashboard/documents/${draggedItem.id}/move`;
             method = 'PATCH';
         }
-        
+
         const response = await fetch(url, {
             method: method,
             headers: {
@@ -2259,13 +2263,13 @@ async function handleGridDrop(event) {
                 folder_id: currentFolderId
             })
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             // Show success message
             showNotification('success', `${itemName} moved to ${targetName}`);
-            
+
             // Reload page after a short delay
             setTimeout(() => {
                 location.reload();
@@ -2365,13 +2369,13 @@ async function saveAccess() {
 
         if (data.success) {
             closeAccessModal();
-            alert('Access updated successfully!');
+            showNotification('success', window.translations?.access_updated || 'Access updated successfully!');
         } else {
-            alert(data.message || 'Error updating access');
+            showNotification('error', data.message || 'Error updating access');
         }
     } catch (error) {
         console.error('Error saving access:', error);
-        alert('Error updating access');
+        showNotification('error', window.translations?.error_updating_access || 'Error updating access');
     }
 }
 
@@ -2552,13 +2556,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     closeCreateFolderModal();
                     location.reload();
                 } else {
-                    alert(data.message || 'Error');
+                    showNotification('error', data.message || window.translations?.folder_create_error || 'Error creating folder');
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalText;
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('Error creating folder');
+                showNotification('error', window.translations?.folder_create_error || 'Error creating folder');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
             }
@@ -2590,7 +2594,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     closeUploadModal();
                     location.reload();
                 } else {
-                    alert(data.message);
+                    showNotification('error', data.message || window.translations?.file_upload_error || 'Error uploading file');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -2618,7 +2622,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Validate file name
         if (!fileNameValue) {
-            alert('Please enter a file name');
+            showNotification('error', window.translations?.enter_file_name || 'Please enter a file name');
             if (fileNameInput) fileNameInput.focus();
             return;
         }
@@ -2674,7 +2678,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 closeCreateFileModal();
                 location.reload();
             } else {
-                alert(data.message || 'Error creating file');
+                showNotification('error', data.message || window.translations?.file_create_error || 'Error creating file');
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalText;
@@ -2682,7 +2686,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('Error creating file: ' + error.message);
+            showNotification('error', window.translations?.file_create_error || 'Error creating file');
             if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;

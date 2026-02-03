@@ -29,10 +29,10 @@ class DocumentManager extends Component
     public $fileName;
     public $fileContent = '';
     public $fileLanguage = 'plaintext';
-    
+
     // Upload data
     public $uploadFile;
-    
+
     // Edit data
     public $editingDocument;
     public $editContent;
@@ -47,6 +47,9 @@ class DocumentManager extends Component
     public $movingDocumentId;
     public $targetFolderId;
 
+    // Sort/Filter
+    public $sortBy = 'newest';
+
     // Data
     public $folders;
     public $documents;
@@ -59,17 +62,44 @@ class DocumentManager extends Component
         $this->loadData();
     }
 
+    public function sortByOption($option)
+    {
+        $this->sortBy = $option;
+        $this->loadData();
+    }
+
     public function loadData()
     {
+        // Determine sort order
+        $sortColumn = 'created_at';
+        $sortDirection = 'desc';
+
+        switch ($this->sortBy) {
+            case 'oldest':
+                $sortColumn = 'created_at';
+                $sortDirection = 'asc';
+                break;
+            case 'name':
+                $sortColumn = 'name';
+                $sortDirection = 'asc';
+                break;
+            case 'newest':
+            default:
+                $sortColumn = 'created_at';
+                $sortDirection = 'desc';
+                break;
+        }
+
         $this->folders = DocumentFolder::where('user_id', auth()->id())
             ->where('parent_id', $this->currentFolderId)
             ->withCount('documents')
-            ->orderBy('order')
+            ->orderBy('is_system', 'desc')
+            ->orderBy($sortColumn, $sortDirection)
             ->get();
 
         $this->documents = Document::where('user_id', auth()->id())
             ->where('folder_id', $this->currentFolderId)
-            ->orderBy('created_at', 'desc')
+            ->orderBy($sortColumn, $sortDirection)
             ->get();
     }
 
@@ -137,7 +167,7 @@ class DocumentManager extends Component
 
         $extension = pathinfo($this->fileName, PATHINFO_EXTENSION);
         $uniqueName = Str::uuid() . '.' . $extension;
-        
+
         $path = 'documents/' . auth()->id() . '/' . $uniqueName;
         Storage::disk('public')->put($path, $this->fileContent);
 
@@ -171,7 +201,7 @@ class DocumentManager extends Component
     public function openEditModal($documentId)
     {
         $this->editingDocument = Document::findOrFail($documentId);
-        
+
         if ($this->editingDocument->user_id !== auth()->id()) {
             abort(403);
         }
@@ -221,7 +251,7 @@ class DocumentManager extends Component
     {
         if ($this->deleteType === 'folder') {
             $folder = DocumentFolder::findOrFail($this->deleteId);
-            
+
             if ($folder->user_id !== auth()->id()) {
                 abort(403);
             }
@@ -236,10 +266,10 @@ class DocumentManager extends Component
 
             $folder->delete();
             session()->flash('success', __('documents.folder_deleted'));
-            
+
         } elseif ($this->deleteType === 'document') {
             $document = Document::findOrFail($this->deleteId);
-            
+
             if ($document->user_id !== auth()->id()) {
                 abort(403);
             }
@@ -260,7 +290,7 @@ class DocumentManager extends Component
     public function moveDocument($documentId, $targetFolderId)
     {
         $document = Document::findOrFail($documentId);
-        
+
         if ($document->user_id !== auth()->id()) {
             abort(403);
         }
@@ -274,7 +304,7 @@ class DocumentManager extends Component
         }
 
         $document->update(['folder_id' => $targetFolderId]);
-        
+
         session()->flash('success', __('documents.file_moved'));
         $this->loadData();
     }
