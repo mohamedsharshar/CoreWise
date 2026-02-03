@@ -1,0 +1,95 @@
+<?php
+
+return [
+    'title' => 'تسجيل الحضور',
+    'subtitle' => 'سجل حضورك وانصرافك وتابع ساعات عملك',
+    
+    // Status
+    'check_in' => 'تسجيل حضور',
+    'check_out' => 'تسجيل انصراف',
+    'checked_in' => 'تم تسجيل الحضور',
+    'checked_out' => 'تم تسجيل الانصراف',
+    'not_checked_in_yet' => 'لم تسجل حضورك اليوم',
+    'already_checked_in' => 'لقد سجلت حضورك بالفعل اليوم',
+    'already_checked_out' => 'لقد سجلت انصرافك بالفعل',
+    'not_checked_in' => 'يجب تسجيل الحضور أولاً',
+    
+    // Messages
+    'check_in_success' => 'تم تسجيل الحضور بنجاح',
+    'check_out_success' => 'تم تسجيل الانصراف بنجاح',
+    'you_are_late' => 'أنت متأخر',
+    'minutes_late' => 'دقيقة تأخير',
+    'on_time' => 'في الموعد',
+    
+    // Today's Status
+    'todays_status' => 'حالة اليوم',
+    'check_in_time' => 'وقت الحضور',
+    'check_out_time' => 'وقت الانصراف',
+    'total_hours_today' => 'إجمالي ساعات اليوم',
+    'time_remaining' => 'الوقت المتبقي',
+    'work_hours' => 'ساعات العمل',
+    'hours' => 'ساعة',
+    'minutes' => 'دقيقة',
+    
+    // Statistics
+    'monthly_statistics' => 'إحصائيات الشهر',
+    'present_days' => 'أيام الحضور',
+    'absent_days' => 'أيام الغياب',
+    'late_days' => 'أيام التأخير',
+    'half_days' => 'أنصاف أيام',
+    'total_hours' => 'إجمالي الساعات',
+    'average_hours' => 'متوسط الساعات',
+    'days' => 'يوم',
+    
+    // History
+    'attendance_history' => 'سجل الحضور',
+    'recent_attendance' => 'الحضور الأخير',
+    'date' => 'التاريخ',
+    'status' => 'الحالة',
+    'hours_worked' => 'ساعات العمل',
+    'no_records' => 'لا توجد سجلات',
+    'view_all' => 'عرض الكل',
+    
+    // Status Types
+    'present' => 'حاضر',
+    'absent' => 'غائب',
+    'late' => 'متأخر',
+    'half_day' => 'نصف يوم',
+    'on_leave' => 'في إجازة',
+    
+    // Work Schedule
+    'work_schedule' => 'جدول العمل',
+    'start_time' => 'وقت البدء',
+    'end_time' => 'وقت الانتهاء',
+    'expected_hours' => 'الساعات المتوقعة',
+    
+    // Actions
+    'refresh' => 'تحديث',
+    'export' => 'تصدير',
+    'filter' => 'تصفية',
+    
+    // Current Time
+    'current_time' => 'الوقت الحالي',
+    'today' => 'اليوم',
+    'counting_live' => 'يتم الحساب مباشرة',
+    
+    // Leave Request Modal
+    'processing' => 'جاري المعالجة',
+    'fill_leave_details' => 'املأ تفاصيل طلب الإجازة',
+    'leave_type' => 'نوع الإجازة',
+    'select_leave_type' => 'اختر نوع الإجازة',
+    'start_date' => 'تاريخ البداية',
+    'end_date' => 'تاريخ النهاية',
+    'total_days' => 'إجمالي الأيام',
+    'reason' => 'السبب',
+    'reason_placeholder' => 'اكتب سبب طلب الإجازة...',
+    'attachment' => 'مرفق',
+    'optional' => 'اختياري',
+    'click_to_upload' => 'انقر لرفع ملف',
+    'max_5mb' => 'الحد الأقصى 5 ميجابايت',
+    'cancel' => 'إلغاء',
+    'submit_request' => 'إرسال الطلب',
+    'end_date_error' => 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية',
+    'submitting_request' => 'جاري إرسال الطلب',
+    'leave_request_submitted' => 'تم إرسال طلب الإجازة بنجاح',
+];

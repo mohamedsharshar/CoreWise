@@ -24,6 +24,10 @@ class SetLocale
             $locale = $request->cookie('locale');
             if (in_array($locale, $availableLocales)) {
                 App::setLocale($locale);
+                
+                // Keep session alive on every request
+                $request->session()->put('last_activity', now());
+                
                 return $next($request);
             }
         }
@@ -31,6 +35,9 @@ class SetLocale
         // Default to configured locale (Arabic)
         $locale = config('app.locale', 'ar');
         App::setLocale($locale);
+        
+        // Keep session alive on every request
+        $request->session()->put('last_activity', now());
 
         return $next($request);
     }

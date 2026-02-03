@@ -6,6 +6,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentFolderController;
 use App\Http\Controllers\OcrController;
+use App\Http\Controllers\AttendanceController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -13,6 +14,11 @@ Route::get('/', function () {
 
 // Language Switcher
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
+
+// CSRF Token Refresh
+Route::get('/refresh-csrf', function () {
+    return response()->json(['token' => csrf_token()]);
+})->middleware('web');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
@@ -54,6 +60,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/ocr/history/{id}', [OcrController::class, 'show'])->name('dashboard.ocr.show');
         Route::get('/ocr/history-paginate', [OcrController::class, 'paginate'])->name('dashboard.ocr.paginate');
         Route::delete('/ocr/history/{id}', [OcrController::class, 'destroy'])->name('dashboard.ocr.destroy');
+
+        // Attendance
+        Route::get('/attendance', [AttendanceController::class, 'index'])->name('dashboard.attendance');
+        Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->name('dashboard.attendance.checkin');
+        Route::post('/attendance/check-out', [AttendanceController::class, 'checkOut'])->name('dashboard.attendance.checkout');
+        Route::get('/attendance/history', [AttendanceController::class, 'history'])->name('dashboard.attendance.history');
 
         // Settings
         Route::view('/settings', 'settings.index')->name('dashboard.settings');

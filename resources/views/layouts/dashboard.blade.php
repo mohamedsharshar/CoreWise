@@ -20,8 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- FontAwesome -->
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <style>
         :root {
@@ -164,6 +163,80 @@
     </main>
 
     @livewireScripts
+    
+    {{-- CSRF Token Auto-Refresh --}}
+    <script>
+        // Refresh CSRF token every 30 minutes to prevent expiration
+        function refreshCsrfToken() {
+            fetch('/refresh-csrf', {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.token) {
+                    // Update all CSRF token meta tags
+                    document.querySelector('meta[name="csrf-token"]').setAttribute('content', data.token);
+                    
+                    // Update all CSRF token inputs
+                    document.querySelectorAll('input[name="_token"]').forEach(input => {
+                        input.value = data.token;
+                    });
+                    
+                    // Update Livewire CSRF token if available
+                    if (window.Livewire) {
+                        window.Livewire.hook('request', ({ options }) => {
+                            options.headers = options.headers || {};
+                            options.headers['X-CSRF-TOKEN'] = data.token;
+                        });
+                    }
+                    
+                    console.log('CSRF token refreshed at ' + new Date().toLocaleTimeString());
+                }
+            })
+            .catch(error => {
+                console.error('Failed to refresh CSRF token:', error);
+            });
+        }
+        
+        // Initial refresh after 30 minutes
+        setInterval(refreshCsrfToken, 30 * 60 * 1000);
+        
+        // Also refresh on user activity (every 15 minutes if active)
+        let lastActivity = Date.now();
+        let activityCheckInterval = setInterval(function() {
+            if (Date.now() - lastActivity > 15 * 60 * 1000) {
+                refreshCsrfToken();
+                lastActivity = Date.now();
+            }
+        }, 15 * 60 * 1000);
+        
+        // Track user activity
+        ['mousedown', 'keydown', 'scroll', 'touchstart'].forEach(event => {
+            document.addEventListener(event, () => {
+                lastActivity = Date.now();
+            }, { passive: true });
+        });
+        
+        // Handle 419 errors globally
+        window.addEventListener('unhandledrejection', function(event) {
+            if (event.reason && event.reason.status === 419) {
+                alert('{{ __("Your session has expired. The page will reload.") }}');
+                window.location.reload();
+            }
+        });
+        
+        // Handle Livewire 419 errors
+        document.addEventListener('livewire:error', function(event) {
+            if (event.detail && event.detail.status === 419) {
+                alert('{{ __("Your session has expired. The page will reload.") }}');
+                window.location.reload();
+            }
+        });
+    </script>
+    
     @stack('scripts')
 </body>
 </html>

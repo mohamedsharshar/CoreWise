@@ -48,13 +48,13 @@
             <i class="fa-solid fa-file-image text-lg"></i>
             @if($isOpen)<span>OCR</span>@endif
         </a>
+        <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
+            <i class="fa-regular fa-clock text-lg"></i>
+            @if($isOpen)<span>{{ __('dashboard.attendance') }}</span>@endif
+        </a>
         <a href="#" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }}" title="{{ __('dashboard.payroll') }}">
             <i class="fa-solid fa-wallet text-lg"></i>
             @if($isOpen)<span>{{ __('dashboard.payroll') }}</span>@endif
-        </a>
-        <a href="#" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }}" title="{{ __('dashboard.attendance') }}">
-            <i class="fa-regular fa-clock text-lg"></i>
-            @if($isOpen)<span>{{ __('dashboard.attendance') }}</span>@endif
         </a>
         <a href="{{ route('dashboard.documents') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.documents*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.nav.documents') }}">
             <i class="fa-regular fa-folder text-lg"></i>

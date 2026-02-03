@@ -1,0 +1,95 @@
+<?php
+
+return [
+    'title' => 'Attendance',
+    'subtitle' => 'Track your check-in, check-out, and work hours',
+    
+    // Status
+    'check_in' => 'Check In',
+    'check_out' => 'Check Out',
+    'checked_in' => 'Checked In',
+    'checked_out' => 'Checked Out',
+    'not_checked_in_yet' => 'You haven\'t checked in today',
+    'already_checked_in' => 'You have already checked in today',
+    'already_checked_out' => 'You have already checked out',
+    'not_checked_in' => 'You must check in first',
+    
+    // Messages
+    'check_in_success' => 'Checked in successfully',
+    'check_out_success' => 'Checked out successfully',
+    'you_are_late' => 'You are late',
+    'minutes_late' => 'minutes late',
+    'on_time' => 'On time',
+    
+    // Today's Status
+    'todays_status' => 'Today\'s Status',
+    'check_in_time' => 'Check-in Time',
+    'check_out_time' => 'Check-out Time',
+    'total_hours_today' => 'Total Hours Today',
+    'time_remaining' => 'Time Remaining',
+    'work_hours' => 'Work Hours',
+    'hours' => 'hours',
+    'minutes' => 'minutes',
+    
+    // Statistics
+    'monthly_statistics' => 'Monthly Statistics',
+    'present_days' => 'Present Days',
+    'absent_days' => 'Absent Days',
+    'late_days' => 'Late Days',
+    'half_days' => 'Half Days',
+    'total_hours' => 'Total Hours',
+    'average_hours' => 'Average Hours',
+    'days' => 'days',
+    
+    // History
+    'attendance_history' => 'Attendance History',
+    'recent_attendance' => 'Recent Attendance',
+    'date' => 'Date',
+    'status' => 'Status',
+    'hours_worked' => 'Hours Worked',
+    'no_records' => 'No records found',
+    'view_all' => 'View All',
+    
+    // Status Types
+    'present' => 'Present',
+    'absent' => 'Absent',
+    'late' => 'Late',
+    'half_day' => 'Half Day',
+    'on_leave' => 'On Leave',
+    
+    // Work Schedule
+    'work_schedule' => 'Work Schedule',
+    'start_time' => 'Start Time',
+    'end_time' => 'End Time',
+    'expected_hours' => 'Expected Hours',
+    
+    // Actions
+    'refresh' => 'Refresh',
+    'export' => 'Export',
+    'filter' => 'Filter',
+    
+    // Current Time
+    'current_time' => 'Current Time',
+    'today' => 'Today',
+    'counting_live' => 'Counting live',
+    
+    // Leave Request Modal
+    'processing' => 'Processing',
+    'fill_leave_details' => 'Fill in leave request details',
+    'leave_type' => 'Leave Type',
+    'select_leave_type' => 'Select leave type',
+    'start_date' => 'Start Date',
+    'end_date' => 'End Date',
+    'total_days' => 'Total Days',
+    'reason' => 'Reason',
+    'reason_placeholder' => 'Write the reason for your leave request...',
+    'attachment' => 'Attachment',
+    'optional' => 'Optional',
+    'click_to_upload' => 'Click to upload file',
+    'max_5mb' => 'Max 5MB',
+    'cancel' => 'Cancel',
+    'submit_request' => 'Submit Request',
+    'end_date_error' => 'End date must be after start date',
+    'submitting_request' => 'Submitting request',
+    'leave_request_submitted' => 'Leave request submitted successfully',
+];
