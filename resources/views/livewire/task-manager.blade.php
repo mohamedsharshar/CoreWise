@@ -348,40 +348,111 @@
             </div>
 
             {{-- Upcoming Deadlines --}}
-            <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
-                <h3 class="font-bold text-gray-700 mb-4">مواعيد التسليم القادمة</h3>
+            <div class="bg-white rounded-2xl border-2 border-gray-200 shadow-lg overflow-hidden">
+                {{-- Header --}}
+                <div class="bg-gradient-to-r from-[#00838f] to-[#006064] px-6 py-5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                                <i class="fa-solid fa-calendar-check text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-xl">قواعد التسليم القادمة</h3>
+                                <p class="text-white text-sm font-semibold">المهام المستحقة قريباً</p>
+                            </div>
+                        </div>
+                        <span class="bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-full">
+                            {{ $tasks->whereNotIn('status', ['done'])->where('due_date', '!=', null)->count() }}
+                        </span>
+                    </div>
+                </div>
 
                 @php
-                    $upcoming = $tasks->whereNotIn('status', ['done'])->where('due_date', '!=', null)->sortBy('due_date')->take(3);
+                    $upcoming = \App\Models\Task::where('assigned_to', auth()->id())
+                        ->whereNotIn('status', ['done'])
+                        ->whereNotNull('due_date')
+                        ->orderBy('due_date')
+                        ->take(5)
+                        ->get();
                 @endphp
 
-                <div class="space-y-3">
+                <div class="p-5 space-y-3">
                     @forelse($upcoming as $task)
                         @php
                             $daysRemaining = (int) now()->diffInDays($task->due_date, false);
+                            $isOverdue = $task->due_date < now()->startOfDay();
+                            $isToday = $task->due_date->isToday();
+                            $isTomorrow = $task->due_date->isTomorrow();
+
+                            // Same teal color for all tasks
+                            $bgColor = 'bg-gradient-to-r from-[#00838f] to-[#006064]';
+                            $dateBoxBg = 'bg-[#004d40]';
+                            $dateTextColor = 'text-white';
+                            $titleColor = 'text-white';
+                            $statusBg = 'bg-[#004d40]';
+                            $statusTextColor = 'text-white';
+                            $arrowColor = 'text-white';
+                            $priorityBg = 'bg-white/30';
+                            $priorityText = 'text-white';
+
+                            // Different labels/icons based on timing
+                            if ($isOverdue) {
+                                $statusIcon = 'fa-exclamation-triangle';
+                                $statusLabel = 'متأخر بـ ' . abs($daysRemaining) . ' يوم';
+                            } elseif ($isToday) {
+                                $statusIcon = 'fa-clock';
+                                $statusLabel = 'اليوم';
+                            } elseif ($isTomorrow) {
+                                $statusIcon = 'fa-hourglass-half';
+                                $statusLabel = 'غداً';
+                            } else {
+                                $statusIcon = 'fa-calendar';
+                                $statusLabel = 'باقي ' . $daysRemaining . ' يوم';
+                            }
                         @endphp
-                        <div class="flex items-center gap-3">
-                            <div class="bg-red-50 text-red-500 w-10 h-10 rounded-lg flex flex-col items-center justify-center">
-                                <span class="text-[10px] font-bold">{{ $task->due_date->format('M') }}</span>
-                                <span class="text-sm font-black">{{ $task->due_date->format('d') }}</span>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-gray-800">{{ Str::limit($task->title, 25) }}</p>
-                                <p class="text-xs text-red-500 font-bold">
-                                    @if($task->isOverdue())
-                                        متأخر!
-                                    @elseif($daysRemaining == 0)
-                                        اليوم
-                                    @elseif($daysRemaining == 1)
-                                        غداً
-                                    @else
-                                        باقي {{ $daysRemaining }} يوم
-                                    @endif
-                                </p>
+
+                        <div class="{{ $bgColor }} rounded-xl p-4 hover:shadow-xl transition-all duration-200 cursor-pointer transform hover:scale-[1.02]"
+                             wire:click="openTask({{ $task->id }})">
+                            <div class="flex items-center gap-4">
+                                {{-- Date Box --}}
+                                <div class="{{ $dateBoxBg }} {{ $dateTextColor }} w-16 h-16 rounded-xl flex flex-col items-center justify-center shadow-lg">
+                                    <span class="text-xs font-bold uppercase">{{ $task->due_date->translatedFormat('M') }}</span>
+                                    <span class="text-2xl font-black leading-none">{{ $task->due_date->format('d') }}</span>
+                                </div>
+
+                                {{-- Task Info --}}
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-bold {{ $titleColor }} text-base mb-2">{{ $task->title }}</h4>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        {{-- Status Badge --}}
+                                        <span class="{{ $statusBg }} {{ $statusTextColor }} text-sm font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                                            <i class="fa-solid {{ $statusIcon }}"></i>
+                                            {{ $statusLabel }}
+                                        </span>
+
+                                        {{-- Priority Badge --}}
+                                        @if($task->priority == 'high' || $task->priority == 'urgent')
+                                            <span class="{{ $priorityBg }} {{ $priorityText }} text-sm font-bold px-3 py-1 rounded-full">
+                                                <i class="fa-solid fa-fire"></i> عاجل
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                {{-- Arrow --}}
+                                <div class="{{ $arrowColor }}">
+                                    <i class="fa-solid fa-chevron-left text-xl"></i>
+                                </div>
                             </div>
                         </div>
                     @empty
-                        <p class="text-center text-gray-400 text-sm">لا توجد مواعيد قادمة</p>
+                        <div class="text-center py-12">
+                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa-solid fa-calendar-check text-gray-400 text-3xl"></i>
+                            </div>
+                            <p class="text-gray-600 font-bold text-lg">لا توجد مواعيد تسليم قادمة</p>
+                            <p class="text-gray-400 text-sm mt-1">جميع مهامك بدون موعد محدد</p>
+                        </div>
                     @endforelse
                 </div>
             </div>
