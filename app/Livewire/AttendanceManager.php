@@ -5,6 +5,7 @@ namespace App\Livewire;
 use Livewire\Component;
 use App\Models\Attendance;
 use App\Models\AttendanceSetting;
+use App\Models\TaskTimeLog;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
@@ -14,6 +15,7 @@ class AttendanceManager extends Component
     public $showCancelModal = false;
     public $canCancelCheckout = false;
     public $minutesRemaining = 0;
+    public $todayLoggedTime = 0; // Total seconds logged on tasks today
     
     protected $listeners = ['refreshAttendance' => '$refresh'];
 
@@ -30,6 +32,11 @@ class AttendanceManager extends Component
         $this->todayAttendance = Attendance::forUser($user->id)
             ->whereDate('date', $today)
             ->first();
+        
+        // Calculate today's logged time from tasks
+        $this->todayLoggedTime = TaskTimeLog::where('user_id', $user->id)
+            ->whereDate('started_at', $today)
+            ->sum('duration_seconds');
         
         // Check if can cancel checkout
         if ($this->todayAttendance && $this->todayAttendance->check_out_time) {

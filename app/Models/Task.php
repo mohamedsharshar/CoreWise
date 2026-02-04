@@ -90,6 +90,46 @@ class Task extends Model
     }
 
     /**
+     * Get time extension requests for this task
+     */
+    public function extensionRequests(): HasMany
+    {
+        return $this->hasMany(TimeExtensionRequest::class)->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * Check if task has pending extension request
+     */
+    public function hasPendingExtensionRequest(): bool
+    {
+        return $this->extensionRequests()->where('status', 'pending')->exists();
+    }
+
+    /**
+     * Get remaining time in seconds
+     */
+    public function getRemainingSecondsAttribute(): int
+    {
+        $estimatedSeconds = ($this->estimated_hours ?? 0) * 3600;
+        $spentSeconds = $this->total_time_seconds ?? 0;
+
+        // Add current timer duration if running
+        if ($this->timer_running && $this->timer_started_at) {
+            $spentSeconds += now()->diffInSeconds($this->timer_started_at);
+        }
+
+        return max(0, $estimatedSeconds - $spentSeconds);
+    }
+
+    /**
+     * Check if time has exceeded
+     */
+    public function isTimeExceeded(): bool
+    {
+        return $this->remaining_seconds <= 0 && $this->estimated_hours > 0;
+    }
+
+    /**
      * Calculate progress based on completed subtasks
      */
     public function calculateSubtaskProgress(): int
@@ -237,27 +277,31 @@ class Task extends Model
             return; // Not running
         }
 
-        // Get active time log
-        $activeLog = $this->activeTimeLog;
+        // Calculate duration from timer_started_at to now (always positive using abs)
+        $duration = 0;
+        if ($this->timer_started_at) {
+            $startTime = \Carbon\Carbon::parse($this->timer_started_at);
+            $duration = abs(intval(now()->diffInSeconds($startTime)));
+        }
 
+        // Get active time log and close it
+        $activeLog = $this->activeTimeLog;
         if ($activeLog) {
             $activeLog->update([
                 'ended_at' => now(),
+                'duration_seconds' => $duration,
             ]);
-            $activeLog->calculateDuration();
-
-            // Add duration to total
-            $this->increment('total_time_seconds', $activeLog->duration_seconds);
         }
 
+        // Calculate new total (always positive)
+        $newTotal = max(0, intval($this->total_time_seconds ?? 0) + $duration);
+
+        // Add duration to total and stop timer
         $this->update([
+            'total_time_seconds' => $newTotal,
             'timer_running' => false,
             'timer_started_at' => null,
-        ]);
-
-        // Update actual hours
-        $this->update([
-            'actual_hours' => round($this->total_time_seconds / 3600, 2),
+            'actual_hours' => round($newTotal / 3600, 2),
         ]);
     }
 }

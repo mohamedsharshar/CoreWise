@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Models\Task;
 use App\Models\TaskComment;
 use App\Models\Subtask;
+use App\Models\TimeExtensionRequest;
 use Illuminate\Support\Facades\Auth;
 
 class TaskManager extends Component
@@ -31,6 +32,11 @@ class TaskManager extends Component
     // Subtasks
     public $newSubtaskTitle = '';
     public $subtasks = [];
+
+    // Extension request
+    public $extensionMinutes = 30;
+    public $extensionReason = '';
+    public $showExtensionModal = false;
 
     protected $listeners = ['refreshTasks' => '$refresh', 'updateTimer' => 'updateTimerDisplay'];
 
@@ -123,15 +129,12 @@ class TaskManager extends Component
 
         $this->selectedTask->refresh();
 
-        // Show success notification and keep modal open for feedback
-        $this->dispatch('notify', [
-            'type' => 'success',
-            'message' => 'تم تحديث حالة المهمة بنجاح'
-        ]);
-
-        // Close modal after short delay for user feedback
+        // Close modal and refresh the task list
         $this->showTaskModal = false;
         $this->selectedTask = null;
+
+        // This will trigger re-render and refresh all task lists from database
+        session()->flash('success', 'تم تحديث حالة المهمة بنجاح');
     }
 
     public function addComment()
@@ -188,23 +191,41 @@ class TaskManager extends Component
     {
         if (!$this->selectedTask) return;
 
+        // Refresh to get latest data
+        $this->selectedTask->refresh();
+
+        // Only pause if actually running
+        if (!$this->selectedTask->timer_running) {
+            return;
+        }
+
         $this->selectedTask->pauseTimer();
         $this->selectedTask->refresh();
 
         $this->timerRunning = false;
-        $this->timerSeconds = $this->selectedTask->total_time_seconds;
+        $this->timerSeconds = intval($this->selectedTask->total_time_seconds);
         $this->actualHours = $this->selectedTask->actual_hours;
 
         session()->flash('success', __('tasks.timer_paused'));
         $this->dispatch('refreshTasks');
-        $this->dispatch('timerStopped', ['spentSeconds' => $this->timerSeconds]);
     }
 
     public function updateTimerDisplay()
     {
-        if ($this->selectedTask && $this->selectedTask->timer_running) {
-            $this->timerSeconds = $this->selectedTask->total_time_seconds + $this->selectedTask->getCurrentTimerDuration();
+        if ($this->selectedTask) {
+            $this->selectedTask->refresh();
+            $this->timerRunning = $this->selectedTask->timer_running;
+            $this->timerSeconds = intval($this->selectedTask->total_time_seconds);
+            if ($this->timerRunning && $this->selectedTask->timer_started_at) {
+                $this->timerSeconds += intval(now()->diffInSeconds($this->selectedTask->timer_started_at));
+            }
         }
+    }
+
+    public function updateSidebarTimer()
+    {
+        // This method is called by wire:poll to refresh the sidebar timer
+        // The view will recalculate the values automatically
     }
 
     public function startTaskWithEstimation($taskId)
@@ -274,8 +295,8 @@ class TaskManager extends Component
     public function incrementMinutes()
     {
         $hours = floor($this->taskEstimatedHours ?? 0);
-        $minutes = (($this->taskEstimatedHours ?? 0) - $hours) * 60;
-        $minutes += 15; // Add 15 minutes
+        $minutes = round((($this->taskEstimatedHours ?? 0) - $hours) * 60);
+        $minutes += 1; // Add 1 minute
         if ($minutes >= 60) {
             $minutes = 0;
             $hours++;
@@ -291,12 +312,12 @@ class TaskManager extends Component
     public function decrementMinutes()
     {
         $hours = floor($this->taskEstimatedHours ?? 0);
-        $minutes = (($this->taskEstimatedHours ?? 0) - $hours) * 60;
-        $minutes -= 15; // Subtract 15 minutes
+        $minutes = round((($this->taskEstimatedHours ?? 0) - $hours) * 60);
+        $minutes -= 1; // Subtract 1 minute
         if ($minutes < 0) {
             if ($hours > 0) {
                 $hours--;
-                $minutes = 45;
+                $minutes = 59;
             } else {
                 $minutes = 0;
             }
@@ -373,51 +394,142 @@ class TaskManager extends Component
         $this->taskProgress = $progress;
     }
 
+    // Time Extension Request Methods
+    public function openExtensionModal()
+    {
+        $this->extensionMinutes = 30;
+        $this->extensionReason = '';
+        $this->showExtensionModal = true;
+    }
+
+    public function closeExtensionModal()
+    {
+        $this->showExtensionModal = false;
+        $this->extensionMinutes = 30;
+        $this->extensionReason = '';
+    }
+
+    public function incrementExtensionMinutes()
+    {
+        $this->extensionMinutes = min(480, $this->extensionMinutes + 1); // Max 8 hours
+    }
+
+    public function decrementExtensionMinutes()
+    {
+        $this->extensionMinutes = max(1, $this->extensionMinutes - 1); // Min 1 minute
+    }
+
+    public function requestTimeExtension()
+    {
+        if (!$this->selectedTask) {
+            session()->flash('error', 'لم يتم تحديد مهمة');
+            return;
+        }
+
+        $this->validate([
+            'extensionMinutes' => 'required|numeric|min:1|max:480',
+            'extensionReason' => 'required|string|min:10|max:500',
+        ], [
+            'extensionReason.required' => 'يرجى كتابة سبب طلب التمديد',
+            'extensionReason.min' => 'يجب أن يكون السبب على الأقل 10 حروف',
+            'extensionMinutes.required' => 'يرجى تحديد عدد الدقائق المطلوبة',
+        ]);
+
+        // Check if there's already a pending request
+        if ($this->selectedTask->hasPendingExtensionRequest()) {
+            session()->flash('error', 'يوجد طلب تمديد قيد المراجعة بالفعل');
+            return;
+        }
+
+        try {
+            // Convert minutes to hours for storage
+            $requestedHours = $this->extensionMinutes / 60;
+
+            TimeExtensionRequest::create([
+                'task_id' => $this->selectedTask->id,
+                'user_id' => Auth::id(),
+                'requested_hours' => $requestedHours,
+                'reason' => $this->extensionReason,
+                'status' => 'pending',
+            ]);
+
+            $this->closeExtensionModal();
+            $this->selectedTask->refresh();
+            session()->flash('success', 'تم إرسال طلب التمديد بنجاح وسيتم مراجعته من قبل الإدارة');
+            $this->dispatch('refreshTasks');
+        } catch (\Exception $e) {
+            session()->flash('error', 'حدث خطأ أثناء إرسال الطلب: ' . $e->getMessage());
+        }
+    }
+
+    public function getRemainingTime()
+    {
+        if (!$this->selectedTask) return null;
+
+        $estimatedSeconds = ($this->selectedTask->estimated_hours ?? 0) * 3600;
+        $spentSeconds = $this->selectedTask->total_time_seconds ?? 0;
+
+        // If timer is running, add current session time
+        if ($this->selectedTask->timer_running) {
+            $spentSeconds += $this->selectedTask->getCurrentTimerDuration();
+        }
+
+        return max(0, $estimatedSeconds - $spentSeconds);
+    }
+
+    public function isTimeExceeded()
+    {
+        return $this->getRemainingTime() <= 0 && ($this->selectedTask->estimated_hours ?? 0) > 0;
+    }
+
     public function render()
     {
         $user = Auth::user();
 
-        $todoTasks = Task::with(['assignedBy'])
-            ->assignedToUser($user->id)
-            ->where('status', 'todo')
-            ->orderBy('priority', 'desc')
-            ->orderBy('due_date', 'asc')
-            ->get();
+        // Build base query
+        $baseQuery = Task::with(['assignedBy', 'subtasks'])
+            ->assignedToUser($user->id);
 
-        $inProgressTasks = Task::with(['assignedBy'])
-            ->assignedToUser($user->id)
-            ->where('status', 'in_progress')
-            ->orderBy('priority', 'desc')
-            ->orderBy('due_date', 'asc')
-            ->get();
+        // Apply priority filter
+        if ($this->filterPriority !== 'all') {
+            $baseQuery->where('priority', $this->filterPriority);
+        }
 
-        $reviewTasks = Task::with(['assignedBy'])
-            ->assignedToUser($user->id)
-            ->where('status', 'review')
-            ->orderBy('priority', 'desc')
-            ->orderBy('due_date', 'asc')
-            ->get();
+        // Apply search filter
+        if ($this->searchTerm) {
+            $baseQuery->where(function($q) {
+                $q->where('title', 'like', '%' . $this->searchTerm . '%')
+                  ->orWhere('description', 'like', '%' . $this->searchTerm . '%');
+            });
+        }
 
-        $doneTasks = Task::with(['assignedBy'])
-            ->assignedToUser($user->id)
-            ->where('status', 'done')
-            ->orderBy('completed_at', 'desc')
-            ->get();
+        // Get tasks based on status filter
+        if ($this->filterStatus === 'all') {
+            $tasks = (clone $baseQuery)
+                ->orderByRaw("FIELD(status, 'in_progress', 'todo', 'review', 'done')")
+                ->orderBy('priority', 'desc')
+                ->orderBy('due_date', 'asc')
+                ->get();
+        } else {
+            $tasks = (clone $baseQuery)
+                ->where('status', $this->filterStatus)
+                ->orderBy('priority', 'desc')
+                ->orderBy('due_date', 'asc')
+                ->get();
+        }
 
+        // Get stats
         $stats = [
             'total' => Task::assignedToUser($user->id)->count(),
-            'todo' => $todoTasks->count(),
-            'in_progress' => $inProgressTasks->count(),
-            'review' => $reviewTasks->count(),
-            'done' => $doneTasks->count(),
+            'todo' => Task::assignedToUser($user->id)->where('status', 'todo')->count(),
+            'in_progress' => Task::assignedToUser($user->id)->where('status', 'in_progress')->count(),
+            'review' => Task::assignedToUser($user->id)->where('status', 'review')->count(),
+            'done' => Task::assignedToUser($user->id)->where('status', 'done')->count(),
             'overdue' => Task::assignedToUser($user->id)->overdue()->count(),
         ];
 
         return view('livewire.task-manager', [
-            'todoTasks' => $todoTasks,
-            'inProgressTasks' => $inProgressTasks,
-            'reviewTasks' => $reviewTasks,
-            'doneTasks' => $doneTasks,
+            'tasks' => $tasks,
             'stats' => $stats,
         ]);
     }

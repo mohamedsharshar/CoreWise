@@ -134,6 +134,8 @@
             cursor: pointer;
         }
         .circle-btn:hover { color: var(--color-active); transform: scale(1.05); }
+        /* Alpine.js x-cloak */
+        [x-cloak] { display: none !important; }
     </style>
     @stack('styles')
 </head>

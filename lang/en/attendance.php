@@ -35,6 +35,8 @@ return [
     'todays_status' => 'Today\'s Status',
     'check_in_time' => 'Check-in Time',
     'check_out_time' => 'Check-out Time',
+    'logged_time' => 'Logged Time',
+    'logged_time_tooltip' => 'Total hours worked on tasks today',
     'total_hours_today' => 'Total Hours Today',
     'time_remaining' => 'Time Remaining',
     'work_hours' => 'Work Hours',

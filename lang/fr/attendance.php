@@ -35,6 +35,8 @@ return [
     'todays_status' => 'Statut d\'aujourd\'hui',
     'check_in_time' => 'Heure d\'arrivée',
     'check_out_time' => 'Heure de départ',
+    'logged_time' => 'Temps enregistré',
+    'logged_time_tooltip' => 'Total des heures travaillées sur les tâches aujourd\'hui',
     'total_hours_today' => 'Total des heures aujourd\'hui',
     'time_remaining' => 'Temps restant',
     'work_hours' => 'Heures de travail',

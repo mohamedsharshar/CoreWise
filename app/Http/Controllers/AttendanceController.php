@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\AttendanceSetting;
 use App\Models\LeaveBalance;
+use App\Models\TaskTimeLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -32,6 +33,13 @@ class AttendanceController extends Controller
             ->whereBetween('date', [now()->subDays(30), now()])
             ->orderBy('date', 'desc')
             ->get();
+        
+        // Calculate logged time for each attendance record
+        foreach ($recentAttendance as $record) {
+            $record->logged_time_seconds = TaskTimeLog::where('user_id', $user->id)
+                ->whereDate('started_at', $record->date)
+                ->sum('duration_seconds');
+        }
         
         // Get leave balance
         $leaveBalance = LeaveBalance::getOrCreateForUser($user->id);

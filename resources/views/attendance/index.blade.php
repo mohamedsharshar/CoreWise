@@ -248,6 +248,7 @@
                         <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.check_in_time') }}</th>
                         <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.check_out_time') }}</th>
                         <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.hours_worked') }}</th>
+                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.logged_time') }}</th>
                         <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.status') }}</th>
                     </tr>
                 </thead>
@@ -275,6 +276,15 @@
                                 @endif
                             </td>
                             <td class="py-4 px-4">
+                                @if(isset($record->logged_time_seconds) && $record->logged_time_seconds > 0)
+                                    <span class="font-semibold text-purple-600">
+                                        {{ floor($record->logged_time_seconds / 3600) }}h {{ floor(($record->logged_time_seconds % 3600) / 60) }}m
+                                    </span>
+                                @else
+                                    <span class="text-gray-400">--</span>
+                                @endif
+                            </td>
+                            <td class="py-4 px-4">
                                 <span class="status-badge status-{{ $record->status }}">
                                     {{ __('attendance.' . $record->status) }}
                                 </span>
@@ -282,7 +292,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-12 text-center text-gray-400">
+                            <td colspan="6" class="py-12 text-center text-gray-400">
                                 <i class="fa-solid fa-calendar-xmark text-5xl mb-3 opacity-20"></i>
                                 <p>{{ __('attendance.no_records') }}</p>
                             </td>

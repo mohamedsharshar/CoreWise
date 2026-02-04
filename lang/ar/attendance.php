@@ -35,6 +35,8 @@ return [
     'todays_status' => 'حالة اليوم',
     'check_in_time' => 'وقت الحضور',
     'check_out_time' => 'وقت الانصراف',
+    'logged_time' => 'الوقت المسجل',
+    'logged_time_tooltip' => 'مجموع الساعات المشتغولة على التاسكات اليوم',
     'total_hours_today' => 'إجمالي ساعات اليوم',
     'time_remaining' => 'الوقت المتبقي',
     'work_hours' => 'ساعات العمل',

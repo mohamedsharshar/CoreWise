@@ -33,7 +33,7 @@
             </div>
             
             {{-- Time Info --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 bg-green-50 rounded-xl">
                     <p class="text-sm text-gray-600 mb-1">{{ __('attendance.check_in_time') }}</p>
                     <p class="text-2xl font-bold text-green-700">
@@ -45,6 +45,25 @@
                     <p class="text-sm text-gray-600 mb-1">{{ __('attendance.check_out_time') }}</p>
                     <p class="text-2xl font-bold text-red-700">
                         {{ $todayAttendance->check_out_time ? $todayAttendance->check_out_time->format('h:i A') : '--:--' }}
+                    </p>
+                </div>
+                
+                <div class="p-4 bg-purple-50 rounded-xl">
+                    <p class="text-sm text-gray-600 mb-1 flex items-center gap-2">
+                        {{ __('attendance.logged_time') }}
+                        <span class="group relative">
+                            <i class="fa-solid fa-circle-info text-purple-500 cursor-help"></i>
+                            <span class="invisible group-hover:visible absolute {{ app()->getLocale() == 'ar' ? 'right' : 'left' }}-0 top-6 bg-gray-800 text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-10">
+                                {{ __('attendance.logged_time_tooltip') }}
+                            </span>
+                        </span>
+                    </p>
+                    <p class="text-2xl font-bold text-purple-700">
+                        @php
+                            $loggedHours = floor($todayLoggedTime / 3600);
+                            $loggedMinutes = floor(($todayLoggedTime % 3600) / 60);
+                        @endphp
+                        {{ $loggedHours }}h {{ $loggedMinutes }}m
                     </p>
                 </div>
             </div>
@@ -323,6 +342,11 @@
             
             updateLiveHours();
             setInterval(updateLiveHours, 1000);
+            
+            // Refresh logged time every minute to catch task timer updates
+            setInterval(function() {
+                @this.call('loadAttendance');
+            }, 60000); // 60 seconds
         </script>
     @endif
 </div>
