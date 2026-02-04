@@ -79,7 +79,7 @@ return [
     // Navigation
     'nav' => [
         'dashboard' => 'Dashboard',
-        'jobs' => 'Jobs',
+        'jobs' => 'Tasks',
         'candidates' => 'Candidates',
         'documents' => 'Documents',
         'chat' => 'Chat',

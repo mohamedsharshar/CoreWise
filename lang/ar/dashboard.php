@@ -79,7 +79,7 @@ return [
     // Navigation
     'nav' => [
         'dashboard' => 'لوحة التحكم',
-        'jobs' => 'الوظائف',
+        'jobs' => 'المهام',
         'candidates' => 'المرشحين',
         'documents' => 'المستندات',
         'chat' => 'المحادثة',

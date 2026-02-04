@@ -33,7 +33,7 @@
             @if($isOpen)<span>{{ __('dashboard.nav.dashboard') }}</span>@endif
         </a>
         <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
-            <i class="fa-solid fa-briefcase text-lg"></i>
+            <i class="fa-solid fa-list-check text-lg"></i>
             @if($isOpen)<span>{{ __('dashboard.nav.jobs') }}</span>@endif
         </a>
         <a href="{{ route('dashboard.candidates') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Circular Slider</title>
+    <style>
+        body { display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f0f0; }
+        #container { position: relative; width: 200px; height: 200px; cursor: grab; }
+        #container:active { cursor: grabbing; }
+        svg { transform: rotate(-90deg); }
+        #display { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; font-weight: bold; color: #00838f; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <svg width="200" height="200" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#e5e7eb" stroke-width="10"/>
+            <circle id="progress" cx="60" cy="60" r="50" fill="none" stroke="#00838f" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+            <circle id="knob" cx="60" cy="10" r="8" fill="#fff" stroke="#00838f" stroke-width="4"/>
+        </svg>
+        <div id="display">0h 00m</div>
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        const progress = document.getElementById('progress');
+        const knob = document.getElementById('knob');
+        const display = document.getElementById('display');
+        
+        let dragging = false;
+        let degrees = 0;
+        let lastAngle = 0;
+        
+        function getAngle(x, y) {
+            const rect = container.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const dx = x - cx;
+            const dy = y - cy;
+            let a = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+            if (a < 0) a += 360;
+            return a;
+        }
+        
+        function update() {
+            const mins = Math.floor(degrees / 6);
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            display.textContent = h + 'h ' + m.toString().padStart(2, '0') + 'm';
+            
+            const rot = degrees % 360;
+            const circ = 314.16;
+            progress.style.strokeDashoffset = circ - (rot / 360) * circ;
+            
+            const rad = (rot - 90) * Math.PI / 180;
+            knob.setAttribute('cx', 60 + 50 * Math.cos(rad));
+            knob.setAttribute('cy', 60 + 50 * Math.sin(rad));
+        }
+        
+        container.addEventListener('mousedown', function(e) {
+            dragging = true;
+            lastAngle = getAngle(e.clientX, e.clientY);
+        });
+        
+        document.addEventListener('mousemove', function(e) {
+            if (!dragging) return;
+            const a = getAngle(e.clientX, e.clientY);
+            let d = a - lastAngle;
+            if (d < -180) d += 360;
+            if (d > 180) d -= 360;
+            degrees += d;
+            if (degrees < 0) degrees = 0;
+            if (degrees > 1440) degrees = 1440;
+            lastAngle = a;
+            update();
+        });
+        
+        document.addEventListener('mouseup', function() {
+            dragging = false;
+        });
+        
+        update();
+    </script>
+</body>
+</html>
