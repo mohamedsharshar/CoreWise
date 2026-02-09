@@ -115,6 +115,11 @@ class TaskManager extends Component
             return;
         }
 
+        // Auto-stop timer if task is being marked as done
+        if ($this->taskStatus === 'done' && $this->selectedTask->timer_running) {
+            $this->selectedTask->pauseTimer();
+        }
+
         $this->selectedTask->update([
             'status' => $this->taskStatus,
             'progress' => $this->taskProgress,
@@ -214,6 +219,15 @@ class TaskManager extends Component
     {
         if ($this->selectedTask) {
             $this->selectedTask->refresh();
+            
+            // Auto-stop timer if needed
+            $wasStopped = $this->selectedTask->autoStopTimerIfNeeded();
+            
+            if ($wasStopped) {
+                $this->selectedTask->refresh();
+                session()->flash('info', 'تم إيقاف المؤقت تلقائياً');
+            }
+            
             $this->timerRunning = $this->selectedTask->timer_running;
             $this->timerSeconds = intval($this->selectedTask->total_time_seconds);
             if ($this->timerRunning && $this->selectedTask->timer_started_at) {
@@ -516,6 +530,11 @@ class TaskManager extends Component
                 ->orderBy('priority', 'desc')
                 ->orderBy('due_date', 'asc')
                 ->get();
+        }
+
+        // Auto-stop timers if needed for all tasks
+        foreach ($tasks as $task) {
+            $task->autoStopTimerIfNeeded();
         }
 
         // Get stats

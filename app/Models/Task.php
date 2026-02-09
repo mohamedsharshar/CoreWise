@@ -253,6 +253,16 @@ class Task extends Model
             return; // Already running
         }
 
+        // Don't start timer if task is done
+        if ($this->status === 'done') {
+            return;
+        }
+
+        // Don't start timer if time is already exceeded
+        if ($this->isTimeExceeded()) {
+            return;
+        }
+
         $this->update([
             'timer_running' => true,
             'timer_started_at' => now(),
@@ -303,5 +313,37 @@ class Task extends Model
             'timer_started_at' => null,
             'actual_hours' => round($newTotal / 3600, 2),
         ]);
+    }
+
+    /**
+     * Auto-stop timer if conditions are met
+     * Returns true if timer was stopped
+     */
+    public function autoStopTimerIfNeeded(): bool
+    {
+        if (!$this->timer_running) {
+            return false;
+        }
+
+        // Stop if task is done
+        if ($this->status === 'done') {
+            $this->pauseTimer();
+            return true;
+        }
+
+        // Stop if time exceeded
+        $estimatedSeconds = ($this->estimated_hours ?? 0) * 3600;
+        $currentSpent = ($this->total_time_seconds ?? 0);
+        
+        if ($this->timer_started_at) {
+            $currentSpent += now()->diffInSeconds($this->timer_started_at);
+        }
+
+        if ($estimatedSeconds > 0 && $currentSpent >= $estimatedSeconds) {
+            $this->pauseTimer();
+            return true;
+        }
+
+        return false;
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentFolderController;
 use App\Http\Controllers\OcrController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\HrDashboardController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -45,11 +46,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             return view('dashboard.index');
         })->name('dashboard');
 
+        // HR Dashboard - Protected by HR role
+        Route::middleware(['hr'])->group(function () {
+            Route::get('/hr', [HrDashboardController::class, 'index'])->name('dashboard.hr');
+            
+            // Candidates - HR Only
+            Route::view('/candidates', 'candidates.index')->name('dashboard.candidates');
+        });
+
         // Jobs
         Route::view('/jobs', 'jobs.index')->name('dashboard.jobs');
-
-        // Candidates
-        Route::view('/candidates', 'candidates.index')->name('dashboard.candidates');
 
         // Chat
         Route::view('/chat', 'chat.index')->name('dashboard.chat');
