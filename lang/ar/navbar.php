@@ -23,7 +23,8 @@ return [
     'profile' => [
         'dashboard' => 'لوحة التحكم',
         'profile' => 'الملف الشخصي',
-        'documents' => 'المستندات',
+        'file_manager' => 'مدير الملفات',
+        'documents' => 'مستنداتي',
         'settings' => 'الإعدادات',
         'logout' => 'تسجيل الخروج',
     ],

@@ -23,7 +23,8 @@ return [
     'profile' => [
         'dashboard' => 'Tableau de Bord',
         'profile' => 'Profil',
-        'documents' => 'Documents',
+        'file_manager' => 'Gestionnaire de Fichiers',
+        'documents' => 'Mes Documents',
         'settings' => 'Paramètres',
         'logout' => 'Déconnexion',
     ],

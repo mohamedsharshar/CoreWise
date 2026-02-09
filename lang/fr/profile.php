@@ -149,6 +149,10 @@ return [
     'document_delete_error' => 'Une erreur est survenue lors de la suppression du document',
     'document_updated' => 'Document mis à jour avec succès',
     'document_update_error' => 'Une erreur est survenue lors de la mise à jour du document',
+    'edit_document' => 'Modifier le document',
+    'save' => 'Enregistrer',
+    'saving' => 'Enregistrement...',
+    'cancel' => 'Annuler',
     'unauthorized' => 'Vous n\'êtes pas autorisé pour cette action',
     'doc_categories' => [
         'cv' => 'CV',

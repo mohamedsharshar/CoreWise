@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Document;
+use App\Models\DocumentLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -17,12 +18,46 @@ class DocumentController extends Controller
      */
     public function index()
     {
-        $folders = \App\Models\DocumentFolder::withCount('documents')
-            ->orderBy('order')
-            ->get();
+        $user = Auth::user();
+        
+        // Get user's documents grouped by category
+        $documents = Document::where('user_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->groupBy('category');
 
-        return view('documents.index', [
-            'folders' => $folders,
+        return view('documents.my-documents', [
+            'documents' => $documents,
+        ]);
+    }
+
+    /**
+     * Get document details
+     */
+    public function show(Document $document): JsonResponse
+    {
+        // Check if user owns the document
+        if ($document->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('profile.unauthorized'),
+            ], 403);
+        }
+
+        return response()->json([
+            'success' => true,
+            'document' => [
+                'id' => $document->id,
+                'name' => $document->name,
+                'file_name' => $document->file_name,
+                'description' => $document->description,
+                'category' => $document->category,
+                'category_label' => $document->category_label,
+                'file_type' => $document->file_type,
+                'file_size' => $document->file_size_formatted,
+                'created_at' => $document->created_at->format('Y/m/d H:i'),
+                'updated_at' => $document->updated_at->format('Y/m/d H:i'),
+            ],
         ]);
     }
 
@@ -61,9 +96,9 @@ class DocumentController extends Controller
             $document = Document::create([
                 'user_id' => $user->id,
                 'uploaded_by' => $user->id,
-                'title' => $request->title,
-                'description' => $request->description,
+                'name' => $request->title,
                 'file_name' => $file->getClientOriginalName(),
+                'description' => $request->description,
                 'file_path' => $path,
                 'file_type' => strtolower($file->getClientOriginalExtension()),
                 'file_size' => $file->getSize(),
@@ -71,12 +106,15 @@ class DocumentController extends Controller
                 'category' => $request->category,
             ]);
 
+            // Log the upload
+            $document->logAction('created', 'Document uploaded by ' . $user->name);
+
             return response()->json([
                 'success' => true,
                 'message' => __('profile.document_uploaded'),
                 'document' => [
                     'id' => $document->id,
-                    'title' => $document->title,
+                    'title' => $document->name,
                     'file_name' => $document->file_name,
                     'file_type' => $document->file_type,
                     'file_size' => $document->file_size_formatted,
@@ -88,10 +126,17 @@ class DocumentController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
+            \Log::error('Document upload error: ' . $e->getMessage(), [
+                'user_id' => Auth::id(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
             return response()->json([
                 'success' => false,
-                'message' => __('profile.document_upload_error'),
-                'error' => $e->getMessage(),
+                'message' => __('profile.document_upload_error') . ': ' . $e->getMessage(),
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
             ], 500);
         }
     }
@@ -109,6 +154,9 @@ class DocumentController extends Controller
         if (!Storage::disk('public')->exists($document->file_path)) {
             abort(404);
         }
+
+        // Log the download
+        $document->logAction('downloaded', 'Document downloaded by ' . Auth::user()->name);
 
         return Storage::disk('public')->download(
             $document->file_path,
@@ -130,6 +178,9 @@ class DocumentController extends Controller
         }
 
         try {
+            // Log before deletion
+            $document->logAction('deleted', 'Document deleted by ' . Auth::user()->name);
+
             // Delete file from storage
             if (Storage::disk('public')->exists($document->file_path)) {
                 Storage::disk('public')->delete($document->file_path);
@@ -170,18 +221,36 @@ class DocumentController extends Controller
         ]);
 
         try {
+            // Store old values for logging
+            $oldValues = [
+                'name' => $document->name,
+                'category' => $document->category,
+                'description' => $document->description,
+            ];
+
+            // Update document
             $document->update([
-                'title' => $request->title,
+                'name' => $request->title,
                 'category' => $request->category,
                 'description' => $request->description,
             ]);
+
+            // Store new values for logging
+            $newValues = [
+                'name' => $document->name,
+                'category' => $document->category,
+                'description' => $document->description,
+            ];
+
+            // Log the update
+            $document->logAction('updated', 'Document updated by ' . Auth::user()->name, $oldValues, $newValues);
 
             return response()->json([
                 'success' => true,
                 'message' => __('profile.document_updated'),
                 'document' => [
                     'id' => $document->id,
-                    'title' => $document->title,
+                    'name' => $document->name,
                     'category' => $document->category,
                     'category_label' => $document->category_label,
                     'description' => $document->description,
@@ -193,5 +262,38 @@ class DocumentController extends Controller
                 'message' => __('profile.document_update_error'),
             ], 500);
         }
+    }
+
+    /**
+     * HR: View all document logs (audit trail)
+     */
+    public function hrLogs(Request $request)
+    {
+        // Get all document logs with relationships
+        $query = DocumentLog::with(['document', 'user'])
+            ->orderBy('created_at', 'desc');
+
+        // Filter by user
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->user_id);
+        }
+
+        // Filter by action
+        if ($request->filled('action')) {
+            $query->where('action', $request->action);
+        }
+
+        // Filter by date range
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        $logs = $query->paginate(50);
+        $users = \App\Models\User::select('id', 'name')->orderBy('name')->get();
+
+        return view('hr.document-logs', compact('logs', 'users'));
     }
 }

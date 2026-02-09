@@ -301,9 +301,16 @@
                                             class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
                                     </a>
 
-                                    <a href="{{ route('dashboard.documents') }}"
+                                    <a href="{{ route('dashboard.file-manager') }}"
                                         class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                         <i class="fa-solid fa-folder-open text-[#00838f]"></i>
+                                        <span
+                                            class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.file_manager') }}</span>
+                                    </a>
+
+                                    <a href="{{ route('documents.index') }}"
+                                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                                        <i class="fa-solid fa-file-lines text-[#00838f]"></i>
                                         <span
                                             class="text-sm font-semibold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.profile.documents') }}</span>
                                     </a>
@@ -449,9 +456,15 @@
                             <span
                                 class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.profile') }}</span>
                         </a>
-                        <a href="{{ route('dashboard.documents') }}"
+                        <a href="{{ route('dashboard.file-manager') }}"
                             class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                             <i class="fa-solid fa-folder-open text-[#00838f]"></i>
+                            <span
+                                class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.file_manager') }}</span>
+                        </a>
+                        <a href="{{ route('documents.index') }}"
+                            class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                            <i class="fa-solid fa-file-lines text-[#00838f]"></i>
                             <span
                                 class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.profile.documents') }}</span>
                         </a>

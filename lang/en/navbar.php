@@ -23,7 +23,8 @@ return [
     'profile' => [
         'dashboard' => 'Dashboard',
         'profile' => 'Profile',
-        'documents' => 'Documents',
+        'file_manager' => 'File Manager',
+        'documents' => 'My Documents',
         'settings' => 'Settings',
         'logout' => 'Logout',
     ],

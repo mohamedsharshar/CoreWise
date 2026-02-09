@@ -239,7 +239,7 @@
             <div class="flex items-center justify-between">
                 {{-- Breadcrumb with Drop Zone --}}
                 <div class="flex items-center gap-2 text-[#00838f] font-semibold">
-                    <a href="{{ route('dashboard.documents') }}"
+                    <a href="{{ route('dashboard.file-manager') }}"
                        class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
                        data-folder-id=""
                        ondragover="handleBreadcrumbDragOver(event)"
@@ -254,7 +254,7 @@
                             @if($loop->last)
                                 <span class="px-3 py-2">{{ $crumb['name'] }}</span>
                             @else
-                                <a href="{{ route('dashboard.documents', ['folder' => $crumb['id']]) }}"
+                                <a href="{{ route('dashboard.file-manager', ['folder' => $crumb['id']]) }}"
                                    class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
                                    data-folder-id="{{ $crumb['id'] }}"
                                    ondragover="handleBreadcrumbDragOver(event)"
@@ -1118,10 +1118,10 @@
     window.uncategorizedCount = {{ $uncategorizedCount ?? 0 }};
     window.csrfToken = '{{ csrf_token() }}';
     window.routes = {
-        documents: '{{ route("dashboard.documents") }}',
+        documents: '{{ route("dashboard.file-manager") }}',
         foldersStore: '{{ route("dashboard.folders.store") }}',
-        documentsUpload: '{{ route("dashboard.documents.upload") }}',
-        documentsCreate: '{{ route("dashboard.documents.create") }}'
+        documentsUpload: '{{ route("dashboard.file-manager.upload") }}',
+        documentsCreate: '{{ route("dashboard.file-manager.create") }}'
     };
     window.translations = {
         drag_drop: '{{ __("documents.drag_drop") }}',

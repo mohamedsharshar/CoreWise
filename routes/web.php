@@ -34,6 +34,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Document Routes (Profile)
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
     Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
+    Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
     Route::patch('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
@@ -52,6 +53,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
             
             // Candidates - HR Only
             Route::view('/candidates', 'candidates.index')->name('dashboard.candidates');
+            
+            // Employee Documents - HR Only
+            Route::prefix('hr/documents')->name('hr.documents.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\EmployeeDocumentController::class, 'index'])->name('index');
+                Route::post('/', [\App\Http\Controllers\EmployeeDocumentController::class, 'store'])->name('store');
+                Route::get('/{document}', [\App\Http\Controllers\EmployeeDocumentController::class, 'show'])->name('show');
+                Route::patch('/{document}', [\App\Http\Controllers\EmployeeDocumentController::class, 'update'])->name('update');
+                Route::post('/{document}/approve', [\App\Http\Controllers\EmployeeDocumentController::class, 'approve'])->name('approve');
+                Route::post('/{document}/reject', [\App\Http\Controllers\EmployeeDocumentController::class, 'reject'])->name('reject');
+                Route::post('/{document}/access/grant', [\App\Http\Controllers\EmployeeDocumentController::class, 'grantAccess'])->name('access.grant');
+                Route::post('/{document}/access/revoke', [\App\Http\Controllers\EmployeeDocumentController::class, 'revokeAccess'])->name('access.revoke');
+                Route::get('/{document}/logs', [\App\Http\Controllers\EmployeeDocumentController::class, 'logs'])->name('logs');
+                Route::get('/{document}/download', [\App\Http\Controllers\EmployeeDocumentController::class, 'download'])->name('download');
+                Route::delete('/{document}', [\App\Http\Controllers\EmployeeDocumentController::class, 'destroy'])->name('destroy');
+            });
+            
+            // Regular Documents Audit - HR Only
+            Route::get('/hr/document-logs', [DocumentController::class, 'hrLogs'])->name('hr.document-logs');
         });
 
         // Jobs
@@ -78,17 +97,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Settings
         Route::view('/settings', 'settings.index')->name('dashboard.settings');
 
-        // Documents Management
-        Route::get('/documents', [DocumentFolderController::class, 'index'])->name('dashboard.documents');
-        Route::post('/documents/upload', [DocumentFolderController::class, 'uploadDocument'])->name('dashboard.documents.upload');
-        Route::post('/documents/create', [DocumentFolderController::class, 'createDocument'])->name('dashboard.documents.create');
-        Route::get('/documents/{document}/details', [DocumentFolderController::class, 'showDocument'])->name('dashboard.documents.details');
-        Route::get('/documents/{document}/preview', [DocumentFolderController::class, 'previewDocument'])->name('dashboard.documents.preview');
-        Route::get('/documents/{document}/content', [DocumentFolderController::class, 'getDocumentContent'])->name('dashboard.documents.content');
-        Route::post('/documents/{document}/save', [DocumentFolderController::class, 'saveDocumentContent'])->name('dashboard.documents.save');
-        Route::patch('/documents/{document}/move', [DocumentFolderController::class, 'moveDocument'])->name('dashboard.documents.move');
-        Route::delete('/documents/{document}', [DocumentFolderController::class, 'destroyDocument'])->name('dashboard.documents.destroy');
-        Route::get('/documents/{document}/download', [DocumentFolderController::class, 'downloadDocument'])->name('dashboard.documents.download');
+        // File Manager
+        Route::get('/file-manager', [DocumentFolderController::class, 'index'])->name('dashboard.file-manager');
+        Route::post('/file-manager/upload', [DocumentFolderController::class, 'uploadDocument'])->name('dashboard.file-manager.upload');
+        Route::post('/file-manager/create', [DocumentFolderController::class, 'createDocument'])->name('dashboard.file-manager.create');
+        Route::get('/file-manager/{document}/details', [DocumentFolderController::class, 'showDocument'])->name('dashboard.file-manager.details');
+        Route::get('/file-manager/{document}/preview', [DocumentFolderController::class, 'previewDocument'])->name('dashboard.file-manager.preview');
+        Route::get('/file-manager/{document}/content', [DocumentFolderController::class, 'getDocumentContent'])->name('dashboard.file-manager.content');
+        Route::post('/file-manager/{document}/save', [DocumentFolderController::class, 'saveDocumentContent'])->name('dashboard.file-manager.save');
+        Route::patch('/file-manager/{document}/move', [DocumentFolderController::class, 'moveDocument'])->name('dashboard.file-manager.move');
+        Route::delete('/file-manager/{document}', [DocumentFolderController::class, 'destroyDocument'])->name('dashboard.file-manager.destroy');
+        Route::get('/file-manager/{document}/download', [DocumentFolderController::class, 'downloadDocument'])->name('dashboard.file-manager.download');
 
         // Folders
         Route::post('/folders', [DocumentFolderController::class, 'store'])->name('dashboard.folders.store');

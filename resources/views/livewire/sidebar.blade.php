@@ -75,10 +75,24 @@
         </a>
         @endcan
         
-        <a href="{{ route('dashboard.documents') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.documents*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.nav.documents') }}">
+        <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
             <i class="fa-regular fa-folder text-lg"></i>
-            @if($isOpen)<span>{{ __('dashboard.nav.documents') }}</span>@endif
+            @if($isOpen)<span>{{ __('dashboard.file_manager') }}</span>@endif
         </a>
+        
+        {{-- My Documents - For all users --}}
+        <a href="{{ route('documents.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
+            <i class="fa-solid fa-file-lines text-lg"></i>
+            @if($isOpen)<span>{{ __('dashboard.my_documents') }}</span>@endif
+        </a>
+        
+        {{-- Employee Documents - Only for HR --}}
+        @can('manage-employees')
+        <a href="{{ route('hr.documents.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
+            <i class="fa-solid fa-file-contract text-lg"></i>
+            @if($isOpen)<span>{{ __('dashboard.employee_documents') }}</span>@endif
+        </a>
+        @endcan
         
         {{-- Reports - Only for HR --}}
         @can('view-reports')

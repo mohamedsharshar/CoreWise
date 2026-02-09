@@ -149,6 +149,10 @@ return [
     'document_delete_error' => 'An error occurred while deleting the document',
     'document_updated' => 'Document updated successfully',
     'document_update_error' => 'An error occurred while updating the document',
+    'edit_document' => 'Edit Document',
+    'save' => 'Save',
+    'saving' => 'Saving...',
+    'cancel' => 'Cancel',
     'unauthorized' => 'You are not authorized for this action',
     'doc_categories' => [
         'cv' => 'CV / Resume',

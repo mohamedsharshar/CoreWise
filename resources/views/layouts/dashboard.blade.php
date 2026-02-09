@@ -164,6 +164,9 @@
 
     </main>
 
+    <!-- Toast Notifications -->
+    <x-toast />
+
     @livewireScripts
 
     {{-- CSRF Token Auto-Refresh --}}

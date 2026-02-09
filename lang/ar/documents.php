@@ -1,11 +1,11 @@
 <?php
 
 return [
-    'title' => 'المستندات',
-    'documents' => 'المستندات',
+    'title' => 'مدير الملفات',
+    'documents' => 'مدير الملفات',
     'description' => 'الوصف',
-    'resources_documents' => 'المستندات والملفات',
-    'manage_your_documents' => 'إدارة مستنداتك وملفاتك',
+    'resources_documents' => 'مدير الملفات',
+    'manage_your_documents' => 'إدارة ملفاتك ومجلداتك',
 
     // Navigation & Breadcrumbs
     'all_folders' => 'كل المجلدات',

@@ -181,6 +181,67 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Employee Documents Overview -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-indigo-600 px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                            <i class="fa-solid fa-file-contract text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white text-lg">مستندات الموظفين</h3>
+                            <p class="text-white/80 text-sm">حالة المستندات</p>
+                        </div>
+                    </div>
+                    <a href="{{ route('hr.documents.index') }}" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
+                        عرض الكل <i class="fa-solid fa-arrow-left mr-2"></i>
+                    </a>
+                </div>
+
+                <div class="p-6">
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="text-center p-4 bg-green-50 rounded-xl">
+                            <div class="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center mx-auto mb-2">
+                                <i class="fa-solid fa-check text-xl"></i>
+                            </div>
+                            <h4 class="text-2xl font-black text-gray-800">156</h4>
+                            <p class="text-sm text-gray-600">مستند مقبول</p>
+                        </div>
+                        <div class="text-center p-4 bg-orange-50 rounded-xl">
+                            <div class="w-12 h-12 bg-orange-500 text-white rounded-full flex items-center justify-center mx-auto mb-2">
+                                <i class="fa-solid fa-clock text-xl"></i>
+                            </div>
+                            <h4 class="text-2xl font-black text-gray-800">23</h4>
+                            <p class="text-sm text-gray-600">قيد المراجعة</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-exclamation-triangle text-red-500"></i>
+                                <span class="text-sm font-bold text-gray-700">مستندات منتهية</span>
+                            </div>
+                            <span class="text-sm font-bold text-red-600">8 مستندات</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-bell text-yellow-500"></i>
+                                <span class="text-sm font-bold text-gray-700">تنتهي قريباً</span>
+                            </div>
+                            <span class="text-sm font-bold text-yellow-600">12 مستند</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-times-circle text-gray-400"></i>
+                                <span class="text-sm font-bold text-gray-700">مرفوضة</span>
+                            </div>
+                            <span class="text-sm font-bold text-gray-600">5 مستندات</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Right Column: Quick Actions & Stats -->
@@ -235,6 +296,17 @@
                         </div>
                         <i class="fa-solid fa-chevron-left text-gray-400"></i>
                     </button>
+
+                    <a href="{{ route('hr.document-logs') }}" class="flex items-center gap-3 p-3 bg-gradient-to-r from-indigo-50 to-indigo-100 rounded-xl hover:shadow-md transition">
+                        <div class="w-10 h-10 bg-indigo-500 text-white rounded-lg flex items-center justify-center">
+                            <i class="fa-solid fa-history"></i>
+                        </div>
+                        <div class="flex-1 text-right">
+                            <p class="font-bold text-gray-800 text-sm">سجل المستندات</p>
+                            <p class="text-xs text-gray-600">تتبع التعديلات</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-left text-gray-400"></i>
+                    </a>
                 </div>
             </div>
 

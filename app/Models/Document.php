@@ -13,7 +13,9 @@ class Document extends Model
     protected $fillable = [
         'user_id',
         'folder_id',
+        'uploaded_by',
         'name',
+        'file_name',
         'description',
         'file_path',
         'file_type',
@@ -39,6 +41,31 @@ class Document extends Model
     public function uploader()
     {
         return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    public function logs()
+    {
+        return $this->hasMany(DocumentLog::class);
+    }
+
+    // Log an action on this document
+    public function logAction(string $action, ?string $description = null, ?array $oldValues = null, ?array $newValues = null): void
+    {
+        $this->logs()->create([
+            'user_id' => auth()->id(),
+            'action' => $action,
+            'description' => $description,
+            'old_values' => $oldValues,
+            'new_values' => $newValues,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+    }
+
+    // Accessor for title (returns name)
+    public function getTitleAttribute()
+    {
+        return $this->name;
     }
 
     public function getFileUrlAttribute()

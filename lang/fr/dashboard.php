@@ -13,7 +13,10 @@ return [
     'employees' => 'Employés',
     'payroll' => 'Paie',
     'attendance' => 'Présence',
-    'documents' => 'Documents',
+    'file_manager' => 'Gestionnaire de fichiers',
+    'my_documents' => 'Mes documents',
+    'documents' => 'Documents des employés',
+    'employee_documents' => 'Documents des employés',
     'reports' => 'Rapports',
     'help' => 'Aide',
 
