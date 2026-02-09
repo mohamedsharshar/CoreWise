@@ -22,6 +22,8 @@ class Document extends Model
         'file_size',
         'mime_type',
         'category',
+        'version',
+        'parent_version_id',
     ];
 
     protected $casts = [

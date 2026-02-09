@@ -21,6 +21,7 @@ return [
     'move' => 'نقل',
     'share' => 'مشاركة',
     'manage_access' => 'إدارة الصلاحيات',
+    'double_click_to_open' => 'اضغط مرتين للفتح',
 
     // Sorting
     'newest_first' => 'الأحدث أولاً',

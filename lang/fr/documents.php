@@ -21,6 +21,7 @@ return [
     'move' => 'Déplacer',
     'share' => 'Partager',
     'manage_access' => 'Gérer l\'accès',
+    'double_click_to_open' => 'Double-cliquez pour ouvrir',
 
     // Sorting
     'newest_first' => 'Plus récent',

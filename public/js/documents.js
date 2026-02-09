@@ -1236,12 +1236,16 @@ function changeEditTheme(theme) {
 // ========== ITEM SELECTION & DETAILS ==========
 
 function selectItem(type, id) {
+    // Remove selected class from all cards
     document.querySelectorAll('.folder-card').forEach(card => {
+        card.classList.remove('selected');
         card.querySelector('div').classList.remove('border-[#00838f]', 'bg-[#00838f]/5');
     });
 
+    // Add selected class to clicked card
     const card = document.querySelector(`.folder-card[data-type="${type}"][data-id="${id}"]`);
     if (card) {
+        card.classList.add('selected');
         card.querySelector('div').classList.add('border-[#00838f]', 'bg-[#00838f]/5');
     }
 
@@ -1287,7 +1291,7 @@ async function loadItemDetails(type, id) {
         }
     } else if (type === 'document') {
         try {
-            const response = await fetch(`/dashboard/documents/${id}/details`);
+            const response = await fetch(`/dashboard/file-manager/${id}/details`);
             const data = await response.json();
             if (data.success) {
                 const d = data.document;
@@ -1313,7 +1317,7 @@ async function loadItemDetails(type, id) {
 
                 // Update download link
                 if (downloadLink) {
-                    downloadLink.href = `/dashboard/documents/${id}/download`;
+                    downloadLink.href = `/dashboard/file-manager/${id}/download`;
                 }
 
                 if (editBtn) {
@@ -1337,7 +1341,7 @@ async function loadItemDetails(type, id) {
 
 async function openDocument(id) {
     try {
-        const response = await fetch(`/dashboard/documents/${id}/details`);
+        const response = await fetch(`/dashboard/file-manager/${id}/details`);
         const data = await response.json();
 
         if (data.success) {
@@ -1392,8 +1396,8 @@ async function editDocument(id) {
 
     try {
         const [detailsRes, contentRes] = await Promise.all([
-            fetch(`/dashboard/documents/${id}/details`),
-            fetch(`/dashboard/documents/${id}/content`)
+            fetch(`/dashboard/file-manager/${id}/details`),
+            fetch(`/dashboard/file-manager/${id}/content`)
         ]);
 
         const details = await detailsRes.json();
@@ -1436,7 +1440,7 @@ let currentPreviewDocument = null;
 
 async function previewDocument(id) {
     try {
-        const response = await fetch(`/dashboard/documents/${id}/details`);
+        const response = await fetch(`/dashboard/file-manager/${id}/details`);
         const data = await response.json();
 
         if (data.success) {
@@ -1457,7 +1461,7 @@ async function previewDocument(id) {
             if (dateEl) dateEl.textContent = `Modified: ${doc.created_at}`;
 
             const downloadBtn = document.getElementById('preview-download-btn');
-            if (downloadBtn) downloadBtn.href = `/dashboard/documents/${id}/download`;
+            if (downloadBtn) downloadBtn.href = `/dashboard/file-manager/${id}/download`;
 
             const fileType = doc.file_type.toLowerCase();
 
@@ -1485,7 +1489,7 @@ async function loadImagePreview(id, doc) {
     if (renderedContent) {
         renderedContent.innerHTML = `
             <div class="flex items-center justify-center w-full h-full p-4 bg-gray-100">
-                <img src="/dashboard/documents/${id}/preview" class="max-w-full max-h-full object-contain" alt="${doc.file_name}">
+                <img src="/dashboard/file-manager/${id}/preview" class="max-w-full max-h-full object-contain" alt="${doc.file_name}">
             </div>
         `;
     }
@@ -1499,7 +1503,7 @@ async function loadPDFPreview(id, doc) {
     const renderedContent = document.getElementById('preview-rendered-content');
     if (renderedContent) {
         renderedContent.innerHTML = `
-            <iframe src="/dashboard/documents/${id}/preview" class="w-full h-full border-0"></iframe>
+            <iframe src="/dashboard/file-manager/${id}/preview" class="w-full h-full border-0"></iframe>
         `;
     }
 
@@ -1510,7 +1514,7 @@ async function loadPDFPreview(id, doc) {
 
 async function loadCodePreview(id, doc) {
     try {
-        const contentRes = await fetch(`/dashboard/documents/${id}/content`);
+        const contentRes = await fetch(`/dashboard/file-manager/${id}/content`);
         const contentData = await contentRes.json();
 
         if (contentData.success) {
@@ -1770,7 +1774,7 @@ function loadDefaultPreview(doc) {
                 <i class="fa-solid fa-file text-6xl text-gray-300 mb-4"></i>
                 <h3 class="text-xl font-bold text-gray-700 mb-2">${doc.file_name}</h3>
                 <p class="text-gray-500 mb-4">Preview not available for this file type</p>
-                <a href="/dashboard/documents/${doc.id}/download" class="px-6 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition">
+                <a href="/dashboard/file-manager/${doc.id}/download" class="px-6 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition">
                     <i class="fa-solid fa-download mr-2"></i> Download File
                 </a>
             </div>
@@ -1874,7 +1878,7 @@ async function saveEditedDocument() {
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
 
     try {
-        const response = await fetch(`/dashboard/documents/${currentEditDocId}/save`, {
+        const response = await fetch(`/dashboard/file-manager/${currentEditDocId}/save`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -1902,7 +1906,7 @@ async function saveEditedDocument() {
 }
 
 function downloadDocument(id) {
-    window.location.href = `/dashboard/documents/${id}/download`;
+    window.location.href = `/dashboard/file-manager/${id}/download`;
 }
 
 // ========== DELETE OPERATIONS ==========
@@ -1941,7 +1945,7 @@ async function confirmDelete() {
     try {
         const url = deleteTarget.type === 'folder'
             ? `/dashboard/folders/${deleteTarget.id}`
-            : `/dashboard/documents/${deleteTarget.id}`;
+            : `/dashboard/file-manager/${deleteTarget.id}`;
 
         const response = await fetch(url, {
             method: 'DELETE',
@@ -2060,7 +2064,7 @@ async function handleDrop(event) {
             method = 'PATCH';
         } else {
             // Move document
-            url = `/dashboard/documents/${draggedItem.id}/move`;
+            url = `/dashboard/file-manager/${draggedItem.id}/move`;
             method = 'PATCH';
         }
 
@@ -2186,7 +2190,7 @@ async function handleBreadcrumbDrop(event) {
             method = 'PATCH';
         } else {
             // Move document
-            url = `/dashboard/documents/${draggedItem.id}/move`;
+            url = `/dashboard/file-manager/${draggedItem.id}/move`;
             method = 'PATCH';
         }
 
@@ -2291,7 +2295,7 @@ async function handleGridDrop(event) {
             method = 'PATCH';
         } else {
             // Move document
-            url = `/dashboard/documents/${draggedItem.id}/move`;
+            url = `/dashboard/file-manager/${draggedItem.id}/move`;
             method = 'PATCH';
         }
 

@@ -21,6 +21,7 @@ return [
     'move' => 'Move',
     'share' => 'Share',
     'manage_access' => 'Manage Access',
+    'double_click_to_open' => 'Double click to open',
 
     // Sorting
     'newest_first' => 'Newest First',

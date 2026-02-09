@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Document;
+use App\Models\DocumentFolder;
 use App\Models\DocumentLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -20,8 +21,23 @@ class DocumentController extends Controller
     {
         $user = Auth::user();
         
-        // Get user's documents grouped by category
+        // Get or create "Documents" folder
+        $documentsFolder = DocumentFolder::firstOrCreate(
+            [
+                'user_id' => $user->id,
+                'name' => 'Documents',
+                'is_system' => true,
+            ],
+            [
+                'created_by' => $user->id,
+                'description' => 'Auto-created folder for user documents',
+                'color' => '#00838f',
+            ]
+        );
+        
+        // Get user's documents ONLY from Documents folder, grouped by category
         $documents = Document::where('user_id', $user->id)
+            ->where('folder_id', $documentsFolder->id)
             ->orderBy('created_at', 'desc')
             ->get()
             ->groupBy('category');
@@ -82,6 +98,20 @@ class DocumentController extends Controller
             $file = $request->file('file');
             $user = Auth::user();
 
+            // Get or create "Documents" folder in File Manager
+            $documentsFolder = DocumentFolder::firstOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'name' => 'Documents',
+                    'is_system' => true,
+                ],
+                [
+                    'created_by' => $user->id,
+                    'description' => 'Auto-created folder for user documents',
+                    'color' => '#00838f',
+                ]
+            );
+
             // Generate unique filename
             $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
 
@@ -92,9 +122,10 @@ class DocumentController extends Controller
                 'public'
             );
 
-            // Create document record
+            // Create document record linked to Documents folder
             $document = Document::create([
                 'user_id' => $user->id,
+                'folder_id' => $documentsFolder->id, // Link to Documents folder
                 'uploaded_by' => $user->id,
                 'name' => $request->title,
                 'file_name' => $file->getClientOriginalName(),

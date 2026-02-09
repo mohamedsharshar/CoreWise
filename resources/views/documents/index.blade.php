@@ -37,6 +37,21 @@
         transition: all 0.2s ease;
     }
 
+    .folder-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .folder-card:active {
+        transform: scale(0.98);
+    }
+
+    /* Selected state */
+    .folder-card.selected > div {
+        border-color: #00838f !important;
+        background-color: rgba(0, 131, 143, 0.05) !important;
+        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
+    }
+
     .folder-card.dragging {
         opacity: 0.5;
         transform: scale(0.95);
@@ -335,7 +350,8 @@
                      ondragend="handleDragEnd(event)"
                      ondragover="handleDragOver(event)"
                      ondrop="handleDrop(event)"
-                     ondragleave="handleDragLeave(event)">
+                     ondragleave="handleDragLeave(event)"
+                     title="{{ __('documents.double_click_to_open') }}">
                     <div class="bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
                         <div class="text-5xl mb-3" style="color: {{ $folder->color ?? '#00838f' }}">
                             <i class="fa-solid fa-folder"></i>
