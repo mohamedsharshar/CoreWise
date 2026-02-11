@@ -284,6 +284,10 @@
 
                 {{-- Right Actions --}}
                 <div class="flex items-center gap-3">
+                    <button onclick="openBulkAccessModal()" class="px-5 py-2.5 bg-white border-2 border-indigo-500 text-indigo-500 rounded-xl hover:bg-indigo-500 hover:text-white transition font-semibold text-sm">
+                        <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                        {{ __('documents.manage_access') }}
+                    </button>
                     <button onclick="openCreateFileModal()" class="px-5 py-2.5 bg-white border-2 border-purple-500 text-purple-500 rounded-xl hover:bg-purple-500 hover:text-white transition font-semibold text-sm">
                         <i class="fa-solid fa-file-circle-plus {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.create_file') }}
@@ -476,9 +480,6 @@
 
                 {{-- Action Buttons --}}
                 <div class="mt-5 space-y-2">
-                    <button onclick="openAccessModal()" id="folder-manage-access-btn" class="w-full px-4 py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition font-semibold text-sm" style="display: block !important; visibility: visible !important; opacity: 1 !important;">
-                        <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.manage_access') }}
-                    </button>
                     <button onclick="downloadSelectedFolder()" class="w-full px-4 py-2.5 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm">
                         <i class="fa-solid fa-download {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.download_folder') }}
                     </button>
@@ -536,9 +537,6 @@
                 </div>
 
                 <div class="mt-5 space-y-2">
-                    <button onclick="openDocumentAccessModal()" id="document-manage-access-btn" class="w-full px-4 py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition font-semibold text-sm" style="display: block !important; visibility: visible !important; opacity: 1 !important;">
-                        <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.manage_access') }}
-                    </button>
                     <button onclick="previewSelectedDocument()" id="preview-btn" class="w-full px-4 py-2.5 bg-purple-500 text-white rounded-xl hover:bg-purple-600 transition font-semibold text-sm">
                         <i class="fa-solid fa-eye {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.preview') }}
                     </button>
@@ -705,6 +703,116 @@
                 </button>
                 <button type="button" onclick="saveAccess()" class="flex-1 px-6 py-3 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition font-semibold text-sm">
                     Update
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Bulk Access Management Modal --}}
+<div id="bulk-access-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="fixed inset-0 bg-gray-900 bg-opacity-50 transition-opacity" onclick="closeBulkAccessModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-6 max-h-[90vh] overflow-y-auto">
+            {{-- Header --}}
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold text-gray-900">{{ __('documents.manage_access') }}</h3>
+                <button onclick="closeBulkAccessModal()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            {{-- Description --}}
+            <p class="text-sm text-gray-600 mb-6">{{ __('documents.bulk_access_description') }}</p>
+
+            <div class="grid grid-cols-2 gap-6">
+                {{-- Left: Select Items --}}
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3">{{ __('documents.select_items') }}</h4>
+                    
+                    {{-- Search Items --}}
+                    <div class="mb-4">
+                        <input type="text" 
+                               id="item-search" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm" 
+                               placeholder="{{ __('documents.search_files_folders') }}"
+                               onkeyup="filterItems(this.value)">
+                    </div>
+
+                    {{-- Items List --}}
+                    <div class="border border-gray-200 rounded-lg max-h-96 overflow-y-auto" id="bulk-items-list">
+                        {{-- Folders --}}
+                        @foreach($folders as $folder)
+                            <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 item-row" data-name="{{ strtolower($folder->name) }}" data-type="folder">
+                                <input type="checkbox" 
+                                       class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]"
+                                       value="{{ $folder->id }}"
+                                       data-type="folder"
+                                       onchange="toggleItemSelection(this)">
+                                <i class="fa-solid fa-folder text-2xl" style="color: {{ $folder->color ?? '#00838f' }}"></i>
+                                <span class="flex-1 text-sm font-medium text-gray-900">{{ $folder->name }}</span>
+                            </label>
+                        @endforeach
+
+                        {{-- Documents --}}
+                        @foreach($documents as $document)
+                            <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 item-row" data-name="{{ strtolower($document->name) }}" data-type="document">
+                                <input type="checkbox" 
+                                       class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]"
+                                       value="{{ $document->id }}"
+                                       data-type="document"
+                                       onchange="toggleItemSelection(this)">
+                                <div class="text-2xl">
+                                    @include('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'])
+                                </div>
+                                <span class="flex-1 text-sm font-medium text-gray-900 truncate">{{ $document->name }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+
+                    {{-- Selected Count --}}
+                    <div class="mt-3 text-sm text-gray-600">
+                        <span id="selected-items-count">0</span> {{ __('documents.items_selected') }}
+                    </div>
+                </div>
+
+                {{-- Right: Add Users --}}
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3">{{ __('documents.add_users') }}</h4>
+                    
+                    {{-- Add User Section --}}
+                    <div class="mb-4">
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="document.getElementById('bulk-user-search').focus()" class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-gray-300 hover:border-[#00838f] flex items-center justify-center text-gray-400 hover:text-[#00838f] transition">
+                                <i class="fa-solid fa-plus text-xl"></i>
+                            </button>
+                            
+                            <div class="flex-1 relative">
+                                <input type="email" 
+                                       id="bulk-user-search" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm" 
+                                       placeholder="EX: Eliza.Maguire@Cloudora.com">
+                                <div id="bulk-user-search-results" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden max-h-48 overflow-y-auto"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Selected Users --}}
+                    <div class="border border-gray-200 rounded-lg p-4 max-h-96 overflow-y-auto">
+                        <div class="space-y-3" id="bulk-selected-users">
+                            <p class="text-sm text-gray-400 text-center py-8">{{ __('documents.no_users_selected') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Action Buttons --}}
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="closeBulkAccessModal()" class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold text-sm">
+                    {{ __('documents.cancel') }}
+                </button>
+                <button type="button" onclick="saveBulkAccess()" class="flex-1 px-6 py-3 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition font-semibold text-sm">
+                    {{ __('documents.update') }}
                 </button>
             </div>
         </div>

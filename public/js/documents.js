@@ -2891,3 +2891,249 @@ document.addEventListener('DOMContentLoaded', function() {
     // Setup user search for access modal
     setupUserSearch();
 });
+
+
+// ========== BULK ACCESS MANAGEMENT ==========
+
+let bulkSelectedItems = { folders: [], documents: [] };
+let bulkAccessUsers = [];
+
+function openBulkAccessModal() {
+    document.getElementById('bulk-access-modal').classList.remove('hidden');
+    bulkSelectedItems = { folders: [], documents: [] };
+    bulkAccessUsers = [];
+    updateSelectedItemsCount();
+    setupBulkUserSearch();
+}
+
+function closeBulkAccessModal() {
+    document.getElementById('bulk-access-modal').classList.add('hidden');
+    bulkSelectedItems = { folders: [], documents: [] };
+    bulkAccessUsers = [];
+    
+    // Uncheck all checkboxes
+    document.querySelectorAll('#bulk-items-list input[type="checkbox"]').forEach(cb => cb.checked = false);
+    
+    // Clear search
+    const searchInput = document.getElementById('bulk-user-search');
+    if (searchInput) searchInput.value = '';
+    
+    const resultsContainer = document.getElementById('bulk-user-search-results');
+    if (resultsContainer) resultsContainer.classList.add('hidden');
+    
+    // Clear users
+    const usersContainer = document.getElementById('bulk-selected-users');
+    if (usersContainer) {
+        usersContainer.innerHTML = '<p class="text-sm text-gray-400 text-center py-8">' + (window.translations?.no_users_selected || 'No users selected') + '</p>';
+    }
+}
+
+function toggleItemSelection(checkbox) {
+    const type = checkbox.dataset.type;
+    const id = parseInt(checkbox.value);
+    
+    if (checkbox.checked) {
+        if (type === 'folder') {
+            if (!bulkSelectedItems.folders.includes(id)) {
+                bulkSelectedItems.folders.push(id);
+            }
+        } else {
+            if (!bulkSelectedItems.documents.includes(id)) {
+                bulkSelectedItems.documents.push(id);
+            }
+        }
+    } else {
+        if (type === 'folder') {
+            bulkSelectedItems.folders = bulkSelectedItems.folders.filter(fid => fid !== id);
+        } else {
+            bulkSelectedItems.documents = bulkSelectedItems.documents.filter(did => did !== id);
+        }
+    }
+    
+    updateSelectedItemsCount();
+}
+
+function updateSelectedItemsCount() {
+    const count = bulkSelectedItems.folders.length + bulkSelectedItems.documents.length;
+    const countEl = document.getElementById('selected-items-count');
+    if (countEl) countEl.textContent = count;
+}
+
+function filterItems(query) {
+    const rows = document.querySelectorAll('#bulk-items-list .item-row');
+    const searchTerm = query.toLowerCase();
+    
+    rows.forEach(row => {
+        const name = row.dataset.name;
+        if (name.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function setupBulkUserSearch() {
+    const searchInput = document.getElementById('bulk-user-search');
+    const resultsContainer = document.getElementById('bulk-user-search-results');
+    
+    if (!searchInput || !resultsContainer) return;
+    
+    let searchTimeout = null;
+    
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim();
+        
+        if (query.length < 2) {
+            resultsContainer.classList.add('hidden');
+            return;
+        }
+        
+        searchTimeout = setTimeout(async () => {
+            try {
+                const response = await fetch(`/dashboard/users/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                if (data.success && data.users.length > 0) {
+                    resultsContainer.innerHTML = data.users.map(user => `
+                        <div class="px-4 py-3 hover:bg-gray-50 cursor-pointer flex items-center gap-3 border-b border-gray-100 last:border-0"
+                             onclick="addBulkAccessUser(${JSON.stringify(user).replace(/"/g, '&quot;')})">
+                            <img src="${user.avatar || '/images/default-avatar.png'}"
+                                 alt="${user.name}"
+                                 class="w-10 h-10 rounded-full border-2 border-gray-200 flex-shrink-0">
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-gray-900 text-sm">${user.name}</div>
+                                <div class="text-xs text-gray-500 truncate">${user.email}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                    resultsContainer.classList.remove('hidden');
+                } else {
+                    resultsContainer.innerHTML = '<div class="px-4 py-3 text-sm text-gray-500 text-center">No users found</div>';
+                    resultsContainer.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Error searching users:', error);
+            }
+        }, 300);
+    });
+}
+
+function addBulkAccessUser(user) {
+    // Check if user already added
+    if (bulkAccessUsers.find(u => u.id === user.id)) {
+        return;
+    }
+    
+    bulkAccessUsers.push({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar
+    });
+    
+    renderBulkAccessUsers();
+    
+    // Clear search
+    const searchInput = document.getElementById('bulk-user-search');
+    const resultsContainer = document.getElementById('bulk-user-search-results');
+    if (searchInput) searchInput.value = '';
+    if (resultsContainer) resultsContainer.classList.add('hidden');
+}
+
+function removeBulkAccessUser(userId) {
+    bulkAccessUsers = bulkAccessUsers.filter(u => u.id !== userId);
+    renderBulkAccessUsers();
+}
+
+function renderBulkAccessUsers() {
+    const container = document.getElementById('bulk-selected-users');
+    if (!container) return;
+    
+    if (bulkAccessUsers.length === 0) {
+        container.innerHTML = '<p class="text-sm text-gray-400 text-center py-8">' + (window.translations?.no_users_selected || 'No users selected') + '</p>';
+        return;
+    }
+    
+    container.innerHTML = bulkAccessUsers.map(user => `
+        <div class="flex items-center gap-3 bg-gray-50 rounded-lg px-4 py-3 pr-3">
+            <img src="${user.avatar || '/images/default-avatar.png'}"
+                 alt="${user.name}"
+                 class="w-10 h-10 rounded-full border-2 border-white shadow-sm flex-shrink-0">
+            <div class="flex-1 min-w-0">
+                <div class="font-semibold text-gray-900 text-sm">${user.name}</div>
+                <div class="text-xs text-gray-500 truncate">${user.email}</div>
+            </div>
+            <button type="button"
+                    onclick="removeBulkAccessUser(${user.id})"
+                    class="flex-shrink-0 w-8 h-8 text-gray-400 hover:text-red-500 transition flex items-center justify-center">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+    `).join('');
+}
+
+async function saveBulkAccess() {
+    if (bulkSelectedItems.folders.length === 0 && bulkSelectedItems.documents.length === 0) {
+        showNotification('error', window.translations?.select_items_first || 'Please select at least one item');
+        return;
+    }
+    
+    if (bulkAccessUsers.length === 0) {
+        showNotification('error', window.translations?.select_users_first || 'Please select at least one user');
+        return;
+    }
+    
+    try {
+        const userIds = bulkAccessUsers.map(u => u.id);
+        
+        // Share folders
+        for (const folderId of bulkSelectedItems.folders) {
+            const response = await fetch(`/dashboard/folders/${folderId}/access`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': window.csrfToken,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    users: userIds.map(id => ({ user_id: id, permission: 'view' }))
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to share folder');
+            }
+        }
+        
+        // Share documents
+        for (const documentId of bulkSelectedItems.documents) {
+            const response = await fetch(`/dashboard/file-manager/${documentId}/access`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': window.csrfToken,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    users: userIds.map(id => ({ user_id: id, permission: 'view' }))
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to share document');
+            }
+        }
+        
+        closeBulkAccessModal();
+        showNotification('success', window.translations?.access_updated || 'Access updated successfully!');
+        
+        // Reload page to show updated shared status
+        setTimeout(() => location.reload(), 1000);
+        
+    } catch (error) {
+        console.error('Error saving bulk access:', error);
+        showNotification('error', window.translations?.error_updating_access || 'Error updating access');
+    }
+}
