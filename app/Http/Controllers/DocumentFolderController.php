@@ -655,8 +655,17 @@ class DocumentFolderController extends Controller
      */
     private function shareFolderDocuments(DocumentFolder $folder, array $users): void
     {
+        \Log::info('Sharing folder documents', [
+            'folder_id' => $folder->id,
+            'folder_name' => $folder->name,
+            'users_count' => count($users)
+        ]);
+
         // Share all documents in this folder
-        foreach ($folder->documents as $document) {
+        $documents = $folder->documents()->get();
+        \Log::info('Documents in folder', ['count' => $documents->count()]);
+        
+        foreach ($documents as $document) {
             // Remove existing access for this document
             $document->accessPermissions()->delete();
             
@@ -669,10 +678,14 @@ class DocumentFolderController extends Controller
                     'permission' => $userData['permission'],
                 ]);
             }
+            \Log::info('Shared document', ['document_id' => $document->id, 'document_name' => $document->name]);
         }
 
         // Recursively share documents in subfolders
-        foreach ($folder->children as $child) {
+        $children = $folder->children()->get();
+        \Log::info('Subfolders', ['count' => $children->count()]);
+        
+        foreach ($children as $child) {
             // Share the subfolder itself
             $child->accessPermissions()->delete();
             foreach ($users as $userData) {

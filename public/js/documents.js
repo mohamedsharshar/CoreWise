@@ -275,6 +275,14 @@ function closeCreateFolderModal() {
 function openCreateFileModal() {
     const modal = document.getElementById('create-file-modal');
     modal.classList.remove('hidden');
+    
+    // Update folder_id from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const folderId = urlParams.get('folder');
+    const folderIdInput = document.getElementById('create-file-folder-id');
+    if (folderIdInput) {
+        folderIdInput.value = folderId || '';
+    }
 
     // Wait a bit for modal to be visible, then initialize Monaco
     setTimeout(function() {
@@ -362,6 +370,14 @@ function closeCreateFileModal() {
 // Upload Modal
 function openUploadModal() {
     document.getElementById('upload-modal').classList.remove('hidden');
+    
+    // Update folder_id from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const folderId = urlParams.get('folder');
+    const folderIdInput = document.getElementById('upload-folder-id');
+    if (folderIdInput) {
+        folderIdInput.value = folderId || '';
+    }
 }
 
 function closeUploadModal() {

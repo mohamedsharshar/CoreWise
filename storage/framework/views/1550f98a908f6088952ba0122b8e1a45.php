@@ -286,7 +286,7 @@
 
                 
                 <div class="flex items-center gap-3">
-                    <button onclick="openBulkAccessModal()" class="px-5 py-2.5 bg-white border-2 border-indigo-500 text-indigo-500 rounded-xl hover:bg-indigo-500 hover:text-white transition font-semibold text-sm">
+                    <button onclick="openBulkAccessModal()" class="px-5 py-2.5 bg-white border-2 border-indigo-500 text-gray-900 rounded-xl hover:bg-indigo-50 transition font-semibold text-sm">
                         <i class="fa-solid fa-users <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
                         <?php echo e(__('documents.manage_access')); ?>
 
@@ -648,7 +648,7 @@
             </h3>
             <form id="upload-form" enctype="multipart/form-data">
                 <?php echo csrf_field(); ?>
-                <input type="hidden" name="folder_id" value="<?php echo e($currentFolder?->id); ?>">
+                <input type="hidden" name="folder_id" id="upload-folder-id" value="<?php echo e($currentFolder?->id); ?>">
                 <div class="mb-4">
                     <div id="drop-zone" class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-[#00838f] transition cursor-pointer">
                         <input type="file" id="file-input" name="file" class="hidden" multiple>
@@ -963,7 +963,7 @@
 
         <form id="create-file-form" class="flex-1 flex flex-col overflow-hidden">
             <?php echo csrf_field(); ?>
-            <input type="hidden" name="folder_id" value="<?php echo e($currentFolder?->id); ?>">
+            <input type="hidden" name="folder_id" id="create-file-folder-id" value="<?php echo e($currentFolder?->id); ?>">
 
             
             <div class="flex-1 relative">
