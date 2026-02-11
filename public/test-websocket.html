@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test WebSocket Connection</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>🔌 WebSocket Connection Test</h1>
+    <div id="logs"></div>
+
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <script>
+        const logsDiv = document.getElementById('logs');
+
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            logsDiv.appendChild(div);
+            console.log(message);
+        }
+
+        log('Starting WebSocket test...', 'info');
+
+        // Enable Pusher logging
+        Pusher.logToConsole = true;
+
+        const config = {
+            key: 'aj3uomxwuimnbtmpijz7',
+            cluster: '',
+            wsHost: '127.0.0.1',
+            wsPort: 8080,
+            wssPort: 8080,
+            forceTLS: false,
+            encrypted: false,
+            disableStats: true,
+            enabledTransports: ['ws', 'wss']
+        };
+
+        log(`Config: ${JSON.stringify(config)}`, 'info');
+
+        try {
+            const pusher = new Pusher(config.key, config);
+
+            pusher.connection.bind('connecting', () => {
+                log('🔄 Connecting...', 'info');
+            });
+
+            pusher.connection.bind('connected', () => {
+                log('✅ Connected successfully!', 'success');
+                log(`Socket ID: ${pusher.connection.socket_id}`, 'success');
+            });
+
+            pusher.connection.bind('unavailable', () => {
+                log('❌ Connection unavailable', 'error');
+            });
+
+            pusher.connection.bind('failed', () => {
+                log('❌ Connection failed', 'error');
+            });
+
+            pusher.connection.bind('disconnected', () => {
+                log('⚠️ Disconnected', 'error');
+            });
+
+            pusher.connection.bind('error', (error) => {
+                log(`❌ Error: ${JSON.stringify(error)}`, 'error');
+            });
+
+            pusher.connection.bind('state_change', (states) => {
+                log(`State: ${states.previous} → ${states.current}`, 'info');
+            });
+
+            // Try to subscribe to a test channel
+            const channel = pusher.subscribe('test-channel');
+            
+            channel.bind('pusher:subscription_succeeded', () => {
+                log('✅ Subscribed to test channel!', 'success');
+            });
+
+            channel.bind('pusher:subscription_error', (error) => {
+                log(`❌ Subscription error: ${JSON.stringify(error)}`, 'error');
+            });
+
+        } catch (error) {
+            log(`❌ Fatal error: ${error.message}`, 'error');
+        }
+    </script>
+</body>
+</html>

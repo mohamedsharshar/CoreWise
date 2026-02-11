@@ -34,6 +34,20 @@ class ToastNotification {
             playSound = false
         } = options;
 
+        // Ensure container exists
+        if (!this.container) {
+            this.init();
+        }
+
+        // If still no container, create it immediately
+        if (!this.container) {
+            this.container = document.createElement('div');
+            this.container.id = 'toast-container';
+            this.container.className = 'fixed top-4 right-4 z-[9999] flex flex-col gap-3';
+            this.container.style.cssText = 'max-width: 400px;';
+            document.body.appendChild(this.container);
+        }
+
         // Play sound if requested
         if (playSound) {
             this.playNotificationSound();

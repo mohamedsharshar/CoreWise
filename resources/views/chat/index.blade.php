@@ -140,7 +140,7 @@
 </script>
 
 {{-- Load Echo Setup --}}
-<script src="{{ asset('js/echo-setup.js') }}"></script>
+<script src="{{ asset('js/echo-reverb.js') }}"></script>
 
 {{-- Load Chat JS --}}
 <script src="{{ asset('js/chat.js') }}"></script>

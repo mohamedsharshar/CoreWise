@@ -139,7 +139,7 @@
 </script>
 
 
-<script src="<?php echo e(asset('js/echo-setup.js')); ?>"></script>
+<script src="<?php echo e(asset('js/echo-reverb.js')); ?>"></script>
 
 
 <script src="<?php echo e(asset('js/chat.js')); ?>"></script>

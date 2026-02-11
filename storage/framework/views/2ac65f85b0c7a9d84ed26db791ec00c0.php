@@ -402,7 +402,9 @@ if (isset($__slots)) unset($__slots);
                         'X-CSRF-TOKEN': '<?php echo e(csrf_token()); ?>',
                         'Accept': 'application/json',
                     }
-                }
+                },
+                cluster: '',
+                wsPath: '',
             });
 
             console.log('Global Echo initialized');
