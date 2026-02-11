@@ -282,6 +282,7 @@ function openCreateFileModal() {
     const folderIdInput = document.getElementById('create-file-folder-id');
     if (folderIdInput) {
         folderIdInput.value = folderId || '';
+        console.log('Create file modal opened - folder_id set to:', folderId);
     }
 
     // Wait a bit for modal to be visible, then initialize Monaco
@@ -377,6 +378,7 @@ function openUploadModal() {
     const folderIdInput = document.getElementById('upload-folder-id');
     if (folderIdInput) {
         folderIdInput.value = folderId || '';
+        console.log('Upload modal opened - folder_id set to:', folderId);
     }
 }
 
@@ -2753,6 +2755,9 @@ document.addEventListener('DOMContentLoaded', function() {
             const formData = new FormData(this);
             const btn = document.getElementById('upload-btn');
 
+            // Debug: Log folder_id being sent
+            console.log('Uploading file with folder_id:', formData.get('folder_id'));
+
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
 
@@ -2834,6 +2839,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const folderIdInput = document.querySelector('#create-file-form input[name="folder_id"]');
         if (folderIdInput && folderIdInput.value) {
             formData.append('folder_id', folderIdInput.value);
+            console.log('Creating file with folder_id:', folderIdInput.value);
+        } else {
+            console.log('Creating file without folder_id (root level)');
         }
 
         if (submitBtn) {
