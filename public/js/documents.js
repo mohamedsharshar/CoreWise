@@ -471,7 +471,12 @@ function openDocumentAccessModal() {
 function closeAccessModal() {
     document.getElementById('access-modal').classList.add('hidden');
     accessUsers = [];
-    document.getElementById('selected-users').innerHTML = '<button type="button" onclick="document.getElementById(\'user-search\').focus()" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-teal-400 rounded-full hover:border-[#00838f] transition"><i class="fa-solid fa-plus text-teal-400"></i></button>';
+    const container = document.getElementById('selected-users');
+    if (container) container.innerHTML = '';
+    const searchInput = document.getElementById('user-search');
+    if (searchInput) searchInput.value = '';
+    const resultsContainer = document.getElementById('user-search-results');
+    if (resultsContainer) resultsContainer.classList.add('hidden');
 }
 
 // ========== MONACO EDITOR FUNCTIONS ==========
@@ -2473,20 +2478,21 @@ function renderAccessUsers() {
     if (!container) return;
 
     let html = accessUsers.map(user => `
-        <div class="relative group">
+        <div class="flex items-center gap-3 bg-gray-50 rounded-lg px-4 py-3 pr-3">
             <img src="${user.avatar || '/images/default-avatar.png'}"
                  alt="${user.name}"
-                 class="w-10 h-10 rounded-full border-2 border-white shadow-sm"
-                 title="${user.name} (${user.email})">
+                 class="w-10 h-10 rounded-full border-2 border-white shadow-sm flex-shrink-0">
+            <div class="flex-1 min-w-0">
+                <div class="font-semibold text-gray-900 text-sm">${user.name}</div>
+                <div class="text-xs text-gray-500 truncate">${user.email}</div>
+            </div>
             <button type="button"
                     onclick="removeAccessUser(${user.user_id || user.id})"
-                    class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs hidden group-hover:flex items-center justify-center">
+                    class="flex-shrink-0 w-8 h-8 text-gray-400 hover:text-red-500 transition flex items-center justify-center">
                 <i class="fa-solid fa-times"></i>
             </button>
         </div>
     `).join('');
-
-    html += `<button type="button" onclick="document.getElementById('user-search').focus()" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-teal-400 rounded-full hover:border-[#00838f] transition"><i class="fa-solid fa-plus text-teal-400"></i></button>`;
 
     container.innerHTML = html;
 }
@@ -2558,20 +2564,20 @@ function setupUserSearch() {
 
                 if (data.success && data.users.length > 0) {
                     resultsContainer.innerHTML = data.users.map(user => `
-                        <div class="px-4 py-2 hover:bg-gray-50 cursor-pointer flex items-center gap-3"
+                        <div class="px-4 py-3 hover:bg-gray-50 cursor-pointer flex items-center gap-3 border-b border-gray-100 last:border-0"
                              onclick="addAccessUser(${JSON.stringify(user).replace(/"/g, '&quot;')})">
                             <img src="${user.avatar || '/images/default-avatar.png'}"
                                  alt="${user.name}"
-                                 class="w-8 h-8 rounded-full">
-                            <div>
-                                <div class="text-sm font-semibold text-gray-800">${user.name}</div>
-                                <div class="text-xs text-gray-500">${user.email}</div>
+                                 class="w-10 h-10 rounded-full border-2 border-gray-200 flex-shrink-0">
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-gray-900 text-sm">${user.name}</div>
+                                <div class="text-xs text-gray-500 truncate">${user.email}</div>
                             </div>
                         </div>
                     `).join('');
                     resultsContainer.classList.remove('hidden');
                 } else {
-                    resultsContainer.innerHTML = '<div class="px-4 py-2 text-sm text-gray-500">No users found</div>';
+                    resultsContainer.innerHTML = '<div class="px-4 py-3 text-sm text-gray-500 text-center">No users found</div>';
                     resultsContainer.classList.remove('hidden');
                 }
             } catch (error) {

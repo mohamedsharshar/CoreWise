@@ -658,39 +658,53 @@
 
 {{-- Manage Access Modal --}}
 <div id="access-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div class="flex items-start justify-center min-h-screen pt-20 px-4">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeAccessModal()"></div>
-        <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="fixed inset-0 bg-gray-900 bg-opacity-50 transition-opacity" onclick="closeAccessModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6">
             {{-- Header --}}
-            <div class="flex items-center justify-between mb-2">
-                <h3 class="text-xl font-bold text-gray-900">{{ __('documents.manage_access') }}</h3>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold text-gray-900">Manage access</h3>
                 <button onclick="closeAccessModal()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center">
                     <i class="fa-solid fa-times text-xl"></i>
                 </button>
             </div>
-            <p class="text-sm text-gray-500 mb-6">{{ __('documents.access_description') }}</p>
+            
+            {{-- Description --}}
+            <p class="text-sm text-gray-600 mb-6">The selected user is granted permission to modify this folder exclusively, including the ability to delete, rename, preview, and download all contained files.</p>
 
-            {{-- Search Input --}}
-            <div class="relative mb-4">
-                <input type="email" id="user-search" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-[#00838f] text-sm" placeholder="EX: Eliza Maguire@Cloudora.com">
-                <div id="user-search-results" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg hidden max-h-48 overflow-y-auto"></div>
+            {{-- Add User Section --}}
+            <div class="mb-6">
+                <div class="flex items-center gap-3">
+                    {{-- Plus Button --}}
+                    <button type="button" onclick="document.getElementById('user-search').focus()" class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-gray-300 hover:border-[#00838f] flex items-center justify-center text-gray-400 hover:text-[#00838f] transition">
+                        <i class="fa-solid fa-plus text-xl"></i>
+                    </button>
+                    
+                    {{-- Search Input --}}
+                    <div class="flex-1 relative">
+                        <input type="email" 
+                               id="user-search" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm" 
+                               placeholder="EX: Eliza.Maguire@Cloudora.com">
+                        <div id="user-search-results" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden max-h-48 overflow-y-auto"></div>
+                    </div>
+                </div>
             </div>
 
             {{-- Selected Users --}}
-            <div class="flex flex-wrap gap-2 mb-6" id="selected-users">
-                {{-- Add button --}}
-                <button type="button" onclick="document.getElementById('user-search').focus()" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-teal-400 rounded-full hover:border-[#00838f] transition">
-                    <i class="fa-solid fa-plus text-teal-400"></i>
-                </button>
+            <div class="mb-6" id="selected-users-container">
+                <div class="flex flex-wrap gap-3" id="selected-users">
+                    {{-- Users will be added here dynamically --}}
+                </div>
             </div>
 
             {{-- Action Buttons --}}
             <div class="flex gap-3">
-                <button type="button" onclick="closeAccessModal()" class="flex-1 px-6 py-3 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-100 transition font-semibold text-sm">
-                    {{ __('documents.cancel') }}
+                <button type="button" onclick="closeAccessModal()" class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold text-sm">
+                    Cancel
                 </button>
-                <button type="button" onclick="saveAccess()" class="flex-1 px-6 py-3 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm">
-                    {{ __('documents.update') }}
+                <button type="button" onclick="saveAccess()" class="flex-1 px-6 py-3 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition font-semibold text-sm">
+                    Update
                 </button>
             </div>
         </div>

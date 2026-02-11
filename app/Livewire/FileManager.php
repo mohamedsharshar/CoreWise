@@ -21,23 +21,27 @@ class FileManager extends Component
     public $selectedItem = null;
     public $breadcrumbs = [];
     public $sort = 'newest';
-    
+
     // Modals
     public $showCreateFolderModal = false;
     public $showUploadModal = false;
     public $showCreateFileModal = false;
-    
+
     // Access Management
     public $showAccessModal = false;
     public $accessUsers = [];
     public $userSearch = '';
     public $searchResults = [];
-    
+    public $selectedFolders = [];
+    public $selectedDocuments = [];
+    public $allFolders = [];
+    public $allDocuments = [];
+
     // Folder Form
     public $folderName = '';
     public $folderDescription = '';
     public $folderColor = '#00838f';
-    
+
     // File Upload
     public $uploadedFile = null;
 
@@ -76,7 +80,7 @@ class FileManager extends Component
     {
         $this->selectedType = $type;
         $this->selectedId = $id;
-        
+
         if ($type === 'folder') {
             $this->selectedItem = DocumentFolder::with(['accessPermissions.user'])->find($id);
         } else {
@@ -152,12 +156,17 @@ class FileManager extends Component
 
     public function openAccessModal()
     {
-        if (!$this->selectedId || !$this->selectedType) {
-            return;
-        }
-
         $this->showAccessModal = true;
-        $this->loadAccessUsers();
+        $this->selectedFolders = [];
+        $this->selectedDocuments = [];
+        $this->accessUsers = [];
+        $this->userSearch = '';
+        $this->searchResults = [];
+
+        // Load all user's folders and documents
+        $userId = Auth::id();
+        $this->allFolders = DocumentFolder::where('user_id', $userId)->get();
+        $this->allDocuments = Document::where('user_id', $userId)->get();
     }
 
     public function closeAccessModal()
@@ -166,35 +175,10 @@ class FileManager extends Component
         $this->accessUsers = [];
         $this->userSearch = '';
         $this->searchResults = [];
-    }
-
-    public function loadAccessUsers()
-    {
-        if ($this->selectedType === 'folder') {
-            $folder = DocumentFolder::with('accessPermissions.user')->find($this->selectedId);
-            if ($folder) {
-                $this->accessUsers = $folder->accessPermissions->map(function($access) {
-                    return [
-                        'id' => $access->user->id,
-                        'name' => $access->user->name,
-                        'email' => $access->user->email,
-                        'avatar' => $access->user->avatar_url ?? '/images/default-avatar.png'
-                    ];
-                })->toArray();
-            }
-        } else {
-            $document = Document::with('accessPermissions.user')->find($this->selectedId);
-            if ($document) {
-                $this->accessUsers = $document->accessPermissions->map(function($access) {
-                    return [
-                        'id' => $access->user->id,
-                        'name' => $access->user->name,
-                        'email' => $access->user->email,
-                        'avatar' => $access->user->avatar_url ?? '/images/default-avatar.png'
-                    ];
-                })->toArray();
-            }
-        }
+        $this->selectedFolders = [];
+        $this->selectedDocuments = [];
+        $this->allFolders = [];
+        $this->allDocuments = [];
     }
 
     public function updatedUserSearch()
@@ -253,53 +237,60 @@ class FileManager extends Component
 
     public function saveAccess()
     {
-        if (!$this->selectedId || !$this->selectedType) {
+        if (count($this->selectedFolders) == 0 && count($this->selectedDocuments) == 0) {
+            session()->flash('error', __('documents.select_items_error'));
+            return;
+        }
+
+        if (count($this->accessUsers) == 0) {
+            session()->flash('error', __('documents.select_users_error'));
             return;
         }
 
         $userIds = collect($this->accessUsers)->pluck('id')->toArray();
+        $currentUserId = Auth::id();
 
-        if ($this->selectedType === 'folder') {
-            $folder = DocumentFolder::find($this->selectedId);
-            if ($folder && $folder->user_id === Auth::id()) {
+        // Process selected folders
+        foreach ($this->selectedFolders as $folderId) {
+            $folder = DocumentFolder::find($folderId);
+            if ($folder && $folder->user_id == $currentUserId) {
                 // Delete existing access
                 DocumentAccess::where('folder_id', $folder->id)->delete();
-                
+
                 // Add new access
                 foreach ($userIds as $userId) {
                     DocumentAccess::create([
                         'folder_id' => $folder->id,
                         'user_id' => $userId,
-                        'granted_by' => Auth::id()
+                        'granted_by' => $currentUserId
                     ]);
                 }
 
                 // Share all documents in folder
                 $this->shareFolderDocuments($folder, $userIds);
-
-                session()->flash('success', __('documents.access_updated'));
             }
-        } else {
-            $document = Document::find($this->selectedId);
-            if ($document && $document->user_id === Auth::id()) {
+        }
+
+        // Process selected documents
+        foreach ($this->selectedDocuments as $docId) {
+            $document = Document::find($docId);
+            if ($document && $document->user_id == $currentUserId) {
                 // Delete existing access
                 DocumentAccess::where('document_id', $document->id)->delete();
-                
+
                 // Add new access
                 foreach ($userIds as $userId) {
                     DocumentAccess::create([
                         'document_id' => $document->id,
                         'user_id' => $userId,
-                        'granted_by' => Auth::id()
+                        'granted_by' => $currentUserId
                     ]);
                 }
-
-                session()->flash('success', __('documents.access_updated'));
             }
         }
 
+        session()->flash('success', __('documents.access_updated'));
         $this->closeAccessModal();
-        $this->selectItem($this->selectedType, $this->selectedId);
     }
 
     private function shareFolderDocuments($folder, $userIds)
@@ -330,6 +321,94 @@ class FileManager extends Component
             }
             $this->shareFolderDocuments($subfolder, $userIds);
         }
+    }
+
+    public function deleteFolder()
+    {
+        if (!$this->selectedId || $this->selectedType !== 'folder') {
+            return;
+        }
+
+        $folder = DocumentFolder::find($this->selectedId);
+        if (!$folder) {
+            session()->flash('error', __('documents.folder_delete_error'));
+            return;
+        }
+
+        // Delete all access permissions
+        DocumentAccess::where('folder_id', $folder->id)->delete();
+
+        // Delete all documents in this folder
+        $documents = Document::where('folder_id', $folder->id)->get();
+        foreach ($documents as $document) {
+            DocumentAccess::where('document_id', $document->id)->delete();
+            if ($document->file_path) {
+                Storage::delete($document->file_path);
+            }
+            $document->delete();
+        }
+
+        // Delete subfolders recursively
+        $this->deleteFolderRecursive($folder);
+
+        // Delete the folder itself
+        $folder->delete();
+
+        $this->selectedType = null;
+        $this->selectedId = null;
+        $this->selectedItem = null;
+
+        session()->flash('success', __('documents.folder_deleted'));
+    }
+
+    private function deleteFolderRecursive($folder)
+    {
+        $subfolders = DocumentFolder::where('parent_id', $folder->id)->get();
+        foreach ($subfolders as $subfolder) {
+            DocumentAccess::where('folder_id', $subfolder->id)->delete();
+
+            $documents = Document::where('folder_id', $subfolder->id)->get();
+            foreach ($documents as $document) {
+                DocumentAccess::where('document_id', $document->id)->delete();
+                if ($document->file_path) {
+                    Storage::delete($document->file_path);
+                }
+                $document->delete();
+            }
+
+            $this->deleteFolderRecursive($subfolder);
+            $subfolder->delete();
+        }
+    }
+
+    public function deleteDocument()
+    {
+        if (!$this->selectedId || $this->selectedType !== 'document') {
+            return;
+        }
+
+        $document = Document::find($this->selectedId);
+        if (!$document) {
+            session()->flash('error', __('documents.file_delete_error'));
+            return;
+        }
+
+        // Delete access permissions
+        DocumentAccess::where('document_id', $document->id)->delete();
+
+        // Delete the file from storage
+        if ($document->file_path) {
+            Storage::delete($document->file_path);
+        }
+
+        // Delete the document record
+        $document->delete();
+
+        $this->selectedType = null;
+        $this->selectedId = null;
+        $this->selectedItem = null;
+
+        session()->flash('success', __('documents.file_deleted'));
     }
 
     public function render()

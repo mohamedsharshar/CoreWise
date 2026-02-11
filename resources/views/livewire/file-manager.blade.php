@@ -27,6 +27,10 @@
 
                 {{-- Right Actions --}}
                 <div class="flex items-center gap-3">
+                    <button wire:click="openAccessModal" class="px-5 py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition font-semibold text-sm shadow-sm">
+                        <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                        {{ __('documents.manage_access') }}
+                    </button>
                     <button wire:click="openCreateFileModal" class="px-5 py-2.5 bg-white border-2 border-purple-500 text-purple-500 rounded-xl hover:bg-purple-500 hover:text-white transition font-semibold text-sm">
                         <i class="fa-solid fa-file-circle-plus {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.create_file') }}
@@ -39,7 +43,7 @@
                         <i class="fa-solid fa-folder-plus {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.create_folder') }}
                     </button>
-                    
+
                     {{-- Sort Dropdown --}}
                     <div class="relative" x-data="{ open: false }">
                         <button @click="open = !open" class="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:border-gray-300 transition">
@@ -164,38 +168,14 @@
                     </div>
                 @endif
 
-                {{-- Shared With --}}
-                @if($selectedItem->accessPermissions && $selectedItem->accessPermissions->count() > 0)
-                    <div class="mb-5">
-                        <h4 class="font-semibold text-gray-700 mb-3">{{ __('documents.shared_with') }}</h4>
-                        <div class="flex flex-wrap gap-2">
-                            @foreach($selectedItem->accessPermissions as $access)
-                                <div class="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-                                    <img src="{{ $access->user->avatar_url ?? '/images/default-avatar.png' }}" 
-                                         alt="{{ $access->user->name }}" 
-                                         class="w-6 h-6 rounded-full border border-gray-200">
-                                    <span class="text-xs text-gray-700">{{ $access->user->name }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
                 {{-- Action Buttons --}}
                 <div class="space-y-2">
-                    @if($selectedItem->user_id === Auth::id())
-                        <button wire:click="openAccessModal" class="w-full px-4 py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition font-semibold text-sm">
-                            <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.manage_access') }}
-                        </button>
-                    @endif
                     <a href="{{ route('dashboard.folders.download', $selectedItem->id) }}" class="block w-full px-4 py-2.5 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm text-center">
                         <i class="fa-solid fa-download {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.download_folder') }}
                     </a>
-                    @if($selectedItem->user_id === Auth::id())
-                        <button class="w-full px-4 py-2.5 bg-red-50 text-red-500 border border-red-200 rounded-xl hover:bg-red-500 hover:text-white transition font-semibold text-sm">
-                            <i class="fa-solid fa-trash {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.delete') }}
-                        </button>
-                    @endif
+                    <button wire:click="deleteFolder" class="w-full px-4 py-2.5 bg-red-50 text-red-500 border border-red-200 rounded-xl hover:bg-red-500 hover:text-white transition font-semibold text-sm">
+                        <i class="fa-solid fa-trash {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.delete') }}
+                    </button>
                 </div>
             @else
                 {{-- Document Details --}}
@@ -232,31 +212,8 @@
                     </div>
                 </div>
 
-                {{-- Shared With --}}
-                @if($selectedItem->accessPermissions && $selectedItem->accessPermissions->count() > 0)
-                    <div class="mb-5">
-                        <h4 class="font-semibold text-gray-700 mb-3">{{ __('documents.shared_with') }}</h4>
-                        <div class="flex flex-wrap gap-2">
-                            @foreach($selectedItem->accessPermissions as $access)
-                                <div class="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-                                    <img src="{{ $access->user->avatar_url ?? '/images/default-avatar.png' }}" 
-                                         alt="{{ $access->user->name }}" 
-                                         class="w-6 h-6 rounded-full border border-gray-200">
-                                    <span class="text-xs text-gray-700">{{ $access->user->name }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
                 {{-- Action Buttons --}}
                 <div class="space-y-2">
-                    @if($selectedItem->user_id === Auth::id())
-                        <button wire:click="openAccessModal" class="w-full px-4 py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition font-semibold text-sm">
-                            <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.manage_access') }}
-                        </button>
-                    @endif
-                    
                     {{-- Preview Button --}}
                     @php
                         $previewableTypes = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'txt', 'html', 'md'];
@@ -267,7 +224,7 @@
                             <i class="fa-solid fa-eye {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.preview') }}
                         </a>
                     @endif
-                    
+
                     {{-- Edit Button --}}
                     @php
                         $editableTypes = ['txt', 'html', 'md', 'css', 'js', 'json', 'xml', 'py', 'cpp', 'cs', 'java', 'php', 'sql', 'yaml', 'sh'];
@@ -278,15 +235,13 @@
                             <i class="fa-solid fa-edit {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.edit') }}
                         </a>
                     @endif
-                    
+
                     <a href="{{ route('dashboard.file-manager.download', $selectedItem->id) }}" class="block w-full px-4 py-2.5 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm text-center">
                         <i class="fa-solid fa-download {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.download') }}
                     </a>
-                    @if($selectedItem->user_id === Auth::id())
-                        <button class="w-full px-4 py-2.5 bg-red-50 text-red-500 border border-red-200 rounded-xl hover:bg-red-500 hover:text-white transition font-semibold text-sm">
-                            <i class="fa-solid fa-trash {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.delete') }}
-                        </button>
-                    @endif
+                    <button wire:click="deleteDocument" class="w-full px-4 py-2.5 bg-red-50 text-red-500 border border-red-200 rounded-xl hover:bg-red-500 hover:text-white transition font-semibold text-sm">
+                        <i class="fa-solid fa-trash {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.delete') }}
+                    </button>
                 </div>
             @endif
         </div>
@@ -294,74 +249,167 @@
 
     {{-- Access Management Modal --}}
     @if($showAccessModal)
-        <div class="fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 z-50 overflow-y-auto" x-data="{ activeTab: 'items' }">
             <div class="flex items-center justify-center min-h-screen px-4">
                 <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" wire:click="closeAccessModal"></div>
-                
+
                 <div class="relative bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6">
-                    <div class="flex items-center justify-between mb-6">
-                        <h3 class="text-xl font-bold text-gray-900">
-                            <i class="fa-solid fa-users text-indigo-500 {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                            {{ __('documents.manage_access') }}
-                        </h3>
-                        <button wire:click="closeAccessModal" class="text-gray-400 hover:text-gray-600">
-                            <i class="fa-solid fa-times text-xl"></i>
+                    {{-- Header --}}
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">{{ __('documents.manage_access') }}</h3>
+                        <button wire:click="closeAccessModal" class="text-gray-400 hover:text-gray-600 transition">
+                            <i class="fa-solid fa-times text-lg"></i>
                         </button>
                     </div>
 
-                    {{-- User Search --}}
-                    <div class="mb-6">
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.add_users') }}</label>
-                        <input type="text" 
-                               wire:model.live.debounce.300ms="userSearch"
-                               class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-indigo-500" 
-                               placeholder="{{ __('documents.search_by_email') }}">
-                        
-                        @if(count($searchResults) > 0)
-                            <div class="mt-2 bg-white border border-gray-200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
-                                @foreach($searchResults as $user)
-                                    <button wire:click="addUser({{ $user['id'] }})" class="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition">
-                                        <img src="{{ $user['avatar'] }}" alt="{{ $user['name'] }}" class="w-10 h-10 rounded-full border-2 border-gray-200">
-                                        <div class="flex-1 text-left">
-                                            <p class="font-semibold text-gray-800">{{ $user['name'] }}</p>
-                                            <p class="text-sm text-gray-500">{{ $user['email'] }}</p>
+                    {{-- Description --}}
+                    <p class="text-sm text-gray-500 mb-4 leading-relaxed">
+                        {{ __('documents.access_description') }}
+                    </p>
+
+                    {{-- Tabs --}}
+                    <div class="flex border-b border-gray-200 mb-4">
+                        <button @click="activeTab = 'items'"
+                                :class="activeTab === 'items' ? 'border-[#00838f] text-[#00838f]' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                                class="px-4 py-2 border-b-2 font-semibold text-sm transition">
+                            <i class="fa-solid fa-folder-open {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                            {{ __('documents.select_items') }}
+                        </button>
+                        <button @click="activeTab = 'users'"
+                                :class="activeTab === 'users' ? 'border-[#00838f] text-[#00838f]' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                                class="px-4 py-2 border-b-2 font-semibold text-sm transition">
+                            <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                            {{ __('documents.select_users') }}
+                        </button>
+                    </div>
+
+                    {{-- Items Tab --}}
+                    <div x-show="activeTab === 'items'" class="mb-4">
+                        <div class="max-h-64 overflow-y-auto border border-gray-200 rounded-xl p-3">
+                            {{-- Folders --}}
+                            @if(count($allFolders) > 0)
+                                <div class="mb-3">
+                                    <h5 class="text-xs font-semibold text-gray-500 uppercase mb-2">{{ __('documents.folders') }}</h5>
+                                    <div class="space-y-2">
+                                        @foreach($allFolders as $folder)
+                                            <label class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 cursor-pointer transition">
+                                                <input type="checkbox"
+                                                       wire:model.live="selectedFolders"
+                                                       value="{{ $folder->id }}"
+                                                       class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]">
+                                                <i class="fa-solid fa-folder text-xl" style="color: {{ $folder->color ?? '#00838f' }}"></i>
+                                                <span class="text-sm text-gray-700">{{ $folder->name }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- Documents --}}
+                            @if(count($allDocuments) > 0)
+                                <div>
+                                    <h5 class="text-xs font-semibold text-gray-500 uppercase mb-2">{{ __('documents.files') }}</h5>
+                                    <div class="space-y-2">
+                                        @foreach($allDocuments as $doc)
+                                            <label class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 cursor-pointer transition">
+                                                <input type="checkbox"
+                                                       wire:model.live="selectedDocuments"
+                                                       value="{{ $doc->id }}"
+                                                       class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]">
+                                                <i class="fa-solid fa-file text-xl text-gray-400"></i>
+                                                <span class="text-sm text-gray-700">{{ $doc->name }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if(count($allFolders) == 0 && count($allDocuments) == 0)
+                                <p class="text-center text-gray-400 py-8">{{ __('documents.no_items') }}</p>
+                            @endif
+                        </div>
+
+                        {{-- Selected Count --}}
+                        <div class="mt-2 text-sm text-gray-500">
+                            {{ __('documents.selected') }}:
+                            <span class="font-semibold text-[#00838f]">{{ count($selectedFolders) + count($selectedDocuments) }}</span>
+                        </div>
+                    </div>
+
+                    {{-- Users Tab --}}
+                    <div x-show="activeTab === 'users'" class="mb-4">
+                        {{-- Add User Button & Search --}}
+                        <div class="flex items-start gap-3 mb-4">
+                            {{-- Add User Button --}}
+                            <div class="relative" x-data="{ showSearch: false }">
+                                <button @click="showSearch = !showSearch"
+                                        class="w-12 h-12 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-[#00838f] hover:text-[#00838f] transition bg-white">
+                                    <i class="fa-solid fa-plus text-lg"></i>
+                                </button>
+
+                                {{-- Search Dropdown --}}
+                                <div x-show="showSearch"
+                                     @click.away="showSearch = false"
+                                     x-transition
+                                     class="absolute top-14 {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} w-72 bg-white border border-gray-200 rounded-xl shadow-xl z-10 p-3">
+                                    <input type="text"
+                                           wire:model.live.debounce.300ms="userSearch"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm"
+                                           placeholder="{{ __('documents.search_by_email') }}"
+                                           autofocus>
+
+                                    @if(count($searchResults) > 0)
+                                        <div class="mt-2 max-h-40 overflow-y-auto">
+                                            @foreach($searchResults as $user)
+                                                <button wire:click="addUser({{ $user['id'] }})"
+                                                        @click="showSearch = false"
+                                                        class="w-full flex items-center gap-3 px-3 py-2 hover:bg-gray-50 rounded-lg transition">
+                                                    <img src="{{ $user['avatar'] }}" alt="{{ $user['name'] }}" class="w-8 h-8 rounded-full border border-gray-200">
+                                                    <div class="flex-1 text-left">
+                                                        <p class="font-medium text-gray-800 text-sm">{{ $user['name'] }}</p>
+                                                        <p class="text-xs text-gray-500">{{ $user['email'] }}</p>
+                                                    </div>
+                                                </button>
+                                            @endforeach
                                         </div>
-                                        <i class="fa-solid fa-plus text-indigo-500"></i>
-                                    </button>
+                                    @elseif(strlen($userSearch) >= 2)
+                                        <p class="text-sm text-gray-400 text-center py-3">{{ __('documents.no_users_found') }}</p>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Selected Users Display --}}
+                            <div class="flex flex-wrap gap-2 flex-1">
+                                @foreach($accessUsers as $index => $user)
+                                    <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-full px-3 py-1.5 transition hover:bg-gray-100">
+                                        <img src="{{ $user['avatar'] }}" alt="{{ $user['name'] }}" class="w-7 h-7 rounded-full border border-gray-200">
+                                        <span class="text-sm font-medium text-gray-800">{{ $user['name'] }}</span>
+                                        <button wire:click="removeUser({{ $user['id'] }})"
+                                                class="w-5 h-5 rounded-full bg-gray-200 text-gray-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition">
+                                            <i class="fa-solid fa-times text-xs"></i>
+                                        </button>
+                                    </div>
                                 @endforeach
+                            </div>
+                        </div>
+
+                        @if(count($accessUsers) == 0)
+                            <div class="text-center py-4">
+                                <p class="text-gray-400 text-sm">{{ __('documents.no_users_added') }}</p>
                             </div>
                         @endif
                     </div>
 
-                    {{-- Selected Users --}}
-                    <div class="mb-6">
-                        <label class="block text-sm font-semibold text-gray-700 mb-3">{{ __('documents.users_with_access') }}</label>
-                        <div class="flex flex-wrap gap-3">
-                            @forelse($accessUsers as $user)
-                                <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-2">
-                                    <img src="{{ $user['avatar'] }}" alt="{{ $user['name'] }}" class="w-8 h-8 rounded-full border-2 border-indigo-300">
-                                    <div class="flex-1">
-                                        <p class="font-semibold text-gray-800 text-sm">{{ $user['name'] }}</p>
-                                        <p class="text-xs text-gray-500">{{ $user['email'] }}</p>
-                                    </div>
-                                    <button wire:click="removeUser({{ $user['id'] }})" class="text-red-500 hover:text-red-700">
-                                        <i class="fa-solid fa-times"></i>
-                                    </button>
-                                </div>
-                            @empty
-                                <p class="text-gray-400 text-sm">{{ __('documents.no_users_added') }}</p>
-                            @endforelse
-                        </div>
-                    </div>
-
                     {{-- Actions --}}
-                    <div class="flex items-center justify-end gap-3">
-                        <button wire:click="closeAccessModal" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition font-semibold">
+                    <div class="flex items-center gap-3 pt-4 border-t border-gray-200">
+                        <button wire:click="closeAccessModal"
+                                class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition font-semibold text-sm">
                             {{ __('documents.cancel') }}
                         </button>
-                        <button wire:click="saveAccess" class="px-6 py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition font-semibold">
-                            <i class="fa-solid fa-save {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                            {{ __('documents.save_changes') }}
+                        <button wire:click="saveAccess"
+                                class="flex-1 px-6 py-3 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm"
+                                {{ (count($selectedFolders) + count($selectedDocuments) == 0) || count($accessUsers) == 0 ? 'disabled' : '' }}>
+                            {{ __('documents.update') }}
                         </button>
                     </div>
                 </div>
@@ -374,24 +422,24 @@
         <div class="fixed inset-0 z-50 overflow-y-auto">
             <div class="flex items-center justify-center min-h-screen px-4">
                 <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" wire:click="closeCreateFolderModal"></div>
-                
+
                 <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
                     <h3 class="text-xl font-bold text-gray-900 mb-4">
                         <i class="fa-solid fa-folder-plus text-[#00838f] {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.create_folder') }}
                     </h3>
-                    
+
                     <div class="mb-4">
                         <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.folder_name') }} <span class="text-red-500">*</span></label>
                         <input type="text" wire:model="folderName" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.folder_name_placeholder') }}">
                         @error('folderName') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
-                    
+
                     <div class="mb-4">
                         <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }}</label>
                         <textarea wire:model="folderDescription" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.folder_description_placeholder') }}"></textarea>
                     </div>
-                    
+
                     <div class="mb-6">
                         <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.folder_color') }}</label>
                         <div class="flex gap-2">
@@ -417,7 +465,7 @@
                             </label>
                         </div>
                     </div>
-                    
+
                     <div class="flex items-center justify-end gap-3">
                         <button wire:click="closeCreateFolderModal" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition font-semibold">
                             {{ __('documents.cancel') }}
@@ -437,13 +485,13 @@
         <div class="fixed inset-0 z-50 overflow-y-auto">
             <div class="flex items-center justify-center min-h-screen px-4">
                 <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" wire:click="closeUploadModal"></div>
-                
+
                 <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
                     <h3 class="text-xl font-bold text-gray-900 mb-4">
                         <i class="fa-solid fa-upload text-[#00838f] {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.upload_file') }}
                     </h3>
-                    
+
                     <div class="mb-6">
                         <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.select_file') }}</label>
                         <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center">
@@ -459,7 +507,7 @@
                             <p class="text-sm text-gray-600 mt-2">{{ $uploadedFile->getClientOriginalName() }}</p>
                         @endif
                     </div>
-                    
+
                     <div class="flex items-center justify-end gap-3">
                         <button wire:click="closeUploadModal" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition font-semibold">
                             {{ __('documents.cancel') }}
@@ -479,15 +527,15 @@
         <div class="fixed inset-0 z-50 overflow-y-auto">
             <div class="flex items-center justify-center min-h-screen px-4">
                 <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" wire:click="closeCreateFileModal"></div>
-                
+
                 <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
                     <h3 class="text-xl font-bold text-gray-900 mb-4">
                         <i class="fa-solid fa-file-circle-plus text-purple-500 {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.create_file') }}
                     </h3>
-                    
+
                     <p class="text-gray-600 mb-6">{{ __('documents.create_file') }} يتطلب محرر الأكواد. سيتم فتح الصفحة الكاملة.</p>
-                    
+
                     <div class="flex items-center justify-end gap-3">
                         <button wire:click="closeCreateFileModal" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition font-semibold">
                             {{ __('documents.cancel') }}

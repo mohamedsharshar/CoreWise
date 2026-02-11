@@ -192,4 +192,9 @@ return [
     'no_users_added' => 'لم يتم إضافة مستخدمين بعد',
     'save_changes' => 'حفظ التغييرات',
     'continue' => 'متابعة',
+    'select_items' => 'اختر العناصر',
+    'select_users' => 'اختر المستخدمين',
+    'selected' => 'تم اختيار',
+    'select_items_error' => 'الرجاء اختيار ملف أو مجلد واحد على الأقل',
+    'select_users_error' => 'الرجاء اختيار مستخدم واحد على الأقل',
 ];
