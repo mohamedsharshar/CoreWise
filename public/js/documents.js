@@ -462,6 +462,12 @@ function openAccessModal() {
     loadFolderAccess(selectedItem.id);
 }
 
+function openDocumentAccessModal() {
+    if (!selectedItem.id || selectedItem.type !== 'document') return;
+    document.getElementById('access-modal').classList.remove('hidden');
+    loadDocumentAccess(selectedItem.id);
+}
+
 function closeAccessModal() {
     document.getElementById('access-modal').classList.add('hidden');
     accessUsers = [];
@@ -1265,8 +1271,14 @@ async function loadItemDetails(type, id) {
 
     if (type === 'folder') {
         try {
-            const response = await fetch(`/dashboard/folders/${id}/details`);
-            const data = await response.json();
+            const [detailsRes, accessRes] = await Promise.all([
+                fetch(`/dashboard/folders/${id}/details`),
+                fetch(`/dashboard/folders/${id}/access`)
+            ]);
+            
+            const data = await detailsRes.json();
+            const accessData = await accessRes.json();
+            
             if (data.success) {
                 const f = data.folder;
                 const nameEl = document.getElementById('folder-name-preview');
@@ -1283,6 +1295,33 @@ async function loadItemDetails(type, id) {
                 if (fileTypesEl) fileTypesEl.textContent = f.file_types || '-';
                 if (iconEl) iconEl.innerHTML = `<i class="fa-solid fa-folder" style="color: ${f.color || '#00838f'}"></i>`;
 
+                // Show manage access button for folders
+                const folderManageAccessBtn = document.getElementById('folder-manage-access-btn');
+                if (folderManageAccessBtn) {
+                    folderManageAccessBtn.style.display = 'block';
+                }
+
+                // Show shared users
+                if (accessData.success && accessData.access && accessData.access.length > 0) {
+                    const sharedSection = document.getElementById('folder-shared-with-section');
+                    const sharedUsersContainer = document.getElementById('folder-shared-users');
+                    
+                    if (sharedSection && sharedUsersContainer) {
+                        sharedSection.style.display = 'block';
+                        sharedUsersContainer.innerHTML = accessData.access.map(user => `
+                            <div class="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
+                                <img src="${user.avatar || '/images/default-avatar.png'}" 
+                                     alt="${user.name}" 
+                                     class="w-6 h-6 rounded-full border border-gray-200">
+                                <span class="text-xs text-gray-700">${user.name}</span>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    const sharedSection = document.getElementById('folder-shared-with-section');
+                    if (sharedSection) sharedSection.style.display = 'none';
+                }
+
                 if (sidebarFolder) sidebarFolder.classList.remove('hidden');
             }
         } catch (error) {
@@ -1291,8 +1330,14 @@ async function loadItemDetails(type, id) {
         }
     } else if (type === 'document') {
         try {
-            const response = await fetch(`/dashboard/file-manager/${id}/details`);
-            const data = await response.json();
+            const [detailsRes, accessRes] = await Promise.all([
+                fetch(`/dashboard/file-manager/${id}/details`),
+                fetch(`/dashboard/file-manager/${id}/access`)
+            ]);
+            
+            const data = await detailsRes.json();
+            const accessData = await accessRes.json();
+            
             if (data.success) {
                 const d = data.document;
                 const nameEl = document.getElementById('document-name-preview');
@@ -1320,12 +1365,40 @@ async function loadItemDetails(type, id) {
                     downloadLink.href = `/dashboard/file-manager/${id}/download`;
                 }
 
+                // Show/hide buttons based on file type
                 if (editBtn) {
                     if (editableTypes.includes(d.file_type.toLowerCase())) {
                         editBtn.classList.remove('hidden');
                     } else {
                         editBtn.classList.add('hidden');
                     }
+                }
+
+                // Show manage access button for documents
+                const manageAccessBtn = document.getElementById('document-manage-access-btn');
+                if (manageAccessBtn) {
+                    manageAccessBtn.style.display = 'block';
+                }
+
+                // Show shared users
+                if (accessData.success && accessData.users && accessData.users.length > 0) {
+                    const sharedSection = document.getElementById('document-shared-with-section');
+                    const sharedUsersContainer = document.getElementById('document-shared-users');
+                    
+                    if (sharedSection && sharedUsersContainer) {
+                        sharedSection.style.display = 'block';
+                        sharedUsersContainer.innerHTML = accessData.users.map(user => `
+                            <div class="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
+                                <img src="${user.avatar || '/images/default-avatar.png'}" 
+                                     alt="${user.name}" 
+                                     class="w-6 h-6 rounded-full border border-gray-200">
+                                <span class="text-xs text-gray-700">${user.name}</span>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    const sharedSection = document.getElementById('document-shared-with-section');
+                    if (sharedSection) sharedSection.style.display = 'none';
                 }
 
                 if (sidebarDocument) sidebarDocument.classList.remove('hidden');
@@ -2359,11 +2432,39 @@ async function loadFolderAccess(folderId) {
         const data = await response.json();
 
         if (data.success) {
-            accessUsers = data.users || [];
+            accessUsers = (data.access || []).map(user => ({
+                user_id: user.user_id,
+                id: user.user_id,
+                name: user.name,
+                email: user.email,
+                avatar: user.avatar,
+                permission: user.permission || 'view'
+            }));
             renderAccessUsers();
         }
     } catch (error) {
         console.error('Error loading folder access:', error);
+    }
+}
+
+async function loadDocumentAccess(documentId) {
+    try {
+        const response = await fetch(`/dashboard/file-manager/${documentId}/access`);
+        const data = await response.json();
+
+        if (data.success) {
+            accessUsers = (data.users || []).map(user => ({
+                user_id: user.user_id,
+                id: user.user_id,
+                name: user.name,
+                email: user.email,
+                avatar: user.avatar,
+                permission: user.permission || 'view'
+            }));
+            renderAccessUsers();
+        }
+    } catch (error) {
+        console.error('Error loading document access:', error);
     }
 }
 
@@ -2375,9 +2476,10 @@ function renderAccessUsers() {
         <div class="relative group">
             <img src="${user.avatar || '/images/default-avatar.png'}"
                  alt="${user.name}"
-                 class="w-10 h-10 rounded-full border-2 border-white shadow-sm">
+                 class="w-10 h-10 rounded-full border-2 border-white shadow-sm"
+                 title="${user.name} (${user.email})">
             <button type="button"
-                    onclick="removeAccessUser(${user.id})"
+                    onclick="removeAccessUser(${user.user_id || user.id})"
                     class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs hidden group-hover:flex items-center justify-center">
                 <i class="fa-solid fa-times"></i>
             </button>
@@ -2395,10 +2497,14 @@ function removeAccessUser(userId) {
 }
 
 async function saveAccess() {
-    if (!selectedItem.id || selectedItem.type !== 'folder') return;
+    if (!selectedItem.id) return;
+
+    const url = selectedItem.type === 'folder' 
+        ? `/dashboard/folders/${selectedItem.id}/access`
+        : `/dashboard/file-manager/${selectedItem.id}/access`;
 
     try {
-        const response = await fetch(`/dashboard/folders/${selectedItem.id}/access`, {
+        const response = await fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

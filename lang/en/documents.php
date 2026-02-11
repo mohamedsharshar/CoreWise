@@ -22,6 +22,9 @@ return [
     'share' => 'Share',
     'manage_access' => 'Manage Access',
     'double_click_to_open' => 'Double click to open',
+    'shared' => 'Shared',
+    'shared_with' => 'Shared with',
+    'access_description' => 'Add users to share this item with them. When sharing a folder, all files inside will be automatically shared.',
 
     // Sorting
     'newest_first' => 'Newest First',
@@ -158,7 +161,7 @@ return [
     'folder_empty' => 'Folder is empty and has no files to download',
     'zip_create_error' => 'Error creating ZIP file',
     'save_success' => 'Saved successfully',
-    
+
     // Additional translations
     'no_items' => 'No items found',
     'create_first' => 'Create your first folder or upload a file to get started',
@@ -177,4 +180,10 @@ return [
     'select_destination' => 'Select destination folder',
     'root_folder' => 'Root Folder (No folder)',
     'select_folder' => 'Please select a folder',
+
+    // Sharing
+    'no_shared_users' => 'This item is not shared with anyone',
+    'share_success' => 'Shared successfully',
+    'share_removed' => 'Share removed successfully',
+    'permission_updated' => 'Permission updated successfully',
 ];

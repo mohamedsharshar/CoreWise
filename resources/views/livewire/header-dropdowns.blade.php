@@ -40,10 +40,10 @@
                          id="dashboard-avatar-menu"
                          alt="{{ Auth::user()->name }}"
                          loading="lazy"
-                         class="w-8 h-8 rounded-full object-cover">
-                    <div>
-                        <p class="font-bold text-gray-800 text-sm">{{ Auth::user()->name }}</p>
-                        <p class="text-xs text-gray-400">{{ Auth::user()->email }}</p>
+                         class="w-8 h-8 rounded-full object-cover shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-gray-800 text-sm truncate">{{ Auth::user()->name }}</p>
+                        <p class="text-xs text-gray-400 truncate" title="{{ Auth::user()->email }}">{{ Auth::user()->email }}</p>
                     </div>
                 </div>
                 <a href="{{ route('profile.index') }}" class="block px-4 py-2 text-sm hover:bg-gray-100">

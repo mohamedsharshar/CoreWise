@@ -50,6 +50,24 @@ class Document extends Model
         return $this->hasMany(DocumentLog::class);
     }
 
+    /**
+     * Get the access permissions for this document.
+     */
+    public function accessPermissions()
+    {
+        return $this->hasMany(DocumentAccess::class, 'document_id');
+    }
+
+    /**
+     * Get users who have access to this document.
+     */
+    public function sharedUsers()
+    {
+        return $this->belongsToMany(User::class, 'document_access', 'document_id', 'user_id')
+            ->withPivot('permission', 'granted_by')
+            ->withTimestamps();
+    }
+
     // Log an action on this document
     public function logAction(string $action, ?string $description = null, ?array $oldValues = null, ?array $newValues = null): void
     {

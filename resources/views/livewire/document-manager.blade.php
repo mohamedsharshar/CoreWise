@@ -113,11 +113,22 @@
                         </div>
 
                         <div class="mt-2 flex gap-2 opacity-0 group-hover:opacity-100 transition">
+                            <button wire:click="openShareModal('folder', {{ $folder->id }})"
+                                    class="flex-1 text-xs px-2 py-1 bg-indigo-100 text-indigo-600 rounded hover:bg-indigo-200"
+                                    title="{{ __('documents.manage_access') }}">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </button>
                             <button wire:click="confirmDelete('folder', {{ $folder->id }})"
                                     class="flex-1 text-xs px-2 py-1 bg-red-100 text-red-600 rounded hover:bg-red-200">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
+                        @if($folder->sharedUsers && $folder->sharedUsers->count() > 0)
+                            <div class="mt-2 flex items-center gap-1">
+                                <i class="fa-solid fa-users text-indigo-500 text-xs"></i>
+                                <span class="text-xs text-gray-500">{{ __('documents.shared_with') }}: {{ $folder->sharedUsers->count() }}</span>
+                            </div>
+                        @endif
                     </div>
                 @endforeach
             </div>
@@ -162,6 +173,12 @@
                                     <i class="fa-solid fa-edit"></i> {{ __('documents.edit') }}
                                 </button>
                             @endif
+
+                            <button wire:click="openShareModal('document', {{ $document->id }})"
+                                    class="flex-1 text-xs px-2 py-1 bg-indigo-100 text-indigo-600 rounded hover:bg-indigo-200"
+                                    title="{{ __('documents.manage_access') }}">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </button>
 
                             <button wire:click="openMoveModal({{ $document->id }})"
                                     class="flex-1 text-xs px-2 py-1 bg-purple-100 text-purple-600 rounded hover:bg-purple-200"
@@ -385,6 +402,119 @@
                     <button wire:click="moveToSelectedFolder"
                             class="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700">
                         {{ __('documents.move') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Share/Access Modal --}}
+    @if($showShareModal)
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+             wire:click.self="closeShareModal">
+            <div class="bg-white rounded-lg p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-share-nodes text-indigo-600"></i>
+                        {{ __('documents.manage_access') }}
+                    </h3>
+                    <button wire:click="closeShareModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
+                </div>
+
+                @if($sharingItem)
+                    <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                        <div class="flex items-center gap-3">
+                            @if($sharingType === 'folder')
+                                <i class="fa-solid fa-folder text-3xl" style="color: {{ $sharingItem->color ?? '#00838f' }}"></i>
+                            @else
+                                <div class="text-3xl">
+                                    @include('documents.partials.file-icon', ['type' => $sharingItem->file_type ?? 'file'])
+                                </div>
+                            @endif
+                            <div>
+                                <p class="font-medium">{{ $sharingItem->name }}</p>
+                                <p class="text-xs text-gray-500">{{ $sharingType === 'folder' ? __('documents.folder') : __('documents.file') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                <p class="text-sm text-gray-600 mb-4">{{ __('documents.access_description') }}</p>
+
+                {{-- Search Users --}}
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">{{ __('documents.add_user') }}</label>
+                    <div class="relative">
+                        <input type="text"
+                               wire:model.live.debounce.300ms="searchUserQuery"
+                               class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                               placeholder="{{ __('documents.search_users_placeholder') }}">
+                        <i class="fa-solid fa-search absolute {{ app()->getLocale() == 'ar' ? 'left-3' : 'right-3' }} top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+
+                    {{-- Search Results --}}
+                    @if($searchUserQuery && $searchResults && count($searchResults) > 0)
+                        <div class="mt-2 border rounded-lg max-h-40 overflow-y-auto">
+                            @foreach($searchResults as $user)
+                                <button wire:click="addUserAccess({{ $user->id }})"
+                                        class="w-full flex items-center gap-3 p-3 hover:bg-gray-50 transition text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
+                                    <img src="{{ $user->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random' }}"
+                                         alt="{{ $user->name }}"
+                                         class="w-8 h-8 rounded-full">
+                                    <div>
+                                        <p class="font-medium text-sm">{{ $user->name }}</p>
+                                        <p class="text-xs text-gray-500">{{ $user->email }}</p>
+                                    </div>
+                                    <i class="fa-solid fa-plus {{ app()->getLocale() == 'ar' ? 'mr-auto' : 'ml-auto' }} text-indigo-600"></i>
+                                </button>
+                            @endforeach
+                        </div>
+                    @elseif($searchUserQuery && (!$searchResults || count($searchResults) === 0))
+                        <p class="text-sm text-gray-500 mt-2 text-center py-2">{{ __('documents.no_users_found') }}</p>
+                    @endif
+                </div>
+
+                {{-- Current Shared Users --}}
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">{{ __('documents.shared_with') }}</label>
+                    @if($sharedUsers && count($sharedUsers) > 0)
+                        <div class="space-y-2">
+                            @foreach($sharedUsers as $access)
+                                <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                                    <img src="{{ $access->user->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($access->user->name) . '&background=random' }}"
+                                         alt="{{ $access->user->name }}"
+                                         class="w-10 h-10 rounded-full">
+                                    <div class="flex-1">
+                                        <p class="font-medium text-sm">{{ $access->user->name }}</p>
+                                        <p class="text-xs text-gray-500">{{ $access->user->email }}</p>
+                                    </div>
+                                    <select wire:change="updateUserPermission({{ $access->id }}, $event.target.value)"
+                                            class="text-sm border rounded-md px-2 py-1 focus:ring-2 focus:ring-indigo-500">
+                                        <option value="view" {{ $access->permission === 'view' ? 'selected' : '' }}>{{ __('documents.can_view') }}</option>
+                                        <option value="edit" {{ $access->permission === 'edit' ? 'selected' : '' }}>{{ __('documents.can_edit') }}</option>
+                                    </select>
+                                    <button wire:click="removeUserAccess({{ $access->id }})"
+                                            class="text-red-500 hover:text-red-700 transition p-1"
+                                            title="{{ __('documents.delete') }}">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-center py-6 text-gray-500 bg-gray-50 rounded-lg">
+                            <i class="fa-solid fa-users text-3xl mb-2 opacity-50"></i>
+                            <p class="text-sm">{{ __('documents.no_shared_users') }}</p>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t">
+                    <button wire:click="closeShareModal"
+                            class="px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 transition">
+                        {{ __('documents.close') }}
                     </button>
                 </div>
             </div>

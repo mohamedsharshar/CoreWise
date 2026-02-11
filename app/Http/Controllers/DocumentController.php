@@ -296,6 +296,110 @@ class DocumentController extends Controller
     }
 
     /**
+     * Replace document file with new version.
+     */
+    public function replace(Request $request, Document $document): JsonResponse
+    {
+        // Check if user owns the document
+        if ($document->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('profile.unauthorized'),
+            ], 403);
+        }
+
+        $request->validate([
+            'file' => [
+                'required',
+                'file',
+                'max:10240', // 10MB
+                'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,gif,webp,txt,zip,rar',
+            ],
+            'change_notes' => 'nullable|string|max:500',
+        ]);
+
+        try {
+            $file = $request->file('file');
+            $user = Auth::user();
+
+            // Store old values for logging
+            $oldValues = [
+                'file_name' => $document->file_name,
+                'file_path' => $document->file_path,
+                'file_size' => $document->file_size,
+                'version' => $document->version,
+            ];
+
+            // Create new version of the document
+            $newVersion = $document->version + 1;
+            
+            // Generate unique filename
+            $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+
+            // Store new file
+            $path = $file->storeAs(
+                'documents/' . $user->id,
+                $fileName,
+                'public'
+            );
+
+            // Update document record
+            $document->update([
+                'file_name' => $file->getClientOriginalName(),
+                'file_path' => $path,
+                'file_type' => strtolower($file->getClientOriginalExtension()),
+                'file_size' => $file->getSize(),
+                'mime_type' => $file->getMimeType(),
+                'version' => $newVersion,
+            ]);
+
+            // Store new values for logging
+            $newValues = [
+                'file_name' => $document->file_name,
+                'file_path' => $document->file_path,
+                'file_size' => $document->file_size,
+                'version' => $document->version,
+            ];
+
+            // Log the replacement
+            $changeNotes = $request->change_notes ? ' - ' . $request->change_notes : '';
+            $document->logAction(
+                'replaced',
+                'File replaced by ' . $user->name . ' (v' . $oldValues['version'] . ' → v' . $newVersion . ')' . $changeNotes,
+                $oldValues,
+                $newValues
+            );
+
+            // Delete old file (optional - you might want to keep it for version history)
+            if (Storage::disk('public')->exists($oldValues['file_path'])) {
+                Storage::disk('public')->delete($oldValues['file_path']);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => __('profile.file_replaced'),
+                'document' => [
+                    'id' => $document->id,
+                    'name' => $document->name,
+                    'file_name' => $document->file_name,
+                    'version' => $document->version,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Document replace error: ' . $e->getMessage(), [
+                'user_id' => Auth::id(),
+                'document_id' => $document->id,
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => __('profile.replace_error'),
+            ], 500);
+        }
+    }
+
+    /**
      * HR: View all document logs (audit trail)
      */
     public function hrLogs(Request $request)

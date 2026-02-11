@@ -22,6 +22,9 @@ return [
     'share' => 'مشاركة',
     'manage_access' => 'إدارة الصلاحيات',
     'double_click_to_open' => 'اضغط مرتين للفتح',
+    'shared' => 'مشترك',
+    'shared_with' => 'مشترك مع',
+    'access_description' => 'أضف مستخدمين لمشاركة هذا العنصر معهم. عند مشاركة مجلد، سيتم مشاركة جميع الملفات بداخله تلقائياً.',
 
     // Sorting
     'newest_first' => 'الأحدث أولاً',
@@ -158,7 +161,7 @@ return [
     'folder_empty' => 'المجلد فارغ ولا يحتوي على ملفات للتحميل',
     'zip_create_error' => 'حدث خطأ أثناء إنشاء ملف الضغط',
     'save_success' => 'تم الحفظ بنجاح',
-    
+
     // Additional translations
     'no_items' => 'لا توجد عناصر',
     'create_first' => 'أنشئ أول مجلد أو ارفع ملف للبدء',
@@ -177,4 +180,16 @@ return [
     'select_destination' => 'اختر المجلد الوجهة',
     'root_folder' => 'المجلد الرئيسي (بدون مجلد)',
     'select_folder' => 'الرجاء اختيار مجلد',
+
+    // Sharing
+    'no_shared_users' => 'لم تتم مشاركة هذا العنصر مع أي مستخدم',
+    'share_success' => 'تمت المشاركة بنجاح',
+    'share_removed' => 'تم إلغاء المشاركة بنجاح',
+    'permission_updated' => 'تم تحديث الصلاحية بنجاح',
+    'add_users' => 'إضافة مستخدمين',
+    'search_by_email' => 'ابحث بالبريد الإلكتروني أو الاسم...',
+    'users_with_access' => 'المستخدمون الذين لديهم صلاحية',
+    'no_users_added' => 'لم يتم إضافة مستخدمين بعد',
+    'save_changes' => 'حفظ التغييرات',
+    'continue' => 'متابعة',
 ];

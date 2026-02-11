@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Management Debug Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6 text-gray-800">Access Management Debug Test</h1>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Test Results</h2>
+            <div id="test-results" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Manual Tests</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <button onclick="testButton()" class="w-full px-4 py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition font-semibold text-sm">
+                        <i class="fa-solid fa-users mr-2"></i>Test Button (Click Me)
+                    </button>
+                </div>
+
+                <div>
+                    <button onclick="testModal()" class="w-full px-4 py-2.5 bg-purple-500 text-white rounded-xl hover:bg-purple-600 transition font-semibold text-sm">
+                        <i class="fa-solid fa-eye mr-2"></i>Test Modal
+                    </button>
+                </div>
+
+                <div>
+                    <button onclick="testAvatars()" class="w-full px-4 py-2.5 bg-green-500 text-white rounded-xl hover:bg-green-600 transition font-semibold text-sm">
+                        <i class="fa-solid fa-user mr-2"></i>Test Avatar Display
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Modal -->
+        <div id="test-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+            <div class="flex items-start justify-center min-h-screen pt-20 px-4">
+                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeTestModal()"></div>
+                <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">Test Modal</h3>
+                        <button onclick="closeTestModal()" class="text-gray-400 hover:text-gray-600">
+                            <i class="fa-solid fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <input type="email" id="test-search" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 text-sm" placeholder="test@example.com">
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 mb-6" id="test-avatars">
+                        <button type="button" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-teal-400 rounded-full hover:border-indigo-500 transition">
+                            <i class="fa-solid fa-plus text-teal-400"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button type="button" onclick="closeTestModal()" class="flex-1 px-6 py-3 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-100 transition font-semibold text-sm">
+                            Cancel
+                        </button>
+                        <button type="button" onclick="alert('Save clicked!')" class="flex-1 px-6 py-3 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition font-semibold text-sm">
+                            Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Run tests on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            runTests();
+        });
+
+        function runTests() {
+            const results = document.getElementById('test-results');
+            results.innerHTML = '';
+
+            const tests = [
+                {
+                    name: 'Tailwind CSS Loaded',
+                    test: () => {
+                        const el = document.createElement('div');
+                        el.className = 'hidden';
+                        document.body.appendChild(el);
+                        const isHidden = window.getComputedStyle(el).display === 'none';
+                        document.body.removeChild(el);
+                        return isHidden;
+                    }
+                },
+                {
+                    name: 'Font Awesome Loaded',
+                    test: () => {
+                        const el = document.createElement('i');
+                        el.className = 'fa-solid fa-check';
+                        document.body.appendChild(el);
+                        const hasIcon = window.getComputedStyle(el, ':before').content !== 'none';
+                        document.body.removeChild(el);
+                        return hasIcon;
+                    }
+                },
+                {
+                    name: 'Button Styling Works',
+                    test: () => {
+                        const btn = document.createElement('button');
+                        btn.className = 'bg-indigo-500 text-white px-4 py-2';
+                        document.body.appendChild(btn);
+                        const bgColor = window.getComputedStyle(btn).backgroundColor;
+                        document.body.removeChild(btn);
+                        return bgColor.includes('99') || bgColor.includes('102'); // indigo-500
+                    }
+                },
+                {
+                    name: 'Modal Can Be Shown',
+                    test: () => {
+                        const modal = document.getElementById('test-modal');
+                        return modal !== null;
+                    }
+                },
+                {
+                    name: 'JavaScript Functions Work',
+                    test: () => {
+                        return typeof testButton === 'function' && 
+                               typeof testModal === 'function' && 
+                               typeof testAvatars === 'function';
+                    }
+                }
+            ];
+
+            tests.forEach(test => {
+                const passed = test.test();
+                const resultDiv = document.createElement('div');
+                resultDiv.className = `flex items-center gap-2 p-3 rounded-lg ${passed ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`;
+                resultDiv.innerHTML = `
+                    <i class="fa-solid fa-${passed ? 'check-circle' : 'times-circle'}"></i>
+                    <span class="font-semibold">${test.name}</span>
+                    <span class="ml-auto text-sm">${passed ? 'PASS' : 'FAIL'}</span>
+                `;
+                results.appendChild(resultDiv);
+            });
+        }
+
+        function testButton() {
+            alert('Button clicked successfully! ✅\n\nThis means:\n- JavaScript is working\n- Event handlers are working\n- Button is clickable');
+        }
+
+        function testModal() {
+            const modal = document.getElementById('test-modal');
+            modal.classList.remove('hidden');
+        }
+
+        function closeTestModal() {
+            const modal = document.getElementById('test-modal');
+            modal.classList.add('hidden');
+        }
+
+        function testAvatars() {
+            const container = document.getElementById('test-avatars');
+            const avatars = [
+                { name: 'User 1', avatar: 'https://ui-avatars.com/api/?name=User+1&background=6366f1&color=fff' },
+                { name: 'User 2', avatar: 'https://ui-avatars.com/api/?name=User+2&background=8b5cf6&color=fff' },
+                { name: 'User 3', avatar: 'https://ui-avatars.com/api/?name=User+3&background=ec4899&color=fff' }
+            ];
+
+            let html = avatars.map(user => `
+                <div class="relative group">
+                    <img src="${user.avatar}"
+                         alt="${user.name}"
+                         class="w-10 h-10 rounded-full border-2 border-white shadow-sm">
+                    <button type="button"
+                            onclick="this.parentElement.remove()"
+                            class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs hidden group-hover:flex items-center justify-center">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            html += `<button type="button" onclick="alert('Add user clicked!')" class="flex items-center justify-center w-10 h-10 border-2 border-dashed border-teal-400 rounded-full hover:border-indigo-500 transition"><i class="fa-solid fa-plus text-teal-400"></i></button>`;
+
+            container.innerHTML = html;
+            alert('Avatars added! ✅\n\nHover over them to see the remove button.');
+        }
+
+        // Log to console
+        console.log('🔍 Debug Test Page Loaded');
+        console.log('✅ All test functions are available');
+        console.log('📝 Check the test results above');
+    </script>
+</body>
+</html>

@@ -23,7 +23,7 @@
                     <i class="fa-solid fa-circle-check"></i>
                     {{ __('attendance.' . $todayAttendance->status) }}
                 </span>
-                
+
                 @if($todayAttendance->status === 'late')
                     <span class="text-amber-600 font-semibold">
                         <i class="fa-solid fa-clock"></i>
@@ -31,7 +31,7 @@
                     </span>
                 @endif
             </div>
-            
+
             {{-- Time Info --}}
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 bg-green-50 rounded-xl">
@@ -40,14 +40,14 @@
                         {{ $todayAttendance->check_in_time ? $todayAttendance->check_in_time->format('h:i A') : '--:--' }}
                     </p>
                 </div>
-                
+
                 <div class="p-4 bg-red-50 rounded-xl">
                     <p class="text-sm text-gray-600 mb-1">{{ __('attendance.check_out_time') }}</p>
                     <p class="text-2xl font-bold text-red-700">
                         {{ $todayAttendance->check_out_time ? $todayAttendance->check_out_time->format('h:i A') : '--:--' }}
                     </p>
                 </div>
-                
+
                 <div class="p-4 bg-purple-50 rounded-xl">
                     <p class="text-sm text-gray-600 mb-1 flex items-center gap-2">
                         {{ __('attendance.logged_time') }}
@@ -67,7 +67,7 @@
                     </p>
                 </div>
             </div>
-            
+
             {{-- Total Hours --}}
             @if($todayAttendance->check_out_time)
                 <div class="p-4 bg-blue-50 rounded-xl">
@@ -92,7 +92,7 @@
                     </p>
                 </div>
             @endif
-            
+
             {{-- Action Button --}}
             @if(!$todayAttendance->check_out_time)
                 <button wire:click="checkOut" wire:loading.attr="disabled" class="w-full bg-red-500 text-white py-4 rounded-xl font-bold text-lg hover:bg-red-600 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
@@ -111,19 +111,19 @@
                         <i class="fa-solid fa-check-circle text-4xl text-green-500 mb-2"></i>
                         <p class="text-gray-600 font-semibold">{{ __('attendance.checked_out') }}</p>
                     </div>
-                    
+
                     @if($canCancelCheckout)
-                        <div id="cancel-checkout-container" class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4" 
+                        <div id="cancel-checkout-container" class="bg-amber-100 border-2 border-amber-400 rounded-xl p-4 shadow-md"
                              data-checkout-time="{{ $todayAttendance->check_out_time }}">
                             <div class="flex items-center justify-between mb-3">
                                 <div class="flex items-center gap-2">
-                                    <i class="fa-solid fa-clock text-amber-600"></i>
-                                    <span class="text-sm text-amber-700 font-semibold">
+                                    <i class="fa-solid fa-clock text-amber-700"></i>
+                                    <span class="text-sm text-amber-900 font-bold">
                                         <span id="countdown-timer">{{ $minutesRemaining }}</span> {{ __('attendance.minutes_remaining') }}
                                     </span>
                                 </div>
                             </div>
-                            <button wire:click="openCancelModal" wire:loading.attr="disabled" class="w-full bg-amber-500 text-white py-3 rounded-lg font-semibold hover:bg-amber-600 transition disabled:opacity-50">
+                            <button wire:click="openCancelModal" wire:loading.attr="disabled" class="w-full bg-amber-600 text-white py-3 rounded-lg font-bold hover:bg-amber-700 transition disabled:opacity-50 shadow-sm">
                                 <span wire:loading.remove wire:target="openCancelModal">
                                     <i class="fa-solid fa-rotate-left {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                                     {{ __('attendance.cancel_checkout') }}
@@ -133,46 +133,46 @@
                                 </span>
                             </button>
                         </div>
-                        
+
                         <script>
                             // Real-time countdown for cancel checkout
                             (function() {
                                 const container = document.getElementById('cancel-checkout-container');
                                 if (!container) return;
-                                
+
                                 const checkoutTime = new Date(container.dataset.checkoutTime);
                                 const countdownElement = document.getElementById('countdown-timer');
-                                
+
                                 function updateCountdown() {
                                     const now = new Date();
                                     const diffInMs = now.getTime() - checkoutTime.getTime();
                                     const totalSecondsPassed = Math.floor(diffInMs / 1000);
-                                    
+
                                     // Calculate remaining time (30 minutes = 1800 seconds)
                                     const totalSecondsRemaining = 1800 - totalSecondsPassed;
-                                    
+
                                     if (totalSecondsRemaining <= 0) {
                                         // Time's up - hide the cancel button
                                         container.style.display = 'none';
                                         clearInterval(countdownInterval);
-                                        
+
                                         // Refresh the component to update state
                                         @this.call('loadAttendance');
                                         return;
                                     }
-                                    
+
                                     // Calculate minutes and seconds remaining
                                     const minutesRemaining = Math.floor(totalSecondsRemaining / 60);
                                     const secondsRemaining = totalSecondsRemaining % 60;
-                                    
+
                                     // Display format: "29:45" (minutes:seconds)
-                                    countdownElement.textContent = minutesRemaining + ':' + 
+                                    countdownElement.textContent = minutesRemaining + ':' +
                                         (secondsRemaining < 10 ? '0' : '') + secondsRemaining;
                                 }
-                                
+
                                 // Update immediately
                                 updateCountdown();
-                                
+
                                 // Update every second
                                 const countdownInterval = setInterval(updateCountdown, 1000);
                             })();
@@ -189,7 +189,7 @@
             </div>
             <h3 class="text-xl font-bold text-gray-800 mb-2">{{ __('attendance.not_checked_in_yet') }}</h3>
             <p class="text-gray-600 mb-6">{{ __('attendance.work_schedule') }}: {{ \App\Models\AttendanceSetting::getValue('work_start_time', '09:00') }} - {{ \App\Models\AttendanceSetting::getValue('work_end_time', '17:00') }}</p>
-            
+
             <button wire:click="checkIn" wire:loading.attr="disabled" class="px-8 py-4 bg-[#00838f] text-white rounded-xl font-bold text-lg hover:bg-[#006064] transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
                 <span wire:loading.remove wire:target="checkIn">
                     <i class="fa-solid fa-right-to-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
@@ -205,7 +205,7 @@
 
     {{-- Cancel Checkout Modal --}}
     @if($showCancelModal)
-        <div class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" 
+        <div class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
              wire:click.self="closeCancelModal"
              id="cancel-modal-overlay">
             <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full transform transition-all" @click.stop>
@@ -226,7 +226,7 @@
 
                 {{-- Modal Body --}}
                 <div class="p-6">
-                    <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-6" 
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-6"
                          data-checkout-time="{{ $todayAttendance->check_out_time }}">
                         <div class="flex items-start gap-3">
                             <i class="fa-solid fa-info-circle text-2xl text-amber-600 mt-1"></i>
@@ -260,49 +260,49 @@
                 </div>
             </div>
         </div>
-        
+
         <script>
             // Real-time countdown in modal
             (function() {
                 const modalOverlay = document.getElementById('cancel-modal-overlay');
                 if (!modalOverlay) return;
-                
+
                 const infoBox = modalOverlay.querySelector('[data-checkout-time]');
                 if (!infoBox) return;
-                
+
                 const checkoutTime = new Date(infoBox.dataset.checkoutTime);
                 const modalCountdownElement = document.getElementById('modal-countdown-timer');
-                
+
                 function updateModalCountdown() {
                     const now = new Date();
                     const diffInMs = now.getTime() - checkoutTime.getTime();
                     const totalSecondsPassed = Math.floor(diffInMs / 1000);
-                    
+
                     // Calculate remaining time (30 minutes = 1800 seconds)
                     const totalSecondsRemaining = 1800 - totalSecondsPassed;
-                    
+
                     if (totalSecondsRemaining <= 0) {
                         // Time's up - close modal
                         @this.call('closeCancelModal');
                         clearInterval(modalCountdownInterval);
                         return;
                     }
-                    
+
                     // Calculate minutes and seconds remaining
                     const minutesRemaining = Math.floor(totalSecondsRemaining / 60);
                     const secondsRemaining = totalSecondsRemaining % 60;
-                    
+
                     // Display format: "29:45" (minutes:seconds)
-                    modalCountdownElement.textContent = minutesRemaining + ':' + 
+                    modalCountdownElement.textContent = minutesRemaining + ':' +
                         (secondsRemaining < 10 ? '0' : '') + secondsRemaining;
                 }
-                
+
                 // Update immediately
                 updateModalCountdown();
-                
+
                 // Update every second
                 const modalCountdownInterval = setInterval(updateModalCountdown, 1000);
-                
+
                 // Clean up when modal is closed
                 modalOverlay.addEventListener('click', function(e) {
                     if (e.target === modalOverlay) {
@@ -317,32 +317,32 @@
     @if($todayAttendance && !$todayAttendance->check_out_time)
         <script>
             const checkInTime = @json($todayAttendance->check_in_time);
-            
+
             function updateLiveHours() {
                 if (!checkInTime) return;
-                
+
                 const checkIn = new Date(checkInTime);
                 const now = new Date();
-                
+
                 const diffInMs = now.getTime() - checkIn.getTime();
                 const totalSeconds = Math.floor(diffInMs / 1000);
-                
+
                 const hours = Math.floor(totalSeconds / 3600);
                 const minutes = Math.floor((totalSeconds % 3600) / 60);
                 const seconds = totalSeconds % 60;
-                
+
                 const hoursDisplay = document.getElementById('hours-display');
                 const minutesDisplay = document.getElementById('minutes-display');
                 const secondsDisplay = document.getElementById('seconds-display');
-                
+
                 if (hoursDisplay) hoursDisplay.textContent = hours;
                 if (minutesDisplay) minutesDisplay.textContent = minutes;
                 if (secondsDisplay) secondsDisplay.textContent = seconds;
             }
-            
+
             updateLiveHours();
             setInterval(updateLiveHours, 1000);
-            
+
             // Refresh logged time every minute to catch task timer updates
             setInterval(function() {
                 @this.call('loadAttendance');

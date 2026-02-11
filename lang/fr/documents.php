@@ -22,6 +22,9 @@ return [
     'share' => 'Partager',
     'manage_access' => 'Gérer l\'accès',
     'double_click_to_open' => 'Double-cliquez pour ouvrir',
+    'shared' => 'Partagé',
+    'shared_with' => 'Partagé avec',
+    'access_description' => 'Ajoutez des utilisateurs pour partager cet élément avec eux. Lors du partage d\'un dossier, tous les fichiers à l\'intérieur seront automatiquement partagés.',
 
     // Sorting
     'newest_first' => 'Plus récent',

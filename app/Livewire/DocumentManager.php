@@ -6,6 +6,8 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Document;
 use App\Models\DocumentFolder;
+use App\Models\DocumentAccess;
+use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -46,6 +48,15 @@ class DocumentManager extends Component
     public $showMoveModal = false;
     public $movingDocumentId;
     public $targetFolderId;
+
+    // Share/Access data
+    public $showShareModal = false;
+    public $sharingType; // 'folder' or 'document'
+    public $sharingItemId;
+    public $sharingItem;
+    public $searchUserQuery = '';
+    public $searchResults = [];
+    public $sharedUsers = [];
 
     // Sort/Filter
     public $sortBy = 'newest';
@@ -93,12 +104,14 @@ class DocumentManager extends Component
         $this->folders = DocumentFolder::where('user_id', auth()->id())
             ->where('parent_id', $this->currentFolderId)
             ->withCount('documents')
+            ->with('sharedUsers')
             ->orderBy('is_system', 'desc')
             ->orderBy($sortColumn, $sortDirection)
             ->get();
 
         $this->documents = Document::where('user_id', auth()->id())
             ->where('folder_id', $this->currentFolderId)
+            ->with('sharedUsers')
             ->orderBy($sortColumn, $sortDirection)
             ->get();
     }
@@ -342,6 +355,139 @@ class DocumentManager extends Component
 
         $this->moveDocument($this->movingDocumentId, $this->targetFolderId);
         $this->closeMoveModal();
+    }
+
+    // Share/Access operations
+    public function openShareModal($type, $id)
+    {
+        $this->sharingType = $type;
+        $this->sharingItemId = $id;
+
+        if ($type === 'folder') {
+            $this->sharingItem = DocumentFolder::findOrFail($id);
+            if ($this->sharingItem->user_id !== auth()->id()) {
+                abort(403);
+            }
+            $this->sharedUsers = DocumentAccess::where('folder_id', $id)
+                ->with('user')
+                ->get();
+        } else {
+            $this->sharingItem = Document::findOrFail($id);
+            if ($this->sharingItem->user_id !== auth()->id()) {
+                abort(403);
+            }
+            $this->sharedUsers = DocumentAccess::where('document_id', $id)
+                ->with('user')
+                ->get();
+        }
+
+        $this->showShareModal = true;
+    }
+
+    public function closeShareModal()
+    {
+        $this->showShareModal = false;
+        $this->reset(['sharingType', 'sharingItemId', 'sharingItem', 'searchUserQuery', 'searchResults', 'sharedUsers']);
+    }
+
+    public function updatedSearchUserQuery()
+    {
+        if (strlen($this->searchUserQuery) >= 2) {
+            $existingUserIds = $this->sharedUsers->pluck('user_id')->toArray();
+            $existingUserIds[] = auth()->id(); // Exclude current user
+
+            $this->searchResults = User::where(function ($query) {
+                    $query->where('name', 'like', '%' . $this->searchUserQuery . '%')
+                          ->orWhere('email', 'like', '%' . $this->searchUserQuery . '%');
+                })
+                ->whereNotIn('id', $existingUserIds)
+                ->limit(10)
+                ->get();
+        } else {
+            $this->searchResults = [];
+        }
+    }
+
+    public function addUserAccess($userId)
+    {
+        $user = User::findOrFail($userId);
+
+        $accessData = [
+            'user_id' => $userId,
+            'granted_by' => auth()->id(),
+            'permission' => 'view', // Default permission
+        ];
+
+        if ($this->sharingType === 'folder') {
+            $accessData['folder_id'] = $this->sharingItemId;
+        } else {
+            $accessData['document_id'] = $this->sharingItemId;
+        }
+
+        DocumentAccess::create($accessData);
+
+        // Refresh shared users list
+        $this->refreshSharedUsers();
+        $this->searchUserQuery = '';
+        $this->searchResults = [];
+
+        session()->flash('success', __('documents.access_updated'));
+    }
+
+    public function updateUserPermission($accessId, $permission)
+    {
+        $access = DocumentAccess::findOrFail($accessId);
+
+        // Verify ownership
+        if ($this->sharingType === 'folder') {
+            $item = DocumentFolder::findOrFail($access->folder_id);
+        } else {
+            $item = Document::findOrFail($access->document_id);
+        }
+
+        if ($item->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $access->update(['permission' => $permission]);
+
+        session()->flash('success', __('documents.access_updated'));
+    }
+
+    public function removeUserAccess($accessId)
+    {
+        $access = DocumentAccess::findOrFail($accessId);
+
+        // Verify ownership
+        if ($this->sharingType === 'folder') {
+            $item = DocumentFolder::findOrFail($access->folder_id);
+        } else {
+            $item = Document::findOrFail($access->document_id);
+        }
+
+        if ($item->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $access->delete();
+
+        // Refresh shared users list
+        $this->refreshSharedUsers();
+
+        session()->flash('success', __('documents.access_updated'));
+    }
+
+    protected function refreshSharedUsers()
+    {
+        if ($this->sharingType === 'folder') {
+            $this->sharedUsers = DocumentAccess::where('folder_id', $this->sharingItemId)
+                ->with('user')
+                ->get();
+        } else {
+            $this->sharedUsers = DocumentAccess::where('document_id', $this->sharingItemId)
+                ->with('user')
+                ->get();
+        }
     }
 
     public function render()

@@ -26,6 +26,9 @@ class DocumentFolderController extends Controller
 
         if ($folderId) {
             $currentFolder = DocumentFolder::where('user_id', $user->id)
+                ->orWhereHas('accessPermissions', function($q) use ($user) {
+                    $q->where('user_id', $user->id);
+                })
                 ->findOrFail($folderId);
             $breadcrumbs = $currentFolder->breadcrumbs;
         }
@@ -50,21 +53,36 @@ class DocumentFolderController extends Controller
                 break;
         }
 
-        // Get folders
-        $folders = DocumentFolder::where('user_id', $user->id)
+        // Get folders - owned by user OR user has access to
+        $folders = DocumentFolder::where(function($query) use ($user) {
+                $query->where('user_id', $user->id)
+                      ->orWhereHas('accessPermissions', function($q) use ($user) {
+                          $q->where('user_id', $user->id);
+                      });
+            })
             ->where('parent_id', $folderId)
             ->orderBy('is_system', 'desc')
             ->orderBy($sortColumn, $sortDirection)
             ->get();
 
-        // Get documents in current folder (or uncategorized if at root)
-        $documents = Document::where('user_id', $user->id)
+        // Get documents - owned by user OR user has access to
+        $documents = Document::where(function($query) use ($user) {
+                $query->where('user_id', $user->id)
+                      ->orWhereHas('accessPermissions', function($q) use ($user) {
+                          $q->where('user_id', $user->id);
+                      });
+            })
             ->where('folder_id', $folderId)
             ->orderBy($sortColumn, $sortDirection)
             ->get();
 
         // Get uncategorized files count
-        $uncategorizedCount = Document::where('user_id', $user->id)
+        $uncategorizedCount = Document::where(function($query) use ($user) {
+                $query->where('user_id', $user->id)
+                      ->orWhereHas('accessPermissions', function($q) use ($user) {
+                          $q->where('user_id', $user->id);
+                      });
+            })
             ->whereNull('folder_id')
             ->count();
 
@@ -230,7 +248,11 @@ class DocumentFolderController extends Controller
      */
     public function show(DocumentFolder $folder): JsonResponse
     {
-        if ($folder->user_id !== Auth::id()) {
+        // Check if user owns the folder OR has access to it
+        $hasAccess = $folder->user_id === Auth::id() || 
+                     $folder->accessPermissions()->where('user_id', Auth::id())->exists();
+
+        if (!$hasAccess) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -250,6 +272,7 @@ class DocumentFolderController extends Controller
                 'created_by' => $folder->creator?->name ?? 'Unknown',
                 'created_at' => $folder->created_at->format('Y/m/d'),
                 'is_system' => $folder->is_system,
+                'is_owner' => $folder->user_id === Auth::id(),
             ],
         ]);
     }
@@ -337,7 +360,11 @@ class DocumentFolderController extends Controller
      */
     public function showDocument(Document $document): JsonResponse
     {
-        if ($document->user_id !== Auth::id()) {
+        // Check if user owns the document OR has access to it
+        $hasAccess = $document->user_id === Auth::id() || 
+                     $document->accessPermissions()->where('user_id', Auth::id())->exists();
+
+        if (!$hasAccess) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -357,6 +384,7 @@ class DocumentFolderController extends Controller
                 'file_icon_color' => $document->file_icon_color,
                 'uploaded_by' => $document->user?->name ?? 'Unknown',
                 'created_at' => $document->created_at->format('Y/m/d'),
+                'is_owner' => $document->user_id === Auth::id(),
             ],
         ]);
     }
@@ -531,11 +559,24 @@ class DocumentFolderController extends Controller
      */
     public function getFolderAccess(DocumentFolder $folder): JsonResponse
     {
-        if ($folder->user_id !== Auth::id()) {
+        // Check if user owns the folder OR has access to it
+        $hasAccess = $folder->user_id === Auth::id() || 
+                     $folder->accessPermissions()->where('user_id', Auth::id())->exists();
+
+        if (!$hasAccess) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
             ], 403);
+        }
+
+        // Only owner can see/manage access list
+        if ($folder->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => true,
+                'access' => [],
+                'is_owner' => false,
+            ]);
         }
 
         $accessList = $folder->accessPermissions()
@@ -547,7 +588,7 @@ class DocumentFolderController extends Controller
                     'user_id' => $access->user_id,
                     'name' => $access->user->name,
                     'email' => $access->user->email,
-                    'avatar' => $access->user->avatar,
+                    'avatar' => $access->user->avatar_url ?? null,
                     'permission' => $access->permission,
                 ];
             });
@@ -555,6 +596,7 @@ class DocumentFolderController extends Controller
         return response()->json([
             'success' => true,
             'access' => $accessList,
+            'is_owner' => true,
         ]);
     }
 
@@ -580,7 +622,10 @@ class DocumentFolderController extends Controller
             // Remove all existing access
             $folder->accessPermissions()->delete();
 
-            // Add new access
+            // Remove all existing access for folder
+            $folder->accessPermissions()->delete();
+
+            // Add new access for folder
             foreach ($request->users as $userData) {
                 \App\Models\DocumentAccess::create([
                     'folder_id' => $folder->id,
@@ -589,6 +634,9 @@ class DocumentFolderController extends Controller
                     'permission' => $userData['permission'],
                 ]);
             }
+
+            // Share all documents in this folder with the same users
+            $this->shareFolderDocuments($folder, $request->users);
 
             return response()->json([
                 'success' => true,
@@ -599,6 +647,45 @@ class DocumentFolderController extends Controller
                 'success' => false,
                 'message' => __('documents.access_update_error'),
             ], 500);
+        }
+    }
+
+    /**
+     * Recursively share all documents in folder and subfolders.
+     */
+    private function shareFolderDocuments(DocumentFolder $folder, array $users): void
+    {
+        // Share all documents in this folder
+        foreach ($folder->documents as $document) {
+            // Remove existing access for this document
+            $document->accessPermissions()->delete();
+            
+            // Add new access
+            foreach ($users as $userData) {
+                \App\Models\DocumentAccess::create([
+                    'document_id' => $document->id,
+                    'user_id' => $userData['user_id'],
+                    'granted_by' => Auth::id(),
+                    'permission' => $userData['permission'],
+                ]);
+            }
+        }
+
+        // Recursively share documents in subfolders
+        foreach ($folder->children as $child) {
+            // Share the subfolder itself
+            $child->accessPermissions()->delete();
+            foreach ($users as $userData) {
+                \App\Models\DocumentAccess::create([
+                    'folder_id' => $child->id,
+                    'user_id' => $userData['user_id'],
+                    'granted_by' => Auth::id(),
+                    'permission' => $userData['permission'],
+                ]);
+            }
+            
+            // Share documents in subfolder
+            $this->shareFolderDocuments($child, $users);
         }
     }
 
@@ -623,7 +710,15 @@ class DocumentFolderController extends Controller
             })
             ->select('id', 'name', 'email', 'avatar')
             ->limit(10)
-            ->get();
+            ->get()
+            ->map(function ($user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'avatar' => $user->avatar_url ?? null,
+                ];
+            });
 
         return response()->json([
             'success' => true,
@@ -918,6 +1013,96 @@ class DocumentFolderController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => __('documents.file_save_error'),
+            ], 500);
+        }
+    }
+
+    /**
+     * Get document access list.
+     */
+    public function getDocumentAccess(Document $document): JsonResponse
+    {
+        // Check if user owns the document OR has access to it
+        $hasAccess = $document->user_id === Auth::id() || 
+                     $document->accessPermissions()->where('user_id', Auth::id())->exists();
+
+        if (!$hasAccess) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        // Only owner can see/manage access list
+        if ($document->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => true,
+                'users' => [],
+                'is_owner' => false,
+            ]);
+        }
+
+        $accessList = $document->accessPermissions()
+            ->with('user:id,name,email,avatar')
+            ->get()
+            ->map(function ($access) {
+                return [
+                    'id' => $access->id,
+                    'user_id' => $access->user_id,
+                    'name' => $access->user->name,
+                    'email' => $access->user->email,
+                    'avatar' => $access->user->avatar_url ?? null,
+                    'permission' => $access->permission,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'users' => $accessList,
+            'is_owner' => true,
+        ]);
+    }
+
+    /**
+     * Update document access.
+     */
+    public function updateDocumentAccess(Request $request, Document $document): JsonResponse
+    {
+        if ($document->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.unauthorized'),
+            ], 403);
+        }
+
+        $request->validate([
+            'users' => 'required|array',
+            'users.*.user_id' => 'required|exists:users,id',
+            'users.*.permission' => 'required|in:view,edit,full',
+        ]);
+
+        try {
+            // Remove all existing access
+            $document->accessPermissions()->delete();
+
+            // Add new access
+            foreach ($request->users as $userData) {
+                \App\Models\DocumentAccess::create([
+                    'document_id' => $document->id,
+                    'user_id' => $userData['user_id'],
+                    'granted_by' => Auth::id(),
+                    'permission' => $userData['permission'],
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => __('documents.access_updated'),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('documents.access_update_error'),
             ], 500);
         }
     }

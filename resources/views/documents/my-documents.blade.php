@@ -69,8 +69,11 @@
                                             <i class="fa-solid fa-download mr-1"></i>
                                             {{ __('profile.download') }}
                                         </a>
-                                        <button onclick="editDocument({{ $document->id }})" class="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-bold transition">
+                                        <button onclick="editDocument({{ $document->id }})" class="px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-bold transition" title="{{ __('profile.edit_info') }}">
                                             <i class="fa-solid fa-edit"></i>
+                                        </button>
+                                        <button onclick="replaceDocument({{ $document->id }})" class="px-3 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg text-sm font-bold transition" title="{{ __('profile.replace_file') }}">
+                                            <i class="fa-solid fa-file-arrow-up"></i>
                                         </button>
                                         <button onclick="deleteDocument({{ $document->id }})" class="px-3 py-2 bg-red-100 hover:bg-red-200 text-red-600 rounded-lg text-sm font-bold transition">
                                             <i class="fa-solid fa-trash"></i>
@@ -196,6 +199,65 @@
                         {{ __('profile.save') }}
                     </button>
                     <button type="button" onclick="closeEditModal()" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold transition">
+                        {{ __('profile.cancel') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Replace File Modal -->
+    <div id="replaceModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4">
+            <div class="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-4 flex items-center justify-between rounded-t-2xl">
+                <h3 class="text-xl font-bold text-white">{{ __('profile.replace_file') }}</h3>
+                <button onclick="closeReplaceModal()" class="text-white hover:text-gray-200 transition">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <form id="replaceForm" class="p-6 space-y-4">
+                @csrf
+                <input type="hidden" name="document_id" id="replaceDocumentId">
+                
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-info-circle text-yellow-600 text-xl mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-yellow-800 mb-1">{{ __('profile.replace_file_warning') }}</h4>
+                            <p class="text-sm text-yellow-700">{{ __('profile.replace_file_description') }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.current_file') }}</label>
+                    <div class="bg-gray-50 rounded-lg p-3 flex items-center gap-3">
+                        <i id="replaceCurrentIcon" class="fa-solid fa-file text-2xl text-gray-400"></i>
+                        <div>
+                            <p id="replaceCurrentName" class="font-bold text-gray-800"></p>
+                            <p id="replaceCurrentSize" class="text-xs text-gray-500"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.new_file') }} * ({{ __('profile.max_10mb') }})</label>
+                    <input type="file" name="file" id="replaceFileInput" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">{{ __('profile.replace_file_note') }}</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.change_notes') }}</label>
+                    <textarea name="change_notes" rows="3" placeholder="{{ __('profile.change_notes_placeholder') }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"></textarea>
+                </div>
+
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="flex-1 bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold transition">
+                        <i class="fa-solid fa-file-arrow-up mr-2"></i>
+                        {{ __('profile.replace') }}
+                    </button>
+                    <button type="button" onclick="closeReplaceModal()" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold transition">
                         {{ __('profile.cancel') }}
                     </button>
                 </div>
@@ -351,6 +413,116 @@ async function deleteDocument(documentId) {
         },
         { type: 'danger', title: '{{ __("profile.delete") }}' }
     );
+}
+
+// Replace Document
+async function replaceDocument(documentId) {
+    try {
+        // Fetch document details
+        const response = await fetch(`/documents/${documentId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            const doc = data.document;
+            
+            // Fill replace form
+            document.getElementById('replaceDocumentId').value = doc.id;
+            document.getElementById('replaceCurrentName').textContent = doc.file_name;
+            document.getElementById('replaceCurrentSize').textContent = doc.file_size;
+            
+            // Update icon
+            const iconEl = document.getElementById('replaceCurrentIcon');
+            iconEl.className = `fa-solid ${getFileIcon(doc.file_type)} text-2xl ${getFileIconColor(doc.file_type)}`;
+            
+            // Open replace modal
+            document.getElementById('replaceModal').style.display = 'flex';
+        } else {
+            showToast('حدث خطأ أثناء تحميل بيانات المستند', 'error');
+        }
+    } catch (error) {
+        console.error('Replace error:', error);
+        showToast('حدث خطأ أثناء تحميل بيانات المستند', 'error');
+    }
+}
+
+function closeReplaceModal() {
+    document.getElementById('replaceModal').style.display = 'none';
+    document.getElementById('replaceForm').reset();
+}
+
+// Replace Form Submit
+document.getElementById('replaceForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const documentId = document.getElementById('replaceDocumentId').value;
+    const formData = new FormData(this);
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>{{ __("profile.replacing") }}';
+    
+    try {
+        const response = await fetch(`/documents/${documentId}/replace`, {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast(data.message, 'success');
+            closeReplaceModal();
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast(data.message || '{{ __("profile.replace_error") }}', 'error');
+        }
+    } catch (error) {
+        console.error('Replace error:', error);
+        showToast('{{ __("profile.replace_error") }}', 'error');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-file-arrow-up mr-2"></i>{{ __("profile.replace") }}';
+    }
+});
+
+// Helper functions for file icons
+function getFileIcon(type) {
+    const icons = {
+        'pdf': 'fa-file-pdf',
+        'doc': 'fa-file-word',
+        'docx': 'fa-file-word',
+        'xls': 'fa-file-excel',
+        'xlsx': 'fa-file-excel',
+        'ppt': 'fa-file-powerpoint',
+        'pptx': 'fa-file-powerpoint',
+        'jpg': 'fa-file-image',
+        'jpeg': 'fa-file-image',
+        'png': 'fa-file-image',
+        'gif': 'fa-file-image',
+        'zip': 'fa-file-zipper',
+        'rar': 'fa-file-zipper',
+        'txt': 'fa-file-lines',
+    };
+    return icons[type] || 'fa-file';
+}
+
+function getFileIconColor(type) {
+    const colors = {
+        'pdf': 'text-red-500',
+        'doc': 'text-blue-500',
+        'docx': 'text-blue-500',
+        'xls': 'text-green-500',
+        'xlsx': 'text-green-500',
+        'ppt': 'text-orange-500',
+        'pptx': 'text-orange-500',
+        'jpg': 'text-purple-500',
+        'jpeg': 'text-purple-500',
+        'png': 'text-purple-500',
+        'gif': 'text-purple-500',
+        'zip': 'text-yellow-600',
+        'rar': 'text-yellow-600',
+        'txt': 'text-gray-500',
+    };
+    return colors[type] || 'text-gray-400';
 }
 </script>
 @endpush

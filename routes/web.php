@@ -37,6 +37,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
     Route::patch('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
+    Route::post('/documents/{document}/replace', [DocumentController::class, 'replace'])->name('documents.replace');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 
     // Dashboard Routes Group
@@ -106,6 +107,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/file-manager/{document}/content', [DocumentFolderController::class, 'getDocumentContent'])->name('dashboard.file-manager.content');
         Route::post('/file-manager/{document}/save', [DocumentFolderController::class, 'saveDocumentContent'])->name('dashboard.file-manager.save');
         Route::patch('/file-manager/{document}/move', [DocumentFolderController::class, 'moveDocument'])->name('dashboard.file-manager.move');
+        Route::get('/file-manager/{document}/access', [DocumentFolderController::class, 'getDocumentAccess'])->name('dashboard.file-manager.access');
+        Route::post('/file-manager/{document}/access', [DocumentFolderController::class, 'updateDocumentAccess'])->name('dashboard.file-manager.access.update');
         Route::delete('/file-manager/{document}', [DocumentFolderController::class, 'destroyDocument'])->name('dashboard.file-manager.destroy');
         Route::get('/file-manager/{document}/download', [DocumentFolderController::class, 'downloadDocument'])->name('dashboard.file-manager.download');
 

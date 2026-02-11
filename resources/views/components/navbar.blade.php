@@ -281,8 +281,8 @@
                             <div class="p-3">
                                 {{-- User Info --}}
                                 <div class="px-3 py-3 border-b border-gray-100 mb-2">
-                                    <p class="text-sm font-bold text-gray-800">{{ Auth::user()->name }}</p>
-                                    <p class="text-xs text-gray-500 mt-1">{{ Auth::user()->email }}</p>
+                                    <p class="text-sm font-bold text-gray-800 truncate">{{ Auth::user()->name }}</p>
+                                    <p class="text-xs text-gray-500 mt-1 truncate" title="{{ Auth::user()->email }}">{{ Auth::user()->email }}</p>
                                 </div>
 
                                 {{-- Menu Items --}}
@@ -404,9 +404,9 @@
                         <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white">
                         </div>
                     </div>
-                    <div class="flex-1">
-                        <p class="text-sm font-bold text-gray-800">{{ Auth::user()->name }}</p>
-                        <p class="text-xs text-gray-500">{{ Auth::user()->email }}</p>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold text-gray-800 truncate">{{ Auth::user()->name }}</p>
+                        <p class="text-xs text-gray-500 truncate" title="{{ Auth::user()->email }}">{{ Auth::user()->email }}</p>
                     </div>
                 </div>
             @endauth

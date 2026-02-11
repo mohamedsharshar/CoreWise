@@ -76,6 +76,22 @@ class EmployeeDocument extends Model
     }
 
     /**
+     * Log an action on this document
+     */
+    public function logAction(string $action, ?string $description = null, ?array $oldValues = null, ?array $newValues = null): void
+    {
+        $this->logs()->create([
+            'user_id' => auth()->id(),
+            'action' => $action,
+            'description' => $description,
+            'old_values' => $oldValues,
+            'new_values' => $newValues,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+    }
+
+    /**
      * Check if document is expired
      */
     public function isExpired(): bool

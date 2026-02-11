@@ -466,15 +466,23 @@
                     <p class="text-sm text-gray-500 leading-relaxed" id="folder-description">{{ __('documents.uncategorized_description') }}</p>
                 </div>
 
+                {{-- Shared With Section --}}
+                <div class="mt-5" id="folder-shared-with-section" style="display: none;">
+                    <h4 class="font-semibold text-gray-700 mb-3">{{ __('documents.shared_with') }}</h4>
+                    <div class="flex flex-wrap gap-2" id="folder-shared-users">
+                        {{-- Users will be added here dynamically --}}
+                    </div>
+                </div>
+
                 {{-- Action Buttons --}}
                 <div class="mt-5 space-y-2">
+                    <button onclick="openAccessModal()" id="folder-manage-access-btn" class="w-full px-4 py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition font-semibold text-sm" style="display: block !important; visibility: visible !important; opacity: 1 !important;">
+                        <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.manage_access') }}
+                    </button>
                     <button onclick="downloadSelectedFolder()" class="w-full px-4 py-2.5 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm">
                         <i class="fa-solid fa-download {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.download_folder') }}
                     </button>
-                    <button onclick="openAccessModal()" class="w-full px-4 py-2.5 border border-[#00838f] text-[#00838f] rounded-xl hover:bg-[#00838f] hover:text-white transition font-semibold text-sm">
-                        <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.manage_access') }}
-                    </button>
-                    <button onclick="deleteSelectedFolder()" class="w-full px-4 py-2.5 bg-red-50 text-red-500 border border-red-200 rounded-xl hover:bg-red-500 hover:text-white transition font-semibold text-sm">
+                    <button onclick="deleteSelectedFolder()" id="folder-delete-btn" class="w-full px-4 py-2.5 bg-red-50 text-red-500 border border-red-200 rounded-xl hover:bg-red-500 hover:text-white transition font-semibold text-sm">
                         <i class="fa-solid fa-trash {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.delete') }}
                     </button>
                 </div>
@@ -518,7 +526,19 @@
                         <span class="font-semibold text-gray-800" id="document-type">-</span>
                     </div>
                 </div>
+
+                {{-- Shared With Section --}}
+                <div class="mt-5" id="document-shared-with-section" style="display: none;">
+                    <h4 class="font-semibold text-gray-700 mb-3">{{ __('documents.shared_with') }}</h4>
+                    <div class="flex flex-wrap gap-2" id="document-shared-users">
+                        {{-- Users will be added here dynamically --}}
+                    </div>
+                </div>
+
                 <div class="mt-5 space-y-2">
+                    <button onclick="openDocumentAccessModal()" id="document-manage-access-btn" class="w-full px-4 py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition font-semibold text-sm" style="display: block !important; visibility: visible !important; opacity: 1 !important;">
+                        <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.manage_access') }}
+                    </button>
                     <button onclick="previewSelectedDocument()" id="preview-btn" class="w-full px-4 py-2.5 bg-purple-500 text-white rounded-xl hover:bg-purple-600 transition font-semibold text-sm">
                         <i class="fa-solid fa-eye {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.preview') }}
                     </button>
@@ -528,7 +548,7 @@
                     <a href="#" id="document-preview-link" class="block w-full px-4 py-2.5 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm text-center">
                         <i class="fa-solid fa-download {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.download') }}
                     </a>
-                    <button onclick="deleteSelectedDocument()" class="w-full px-4 py-2.5 bg-red-50 text-red-500 border border-red-200 rounded-xl hover:bg-red-500 hover:text-white transition font-semibold text-sm">
+                    <button onclick="deleteSelectedDocument()" id="document-delete-btn" class="w-full px-4 py-2.5 bg-red-50 text-red-500 border border-red-200 rounded-xl hover:bg-red-500 hover:text-white transition font-semibold text-sm">
                         <i class="fa-solid fa-trash {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>{{ __('documents.delete') }}
                     </button>
                 </div>
