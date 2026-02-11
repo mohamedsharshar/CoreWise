@@ -54,9 +54,14 @@
         </a>
         @endcan
         
-        <a href="{{ route('dashboard.chat') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }}" title="{{ __('dashboard.nav.chat') }}">
-            <i class="fa-solid fa-robot text-lg"></i>
-            @if($isOpen)<span>{{ __('dashboard.nav.chat') }}</span>@endif
+        <a href="{{ route('dashboard.chat') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }} relative" title="{{ __('navbar.chat') }}">
+            <i class="fa-solid fa-comments text-lg"></i>
+            @if($isOpen)
+                <span>{{ __('navbar.chat') }}</span>
+                <span id="sidebar-chat-badge" class="hidden absolute top-1 {{ app()->getLocale() == 'ar' ? 'left-1' : 'right-1' }} bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold"></span>
+            @else
+                <span id="sidebar-chat-badge-icon" class="hidden absolute -top-1 -{{ app()->getLocale() == 'ar' ? 'left' : 'right' }}-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold"></span>
+            @endif
         </a>
         <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}" title="OCR">
             <i class="fa-solid fa-file-image text-lg"></i>

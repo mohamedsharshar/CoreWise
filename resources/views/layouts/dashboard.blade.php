@@ -22,6 +22,9 @@
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
+    <!-- Toast Notifications -->
+    <script src="{{ asset('js/toast-notifications.js') }}"></script>
+
     <style>
         :root {
             --color-bg-body: #f3f6fc;
@@ -252,6 +255,136 @@
             `;
             document.body.appendChild(toast);
         }
+
+        // Load chat unread count on page load
+        @auth
+        async function loadChatUnreadCount() {
+            try {
+                const response = await fetch('{{ route("dashboard.chat.unread-count") }}');
+                const data = await response.json();
+                
+                if (data.success && data.count > 0) {
+                    updateChatBadges(data.count);
+                }
+            } catch (error) {
+                console.error('Error loading chat unread count:', error);
+            }
+        }
+
+        function updateChatBadges(count) {
+            const sidebarBadge = document.getElementById('sidebar-chat-badge');
+            const sidebarBadgeIcon = document.getElementById('sidebar-chat-badge-icon');
+            
+            if (count > 0) {
+                const displayCount = count > 99 ? '99+' : count;
+                
+                if (sidebarBadge) {
+                    sidebarBadge.textContent = displayCount;
+                    sidebarBadge.classList.remove('hidden');
+                }
+                
+                if (sidebarBadgeIcon) {
+                    sidebarBadgeIcon.textContent = count > 9 ? '9+' : count;
+                    sidebarBadgeIcon.classList.remove('hidden');
+                }
+            }
+        }
+
+        // Setup global chat notifications (for all pages)
+        function setupGlobalChatNotifications() {
+            // Check if we're on chat page - if yes, don't show notifications
+            if (window.location.pathname.includes('/chat')) {
+                return;
+            }
+
+            // Load Echo if not loaded
+            if (typeof Pusher === 'undefined' || typeof Echo === 'undefined') {
+                // Load Pusher and Echo
+                const pusherScript = document.createElement('script');
+                pusherScript.src = 'https://js.pusher.com/8.2.0/pusher.min.js';
+                pusherScript.onload = () => {
+                    const echoScript = document.createElement('script');
+                    echoScript.src = 'https://cdn.jsdelivr.net/npm/laravel-echo@1.16.1/dist/echo.iife.js';
+                    echoScript.onload = () => {
+                        initializeEcho();
+                    };
+                    document.head.appendChild(echoScript);
+                };
+                document.head.appendChild(pusherScript);
+            } else if (!window.Echo) {
+                initializeEcho();
+            } else {
+                listenForMessages();
+            }
+        }
+
+        function initializeEcho() {
+            window.Pusher = Pusher;
+            
+            window.Echo = new Echo({
+                broadcaster: 'reverb',
+                key: '{{ config('broadcasting.connections.reverb.key') }}',
+                wsHost: '{{ config('broadcasting.connections.reverb.options.host') }}',
+                wsPort: {{ config('broadcasting.connections.reverb.options.port') }},
+                wssPort: {{ config('broadcasting.connections.reverb.options.port') }},
+                forceTLS: '{{ config('broadcasting.connections.reverb.options.scheme') }}' === 'https',
+                encrypted: false,
+                disableStats: true,
+                enabledTransports: ['ws', 'wss'],
+                authEndpoint: '/broadcasting/auth',
+                auth: {
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                    }
+                },
+                cluster: '',
+                wsPath: '',
+            });
+
+            console.log('Global Echo initialized');
+            listenForMessages();
+        }
+
+        function listenForMessages() {
+            const userId = {{ Auth::id() }};
+            
+            window.Echo.private(`chat.${userId}`)
+                .listen('.message.sent', (data) => {
+                    console.log('New message received globally:', data);
+                    
+                    // Update unread count
+                    loadChatUnreadCount();
+                    
+                    // Show toast notification
+                    if (window.toast) {
+                        const messagePreview = data.message.length > 50 
+                            ? data.message.substring(0, 50) + '...' 
+                            : data.message;
+                        
+                        window.toast.chat(
+                            data.user.name,
+                            messagePreview,
+                            {
+                                avatar: data.user.avatar || '/images/default-avatar.png',
+                                onClick: () => {
+                                    window.location.href = '{{ route("dashboard.chat") }}';
+                                }
+                            }
+                        );
+                    }
+                });
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadChatUnreadCount();
+            setupGlobalChatNotifications();
+        });
+        
+        // Reload every 30 seconds
+        setInterval(loadChatUnreadCount, 30000);
+        @endauth
     </script>
 
     @stack('scripts')

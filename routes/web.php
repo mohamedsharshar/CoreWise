@@ -79,6 +79,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Chat
         Route::view('/chat', 'chat.index')->name('dashboard.chat');
+        Route::get('/chat/users', [\App\Http\Controllers\ChatController::class, 'getUsers'])->name('dashboard.chat.users');
+        Route::get('/chat/messages/{user}', [\App\Http\Controllers\ChatController::class, 'getMessages'])->name('dashboard.chat.messages');
+        Route::post('/chat/send', [\App\Http\Controllers\ChatController::class, 'sendMessage'])->name('dashboard.chat.send');
+        Route::post('/chat/mark-read/{message}', [\App\Http\Controllers\ChatController::class, 'markAsRead'])->name('dashboard.chat.mark-read');
+        Route::get('/chat/unread-count', [\App\Http\Controllers\ChatController::class, 'getUnreadCount'])->name('dashboard.chat.unread-count');
 
         // OCR - Upload and Extract
         Route::get('/ocr', [OcrController::class, 'index'])->name('dashboard.ocr');

@@ -142,4 +142,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Document::class);
     }
+
+    /**
+     * Get chat messages sent by this user.
+     */
+    public function sentMessages()
+    {
+        return $this->hasMany(ChatMessage::class, 'user_id');
+    }
+
+    /**
+     * Get chat messages received by this user.
+     */
+    public function receivedMessages()
+    {
+        return $this->hasMany(ChatMessage::class, 'receiver_id');
+    }
 }

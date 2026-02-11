@@ -2,6 +2,7 @@
 
 return [
     'home' => 'Accueil',
+    'chat' => 'Chat',
     'programs' => 'Programmes HR Genie',
     'resources' => 'Ressources',
     'about' => 'À Propos',
@@ -25,6 +26,7 @@ return [
         'profile' => 'Profil',
         'file_manager' => 'Gestionnaire de Fichiers',
         'documents' => 'Mes Documents',
+        'chat' => 'Chat',
         'settings' => 'Paramètres',
         'logout' => 'Déconnexion',
     ],

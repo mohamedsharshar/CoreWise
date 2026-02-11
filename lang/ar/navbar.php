@@ -2,6 +2,7 @@
 
 return [
     'home' => 'الرئيسية',
+    'chat' => 'الدردشة',
     'programs' => 'برامج HR Genie',
     'resources' => 'الموارد',
     'about' => 'من نحن',
@@ -25,6 +26,7 @@ return [
         'profile' => 'الملف الشخصي',
         'file_manager' => 'مدير الملفات',
         'documents' => 'مستنداتي',
+        'chat' => 'الدردشة',
         'settings' => 'الإعدادات',
         'logout' => 'تسجيل الخروج',
     ],

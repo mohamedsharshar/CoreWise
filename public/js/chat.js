@@ -1,0 +1,519 @@
+// Real-time Chat Application
+let currentChatUser = null;
+let chatUsers = [];
+let messages = [];
+
+// Initialize chat when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadUsers();
+    setupEchoListeners();
+    setupEventListeners();
+    
+    // Load unread count periodically
+    setInterval(loadUnreadCount, 30000); // Every 30 seconds
+});
+
+// Setup Echo listeners for real-time updates
+function setupEchoListeners() {
+    if (!window.Echo) {
+        console.error('Echo not initialized');
+        setTimeout(setupEchoListeners, 1000); // Retry after 1 second
+        return;
+    }
+
+    console.log('Setting up Echo listeners...');
+
+    // Join presence channel
+    const chatChannel = window.Echo.join('chat')
+        .here((users) => {
+            console.log('Users currently in chat:', users);
+            updateOnlineStatus(users);
+        })
+        .joining((user) => {
+            console.log('User joined:', user.name);
+            updateUserOnlineStatus(user.id, true);
+        })
+        .leaving((user) => {
+            console.log('User left:', user.name);
+            updateUserOnlineStatus(user.id, false);
+        })
+        .error((error) => {
+            console.error('Error joining chat channel:', error);
+        });
+
+    console.log('Chat channel:', chatChannel);
+
+    // Listen for new messages on private channel
+    const userId = window.currentUserId;
+    console.log('Subscribing to private channel for user:', userId);
+    
+    const privateChannel = window.Echo.private(`chat.${userId}`)
+        .listen('.message.sent', (e) => {
+            console.log('✅ New message received via Echo:', e);
+            handleNewMessage(e);
+        })
+        .listenForWhisper('typing', (e) => {
+            console.log('User is typing:', e);
+        })
+        .error((error) => {
+            console.error('❌ Error on private channel:', error);
+        });
+
+    console.log('Private channel:', privateChannel);
+    
+    // Also listen without the dot prefix (fallback)
+    window.Echo.private(`chat.${userId}`)
+        .listen('message.sent', (e) => {
+            console.log('✅ New message received (no dot):', e);
+            handleNewMessage(e);
+        });
+    
+    console.log('Echo listeners setup complete');
+}
+
+// Setup event listeners
+function setupEventListeners() {
+    // Send message form
+    const messageForm = document.getElementById('message-form');
+    if (messageForm) {
+        messageForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            sendMessage();
+        });
+    }
+
+    // Message input - send on Enter
+    const messageInput = document.getElementById('message-input');
+    if (messageInput) {
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    }
+
+    // Search users
+    const searchInput = document.getElementById('search-users');
+    if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            filterUsers(e.target.value);
+        });
+    }
+}
+
+// Load all users
+async function loadUsers() {
+    try {
+        const response = await fetch(window.routes.chatUsers);
+        const data = await response.json();
+        
+        if (data.success) {
+            chatUsers = data.users;
+            renderUsers(chatUsers);
+        }
+    } catch (error) {
+        console.error('Error loading users:', error);
+    }
+}
+
+// Render users list
+function renderUsers(users) {
+    const container = document.getElementById('users-list');
+    if (!container) return;
+
+    if (users.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-8 text-gray-400">
+                <i class="fa-solid fa-users text-3xl mb-2"></i>
+                <p>${window.translations?.no_users || 'No users found'}</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = users.map(user => `
+        <div class="user-item p-4 hover:bg-gray-50 cursor-pointer border-b border-gray-100 transition ${currentChatUser?.id === user.id ? 'bg-teal-50' : ''}"
+             onclick="selectUser(${user.id})"
+             data-user-id="${user.id}">
+            <div class="flex items-start gap-3">
+                <div class="relative flex-shrink-0">
+                    <img src="${user.avatar || '/images/default-avatar.png'}" 
+                         alt="${user.name}" 
+                         class="w-12 h-12 rounded-full border-2 border-gray-200">
+                    <span class="online-indicator absolute bottom-0 right-0 w-3 h-3 bg-gray-400 rounded-full border-2 border-white hidden"
+                          data-user-id="${user.id}"></span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between mb-1">
+                        <h4 class="font-semibold text-gray-800 truncate">${user.name}</h4>
+                        ${user.unread_count > 0 ? `
+                            <span class="unread-badge bg-red-500 text-white text-xs rounded-full px-2 py-0.5 font-bold flex-shrink-0">
+                                ${user.unread_count}
+                            </span>
+                        ` : ''}
+                    </div>
+                    ${user.last_message ? `
+                        <p class="text-sm text-gray-500 truncate mb-1">${escapeHtml(user.last_message.message)}</p>
+                        <p class="text-xs text-gray-400">${user.last_message.created_at}</p>
+                    ` : `
+                        <p class="text-sm text-gray-400">${window.translations?.no_messages || 'No messages yet'}</p>
+                    `}
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Filter users by search
+function filterUsers(query) {
+    const filtered = chatUsers.filter(user => 
+        user.name.toLowerCase().includes(query.toLowerCase()) ||
+        user.email.toLowerCase().includes(query.toLowerCase())
+    );
+    renderUsers(filtered);
+}
+
+// Select user to chat with
+async function selectUser(userId) {
+    const user = chatUsers.find(u => u.id === userId);
+    if (!user) return;
+
+    currentChatUser = user;
+    
+    // Update UI
+    document.querySelectorAll('.user-item').forEach(el => {
+        el.classList.remove('bg-teal-50');
+    });
+    document.querySelector(`[data-user-id="${userId}"]`)?.classList.add('bg-teal-50');
+
+    // Show chat area
+    const chatArea = document.getElementById('chat-area');
+    const emptyState = document.getElementById('empty-state');
+    if (chatArea) chatArea.classList.remove('hidden');
+    if (emptyState) emptyState.classList.add('hidden');
+
+    // Update chat header
+    updateChatHeader(user);
+
+    // Load messages
+    await loadMessages(userId);
+}
+
+// Update chat header
+function updateChatHeader(user) {
+    const header = document.getElementById('chat-header');
+    if (!header) return;
+
+    header.innerHTML = `
+        <div class="flex items-center gap-3">
+            <div class="relative">
+                <img src="${user.avatar || '/images/default-avatar.png'}" 
+                     alt="${user.name}" 
+                     class="w-10 h-10 rounded-full border-2 border-gray-200">
+                <span class="online-indicator absolute bottom-0 right-0 w-3 h-3 bg-gray-400 rounded-full border-2 border-white"
+                      data-user-id="${user.id}"></span>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800">${user.name}</h3>
+                <p class="text-sm text-gray-500">${user.email}</p>
+            </div>
+        </div>
+    `;
+}
+
+// Load messages with user
+async function loadMessages(userId) {
+    try {
+        const response = await fetch(window.routes.chatMessages.replace(':user', userId));
+        const data = await response.json();
+        
+        if (data.success) {
+            messages = data.messages;
+            renderMessages(messages);
+            scrollToBottom();
+            
+            // Clear unread badge for this user
+            const badge = document.querySelector(`[data-user-id="${userId}"] .unread-badge`);
+            if (badge) badge.remove();
+        }
+    } catch (error) {
+        console.error('Error loading messages:', error);
+    }
+}
+
+// Render messages
+function renderMessages(messages) {
+    const container = document.getElementById('messages-container');
+    if (!container) return;
+
+    if (messages.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-8 text-gray-400">
+                <i class="fa-solid fa-comments text-3xl mb-2"></i>
+                <p>${window.translations?.no_messages || 'No messages yet'}</p>
+                <p class="text-sm">${window.translations?.start_conversation || 'Start the conversation!'}</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = messages.map(msg => {
+        const isRTL = document.documentElement.dir === 'rtl';
+        return `
+            <div class="message-item mb-4 flex ${msg.is_mine ? (isRTL ? 'justify-start' : 'justify-end') : (isRTL ? 'justify-end' : 'justify-start')}">
+                <div class="flex items-end gap-2 max-w-[70%] ${msg.is_mine ? (isRTL ? 'flex-row' : 'flex-row-reverse') : (isRTL ? 'flex-row-reverse' : 'flex-row')}">
+                    ${!msg.is_mine ? `
+                        <img src="${msg.user.avatar || '/images/default-avatar.png'}" 
+                             alt="${msg.user.name}" 
+                             class="w-8 h-8 rounded-full border border-gray-200">
+                    ` : ''}
+                    <div class="${msg.is_mine ? 'text-white' : 'bg-gray-100 text-gray-800'} rounded-2xl px-4 py-2 shadow-sm" style="${msg.is_mine ? 'background-color: #00838F;' : ''}"
+                        <p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(msg.message)}</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-xs opacity-75">${msg.time}</span>
+                            ${msg.is_mine ? `
+                                <i class="fa-solid fa-check${msg.is_read ? '-double text-blue-200' : ' opacity-75'} text-xs"></i>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Send message
+async function sendMessage() {
+    if (!currentChatUser) return;
+
+    const input = document.getElementById('message-input');
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    const sendBtn = document.getElementById('send-btn');
+    if (sendBtn) sendBtn.disabled = true;
+
+    try {
+        const response = await fetch(window.routes.chatSend, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken,
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({
+                receiver_id: currentChatUser.id,
+                message: message,
+            }),
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Add message to UI
+            messages.push(data.message);
+            renderMessages(messages);
+            scrollToBottom();
+            
+            // Clear input
+            input.value = '';
+            input.focus();
+        } else {
+            showNotification('error', data.message || 'Error sending message');
+        }
+    } catch (error) {
+        console.error('Error sending message:', error);
+        showNotification('error', 'Error sending message');
+    } finally {
+        if (sendBtn) sendBtn.disabled = false;
+    }
+}
+
+// Handle new incoming message
+function handleNewMessage(data) {
+    // If message is from current chat user, add to messages
+    if (currentChatUser && data.user_id === currentChatUser.id) {
+        messages.push({
+            id: data.id,
+            user_id: data.user_id,
+            receiver_id: data.receiver_id,
+            message: data.message,
+            is_mine: false,
+            is_read: false,
+            user: data.user,
+            created_at: data.created_at,
+            time: new Date(data.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+        });
+        renderMessages(messages);
+        scrollToBottom();
+        
+        // Mark as read
+        markAsRead(data.id);
+        
+        // Play sound
+        playNotificationSound();
+    } else {
+        // Update unread count for that user
+        const userItem = document.querySelector(`[data-user-id="${data.user_id}"]`);
+        if (userItem) {
+            let badge = userItem.querySelector('.unread-badge');
+            if (!badge) {
+                badge = document.createElement('span');
+                badge.className = 'unread-badge bg-red-500 text-white text-xs rounded-full px-2 py-0.5 font-bold';
+                userItem.querySelector('.flex.items-center.justify-between').appendChild(badge);
+            }
+            const currentCount = parseInt(badge.textContent) || 0;
+            badge.textContent = currentCount + 1;
+        }
+        
+        // Show toast notification
+        if (window.toast) {
+            const messagePreview = data.message.length > 50 
+                ? data.message.substring(0, 50) + '...' 
+                : data.message;
+            
+            window.toast.chat(
+                data.user.name,
+                messagePreview,
+                {
+                    avatar: data.user.avatar || '/images/default-avatar.png',
+                    onClick: () => {
+                        // Navigate to chat with this user
+                        selectUser(data.user_id);
+                    }
+                }
+            );
+        }
+        
+        // Play sound
+        playNotificationSound();
+    }
+    
+    // Reload users list to update last message
+    loadUsers();
+}
+
+// Mark message as read
+async function markAsRead(messageId) {
+    try {
+        await fetch(window.routes.chatMarkRead.replace(':message', messageId), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': window.csrfToken,
+                'Accept': 'application/json',
+            },
+        });
+    } catch (error) {
+        console.error('Error marking message as read:', error);
+    }
+}
+
+// Load unread count
+async function loadUnreadCount() {
+    try {
+        const response = await fetch(window.routes.chatUnreadCount);
+        const data = await response.json();
+        
+        if (data.success) {
+            updateUnreadBadge(data.count);
+        }
+    } catch (error) {
+        console.error('Error loading unread count:', error);
+    }
+}
+
+// Update unread badge in navbar and sidebar
+function updateUnreadBadge(count) {
+    // Navbar badge
+    const navBadge = document.getElementById('chat-unread-badge');
+    if (navBadge) {
+        if (count > 0) {
+            navBadge.textContent = count > 99 ? '99+' : count;
+            navBadge.classList.remove('hidden');
+        } else {
+            navBadge.classList.add('hidden');
+        }
+    }
+    
+    // Sidebar badges
+    const sidebarBadge = document.getElementById('sidebar-chat-badge');
+    const sidebarBadgeIcon = document.getElementById('sidebar-chat-badge-icon');
+    
+    if (count > 0) {
+        const displayCount = count > 99 ? '99+' : count;
+        
+        if (sidebarBadge) {
+            sidebarBadge.textContent = displayCount;
+            sidebarBadge.classList.remove('hidden');
+        }
+        
+        if (sidebarBadgeIcon) {
+            sidebarBadgeIcon.textContent = count > 9 ? '9+' : count;
+            sidebarBadgeIcon.classList.remove('hidden');
+        }
+    } else {
+        if (sidebarBadge) sidebarBadge.classList.add('hidden');
+        if (sidebarBadgeIcon) sidebarBadgeIcon.classList.add('hidden');
+    }
+}
+
+// Update online status for all users
+function updateOnlineStatus(users) {
+    users.forEach(user => {
+        updateUserOnlineStatus(user.id, true);
+    });
+}
+
+// Update online status for specific user
+function updateUserOnlineStatus(userId, isOnline) {
+    const indicators = document.querySelectorAll(`[data-user-id="${userId}"] .online-indicator`);
+    indicators.forEach(indicator => {
+        if (isOnline) {
+            indicator.classList.remove('bg-gray-400', 'hidden');
+            indicator.classList.add('bg-green-500');
+        } else {
+            indicator.classList.remove('bg-green-500');
+            indicator.classList.add('bg-gray-400');
+        }
+    });
+}
+
+// Scroll to bottom of messages
+function scrollToBottom() {
+    const container = document.getElementById('messages-container');
+    if (container) {
+        setTimeout(() => {
+            container.scrollTop = container.scrollHeight;
+        }, 100);
+    }
+}
+
+// Play notification sound
+function playNotificationSound() {
+    try {
+        const audio = new Audio('/sounds/notification.mp3');
+        audio.volume = 0.5;
+        audio.play().catch(e => console.log('Could not play sound:', e));
+    } catch (e) {
+        console.log('Error playing sound:', e);
+    }
+}
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Show notification
+function showNotification(type, message) {
+    // Use existing notification system if available
+    if (typeof window.showNotification === 'function') {
+        window.showNotification(type, message);
+    } else {
+        alert(message);
+    }
+}

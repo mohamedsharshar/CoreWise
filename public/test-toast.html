@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Toast Notifications</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="/js/toast-notifications.js"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-2xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8 text-center">🔔 اختبار Toast Notifications</h1>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6 space-y-4">
+            <h2 class="text-xl font-bold mb-4">اختبر الإشعارات:</h2>
+            
+            <button onclick="testChatNotification()" class="w-full px-6 py-3 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition font-bold">
+                💬 رسالة دردشة جديدة
+            </button>
+            
+            <button onclick="testSuccessNotification()" class="w-full px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-bold">
+                ✅ إشعار نجاح
+            </button>
+            
+            <button onclick="testErrorNotification()" class="w-full px-6 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition font-bold">
+                ❌ إشعار خطأ
+            </button>
+            
+            <button onclick="testWarningNotification()" class="w-full px-6 py-3 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition font-bold">
+                ⚠️ إشعار تحذير
+            </button>
+            
+            <button onclick="testInfoNotification()" class="w-full px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition font-bold">
+                ℹ️ إشعار معلومات
+            </button>
+            
+            <button onclick="testMultipleNotifications()" class="w-full px-6 py-3 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition font-bold">
+                🎉 عدة إشعارات
+            </button>
+            
+            <button onclick="testLongMessage()" class="w-full px-6 py-3 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition font-bold">
+                📝 رسالة طويلة
+            </button>
+        </div>
+        
+        <div class="mt-8 bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-bold mb-4">📋 الملاحظات:</h2>
+            <ul class="space-y-2 text-gray-700">
+                <li>✅ الإشعارات تظهر في الزاوية العلوية اليمنى</li>
+                <li>✅ يمكن إغلاقها بالضغط على ✕</li>
+                <li>✅ تختفي تلقائياً بعد 5 ثواني</li>
+                <li>✅ يمكن الضغط عليها لتنفيذ إجراء</li>
+                <li>✅ صوت الإشعار يعمل مع رسائل الدردشة</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function testChatNotification() {
+            window.toast.chat(
+                'محمد أحمد',
+                'مرحباً! كيف حالك؟ هل يمكننا التحدث عن المشروع الجديد؟',
+                {
+                    avatar: 'https://ui-avatars.com/api/?name=محمد+أحمد&background=00838f&color=fff',
+                    onClick: () => {
+                        alert('تم الضغط على الإشعار! سيتم فتح الدردشة...');
+                    }
+                }
+            );
+        }
+
+        function testSuccessNotification() {
+            window.toast.success(
+                'تم بنجاح!',
+                'تم حفظ التغييرات بنجاح'
+            );
+        }
+
+        function testErrorNotification() {
+            window.toast.error(
+                'حدث خطأ!',
+                'فشل في حفظ البيانات. يرجى المحاولة مرة أخرى.'
+            );
+        }
+
+        function testWarningNotification() {
+            window.toast.warning(
+                'تحذير!',
+                'جلستك على وشك الانتهاء. يرجى حفظ عملك.'
+            );
+        }
+
+        function testInfoNotification() {
+            window.toast.info(
+                'معلومة',
+                'يوجد تحديث جديد متاح للنظام'
+            );
+        }
+
+        function testMultipleNotifications() {
+            setTimeout(() => window.toast.info('إشعار 1', 'هذا هو الإشعار الأول'), 0);
+            setTimeout(() => window.toast.success('إشعار 2', 'هذا هو الإشعار الثاني'), 500);
+            setTimeout(() => window.toast.warning('إشعار 3', 'هذا هو الإشعار الثالث'), 1000);
+            setTimeout(() => window.toast.error('إشعار 4', 'هذا هو الإشعار الرابع'), 1500);
+        }
+
+        function testLongMessage() {
+            window.toast.chat(
+                'أحمد محمود',
+                'هذه رسالة طويلة جداً لاختبار كيف يتعامل النظام مع الرسائل الطويلة. يجب أن يتم قص الرسالة وإظهار ... في النهاية إذا كانت أطول من سطرين.',
+                {
+                    avatar: 'https://ui-avatars.com/api/?name=أحمد+محمود&background=8b5cf6&color=fff'
+                }
+            );
+        }
+    </script>
+</body>
+</html>

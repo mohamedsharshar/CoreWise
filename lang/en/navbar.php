@@ -2,6 +2,7 @@
 
 return [
     'home' => 'Home',
+    'chat' => 'Chat',
     'programs' => 'HR Genie Programs',
     'resources' => 'Resources',
     'about' => 'About Us',
@@ -25,6 +26,7 @@ return [
         'profile' => 'Profile',
         'file_manager' => 'File Manager',
         'documents' => 'My Documents',
+        'chat' => 'Chat',
         'settings' => 'Settings',
         'logout' => 'Logout',
     ],

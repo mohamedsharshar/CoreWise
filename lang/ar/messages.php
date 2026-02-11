@@ -1,13 +1,18 @@
 <?php
 
 return [
-    'success' => 'نجح',
-    'error' => 'خطأ',
-    'warning' => 'تحذير',
-    'info' => 'معلومة',
-    'confirm' => 'تأكيد',
-    'yes' => 'نعم',
-    'no' => 'لا',
-    'ok' => 'حسناً',
-    'cancel' => 'إلغاء',
+    // Chat
+    'search_users' => 'ابحث عن مستخدم...',
+    'no_users' => 'لا يوجد مستخدمين',
+    'no_messages' => 'لا توجد رسائل بعد',
+    'start_conversation' => 'ابدأ المحادثة!',
+    'loading' => 'جاري التحميل...',
+    'type_message' => 'اكتب رسالة...',
+    'send' => 'إرسال',
+    'select_user_to_chat' => 'اختر مستخدم للدردشة',
+    'select_user_hint' => 'اختر مستخدم من القائمة لبدء المحادثة',
+    'online' => 'متصل',
+    'offline' => 'غير متصل',
+    'message_sent' => 'تم إرسال الرسالة',
+    'message_error' => 'خطأ في إرسال الرسالة',
 ];
