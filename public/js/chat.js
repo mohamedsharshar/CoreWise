@@ -147,7 +147,7 @@ function renderUsers(users) {
                             ${user.name.charAt(0).toUpperCase()}
                         </div>
                     `}
-                    <span class="online-indicator absolute bottom-0 ${document.documentElement.dir === 'rtl' ? 'left-0' : 'right-0'} w-3 h-3 bg-gray-400 rounded-full border-2 border-white hidden"
+                    <span class="online-indicator absolute bottom-0 ${document.documentElement.dir === 'rtl' ? 'left-0' : 'right-0'} w-3 h-3 bg-red-500 rounded-full border-2 border-white"
                           data-user-id="${user.id}"></span>
                 </div>
                 <div class="flex-1 min-w-0">
@@ -225,7 +225,7 @@ function updateChatHeader(user) {
                         ${user.name.charAt(0).toUpperCase()}
                     </div>
                 `}
-                <span class="online-indicator absolute bottom-0 ${isRTL ? 'left-0' : 'right-0'} w-3 h-3 bg-gray-400 rounded-full border-2 border-white"
+                <span class="online-indicator absolute bottom-0 ${isRTL ? 'left-0' : 'right-0'} w-3 h-3 bg-red-500 rounded-full border-2 border-white"
                       data-user-id="${user.id}"></span>
             </div>
             <div>
@@ -574,11 +574,11 @@ function updateUserOnlineStatus(userId, isOnline) {
     const indicators = document.querySelectorAll(`[data-user-id="${userId}"] .online-indicator`);
     indicators.forEach(indicator => {
         if (isOnline) {
-            indicator.classList.remove('bg-gray-400', 'hidden');
+            indicator.classList.remove('bg-gray-400', 'bg-red-500', 'hidden');
             indicator.classList.add('bg-green-500');
         } else {
-            indicator.classList.remove('bg-green-500');
-            indicator.classList.add('bg-gray-400');
+            indicator.classList.remove('bg-gray-400', 'bg-green-500', 'hidden');
+            indicator.classList.add('bg-red-500');
         }
     });
 }

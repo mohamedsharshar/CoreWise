@@ -65,186 +65,163 @@
             <div class="dash-card relative">
                 <div class="flex justify-between items-center mb-6">
                     <h3 class="font-bold text-gray-700">{{ __('dashboard.leave_balance') }}</h3>
-                    <a href="#" class="text-xs font-bold text-teal-600 hover:underline">{{ __('dashboard.request_leave') }}</a>
+                    <a href="{{ route('dashboard.attendance') }}" class="text-xs font-bold text-teal-600 hover:underline">{{ __('dashboard.request_leave') }}</a>
                 </div>
 
-                <!-- Navigation Arrows -->
-                <button class="absolute top-1/2 {{ app()->getLocale() == 'ar' ? '-right-3' : '-left-3' }} w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center text-gray-400 hover:text-teal-600 z-10">
-                    <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}"></i>
-                </button>
-                <button class="absolute top-1/2 {{ app()->getLocale() == 'ar' ? '-left-3' : '-right-3' }} w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center text-gray-400 hover:text-teal-600 z-10">
-                    <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }}"></i>
-                </button>
-
+                @if($leaveBalances)
                 <div class="grid grid-cols-2 gap-4">
                     <!-- Sick -->
                     <div class="text-center p-2">
                         <div class="text-2xl mb-1">🤒</div>
                         <p class="text-xs text-gray-500 mb-1">{{ __('dashboard.sick_leave') }}</p>
-                        <p class="font-bold text-gray-800 num-font text-sm">14.00<span class="text-gray-400 text-[10px]">/13.2</span></p>
+                        <p class="font-bold text-gray-800 num-font text-sm">{{ number_format($leaveBalances->sick_leave_balance, 1) }}<span class="text-gray-400 text-[10px]">/{{ number_format($leaveBalances->sick_leave_total, 1) }}</span></p>
                         <p class="text-[10px] text-gray-400">{{ __('dashboard.days') }}</p>
                     </div>
                     <!-- Annual -->
                     <div class="text-center p-2">
                         <div class="text-2xl mb-1">🌴</div>
                         <p class="text-xs text-gray-500 mb-1">{{ __('dashboard.annual_leave') }}</p>
-                        <p class="font-bold text-gray-800 num-font text-sm">48.00<span class="text-gray-400 text-[10px]">/43.12</span></p>
-                        <p class="text-[10px] text-gray-400">{{ __('dashboard.days') }}</p>
-                    </div>
-                    <!-- Ticket -->
-                    <div class="text-center p-2 border-t border-gray-50 pt-4">
-                        <div class="text-2xl mb-1">✈️</div>
-                        <p class="text-xs text-gray-500 mb-1">{{ __('dashboard.travel_hours') }}</p>
-                        <p class="font-bold text-gray-800 num-font text-sm">6.00<span class="text-gray-400 text-[10px]">/5.4</span></p>
+                        <p class="font-bold text-gray-800 num-font text-sm">{{ number_format($leaveBalances->annual_leave_balance, 1) }}<span class="text-gray-400 text-[10px]">/{{ number_format($leaveBalances->annual_leave_total, 1) }}</span></p>
                         <p class="text-[10px] text-gray-400">{{ __('dashboard.days') }}</p>
                     </div>
                     <!-- Personal -->
                     <div class="text-center p-2 border-t border-gray-50 pt-4">
                         <div class="text-2xl mb-1">🏠</div>
                         <p class="text-xs text-gray-500 mb-1">{{ __('dashboard.personal_leave') }}</p>
-                        <p class="font-bold text-gray-800 num-font text-sm">16.00<span class="text-gray-400 text-[10px]">/12.03</span></p>
+                        <p class="font-bold text-gray-800 num-font text-sm">{{ number_format($leaveBalances->personal_leave_balance ?? 0, 1) }}<span class="text-gray-400 text-[10px]">/{{ number_format($leaveBalances->personal_leave_total ?? 0, 1) }}</span></p>
+                        <p class="text-[10px] text-gray-400">{{ __('dashboard.days') }}</p>
+                    </div>
+                    <!-- Remaining -->
+                    <div class="text-center p-2 border-t border-gray-50 pt-4">
+                        <div class="text-2xl mb-1">📊</div>
+                        <p class="text-xs text-gray-500 mb-1">{{ __('dashboard.total') }}</p>
+                        <p class="font-bold text-teal-600 num-font text-sm">{{ number_format($leaveBalances->annual_leave_balance + $leaveBalances->sick_leave_balance, 1) }}</p>
                         <p class="text-[10px] text-gray-400">{{ __('dashboard.days') }}</p>
                     </div>
                 </div>
+                @else
+                <div class="text-center py-8 text-gray-400">
+                    <i class="fa-solid fa-calendar-xmark text-3xl mb-2"></i>
+                    <p class="text-sm">{{ __('dashboard.no_leave_balance') }}</p>
+                </div>
+                @endif
             </div>
 
             <!-- Quick Actions -->
             <div class="bg-transparent">
                 <h3 class="font-bold text-gray-700 mb-3 px-1">{{ __('dashboard.quick_actions') }}</h3>
                 <div class="grid grid-cols-2 gap-4">
-                    <div class="quick-action-btn">
+                    <a href="{{ route('dashboard.jobs') }}" class="quick-action-btn">
                         <div class="flex flex-col">
-                            <span class="text-xs text-gray-500 mb-1">{{ __('dashboard.my_schedule') }}</span>
-                            <span class="text-xs font-bold text-teal-600">{{ __('dashboard.view') }}</span>
+                            <span class="text-xs text-gray-500 mb-1">{{ __('dashboard.nav.jobs') }}</span>
+                            <span class="text-xs font-bold text-teal-600">{{ $tasks->count() }} {{ __('dashboard.tasks') }}</span>
                         </div>
-                        <div class="w-8 h-8 rounded-full bg-gray-800 text-white flex items-center justify-center"><i class="fa-regular fa-calendar"></i></div>
-                    </div>
-                    <div class="quick-action-btn">
+                        <div class="w-8 h-8 rounded-full bg-gray-800 text-white flex items-center justify-center"><i class="fa-solid fa-list-check"></i></div>
+                    </a>
+                    <a href="{{ route('dashboard.chat') }}" class="quick-action-btn">
                         <div class="flex flex-col">
-                            <span class="text-xs text-gray-500 mb-1">{{ __('dashboard.my_approvals') }}</span>
-                            <span class="text-xs font-bold text-green-600">{{ __('dashboard.view') }}</span>
+                            <span class="text-xs text-gray-500 mb-1">{{ __('dashboard.chat') }}</span>
+                            <span class="text-xs font-bold text-green-600">{{ $unreadMessages }} {{ __('dashboard.unread') }}</span>
                         </div>
-                        <div class="w-8 h-8 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><i class="fa-solid fa-check"></i></div>
-                    </div>
+                        <div class="w-8 h-8 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><i class="fa-solid fa-comments"></i></div>
+                    </a>
                 </div>
             </div>
 
             <!-- Attendance -->
             <div class="dash-card flex-1">
                 <h3 class="font-bold text-gray-700 mb-4">{{ __('dashboard.todays_movements') }}</h3>
+                
+                @if($todayAttendance)
                 <div class="space-y-4">
                     <!-- Check In -->
                     <div class="bg-white border border-gray-100 rounded-xl p-4 flex items-center justify-between shadow-sm">
-                        <button class="bg-white border border-gray-200 text-gray-600 px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-gray-50">{{ __('dashboard.check_out') }}</button>
+                        @if($todayAttendance->check_out_time)
+                            <span class="bg-green-100 text-green-700 px-4 py-1.5 rounded-lg text-xs font-bold">{{ __('dashboard.completed') }}</span>
+                        @else
+                            <a href="{{ route('dashboard.attendance') }}" class="bg-teal-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-teal-600">{{ __('dashboard.check_out') }}</a>
+                        @endif
                         <div class="text-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }}">
                             <p class="font-bold text-sm text-gray-800">{{ __('dashboard.check_in') }}</p>
-                            <p class="text-[10px] text-teal-600 mt-1">{{ __('dashboard.check_in_time') }} <span class="num-font">08:00</span> {{ __('dashboard.am') }}</p>
+                            <p class="text-[10px] text-teal-600 mt-1">
+                                <span class="num-font">{{ $todayAttendance->check_in_time ? \Carbon\Carbon::parse($todayAttendance->check_in_time)->format('h:i A') : '--:--' }}</span>
+                            </p>
                         </div>
                     </div>
-                    <!-- Break -->
+                    
+                    @if($todayAttendance->check_out_time)
+                    <!-- Check Out -->
                     <div class="bg-white border border-gray-100 rounded-xl p-4 flex items-center justify-between shadow-sm">
-                        <button class="bg-white border border-gray-200 text-gray-600 px-6 py-1.5 rounded-lg text-xs font-bold hover:bg-gray-50">{{ __('dashboard.end') }}</button>
+                        <span class="bg-gray-100 text-gray-700 px-4 py-1.5 rounded-lg text-xs font-bold">{{ __('dashboard.completed') }}</span>
                         <div class="text-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }}">
-                            <p class="font-bold text-sm text-gray-800">{{ __('dashboard.lunch') }}</p>
-                            <p class="text-[10px] text-blue-600 mt-1">{{ __('dashboard.start') }} <span class="num-font">12:00</span> {{ __('dashboard.pm') }}</p>
+                            <p class="font-bold text-sm text-gray-800">{{ __('dashboard.check_out') }}</p>
+                            <p class="text-[10px] text-gray-600 mt-1">
+                                <span class="num-font">{{ \Carbon\Carbon::parse($todayAttendance->check_out_time)->format('h:i A') }}</span>
+                            </p>
                         </div>
                     </div>
-                    <!-- Smoke -->
-                    <div class="bg-white border border-gray-100 rounded-xl p-4 flex items-center justify-between shadow-sm">
-                        <button class="bg-white border border-gray-200 text-gray-600 px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-gray-50">{{ __('dashboard.start') }}</button>
-                        <div class="text-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }}">
-                            <p class="font-bold text-sm text-gray-800">{{ __('dashboard.break') }}</p>
-                        </div>
-                    </div>
+                    @endif
                 </div>
+                @else
+                <div class="text-center py-8">
+                    <i class="fa-solid fa-clock text-4xl text-gray-200 mb-3"></i>
+                    <p class="text-sm text-gray-500 mb-4">{{ __('dashboard.not_checked_in') }}</p>
+                    <a href="{{ route('dashboard.attendance') }}" class="inline-block bg-teal-500 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-teal-600">
+                        {{ __('dashboard.check_in') }}
+                    </a>
+                </div>
+                @endif
             </div>
 
         </div>
 
-        <!-- COLUMN 2: Who is on Leave -->
+        <!-- COLUMN 2: Today's Tasks -->
         <div class="xl:col-span-2 space-y-6">
 
             <div class="dash-card h-full">
                 <div class="flex justify-between items-center mb-6">
-                    <h3 class="font-bold text-gray-700">{{ __('dashboard.who_in_out') }}</h3>
+                    <h3 class="font-bold text-gray-700">{{ __('dashboard.today_tasks') }}</h3>
+                    <span class="text-xs text-gray-500">{{ \Carbon\Carbon::today()->format('d M Y') }}</span>
                 </div>
 
-                <div class="space-y-6">
-                    <!-- User 1 -->
-                    <div class="flex items-center justify-between">
-                        <span class="badge-pink">{{ __('dashboard.on_leave') }}</span>
-                        <div class="flex items-center gap-3 text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
-                            <div>
-                                <p class="font-bold text-sm text-gray-800">نور محمد</p>
-                                <p class="text-[10px] text-gray-400 num-font">15 {{ __('dashboard.january') }} 2026 - 25 {{ __('dashboard.january') }} 2026</p>
+                @if($todayTasks->count() > 0)
+                <div class="space-y-6 relative border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-2 border-gray-100 {{ app()->getLocale() == 'ar' ? 'mr-2 pr-4' : 'ml-2 pl-4' }}">
+                    @php
+                        $colors = ['teal-600', 'green-400', 'purple-400', 'orange-400', 'blue-400', 'pink-400'];
+                        $colorIndex = 0;
+                    @endphp
+                    
+                    @foreach($todayTasks as $task)
+                    <div class="relative">
+                        <div class="absolute top-1.5 {{ app()->getLocale() == 'ar' ? '-right-[21px]' : '-left-[21px]' }} w-3 h-3 bg-{{ $colors[$colorIndex % count($colors)] }} rounded-full border-2 border-white ring-1 ring-gray-100"></div>
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <p class="font-bold text-sm text-gray-800">{{ $task->title }}</p>
+                                @if($task->description)
+                                <p class="text-xs text-gray-500 mt-1">{{ Str::limit($task->description, 50) }}</p>
+                                @endif
+                                <p class="text-[10px] text-gray-400 num-font mt-1">
+                                    {{ __('dashboard.due') }}: {{ \Carbon\Carbon::parse($task->due_date)->format('h:i A') }}
+                                </p>
                             </div>
-                            <img src="https://i.pravatar.cc/150?img=5" class="w-10 h-10 rounded-full object-cover">
+                            <span class="px-2 py-1 text-[10px] font-bold rounded-lg
+                                {{ $task->status == 'todo' ? 'bg-gray-100 text-gray-600' : '' }}
+                                {{ $task->status == 'in_progress' ? 'bg-blue-100 text-blue-600' : '' }}
+                            ">
+                                {{ $task->status == 'todo' ? __('dashboard.todo') : __('dashboard.in_progress') }}
+                            </span>
                         </div>
                     </div>
-
-                    <!-- User 2 -->
-                    <div class="flex items-center justify-between">
-                        <span class="badge-orange">{{ __('dashboard.remote_work') }}</span>
-                        <div class="flex items-center gap-3 text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
-                            <div>
-                                <p class="font-bold text-sm text-gray-800">سلمى الفارسي</p>
-                                <p class="text-[10px] text-gray-400 num-font">13 {{ __('dashboard.january') }} 2026</p>
-                            </div>
-                            <img src="https://i.pravatar.cc/150?img=9" class="w-10 h-10 rounded-full object-cover">
-                        </div>
-                    </div>
-
-                    <!-- User 3 -->
-                    <div class="flex items-center justify-between">
-                        <span class="badge-teal">{{ __('dashboard.remote_work') }}</span>
-                        <div class="flex items-center gap-3 text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
-                            <div>
-                                <p class="font-bold text-sm text-gray-800">عمر السيد</p>
-                                <p class="text-[10px] text-gray-400 num-font">07 {{ __('dashboard.january') }} 2026</p>
-                            </div>
-                            <img src="https://i.pravatar.cc/150?img=13" class="w-10 h-10 rounded-full object-cover">
-                        </div>
-                    </div>
-
-                    <!-- User 4 -->
-                    <div class="flex items-center justify-between">
-                        <span class="badge-purple">{{ __('dashboard.sick_leave') }}</span>
-                        <div class="flex items-center gap-3 text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
-                            <div>
-                                <p class="font-bold text-sm text-gray-800">ليلى الزهراني</p>
-                                <p class="text-[10px] text-gray-400 num-font">07 {{ __('dashboard.january') }} 2026</p>
-                            </div>
-                            <img src="https://i.pravatar.cc/150?img=32" class="w-10 h-10 rounded-full object-cover">
-                        </div>
-                    </div>
+                    @php $colorIndex++; @endphp
+                    @endforeach
                 </div>
-
-                <!-- Birthdays -->
-                <div class="mt-8 border-t border-gray-100 pt-6">
-                    <h3 class="font-bold text-gray-700 mb-4">{{ __('dashboard.upcoming_birthdays') }}</h3>
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex gap-2">
-                                <div class="w-8 h-8 bg-purple-50 rounded-lg flex items-center justify-center text-lg">🎂</div>
-                                <div class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
-                                    <p class="text-[10px] font-bold text-gray-800">سلمى الفارسي</p>
-                                    <p class="text-[9px] text-gray-400">{{ __('dashboard.today') }}</p>
-                                </div>
-                            </div>
-                            <img src="https://i.pravatar.cc/150?img=9" class="w-8 h-8 rounded-full">
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <div class="flex gap-2">
-                                <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center text-lg">🎁</div>
-                                <div class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
-                                    <p class="text-[10px] font-bold text-gray-800">سارة القاضي</p>
-                                    <p class="text-[9px] text-gray-400">{{ __('dashboard.this_week') }}</p>
-                                </div>
-                            </div>
-                            <img src="https://i.pravatar.cc/150?img=20" class="w-8 h-8 rounded-full">
-                        </div>
-                    </div>
+                @else
+                <div class="text-center py-12">
+                    <i class="fa-solid fa-calendar-check text-5xl text-gray-200 mb-4"></i>
+                    <p class="text-sm text-gray-500">{{ __('dashboard.no_tasks_today') }}</p>
+                    <p class="text-xs text-gray-400 mt-1">{{ __('dashboard.enjoy_your_day') }}</p>
                 </div>
+                @endif
             </div>
         </div>
 
@@ -253,69 +230,75 @@
 
             <!-- Calendar Card -->
             <div class="dash-card">
+                @php
+                    $now = \Carbon\Carbon::now();
+                    $currentMonth = $now->format('F Y');
+                    $currentMonthAr = $now->locale('ar')->translatedFormat('F Y');
+                    $startOfMonth = $now->copy()->startOfMonth();
+                    $endOfMonth = $now->copy()->endOfMonth();
+                    $startDay = $startOfMonth->dayOfWeek; // 0 = Sunday
+                    $daysInMonth = $endOfMonth->day;
+                    $today = $now->day;
+                @endphp
+                
                 <div class="flex justify-between items-center mb-4">
                     <button class="w-6 h-6 flex items-center justify-center text-gray-400 hover:bg-gray-100 rounded-full">
                         <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px]"></i>
                     </button>
-                    <h3 class="font-bold text-gray-800 text-sm num-font">{{ __('dashboard.january') }} 2026</h3>
+                    <h3 class="font-bold text-gray-800 text-sm num-font">{{ app()->getLocale() == 'ar' ? $currentMonthAr : $currentMonth }}</h3>
                     <button class="w-6 h-6 flex items-center justify-center text-gray-400 hover:bg-gray-100 rounded-full">
                         <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }} text-[10px]"></i>
                     </button>
                 </div>
 
                 <div class="grid grid-cols-7 text-center mb-2">
-                    <span class="text-[10px] text-gray-400 font-bold">Su</span>
-                    <span class="text-[10px] text-gray-400 font-bold">Sa</span>
-                    <span class="text-[10px] text-gray-400 font-bold">Fr</span>
-                    <span class="text-[10px] text-gray-400 font-bold">Th</span>
-                    <span class="text-[10px] text-gray-400 font-bold">We</span>
-                    <span class="text-[10px] text-gray-400 font-bold">Tu</span>
-                    <span class="text-[10px] text-gray-400 font-bold">Mo</span>
+                    <span class="text-[10px] text-gray-400 font-bold">{{ __('dashboard.sun') }}</span>
+                    <span class="text-[10px] text-gray-400 font-bold">{{ __('dashboard.sat') }}</span>
+                    <span class="text-[10px] text-gray-400 font-bold">{{ __('dashboard.fri') }}</span>
+                    <span class="text-[10px] text-gray-400 font-bold">{{ __('dashboard.thu') }}</span>
+                    <span class="text-[10px] text-gray-400 font-bold">{{ __('dashboard.wed') }}</span>
+                    <span class="text-[10px] text-gray-400 font-bold">{{ __('dashboard.tue') }}</span>
+                    <span class="text-[10px] text-gray-400 font-bold">{{ __('dashboard.mon') }}</span>
                 </div>
 
                 <div class="grid grid-cols-7 gap-y-2 place-items-center num-font text-xs text-gray-600">
-                    <span class="text-gray-300">28</span><span class="text-gray-300">29</span><span class="text-gray-300">30</span><span class="text-gray-300">31</span>
-                    <span class="calendar-day">1</span><span class="calendar-day">2</span><span class="calendar-day">3</span>
-                    <span class="calendar-day">4</span><span class="calendar-day">5</span><span class="calendar-day">6</span><span class="calendar-day">7</span><span class="calendar-day">8</span><span class="calendar-day">9</span><span class="calendar-day">10</span>
-                    <span class="calendar-day">11</span><span class="calendar-day">12</span><span class="calendar-day">13</span><span class="calendar-day">14</span><span class="calendar-day">15</span><span class="calendar-day">16</span><span class="calendar-day">17</span>
-                    <span class="calendar-day">18</span><span class="calendar-day">19</span><span class="calendar-day">20</span><span class="calendar-day">21</span><span class="calendar-day">22</span><span class="calendar-day">23</span><span class="calendar-day">24</span>
-                    <span class="calendar-day">25</span><span class="calendar-day">26</span><span class="calendar-day">27</span><span class="calendar-day active">28</span><span class="calendar-day">29</span><span class="calendar-day">30</span><span class="calendar-day">31</span>
+                    @for($i = 0; $i < $startDay; $i++)
+                        <span class="text-gray-300"></span>
+                    @endfor
+                    
+                    @for($day = 1; $day <= $daysInMonth; $day++)
+                        <span class="calendar-day {{ $day == $today ? 'active' : '' }}">{{ $day }}</span>
+                    @endfor
                 </div>
             </div>
 
-            <!-- Events -->
-            <div class="dash-card flex-1">
-                <h3 class="font-bold text-gray-700 mb-4">{{ __('dashboard.today') }}</h3>
-                <div class="space-y-6 relative border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-2 border-gray-100 {{ app()->getLocale() == 'ar' ? 'mr-2 pr-4' : 'ml-2 pl-4' }}">
-
-                    <!-- Event 1 -->
-                    <div class="relative">
-                        <div class="absolute top-1.5 {{ app()->getLocale() == 'ar' ? '-right-[21px]' : '-left-[21px]' }} w-3 h-3 bg-teal-600 rounded-full border-2 border-white ring-1 ring-gray-100"></div>
-                        <p class="font-bold text-sm text-gray-800">{{ __('dashboard.meeting_1') }}</p>
-                        <p class="text-[10px] text-gray-400 num-font mt-1">08:30 {{ __('dashboard.am') }} - 09:15 {{ __('dashboard.am') }}</p>
+            <!-- Quick Stats -->
+            <div class="dash-card">
+                <h3 class="font-bold text-gray-700 mb-4">{{ __('dashboard.quick_stats') }}</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-teal-50 rounded-lg">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-teal-600"></i>
+                            <span class="text-sm text-gray-700">{{ __('dashboard.active_tasks') }}</span>
+                        </div>
+                        <span class="font-bold text-teal-600 num-font">{{ $tasks->count() }}</span>
                     </div>
-
-                    <!-- Event 2 -->
-                    <div class="relative">
-                        <div class="absolute top-1.5 {{ app()->getLocale() == 'ar' ? '-right-[21px]' : '-left-[21px]' }} w-3 h-3 bg-green-400 rounded-full border-2 border-white ring-1 ring-gray-100"></div>
-                        <p class="font-bold text-sm text-gray-800">{{ __('dashboard.meeting_2') }}</p>
-                        <p class="text-[10px] text-gray-400 num-font mt-1">10:30 {{ __('dashboard.am') }} - 11:15 {{ __('dashboard.am') }}</p>
+                    
+                    <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-bell text-blue-600"></i>
+                            <span class="text-sm text-gray-700">{{ __('dashboard.notifications') }}</span>
+                        </div>
+                        <span class="font-bold text-blue-600 num-font">{{ $unreadNotifications }}</span>
                     </div>
-
-                    <!-- Event 3 -->
-                    <div class="relative">
-                        <div class="absolute top-1.5 {{ app()->getLocale() == 'ar' ? '-right-[21px]' : '-left-[21px]' }} w-3 h-3 bg-purple-400 rounded-full border-2 border-white ring-1 ring-gray-100"></div>
-                        <p class="font-bold text-sm text-gray-800">{{ __('dashboard.meeting_3') }}</p>
-                        <p class="text-[10px] text-gray-400 num-font mt-1">12:30 {{ __('dashboard.pm') }} - 01:00 {{ __('dashboard.pm') }}</p>
+                    
+                    <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-comments text-green-600"></i>
+                            <span class="text-sm text-gray-700">{{ __('dashboard.messages') }}</span>
+                        </div>
+                        <span class="font-bold text-green-600 num-font">{{ $unreadMessages }}</span>
                     </div>
-
-                    <!-- Event 4 -->
-                    <div class="relative">
-                        <div class="absolute top-1.5 {{ app()->getLocale() == 'ar' ? '-right-[21px]' : '-left-[21px]' }} w-3 h-3 bg-orange-400 rounded-full border-2 border-white ring-1 ring-gray-100"></div>
-                        <p class="font-bold text-sm text-gray-800">{{ __('dashboard.meeting_4') }}</p>
-                        <p class="text-[10px] text-gray-400 num-font mt-1">03:30 {{ __('dashboard.pm') }} - 04:00 {{ __('dashboard.pm') }}</p>
-                    </div>
-
                 </div>
             </div>
 
