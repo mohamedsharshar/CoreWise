@@ -138,10 +138,16 @@ function renderUsers(users) {
              data-user-id="${user.id}">
             <div class="flex items-start gap-3">
                 <div class="relative flex-shrink-0">
-                    <img src="${user.avatar || '/images/default-avatar.png'}" 
-                         alt="${user.name}" 
-                         class="w-12 h-12 rounded-full border-2 border-gray-200">
-                    <span class="online-indicator absolute bottom-0 right-0 w-3 h-3 bg-gray-400 rounded-full border-2 border-white hidden"
+                    ${user.avatar ? `
+                        <img src="${user.avatar}" 
+                             alt="${user.name}" 
+                             class="w-12 h-12 rounded-full border-2 border-gray-200 object-cover">
+                    ` : `
+                        <div class="w-12 h-12 rounded-full border-2 border-gray-200 bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold text-lg">
+                            ${user.name.charAt(0).toUpperCase()}
+                        </div>
+                    `}
+                    <span class="online-indicator absolute bottom-0 ${document.documentElement.dir === 'rtl' ? 'left-0' : 'right-0'} w-3 h-3 bg-gray-400 rounded-full border-2 border-white hidden"
                           data-user-id="${user.id}"></span>
                 </div>
                 <div class="flex-1 min-w-0">
@@ -205,13 +211,21 @@ function updateChatHeader(user) {
     const header = document.getElementById('chat-header');
     if (!header) return;
 
+    const isRTL = document.documentElement.dir === 'rtl';
+    
     header.innerHTML = `
         <div class="flex items-center gap-3">
             <div class="relative">
-                <img src="${user.avatar || '/images/default-avatar.png'}" 
-                     alt="${user.name}" 
-                     class="w-10 h-10 rounded-full border-2 border-gray-200">
-                <span class="online-indicator absolute bottom-0 right-0 w-3 h-3 bg-gray-400 rounded-full border-2 border-white"
+                ${user.avatar ? `
+                    <img src="${user.avatar}" 
+                         alt="${user.name}" 
+                         class="w-10 h-10 rounded-full border-2 border-gray-200 object-cover">
+                ` : `
+                    <div class="w-10 h-10 rounded-full border-2 border-gray-200 bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold">
+                        ${user.name.charAt(0).toUpperCase()}
+                    </div>
+                `}
+                <span class="online-indicator absolute bottom-0 ${isRTL ? 'left-0' : 'right-0'} w-3 h-3 bg-gray-400 rounded-full border-2 border-white"
                       data-user-id="${user.id}"></span>
             </div>
             <div>
@@ -260,15 +274,17 @@ function renderMessages(messages) {
 
     container.innerHTML = messages.map(msg => {
         const isRTL = document.documentElement.dir === 'rtl';
+        const userAvatar = msg.user?.avatar 
+            ? `<img src="${msg.user.avatar}" alt="${msg.user.name}" class="w-8 h-8 rounded-full border border-gray-200 object-cover">`
+            : `<div class="w-8 h-8 rounded-full border border-gray-200 bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold text-xs">
+                ${msg.user?.name?.charAt(0).toUpperCase() || 'U'}
+               </div>`;
+        
         return `
             <div class="message-item mb-4 flex ${msg.is_mine ? (isRTL ? 'justify-start' : 'justify-end') : (isRTL ? 'justify-end' : 'justify-start')}">
                 <div class="flex items-end gap-2 max-w-[70%] ${msg.is_mine ? (isRTL ? 'flex-row' : 'flex-row-reverse') : (isRTL ? 'flex-row-reverse' : 'flex-row')}">
-                    ${!msg.is_mine ? `
-                        <img src="${msg.user.avatar || '/images/default-avatar.png'}" 
-                             alt="${msg.user.name}" 
-                             class="w-8 h-8 rounded-full border border-gray-200">
-                    ` : ''}
-                    <div class="${msg.is_mine ? 'text-white' : 'bg-gray-100 text-gray-800'} rounded-2xl px-4 py-2 shadow-sm" style="${msg.is_mine ? 'background-color: #00838F;' : ''}"
+                    ${!msg.is_mine ? userAvatar : ''}
+                    <div class="${msg.is_mine ? 'text-white' : 'bg-gray-100 text-gray-800'} rounded-2xl px-4 py-2 shadow-sm" style="${msg.is_mine ? 'background-color: #00838F;' : ''}">
                         <p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(msg.message)}</p>
                         <div class="flex items-center gap-2 mt-1">
                             <span class="text-xs opacity-75">${msg.time}</span>
@@ -333,6 +349,11 @@ async function sendMessage() {
 
 // Handle new incoming message
 function handleNewMessage(data) {
+    console.log('📨 Handling new message:', data);
+    
+    // Show toast notification
+    showChatToast(data);
+    
     // If message is from current chat user, add to messages
     if (currentChatUser && data.user_id === currentChatUser.id) {
         messages.push({
@@ -368,31 +389,113 @@ function handleNewMessage(data) {
             badge.textContent = currentCount + 1;
         }
         
-        // Show toast notification
-        if (window.toast) {
-            const messagePreview = data.message.length > 50 
-                ? data.message.substring(0, 50) + '...' 
-                : data.message;
-            
-            window.toast.chat(
-                data.user.name,
-                messagePreview,
-                {
-                    avatar: data.user.avatar || '/images/default-avatar.png',
-                    onClick: () => {
-                        // Navigate to chat with this user
-                        selectUser(data.user_id);
-                    }
-                }
-            );
-        }
-        
         // Play sound
         playNotificationSound();
     }
     
     // Reload users list to update last message
     loadUsers();
+}
+
+// Show chat toast notification
+function showChatToast(data) {
+    const isRTL = document.documentElement.dir === 'rtl';
+    const messagePreview = data.message.length > 50 
+        ? data.message.substring(0, 50) + '...' 
+        : data.message;
+    
+    // Create toast container if it doesn't exist
+    let toastContainer = document.getElementById('chat-toast-container');
+    if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.id = 'chat-toast-container';
+        toastContainer.className = `fixed ${isRTL ? 'left-4' : 'right-4'} bottom-4 z-[9999] space-y-2`;
+        document.body.appendChild(toastContainer);
+    }
+    
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = 'chat-toast bg-white rounded-xl shadow-2xl border border-gray-200 p-4 max-w-sm cursor-pointer transform transition-all duration-300 hover:scale-105';
+    toast.style.animation = 'slideIn 0.3s ease-out';
+    
+    const userAvatar = data.user?.avatar 
+        ? `<img src="${data.user.avatar}" alt="${data.user.name}" class="w-12 h-12 rounded-full border-2 border-teal-500 object-cover">`
+        : `<div class="w-12 h-12 rounded-full border-2 border-teal-500 bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold text-lg">
+            ${data.user?.name?.charAt(0).toUpperCase() || 'U'}
+           </div>`;
+    
+    toast.innerHTML = `
+        <div class="flex items-start gap-3">
+            <div class="flex-shrink-0">
+                ${userAvatar}
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between mb-1">
+                    <h4 class="font-bold text-gray-800 text-sm">${escapeHtml(data.user.name)}</h4>
+                    <button onclick="this.closest('.chat-toast').remove()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-times text-xs"></i>
+                    </button>
+                </div>
+                <p class="text-sm text-gray-600 line-clamp-2">${escapeHtml(messagePreview)}</p>
+                <p class="text-xs text-teal-600 mt-1 font-semibold">
+                    <i class="fa-solid fa-reply ${isRTL ? 'ml-1' : 'mr-1'}"></i>
+                    ${isRTL ? 'انقر للرد' : 'Click to reply'}
+                </p>
+            </div>
+        </div>
+    `;
+    
+    // Click to open chat with user
+    toast.addEventListener('click', () => {
+        selectUser(data.user_id);
+        toast.remove();
+    });
+    
+    // Add to container
+    toastContainer.appendChild(toast);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease-in';
+        setTimeout(() => toast.remove(), 300);
+    }, 5000);
+}
+
+// Add CSS animations
+if (!document.getElementById('chat-toast-styles')) {
+    const style = document.createElement('style');
+    style.id = 'chat-toast-styles';
+    style.textContent = `
+        @keyframes slideIn {
+            from {
+                transform: translateX(${document.documentElement.dir === 'rtl' ? '-' : ''}400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(${document.documentElement.dir === 'rtl' ? '-' : ''}400px);
+                opacity: 0;
+            }
+        }
+        
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    `;
+    document.head.appendChild(style);
 }
 
 // Mark message as read

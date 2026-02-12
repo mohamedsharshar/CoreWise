@@ -66,11 +66,28 @@
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span>OCR</span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </a>
         <a href="<?php echo e(route('notifications.index')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('notifications.*') ? 'active' : ''); ?> relative" title="<?php echo e(__('dashboard.notifications')); ?>">
-            <i class="fa-solid fa-bell text-lg"></i>
+            <i class="fas fa-bell text-lg"></i>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?>
                 <span><?php echo e(__('dashboard.notifications')); ?></span>
+                <?php
+                    $unreadCount = \App\Models\Notification::forUser(Auth::id())->unread()->count();
+                ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($unreadCount > 0): ?>
+                    <span class="absolute top-1 <?php echo e(app()->getLocale() == 'ar' ? 'left-1' : 'right-1'); ?> bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                        <?php echo e($unreadCount > 9 ? '9+' : $unreadCount); ?>
+
+                    </span>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php else: ?>
-                
+                <?php
+                    $unreadCount = \App\Models\Notification::forUser(Auth::id())->unread()->count();
+                ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($unreadCount > 0): ?>
+                    <span class="absolute -top-1 -<?php echo e(app()->getLocale() == 'ar' ? 'left' : 'right'); ?>-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold text-[10px]">
+                        <?php echo e($unreadCount > 9 ? '9' : $unreadCount); ?>
+
+                    </span>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </a>
         <a href="<?php echo e(route('dashboard.attendance')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('dashboard.attendance*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.attendance')); ?>">
