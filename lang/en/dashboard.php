@@ -87,6 +87,7 @@ return [
         'file_manager' => 'File Manager',
         'documents' => 'Employee Documents',
         'chat' => 'Chat',
+        'calendar' => 'Calendar',
         'profile' => 'Profile',
         'settings' => 'Settings',
         'logout' => 'Logout',

@@ -70,6 +70,11 @@
             @if($isOpen)<span>{{ __('dashboard.attendance') }}</span>@endif
         </a>
         
+        <a href="{{ route('dashboard.calendar') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.calendar*') ? 'active' : '' }}" title="{{ __('calendar.title') }}">
+            <i class="fa-regular fa-calendar text-lg"></i>
+            @if($isOpen)<span>{{ __('calendar.title') }}</span>@endif
+        </a>
+        
         {{-- Payroll - Only for HR --}}
         @can('manage-payroll')
         <a href="#" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }}" title="{{ __('dashboard.payroll') }}">

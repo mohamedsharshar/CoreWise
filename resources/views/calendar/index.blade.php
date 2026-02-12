@@ -1,0 +1,363 @@
+@extends('layouts.dashboard')
+
+@section('title', __('calendar.title'))
+@section('page_title', __('calendar.time_management'))
+
+@push('styles')
+<style>
+/* Sidebar Styles */
+.calendar-sidebar{background:#0A6270;color:white;padding:0;height:calc(100vh - 80px);overflow-y:auto;display:flex;flex-direction:column}
+
+/* Mini Calendar */
+.mini-calendar{padding:1.25rem;margin-bottom:0}
+.mini-calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.mini-calendar-header h3{font-size:1.5rem;font-weight:700;letter-spacing:-0.5px}
+.mini-calendar-nav{display:flex;gap:0.25rem}
+.mini-calendar-nav button{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:transparent;color:white;border:none;cursor:pointer;transition:background 0.2s}
+.mini-calendar-nav button:hover{background:rgba(255,255,255,0.15)}
+.mini-calendar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin-bottom:0.5rem}
+.mini-calendar-days span{font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.6);padding:0.25rem 0}
+.mini-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mini-calendar-day{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:0.8rem;cursor:pointer;color:rgba(255,255,255,0.8);transition:all 0.2s}
+.mini-calendar-day:hover{background:rgba(255,255,255,0.1)}
+.mini-calendar-day.today{background:#fbbf24;color:#1e293b;font-weight:700}
+.mini-calendar-day.selected{background:rgba(255,255,255,0.2);color:white}
+.mini-calendar-day.has-event::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:#fbbf24}
+.mini-calendar-day.other-month{color:rgba(255,255,255,0.3)}
+
+/* Event List Section */
+.event-list-container{flex:1;overflow-y:auto;padding:0 1rem 1rem}
+.event-list-section{margin-bottom:0.5rem}
+.event-list-header{display:flex;align-items:baseline;gap:0.5rem;margin-bottom:0.5rem;padding-top:0.75rem}
+.event-list-header .label{font-size:0.7rem;font-weight:700;text-transform:uppercase;color:#fbbf24}
+.event-list-header .date{font-size:0.7rem;color:#fbbf24;font-weight:600}
+.event-list-item{display:flex;align-items:flex-start;gap:0.5rem;padding:0.5rem 0;cursor:pointer;transition:all 0.2s;border-radius:4px}
+.event-list-item:hover{background:rgba(255,255,255,0.05);padding-left:0.5rem;padding-right:0.5rem;margin-left:-0.5rem;margin-right:-0.5rem}
+.event-list-item .event-dot{width:8px;height:8px;border-radius:50%;margin-top:0.35rem;flex-shrink:0}
+.event-list-item .event-dot.green{background:#22c55e}
+.event-list-item .event-dot.yellow{background:#fbbf24}
+.event-list-item .event-dot.blue{background:#3b82f6}
+.event-list-item .event-dot.teal{background:#14b8a6}
+.event-list-item .event-dot.purple{background:#a855f7}
+.event-list-item .event-dot.orange{background:#f97316}
+.event-list-item .event-dot.pink{background:#ec4899}
+.event-list-item .event-info{flex:1;min-width:0}
+.event-list-item .event-time{font-size:0.7rem;color:rgba(255,255,255,0.7)}
+.event-list-item .event-title{font-size:0.85rem;font-weight:600;color:white;line-height:1.3}
+.event-list-item .event-type{font-size:0.65rem;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,0.9);margin-top:1px}
+.event-list-item .event-location{font-size:0.65rem;color:rgba(255,255,255,0.6);margin-top:2px}
+.event-list-item .event-link{font-size:0.6rem;color:rgba(255,255,255,0.5);margin-top:2px;text-decoration:underline}
+
+/* Week Grid */
+.week-grid{display:grid;grid-template-columns:60px repeat(7,1fr) 50px;background:white;border:1px solid #e5e7eb;border-radius:0;overflow:hidden}
+.day-header{padding:1rem 0.5rem;text-align:center;border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;background:#f8fafc}
+.day-header.today{background:#cce7eb}
+.day-header .day-name{font-size:0.65rem;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.day-header .day-num{font-size:1.5rem;color:#111827;font-weight:700;margin-top:0.125rem}
+.timezone-header{padding:1rem 0.5rem;text-align:center;border-bottom:1px solid #e5e7eb;background:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.timezone-header .tz-label{font-size:0.6rem;color:#6b7280;font-weight:600}
+.timezone-header .tz-offset{font-size:0.55rem;color:#9ca3af}
+.time-slot{padding:0.5rem 0.25rem;text-align:center;font-size:0.7rem;color:#9ca3af;border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;height:80px;display:flex;align-items:flex-start;justify-content:center;font-weight:500;background:white}
+.time-slot-end{border-bottom:1px solid #e5e7eb;height:80px;background:white}
+.day-cell{border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;min-height:80px;padding:0.25rem;position:relative;background:white}
+.day-cell.today{background:#e8f4f5}
+
+/* Event Cards */
+.event-card{padding:0.5rem;border-radius:4px;font-size:0.75rem;margin-bottom:0.25rem;cursor:pointer;transition:all 0.2s;position:relative;border-left:3px solid}
+.event-card:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(0,0,0,0.1)}
+.event-card.green{background:#d1fae5;border-left-color:#22c55e;color:#065f46}
+.event-card.yellow{background:#fef3c7;border-left-color:#eab308;color:#92400e}
+.event-card.blue{background:#dbeafe;border-left-color:#3b82f6;color:#1e40af}
+.event-card.teal{background:#ccfbf1;border-left-color:#14b8a6;color:#0f766e}
+.event-card.purple{background:#f3e8ff;border-left-color:#a855f7;color:#6b21a8}
+.event-card.orange{background:#ffedd5;border-left-color:#f97316;color:#9a3412}
+.event-card.pink{background:#fce7f3;border-left-color:#ec4899;color:#9f1239}
+.event-card .evt-time{font-size:0.7rem;font-weight:600;display:flex;align-items:center;gap:0.25rem}
+.event-card .evt-time i{font-size:0.5rem}
+.event-card .evt-title{font-weight:600;margin-top:0.25rem;line-height:1.2;font-size:0.7rem}
+.event-card .evt-type{font-size:0.6rem;font-weight:700;text-transform:uppercase;margin-top:0.25rem;opacity:0.9}
+
+/* Navigation */
+.calendar-nav{display:flex;align-items:center;gap:0.5rem}
+.calendar-nav button{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #e5e7eb;border-radius:6px;background:white;color:#374151;cursor:pointer;transition:all 0.2s}
+.calendar-nav button:hover{background:#f3f4f6}
+.today-btn{padding:0.5rem 1rem;border:1px solid #e5e7eb;border-radius:6px;background:white;color:#374151;font-size:0.875rem;font-weight:500;cursor:pointer;transition:all 0.2s}
+.today-btn:hover{background:#f3f4f6}
+.add-event-btn{padding:0.5rem 1.25rem;background:#0A6270;color:white;border:none;border-radius:6px;font-size:0.875rem;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:0.5rem}
+.add-event-btn:hover{background:#085a67}
+
+/* Modal Styles */
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.modal-box{background:white;border-radius:12px;padding:2rem;max-width:600px;width:90%;max-height:90vh;overflow-y:auto}
+.color-dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all 0.2s}
+.color-dot.selected{border-color:#1e293b;transform:scale(1.15)}
+.add-btn{display:flex;align-items:center;gap:0.5rem;padding:0.75rem 1rem;border:1px dashed #cbd5e1;border-radius:8px;color:#64748b;cursor:pointer;transition:all 0.2s;background:transparent;width:100%;font-size:0.875rem}
+.add-btn:hover{border-color:#14b8a6;color:#14b8a6;background:#f0fdfa}
+.chip{display:inline-flex;align-items:center;gap:0.5rem;padding:0.25rem 0.75rem;background:#f1f5f9;border-radius:20px;font-size:0.875rem;margin:0.25rem}
+.confirm-popup{background:white;border-radius:12px;padding:2rem;max-width:400px;width:90%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1)}
+
+/* Scrollbar for sidebar */
+.event-list-container::-webkit-scrollbar{width:4px}
+.event-list-container::-webkit-scrollbar-track{background:rgba(255,255,255,0.1)}
+.event-list-container::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.3);border-radius:2px}
+</style>
+@endpush
+
+@section('content')
+<div class="flex gap-0 -mx-6 -my-6">
+    <div class="w-72 calendar-sidebar flex-shrink-0">
+        <!-- Mini Calendar -->
+        <div class="mini-calendar">
+            @php
+                $miniDate = $date->copy();
+                $miniStart = $miniDate->copy()->startOfMonth()->startOfWeek();
+                $miniEnd = $miniDate->copy()->endOfMonth()->endOfWeek();
+            @endphp
+            <div class="mini-calendar-header">
+                <h3>{{ $date->format('F Y') }}</h3>
+                <div class="mini-calendar-nav">
+                    <button onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                    <button onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                </div>
+            </div>
+            <div class="mini-calendar-days">
+                @foreach(['SUN','MON','TUE','WED','THU','FRI','SAT'] as $d)
+                    <span>{{$d}}</span>
+                @endforeach
+            </div>
+            <div class="mini-calendar-grid">
+                @for($d = $miniStart->copy(); $d->lte($miniEnd); $d->addDay())
+                    @php
+                        $isOtherMonth = $d->month != $miniDate->month;
+                        $isToday = $d->isToday();
+                        $hasEvent = isset($eventsByDate[$d->format('Y-m-d')]);
+                        $isSelected = $d->format('Y-m-d') === $date->format('Y-m-d');
+                    @endphp
+                    <span class="mini-calendar-day {{ $isToday ? 'today' : '' }} {{ $isOtherMonth ? 'other-month' : '' }} {{ $isSelected && !$isToday ? 'selected' : '' }}"
+                          onclick="goToDate('{{ $d->format('Y-m-d') }}')">
+                        {{$d->day}}
+                    </span>
+                @endfor
+            </div>
+        </div>
+
+        <!-- Event List -->
+        <div class="event-list-container">
+            @php
+                $groupedEvents = $events->sortBy('date')->groupBy(function($event) {
+                    if($event->date->isToday()) return 'TODAY|' . $event->date->format('n/j/Y');
+                    if($event->date->isTomorrow()) return 'TOMORROW|' . $event->date->format('n/j/Y');
+                    return strtoupper($event->date->format('l')) . '|' . $event->date->format('n/j/Y');
+                });
+            @endphp
+
+            @foreach($groupedEvents as $labelKey => $dayEvents)
+                @php
+                    $labelParts = explode('|', $labelKey);
+                    $label = $labelParts[0];
+                    $dateStr = $labelParts[1] ?? '';
+                @endphp
+                <div class="event-list-section">
+                    <div class="event-list-header">
+                        <span class="label">{{$label}}</span>
+                        <span class="date">{{$dateStr}}</span>
+                    </div>
+                    @foreach($dayEvents->sortBy('start_time') as $event)
+                        <div class="event-list-item" onclick="viewEvent({{$event->id}})">
+                            <span class="event-dot {{$event->color}}"></span>
+                            <div class="event-info">
+                                <div class="event-time">
+                                    {{\Carbon\Carbon::parse($event->start_time)->format('g:i')}} - {{\Carbon\Carbon::parse($event->end_time)->format('g:i A')}}
+                                    @if($event->is_online)<i class="fa-solid fa-video text-xs ml-1"></i>@endif
+                                </div>
+                                <div class="event-title">{{$event->title}}</div>
+                                @if($event->type)<div class="event-type">{{$event->type}}</div>@endif
+                                @if($event->location)<div class="event-location">{{$event->location}}</div>@endif
+                                @if($event->meeting_link)<div class="event-link">{{$event->meeting_link}}</div>@endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    <div class="flex-1 bg-gray-100 p-4">
+        <!-- Navigation Header -->
+        <div class="flex justify-between items-center mb-4">
+            <div class="calendar-nav">
+                <button onclick="changeWeek(-1)"><i class="fa-solid fa-chevron-left text-sm"></i></button>
+                <button onclick="goToToday()" class="today-btn">{{__('calendar.today')}}</button>
+                <button onclick="changeWeek(1)"><i class="fa-solid fa-chevron-right text-sm"></i></button>
+            </div>
+            <button onclick="openModal('add')" class="add-event-btn">
+                {{__('calendar.add')}}
+            </button>
+        </div>
+
+        <div class="week-grid">
+            @php
+                $startOfWeek=$date->copy()->startOfWeek();
+                $endOfWeek=$date->copy()->endOfWeek();
+                $hours = range(7, 14); // 7 AM to 2 PM
+            @endphp
+
+            <!-- Header Row -->
+            <div class="day-header"></div>
+            @for($d=$startOfWeek->copy();$d->lte($endOfWeek);$d->addDay())
+                <div class="day-header {{$d->isToday()?'today':''}}">
+                    <div class="day-name">{{strtoupper($d->format('D'))}}</div>
+                    <div class="day-num">{{$d->day}}</div>
+                </div>
+            @endfor
+            <div class="timezone-header">
+                <span class="tz-label">EST</span>
+                <span class="tz-offset">GMT-5</span>
+            </div>
+
+            <!-- Time Rows -->
+            @foreach($hours as $hour)
+                <div class="time-slot">{{$hour}} {{$hour<12?'AM':'PM'}}</div>
+                @for($d=$startOfWeek->copy();$d->lte($endOfWeek);$d->addDay())
+                    @php
+                        $dayKey=$d->format('Y-m-d');
+                        $dayEvents=isset($eventsByDate[$dayKey])?$eventsByDate[$dayKey]->filter(function($e) use ($hour) {
+                            $startHour = (int)\Carbon\Carbon::parse($e->start_time)->format('G');
+                            return $startHour == $hour;
+                        }):collect();
+                    @endphp
+                    <div class="day-cell {{$d->isToday()?'today':''}}">
+                        @foreach($dayEvents as $event)
+                            <div class="event-card {{$event->color}}" onclick="viewEvent({{$event->id}})">
+                                <div class="evt-time">
+                                    {{\Carbon\Carbon::parse($event->start_time)->format('g:i A')}}
+                                    @if($event->is_online)<i class="fa-solid fa-video text-[10px] ml-1"></i>@endif
+                                </div>
+                                <div class="evt-title">{{$event->title}}</div>
+                                @if($event->type)<div class="evt-type">{{$event->type}}</div>@endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endfor
+                <div class="time-slot-end"></div>
+            @endforeach
+        </div>
+    </div>
+</div>
+
+<div id="addModal" class="modal">
+    <div class="modal-box">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-teal-700" id="modalTitle">{{__('calendar.add_new_event')}}</h3>
+            <button onclick="closeModal('add')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-times text-xl"></i></button>
+        </div>
+        <form action="{{route('calendar.store')}}" method="POST" id="eventForm">
+            @csrf
+            <input type="hidden" name="_method" id="formMethod" value="POST">
+            <input type="hidden" name="event_id" id="eventId">
+            <div class="space-y-4">
+                <input type="text" name="title" id="eventTitle" required placeholder="{{__('calendar.event_name')}}*" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                <select name="type" id="eventType" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                    <option value="">{{__('calendar.select_type')}}</option>
+                    <option value="MEETING">{{__('calendar.meeting')}}</option>
+                    <option value="TASK">{{__('calendar.task')}}</option>
+                    <option value="REMINDER">{{__('calendar.reminder')}}</option>
+                    <option value="EVENT">{{__('calendar.event')}}</option>
+                </select>
+                <textarea name="description" id="eventDesc" rows="3" placeholder="{{__('calendar.type_note')}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"></textarea>
+                <input type="date" name="date" id="eventDate" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="time" name="start_time" id="eventStart" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                    <input type="time" name="end_time" id="eventEnd" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div id="attendees"></div>
+                <button type="button" onclick="toggleSearch()" class="add-btn"><i class="fa-solid fa-user-plus"></i> {{__('calendar.add_people')}}</button>
+                <div id="searchBox" style="display:none" class="border border-gray-300 rounded-lg p-2 max-h-40 overflow-y-auto"></div>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="is_online" id="eventOnline" value="1" onchange="toggleOnline(this)" class="w-4 h-4 text-teal-600 border-gray-300 rounded">
+                    <span class="text-sm text-gray-700">{{__('calendar.online_meeting')}}</span>
+                </label>
+                <div id="linkBox" style="display:none">
+                    <input type="url" name="meeting_link" id="eventLink" placeholder="{{__('calendar.meeting_link')}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div id="locBox">
+                    <button type="button" onclick="toggleLoc()" class="add-btn"><i class="fa-solid fa-location-dot"></i> {{__('calendar.add_location')}}</button>
+                    <input type="text" name="location" id="eventLoc" style="display:none" placeholder="{{__('calendar.location')}}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 mt-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{__('calendar.select_color')}}</label>
+                    <div class="flex gap-2">
+                        @foreach(['green'=>'#10b981','yellow'=>'#eab308','blue'=>'#3b82f6','teal'=>'#14b8a6','purple'=>'#a855f7','orange'=>'#f97316','pink'=>'#ec4899'] as $c=>$hex)
+                            <div class="color-dot {{$loop->first?'selected':''}}" style="background:{{$hex}}" data-color="{{$c}}" onclick="pickColor(this)"></div>
+                        @endforeach
+                    </div>
+                    <input type="hidden" name="color" value="green" id="colorInput">
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="button" onclick="closeModal('add')" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50">{{__('calendar.cancel')}}</button>
+                <button type="submit" class="flex-1 px-4 py-2 bg-teal-600 text-white rounded-lg font-medium hover:bg-teal-700">{{__('calendar.save')}}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="viewModal" class="modal">
+    <div class="modal-box">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-teal-700" id="viewTitle"></h3>
+            <button onclick="closeModal('view')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-times text-xl"></i></button>
+        </div>
+        <div id="viewContent"></div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="editEvent()" class="flex-1 px-4 py-2 bg-teal-600 text-white rounded-lg font-medium hover:bg-teal-700">{{__('calendar.edit')}}</button>
+            <button onclick="showDeleteConfirm()" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700">{{__('calendar.delete')}}</button>
+        </div>
+    </div>
+</div>
+
+<div id="deleteModal" class="modal">
+    <div class="confirm-popup">
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-trash text-red-600 text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">{{__('calendar.delete_event')}}</h3>
+            <p class="text-gray-600">{{__('calendar.delete_confirm_msg')}}</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="closeModal('delete')" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50">{{__('calendar.cancel')}}</button>
+            <button onclick="confirmDelete()" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700">{{__('calendar.delete')}}</button>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+let selectedUsers=[];let currentEvent=null;const allEvents=@json($events);
+function openModal(t){document.getElementById(t+'Modal').classList.add('active')}
+function closeModal(t){document.getElementById(t+'Modal').classList.remove('active');if(t=='add'){resetForm()}}
+function resetForm(){document.getElementById('eventForm').reset();document.getElementById('formMethod').value='POST';document.getElementById('eventForm').action='{{route("calendar.store")}}';document.getElementById('modalTitle').textContent='{{__("calendar.add_new_event")}}';document.getElementById('eventId').value='';selectedUsers=[];updateAttendees();document.getElementById('eventLoc').style.display='none';document.getElementById('linkBox').style.display='none'}
+function toggleOnline(cb){document.getElementById('linkBox').style.display=cb.checked?'block':'none';document.getElementById('locBox').style.display=cb.checked?'none':'block'}
+function toggleLoc(){document.getElementById('eventLoc').style.display='block'}
+function pickColor(el){document.querySelectorAll('.color-dot').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');document.getElementById('colorInput').value=el.dataset.color}
+function changeMonth(d){const url=new URL(window.location.href);const dt=new Date(url.searchParams.get('date')||'{{$date->format("Y-m-d")}}');dt.setMonth(dt.getMonth()+d);url.searchParams.set('date',dt.toISOString().split('T')[0]);window.location.href=url.toString()}
+function changeWeek(d){const url=new URL(window.location.href);const dt=new Date(url.searchParams.get('date')||'{{$date->format("Y-m-d")}}');dt.setDate(dt.getDate()+(d*7));url.searchParams.set('date',dt.toISOString().split('T')[0]);window.location.href=url.toString()}
+function goToToday(){const url=new URL(window.location.href);url.searchParams.delete('date');window.location.href=url.toString()}
+function goToDate(dateStr){const url=new URL(window.location.href);url.searchParams.set('date',dateStr);window.location.href=url.toString()}
+function viewEvent(id){currentEvent=allEvents.find(e=>e.id==id);if(!currentEvent)return;document.getElementById('viewTitle').textContent=currentEvent.title;let html='<div class="space-y-4">';if(currentEvent.description)html+=`<div><div class="text-sm text-gray-500 mb-1">Description</div><div class="text-gray-800">${currentEvent.description}</div></div>`;html+=`<div><div class="text-sm text-gray-500 mb-1">Date & Time</div><div class="text-gray-800">${currentEvent.date} ${currentEvent.start_time} - ${currentEvent.end_time}</div></div>`;if(currentEvent.type)html+=`<div><div class="text-sm text-gray-500 mb-1">Type</div><div class="text-gray-800">${currentEvent.type}</div></div>`;if(currentEvent.location)html+=`<div><div class="text-sm text-gray-500 mb-1">Location</div><div class="text-gray-800"><i class="fa-solid fa-location-dot"></i> ${currentEvent.location}</div></div>`;if(currentEvent.meeting_link)html+=`<div><div class="text-sm text-gray-500 mb-1">Meeting Link</div><div class="text-gray-800"><a href="${currentEvent.meeting_link}" target="_blank" class="text-teal-600 hover:underline"><i class="fa-solid fa-video"></i> ${currentEvent.meeting_link}</a></div></div>`;if(currentEvent.attendees && currentEvent.attendees.length>0){html+=`<div><div class="text-sm text-gray-500 mb-1">Attendees</div><div class="flex flex-wrap gap-2">`;currentEvent.attendees.forEach(a=>html+=`<span class="chip">${a.name}</span>`);html+=`</div></div>`}html+='</div>';document.getElementById('viewContent').innerHTML=html;openModal('view')}
+function editEvent(){if(!currentEvent)return;closeModal('view');document.getElementById('modalTitle').textContent='{{__("calendar.edit_event")}}';document.getElementById('formMethod').value='PATCH';document.getElementById('eventForm').action=`/dashboard/calendar/${currentEvent.id}`;document.getElementById('eventTitle').value=currentEvent.title;document.getElementById('eventType').value=currentEvent.type||'';document.getElementById('eventDesc').value=currentEvent.description||'';document.getElementById('eventDate').value=currentEvent.date;document.getElementById('eventStart').value=currentEvent.start_time;document.getElementById('eventEnd').value=currentEvent.end_time;document.getElementById('eventLoc').value=currentEvent.location||'';if(currentEvent.location){document.getElementById('eventLoc').style.display='block'}document.getElementById('eventLink').value=currentEvent.meeting_link||'';document.getElementById('eventOnline').checked=currentEvent.is_online;if(currentEvent.is_online){document.getElementById('linkBox').style.display='block';document.getElementById('locBox').style.display='none'}document.querySelectorAll('.color-dot').forEach(e=>{e.classList.remove('selected');if(e.dataset.color==currentEvent.color)e.classList.add('selected')});document.getElementById('colorInput').value=currentEvent.color;if(currentEvent.attendees){selectedUsers=currentEvent.attendees.map(a=>({id:a.id,name:a.name}));updateAttendees()}openModal('add')}
+function showDeleteConfirm(){closeModal('view');openModal('delete')}
+function confirmDelete(){if(!currentEvent)return;fetch(`/dashboard/calendar/${currentEvent.id}`,{method:'DELETE',headers:{'X-CSRF-TOKEN':'{{csrf_token()}}','Accept':'application/json'}}).then(()=>window.location.reload())}
+async function toggleSearch(){const box=document.getElementById('searchBox');if(box.style.display=='block'){box.style.display='none';return}
+const res=await fetch('/dashboard/users/search?q=');const users=await res.json();let html='';users.forEach(u=>{if(!selectedUsers.find(s=>s.id==u.id))html+=`<div class="p-2 hover:bg-gray-100 cursor-pointer rounded" onclick="addUser(${u.id},'${u.name.replace(/'/g,"\\'")}')"><i class="fa-solid fa-user text-gray-400 mr-2"></i>${u.name}</div>`});box.innerHTML=html;box.style.display='block'}
+function addUser(id,name){selectedUsers.push({id,name});updateAttendees();document.getElementById('searchBox').style.display='none'}
+function removeUser(id){selectedUsers=selectedUsers.filter(u=>u.id!=id);updateAttendees()}
+function updateAttendees(){const box=document.getElementById('attendees');let html='';selectedUsers.forEach(u=>{html+=`<div class="chip"><i class="fa-solid fa-user text-xs"></i>${u.name}<button type="button" onclick="removeUser(${u.id})"><i class="fa-solid fa-times"></i></button><input type="hidden" name="attendees[]" value="${u.id}"></div>`});box.innerHTML=html}
+document.getElementById('addModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('add')});
+document.getElementById('viewModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('view')});
+document.getElementById('deleteModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('delete')});
+</script>
+@endpush
+@endsection

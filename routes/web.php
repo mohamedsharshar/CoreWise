@@ -99,6 +99,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/attendance/history', [AttendanceController::class, 'history'])->name('dashboard.attendance.history');
         Route::post('/attendance/leave-request', [AttendanceController::class, 'submitLeaveRequest'])->name('dashboard.attendance.leave.request');
 
+        // Calendar
+        Route::get('/calendar', [\App\Http\Controllers\CalendarController::class, 'index'])->name('dashboard.calendar');
+        Route::post('/calendar', [\App\Http\Controllers\CalendarController::class, 'store'])->name('calendar.store');
+        Route::patch('/calendar/{event}', [\App\Http\Controllers\CalendarController::class, 'update'])->name('calendar.update');
+        Route::delete('/calendar/{event}', [\App\Http\Controllers\CalendarController::class, 'destroy'])->name('calendar.destroy');
+
         // Settings
         Route::view('/settings', 'settings.index')->name('dashboard.settings');
 
