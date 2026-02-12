@@ -3,16 +3,14 @@
     <div class="mb-8 <?php echo e($isOpen ? 'px-2' : 'px-0'); ?>">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?>
             <a href="<?php echo e(route('home')); ?>" class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-teal-400 flex items-center justify-center text-white font-bold text-xl shadow-md">
-                    <i class="fa-solid fa-layer-group"></i>
-                </div>
+                <img src="<?php echo e(asset('images/logo.svg')); ?>" alt="HR Genie Logo" class="w-10 h-10">
                 <span class="text-xl font-black text-gray-800 whitespace-nowrap">
                     HR<span class="text-[#00838f]">Genie</span>
                 </span>
             </a>
         <?php else: ?>
-            <a href="<?php echo e(route('home')); ?>" class="w-10 h-10 mx-auto rounded-xl bg-gradient-to-tr from-teal-500 to-teal-400 flex items-center justify-center text-white font-bold text-xl shadow-md hover:scale-105 transition-transform">
-                <i class="fa-solid fa-layer-group"></i>
+            <a href="<?php echo e(route('home')); ?>" class="w-10 h-10 mx-auto flex items-center justify-center hover:scale-105 transition-transform">
+                <img src="<?php echo e(asset('images/logo.svg')); ?>" alt="HR Genie Logo" class="w-10 h-10">
             </a>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
@@ -66,6 +64,14 @@
         <a href="<?php echo e(route('dashboard.ocr')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('dashboard.ocr*') ? 'active' : ''); ?>" title="OCR">
             <i class="fa-solid fa-file-image text-lg"></i>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span>OCR</span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        </a>
+        <a href="<?php echo e(route('notifications.index')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('notifications.*') ? 'active' : ''); ?> relative" title="<?php echo e(__('dashboard.notifications')); ?>">
+            <i class="fa-solid fa-bell text-lg"></i>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?>
+                <span><?php echo e(__('dashboard.notifications')); ?></span>
+            <?php else: ?>
+                
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </a>
         <a href="<?php echo e(route('dashboard.attendance')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('dashboard.attendance*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.attendance')); ?>">
             <i class="fa-regular fa-clock text-lg"></i>

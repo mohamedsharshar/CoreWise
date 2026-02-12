@@ -8,7 +8,7 @@
         <div class="flex items-center shrink-0">
             <a href="/" class="flex items-center gap-3">
                 {{-- Logo SVG --}}
-                <img src="/images/Hrgenie.svg" alt="HR Genie" class="h-50 w-50">
+                <img src="{{ asset('images/logo.svg') }}" alt="HR Genie" class="h-12 w-12">
             </a>
         </div>
 
@@ -373,7 +373,7 @@
         {{-- Header --}}
         <div class="flex items-center justify-between p-6 border-b border-gray-200">
             <div class="flex items-center gap-3">
-                <img src="/images/logo.svg" alt="HR Genie" class="h-10 w-10">
+                <img src="{{ asset('images/logo.svg') }}" alt="HR Genie" class="h-10 w-10">
                 <span class="text-xl font-black text-gray-800">
                     HR<span class="text-[#00838f]">Genie</span>
                 </span>

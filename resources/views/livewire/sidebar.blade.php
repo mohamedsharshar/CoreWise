@@ -3,16 +3,14 @@
     <div class="mb-8 {{ $isOpen ? 'px-2' : 'px-0' }}">
         @if($isOpen)
             <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-teal-400 flex items-center justify-center text-white font-bold text-xl shadow-md">
-                    <i class="fa-solid fa-layer-group"></i>
-                </div>
+                <img src="{{ asset('images/logo.svg') }}" alt="HR Genie Logo" class="w-10 h-10">
                 <span class="text-xl font-black text-gray-800 whitespace-nowrap">
                     HR<span class="text-[#00838f]">Genie</span>
                 </span>
             </a>
         @else
-            <a href="{{ route('home') }}" class="w-10 h-10 mx-auto rounded-xl bg-gradient-to-tr from-teal-500 to-teal-400 flex items-center justify-center text-white font-bold text-xl shadow-md hover:scale-105 transition-transform">
-                <i class="fa-solid fa-layer-group"></i>
+            <a href="{{ route('home') }}" class="w-10 h-10 mx-auto flex items-center justify-center hover:scale-105 transition-transform">
+                <img src="{{ asset('images/logo.svg') }}" alt="HR Genie Logo" class="w-10 h-10">
             </a>
         @endif
     </div>
@@ -66,6 +64,14 @@
         <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}" title="OCR">
             <i class="fa-solid fa-file-image text-lg"></i>
             @if($isOpen)<span>OCR</span>@endif
+        </a>
+        <a href="{{ route('notifications.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('notifications.*') ? 'active' : '' }} relative" title="{{ __('dashboard.notifications') }}">
+            <i class="fa-solid fa-bell text-lg"></i>
+            @if($isOpen)
+                <span>{{ __('dashboard.notifications') }}</span>
+            @else
+                {{-- Badge for icon mode --}}
+            @endif
         </a>
         <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
             <i class="fa-regular fa-clock text-lg"></i>

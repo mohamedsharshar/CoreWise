@@ -108,4 +108,20 @@ return [
     'position' => 'Position',
     'status' => 'Status',
     'date' => 'Date',
+    
+    // Notifications
+    'notifications' => 'Notifications',
+    'unread' => 'unread',
+    'mark_all_read' => 'Mark all as read',
+    'mark_read' => 'Mark as read',
+    'delete' => 'Delete',
+    'view_details' => 'View details',
+    'no_notifications' => 'No notifications',
+    'notifications_appear_here' => 'Notifications will appear here',
+    'view_all_notifications' => 'View all notifications',
+    'manage_notifications' => 'Manage all your notifications',
+    'notification_marked_read' => 'Notification marked as read',
+    'all_notifications_marked_read' => 'All notifications marked as read',
+    'notification_deleted' => 'Notification deleted',
+    'confirm_delete_notification' => 'Are you sure you want to delete this notification?',
 ];

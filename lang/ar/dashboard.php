@@ -108,4 +108,20 @@ return [
     'position' => 'المنصب',
     'status' => 'الحالة',
     'date' => 'التاريخ',
+    
+    // Notifications
+    'notifications' => 'الإشعارات',
+    'unread' => 'غير مقروءة',
+    'mark_all_read' => 'تحديد الكل كمقروء',
+    'mark_read' => 'تحديد كمقروء',
+    'delete' => 'حذف',
+    'view_details' => 'عرض التفاصيل',
+    'no_notifications' => 'لا توجد إشعارات',
+    'notifications_appear_here' => 'ستظهر الإشعارات هنا',
+    'view_all_notifications' => 'عرض جميع الإشعارات',
+    'manage_notifications' => 'إدارة جميع الإشعارات الخاصة بك',
+    'notification_marked_read' => 'تم تحديد الإشعار كمقروء',
+    'all_notifications_marked_read' => 'تم تحديد جميع الإشعارات كمقروءة',
+    'notification_deleted' => 'تم حذف الإشعار',
+    'confirm_delete_notification' => 'هل أنت متأكد من حذف هذا الإشعار؟',
 ];

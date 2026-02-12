@@ -6,10 +6,28 @@
     </div>
 
     <!-- Notification -->
-    <button class="circle-btn relative">
-        <i class="fa-regular fa-bell"></i>
-        <span class="absolute top-0 <?php echo e(app()->getLocale() == 'ar' ? 'left-0' : 'right-0'); ?> w-3 h-3 bg-red-500 rounded-full border-2 border-white"></span>
-    </button>
+    <?php
+$__split = function ($name, $params = []) {
+    return [$name, $params];
+};
+[$__name, $__params] = $__split('notification-dropdown');
+
+$key = null;
+$__componentSlots = [];
+
+$key ??= \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::generateKey('lw-3728103957-0', $key);
+
+$__html = app('livewire')->mount($__name, $__params, $key, $__componentSlots);
+
+echo $__html;
+
+unset($__html);
+unset($__name);
+unset($__params);
+unset($__componentSlots);
+unset($__split);
+if (isset($__slots)) unset($__slots);
+?>
 
     <!-- Language Switcher -->
     <div class="relative">
