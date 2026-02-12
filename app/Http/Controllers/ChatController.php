@@ -136,6 +136,16 @@ class ChatController extends Controller
 
         $message->load('user:id,name,avatar');
 
+        // Create notification for receiver
+        \App\Helpers\NotificationHelper::create(
+            $request->receiver_id,
+            __('dashboard.new_message'),
+            Auth::user()->name . ': ' . \Illuminate\Support\Str::limit($request->message, 50),
+            'info',
+            'fa-solid fa-message',
+            route('dashboard.chat')
+        );
+
         // Log for debugging
         \Log::info('Message created', [
             'message_id' => $message->id,

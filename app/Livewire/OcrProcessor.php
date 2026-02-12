@@ -76,32 +76,71 @@ class OcrProcessor extends Component
                     'mime' => $file->getMimeType()
                 ]);
 
-                $response = Http::timeout(120)
-                    ->attach(
-                        'file',
-                        file_get_contents($file->getRealPath()),
-                        $file->getClientOriginalName()
-                    )
-                    ->post($apiUrl);
+                try {
+                    $response = Http::timeout(120)
+                        ->attach(
+                            'file',
+                            file_get_contents($file->getRealPath()),
+                            $file->getClientOriginalName()
+                        )
+                        ->post($apiUrl);
 
-                \Log::info('API Response', [
-                    'status' => $response->status(),
-                    'body' => $response->body()
-                ]);
+                    \Log::info('API Response', [
+                        'status' => $response->status(),
+                        'body' => $response->body(),
+                        'headers' => $response->headers()
+                    ]);
 
-                if ($response->successful()) {
-                    $result = $response->json();
-                    $text = $result['text'] ?? $result['extracted_text'] ?? '';
-                    if (!empty($text)) {
-                        $allText[] = $text;
+                    if ($response->successful()) {
+                        $result = $response->json();
+                        
+                        // Try different possible response formats
+                        $text = '';
+                        if (isset($result['text'])) {
+                            $text = $result['text'];
+                        } elseif (isset($result['extracted_text'])) {
+                            $text = $result['extracted_text'];
+                        } elseif (isset($result['result'])) {
+                            $text = $result['result'];
+                        } elseif (isset($result['data'])) {
+                            $text = is_array($result['data']) ? implode("\n", $result['data']) : $result['data'];
+                        } elseif (is_string($result)) {
+                            $text = $result;
+                        }
+                        
+                        // Clean and validate text
+                        $text = trim($text);
+                        
+                        if (!empty($text) && strlen($text) > 0) {
+                            $allText[] = $text;
+                            \Log::info('Text extracted successfully', [
+                                'length' => strlen($text),
+                                'preview' => substr($text, 0, 100)
+                            ]);
+                        } else {
+                            \Log::warning('Empty text extracted from file', [
+                                'file' => $file->getClientOriginalName(),
+                                'response' => $result
+                            ]);
+                        }
+                    } else {
+                        \Log::error('API request failed', [
+                            'status' => $response->status(),
+                            'body' => $response->body()
+                        ]);
+                        throw new \Exception('فشل في معالجة الملف: ' . $file->getClientOriginalName());
                     }
-                } else {
-                    throw new \Exception('API request failed: ' . $response->status() . ' - ' . $response->body());
+                } catch (\Exception $e) {
+                    \Log::error('Error processing file', [
+                        'file' => $file->getClientOriginalName(),
+                        'error' => $e->getMessage()
+                    ]);
+                    throw $e;
                 }
             }
 
             if (empty($allText)) {
-                throw new \Exception('No text extracted from files');
+                throw new \Exception('لم يتم استخراج أي نص من الملفات. تأكد من أن الصورة تحتوي على نص واضح.');
             }
 
             $this->extractedText = implode("\n\n---\n\n", $allText);

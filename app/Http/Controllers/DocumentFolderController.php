@@ -633,6 +633,16 @@ class DocumentFolderController extends Controller
                     'granted_by' => Auth::id(),
                     'permission' => $userData['permission'],
                 ]);
+                
+                // Create notification for user
+                \App\Helpers\NotificationHelper::create(
+                    $userData['user_id'],
+                    __('dashboard.folder_shared'),
+                    Auth::user()->name . ' ' . __('dashboard.shared_folder_with_you') . ': ' . $folder->name,
+                    'info',
+                    'fa-solid fa-folder-open',
+                    route('dashboard.file-manager', ['folder' => $folder->id])
+                );
             }
 
             // Share all documents in this folder with the same users

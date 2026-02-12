@@ -124,4 +124,9 @@ return [
     'all_notifications_marked_read' => 'All notifications marked as read',
     'notification_deleted' => 'Notification deleted',
     'confirm_delete_notification' => 'Are you sure you want to delete this notification?',
+    'new_message' => 'New Message',
+    'folder_shared' => 'Folder Shared',
+    'shared_folder_with_you' => 'shared a folder with you',
+    'new_task_assigned' => 'New Task',
+    'assigned_task_to_you' => 'assigned a task to you',
 ];

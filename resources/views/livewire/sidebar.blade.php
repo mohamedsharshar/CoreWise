@@ -65,29 +65,6 @@
             <i class="fa-solid fa-file-image text-lg"></i>
             @if($isOpen)<span>OCR</span>@endif
         </a>
-        <a href="{{ route('notifications.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('notifications.*') ? 'active' : '' }} relative" title="{{ __('dashboard.notifications') }}">
-            <i class="fas fa-bell text-lg"></i>
-            @if($isOpen)
-                <span>{{ __('dashboard.notifications') }}</span>
-                @php
-                    $unreadCount = \App\Models\Notification::forUser(Auth::id())->unread()->count();
-                @endphp
-                @if($unreadCount > 0)
-                    <span class="absolute top-1 {{ app()->getLocale() == 'ar' ? 'left-1' : 'right-1' }} bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                        {{ $unreadCount > 9 ? '9+' : $unreadCount }}
-                    </span>
-                @endif
-            @else
-                @php
-                    $unreadCount = \App\Models\Notification::forUser(Auth::id())->unread()->count();
-                @endphp
-                @if($unreadCount > 0)
-                    <span class="absolute -top-1 -{{ app()->getLocale() == 'ar' ? 'left' : 'right' }}-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold text-[10px]">
-                        {{ $unreadCount > 9 ? '9' : $unreadCount }}
-                    </span>
-                @endif
-            @endif
-        </a>
         <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
             <i class="fa-regular fa-clock text-lg"></i>
             @if($isOpen)<span>{{ __('dashboard.attendance') }}</span>@endif

@@ -8,7 +8,7 @@
         <div class="flex items-center shrink-0">
             <a href="/" class="flex items-center gap-3">
                 {{-- Logo SVG --}}
-                <img src="{{ asset('images/logo.svg') }}" alt="HR Genie" class="h-12 w-12">
+                <img src="{{ asset('images/Hrgenie.svg') }}" alt="HR Genie" class="h-12">
             </a>
         </div>
 

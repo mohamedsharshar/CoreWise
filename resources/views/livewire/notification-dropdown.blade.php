@@ -1,7 +1,7 @@
 <div class="relative">
     <!-- Notification Button -->
     <button wire:click="toggle" class="circle-btn relative">
-        <i class="fa-regular fa-bell"></i>
+        <i class="fa-solid fa-bell text-lg"></i>
         @if($unreadCount > 0)
             <span class="absolute -top-1 {{ app()->getLocale() == 'ar' ? '-left-1' : '-right-1' }} min-w-[20px] h-5 bg-red-500 rounded-full border-2 border-white flex items-center justify-center px-1">
                 <span class="text-white text-[10px] font-bold">{{ $unreadCount > 9 ? '9+' : $unreadCount }}</span>

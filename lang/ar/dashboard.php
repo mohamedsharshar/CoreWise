@@ -124,4 +124,9 @@ return [
     'all_notifications_marked_read' => 'تم تحديد جميع الإشعارات كمقروءة',
     'notification_deleted' => 'تم حذف الإشعار',
     'confirm_delete_notification' => 'هل أنت متأكد من حذف هذا الإشعار؟',
+    'new_message' => 'رسالة جديدة',
+    'folder_shared' => 'تمت مشاركة مجلد',
+    'shared_folder_with_you' => 'شارك معك مجلد',
+    'new_task_assigned' => 'مهمة جديدة',
+    'assigned_task_to_you' => 'قام بتعيين مهمة لك',
 ];

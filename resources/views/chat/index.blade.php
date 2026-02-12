@@ -5,14 +5,24 @@
 
 @push('styles')
 <style>
+    /* Fixed height chat container */
+    .chat-container {
+        height: calc(100vh - 200px);
+        max-height: 800px;
+        min-height: 500px;
+    }
+    
     #messages-container {
-        height: calc(100vh - 320px);
-        min-height: 400px;
+        height: 100%;
+        overflow-y: auto;
+        scroll-behavior: smooth;
     }
     
     #users-list {
         height: calc(100vh - 280px);
+        max-height: 720px;
         min-height: 400px;
+        overflow-y: auto;
     }
     
     .online-indicator {
@@ -23,16 +33,38 @@
         0%, 100% { opacity: 1; }
         50% { opacity: 0.5; }
     }
+    
+    /* Custom scrollbar */
+    #messages-container::-webkit-scrollbar,
+    #users-list::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    #messages-container::-webkit-scrollbar-track,
+    #users-list::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    
+    #messages-container::-webkit-scrollbar-thumb,
+    #users-list::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+    
+    #messages-container::-webkit-scrollbar-thumb:hover,
+    #users-list::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
 </style>
 @endpush
 
 @section('content')
-<div class="flex gap-6 h-full {{ app()->getLocale() == 'ar' ? 'flex-row-reverse' : 'flex-row' }}">
+<div class="flex gap-6 {{ app()->getLocale() == 'ar' ? 'flex-row-reverse' : 'flex-row' }}" style="height: calc(100vh - 180px);">
     {{-- Users List Sidebar --}}
-    <div class="w-80 shrink-0">
-        <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+    <div class="w-80 shrink-0 flex flex-col">
+        <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col h-full">
             {{-- Search --}}
-            <div class="p-4 border-b border-gray-100">
+            <div class="p-4 border-b border-gray-100 shrink-0">
                 <div class="relative">
                     <input type="text" 
                            id="search-users"
@@ -43,7 +75,7 @@
             </div>
 
             {{-- Users List --}}
-            <div id="users-list" class="overflow-y-auto">
+            <div id="users-list" class="flex-1 overflow-y-auto">
                 {{-- Users will be loaded here via JavaScript --}}
                 <div class="text-center py-8">
                     <i class="fa-solid fa-spinner fa-spin text-3xl text-gray-300"></i>
@@ -54,9 +86,9 @@
     </div>
 
     {{-- Chat Area --}}
-    <div class="flex-1">
+    <div class="flex-1 flex flex-col">
         {{-- Empty State --}}
-        <div id="empty-state" class="bg-white rounded-2xl border border-gray-100 p-12 text-center">
+        <div id="empty-state" class="bg-white rounded-2xl border border-gray-100 p-12 text-center h-full flex items-center justify-center">
             <div class="max-w-md mx-auto">
                 <i class="fa-solid fa-comments text-6xl text-gray-200 mb-4"></i>
                 <h3 class="text-xl font-bold text-gray-800 mb-2">{{ __('messages.select_user_to_chat') }}</h3>
@@ -65,9 +97,9 @@
         </div>
 
         {{-- Chat Area (Hidden by default) --}}
-        <div id="chat-area" class="hidden bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col">
+        <div id="chat-area" class="hidden bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col h-full">
             {{-- Chat Header --}}
-            <div id="chat-header" class="p-4 border-b border-gray-100 bg-gradient-to-r from-teal-50 to-purple-50">
+            <div id="chat-header" class="p-4 border-b border-gray-100 bg-gradient-to-r from-teal-50 to-purple-50 shrink-0">
                 {{-- User info will be loaded here --}}
             </div>
 
@@ -77,7 +109,7 @@
             </div>
 
             {{-- Message Input --}}
-            <div class="p-4 border-t border-gray-100 bg-white">
+            <div class="p-4 border-t border-gray-100 bg-white shrink-0">
                 <form id="message-form" class="flex items-end gap-3">
                     @csrf
                     <div class="flex-1">
@@ -89,7 +121,7 @@
                     </div>
                     <button type="submit"
                             id="send-btn"
-                            class="px-6 py-3 bg-teal-500 text-white rounded-xl hover:bg-teal-600 transition font-semibold">
+                            class="px-6 py-3 bg-teal-500 text-white rounded-xl hover:bg-teal-600 transition font-semibold shrink-0">
                         <i class="fa-solid fa-paper-plane {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('messages.send') }}
                     </button>
