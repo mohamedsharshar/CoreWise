@@ -1,14 +1,35 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
-    <title>@yield('title', 'HR Genie')</title>
+
+    {{-- SEO Meta Tags --}}
+    <title>@yield('title', 'HR Genie - Smart HR Management')</title>
+    <meta name="description" content="@yield('meta_description', 'HR Genie - Intelligent Human Resources Management System for modern businesses.')">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="{{ url()->current() }}">
+
+    {{-- Open Graph --}}
+    <meta property="og:title" content="@yield('title', 'HR Genie')">
+    <meta property="og:description" content="@yield('meta_description', 'Intelligent HR Management System')">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/logo.svg') }}">
+    <meta property="og:locale" content="{{ app()->getLocale() }}">
+
+    {{-- Twitter Card --}}
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="@yield('title', 'HR Genie')">
+    <meta name="twitter:description" content="@yield('meta_description', 'Intelligent HR Management System')">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
+
 <body class="bg-gray-50 text-gray-900">
     <div class="min-h-screen flex">
         {{-- Sidebar --}}
@@ -49,4 +70,5 @@
     </div>
     @livewireScripts
 </body>
+
 </html>

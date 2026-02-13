@@ -50,10 +50,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // HR Dashboard - Protected by HR role
         Route::middleware(['hr'])->group(function () {
             Route::get('/hr', [HrDashboardController::class, 'index'])->name('dashboard.hr');
-            
+
             // Candidates - HR Only
             Route::view('/candidates', 'candidates.index')->name('dashboard.candidates');
-            
+
             // Employee Documents - HR Only
             Route::prefix('hr/documents')->name('hr.documents.')->group(function () {
                 Route::get('/', [\App\Http\Controllers\EmployeeDocumentController::class, 'index'])->name('index');
@@ -68,7 +68,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::get('/{document}/download', [\App\Http\Controllers\EmployeeDocumentController::class, 'download'])->name('download');
                 Route::delete('/{document}', [\App\Http\Controllers\EmployeeDocumentController::class, 'destroy'])->name('destroy');
             });
-            
+
             // Regular Documents Audit - HR Only
             Route::get('/hr/document-logs', [DocumentController::class, 'hrLogs'])->name('hr.document-logs');
         });
@@ -135,7 +135,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // User Search for Sharing
         Route::get('/users/search', [DocumentFolderController::class, 'searchUsers'])->name('dashboard.users.search');
-        
+
         // Notifications
         Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/{notification}/mark-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-read');
@@ -144,4 +144,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-require __DIR__.'/auth.php';
+// Sitemap
+Route::get('/sitemap.xml', function () {
+    $urls = [
+        ['loc' => url('/'), 'lastmod' => now()->toAtomString(), 'changefreq' => 'weekly', 'priority' => '1.0'],
+    ];
+
+    $content = '<?xml version="1.0" encoding="UTF-8"?>';
+    $content .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    foreach ($urls as $url) {
+        $content .= '<url>';
+        $content .= '<loc>' . $url['loc'] . '</loc>';
+        $content .= '<lastmod>' . $url['lastmod'] . '</lastmod>';
+        $content .= '<changefreq>' . $url['changefreq'] . '</changefreq>';
+        $content .= '<priority>' . $url['priority'] . '</priority>';
+        $content .= '</url>';
+    }
+    $content .= '</urlset>';
+
+    return response($content, 200, [
+        'Content-Type' => 'application/xml',
+    ]);
+})->name('sitemap');
+
+require __DIR__ . '/auth.php';

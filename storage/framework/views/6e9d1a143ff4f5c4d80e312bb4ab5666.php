@@ -13,7 +13,17 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="<?php echo e(asset('css/app.css')); ?>">
+    <link rel="stylesheet" href="<?php echo e(asset('css/app.css')); ?>?v=<?php echo e(time()); ?>">
+
+    <!-- Inline Critical CSS -->
+    <style>
+        body {
+            font-family: "Almarai", sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #ffffff;
+        }
+    </style>
 
     <!-- Google Fonts - Almarai, Aref Ruqaa & Reenie Beanie -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -142,7 +152,9 @@
     </main>
 
     
-    <section class="compliance-section bg-white">
+    <div class="bg-white relative z-20">
+        
+        <section class="compliance-section">
         <div class="max-w-7xl mx-auto px-4">
             <div class="text-center mb-12">
                 <p class="text-[#00838f] font-bold text-sm mb-2 tracking-wide"><?php echo e(__('home.compliance.subtitle')); ?></p>
@@ -282,7 +294,7 @@
     </section>
 
     
-    <section class="features-container py-20 relative z-10 bg-white">
+    <section class="features-container py-20 relative z-10">
         <div class="max-w-7xl mx-auto px-4">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
                 
@@ -338,6 +350,66 @@
                             </button>
                         </div>
                     </div>
+
+                    
+                    <div class="feature-card-large bg-[#1e3a8a] rounded-[40px] p-12 text-white relative overflow-hidden shadow-xl transition-all hover:shadow-2xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-3xl font-bold"><?php echo e(__('home.features.employee.title')); ?></h3>
+                            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-3xl">
+                                👥
+                            </div>
+                        </div>
+                        <p class="text-blue-100 text-lg mb-10 max-w-xl leading-relaxed">
+                            <?php echo e(__('home.features.employee.description')); ?>
+
+                        </p>
+                        <div class="flex justify-end">
+                            <button onclick="openFeatureModal('employee')" class="feature-btn bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full font-bold text-sm transition-all hover:bg-white hover:text-gray-900">
+                                <?php echo e(__('home.features.explore')); ?>
+
+                            </button>
+                        </div>
+                    </div>
+
+                    
+                    <div class="feature-card-large bg-[#9333ea] rounded-[40px] p-12 text-white relative overflow-hidden shadow-xl transition-all hover:shadow-2xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-3xl font-bold"><?php echo e(__('home.features.reports.title')); ?></h3>
+                            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-3xl">
+                                📊
+                            </div>
+                        </div>
+                        <p class="text-purple-100 text-lg mb-10 max-w-xl leading-relaxed">
+                            <?php echo e(__('home.features.reports.description')); ?>
+
+                        </p>
+                        <div class="flex justify-end">
+                            <button onclick="openFeatureModal('reports')" class="feature-btn bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full font-bold text-sm transition-all hover:bg-white hover:text-gray-900">
+                                <?php echo e(__('home.features.explore')); ?>
+
+                            </button>
+                        </div>
+                    </div>
+
+                    
+                    <div class="feature-card-large bg-[#7c3aed] rounded-[40px] p-12 text-white relative overflow-hidden shadow-xl transition-all hover:shadow-2xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-3xl font-bold"><?php echo e(__('home.features.recruitment.title')); ?></h3>
+                            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-3xl">
+                                🎯
+                            </div>
+                        </div>
+                        <p class="text-purple-100 text-lg mb-10 max-w-xl leading-relaxed">
+                            <?php echo e(__('home.features.recruitment.description')); ?>
+
+                        </p>
+                        <div class="flex justify-end">
+                            <button onclick="openFeatureModal('recruitment')" class="feature-btn bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full font-bold text-sm transition-all hover:bg-white hover:text-gray-900">
+                                <?php echo e(__('home.features.explore')); ?>
+
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -345,7 +417,7 @@
 
     
     <div id="featureModal" class="fixed top-0 left-0 w-full h-full bg-black/60 z-50 backdrop-blur-sm items-center justify-center p-5 hidden">
-        <div class="detailed-feature-card bg-[#155e75] text-white rounded-[30px] w-full max-w-[1100px] max-h-[90vh] overflow-y-auto relative shadow-2xl p-8 md:p-12">
+        <div class="detailed-feature-card text-white rounded-[30px] w-full max-w-[1100px] max-h-[90vh] overflow-y-auto relative shadow-2xl p-8 md:p-12">
             
             <button onclick="closeFeatureModal()" class="absolute top-6 <?php echo e(app()->getLocale() == 'ar' ? 'left-6' : 'right-6'); ?> w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
                 <i class="fa-solid fa-xmark text-lg"></i>
@@ -385,6 +457,7 @@
                 icon: 'fa-money-check-dollar',
                 title: '<?php echo e(__("home.features.payroll.title")); ?>',
                 description: '<?php echo e(__("home.features.payroll.modal_description")); ?>',
+                color: '#155e75', // Teal color
                 subFeatures: [{
                         title: '<?php echo e(__("home.features.payroll.sub1_title")); ?>',
                         description: '<?php echo e(__("home.features.payroll.sub1_desc")); ?>'
@@ -415,6 +488,7 @@
                 icon: 'fa-clock',
                 title: '<?php echo e(__("home.features.time.title")); ?>',
                 description: '<?php echo e(__("home.features.time.modal_description")); ?>',
+                color: '#5c6ac4', // Indigo color
                 subFeatures: [{
                         title: '<?php echo e(__("home.features.time.sub1_title")); ?>',
                         description: '<?php echo e(__("home.features.time.sub1_desc")); ?>'
@@ -440,15 +514,112 @@
                         description: '<?php echo e(__("home.features.time.sub6_desc")); ?>'
                     }
                 ]
+            },
+            employee: {
+                icon: 'fa-users',
+                title: '<?php echo e(__("home.features.employee.title")); ?>',
+                description: '<?php echo e(__("home.features.employee.modal_description")); ?>',
+                color: '#1e3a8a', // Dark blue color
+                subFeatures: [{
+                        title: '<?php echo e(__("home.features.employee.sub1_title")); ?>',
+                        description: '<?php echo e(__("home.features.employee.sub1_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.employee.sub2_title")); ?>',
+                        description: '<?php echo e(__("home.features.employee.sub2_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.employee.sub3_title")); ?>',
+                        description: '<?php echo e(__("home.features.employee.sub3_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.employee.sub4_title")); ?>',
+                        description: '<?php echo e(__("home.features.employee.sub4_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.employee.sub5_title")); ?>',
+                        description: '<?php echo e(__("home.features.employee.sub5_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.employee.sub6_title")); ?>',
+                        description: '<?php echo e(__("home.features.employee.sub6_desc")); ?>'
+                    }
+                ]
+            },
+            reports: {
+                icon: 'fa-chart-line',
+                title: '<?php echo e(__("home.features.reports.title")); ?>',
+                description: '<?php echo e(__("home.features.reports.modal_description")); ?>',
+                color: '#9333ea', // Purple color
+                subFeatures: [{
+                        title: '<?php echo e(__("home.features.reports.sub1_title")); ?>',
+                        description: '<?php echo e(__("home.features.reports.sub1_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.reports.sub2_title")); ?>',
+                        description: '<?php echo e(__("home.features.reports.sub2_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.reports.sub3_title")); ?>',
+                        description: '<?php echo e(__("home.features.reports.sub3_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.reports.sub4_title")); ?>',
+                        description: '<?php echo e(__("home.features.reports.sub4_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.reports.sub5_title")); ?>',
+                        description: '<?php echo e(__("home.features.reports.sub5_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.reports.sub6_title")); ?>',
+                        description: '<?php echo e(__("home.features.reports.sub6_desc")); ?>'
+                    }
+                ]
+            },
+            recruitment: {
+                icon: 'fa-user-plus',
+                title: '<?php echo e(__("home.features.recruitment.title")); ?>',
+                description: '<?php echo e(__("home.features.recruitment.modal_description")); ?>',
+                color: '#7c3aed', // Violet color
+                subFeatures: [{
+                        title: '<?php echo e(__("home.features.recruitment.sub1_title")); ?>',
+                        description: '<?php echo e(__("home.features.recruitment.sub1_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.recruitment.sub2_title")); ?>',
+                        description: '<?php echo e(__("home.features.recruitment.sub2_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.recruitment.sub3_title")); ?>',
+                        description: '<?php echo e(__("home.features.recruitment.sub3_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.recruitment.sub4_title")); ?>',
+                        description: '<?php echo e(__("home.features.recruitment.sub4_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.recruitment.sub5_title")); ?>',
+                        description: '<?php echo e(__("home.features.recruitment.sub5_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.features.recruitment.sub6_title")); ?>',
+                        description: '<?php echo e(__("home.features.recruitment.sub6_desc")); ?>'
+                    }
+                ]
             }
         };
 
         function openFeatureModal(featureType) {
             const modal = document.getElementById('featureModal');
             const modalContent = document.getElementById('modalContent');
+            const modalCard = modal.querySelector('.detailed-feature-card');
             const feature = featureData[featureType];
 
             if (!feature) return;
+
+            // Change modal background color based on feature
+            modalCard.style.backgroundColor = feature.color;
 
             // Build modal content
             let subFeaturesHTML = '';
@@ -497,6 +668,8 @@
             }
         });
     </script>
+    </div>
+    
 
 </body>
 

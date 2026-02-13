@@ -13,7 +13,17 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ time() }}">
+
+    <!-- Inline Critical CSS -->
+    <style>
+        body {
+            font-family: "Almarai", sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #ffffff;
+        }
+    </style>
 
     <!-- Google Fonts - Almarai, Aref Ruqaa & Reenie Beanie -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,19 +57,19 @@
     </script>
     @endif
 
+    {{-- Video Background --}}
+    <div class="hero-video-bg">
+        <video class="hero-video" autoplay muted loop playsinline>
+            <source src="https://ux4x.com/clients/zenhr/assets/new-landingpage/hero/home-hero-desktop.mp4" type="video/mp4">
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+
     {{-- Include Navbar Component --}}
     @include('components.navbar')
 
-    {{-- Hero Content with Video Background --}}
-    <main class="hero-section w-full max-w-7xl mx-auto px-4" style="position: relative;">
-        
-        {{-- Video Background - Only for Hero Section --}}
-        <div class="hero-video-bg">
-            <video class="hero-video" autoplay muted loop playsinline>
-                <source src="https://ux4x.com/clients/zenhr/assets/new-landingpage/hero/home-hero-desktop.mp4" type="video/mp4">
-            </video>
-            <div class="video-overlay"></div>
-        </div>
+    {{-- Hero Content --}}
+    <main class="hero-section w-full max-w-7xl mx-auto px-4">
 
         {{-- Trust Badge --}}
         <div class="hero-trust-badge">
@@ -140,8 +150,10 @@
 
     </main>
 
-    {{-- Compliance Section --}}
-    <section class="compliance-section bg-white">
+    {{-- White Background Wrapper for sections after hero --}}
+    <div class="bg-white relative z-20">
+        {{-- Compliance Section --}}
+        <section class="compliance-section">
         <div class="max-w-7xl mx-auto px-4">
             <div class="text-center mb-12">
                 <p class="text-[#00838f] font-bold text-sm mb-2 tracking-wide">{{ __('home.compliance.subtitle') }}</p>
@@ -281,7 +293,7 @@
     </section>
 
     {{-- Features Section --}}
-    <section class="features-container py-20 relative z-10 bg-white">
+    <section class="features-container py-20 relative z-10">
         <div class="max-w-7xl mx-auto px-4">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
                 {{-- Sidebar --}}
@@ -332,6 +344,60 @@
                             </button>
                         </div>
                     </div>
+
+                    {{-- Employee Management Feature Card --}}
+                    <div class="feature-card-large bg-[#1e3a8a] rounded-[40px] p-12 text-white relative overflow-hidden shadow-xl transition-all hover:shadow-2xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-3xl font-bold">{{ __('home.features.employee.title') }}</h3>
+                            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-3xl">
+                                👥
+                            </div>
+                        </div>
+                        <p class="text-blue-100 text-lg mb-10 max-w-xl leading-relaxed">
+                            {{ __('home.features.employee.description') }}
+                        </p>
+                        <div class="flex justify-end">
+                            <button onclick="openFeatureModal('employee')" class="feature-btn bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full font-bold text-sm transition-all hover:bg-white hover:text-gray-900">
+                                {{ __('home.features.explore') }}
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Reports & Analytics Feature Card --}}
+                    <div class="feature-card-large bg-[#9333ea] rounded-[40px] p-12 text-white relative overflow-hidden shadow-xl transition-all hover:shadow-2xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-3xl font-bold">{{ __('home.features.reports.title') }}</h3>
+                            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-3xl">
+                                📊
+                            </div>
+                        </div>
+                        <p class="text-purple-100 text-lg mb-10 max-w-xl leading-relaxed">
+                            {{ __('home.features.reports.description') }}
+                        </p>
+                        <div class="flex justify-end">
+                            <button onclick="openFeatureModal('reports')" class="feature-btn bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full font-bold text-sm transition-all hover:bg-white hover:text-gray-900">
+                                {{ __('home.features.explore') }}
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Recruitment (ATS) Feature Card --}}
+                    <div class="feature-card-large bg-[#7c3aed] rounded-[40px] p-12 text-white relative overflow-hidden shadow-xl transition-all hover:shadow-2xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-3xl font-bold">{{ __('home.features.recruitment.title') }}</h3>
+                            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-3xl">
+                                🎯
+                            </div>
+                        </div>
+                        <p class="text-purple-100 text-lg mb-10 max-w-xl leading-relaxed">
+                            {{ __('home.features.recruitment.description') }}
+                        </p>
+                        <div class="flex justify-end">
+                            <button onclick="openFeatureModal('recruitment')" class="feature-btn bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full font-bold text-sm transition-all hover:bg-white hover:text-gray-900">
+                                {{ __('home.features.explore') }}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -339,7 +405,7 @@
 
     {{-- Feature Detail Modal --}}
     <div id="featureModal" class="fixed top-0 left-0 w-full h-full bg-black/60 z-50 backdrop-blur-sm items-center justify-center p-5 hidden">
-        <div class="detailed-feature-card bg-[#155e75] text-white rounded-[30px] w-full max-w-[1100px] max-h-[90vh] overflow-y-auto relative shadow-2xl p-8 md:p-12">
+        <div class="detailed-feature-card text-white rounded-[30px] w-full max-w-[1100px] max-h-[90vh] overflow-y-auto relative shadow-2xl p-8 md:p-12">
             {{-- Close Button --}}
             <button onclick="closeFeatureModal()" class="absolute top-6 {{ app()->getLocale() == 'ar' ? 'left-6' : 'right-6' }} w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
                 <i class="fa-solid fa-xmark text-lg"></i>
@@ -379,6 +445,7 @@
                 icon: 'fa-money-check-dollar',
                 title: '{{ __("home.features.payroll.title") }}',
                 description: '{{ __("home.features.payroll.modal_description") }}',
+                color: '#155e75', // Teal color
                 subFeatures: [{
                         title: '{{ __("home.features.payroll.sub1_title") }}',
                         description: '{{ __("home.features.payroll.sub1_desc") }}'
@@ -409,6 +476,7 @@
                 icon: 'fa-clock',
                 title: '{{ __("home.features.time.title") }}',
                 description: '{{ __("home.features.time.modal_description") }}',
+                color: '#5c6ac4', // Indigo color
                 subFeatures: [{
                         title: '{{ __("home.features.time.sub1_title") }}',
                         description: '{{ __("home.features.time.sub1_desc") }}'
@@ -434,15 +502,112 @@
                         description: '{{ __("home.features.time.sub6_desc") }}'
                     }
                 ]
+            },
+            employee: {
+                icon: 'fa-users',
+                title: '{{ __("home.features.employee.title") }}',
+                description: '{{ __("home.features.employee.modal_description") }}',
+                color: '#1e3a8a', // Dark blue color
+                subFeatures: [{
+                        title: '{{ __("home.features.employee.sub1_title") }}',
+                        description: '{{ __("home.features.employee.sub1_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.employee.sub2_title") }}',
+                        description: '{{ __("home.features.employee.sub2_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.employee.sub3_title") }}',
+                        description: '{{ __("home.features.employee.sub3_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.employee.sub4_title") }}',
+                        description: '{{ __("home.features.employee.sub4_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.employee.sub5_title") }}',
+                        description: '{{ __("home.features.employee.sub5_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.employee.sub6_title") }}',
+                        description: '{{ __("home.features.employee.sub6_desc") }}'
+                    }
+                ]
+            },
+            reports: {
+                icon: 'fa-chart-line',
+                title: '{{ __("home.features.reports.title") }}',
+                description: '{{ __("home.features.reports.modal_description") }}',
+                color: '#9333ea', // Purple color
+                subFeatures: [{
+                        title: '{{ __("home.features.reports.sub1_title") }}',
+                        description: '{{ __("home.features.reports.sub1_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.reports.sub2_title") }}',
+                        description: '{{ __("home.features.reports.sub2_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.reports.sub3_title") }}',
+                        description: '{{ __("home.features.reports.sub3_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.reports.sub4_title") }}',
+                        description: '{{ __("home.features.reports.sub4_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.reports.sub5_title") }}',
+                        description: '{{ __("home.features.reports.sub5_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.reports.sub6_title") }}',
+                        description: '{{ __("home.features.reports.sub6_desc") }}'
+                    }
+                ]
+            },
+            recruitment: {
+                icon: 'fa-user-plus',
+                title: '{{ __("home.features.recruitment.title") }}',
+                description: '{{ __("home.features.recruitment.modal_description") }}',
+                color: '#7c3aed', // Violet color
+                subFeatures: [{
+                        title: '{{ __("home.features.recruitment.sub1_title") }}',
+                        description: '{{ __("home.features.recruitment.sub1_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.recruitment.sub2_title") }}',
+                        description: '{{ __("home.features.recruitment.sub2_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.recruitment.sub3_title") }}',
+                        description: '{{ __("home.features.recruitment.sub3_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.recruitment.sub4_title") }}',
+                        description: '{{ __("home.features.recruitment.sub4_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.recruitment.sub5_title") }}',
+                        description: '{{ __("home.features.recruitment.sub5_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.recruitment.sub6_title") }}',
+                        description: '{{ __("home.features.recruitment.sub6_desc") }}'
+                    }
+                ]
             }
         };
 
         function openFeatureModal(featureType) {
             const modal = document.getElementById('featureModal');
             const modalContent = document.getElementById('modalContent');
+            const modalCard = modal.querySelector('.detailed-feature-card');
             const feature = featureData[featureType];
 
             if (!feature) return;
+
+            // Change modal background color based on feature
+            modalCard.style.backgroundColor = feature.color;
 
             // Build modal content
             let subFeaturesHTML = '';
@@ -491,6 +656,8 @@
             }
         });
     </script>
+    </div>
+    {{-- End White Background Wrapper --}}
 
 </body>
 
