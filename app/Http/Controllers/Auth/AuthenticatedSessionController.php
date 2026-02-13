@@ -28,7 +28,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/')->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
+        return redirect()->intended(route('dashboard'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
     }
 
     /**

@@ -42,7 +42,7 @@ class DocumentControllerTest extends TestCase
         $response = $this->actingAs($user)->post('/documents', [
             'file' => $file,
             'title' => 'Test Document',
-            'category' => 'general',
+            'category' => 'other',
         ]);
 
         $response->assertStatus(200)->assertJson(['success' => true]);

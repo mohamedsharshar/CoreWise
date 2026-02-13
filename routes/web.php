@@ -18,6 +18,27 @@ Route::get('/', function () {
 // Sitemap
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
+// Robots.txt
+Route::get('/robots.txt', function () {
+    $content = "# Robots.txt for HR Genie\n";
+    $content .= "User-agent: *\n";
+    $content .= "Allow: /\n\n";
+    $content .= "# Disallow admin and sensitive areas\n";
+    $content .= "Disallow: /dashboard/\n";
+    $content .= "Disallow: /admin/\n";
+    $content .= "Disallow: /api/\n";
+    $content .= "Disallow: /livewire/\n";
+    $content .= "Disallow: /storage/\n\n";
+    $content .= "# Allow public assets\n";
+    $content .= "Allow: /css/\n";
+    $content .= "Allow: /js/\n";
+    $content .= "Allow: /images/\n\n";
+    $content .= "# Sitemap\n";
+    $content .= "Sitemap: " . url('/sitemap.xml') . "\n";
+    
+    return response($content)->header('Content-Type', 'text/plain');
+});
+
 // Language Switcher
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 

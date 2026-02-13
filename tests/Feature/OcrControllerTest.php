@@ -37,7 +37,7 @@ class OcrControllerTest extends TestCase
         ]);
 
         $response->assertOk()->assertJson(['success' => true]);
-        $this->assertDatabaseHas('ocr_histories', [
+        $this->assertDatabaseHas('ocr_history', [
             'user_id' => $user->id,
             'file_name' => 'invoice.pdf',
         ]);

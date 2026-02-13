@@ -133,13 +133,31 @@ return new class extends Migration
      */
     private function hasIndex(string $table, string $index): bool
     {
-        $conn = Schema::getConnection();
-        $sm = $conn->getDoctrineSchemaManager();
-
         try {
-            $indexes = $sm->listTableIndexes($table);
-            return isset($indexes[$index]);
+            $conn = Schema::getConnection();
+            
+            // For SQLite (used in testing)
+            if ($conn->getDriverName() === 'sqlite') {
+                $indexes = $conn->select("PRAGMA index_list({$table})");
+                foreach ($indexes as $idx) {
+                    if (isset($idx->name) && $idx->name === $index) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            
+            // For MySQL/MariaDB
+            $dbName = $conn->getDatabaseName();
+            $indexes = $conn->select(
+                "SELECT INDEX_NAME FROM INFORMATION_SCHEMA.STATISTICS 
+                 WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND INDEX_NAME = ?",
+                [$dbName, $table, $index]
+            );
+            
+            return count($indexes) > 0;
         } catch (\Exception $e) {
+            // If any error occurs, assume index doesn't exist
             return false;
         }
     }

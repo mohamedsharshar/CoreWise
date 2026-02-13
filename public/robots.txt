@@ -1,14 +1,18 @@
+# Robots.txt for HR Genie
 User-agent: *
 Allow: /
+
+# Disallow admin and sensitive areas
 Disallow: /dashboard/
-Disallow: /profile/
-Disallow: /documents/
 Disallow: /admin/
 Disallow: /api/
+Disallow: /livewire/
 Disallow: /storage/
 
-# Sitemap
-Sitemap: https://yourdomain.com/sitemap.xml
+# Allow public assets
+Allow: /css/
+Allow: /js/
+Allow: /images/
 
-# Crawl-delay
-Crawl-delay: 10
+# Sitemap
+Sitemap: {{ url }}/sitemap.xml

@@ -49,6 +49,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect('/')->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في HR Genie');
+        return redirect(route('dashboard'))->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في HR Genie');
     }
 }
