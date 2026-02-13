@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8,7 +9,11 @@
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
     <!-- Google Fonts - Almarai, Aref Ruqaa & Reenie Beanie -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,42 +23,43 @@
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
+
 <body class="flex flex-col min-h-screen text-gray-800">
 
     {{-- Success Message --}}
     @if (session('success'))
-        <div class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 animate-fade-in">
-            <div class="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <span>{{ session('success') }}</span>
-            </div>
+    <div class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 animate-fade-in">
+        <div class="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{{ session('success') }}</span>
         </div>
-        <script>
-            setTimeout(() => {
-                const element = document.querySelector('.animate-fade-in');
-                if (element) {
-                    element.style.opacity = '0';
-                    setTimeout(() => element.remove(), 500);
-                }
-            }, 3000);
-        </script>
-    @endif
-
-    {{-- Video Background --}}
-    <div class="hero-video-bg">
-        <video class="hero-video" autoplay muted loop playsinline>
-            <source src="https://ux4x.com/clients/zenhr/assets/new-landingpage/hero/home-hero-desktop.mp4" type="video/mp4">
-        </video>
-        <div class="video-overlay"></div>
     </div>
+    <script>
+        setTimeout(() => {
+            const element = document.querySelector('.animate-fade-in');
+            if (element) {
+                element.style.opacity = '0';
+                setTimeout(() => element.remove(), 500);
+            }
+        }, 3000);
+    </script>
+    @endif
 
     {{-- Include Navbar Component --}}
     @include('components.navbar')
 
-    {{-- Hero Content --}}
-    <main class="hero-section w-full max-w-7xl mx-auto px-4">
+    {{-- Hero Content with Video Background --}}
+    <main class="hero-section w-full max-w-7xl mx-auto px-4" style="position: relative;">
+        
+        {{-- Video Background - Only for Hero Section --}}
+        <div class="hero-video-bg">
+            <video class="hero-video" autoplay muted loop playsinline>
+                <source src="https://ux4x.com/clients/zenhr/assets/new-landingpage/hero/home-hero-desktop.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay"></div>
+        </div>
 
         {{-- Trust Badge --}}
         <div class="hero-trust-badge">
@@ -90,23 +96,23 @@
         {{-- CTA Buttons --}}
         <div class="hero-ctas">
             @auth
-                <a href="{{ route('dashboard') }}" class="btn-primary">
-                    <span>{{ __('home.hero.cta_dashboard') }}</span>
-                    <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/692dab1030b3651c5722aa4a_chevron-right.svg" width="24" height="24" class="transform rotate-180" alt="arrow">
-                </a>
-                <a href="#features" class="btn-secondary">
-                    <span>{{ __('home.hero.cta_features') }}</span>
-                    <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/69304b5b0c3b8769f33956cd_chevron-right-black.svg" width="24" height="24" class="transform rotate-180" alt="arrow">
-                </a>
+            <a href="{{ route('dashboard') }}" class="btn-primary">
+                <span>{{ __('home.hero.cta_dashboard') }}</span>
+                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/692dab1030b3651c5722aa4a_chevron-right.svg" width="24" height="24" class="transform rotate-180" alt="arrow">
+            </a>
+            <a href="#features" class="btn-secondary">
+                <span>{{ __('home.hero.cta_features') }}</span>
+                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/69304b5b0c3b8769f33956cd_chevron-right-black.svg" width="24" height="24" class="transform rotate-180" alt="arrow">
+            </a>
             @else
-                <a href="{{ route('register') }}" class="btn-primary">
-                    <span>{{ __('home.hero.cta_demo') }}</span>
-                    <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/692dab1030b3651c5722aa4a_chevron-right.svg" width="24" height="24" class="transform rotate-180" alt="arrow">
-                </a>
-                <a href="#pricing" class="btn-secondary">
-                    <span>{{ __('home.hero.cta_pricing') }}</span>
-                    <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/69304b5b0c3b8769f33956cd_chevron-right-black.svg" width="24" height="24" class="transform rotate-180" alt="arrow">
-                </a>
+            <a href="{{ route('register') }}" class="btn-primary">
+                <span>{{ __('home.hero.cta_demo') }}</span>
+                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/692dab1030b3651c5722aa4a_chevron-right.svg" width="24" height="24" class="transform rotate-180" alt="arrow">
+            </a>
+            <a href="#pricing" class="btn-secondary">
+                <span>{{ __('home.hero.cta_pricing') }}</span>
+                <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/69304b5b0c3b8769f33956cd_chevron-right-black.svg" width="24" height="24" class="transform rotate-180" alt="arrow">
+            </a>
             @endauth
         </div>
 
@@ -135,7 +141,7 @@
     </main>
 
     {{-- Compliance Section --}}
-    <section class="compliance-section">
+    <section class="compliance-section bg-white">
         <div class="max-w-7xl mx-auto px-4">
             <div class="text-center mb-12">
                 <p class="text-[#00838f] font-bold text-sm mb-2 tracking-wide">{{ __('home.compliance.subtitle') }}</p>
@@ -274,6 +280,76 @@
         </div>
     </section>
 
+    {{-- Features Section --}}
+    <section class="features-container py-20 relative z-10 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                {{-- Sidebar --}}
+                <div class="lg:col-span-4 lg:sticky lg:top-32 h-fit">
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 leading-tight">
+                        {{ __('home.features.title') }} <br>
+                        <span class="text-[#00838f]">{{ __('home.features.title_highlight') }}</span>
+                    </h2>
+                    <p class="text-gray-500 text-lg mb-8 leading-relaxed">
+                        {{ __('home.features.description') }}
+                    </p>
+                </div>
+
+                {{-- Feature Cards --}}
+                <div class="lg:col-span-8 space-y-6">
+                    {{-- Payroll Feature Card --}}
+                    <div class="feature-card-large bg-[#155e75] rounded-[40px] p-12 text-white relative overflow-hidden shadow-xl transition-all hover:shadow-2xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-3xl font-bold">{{ __('home.features.payroll.title') }}</h3>
+                            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-3xl">
+                                🗓️
+                            </div>
+                        </div>
+                        <p class="text-teal-100 text-lg mb-10 max-w-xl leading-relaxed">
+                            {{ __('home.features.payroll.description') }}
+                        </p>
+                        <div class="flex justify-end">
+                            <button onclick="openFeatureModal('payroll')" class="feature-btn bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full font-bold text-sm transition-all hover:bg-white hover:text-gray-900">
+                                {{ __('home.features.explore') }}
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Time Management Feature Card --}}
+                    <div class="feature-card-large bg-[#5c6ac4] rounded-[40px] p-12 text-white relative overflow-hidden shadow-xl transition-all hover:shadow-2xl">
+                        <div class="flex justify-between items-start mb-6">
+                            <h3 class="text-3xl font-bold">{{ __('home.features.time.title') }}</h3>
+                            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-3xl">
+                                ⏰
+                            </div>
+                        </div>
+                        <p class="text-indigo-100 text-lg mb-10 max-w-xl leading-relaxed">
+                            {{ __('home.features.time.description') }}
+                        </p>
+                        <div class="flex justify-end">
+                            <button onclick="openFeatureModal('time')" class="feature-btn bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full font-bold text-sm transition-all hover:bg-white hover:text-gray-900">
+                                {{ __('home.features.explore') }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Feature Detail Modal --}}
+    <div id="featureModal" class="fixed top-0 left-0 w-full h-full bg-black/60 z-50 backdrop-blur-sm items-center justify-center p-5 hidden">
+        <div class="detailed-feature-card bg-[#155e75] text-white rounded-[30px] w-full max-w-[1100px] max-h-[90vh] overflow-y-auto relative shadow-2xl p-8 md:p-12">
+            {{-- Close Button --}}
+            <button onclick="closeFeatureModal()" class="absolute top-6 {{ app()->getLocale() == 'ar' ? 'left-6' : 'right-6' }} w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            {{-- Modal Content (will be populated by JS) --}}
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
     <script>
         // Horizontal scroll for compliance cards
         const scrollContainer = document.querySelector('.cards-scroll-container');
@@ -296,7 +372,126 @@
                 });
             });
         }
+
+        // Feature Modal Functions
+        const featureData = {
+            payroll: {
+                icon: 'fa-money-check-dollar',
+                title: '{{ __("home.features.payroll.title") }}',
+                description: '{{ __("home.features.payroll.modal_description") }}',
+                subFeatures: [{
+                        title: '{{ __("home.features.payroll.sub1_title") }}',
+                        description: '{{ __("home.features.payroll.sub1_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.payroll.sub2_title") }}',
+                        description: '{{ __("home.features.payroll.sub2_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.payroll.sub3_title") }}',
+                        description: '{{ __("home.features.payroll.sub3_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.payroll.sub4_title") }}',
+                        description: '{{ __("home.features.payroll.sub4_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.payroll.sub5_title") }}',
+                        description: '{{ __("home.features.payroll.sub5_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.payroll.sub6_title") }}',
+                        description: '{{ __("home.features.payroll.sub6_desc") }}'
+                    }
+                ]
+            },
+            time: {
+                icon: 'fa-clock',
+                title: '{{ __("home.features.time.title") }}',
+                description: '{{ __("home.features.time.modal_description") }}',
+                subFeatures: [{
+                        title: '{{ __("home.features.time.sub1_title") }}',
+                        description: '{{ __("home.features.time.sub1_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.time.sub2_title") }}',
+                        description: '{{ __("home.features.time.sub2_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.time.sub3_title") }}',
+                        description: '{{ __("home.features.time.sub3_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.time.sub4_title") }}',
+                        description: '{{ __("home.features.time.sub4_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.time.sub5_title") }}',
+                        description: '{{ __("home.features.time.sub5_desc") }}'
+                    },
+                    {
+                        title: '{{ __("home.features.time.sub6_title") }}',
+                        description: '{{ __("home.features.time.sub6_desc") }}'
+                    }
+                ]
+            }
+        };
+
+        function openFeatureModal(featureType) {
+            const modal = document.getElementById('featureModal');
+            const modalContent = document.getElementById('modalContent');
+            const feature = featureData[featureType];
+
+            if (!feature) return;
+
+            // Build modal content
+            let subFeaturesHTML = '';
+            feature.subFeatures.forEach(sub => {
+                subFeaturesHTML += `
+                    <div class="sub-feature-card border border-white/15 bg-white/5 rounded-2xl p-6 transition-all hover:bg-white/10 hover:border-white/30 hover:-translate-y-1 cursor-pointer">
+                        <h4 class="text-xl font-bold mb-3 group-hover:text-teal-200 transition">${sub.title}</h4>
+                        <p class="text-sm text-gray-300 mb-6 leading-relaxed">${sub.description}</p>
+                        <div class="flex items-center gap-2 text-xs font-bold text-teal-300">
+                            <span>{{ __("home.features.read_more") }}</span>
+                            <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}"></i>
+                        </div>
+                    </div>
+                `;
+            });
+
+            modalContent.innerHTML = `
+                <div class="flex flex-col md:flex-row gap-6 mb-12 mt-4">
+                    <div class="w-20 h-20 bg-white/10 rounded-2xl flex items-center justify-center shrink-0 border border-white/20">
+                        <i class="fa-solid ${feature.icon} text-4xl text-teal-200"></i>
+                    </div>
+                    <div class="max-w-2xl">
+                        <h2 class="text-3xl font-bold mb-4">${feature.title}</h2>
+                        <p class="text-teal-100 text-lg leading-relaxed">${feature.description}</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${subFeaturesHTML}
+                </div>
+            `;
+
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeFeatureModal() {
+            const modal = document.getElementById('featureModal');
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close on clicking outside
+        document.getElementById('featureModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeFeatureModal();
+            }
+        });
     </script>
 
 </body>
+
 </html>

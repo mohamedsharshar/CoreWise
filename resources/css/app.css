@@ -45,20 +45,22 @@ body {
 }
 
 body {
-    font-family: 'Almarai', sans-serif;
+    font-family: "Almarai", sans-serif;
     margin: 0;
     overflow-x: hidden;
-    background-color: #f8fafc;
+    background-color: #ffffff;
 }
 
-/* Video Background */
+/* Video Background - Only for Hero Section */
 .hero-video-bg {
-    position: fixed;
+    position: absolute;
     top: 0;
     left: 0;
+    right: 0;
+    bottom: 0;
     width: 100%;
     height: 100%;
-    z-index: -1;
+    z-index: 0;
     overflow: hidden;
 }
 
@@ -86,7 +88,13 @@ body {
     padding-bottom: 60px;
     text-align: center;
     position: relative;
-    z-index: 10;
+    z-index: 1;
+    background-color: transparent;
+}
+
+.hero-section > * {
+    position: relative;
+    z-index: 2;
 }
 
 /* Trust Badge */
@@ -171,7 +179,7 @@ body {
 }
 
 .hero-handwritten-text {
-    font-family: 'Reenie Beanie', cursive;
+    font-family: "Reenie Beanie", cursive;
     font-size: 45px;
     color: black;
     white-space: nowrap;
@@ -215,13 +223,18 @@ body {
 
 /* لمعة خفيفة على الزر */
 .btn-primary::after {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: -100%;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
     animation: shimmer 3s infinite;
 }
 
@@ -345,7 +358,7 @@ body {
 }
 
 .card-list li::before {
-    content: '✓';
+    content: "✓";
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -395,7 +408,8 @@ body {
     .hero-subheadline-wrap {
         margin-bottom: 40px;
     }
-    .btn-primary, .btn-secondary {
+    .btn-primary,
+    .btn-secondary {
         font-size: 1rem;
         padding: 12px 24px;
     }
@@ -425,7 +439,8 @@ body {
         width: 100%;
         padding: 0 20px;
     }
-    .btn-primary, .btn-secondary {
+    .btn-primary,
+    .btn-secondary {
         width: 100%;
         justify-content: center;
     }
@@ -436,5 +451,159 @@ body {
     .hero-trust-badge {
         flex-wrap: wrap;
         justify-content: center;
+    }
+}
+
+/* ============================================
+   DASHBOARD PREVIEW SECTION
+   ============================================ */
+
+.dashboard-preview-section {
+    padding: 40px 0 60px;
+}
+
+.dashboard-card {
+    background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+    border-radius: 24px;
+    box-shadow: 0 20px 50px -10px rgba(0, 131, 143, 0.3);
+    overflow: hidden;
+    color: white;
+    position: relative;
+}
+
+.wave-emoji {
+    display: inline-block;
+    animation: wave 2s infinite;
+    transform-origin: 70% 70%;
+}
+
+@keyframes wave {
+    0% {
+        transform: rotate(0deg);
+    }
+    10% {
+        transform: rotate(14deg);
+    }
+    20% {
+        transform: rotate(-8deg);
+    }
+    30% {
+        transform: rotate(14deg);
+    }
+    40% {
+        transform: rotate(-4deg);
+    }
+    50% {
+        transform: rotate(10deg);
+    }
+    60% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+/* ============================================
+   FEATURES SECTION STYLES
+   ============================================ */
+
+/* Features Section Styles */
+.features-container {
+    padding: 80px 0;
+    position: relative;
+    z-index: 10;
+}
+
+.feature-card-large {
+    border-radius: 40px;
+    padding: 48px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.1);
+}
+
+.feature-card-large:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.15);
+}
+
+.feature-btn {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.feature-btn:hover {
+    background: white;
+    color: #1f2937;
+}
+
+/* Feature Modal Styles */
+.detailed-feature-card {
+    animation: modal-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modal-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.sub-feature-card {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 24px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.sub-feature-card:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-5px);
+}
+
+/* Scrollbar for modal */
+.detailed-feature-card::-webkit-scrollbar {
+    width: 8px;
+}
+
+.detailed-feature-card::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.detailed-feature-card::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+@media (max-width: 992px) {
+    .features-container {
+        padding: 60px 0;
+    }
+
+    .feature-card-large {
+        padding: 32px;
+    }
+
+    .feature-card-large h3 {
+        font-size: 1.75rem;
     }
 }
