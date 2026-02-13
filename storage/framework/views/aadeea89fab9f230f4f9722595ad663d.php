@@ -239,7 +239,7 @@
             <?php
                 $startOfWeek=$date->copy()->startOfWeek();
                 $endOfWeek=$date->copy()->endOfWeek();
-                $hours = range(7, 14); // 7 AM to 2 PM
+                $hours = range(6, 20); // 6 AM to 8 PM (full work day + evening)
             ?>
 
             <!-- Header Row -->
@@ -248,6 +248,13 @@
                 <div class="day-header <?php echo e($d->isToday()?'today':''); ?>">
                     <div class="day-name"><?php echo e(strtoupper($d->format('D'))); ?></div>
                     <div class="day-num"><?php echo e($d->day); ?></div>
+                    <?php
+                        $dayKey=$d->format('Y-m-d');
+                        $dayEventCount = isset($eventsByDate[$dayKey]) ? $eventsByDate[$dayKey]->count() : 0;
+                    ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($dayEventCount > 0): ?>
+                        <div class="text-[10px] text-teal-600 font-semibold mt-1"><?php echo e($dayEventCount); ?> <?php echo e($dayEventCount == 1 ? __('calendar.event') : __('calendar.events')); ?></div>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
             <?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <div class="timezone-header">
@@ -255,9 +262,47 @@
                 <span class="tz-offset">GMT-5</span>
             </div>
 
+            <!-- All Day / Out of Range Events Row -->
+            <div class="time-slot" style="height: auto; min-height: 60px; align-items: center;">
+                <span class="text-[10px]"><?php echo e(__('calendar.all_day')); ?></span>
+            </div>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($d=$startOfWeek->copy();$d->lte($endOfWeek);$d->addDay()): ?>
+                <?php
+                    $dayKey=$d->format('Y-m-d');
+                    // Get events outside the displayed hour range or all-day events
+                    $outOfRangeEvents = isset($eventsByDate[$dayKey]) ? $eventsByDate[$dayKey]->filter(function($e) use ($hours) {
+                        $startHour = (int)\Carbon\Carbon::parse($e->start_time)->format('G');
+                        return !in_array($startHour, $hours);
+                    }) : collect();
+                ?>
+                <div class="day-cell <?php echo e($d->isToday()?'today':''); ?>" style="min-height: 60px;">
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $outOfRangeEvents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $event): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
+                        <div class="event-card <?php echo e($event->color); ?>" onclick="viewEvent(<?php echo e($event->id); ?>)" style="font-size: 0.65rem; padding: 0.35rem;">
+                            <div class="evt-time" style="font-size: 0.6rem;">
+                                <?php echo e(\Carbon\Carbon::parse($event->start_time)->format('g:i A')); ?>
+
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($event->is_online): ?><i class="fa-solid fa-video text-[8px] ml-1"></i><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                            </div>
+                            <div class="evt-title" style="font-size: 0.65rem;"><?php echo e($event->title); ?></div>
+                        </div>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                </div>
+            <?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            <div class="time-slot-end" style="height: auto; min-height: 60px;"></div>
+
             <!-- Time Rows -->
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $hours; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $hour): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
-                <div class="time-slot"><?php echo e($hour); ?> <?php echo e($hour<12?'AM':'PM'); ?></div>
+                <div class="time-slot">
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($hour == 0): ?>
+                        12 AM
+                    <?php elseif($hour < 12): ?>
+                        <?php echo e($hour); ?> AM
+                    <?php elseif($hour == 12): ?>
+                        12 PM
+                    <?php else: ?>
+                        <?php echo e($hour - 12); ?> PM
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                </div>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($d=$startOfWeek->copy();$d->lte($endOfWeek);$d->addDay()): ?>
                     <?php
                         $dayKey=$d->format('Y-m-d');
