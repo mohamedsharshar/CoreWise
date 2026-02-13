@@ -15,7 +15,7 @@ class ToastNotification {
         if (!document.getElementById('toast-container')) {
             this.container = document.createElement('div');
             this.container.id = 'toast-container';
-            this.container.className = 'fixed top-4 right-4 z-[9999] flex flex-col gap-3';
+            this.container.className = 'fixed bottom-4 left-4 z-[9999] flex flex-col gap-3';
             this.container.style.cssText = 'max-width: 400px;';
             document.body.appendChild(this.container);
         } else {
@@ -43,7 +43,7 @@ class ToastNotification {
         if (!this.container) {
             this.container = document.createElement('div');
             this.container.id = 'toast-container';
-            this.container.className = 'fixed top-4 right-4 z-[9999] flex flex-col gap-3';
+            this.container.className = 'fixed bottom-4 left-4 z-[9999] flex flex-col gap-3';
             this.container.style.cssText = 'max-width: 400px;';
             document.body.appendChild(this.container);
         }
@@ -55,7 +55,7 @@ class ToastNotification {
 
         // Create toast element
         const toast = document.createElement('div');
-        toast.className = `toast-notification transform transition-all duration-300 ease-in-out translate-x-full opacity-0`;
+        toast.className = `toast-notification transform transition-all duration-300 ease-in-out -translate-x-full opacity-0`;
         
         const bgColors = {
             info: 'bg-blue-500',
@@ -115,7 +115,7 @@ class ToastNotification {
 
         // Animate in
         setTimeout(() => {
-            toast.classList.remove('translate-x-full', 'opacity-0');
+            toast.classList.remove('-translate-x-full', 'opacity-0');
         }, 10);
 
         // Auto remove
@@ -127,7 +127,7 @@ class ToastNotification {
     }
 
     remove(toast) {
-        toast.classList.add('translate-x-full', 'opacity-0');
+        toast.classList.add('-translate-x-full', 'opacity-0');
         setTimeout(() => {
             if (toast.parentNode) {
                 toast.remove();

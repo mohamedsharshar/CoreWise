@@ -1,5 +1,5 @@
 <!-- Toast Notification Component -->
-<div id="toast-container" class="fixed top-4 right-4 z-[9999] space-y-3" style="direction: ltr;">
+<div id="toast-container" class="fixed bottom-4 left-4 z-[9999] space-y-3" style="direction: ltr;">
     <!-- Toasts will be dynamically added here -->
 </div>
 
@@ -30,38 +30,38 @@
 
     .toast-success {
         background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95));
-        color: white;
+        color: #1f2937;
     }
 
     .toast-success::before {
-        background: #fff;
+        background: #10b981;
     }
 
     .toast-error {
         background: linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(220, 38, 38, 0.95));
-        color: white;
+        color: #1f2937;
     }
 
     .toast-error::before {
-        background: #fff;
+        background: #ef4444;
     }
 
     .toast-warning {
         background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95));
-        color: white;
+        color: #1f2937;
     }
 
     .toast-warning::before {
-        background: #fff;
+        background: #f59e0b;
     }
 
     .toast-info {
         background: linear-gradient(135deg, rgba(59, 130, 246, 0.95), rgba(37, 99, 235, 0.95));
-        color: white;
+        color: #1f2937;
     }
 
     .toast-info::before {
-        background: #fff;
+        background: #3b82f6;
     }
 
     .toast-icon {
@@ -71,8 +71,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(255, 255, 255, 0.2);
+        background: rgba(0, 0, 0, 0.1);
         flex-shrink: 0;
+        color: #1f2937;
     }
 
     .toast-content {
@@ -97,20 +98,21 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(255, 255, 255, 0.2);
+        background: rgba(0, 0, 0, 0.1);
         cursor: pointer;
         transition: all 0.2s;
         flex-shrink: 0;
+        color: #1f2937;
     }
 
     .toast-close:hover {
-        background: rgba(255, 255, 255, 0.3);
+        background: rgba(0, 0, 0, 0.2);
         transform: scale(1.1);
     }
 
     @keyframes slideIn {
         from {
-            transform: translateX(400px);
+            transform: translateX(-400px);
             opacity: 0;
         }
         to {
@@ -125,7 +127,7 @@
             opacity: 1;
         }
         to {
-            transform: translateX(400px);
+            transform: translateX(-400px);
             opacity: 0;
         }
     }
