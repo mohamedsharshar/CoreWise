@@ -49,7 +49,11 @@
 .event-list-item .event-link{font-size:0.6rem;color:rgba(255,255,255,0.5);margin-top:2px;text-decoration:underline}
 
 /* Week Grid */
-.week-grid{display:grid;grid-template-columns:60px repeat(7,1fr) 50px;background:white;border:1px solid #e5e7eb;border-radius:0;overflow:hidden}
+.week-grid{display:grid;grid-template-columns:60px repeat(7,1fr) 50px;background:white;border:1px solid #e5e7eb;border-radius:0;overflow:hidden;max-height:calc(100vh - 200px);overflow-y:auto}
+.week-grid::-webkit-scrollbar{width:8px}
+.week-grid::-webkit-scrollbar-track{background:#f1f5f9}
+.week-grid::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+.week-grid::-webkit-scrollbar-thumb:hover{background:#94a3b8}
 .day-header{padding:1rem 0.5rem;text-align:center;border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;background:#f8fafc}
 .day-header.today{background:#cce7eb}
 .day-header .day-name{font-size:0.65rem;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
@@ -57,10 +61,13 @@
 .timezone-header{padding:1rem 0.5rem;text-align:center;border-bottom:1px solid #e5e7eb;background:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .timezone-header .tz-label{font-size:0.6rem;color:#6b7280;font-weight:600}
 .timezone-header .tz-offset{font-size:0.55rem;color:#9ca3af}
-.time-slot{padding:0.5rem 0.25rem;text-align:center;font-size:0.7rem;color:#9ca3af;border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;height:80px;display:flex;align-items:flex-start;justify-content:center;font-weight:500;background:white}
-.time-slot-end{border-bottom:1px solid #e5e7eb;height:80px;background:white}
-.day-cell{border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;min-height:80px;padding:0.25rem;position:relative;background:white}
+.time-slot{padding:0.5rem 0.25rem;text-align:center;font-size:0.7rem;color:#9ca3af;border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;height:60px;display:flex;align-items:flex-start;justify-content:center;font-weight:500;background:white}
+.time-slot.work-hours{background:#f8fffe}
+.time-slot-end{border-bottom:1px solid #e5e7eb;height:60px;background:white}
+.day-cell{border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;min-height:60px;padding:0.25rem;position:relative;background:white}
+.day-cell.work-hours{background:#f8fffe}
 .day-cell.today{background:#e8f4f5}
+.day-cell.today.work-hours{background:#e0f2f1}
 
 /* Event Cards */
 .event-card{padding:0.5rem;border-radius:4px;font-size:0.75rem;margin-bottom:0.25rem;cursor:pointer;transition:all 0.2s;position:relative;border-left:3px solid}
@@ -228,17 +235,20 @@
                 <button onclick="changeWeek(-1)"><i class="fa-solid fa-chevron-left text-sm"></i></button>
                 <button onclick="goToToday()" class="today-btn">{{__('calendar.today')}}</button>
                 <button onclick="changeWeek(1)"><i class="fa-solid fa-chevron-right text-sm"></i></button>
+                <button onclick="scrollToWorkHours()" class="today-btn ml-2" title="{{__('calendar.scroll_to_work_hours')}}">
+                    <i class="fa-solid fa-clock text-sm"></i>
+                </button>
             </div>
             <button onclick="openModal('add')" class="add-event-btn">
                 {{__('calendar.add')}}
             </button>
         </div>
 
-        <div class="week-grid">
+        <div class="week-grid" id="weekGrid">
             @php
                 $startOfWeek=$date->copy()->startOfWeek();
                 $endOfWeek=$date->copy()->endOfWeek();
-                $hours = range(6, 20); // 6 AM to 8 PM (full work day + evening)
+                $hours = range(0, 23); // Full 24 hours (12 AM to 11 PM)
             @endphp
 
             <!-- Header Row -->
@@ -261,36 +271,12 @@
                 <span class="tz-offset">GMT-5</span>
             </div>
 
-            <!-- All Day / Out of Range Events Row -->
-            <div class="time-slot" style="height: auto; min-height: 60px; align-items: center;">
-                <span class="text-[10px]">{{ __('calendar.all_day') }}</span>
-            </div>
-            @for($d=$startOfWeek->copy();$d->lte($endOfWeek);$d->addDay())
-                @php
-                    $dayKey=$d->format('Y-m-d');
-                    // Get events outside the displayed hour range or all-day events
-                    $outOfRangeEvents = isset($eventsByDate[$dayKey]) ? $eventsByDate[$dayKey]->filter(function($e) use ($hours) {
-                        $startHour = (int)\Carbon\Carbon::parse($e->start_time)->format('G');
-                        return !in_array($startHour, $hours);
-                    }) : collect();
-                @endphp
-                <div class="day-cell {{$d->isToday()?'today':''}}" style="min-height: 60px;">
-                    @foreach($outOfRangeEvents as $event)
-                        <div class="event-card {{$event->color}}" onclick="viewEvent({{$event->id}})" style="font-size: 0.65rem; padding: 0.35rem;">
-                            <div class="evt-time" style="font-size: 0.6rem;">
-                                {{\Carbon\Carbon::parse($event->start_time)->format('g:i A')}}
-                                @if($event->is_online)<i class="fa-solid fa-video text-[8px] ml-1"></i>@endif
-                            </div>
-                            <div class="evt-title" style="font-size: 0.65rem;">{{$event->title}}</div>
-                        </div>
-                    @endforeach
-                </div>
-            @endfor
-            <div class="time-slot-end" style="height: auto; min-height: 60px;"></div>
-
             <!-- Time Rows -->
             @foreach($hours as $hour)
-                <div class="time-slot">
+                @php
+                    $isWorkHours = $hour >= 9 && $hour < 17; // 9 AM to 5 PM
+                @endphp
+                <div class="time-slot {{$isWorkHours ? 'work-hours' : ''}}">
                     @if($hour == 0)
                         12 AM
                     @elseif($hour < 12)
@@ -309,7 +295,7 @@
                             return $startHour == $hour;
                         }):collect();
                     @endphp
-                    <div class="day-cell {{$d->isToday()?'today':''}}">
+                    <div class="day-cell {{$d->isToday()?'today':''}} {{$isWorkHours ? 'work-hours' : ''}}">
                         @foreach($dayEvents as $event)
                             <div class="event-card {{$event->color}}" onclick="viewEvent({{$event->id}})">
                                 <div class="evt-time">
@@ -428,6 +414,7 @@ function changeMonth(d){const url=new URL(window.location.href);const dt=new Dat
 function changeWeek(d){const url=new URL(window.location.href);const dt=new Date(url.searchParams.get('date')||'{{$date->format("Y-m-d")}}');dt.setDate(dt.getDate()+(d*7));url.searchParams.set('date',dt.toISOString().split('T')[0]);window.location.href=url.toString()}
 function goToToday(){const url=new URL(window.location.href);url.searchParams.delete('date');window.location.href=url.toString()}
 function goToDate(dateStr){const url=new URL(window.location.href);url.searchParams.set('date',dateStr);window.location.href=url.toString()}
+function scrollToWorkHours(){const grid=document.getElementById('weekGrid');if(grid){const firstWorkHourRow=grid.querySelector('.time-slot.work-hours');if(firstWorkHourRow){firstWorkHourRow.scrollIntoView({behavior:'smooth',block:'start'})}}}
 function viewEvent(id){currentEvent=allEvents.find(e=>e.id==id);if(!currentEvent)return;document.getElementById('viewTitle').textContent=currentEvent.title;let html='<div class="space-y-4">';if(currentEvent.description)html+=`<div><div class="text-sm text-gray-500 mb-1">Description</div><div class="text-gray-800">${currentEvent.description}</div></div>`;html+=`<div><div class="text-sm text-gray-500 mb-1">Date & Time</div><div class="text-gray-800">${currentEvent.date} ${currentEvent.start_time} - ${currentEvent.end_time}</div></div>`;if(currentEvent.type)html+=`<div><div class="text-sm text-gray-500 mb-1">Type</div><div class="text-gray-800">${currentEvent.type}</div></div>`;if(currentEvent.location)html+=`<div><div class="text-sm text-gray-500 mb-1">Location</div><div class="text-gray-800"><i class="fa-solid fa-location-dot"></i> ${currentEvent.location}</div></div>`;if(currentEvent.meeting_link)html+=`<div><div class="text-sm text-gray-500 mb-1">Meeting Link</div><div class="text-gray-800"><a href="${currentEvent.meeting_link}" target="_blank" class="text-teal-600 hover:underline"><i class="fa-solid fa-video"></i> ${currentEvent.meeting_link}</a></div></div>`;if(currentEvent.attendees && currentEvent.attendees.length>0){html+=`<div><div class="text-sm text-gray-500 mb-1">Attendees</div><div class="flex flex-wrap gap-2">`;currentEvent.attendees.forEach(a=>html+=`<span class="chip">${a.name}</span>`);html+=`</div></div>`}html+='</div>';document.getElementById('viewContent').innerHTML=html;openModal('view')}
 function editEvent(){if(!currentEvent)return;closeModal('view');document.getElementById('modalTitle').textContent='{{__("calendar.edit_event")}}';document.getElementById('formMethod').value='PATCH';document.getElementById('eventForm').action=`/dashboard/calendar/${currentEvent.id}`;document.getElementById('eventTitle').value=currentEvent.title;document.getElementById('eventType').value=currentEvent.type||'';document.getElementById('eventDesc').value=currentEvent.description||'';document.getElementById('eventDate').value=currentEvent.date;document.getElementById('eventStart').value=currentEvent.start_time;document.getElementById('eventEnd').value=currentEvent.end_time;document.getElementById('eventLoc').value=currentEvent.location||'';if(currentEvent.location){document.getElementById('eventLoc').style.display='block'}document.getElementById('eventLink').value=currentEvent.meeting_link||'';document.getElementById('eventOnline').checked=currentEvent.is_online;if(currentEvent.is_online){document.getElementById('linkBox').style.display='block';document.getElementById('locBox').style.display='none'}document.querySelectorAll('.color-dot').forEach(e=>{e.classList.remove('selected');if(e.dataset.color==currentEvent.color)e.classList.add('selected')});document.getElementById('colorInput').value=currentEvent.color;if(currentEvent.attendees){selectedUsers=currentEvent.attendees.map(a=>({id:a.id,name:a.name}));updateAttendees()}openModal('add')}
 function showDeleteConfirm(){closeModal('view');openModal('delete')}
@@ -440,6 +427,8 @@ function updateAttendees(){const box=document.getElementById('attendees');let ht
 document.getElementById('addModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('add')});
 document.getElementById('viewModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('view')});
 document.getElementById('deleteModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('delete')});
+// Auto-scroll to work hours on page load
+window.addEventListener('load',function(){setTimeout(scrollToWorkHours,500)});
 </script>
 @endpush
 @endsection

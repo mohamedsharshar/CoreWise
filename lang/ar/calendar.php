@@ -62,4 +62,5 @@ return [
     'no_users_found' => 'لم يتم العثور على مستخدمين',
     'events' => 'أحداث',
     'all_day' => 'طوال اليوم',
+    'scroll_to_work_hours' => 'الانتقال لساعات العمل',
 ];
