@@ -3,12 +3,12 @@ Allow: /
 Disallow: /dashboard/
 Disallow: /profile/
 Disallow: /documents/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /reset-password
-Disallow: /verify-email
-Disallow: /confirm-password
+Disallow: /admin/
+Disallow: /api/
+Disallow: /storage/
 
 # Sitemap
-Sitemap: /sitemap.xml
+Sitemap: https://yourdomain.com/sitemap.xml
+
+# Crawl-delay
+Crawl-delay: 10

@@ -9,10 +9,14 @@ use App\Http\Controllers\DocumentFolderController;
 use App\Http\Controllers\OcrController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\HrDashboardController;
+use App\Http\Controllers\SitemapController;
 
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+// Sitemap
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Language Switcher
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');

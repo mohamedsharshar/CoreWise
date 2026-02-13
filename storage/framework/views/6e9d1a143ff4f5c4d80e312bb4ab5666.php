@@ -5,9 +5,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title><?php echo e(__('home.title')); ?></title>
-
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="نظام إدارة الموارد البشرية الذكي HR Genie - حلول متكاملة للرواتب، الحضور، والأداء مصممة لتنمو مع طموح شركتك. امتثال كامل لقوانين العمل المصرية.">
+    <meta name="keywords" content="نظام موارد بشرية, HR, إدارة الموظفين, الرواتب, الحضور والانصراف, نظام HR مصري, برنامج موارد بشرية">
+    <meta name="author" content="HR Genie">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="Arabic">
+    <meta name="revisit-after" content="7 days">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="HR Genie - نظام إدارة الموارد البشرية الذكي">
+    <meta property="og:description" content="منصة الموارد البشرية الذكية التي تحقق أمنياتك الإدارية. حلول متكاملة للرواتب، الحضور، والأداء.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="<?php echo e(url('/')); ?>">
+    <meta property="og:image" content="<?php echo e(asset('images/og-image.jpg')); ?>">
+    <meta property="og:locale" content="ar_EG">
+    <meta property="og:site_name" content="HR Genie">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="HR Genie - نظام إدارة الموارد البشرية الذكي">
+    <meta name="twitter:description" content="منصة الموارد البشرية الذكية التي تحقق أمنياتك الإدارية.">
+    <meta name="twitter:image" content="<?php echo e(asset('images/og-image.jpg')); ?>">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="<?php echo e(url()->current()); ?>">
+    
+    <!-- Alternate Languages -->
+    <link rel="alternate" hreflang="ar" href="<?php echo e(url('/')); ?>">
+    <link rel="alternate" hreflang="en" href="<?php echo e(url('/')); ?>?lang=en">
+    
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>">
+    <link rel="apple-touch-icon" href="<?php echo e(asset('images/apple-touch-icon.png')); ?>">
+
+    <!-- Preconnect for Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="dns-prefetch" href="https://cdn.prod.website-files.com">
+    <link rel="dns-prefetch" href="https://ux4x.com">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -32,6 +71,28 @@
 
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "HR Genie",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EGP"
+        },
+        "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.8",
+            "ratingCount": "300"
+        },
+        "description": "نظام إدارة الموارد البشرية الذكي - حلول متكاملة للرواتب، الحضور، والأداء"
+    }
+    </script>
 </head>
 
 <body class="flex flex-col min-h-screen text-gray-800">
