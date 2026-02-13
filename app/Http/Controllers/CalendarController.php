@@ -16,18 +16,22 @@ class CalendarController extends Controller
         $currentDate = $request->get('date', now());
         $date = Carbon::parse($currentDate);
 
-        // Get start and end of the week
+        // Get start and end of the week for display
         $startOfWeek = $date->copy()->startOfWeek();
         $endOfWeek = $date->copy()->endOfWeek();
 
-        // Get events for the current week where user is creator or attendee
+        // Get events for the entire month (to show in sidebar and mini calendar)
+        $startOfMonth = $date->copy()->startOfMonth();
+        $endOfMonth = $date->copy()->endOfMonth();
+
+        // Get events where user is creator or attendee
         $events = CalendarEvent::where(function($query) use ($user) {
                 $query->where('created_by', $user->id)
                       ->orWhereHas('attendees', function($q) use ($user) {
                           $q->where('user_id', $user->id);
                       });
             })
-            ->whereBetween('date', [$startOfWeek->format('Y-m-d'), $endOfWeek->format('Y-m-d')])
+            ->whereBetween('date', [$startOfMonth->format('Y-m-d'), $endOfMonth->format('Y-m-d')])
             ->with(['creator', 'attendees'])
             ->orderBy('date')
             ->orderBy('start_time')
@@ -76,7 +80,9 @@ class CalendarController extends Controller
             $event->attendees()->attach($validated['attendees']);
         }
 
-        return redirect()->back()->with('success', __('calendar.event_created'));
+        // Redirect to the date of the created event
+        return redirect()->route('dashboard.calendar', ['date' => $validated['date']])
+            ->with('success', __('calendar.event_created'));
     }
 
     public function update(Request $request, $event)
@@ -109,7 +115,9 @@ class CalendarController extends Controller
             $event->attendees()->sync($validated['attendees']);
         }
 
-        return redirect()->back()->with('success', __('calendar.event_updated'));
+        // Redirect to the date of the updated event
+        return redirect()->route('dashboard.calendar', ['date' => $validated['date']])
+            ->with('success', __('calendar.event_updated'));
     }
 
     public function destroy($event)

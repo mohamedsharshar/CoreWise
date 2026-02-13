@@ -36,9 +36,28 @@ class AttendanceController extends Controller
         
         // Calculate logged time for each attendance record
         foreach ($recentAttendance as $record) {
-            $record->logged_time_seconds = TaskTimeLog::where('user_id', $user->id)
+            // Get completed logs
+            $completedLoggedTime = TaskTimeLog::where('user_id', $user->id)
                 ->whereDate('started_at', $record->date)
+                ->whereNotNull('ended_at')
                 ->sum('duration_seconds');
+            
+            // Add time from active timers if it's today
+            $activeTimerTime = 0;
+            if ($record->date->isToday()) {
+                $activeLogs = TaskTimeLog::where('user_id', $user->id)
+                    ->whereDate('started_at', $record->date)
+                    ->whereNull('ended_at')
+                    ->get();
+                
+                foreach ($activeLogs as $log) {
+                    if ($log->started_at) {
+                        $activeTimerTime += now()->diffInSeconds($log->started_at);
+                    }
+                }
+            }
+            
+            $record->logged_time_seconds = $completedLoggedTime + $activeTimerTime;
         }
         
         // Get leave balance

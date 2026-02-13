@@ -99,10 +99,48 @@
 .event-list-container::-webkit-scrollbar{width:4px}
 .event-list-container::-webkit-scrollbar-track{background:rgba(255,255,255,0.1)}
 .event-list-container::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.3);border-radius:2px}
+
+/* Animations */
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.animate-fade-in {
+    animation: fade-in 0.3s ease-out;
+}
 </style>
 <?php $__env->stopPush(); ?>
 
 <?php $__env->startSection('content'); ?>
+
+<?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('success')): ?>
+    <div class="fixed top-4 right-4 z-50 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 animate-fade-in" id="success-message">
+        <i class="fa-solid fa-check-circle text-2xl"></i>
+        <span class="font-semibold"><?php echo e(session('success')); ?></span>
+        <button onclick="document.getElementById('success-message').remove()" class="ml-4 hover:bg-green-600 rounded p-1">
+            <i class="fa-solid fa-times"></i>
+        </button>
+    </div>
+    <script>setTimeout(() => document.getElementById('success-message')?.remove(), 5000);</script>
+<?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+<?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('error')): ?>
+    <div class="fixed top-4 right-4 z-50 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 animate-fade-in" id="error-message">
+        <i class="fa-solid fa-exclamation-circle text-2xl"></i>
+        <span class="font-semibold"><?php echo e(session('error')); ?></span>
+        <button onclick="document.getElementById('error-message').remove()" class="ml-4 hover:bg-red-600 rounded p-1">
+            <i class="fa-solid fa-times"></i>
+        </button>
+    </div>
+    <script>setTimeout(() => document.getElementById('error-message')?.remove(), 5000);</script>
+<?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
 <div class="flex gap-0 -mx-6 -my-6">
     <div class="w-72 calendar-sidebar flex-shrink-0">
         <!-- Mini Calendar -->
@@ -353,7 +391,7 @@ function editEvent(){if(!currentEvent)return;closeModal('view');document.getElem
 function showDeleteConfirm(){closeModal('view');openModal('delete')}
 function confirmDelete(){if(!currentEvent)return;fetch(`/dashboard/calendar/${currentEvent.id}`,{method:'DELETE',headers:{'X-CSRF-TOKEN':'<?php echo e(csrf_token()); ?>','Accept':'application/json'}}).then(()=>window.location.reload())}
 async function toggleSearch(){const box=document.getElementById('searchBox');if(box.style.display=='block'){box.style.display='none';return}
-const res=await fetch('/dashboard/users/search?q=');const users=await res.json();let html='';users.forEach(u=>{if(!selectedUsers.find(s=>s.id==u.id))html+=`<div class="p-2 hover:bg-gray-100 cursor-pointer rounded" onclick="addUser(${u.id},'${u.name.replace(/'/g,"\\'")}')"><i class="fa-solid fa-user text-gray-400 mr-2"></i>${u.name}</div>`});box.innerHTML=html;box.style.display='block'}
+const res=await fetch('/dashboard/users/search?q=');const data=await res.json();const users=data.users||[];let html='';users.forEach(u=>{if(!selectedUsers.find(s=>s.id==u.id))html+=`<div class="p-2 hover:bg-gray-100 cursor-pointer rounded" onclick="addUser(${u.id},'${u.name.replace(/'/g,"\\'")}')"><i class="fa-solid fa-user text-gray-400 mr-2"></i>${u.name}</div>`});box.innerHTML=html||'<div class="p-2 text-gray-500 text-center"><?php echo e(__("calendar.no_users_found")); ?></div>';box.style.display='block'}
 function addUser(id,name){selectedUsers.push({id,name});updateAttendees();document.getElementById('searchBox').style.display='none'}
 function removeUser(id){selectedUsers=selectedUsers.filter(u=>u.id!=id);updateAttendees()}
 function updateAttendees(){const box=document.getElementById('attendees');let html='';selectedUsers.forEach(u=>{html+=`<div class="chip"><i class="fa-solid fa-user text-xs"></i>${u.name}<button type="button" onclick="removeUser(${u.id})"><i class="fa-solid fa-times"></i></button><input type="hidden" name="attendees[]" value="${u.id}"></div>`});box.innerHTML=html}

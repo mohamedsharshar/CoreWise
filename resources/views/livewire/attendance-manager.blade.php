@@ -1,4 +1,4 @@
-<div>
+<div wire:poll.5s="loadAttendance">
     {{-- Flash Messages --}}
     @if (session()->has('success'))
         <div class="mb-4 bg-green-50 border-2 border-green-200 text-green-800 px-6 py-4 rounded-xl flex items-center gap-3 animate-fade-in">
@@ -58,7 +58,7 @@
                             </span>
                         </span>
                     </p>
-                    <p class="text-2xl font-bold text-purple-700">
+                    <p class="text-2xl font-bold text-purple-700" id="logged-time-display">
                         @php
                             $loggedHours = floor($todayLoggedTime / 3600);
                             $loggedMinutes = floor(($todayLoggedTime % 3600) / 60);
@@ -317,6 +317,7 @@
     @if($todayAttendance && !$todayAttendance->check_out_time)
         <script>
             const checkInTime = @json($todayAttendance->check_in_time);
+            const initialLoggedTime = {{ $todayLoggedTime }};
 
             function updateLiveHours() {
                 if (!checkInTime) return;
@@ -340,8 +341,24 @@
                 if (secondsDisplay) secondsDisplay.textContent = seconds;
             }
 
+            function updateLoggedTime() {
+                // Refresh logged time from server every 5 seconds
+                @this.call('loadAttendance').then(() => {
+                    const loggedTimeDisplay = document.getElementById('logged-time-display');
+                    if (loggedTimeDisplay) {
+                        const loggedSeconds = {{ $todayLoggedTime }};
+                        const loggedHours = Math.floor(loggedSeconds / 3600);
+                        const loggedMinutes = Math.floor((loggedSeconds % 3600) / 60);
+                        loggedTimeDisplay.textContent = loggedHours + 'h ' + loggedMinutes + 'm';
+                    }
+                });
+            }
+
             updateLiveHours();
             setInterval(updateLiveHours, 1000);
+            
+            // Update logged time every 5 seconds
+            setInterval(updateLoggedTime, 5000);
 
             // Refresh logged time every minute to catch task timer updates
             setInterval(function() {

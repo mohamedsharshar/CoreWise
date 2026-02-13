@@ -719,10 +719,24 @@ class DocumentFolderController extends Controller
     {
         $query = $request->get('q', '');
 
+        // If query is empty or less than 2 characters, return all users (limited to 10)
         if (strlen($query) < 2) {
+            $users = \App\Models\User::where('id', '!=', Auth::id())
+                ->select('id', 'name', 'email', 'avatar')
+                ->limit(10)
+                ->get()
+                ->map(function ($user) {
+                    return [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                        'avatar' => $user->avatar_url ?? null,
+                    ];
+                });
+
             return response()->json([
                 'success' => true,
-                'users' => [],
+                'users' => $users,
             ]);
         }
 

@@ -57,4 +57,9 @@ return [
     'task' => 'مهمة',
     'reminder' => 'تذكير',
     'event' => 'حدث',
+    
+    // Search
+    'no_users_found' => 'لم يتم العثور على مستخدمين',
+    'events' => 'أحداث',
+    'all_day' => 'طوال اليوم',
 ];
