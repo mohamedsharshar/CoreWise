@@ -1,0 +1,18 @@
+/* TEAM */
+Developer: HR Genie Team
+Site: https://hrgenie.com
+Location: Cairo, Egypt
+
+/* THANKS */
+Laravel Framework
+Tailwind CSS
+Livewire
+
+/* SITE */
+Last update: 2026/02/13
+Language: Arabic / العربية
+Doctype: HTML5
+IDE: VS Code, Kiro AI
+Standards: HTML5, CSS3, JavaScript ES6+
+Components: Laravel 12, Livewire, Alpine.js
+Software: PHP 8.3+, MySQL 8.0+

@@ -20,23 +20,38 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 
 // Robots.txt
 Route::get('/robots.txt', function () {
-    $content = "# Robots.txt for HR Genie\n";
+    $content = "# Robots.txt for HR Genie - Smart HR Management System\n";
+    $content .= "# Website: " . url('/') . "\n\n";
     $content .= "User-agent: *\n";
-    $content .= "Allow: /\n\n";
+    $content .= "Allow: /\n";
+    $content .= "Crawl-delay: 10\n\n";
     $content .= "# Disallow admin and sensitive areas\n";
     $content .= "Disallow: /dashboard/\n";
     $content .= "Disallow: /admin/\n";
     $content .= "Disallow: /api/\n";
     $content .= "Disallow: /livewire/\n";
-    $content .= "Disallow: /storage/\n\n";
+    $content .= "Disallow: /storage/\n";
+    $content .= "Disallow: /vendor/\n";
+    $content .= "Disallow: /login\n";
+    $content .= "Disallow: /register\n";
+    $content .= "Disallow: /password/\n";
+    $content .= "Disallow: /logout\n\n";
     $content .= "# Allow public assets\n";
     $content .= "Allow: /css/\n";
     $content .= "Allow: /js/\n";
-    $content .= "Allow: /images/\n\n";
+    $content .= "Allow: /images/\n";
+    $content .= "Allow: /fonts/\n\n";
+    $content .= "# Disallow search parameters\n";
+    $content .= "Disallow: /*?*\n";
+    $content .= "Allow: /*?lang=*\n\n";
     $content .= "# Sitemap\n";
-    $content .= "Sitemap: " . url('/sitemap.xml') . "\n";
+    $content .= "Sitemap: " . url('/sitemap.xml') . "\n\n";
+    $content .= "# Host (preferred domain)\n";
+    $content .= "Host: " . parse_url(url('/'), PHP_URL_HOST) . "\n";
     
-    return response($content)->header('Content-Type', 'text/plain');
+    return response($content)
+        ->header('Content-Type', 'text/plain')
+        ->header('Cache-Control', 'public, max-age=86400');
 });
 
 // Language Switcher

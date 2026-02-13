@@ -4,30 +4,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title><?php echo e(__('home.title')); ?></title>
+    <title>HR Genie - نظام إدارة الموارد البشرية الذكي | حلول HR متكاملة في مصر</title>
     
     <!-- SEO Meta Tags -->
-    <meta name="description" content="نظام إدارة الموارد البشرية الذكي HR Genie - حلول متكاملة للرواتب، الحضور، والأداء مصممة لتنمو مع طموح شركتك. امتثال كامل لقوانين العمل المصرية.">
-    <meta name="keywords" content="نظام موارد بشرية, HR, إدارة الموظفين, الرواتب, الحضور والانصراف, نظام HR مصري, برنامج موارد بشرية">
+    <meta name="description" content="نظام إدارة الموارد البشرية الذكي HR Genie - حلول متكاملة للرواتب، الحضور، والأداء مصممة لتنمو مع طموح شركتك. امتثال كامل لقوانين العمل المصرية والعربية.">
+    <meta name="keywords" content="نظام موارد بشرية, HR, إدارة الموظفين, الرواتب, الحضور والانصراف, نظام HR مصري, برنامج موارد بشرية, نظام رواتب, إدارة الحضور, تقييم الأداء, توظيف, ATS, نظام HR سحابي">
     <meta name="author" content="HR Genie">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="language" content="Arabic">
     <meta name="revisit-after" content="7 days">
+    <meta name="geo.region" content="EG">
+    <meta name="geo.placename" content="Egypt">
+    <meta name="rating" content="general">
+    <meta name="distribution" content="global">
+    <meta name="theme-color" content="#00838f">
     
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="HR Genie - نظام إدارة الموارد البشرية الذكي">
-    <meta property="og:description" content="منصة الموارد البشرية الذكية التي تحقق أمنياتك الإدارية. حلول متكاملة للرواتب، الحضور، والأداء.">
+    <meta property="og:title" content="HR Genie - نظام إدارة الموارد البشرية الذكي | حلول HR متكاملة">
+    <meta property="og:description" content="منصة الموارد البشرية الذكية التي تحقق أمنياتك الإدارية. حلول متكاملة للرواتب، الحضور، والأداء. امتثال كامل لقوانين العمل في مصر والدول العربية.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="<?php echo e(url('/')); ?>">
     <meta property="og:image" content="<?php echo e(asset('images/og-image.jpg')); ?>">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="HR Genie - نظام إدارة الموارد البشرية">
     <meta property="og:locale" content="ar_EG">
+    <meta property="og:locale:alternate" content="en_US">
     <meta property="og:site_name" content="HR Genie">
+    <meta property="og:updated_time" content="<?php echo e(now()->toIso8601String()); ?>">
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@HRGenie">
+    <meta name="twitter:creator" content="@HRGenie">
     <meta name="twitter:title" content="HR Genie - نظام إدارة الموارد البشرية الذكي">
-    <meta name="twitter:description" content="منصة الموارد البشرية الذكية التي تحقق أمنياتك الإدارية.">
+    <meta name="twitter:description" content="منصة الموارد البشرية الذكية التي تحقق أمنياتك الإدارية. حلول متكاملة للرواتب، الحضور، والأداء.">
     <meta name="twitter:image" content="<?php echo e(asset('images/og-image.jpg')); ?>">
+    <meta name="twitter:image:alt" content="HR Genie - نظام إدارة الموارد البشرية">
     
     <!-- Canonical URL -->
     <link rel="canonical" href="<?php echo e(url()->current()); ?>">
@@ -35,10 +48,19 @@
     <!-- Alternate Languages -->
     <link rel="alternate" hreflang="ar" href="<?php echo e(url('/')); ?>">
     <link rel="alternate" hreflang="en" href="<?php echo e(url('/')); ?>?lang=en">
+    <link rel="alternate" hreflang="x-default" href="<?php echo e(url('/')); ?>">
+    
+    <!-- Humans.txt -->
+    <link type="text/plain" rel="author" href="<?php echo e(asset('humans.txt')); ?>">
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>">
     <link rel="apple-touch-icon" href="<?php echo e(asset('images/apple-touch-icon.png')); ?>">
+    <link rel="manifest" href="<?php echo e(asset('manifest.json')); ?>">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HR Genie">
 
     <!-- Preconnect for Performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,18 +101,88 @@
         "@type": "SoftwareApplication",
         "name": "HR Genie",
         "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web",
+        "applicationSubCategory": "Human Resources Management",
+        "operatingSystem": "Web, iOS, Android",
         "offers": {
             "@type": "Offer",
             "price": "0",
-            "priceCurrency": "EGP"
+            "priceCurrency": "EGP",
+            "availability": "https://schema.org/InStock",
+            "priceValidUntil": "<?php echo e(now()->addYear()->format('Y-m-d')); ?>"
         },
         "aggregateRating": {
             "@type": "AggregateRating",
             "ratingValue": "4.8",
-            "ratingCount": "300"
+            "ratingCount": "300",
+            "bestRating": "5",
+            "worstRating": "1"
         },
-        "description": "نظام إدارة الموارد البشرية الذكي - حلول متكاملة للرواتب، الحضور، والأداء"
+        "description": "نظام إدارة الموارد البشرية الذكي - حلول متكاملة للرواتب، الحضور، والأداء. امتثال كامل لقوانين العمل المصرية والعربية.",
+        "url": "<?php echo e(url('/')); ?>",
+        "image": "<?php echo e(asset('images/logo.svg')); ?>",
+        "author": {
+            "@type": "Organization",
+            "name": "HR Genie"
+        },
+        "provider": {
+            "@type": "Organization",
+            "name": "HR Genie",
+            "url": "<?php echo e(url('/')); ?>"
+        },
+        "featureList": [
+            "إدارة الرواتب",
+            "نظام الحضور والانصراف",
+            "إدارة الموظفين",
+            "تقييم الأداء",
+            "نظام التوظيف ATS",
+            "التقارير والتحليلات",
+            "الامتثال القانوني"
+        ],
+        "inLanguage": ["ar", "en"],
+        "availableLanguage": ["Arabic", "English"]
+    }
+    </script>
+    
+    <!-- Organization Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "HR Genie",
+        "url": "<?php echo e(url('/')); ?>",
+        "logo": "<?php echo e(asset('images/logo.svg')); ?>",
+        "description": "نظام إدارة الموارد البشرية الذكي",
+        "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "EG",
+            "addressRegion": "Cairo"
+        },
+        "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "Customer Service",
+            "availableLanguage": ["Arabic", "English"]
+        },
+        "sameAs": [
+            "https://www.facebook.com/HRGenie",
+            "https://twitter.com/HRGenie",
+            "https://www.linkedin.com/company/hrgenie"
+        ]
+    }
+    </script>
+    
+    <!-- WebSite Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "HR Genie",
+        "url": "<?php echo e(url('/')); ?>",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": "<?php echo e(url('/')); ?>/search?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+        },
+        "inLanguage": "ar"
     }
     </script>
 </head>
