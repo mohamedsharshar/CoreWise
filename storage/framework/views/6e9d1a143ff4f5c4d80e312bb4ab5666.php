@@ -569,6 +569,124 @@
     </section>
 
     
+    <section class="py-24 relative overflow-hidden" style="background-color: #DFE6F9;">
+        
+        <div class="absolute inset-0 opacity-30" style="background-image: url('<?php echo e(file_exists(public_path('images/mobile_bg.png')) ? asset('images/mobile_bg.png') : asset('images/mobile_bg.svg')); ?>'); background-size: cover; background-position: center; background-repeat: no-repeat;"></div>
+        
+        
+        <div class="absolute top-1/4 <?php echo e(app()->getLocale() == 'ar' ? 'right-0' : 'left-0'); ?> w-72 h-72 bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+        <div class="absolute top-1/4 <?php echo e(app()->getLocale() == 'ar' ? 'left-0' : 'right-0'); ?> w-72 h-72 bg-teal-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 relative z-10">
+            
+            <div class="text-center mb-16 max-w-3xl mx-auto">
+                <span class="text-[#00838f] font-bold text-sm bg-white px-4 py-1.5 rounded-full border border-teal-100 shadow-sm mb-4 inline-block">
+                    تطبيق الجوال
+                </span>
+                <h2 class="text-3xl md:text-5xl font-extrabold text-gray-900 mb-6 leading-tight">
+                    إدارة الموارد البشرية <br>
+                    <span class="text-[#00838f] relative inline-block">
+                        في جيبك
+                        <svg class="absolute w-full h-3 -bottom-1 <?php echo e(app()->getLocale() == 'ar' ? 'right-0' : 'left-0'); ?> text-yellow-300 opacity-60" viewBox="0 0 100 10" preserveAspectRatio="none">
+                            <path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="8" fill="none" />
+                        </svg>
+                    </span>
+                </h2>
+                <p class="text-gray-500 text-lg">
+                    امنح موظفيك القوة لإدارة مهامهم، تسجيل حضورهم، ورفع طلباتهم من أي مكان وفي أي وقت.
+                </p>
+            </div>
+
+            
+            <div class="relative h-[600px] md:h-[700px] flex justify-center items-center mt-24">
+                
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] border border-gray-200 rounded-full opacity-50 hidden md:block"></div>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] border border-gray-100 rounded-full opacity-50 hidden md:block"></div>
+
+                
+                <div class="absolute left-1/2 <?php echo e(app()->getLocale() == 'ar' ? 'translate-x-[60%]' : '-translate-x-[160%]'); ?> top-10 md:top-20 w-64 md:w-72 transform <?php echo e(app()->getLocale() == 'ar' ? 'rotate-6' : '-rotate-6'); ?> transition duration-500 hover:-translate-y-4 hover:z-30 z-10 hidden md:block group">
+                    <div class="bg-gray-900 rounded-[3rem] p-3 shadow-2xl border-4 border-gray-200 h-[580px] relative overflow-hidden">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-gray-900 rounded-b-xl z-20"></div>
+                        <img src="<?php echo e(asset('images/mobile_img1.png')); ?>" alt="Dashboard Screen" class="w-full h-full object-cover rounded-[2.5rem] brightness-95 group-hover:brightness-100 transition">
+                    </div>
+                    
+                    <div class="absolute -top-12 <?php echo e(app()->getLocale() == 'ar' ? '-right-10' : '-left-10'); ?> w-48 text-center hidden lg:block">
+                        <p class="font-['Aref_Ruqaa'] text-xl text-gray-700 transform <?php echo e(app()->getLocale() == 'ar' ? 'rotate-12' : '-rotate-12'); ?>">
+                            لوحة تحكم شاملة
+                        </p>
+                        <svg class="w-12 h-12 text-gray-400 mx-auto transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                
+                <div class="absolute left-1/2 <?php echo e(app()->getLocale() == 'ar' ? '-translate-x-[160%]' : 'translate-x-[60%]'); ?> top-10 md:top-20 w-64 md:w-72 transform <?php echo e(app()->getLocale() == 'ar' ? '-rotate-6' : 'rotate-6'); ?> transition duration-500 hover:-translate-y-4 hover:z-30 z-10 hidden md:block group">
+                    <div class="bg-gray-900 rounded-[3rem] p-3 shadow-2xl border-4 border-gray-200 h-[580px] relative overflow-hidden">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-gray-900 rounded-b-xl z-20"></div>
+                        <img src="<?php echo e(asset('images/mobile_img3.png')); ?>" alt="OCR Screen" class="w-full h-full object-cover rounded-[2.5rem] brightness-95 group-hover:brightness-100 transition">
+                    </div>
+                    
+                    <div class="absolute -bottom-10 <?php echo e(app()->getLocale() == 'ar' ? '-left-10' : '-right-10'); ?> w-48 text-center hidden lg:block">
+                        <svg class="w-12 h-12 text-gray-400 mx-auto transform -rotate-90 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                        </svg>
+                        <p class="font-['Aref_Ruqaa'] text-xl text-gray-700 transform <?php echo e(app()->getLocale() == 'ar' ? '-rotate-6' : 'rotate-6'); ?>">
+                            مسح المستندات ذكياً
+                        </p>
+                    </div>
+                </div>
+
+                
+                <div class="relative z-40 w-72 md:w-80 transform transition duration-500 hover:scale-105 hover:z-50">
+                    <div class="bg-gray-900 rounded-[3.5rem] p-3 shadow-2xl border-[6px] border-gray-300 h-[650px] relative overflow-hidden ring-4 ring-gray-100/50">
+                        
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-7 bg-gray-900 rounded-b-2xl z-20 flex justify-center items-center gap-2">
+                            <div class="w-16 h-1.5 bg-gray-800 rounded-full"></div>
+                            <div class="w-1.5 h-1.5 bg-blue-900 rounded-full"></div>
+                        </div>
+                        
+                        <img src="<?php echo e(asset('images/mobile_img2.png')); ?>" alt="Attendance Screen" class="w-full h-full object-cover rounded-[3rem]">
+                        
+                        
+                        <div class="absolute top-24 <?php echo e(app()->getLocale() == 'ar' ? '-left-16' : '-right-16'); ?> bg-yellow-400 text-yellow-900 font-black text-sm p-4 rounded-full shadow-lg transform <?php echo e(app()->getLocale() == 'ar' ? '-rotate-12' : 'rotate-12'); ?> hidden md:flex flex-col items-center justify-center w-24 h-24 border-4 border-white z-30 font-['Aref_Ruqaa'] leading-none text-center">
+                            <span>سهل</span>
+                            <span class="text-lg">وسريع</span>
+                        </div>
+                    </div>
+                    
+                    
+                    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-64 text-center hidden lg:block z-50">
+                        <p class="font-['Aref_Ruqaa'] text-2xl text-[#00838f] mb-2">تسجيل الحضور</p>
+                        <p class="text-xs text-gray-500 mb-2">بضغطة زر واحدة مع تحديد الموقع الجغرافي</p>
+                        <svg class="w-16 h-16 text-gray-300 mx-auto transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="flex justify-center gap-4 mt-12">
+                <button class="bg-gray-900 text-white px-6 py-3 rounded-xl flex items-center gap-3 hover:bg-gray-800 transition shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                    <i class="fa-brands fa-apple text-3xl"></i>
+                    <div class="text-left">
+                        <p class="text-[10px] uppercase tracking-wider text-gray-400">Download on the</p>
+                        <p class="font-bold text-sm leading-none">App Store</p>
+                    </div>
+                </button>
+                <button class="bg-white text-gray-900 border border-gray-200 px-6 py-3 rounded-xl flex items-center gap-3 hover:bg-gray-50 transition shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                    <i class="fa-brands fa-google-play text-2xl text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-green-500"></i>
+                    <div class="text-left">
+                        <p class="text-[10px] uppercase tracking-wider text-gray-500">GET IT ON</p>
+                        <p class="font-bold text-sm leading-none">Google Play</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    
     <div id="featureModal" class="fixed top-0 left-0 w-full h-full bg-black/60 z-50 backdrop-blur-sm items-center justify-center p-5 hidden">
         <div class="detailed-feature-card text-white rounded-[30px] w-full max-w-[1100px] max-h-[90vh] overflow-y-auto relative shadow-2xl p-8 md:p-12">
             

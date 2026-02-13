@@ -1,0 +1,30 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1920" height="1080" fill="#DFE6F9"/>
+  
+  <!-- Concentric Circles -->
+  <g opacity="0.3">
+    <!-- Outer Circle -->
+    <circle cx="960" cy="540" r="450" stroke="#C7D2FE" stroke-width="2" fill="none"/>
+    
+    <!-- Middle Circle -->
+    <circle cx="960" cy="540" r="350" stroke="#C7D2FE" stroke-width="2" fill="none"/>
+    
+    <!-- Inner Circle -->
+    <circle cx="960" cy="540" r="250" stroke="#C7D2FE" stroke-width="2" fill="none"/>
+    
+    <!-- Center Circle -->
+    <circle cx="960" cy="540" r="150" stroke="#C7D2FE" stroke-width="2" fill="none"/>
+    
+    <!-- Smallest Circle -->
+    <circle cx="960" cy="540" r="80" fill="#E0E7FF"/>
+  </g>
+  
+  <!-- Decorative Dots -->
+  <g opacity="0.2">
+    <circle cx="760" cy="340" r="8" fill="#818CF8"/>
+    <circle cx="1160" cy="340" r="8" fill="#818CF8"/>
+    <circle cx="760" cy="740" r="8" fill="#818CF8"/>
+    <circle cx="1160" cy="740" r="8" fill="#818CF8"/>
+  </g>
+</svg>
