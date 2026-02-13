@@ -48,7 +48,7 @@ return new class extends Migration
 
             // Salary & Benefits (encrypted/protected)
             $table->decimal('salary', 12, 2)->nullable();
-            $table->string('salary_currency', 3)->default('SAR');
+            $table->string('salary_currency', 3)->default('EGP');
             $table->integer('vacation_balance')->default(21);
 
             // Skills (JSON array)

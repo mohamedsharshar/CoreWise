@@ -3,8 +3,8 @@
     <button wire:click="toggle" class="circle-btn relative">
         <i class="fa-solid fa-bell text-lg"></i>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($unreadCount > 0): ?>
-            <span class="absolute top-full left-1/2 -translate-x-1/2 mt-0.5 min-w-[18px] h-[18px] bg-red-500 rounded-full border-2 border-white flex items-center justify-center px-1">
-                <span class="text-white text-[9px] font-bold leading-none"><?php echo e($unreadCount > 9 ? '9+' : $unreadCount); ?></span>
+            <span class="absolute -top-1 -right-1 min-w-[20px] h-[20px] bg-red-500 rounded-full border-2 border-white flex items-center justify-center px-1 shadow-md">
+                <span class="text-white text-[11px] font-bold leading-none"><?php echo e($unreadCount > 9 ? '9+' : $unreadCount); ?></span>
             </span>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </button>

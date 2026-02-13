@@ -77,25 +77,25 @@ class ToastNotification {
         const icon = icons[type] || icons.info;
 
         toast.innerHTML = `
-            <div class="${bgColor} text-white rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:scale-105 transition-transform">
+            <div class="${bgColor} text-gray-900 rounded-xl shadow-2xl overflow-hidden cursor-pointer hover:scale-105 transition-transform">
                 <div class="flex items-start gap-3 p-4">
                     ${avatar ? `
                         <img src="${avatar}" alt="Avatar" class="w-10 h-10 rounded-full border-2 border-white">
                     ` : `
-                        <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
+                        <div class="w-10 h-10 rounded-full bg-black bg-opacity-10 flex items-center justify-center text-gray-900">
                             <i class="fas ${icon} text-xl"></i>
                         </div>
                     `}
                     <div class="flex-1 min-w-0">
-                        <h4 class="font-bold text-sm mb-1">${this.escapeHtml(title)}</h4>
-                        <p class="text-sm opacity-90 line-clamp-2">${this.escapeHtml(message)}</p>
+                        <h4 class="font-bold text-sm mb-1 text-gray-900">${this.escapeHtml(title)}</h4>
+                        <p class="text-sm opacity-90 line-clamp-2 text-gray-800">${this.escapeHtml(message)}</p>
                     </div>
-                    <button onclick="this.closest('.toast-notification').remove()" class="text-white opacity-70 hover:opacity-100 transition">
+                    <button onclick="this.closest('.toast-notification').remove()" class="text-gray-900 opacity-70 hover:opacity-100 transition">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
-                <div class="h-1 bg-white bg-opacity-30">
-                    <div class="h-full bg-white progress-bar" style="animation: progress ${duration}ms linear;"></div>
+                <div class="h-1 bg-black bg-opacity-20">
+                    <div class="h-full bg-black bg-opacity-40 progress-bar" style="animation: progress ${duration}ms linear;"></div>
                 </div>
             </div>
         `;

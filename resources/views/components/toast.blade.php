@@ -141,7 +141,7 @@
         bottom: 0;
         left: 0;
         height: 3px;
-        background: rgba(255, 255, 255, 0.5);
+        background: rgba(0, 0, 0, 0.3);
         animation: progress linear;
     }
 

@@ -284,7 +284,7 @@ class AttendanceController extends Controller
         $countUntil = min($endDate, $today->copy()->subDay());
         
         while ($current <= $countUntil) {
-            // Skip weekends (Friday & Saturday for Middle East)
+            // Skip weekends (Friday & Saturday - Egypt)
             if (!in_array($current->dayOfWeek, [5, 6])) {
                 $workingDays++;
             }
