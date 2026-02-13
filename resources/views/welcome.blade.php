@@ -674,6 +674,103 @@
         </div>
     </section>
 
+    {{-- Professional Support Section --}}
+    <section class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4">
+            {{-- Section Header --}}
+            <div class="text-center mb-16 max-w-4xl mx-auto">
+                <h2 class="text-3xl md:text-5xl font-extrabold text-gray-900 mb-6 leading-tight">
+                    خدمات دعم ما بعد البيع احترافية
+                    <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-teal-600">
+                        وبمعايير عالمية
+                    </span>
+                </h2>
+                <p class="text-gray-500 text-lg leading-relaxed font-medium">
+                    مع ZenHR، ستحصل على دعم مستمر يرافقك في كل مرحلة. نوفر لك تهيئة عملية للنظام، وتدريب مخصص، واستجابات سريعة لكل طلب، لتمكن فريقك من التركيز على ما يهم فعلاً.
+                </p>
+            </div>
+
+            {{-- Support Cards Grid --}}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {{-- Card 1: CSAT Score --}}
+                <div class="group relative h-[450px] rounded-[3rem] overflow-hidden shadow-lg cursor-pointer transform transition duration-500 hover:-translate-y-2">
+                    {{-- Background Image --}}
+                    <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=800&q=80" 
+                         alt="CSAT" 
+                         class="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-110 filter brightness-50 group-hover:brightness-75">
+                    
+                    {{-- Gradient Overlay --}}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+                    
+                    {{-- Content --}}
+                    <div class="absolute bottom-0 left-0 w-full p-10 text-center text-white">
+                        {{-- Icon --}}
+                        <div class="mb-4 flex justify-center">
+                            <i class="fa-solid fa-gauge-high text-5xl text-teal-400"></i>
+                        </div>
+                        
+                        {{-- Number --}}
+                        <h3 class="text-6xl font-black mb-2 font-[Inter] tracking-tighter">95%</h3>
+                        
+                        {{-- Title --}}
+                        <p class="text-xl font-bold opacity-90">نسبة CSAT</p>
+                    </div>
+                </div>
+
+                {{-- Card 2: Response Time --}}
+                <div class="group relative h-[450px] rounded-[3rem] overflow-hidden shadow-lg cursor-pointer transform transition duration-500 hover:-translate-y-2">
+                    {{-- Background Image --}}
+                    <img src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=800&q=80" 
+                         alt="Support Agent" 
+                         class="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-110 filter brightness-50 group-hover:brightness-75">
+                    
+                    {{-- Gradient Overlay --}}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+                    
+                    {{-- Content --}}
+                    <div class="absolute bottom-0 left-0 w-full p-10 text-center text-white">
+                        {{-- Icon --}}
+                        <div class="mb-4 flex justify-center">
+                            <i class="fa-solid fa-headset text-5xl text-teal-400"></i>
+                        </div>
+                        
+                        {{-- Number --}}
+                        <h3 class="text-6xl font-black mb-2 font-[Almarai]">3 دقائق</h3>
+                        
+                        {{-- Title --}}
+                        <p class="text-xl font-bold opacity-90">متوسط وقت الاستجابة</p>
+                    </div>
+                </div>
+
+                {{-- Card 3: 24/7 Support --}}
+                <div class="group relative h-[450px] rounded-[3rem] overflow-hidden shadow-lg cursor-pointer transform transition duration-500 hover:-translate-y-2">
+                    {{-- Background Image --}}
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80" 
+                         alt="24/7 Support" 
+                         class="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-110 filter brightness-50 group-hover:brightness-75">
+                    
+                    {{-- Gradient Overlay --}}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+                    
+                    {{-- Content --}}
+                    <div class="absolute bottom-0 left-0 w-full p-10 text-center text-white">
+                        {{-- Icon --}}
+                        <div class="mb-4 flex justify-center">
+                            <i class="fa-solid fa-comments text-5xl text-teal-400"></i>
+                        </div>
+                        
+                        {{-- Number --}}
+                        <h3 class="text-6xl font-black mb-2 font-[Inter]">7/24</h3>
+                        
+                        {{-- Title --}}
+                        <p class="text-xl font-bold opacity-90">دعم ما بعد البيع</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     {{-- Feature Detail Modal --}}
     <div id="featureModal" class="fixed top-0 left-0 w-full h-full bg-black/60 z-50 backdrop-blur-sm items-center justify-center p-5 hidden">
         <div class="detailed-feature-card text-white rounded-[30px] w-full max-w-[1100px] max-h-[90vh] overflow-y-auto relative shadow-2xl p-8 md:p-12">

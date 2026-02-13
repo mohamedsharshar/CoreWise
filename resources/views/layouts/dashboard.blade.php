@@ -4,6 +4,60 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    
+    <!-- Echo Mock - MUST BE FIRST to prevent Livewire errors -->
+    <script>
+        // Create Echo mock BEFORE anything else loads
+        // This ensures window.Echo.socketId is ALWAYS a function,
+        // even after the real Echo replaces the mock.
+        (function() {
+            function mockSocketId() {
+                return null;
+            }
+
+            function mockChannel() {
+                return {
+                    listen: function() { return this; },
+                    notification: function() { return this; },
+                    listenForWhisper: function() { return this; },
+                    whisper: function() { return this; },
+                    stopListening: function() { return this; }
+                };
+            }
+
+            // Internal storage for the real Echo object
+            var _echoInstance = {
+                socketId: mockSocketId,
+                channel: mockChannel,
+                private: mockChannel,
+                join: mockChannel,
+                leave: function() {},
+                leaveChannel: function() {},
+                disconnect: function() {},
+                connector: { pusher: null }
+            };
+
+            // Use defineProperty on window so that ANY assignment to window.Echo
+            // is intercepted and we can guarantee socketId remains a function.
+            Object.defineProperty(window, 'Echo', {
+                get: function() {
+                    return _echoInstance;
+                },
+                set: function(newEcho) {
+                    if (newEcho && typeof newEcho === 'object') {
+                        // Ensure socketId is always a function on the new Echo
+                        if (typeof newEcho.socketId !== 'function') {
+                            newEcho.socketId = mockSocketId;
+                        }
+                        _echoInstance = newEcho;
+                    }
+                },
+                configurable: true,
+                enumerable: true
+            });
+        })();
+    </script>
+    
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
     <title>@yield('title', 'Dashboard') - HR Genie</title>
 
@@ -13,6 +67,7 @@
     <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
     @livewireStyles
 
     <!-- Fonts -->
@@ -171,6 +226,7 @@
     <!-- Toast Notifications -->
     <x-toast />
 
+    <script src="{{ asset('js/disable-livewire-echo.js') }}"></script>
     @livewireScripts
 
     {{-- CSRF Token Auto-Refresh --}}
@@ -311,6 +367,9 @@
                     };
                     document.head.appendChild(echoScript);
                 };
+                pusherScript.onerror = () => {
+                    console.warn('Pusher failed to load. Real-time features disabled.');
+                };
                 document.head.appendChild(pusherScript);
             } else if (!window.Echo) {
                 initializeEcho();
@@ -320,31 +379,43 @@
         }
 
         function initializeEcho() {
+            // Check if Pusher is actually loaded
+            if (typeof Pusher === 'undefined') {
+                console.warn('Pusher not loaded. Using mock Echo for compatibility.');
+                return;
+            }
+
             window.Pusher = Pusher;
             
-            window.Echo = new Echo({
-                broadcaster: 'reverb',
-                key: '{{ config('broadcasting.connections.reverb.key') }}',
-                wsHost: '{{ config('broadcasting.connections.reverb.options.host') }}',
-                wsPort: {{ config('broadcasting.connections.reverb.options.port') }},
-                wssPort: {{ config('broadcasting.connections.reverb.options.port') }},
-                forceTLS: '{{ config('broadcasting.connections.reverb.options.scheme') }}' === 'https',
-                encrypted: false,
-                disableStats: true,
-                enabledTransports: ['ws', 'wss'],
-                authEndpoint: '/broadcasting/auth',
-                auth: {
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json',
-                    }
-                },
-                cluster: '',
-                wsPath: '',
-            });
+            // Replace mock Echo with real Echo
+            try {
+                window.Echo = new Echo({
+                    broadcaster: 'reverb',
+                    key: '{{ config('broadcasting.connections.reverb.key') }}',
+                    wsHost: '{{ config('broadcasting.connections.reverb.options.host') }}',
+                    wsPort: {{ config('broadcasting.connections.reverb.options.port') }},
+                    wssPort: {{ config('broadcasting.connections.reverb.options.port') }},
+                    forceTLS: '{{ config('broadcasting.connections.reverb.options.scheme') }}' === 'https',
+                    encrypted: false,
+                    disableStats: true,
+                    enabledTransports: ['ws', 'wss'],
+                    authEndpoint: '/broadcasting/auth',
+                    auth: {
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json',
+                        }
+                    },
+                    cluster: '',
+                    wsPath: '',
+                });
 
-            console.log('Global Echo initialized');
-            listenForMessages();
+                console.log('Real Echo initialized successfully');
+                listenForMessages();
+            } catch (e) {
+                console.warn('Failed to initialize real Echo:', e.message);
+                // Mock Echo stays in place via the defineProperty trap
+            }
         }
 
         function listenForMessages() {
