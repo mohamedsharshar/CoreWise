@@ -79,14 +79,14 @@
                     </div>
                     <!-- Annual -->
                     <div class="text-center p-2">
-                        <div class="text-2xl mb-1">🌴</div>
+                        <div class="text-2xl mb-1">🏖️</div>
                         <p class="text-xs text-gray-500 mb-1">{{ __('dashboard.annual_leave') }}</p>
                         <p class="font-bold text-gray-800 num-font text-sm">{{ number_format($leaveBalances->annual_leave_balance, 1) }}<span class="text-gray-400 text-[10px]">/{{ number_format($leaveBalances->annual_leave_total, 1) }}</span></p>
                         <p class="text-[10px] text-gray-400">{{ __('dashboard.days') }}</p>
                     </div>
                     <!-- Personal -->
                     <div class="text-center p-2 border-t border-gray-50 pt-4">
-                        <div class="text-2xl mb-1">🏠</div>
+                        <div class="text-2xl mb-1">👤</div>
                         <p class="text-xs text-gray-500 mb-1">{{ __('dashboard.personal_leave') }}</p>
                         <p class="font-bold text-gray-800 num-font text-sm">{{ number_format($leaveBalances->personal_leave_balance ?? 0, 1) }}<span class="text-gray-400 text-[10px]">/{{ number_format($leaveBalances->personal_leave_total ?? 0, 1) }}</span></p>
                         <p class="text-[10px] text-gray-400">{{ __('dashboard.days') }}</p>

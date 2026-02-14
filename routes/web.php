@@ -84,11 +84,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Dashboard Routes Group
     Route::prefix('dashboard')->group(function () {
 
-        // Main Dashboard
-        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        // Main Employee Dashboard - Protected by employee session middleware
+        Route::middleware(['employee.session'])->group(function () {
+            Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        });
 
-        // HR Dashboard - Protected by HR role
-        Route::middleware(['hr'])->group(function () {
+        // HR Dashboard - Protected by HR session middleware
+        Route::middleware(['hr.session'])->group(function () {
             Route::get('/hr', [HrDashboardController::class, 'index'])->name('dashboard.hr');
 
             // Candidates - HR Only
@@ -111,9 +113,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             // Regular Documents Audit - HR Only
             Route::get('/hr/document-logs', [DocumentController::class, 'hrLogs'])->name('hr.document-logs');
+            
+            // Task CRUD - HR Only
+            Route::get('/tasks/create', function() {
+                return view('jobs.create');
+            })->name('tasks.create');
+            
+            Route::post('/tasks', [\App\Http\Controllers\TaskController::class, 'store'])->name('tasks.store');
+            
+            Route::get('/tasks/{task}/edit', function($taskId) {
+                $task = \App\Models\Task::findOrFail($taskId);
+                return view('jobs.edit', compact('task'));
+            })->name('tasks.edit');
+            
+            Route::put('/tasks/{task}', [\App\Http\Controllers\TaskController::class, 'update'])->name('tasks.update');
         });
-
-        // Jobs
+        
+        // Jobs - Available to all authenticated users
         Route::view('/jobs', 'jobs.index')->name('dashboard.jobs');
 
         // Chat

@@ -1,4 +1,21 @@
-<aside class="bg-[#f3f6fc] flex flex-col py-6 shrink-0 z-20 transition-all duration-300 relative {{ $isOpen ? 'w-64 px-4' : 'w-20 px-2' }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<aside class="bg-[#f3f6fc] flex flex-col py-6 shrink-0 z-20 transition-all duration-300 relative {{ $isOpen ? 'w-64 px-4' : 'w-20 px-2' }} h-screen overflow-hidden" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+    <style>
+        /* Custom Scrollbar */
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track {
+            background: #e5e7eb;
+            border-radius: 10px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+            border-radius: 10px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #006064 0%, #004d40 100%);
+        }
+    </style>
     <!-- Brand -->
     <div class="mb-8 {{ $isOpen ? 'px-2' : 'px-0' }}">
         @if($isOpen)
@@ -21,22 +38,23 @@
     </button>
 
     <!-- Menu -->
-    <nav class="flex-1 flex flex-col gap-2">
+    <nav class="flex-1 flex flex-col gap-2 overflow-y-auto sidebar-scroll {{ app()->getLocale() == 'ar' ? 'pl-2' : 'pr-2' }} pb-4">
         <a href="{{ route('home') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('home') ? 'active' : '' }}" title="{{ __('navbar.home') }}">
             <i class="fa-solid fa-house text-lg"></i>
             @if($isOpen)<span>{{ __('navbar.home') }}</span>@endif
         </a>
-        <a href="{{ route('dashboard') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
-            <i class="fa-solid fa-table-columns text-lg"></i>
-            @if($isOpen)<span>{{ __('dashboard.nav.dashboard') }}</span>@endif
-        </a>
         
-        {{-- HR Dashboard - Only for HR users --}}
+        {{-- Dashboard - Show HR Dashboard for HR users, regular Dashboard for others --}}
         @can('access-hr-dashboard')
-        <a href="{{ route('dashboard.hr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.hr') ? 'active' : '' }}" title="HR Dashboard">
-            <i class="fa-solid fa-user-tie text-lg"></i>
-            @if($isOpen)<span>HR Dashboard</span>@endif
-        </a>
+            <a href="{{ route('dashboard.hr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.hr') || request()->routeIs('dashboard') ? 'active' : '' }}" title="لوحة التحكم">
+                <i class="fa-solid fa-table-columns text-lg"></i>
+                @if($isOpen)<span>لوحة التحكم</span>@endif
+            </a>
+        @else
+            <a href="{{ route('dashboard') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
+                <i class="fa-solid fa-table-columns text-lg"></i>
+                @if($isOpen)<span>{{ __('dashboard.nav.dashboard') }}</span>@endif
+            </a>
         @endcan
         
         <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">

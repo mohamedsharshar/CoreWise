@@ -72,6 +72,15 @@
 
                     <div class="flex flex-wrap items-center gap-3">
                         
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHR): ?>
+                            <a href="<?php echo e(route('tasks.create')); ?>" class="bg-[#00838f] hover:bg-[#006064] text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-plus"></i>
+                                <?php echo e(__('tasks.add_task')); ?>
+
+                            </a>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        
+                        
                         <div class="flex items-center gap-2">
                             <span class="text-xs text-gray-500 font-medium"><?php echo e(__('tasks.status')); ?>:</span>
                             <div class="flex bg-gray-100 rounded-lg p-1">
@@ -261,10 +270,22 @@
                                     <?php echo e($statusText); ?>
 
                                 </span>
-                                <button wire:click="openTask(<?php echo e($task->id); ?>)" class="text-[#00838f] text-xs font-bold hover:bg-teal-50 px-2 py-1 rounded">
-                                    <?php echo e(__('tasks.view_details')); ?>
+                                <div class="flex items-center gap-2">
+                                    <button wire:click="openTask(<?php echo e($task->id); ?>)" class="text-[#00838f] text-xs font-bold hover:bg-teal-50 px-2 py-1 rounded">
+                                        <?php echo e(__('tasks.view_details')); ?>
 
-                                </button>
+                                    </button>
+                                    
+                                    
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHR): ?>
+                                        <a href="<?php echo e(route('tasks.edit', $task->id)); ?>" class="text-blue-500 text-xs font-bold hover:bg-blue-50 px-2 py-1 rounded" title="<?php echo e(__('tasks.edit')); ?>">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
+                                        <button wire:click="deleteTask(<?php echo e($task->id); ?>)" wire:confirm="<?php echo e(__('tasks.confirm_delete')); ?>" class="text-red-500 text-xs font-bold hover:bg-red-50 px-2 py-1 rounded" title="<?php echo e(__('tasks.delete')); ?>">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                </div>
                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </div>
                     </div>

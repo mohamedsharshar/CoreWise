@@ -28,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
             'hr' => \App\Http\Middleware\CheckHrRole::class,
             'ensure.hr' => \App\Http\Middleware\EnsureUserIsHR::class,
+            'hr.session' => \App\Http\Middleware\EnsureHrSession::class,
+            'employee.session' => \App\Http\Middleware\EnsureEmployeeSession::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

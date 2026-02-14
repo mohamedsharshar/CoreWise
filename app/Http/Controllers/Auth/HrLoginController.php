@@ -32,6 +32,13 @@ class HrLoginController extends Controller
             'password' => ['required'],
         ]);
 
+        // Logout any existing session first
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
         // Attempt to log in
         if (Auth::attempt($request->only('email', 'password'), $request->filled('remember'))) {
             $user = Auth::user();
@@ -39,6 +46,9 @@ class HrLoginController extends Controller
             // Check if user has HR or admin role
             if ($user->hasRole('hr') || $user->hasRole('admin') || $user->hasRole('super-admin')) {
                 $request->session()->regenerate();
+                
+                // Mark this session as HR session
+                $request->session()->put('is_hr_session', true);
 
                 // Log the login attempt
                 \Log::info('HR/Admin login successful', [

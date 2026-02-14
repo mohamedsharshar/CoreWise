@@ -496,6 +496,22 @@ class TaskManager extends Component
         return $this->getRemainingTime() <= 0 && ($this->selectedTask->estimated_hours ?? 0) > 0;
     }
 
+    public function deleteTask($taskId)
+    {
+        $task = Task::findOrFail($taskId);
+        
+        // Check if user is HR
+        if (!auth()->user()->hasRole('hr')) {
+            session()->flash('error', 'غير مصرح لك بحذف المهام');
+            return;
+        }
+        
+        $task->delete();
+        
+        session()->flash('success', 'تم حذف المهمة بنجاح');
+        $this->dispatch('refreshTasks');
+    }
+
     public function render()
     {
         $user = Auth::user();

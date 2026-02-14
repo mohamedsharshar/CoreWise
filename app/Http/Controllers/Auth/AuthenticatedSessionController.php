@@ -24,9 +24,31 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
+        // Logout any existing session first
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
         $request->authenticate();
 
         $request->session()->regenerate();
+
+        // Check if user has HR role - redirect to HR login page
+        $user = Auth::user();
+        if ($user->hasRole('hr') || $user->hasRole('admin') || $user->hasRole('super-admin')) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            
+            return redirect()->route('hr.login')->withErrors([
+                'email' => 'حسابات HR والإدارة يجب أن تسجل الدخول من صفحة الإدارة الخاصة.'
+            ]);
+        }
+
+        // Mark this as employee session
+        $request->session()->put('is_employee_session', true);
 
         return redirect()->intended(route('dashboard'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
     }

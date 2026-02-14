@@ -70,6 +70,14 @@
                     </h3>
 
                     <div class="flex flex-wrap items-center gap-3">
+                        {{-- Add Task Button - HR Only --}}
+                        @if($isHR)
+                            <a href="{{ route('tasks.create') }}" class="bg-[#00838f] hover:bg-[#006064] text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-plus"></i>
+                                {{ __('tasks.add_task') }}
+                            </a>
+                        @endif
+                        
                         {{-- Status Filter --}}
                         <div class="flex items-center gap-2">
                             <span class="text-xs text-gray-500 font-medium">{{ __('tasks.status') }}:</span>
@@ -246,9 +254,21 @@
                                 <span class="inline-block {{ $statusBg }} text-xs font-bold px-3 py-1 rounded-full">
                                     {{ $statusText }}
                                 </span>
-                                <button wire:click="openTask({{ $task->id }})" class="text-[#00838f] text-xs font-bold hover:bg-teal-50 px-2 py-1 rounded">
-                                    {{ __('tasks.view_details') }}
-                                </button>
+                                <div class="flex items-center gap-2">
+                                    <button wire:click="openTask({{ $task->id }})" class="text-[#00838f] text-xs font-bold hover:bg-teal-50 px-2 py-1 rounded">
+                                        {{ __('tasks.view_details') }}
+                                    </button>
+                                    
+                                    {{-- HR Only Actions --}}
+                                    @if($isHR)
+                                        <a href="{{ route('tasks.edit', $task->id) }}" class="text-blue-500 text-xs font-bold hover:bg-blue-50 px-2 py-1 rounded" title="{{ __('tasks.edit') }}">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
+                                        <button wire:click="deleteTask({{ $task->id }})" wire:confirm="{{ __('tasks.confirm_delete') }}" class="text-red-500 text-xs font-bold hover:bg-red-50 px-2 py-1 rounded" title="{{ __('tasks.delete') }}">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    @endif
+                                </div>
                             @endif
                         </div>
                     </div>
