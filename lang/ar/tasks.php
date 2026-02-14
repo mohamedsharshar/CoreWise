@@ -87,6 +87,7 @@ return [
     
     // Messages
     'task_updated_successfully' => 'تم تحديث المهمة بنجاح',
+    'task_created_successfully' => 'تم إنشاء المهمة بنجاح',
     'comment_added_successfully' => 'تم إضافة التعليق بنجاح',
     'attachment_uploaded_successfully' => 'تم رفع المرفق بنجاح',
     'task_deleted_successfully' => 'تم حذف المهمة بنجاح',
@@ -167,4 +168,13 @@ return [
     'all_tasks_no_deadline' => 'جميع مهامك بدون موعد محدد',
     'no_subtasks' => 'لا توجد مهام فرعية',
     'choose_task_status' => 'اختر حالة المهمة',
+    'add_new_task' => 'إضافة مهمة جديدة',
+    'task_title' => 'عنوان المهمة',
+    'enter_task_title' => 'أدخل عنوان المهمة',
+    'enter_detailed_description' => 'أدخل وصف تفصيلي للمهمة',
+    'choose_employee' => 'اختر موظف',
+    'optional' => 'اختياري',
+    'add_subtask' => 'إضافة مهمة فرعية',
+    'subtask_title' => 'عنوان المهمة الفرعية',
+    'add_task' => 'إضافة المهمة',
 ];

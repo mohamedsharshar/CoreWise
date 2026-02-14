@@ -77,6 +77,7 @@ return [
     'all' => 'All',
     
     'task_updated_successfully' => 'Task updated successfully',
+    'task_created_successfully' => 'Task created successfully',
     'comment_added_successfully' => 'Comment added successfully',
     'attachment_uploaded_successfully' => 'Attachment uploaded successfully',
     'task_deleted_successfully' => 'Task deleted successfully',
@@ -156,4 +157,13 @@ return [
     'all_tasks_no_deadline' => 'All your tasks have no deadline',
     'no_subtasks' => 'No subtasks',
     'choose_task_status' => 'Choose task status',
+    'add_new_task' => 'Add New Task',
+    'task_title' => 'Task Title',
+    'enter_task_title' => 'Enter task title',
+    'enter_detailed_description' => 'Enter detailed description',
+    'choose_employee' => 'Choose employee',
+    'optional' => 'Optional',
+    'add_subtask' => 'Add Subtask',
+    'subtask_title' => 'Subtask Title',
+    'add_task' => 'Add Task',
 ];

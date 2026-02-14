@@ -19,15 +19,30 @@ class TaskController extends Controller
             'priority' => 'required|in:low,medium,high,urgent',
             'due_date' => 'required|date',
             'category' => 'nullable|string',
+            'subtasks' => 'nullable|array',
+            'subtasks.*' => 'nullable|string|max:255',
         ]);
 
         $validated['assigned_by'] = auth()->id();
         $validated['status'] = 'todo';
         $validated['progress'] = 0;
 
-        Task::create($validated);
+        $task = Task::create($validated);
 
-        return redirect()->route('dashboard.jobs')->with('success', 'تم إضافة المهمة بنجاح');
+        // Create subtasks if provided
+        if ($request->has('subtasks') && is_array($request->subtasks)) {
+            foreach ($request->subtasks as $index => $subtaskTitle) {
+                if (!empty($subtaskTitle)) {
+                    $task->subtasks()->create([
+                        'title' => $subtaskTitle,
+                        'order' => $index,
+                        'is_completed' => false,
+                    ]);
+                }
+            }
+        }
+
+        return redirect()->route('dashboard.jobs')->with('success', __('tasks.task_created_successfully'));
     }
 
     /**
@@ -43,10 +58,31 @@ class TaskController extends Controller
             'due_date' => 'required|date',
             'category' => 'nullable|string',
             'status' => 'nullable|in:todo,in_progress,review,done',
+            'subtasks' => 'nullable|array',
+            'subtasks.*' => 'nullable|string|max:255',
         ]);
 
         $task->update($validated);
 
-        return redirect()->route('dashboard.jobs')->with('success', 'تم تحديث المهمة بنجاح');
+        // Update subtasks if provided
+        if ($request->has('subtasks')) {
+            // Delete existing subtasks
+            $task->subtasks()->delete();
+            
+            // Create new subtasks
+            if (is_array($request->subtasks)) {
+                foreach ($request->subtasks as $index => $subtaskTitle) {
+                    if (!empty($subtaskTitle)) {
+                        $task->subtasks()->create([
+                            'title' => $subtaskTitle,
+                            'order' => $index,
+                            'is_completed' => false,
+                        ]);
+                    }
+                }
+            }
+        }
+
+        return redirect()->route('dashboard.jobs')->with('success', __('tasks.task_updated_successfully'));
     }
 }

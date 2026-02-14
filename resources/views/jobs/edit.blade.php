@@ -3,12 +3,42 @@
 @section('title', 'تعديل المهمة')
 @section('page_title', 'تعديل المهمة')
 
+@push('styles')
+<style>
+    .category-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+    .category-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px -5px rgba(0, 131, 143, 0.2);
+    }
+    input[type="radio"]:checked + .category-card {
+        border-color: #00838f !important;
+        background-color: rgba(0, 131, 143, 0.1) !important;
+        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.2);
+        transform: scale(1.02);
+    }
+    input[type="radio"]:checked + .category-card::before {
+        content: '';
+        position: absolute;
+        top: -3px;
+        left: -3px;
+        right: -3px;
+        bottom: -3px;
+        border: 2px solid #00838f;
+        border-radius: 0.5rem;
+        pointer-events: none;
+    }
+</style>
+@endpush
+
 @section('content')
-<div class="max-w-6xl mx-auto">
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-        <div class="flex items-center justify-between mb-8">
-            <h2 class="text-3xl font-bold text-gray-800">تعديل المهمة</h2>
-            <a href="{{ route('dashboard.jobs') }}" class="text-gray-500 hover:text-gray-700">
+<div class="max-w-6xl mx-auto py-4">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">تعديل المهمة</h2>
+            <a href="{{ route('dashboard.jobs') }}" class="text-gray-500 hover:text-gray-700 transition">
                 <i class="fa-solid fa-times text-2xl"></i>
             </a>
         </div>
@@ -18,34 +48,34 @@
             @method('PUT')
             
             <!-- Title -->
-            <div class="mb-6">
+            <div class="mb-5">
                 <label for="title" class="block text-sm font-bold text-gray-700 mb-2">
                     <i class="fa-solid fa-heading text-[#00838f] ml-1"></i>
                     عنوان المهمة
                 </label>
                 <input type="text" id="title" name="title" value="{{ old('title', $task->title) }}" required
-                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent text-lg"
+                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition"
                        placeholder="أدخل عنوان المهمة">
                 @error('title')
-                    <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                    <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
                 @enderror
             </div>
             
             <!-- Description -->
-            <div class="mb-6">
+            <div class="mb-5">
                 <label for="description" class="block text-sm font-bold text-gray-700 mb-2">
                     <i class="fa-solid fa-align-left text-[#00838f] ml-1"></i>
                     الوصف
                 </label>
-                <textarea id="description" name="description" rows="5"
-                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent"
+                <textarea id="description" name="description" rows="4"
+                          class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition"
                           placeholder="أدخل وصف تفصيلي للمهمة">{{ old('description', $task->description) }}</textarea>
                 @error('description')
-                    <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                    <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
                 @enderror
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
                 <!-- Assigned To -->
                 <div>
                     <label for="assigned_to" class="block text-sm font-bold text-gray-700 mb-2">
@@ -219,12 +249,12 @@
             </div>
             
             <!-- Buttons -->
-            <div class="flex items-center justify-between gap-4 pt-6 border-t border-gray-200">
-                <button type="submit" class="bg-[#00838f] hover:bg-[#006064] text-white font-bold py-4 px-12 rounded-lg transition shadow-lg text-lg">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-6 border-t border-gray-200">
+                <button type="submit" class="bg-[#00838f] hover:bg-[#006064] text-white font-bold py-3 px-12 rounded-lg transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 w-full sm:w-auto">
                     <i class="fa-solid fa-save ml-2"></i>
                     حفظ التعديلات
                 </button>
-                <a href="{{ route('dashboard.jobs') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-4 px-12 rounded-lg transition text-lg">
+                <a href="{{ route('dashboard.jobs') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-12 rounded-lg transition hover:shadow-md text-center w-full sm:w-auto">
                     <i class="fa-solid fa-times ml-2"></i>
                     إلغاء
                 </a>
