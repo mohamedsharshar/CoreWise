@@ -55,6 +55,35 @@
     #users-list::-webkit-scrollbar-thumb:hover {
         background: #94a3b8;
     }
+    
+    /* Send button animation */
+    #send-btn:not(:disabled):hover {
+        transform: translateY(-50%) scale(1.1);
+    }
+    
+    #send-btn:not(:disabled):active {
+        transform: translateY(-50%) scale(0.95);
+    }
+    
+    /* Textarea focus effect */
+    #message-input:focus {
+        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
+        border-color: #00838f;
+    }
+    
+    /* Send button pulse animation when enabled */
+    #send-btn:not(:disabled) {
+        animation: pulse-glow 2s infinite;
+    }
+    
+    @keyframes pulse-glow {
+        0%, 100% {
+            box-shadow: 0 4px 6px rgba(0, 131, 143, 0.3);
+        }
+        50% {
+            box-shadow: 0 4px 12px rgba(0, 131, 143, 0.5);
+        }
+    }
 </style>
 @endpush
 
@@ -112,19 +141,43 @@
             <div class="p-4 border-t border-gray-100 bg-white shrink-0">
                 <form id="message-form" class="flex items-end gap-3">
                     @csrf
-                    <div class="flex-1">
-                        <textarea id="message-input"
-                                  rows="1"
-                                  placeholder="{{ __('messages.type_message') }}"
-                                  class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-teal-500 resize-none"
-                                  style="max-height: 120px;"></textarea>
+                    
+                    {{-- File Attachment Button --}}
+                    <div class="relative">
+                        <input type="file" 
+                               id="file-input" 
+                               accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip"
+                               class="hidden"
+                               multiple>
+                        <button type="button"
+                                onclick="document.getElementById('file-input').click()"
+                                class="w-11 h-11 flex items-center justify-center bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition shrink-0"
+                                title="{{ __('messages.attach_file') }}">
+                            <i class="fa-solid fa-paperclip text-lg"></i>
+                        </button>
                     </div>
-                    <button type="submit"
-                            id="send-btn"
-                            class="px-6 py-3 bg-teal-500 text-white rounded-xl hover:bg-teal-600 transition font-semibold shrink-0">
-                        <i class="fa-solid fa-paper-plane {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                        {{ __('messages.send') }}
-                    </button>
+                    
+                    {{-- Message Input Area with Send Button Inside --}}
+                    <div class="flex-1 relative">
+                        {{-- Selected Files Preview --}}
+                        <div id="files-preview" class="hidden mb-2 flex flex-wrap gap-2"></div>
+                        
+                        <div class="relative">
+                            <textarea id="message-input"
+                                      rows="1"
+                                      placeholder="{{ __('messages.type_message') }}"
+                                      class="w-full px-4 py-3 {{ app()->getLocale() == 'ar' ? 'pl-14' : 'pr-14' }} border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none"
+                                      style="max-height: 120px;"></textarea>
+                            
+                            {{-- Send Button Inside Input --}}
+                            <button type="submit"
+                                    id="send-btn"
+                                    class="absolute {{ app()->getLocale() == 'ar' ? 'left-2' : 'right-2' }} top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-[#00838f] text-white rounded-full hover:bg-[#006064] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
+                                    title="{{ __('messages.send') }}">
+                                <i class="fa-solid fa-paper-plane text-base"></i>
+                            </button>
+                        </div>
+                    </div>
                 </form>
             </div>
         </div>

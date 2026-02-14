@@ -2,6 +2,7 @@
 let currentChatUser = null;
 let chatUsers = [];
 let messages = [];
+let selectedFiles = [];
 
 // Initialize chat when page loads
 document.addEventListener('DOMContentLoaded', function() {
@@ -91,6 +92,12 @@ function setupEventListeners() {
                 sendMessage();
             }
         });
+        
+        // Auto-resize textarea
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
     }
 
     // Search users
@@ -98,6 +105,14 @@ function setupEventListeners() {
     if (searchInput) {
         searchInput.addEventListener('input', function(e) {
             filterUsers(e.target.value);
+        });
+    }
+    
+    // File input change
+    const fileInput = document.getElementById('file-input');
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            handleFileSelect(e.target.files);
         });
     }
 }
@@ -306,23 +321,32 @@ async function sendMessage() {
     const input = document.getElementById('message-input');
     const message = input.value.trim();
 
-    if (!message) return;
+    // Check if we have message or files
+    if (!message && selectedFiles.length === 0) return;
 
     const sendBtn = document.getElementById('send-btn');
     if (sendBtn) sendBtn.disabled = true;
 
     try {
+        const formData = new FormData();
+        formData.append('receiver_id', currentChatUser.id);
+        
+        if (message) {
+            formData.append('message', message);
+        }
+        
+        // Add files
+        selectedFiles.forEach((file, index) => {
+            formData.append(`files[${index}]`, file);
+        });
+
         const response = await fetch(window.routes.chatSend, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': window.csrfToken,
                 'Accept': 'application/json',
             },
-            body: JSON.stringify({
-                receiver_id: currentChatUser.id,
-                message: message,
-            }),
+            body: formData,
         });
 
         const data = await response.json();
@@ -333,8 +357,16 @@ async function sendMessage() {
             renderMessages(messages);
             scrollToBottom();
             
-            // Clear input
+            // Clear input and files
             input.value = '';
+            input.style.height = 'auto';
+            selectedFiles = [];
+            updateFilesPreview();
+            
+            // Reset file input
+            const fileInput = document.getElementById('file-input');
+            if (fileInput) fileInput.value = '';
+            
             input.focus();
         } else {
             showNotification('error', data.message || 'Error sending message');
@@ -345,6 +377,78 @@ async function sendMessage() {
     } finally {
         if (sendBtn) sendBtn.disabled = false;
     }
+}
+
+// Handle file selection
+function handleFileSelect(files) {
+    const maxSize = 10 * 1024 * 1024; // 10MB
+    const maxFiles = 5;
+    
+    // Check file count
+    if (selectedFiles.length + files.length > maxFiles) {
+        showNotification('error', `Maximum ${maxFiles} files allowed`);
+        return;
+    }
+    
+    // Add files
+    Array.from(files).forEach(file => {
+        // Check file size
+        if (file.size > maxSize) {
+            showNotification('error', `File ${file.name} is too large (max 10MB)`);
+            return;
+        }
+        
+        selectedFiles.push(file);
+    });
+    
+    updateFilesPreview();
+}
+
+// Update files preview
+function updateFilesPreview() {
+    const preview = document.getElementById('files-preview');
+    if (!preview) return;
+    
+    if (selectedFiles.length === 0) {
+        preview.classList.add('hidden');
+        preview.innerHTML = '';
+        return;
+    }
+    
+    preview.classList.remove('hidden');
+    preview.innerHTML = selectedFiles.map((file, index) => {
+        const isImage = file.type.startsWith('image/');
+        const icon = isImage ? 'fa-image' : 'fa-file';
+        const size = formatFileSize(file.size);
+        
+        return `
+            <div class="flex items-center gap-2 bg-gray-100 rounded-lg px-3 py-2 text-sm">
+                <i class="fa-solid ${icon} text-teal-500"></i>
+                <span class="text-gray-700 truncate max-w-[150px]">${escapeHtml(file.name)}</span>
+                <span class="text-gray-400 text-xs">${size}</span>
+                <button type="button" 
+                        onclick="removeFile(${index})"
+                        class="text-gray-400 hover:text-red-500 transition">
+                    <i class="fa-solid fa-times text-xs"></i>
+                </button>
+            </div>
+        `;
+    }).join('');
+}
+
+// Remove file from selection
+function removeFile(index) {
+    selectedFiles.splice(index, 1);
+    updateFilesPreview();
+}
+
+// Format file size
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
 }
 
 // Handle new incoming message

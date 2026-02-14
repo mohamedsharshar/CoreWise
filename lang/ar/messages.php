@@ -9,6 +9,7 @@ return [
     'loading' => 'جاري التحميل...',
     'type_message' => 'اكتب رسالة...',
     'send' => 'إرسال',
+    'attach_file' => 'إرفاق ملف',
     'select_user_to_chat' => 'اختر مستخدم للدردشة',
     'select_user_hint' => 'اختر مستخدم من القائمة لبدء المحادثة',
     'online' => 'متصل',

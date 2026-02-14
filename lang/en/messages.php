@@ -9,6 +9,7 @@ return [
     'loading' => 'Loading...',
     'type_message' => 'Type a message...',
     'send' => 'Send',
+    'attach_file' => 'Attach file',
     'select_user_to_chat' => 'Select a user to chat',
     'select_user_hint' => 'Select a user from the list to start chatting',
     'online' => 'Online',
