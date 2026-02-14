@@ -3,6 +3,9 @@
 return [
     'title' => 'Attendance',
     'subtitle' => 'Track your check-in, check-out, and work hours',
+    'all_attendance' => 'All Attendance Records',
+    'view_all_records' => 'View complete attendance history',
+    'back_to_attendance' => 'Back to Attendance',
     
     // Status
     'check_in' => 'Check In',
@@ -15,10 +18,11 @@ return [
     'already_checked_out' => 'You have already checked out',
     'not_checked_in' => 'You must check in first',
     'no_checkout_to_cancel' => 'No check-out to cancel',
-    'cancel_timeout_exceeded' => 'Cannot cancel check-out after 30 minutes',
+    'cancel_timeout_exceeded' => 'Cannot cancel check-out after 5 minutes',
     'checkout_cancelled' => 'Check-out cancelled successfully',
     'cancel_checkout_confirm' => 'Are you sure you want to cancel check-out?',
     'minutes_remaining' => 'remaining to cancel',
+    'time_remaining' => 'remaining',
     'confirm' => 'Confirm',
     'cancel_checkout_info_title' => 'Important Information:',
     'cancel_checkout_info_1' => 'Your check-out time will be cancelled',
@@ -49,8 +53,10 @@ return [
     'absent_days' => 'Absent Days',
     'late_days' => 'Late Days',
     'half_days' => 'Half Days',
+    'full_days' => 'Full Days',
     'total_hours' => 'Total Hours',
     'average_hours' => 'Average Hours',
+    'bonus_hours' => 'Bonus Hours',
     'days' => 'days',
     
     // History
@@ -67,6 +73,7 @@ return [
     'absent' => 'Absent',
     'late' => 'Late',
     'half_day' => 'Half Day',
+    'full_day' => 'Full Day',
     'on_leave' => 'On Leave',
     
     // Work Schedule

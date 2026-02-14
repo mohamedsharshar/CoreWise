@@ -3,6 +3,9 @@
 return [
     'title' => 'تسجيل الحضور',
     'subtitle' => 'سجل حضورك وانصرافك وتابع ساعات عملك',
+    'all_attendance' => 'جميع سجلات الحضور',
+    'view_all_records' => 'عرض سجل الحضور الكامل',
+    'back_to_attendance' => 'العودة للحضور',
     
     // Status
     'check_in' => 'تسجيل حضور',
@@ -15,10 +18,11 @@ return [
     'already_checked_out' => 'لقد سجلت انصرافك بالفعل',
     'not_checked_in' => 'يجب تسجيل الحضور أولاً',
     'no_checkout_to_cancel' => 'لا يوجد انصراف لإلغائه',
-    'cancel_timeout_exceeded' => 'لا يمكن إلغاء الانصراف بعد مرور 30 دقيقة',
+    'cancel_timeout_exceeded' => 'لا يمكن إلغاء الانصراف بعد مرور 5 دقائق',
     'checkout_cancelled' => 'تم إلغاء الانصراف بنجاح',
     'cancel_checkout_confirm' => 'هل أنت متأكد من إلغاء الانصراف؟',
     'minutes_remaining' => 'متبقية للإلغاء',
+    'time_remaining' => 'متبقي',
     'confirm' => 'تأكيد',
     'cancel_checkout_info_title' => 'معلومات مهمة:',
     'cancel_checkout_info_1' => 'سيتم إلغاء وقت الانصراف المسجل',
@@ -49,8 +53,10 @@ return [
     'absent_days' => 'أيام الغياب',
     'late_days' => 'أيام التأخير',
     'half_days' => 'أنصاف أيام',
+    'full_days' => 'أيام كاملة',
     'total_hours' => 'إجمالي الساعات',
     'average_hours' => 'متوسط الساعات',
+    'bonus_hours' => 'ساعات إضافية',
     'days' => 'يوم',
     
     // History
@@ -67,6 +73,7 @@ return [
     'absent' => 'غائب',
     'late' => 'متأخر',
     'half_day' => 'نصف يوم',
+    'full_day' => 'يوم كامل',
     'on_leave' => 'في إجازة',
     
     // Work Schedule

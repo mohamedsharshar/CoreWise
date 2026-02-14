@@ -19,6 +19,11 @@ class Attendance extends Model
         'check_out_ip',
         'check_in_location',
         'check_out_location',
+        'check_in_latitude',
+        'check_in_longitude',
+        'check_out_latitude',
+        'check_out_longitude',
+        'work_location_id',
         'notes',
     ];
 
@@ -27,11 +32,20 @@ class Attendance extends Model
         'check_in_time' => 'datetime',
         'check_out_time' => 'datetime',
         'total_hours' => 'decimal:2',
+        'check_in_latitude' => 'decimal:8',
+        'check_in_longitude' => 'decimal:8',
+        'check_out_latitude' => 'decimal:8',
+        'check_out_longitude' => 'decimal:8',
     ];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function workLocation(): BelongsTo
+    {
+        return $this->belongsTo(WorkLocation::class);
     }
 
     /**

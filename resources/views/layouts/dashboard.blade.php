@@ -355,7 +355,7 @@
             }
 
             // Load Echo if not loaded
-            if (typeof Pusher === 'undefined' || typeof Echo === 'undefined') {
+            if (typeof Pusher === 'undefined') {
                 // Load Pusher and Echo
                 const pusherScript = document.createElement('script');
                 pusherScript.src = 'https://js.pusher.com/8.2.0/pusher.min.js';
@@ -365,23 +365,33 @@
                     echoScript.onload = () => {
                         initializeEcho();
                     };
+                    echoScript.onerror = () => {
+                        console.info('ℹ Echo library not available. Real-time chat disabled.');
+                    };
                     document.head.appendChild(echoScript);
                 };
                 pusherScript.onerror = () => {
-                    console.warn('Pusher failed to load. Real-time features disabled.');
+                    console.info('ℹ Pusher library not available. Real-time chat disabled.');
                 };
                 document.head.appendChild(pusherScript);
-            } else if (!window.Echo) {
+            } else if (typeof Echo !== 'undefined' && typeof Echo === 'function') {
                 initializeEcho();
             } else {
-                listenForMessages();
+                // Echo mock is in place, real-time disabled
+                console.info('ℹ Real-time chat disabled (optional feature).');
             }
         }
 
         function initializeEcho() {
             // Check if Pusher is actually loaded
             if (typeof Pusher === 'undefined') {
-                console.warn('Pusher not loaded. Using mock Echo for compatibility.');
+                console.info('ℹ Pusher not loaded. Real-time chat disabled (optional feature).');
+                return;
+            }
+
+            // Check if Echo constructor exists
+            if (typeof Echo === 'undefined' || typeof Echo !== 'function') {
+                console.info('ℹ Echo not loaded. Real-time chat disabled (optional feature).');
                 return;
             }
 
@@ -389,7 +399,7 @@
             
             // Replace mock Echo with real Echo
             try {
-                window.Echo = new Echo({
+                const realEcho = new Echo({
                     broadcaster: 'reverb',
                     key: '{{ config('broadcasting.connections.reverb.key') }}',
                     wsHost: '{{ config('broadcasting.connections.reverb.options.host') }}',
@@ -410,10 +420,12 @@
                     wsPath: '',
                 });
 
-                console.log('Real Echo initialized successfully');
+                // Only replace if successful
+                window.Echo = realEcho;
+                console.log('✓ Real-time chat enabled');
                 listenForMessages();
             } catch (e) {
-                console.warn('Failed to initialize real Echo:', e.message);
+                console.info('ℹ Real-time chat disabled:', e.message);
                 // Mock Echo stays in place via the defineProperty trap
             }
         }

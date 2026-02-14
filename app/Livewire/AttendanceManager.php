@@ -58,19 +58,19 @@ class AttendanceManager extends Component
         
         $this->todayLoggedTime = $completedLoggedTime + $activeTimerTime;
         
-        // Check if can cancel checkout
+        // Check if can cancel checkout (within 5 minutes)
         if ($this->todayAttendance && $this->todayAttendance->check_out_time) {
             $checkOutTime = Carbon::parse($this->todayAttendance->check_out_time);
             $minutesSinceCheckout = now()->diffInMinutes($checkOutTime);
-            $this->canCancelCheckout = $minutesSinceCheckout <= 30;
-            $this->minutesRemaining = max(0, 30 - $minutesSinceCheckout);
+            $this->canCancelCheckout = $minutesSinceCheckout <= 5;
+            $this->minutesRemaining = max(0, 5 - $minutesSinceCheckout);
         } else {
             $this->canCancelCheckout = false;
             $this->minutesRemaining = 0;
         }
     }
 
-    public function checkIn()
+    public function checkIn($gpsData = null)
     {
         $user = Auth::user();
         $today = today();
@@ -94,17 +94,40 @@ class AttendanceManager extends Component
         $minutesLate = $checkInTime->diffInMinutes($startTime, false);
         $status = $minutesLate > $lateThreshold ? 'late' : 'present';
         
+        // Get GPS coordinates from parameter
+        $locationData = [];
+        if ($gpsData && isset($gpsData['latitude']) && isset($gpsData['longitude'])) {
+            $latitude = (float) $gpsData['latitude'];
+            $longitude = (float) $gpsData['longitude'];
+            
+            $locationData['check_in_latitude'] = $latitude;
+            $locationData['check_in_longitude'] = $longitude;
+            
+            // Find nearest work location
+            $locationResult = \App\Models\WorkLocation::findNearest($latitude, $longitude);
+            if ($locationResult['location']) {
+                $locationData['work_location_id'] = $locationResult['location']->id;
+            }
+            
+            \Log::info('GPS Check-in', [
+                'latitude' => $latitude,
+                'longitude' => $longitude,
+                'location' => $locationResult['location'] ? $locationResult['location']->name : 'None',
+                'within_geofence' => $locationResult['within_geofence']
+            ]);
+        }
+        
         // Create or update attendance
         Attendance::updateOrCreate(
             [
                 'user_id' => $user->id,
                 'date' => $today,
             ],
-            [
+            array_merge([
                 'check_in_time' => $checkInTime,
                 'status' => $status,
                 'check_in_ip' => request()->ip(),
-            ]
+            ], $locationData)
         );
         
         $this->loadAttendance();
@@ -112,7 +135,7 @@ class AttendanceManager extends Component
         $this->dispatch('refreshAttendance');
     }
 
-    public function checkOut()
+    public function checkOut($gpsData = null)
     {
         $user = Auth::user();
         $today = today();
@@ -137,15 +160,32 @@ class AttendanceManager extends Component
         $attendance->check_out_time = $checkOutTime;
         $attendance->check_out_ip = request()->ip();
         
+        // Add GPS coordinates if available
+        if ($gpsData && isset($gpsData['latitude']) && isset($gpsData['longitude'])) {
+            $attendance->check_out_latitude = (float) $gpsData['latitude'];
+            $attendance->check_out_longitude = (float) $gpsData['longitude'];
+            
+            \Log::info('GPS Check-out', [
+                'latitude' => $gpsData['latitude'],
+                'longitude' => $gpsData['longitude']
+            ]);
+        }
+        
         // Calculate total hours
         $checkIn = Carbon::parse($attendance->check_in_time);
         $checkOut = Carbon::parse($checkOutTime);
-        $totalHours = $checkOut->diffInMinutes($checkIn) / 60;
+        $totalMinutes = $checkOut->diffInMinutes($checkIn);
+        $totalHours = $totalMinutes / 60;
         $attendance->total_hours = $totalHours;
         
         // Update status based on hours worked
-        $halfDayHours = (int) AttendanceSetting::getValue('half_day_hours', 4);
-        if ($totalHours < $halfDayHours) {
+        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
+        
+        if ($totalHours >= $fullDayHours) {
+            // 8 hours or more = full day
+            $attendance->status = 'full_day';
+        } else {
+            // Less than 8 hours = half day
             $attendance->status = 'half_day';
         }
         
@@ -189,12 +229,12 @@ class AttendanceManager extends Component
             return;
         }
         
-        // Check if within 30 minutes
+        // Check if within 5 minutes
         $checkOutTime = Carbon::parse($attendance->check_out_time);
         $now = now();
         $minutesSinceCheckout = $now->diffInMinutes($checkOutTime);
         
-        if ($minutesSinceCheckout > 30) {
+        if ($minutesSinceCheckout > 5) {
             session()->flash('error', __('attendance.cancel_timeout_exceeded'));
             $this->closeCancelModal();
             return;
@@ -206,8 +246,8 @@ class AttendanceManager extends Component
         $attendance->check_out_location = null;
         $attendance->total_hours = null;
         
-        // Restore status if it was changed to half_day
-        if ($attendance->status === 'half_day') {
+        // Restore status to present or late (not full_day or half_day)
+        if ($attendance->status === 'half_day' || $attendance->status === 'full_day') {
             $workStartTime = AttendanceSetting::getValue('work_start_time', '09:00');
             $lateThreshold = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
             

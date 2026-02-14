@@ -28,10 +28,11 @@ class AttendanceController extends Controller
         // Get current month statistics
         $monthStats = $this->getMonthStatistics($user->id);
         
-        // Get recent attendance records (last 30 days)
+        // Get recent attendance records (last 30 days) with pagination
         $recentAttendance = Attendance::forUser($user->id)
             ->whereBetween('date', [now()->subDays(30), now()])
             ->orderBy('date', 'desc')
+            ->limit(10)
             ->get();
         
         // Calculate logged time for each attendance record
@@ -85,6 +86,12 @@ class AttendanceController extends Controller
         $user = Auth::user();
         $today = today();
         
+        // Validate GPS coordinates if provided
+        $request->validate([
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+        ]);
+        
         // Check if already checked in today
         $existing = Attendance::forUser($user->id)
             ->whereDate('date', $today)
@@ -106,18 +113,50 @@ class AttendanceController extends Controller
         $minutesLate = $checkInTime->diffInMinutes($startTime, false);
         $status = $minutesLate > $lateThreshold ? 'late' : 'present';
         
+        // Validate location if GPS is provided
+        $locationData = [];
+        $nearestLocation = null;
+        $withinGeofence = false;
+        
+        if ($request->has('latitude') && $request->has('longitude')) {
+            $latitude = (float) $request->input('latitude');
+            $longitude = (float) $request->input('longitude');
+            
+            $locationData['check_in_latitude'] = $latitude;
+            $locationData['check_in_longitude'] = $longitude;
+            
+            // Find nearest work location
+            $locationResult = \App\Models\WorkLocation::findNearest($latitude, $longitude);
+            $nearestLocation = $locationResult['location'];
+            $withinGeofence = $locationResult['within_geofence'];
+            
+            if ($nearestLocation) {
+                $locationData['work_location_id'] = $nearestLocation->id;
+            }
+            
+            // Optional: Enforce geo-fence (uncomment to require being within location)
+            // if (!$withinGeofence) {
+            //     return response()->json([
+            //         'success' => false,
+            //         'message' => __('attendance.outside_geofence'),
+            //         'nearest_location' => $nearestLocation ? $nearestLocation->name : null,
+            //         'distance' => round($locationResult['distance']),
+            //     ], 400);
+            // }
+        }
+        
         // Create or update attendance
         $attendance = Attendance::updateOrCreate(
             [
                 'user_id' => $user->id,
                 'date' => $today,
             ],
-            [
+            array_merge([
                 'check_in_time' => $checkInTime,
                 'status' => $status,
                 'check_in_ip' => $request->ip(),
                 'check_in_location' => $request->input('location'),
-            ]
+            ], $locationData)
         );
         
         return response()->json([
@@ -126,6 +165,8 @@ class AttendanceController extends Controller
             'attendance' => $attendance,
             'is_late' => $status === 'late',
             'minutes_late' => max(0, $minutesLate),
+            'location_verified' => $withinGeofence,
+            'nearest_location' => $nearestLocation ? $nearestLocation->name : null,
         ]);
     }
 
@@ -136,6 +177,12 @@ class AttendanceController extends Controller
     {
         $user = Auth::user();
         $today = today();
+        
+        // Validate GPS coordinates if provided
+        $request->validate([
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+        ]);
         
         $attendance = Attendance::forUser($user->id)
             ->whereDate('date', $today)
@@ -162,22 +209,34 @@ class AttendanceController extends Controller
         $attendance->check_out_ip = $request->ip();
         $attendance->check_out_location = $request->input('location');
         
+        // Add GPS coordinates if provided
+        if ($request->has('latitude') && $request->has('longitude')) {
+            $attendance->check_out_latitude = (float) $request->input('latitude');
+            $attendance->check_out_longitude = (float) $request->input('longitude');
+        }
+        
         // Calculate total hours
         $checkIn = Carbon::parse($attendance->check_in_time);
         $checkOut = Carbon::parse($checkOutTime);
-        $totalHours = $checkOut->diffInMinutes($checkIn) / 60;
+        $totalMinutes = $checkOut->diffInMinutes($checkIn);
+        $totalHours = $totalMinutes / 60;
         $attendance->total_hours = $totalHours;
         
         \Log::info('Check Out Calculation', [
             'check_in' => $checkIn->toDateTimeString(),
             'check_out' => $checkOut->toDateTimeString(),
-            'total_minutes' => $checkOut->diffInMinutes($checkIn),
+            'total_minutes' => $totalMinutes,
             'total_hours' => $totalHours,
         ]);
         
         // Update status based on hours worked
-        $halfDayHours = (int) AttendanceSetting::getValue('half_day_hours', 4);
-        if ($totalHours < $halfDayHours) {
+        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
+        
+        if ($totalHours >= $fullDayHours) {
+            // 8 hours or more = full day
+            $attendance->status = 'full_day';
+        } else {
+            // Less than 8 hours = half day
             $attendance->status = 'half_day';
         }
         
@@ -192,7 +251,7 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Cancel check out (within 30 minutes)
+     * Cancel check out (within 5 minutes)
      */
     public function cancelCheckOut(Request $request)
     {
@@ -210,12 +269,12 @@ class AttendanceController extends Controller
             ], 400);
         }
         
-        // Check if within 30 minutes
+        // Check if within 5 minutes
         $checkOutTime = Carbon::parse($attendance->check_out_time);
         $now = now();
         $minutesSinceCheckout = $now->diffInMinutes($checkOutTime);
         
-        if ($minutesSinceCheckout > 30) {
+        if ($minutesSinceCheckout > 5) {
             return response()->json([
                 'success' => false,
                 'message' => __('attendance.cancel_timeout_exceeded'),
@@ -228,8 +287,8 @@ class AttendanceController extends Controller
         $attendance->check_out_location = null;
         $attendance->total_hours = null;
         
-        // Restore status if it was changed to half_day
-        if ($attendance->status === 'half_day') {
+        // Restore status to present or late (not full_day or half_day)
+        if ($attendance->status === 'half_day' || $attendance->status === 'full_day') {
             $workStartTime = AttendanceSetting::getValue('work_start_time', '09:00');
             $lateThreshold = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
             
@@ -244,7 +303,7 @@ class AttendanceController extends Controller
         return response()->json([
             'success' => true,
             'message' => __('attendance.checkout_cancelled'),
-            'minutes_remaining' => 30 - $minutesSinceCheckout,
+            'minutes_remaining' => 5 - $minutesSinceCheckout,
         ]);
     }
 
@@ -260,14 +319,55 @@ class AttendanceController extends Controller
             ->whereBetween('date', [$startOfMonth, $endOfMonth])
             ->get();
         
+        // Calculate total logged time for the month
+        $totalLoggedSeconds = TaskTimeLog::where('user_id', $userId)
+            ->whereBetween('started_at', [$startOfMonth, $endOfMonth])
+            ->whereNotNull('ended_at')
+            ->sum('duration_seconds');
+        
+        // Add active timer time if today is in this month
+        if (now()->between($startOfMonth, $endOfMonth)) {
+            $activeLogs = TaskTimeLog::where('user_id', $userId)
+                ->whereDate('started_at', now())
+                ->whereNull('ended_at')
+                ->get();
+            
+            foreach ($activeLogs as $log) {
+                if ($log->started_at) {
+                    $totalLoggedSeconds += now()->diffInSeconds($log->started_at);
+                }
+            }
+        }
+        
+        $totalLoggedHours = $totalLoggedSeconds / 3600;
+        
+        // Count present days (present + late + half_day + full_day = attended)
+        $presentDays = $attendances->whereIn('status', ['present', 'late', 'half_day', 'full_day'])->count();
+        $lateDays = $attendances->where('status', 'late')->count();
+        $halfDays = $attendances->where('status', 'half_day')->count();
+        $fullDays = $attendances->where('status', 'full_day')->count();
+        
+        // Calculate bonus hours (hours over 8 per day)
+        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
+        $bonusHours = 0;
+        foreach ($attendances as $attendance) {
+            if ($attendance->total_hours && $attendance->total_hours > $fullDayHours) {
+                $bonusHours += ($attendance->total_hours - $fullDayHours);
+            }
+        }
+        
         return [
             'total_days' => $attendances->count(),
-            'present_days' => $attendances->where('status', 'present')->count(),
-            'late_days' => $attendances->where('status', 'late')->count(),
+            'present_days' => $presentDays,
+            'late_days' => $lateDays,
             'absent_days' => $this->calculateAbsentDays($userId, $startOfMonth, $endOfMonth),
-            'half_days' => $attendances->where('status', 'half_day')->count(),
-            'total_hours' => $attendances->sum('total_hours'),
-            'average_hours' => $attendances->avg('total_hours') ?? 0,
+            'half_days' => $halfDays,
+            'full_days' => $fullDays,
+            'total_hours' => round($attendances->sum('total_hours'), 2),
+            'average_hours' => round($attendances->avg('total_hours') ?? 0, 2),
+            'total_logged_hours' => round($totalLoggedHours, 2),
+            'total_logged_seconds' => $totalLoggedSeconds,
+            'bonus_hours' => round($bonusHours, 2),
         ];
     }
 
@@ -317,6 +417,47 @@ class AttendanceController extends Controller
             'last_page' => $attendances->lastPage(),
             'total' => $attendances->total(),
         ]);
+    }
+
+    /**
+     * Show all attendance records page
+     */
+    public function all()
+    {
+        $user = Auth::user();
+        
+        // Get all attendance records with pagination
+        $attendances = Attendance::forUser($user->id)
+            ->orderBy('date', 'desc')
+            ->paginate(20);
+        
+        // Calculate logged time for each attendance record
+        foreach ($attendances as $record) {
+            // Get completed logs
+            $completedLoggedTime = TaskTimeLog::where('user_id', $user->id)
+                ->whereDate('started_at', $record->date)
+                ->whereNotNull('ended_at')
+                ->sum('duration_seconds');
+            
+            // Add time from active timers if it's today
+            $activeTimerTime = 0;
+            if ($record->date->isToday()) {
+                $activeLogs = TaskTimeLog::where('user_id', $user->id)
+                    ->whereDate('started_at', $record->date)
+                    ->whereNull('ended_at')
+                    ->get();
+                
+                foreach ($activeLogs as $log) {
+                    if ($log->started_at) {
+                        $activeTimerTime += now()->diffInSeconds($log->started_at);
+                    }
+                }
+            }
+            
+            $record->logged_time_seconds = $completedLoggedTime + $activeTimerTime;
+        }
+        
+        return view('attendance.all', compact('attendances'));
     }
 
     /**

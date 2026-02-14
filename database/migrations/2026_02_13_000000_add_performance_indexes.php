@@ -60,7 +60,7 @@ return new class extends Migration
         }
 
         // Employee Documents
-        if (Schema::hasTable('employee_documents')) {
+        if (Schema::hasTable('employee_documents') && Schema::hasColumn('employee_documents', 'user_id')) {
             Schema::table('employee_documents', function (Blueprint $table) {
                 if (!$this->hasIndex('employee_documents', 'employee_documents_user_id_index')) {
                     $table->index('user_id');

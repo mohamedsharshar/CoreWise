@@ -133,6 +133,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Attendance
         Route::get('/attendance', [AttendanceController::class, 'index'])->name('dashboard.attendance');
+        Route::get('/attendance/all', [AttendanceController::class, 'all'])->name('dashboard.attendance.all');
         Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->name('dashboard.attendance.checkin');
         Route::post('/attendance/check-out', [AttendanceController::class, 'checkOut'])->name('dashboard.attendance.checkout');
         Route::post('/attendance/cancel-checkout', [AttendanceController::class, 'cancelCheckOut'])->name('dashboard.attendance.cancel.checkout');

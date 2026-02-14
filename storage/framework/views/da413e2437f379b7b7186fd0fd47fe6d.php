@@ -43,6 +43,11 @@
         color: #1e40af;
     }
     
+    .status-full_day {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
     .stat-card {
         background: white;
         border-radius: 16px;
@@ -221,6 +226,26 @@ if (isset($__slots)) unset($__slots);
                     </div>
                 </div>
                 
+                <div class="stat-card border-<?php echo e(app()->getLocale() == 'ar' ? 'r' : 'l'); ?>-4 border-emerald-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600"><?php echo e(__('attendance.full_days')); ?></p>
+                            <p class="text-3xl font-bold text-emerald-600"><?php echo e($monthStats['full_days']); ?></p>
+                        </div>
+                        <i class="fa-solid fa-calendar-check text-4xl text-emerald-500 opacity-20"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card border-<?php echo e(app()->getLocale() == 'ar' ? 'r' : 'l'); ?>-4 border-sky-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600"><?php echo e(__('attendance.half_days')); ?></p>
+                            <p class="text-3xl font-bold text-sky-600"><?php echo e($monthStats['half_days']); ?></p>
+                        </div>
+                        <i class="fa-solid fa-calendar-day text-4xl text-sky-500 opacity-20"></i>
+                    </div>
+                </div>
+                
                 <div class="stat-card border-<?php echo e(app()->getLocale() == 'ar' ? 'r' : 'l'); ?>-4 border-amber-500">
                     <div class="flex items-center justify-between">
                         <div>
@@ -250,6 +275,26 @@ if (isset($__slots)) unset($__slots);
                         <i class="fa-solid fa-business-time text-4xl text-blue-500 opacity-20"></i>
                     </div>
                 </div>
+                
+                <div class="stat-card border-<?php echo e(app()->getLocale() == 'ar' ? 'r' : 'l'); ?>-4 border-purple-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600"><?php echo e(__('attendance.logged_time')); ?></p>
+                            <p class="text-2xl font-bold text-purple-600"><?php echo e(number_format($monthStats['total_logged_hours'], 1)); ?>h</p>
+                        </div>
+                        <i class="fa-solid fa-clock-rotate-left text-4xl text-purple-500 opacity-20"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card border-<?php echo e(app()->getLocale() == 'ar' ? 'r' : 'l'); ?>-4 border-orange-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600"><?php echo e(__('attendance.bonus_hours')); ?></p>
+                            <p class="text-2xl font-bold text-orange-600"><?php echo e(number_format($monthStats['bonus_hours'], 1)); ?>h</p>
+                        </div>
+                        <i class="fa-solid fa-star text-4xl text-orange-500 opacity-20"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -258,10 +303,10 @@ if (isset($__slots)) unset($__slots);
     <div class="bg-white rounded-3xl shadow-lg p-8">
         <div class="flex items-center justify-between mb-6">
             <h3 class="text-2xl font-bold text-gray-800"><?php echo e(__('attendance.recent_attendance')); ?></h3>
-            <button class="px-4 py-2 text-[#00838f] hover:bg-[#00838f] hover:text-white rounded-lg transition font-semibold border-2 border-[#00838f]">
+            <a href="<?php echo e(route('dashboard.attendance.all')); ?>" class="px-4 py-2 text-[#00838f] hover:bg-[#00838f] hover:text-white rounded-lg transition font-semibold border-2 border-[#00838f]">
                 <?php echo e(__('attendance.view_all')); ?>
 
-            </button>
+            </a>
         </div>
         
         <div class="overflow-x-auto">
