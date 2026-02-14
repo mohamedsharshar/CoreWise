@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="<?php echo e(app()->getLocale()); ?>" dir="<?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
-    
+
     <!-- Echo Mock - MUST BE FIRST to prevent Livewire errors -->
     <script>
         // Create Echo mock BEFORE anything else loads
@@ -17,11 +18,34 @@
 
             function mockChannel() {
                 return {
-                    listen: function() { return this; },
-                    notification: function() { return this; },
-                    listenForWhisper: function() { return this; },
-                    whisper: function() { return this; },
-                    stopListening: function() { return this; }
+                    listen: function() {
+                        return this;
+                    },
+                    notification: function() {
+                        return this;
+                    },
+                    listenForWhisper: function() {
+                        return this;
+                    },
+                    whisper: function() {
+                        return this;
+                    },
+                    stopListening: function() {
+                        return this;
+                    },
+                    // Presence channel methods
+                    here: function() {
+                        return this;
+                    },
+                    joining: function() {
+                        return this;
+                    },
+                    leaving: function() {
+                        return this;
+                    },
+                    error: function() {
+                        return this;
+                    }
                 };
             }
 
@@ -34,7 +58,9 @@
                 leave: function() {},
                 leaveChannel: function() {},
                 disconnect: function() {},
-                connector: { pusher: null }
+                connector: {
+                    pusher: null
+                }
             };
 
             // Use defineProperty on window so that ANY assignment to window.Echo
@@ -44,12 +70,18 @@
                     return _echoInstance;
                 },
                 set: function(newEcho) {
-                    if (newEcho && typeof newEcho === 'object') {
-                        // Ensure socketId is always a function on the new Echo
-                        if (typeof newEcho.socketId !== 'function') {
-                            newEcho.socketId = mockSocketId;
+                    if (newEcho && (typeof newEcho === 'object' || typeof newEcho === 'function')) {
+                        // If it's the constructor (function), just set it
+                        if (typeof newEcho === 'function') {
+                            _echoInstance = newEcho;
+                        } else {
+                            // If it's the instance (object)
+                            // Ensure socketId is always a function on the new Echo
+                            if (typeof newEcho.socketId !== 'function') {
+                                newEcho.socketId = mockSocketId;
+                            }
+                            _echoInstance = newEcho;
                         }
-                        _echoInstance = newEcho;
                     }
                 },
                 configurable: true,
@@ -57,7 +89,7 @@
             });
         })();
     </script>
-    
+
     <link rel="icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>">
     <title><?php echo $__env->yieldContent('title', 'Dashboard'); ?> - HR Genie</title>
 
@@ -67,7 +99,7 @@
     <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
 
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
-    
+
     <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::styles(); ?>
 
 
@@ -102,15 +134,27 @@
         [dir="rtl"] {
             text-align: right;
         }
+
         [dir="ltr"] {
             text-align: left;
         }
 
-        .num-font { font-family: 'Inter', sans-serif; }
+        .num-font {
+            font-family: 'Inter', sans-serif;
+        }
 
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
 
         /* Sidebar Item with Text */
         .sidebar-item-text {
@@ -126,22 +170,27 @@
             font-size: 0.95rem;
             font-weight: 500;
         }
+
         .sidebar-item-text i {
             width: 20px;
             text-align: center;
             flex-shrink: 0;
         }
+
         .sidebar-item-text span {
             flex: 1;
             white-space: nowrap;
         }
+
         .sidebar-item-text:hover {
             color: var(--color-active);
             background: #e2e8f0;
         }
+
         .sidebar-item-text:active {
             transform: scale(0.98);
         }
+
         .sidebar-item-text.active {
             background-color: var(--color-active);
             color: white;
@@ -163,13 +212,16 @@
             font-size: 1.2rem;
             margin: 0 auto;
         }
+
         .sidebar-item-icon:hover {
             color: var(--color-active);
             background: #e2e8f0;
         }
+
         .sidebar-item-icon:active {
             transform: scale(0.95);
         }
+
         .sidebar-item-icon.active {
             background-color: var(--color-active);
             color: white;
@@ -187,18 +239,58 @@
 
         /* Circle Button */
         .circle-btn {
-            width: 40px; height: 40px; border-radius: 50%; background: white;
-            display: flex; align-items: center; justify-content: center;
-            color: #64748b; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: 0.2s;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: 0.2s;
             position: relative;
             cursor: pointer;
         }
-        .circle-btn:hover { color: var(--color-active); transform: scale(1.05); }
+
+        .circle-btn:hover {
+            color: var(--color-active);
+            transform: scale(1.05);
+        }
+
         /* Alpine.js x-cloak */
-        [x-cloak] { display: none !important; }
+        [x-cloak] {
+            display: none !important;
+        }
+        
+        /* Modal animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes scaleIn {
+            from { 
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.2s ease-out;
+        }
+        
+        .animate-scaleIn {
+            animation: scaleIn 0.2s ease-out;
+        }
     </style>
     <?php echo $__env->yieldPushContent('styles'); ?>
 </head>
+
 <body class="flex h-screen overflow-hidden" dir="<?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>">
 
     <!-- SIDEBAR (Livewire Component) -->
@@ -299,36 +391,38 @@ if (isset($__slots)) unset($__slots);
         // Refresh CSRF token every 30 minutes to prevent expiration
         function refreshCsrfToken() {
             fetch('/refresh-csrf', {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.token) {
-                    // Update all CSRF token meta tags
-                    document.querySelector('meta[name="csrf-token"]').setAttribute('content', data.token);
-
-                    // Update all CSRF token inputs
-                    document.querySelectorAll('input[name="_token"]').forEach(input => {
-                        input.value = data.token;
-                    });
-
-                    // Update Livewire CSRF token if available
-                    if (window.Livewire) {
-                        window.Livewire.hook('request', ({ options }) => {
-                            options.headers = options.headers || {};
-                            options.headers['X-CSRF-TOKEN'] = data.token;
-                        });
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
                     }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.token) {
+                        // Update all CSRF token meta tags
+                        document.querySelector('meta[name="csrf-token"]').setAttribute('content', data.token);
 
-                    console.log('CSRF token refreshed at ' + new Date().toLocaleTimeString());
-                }
-            })
-            .catch(error => {
-                console.error('Failed to refresh CSRF token:', error);
-            });
+                        // Update all CSRF token inputs
+                        document.querySelectorAll('input[name="_token"]').forEach(input => {
+                            input.value = data.token;
+                        });
+
+                        // Update Livewire CSRF token if available
+                        if (window.Livewire) {
+                            window.Livewire.hook('request', ({
+                                options
+                            }) => {
+                                options.headers = options.headers || {};
+                                options.headers['X-CSRF-TOKEN'] = data.token;
+                            });
+                        }
+
+                        console.log('CSRF token refreshed at ' + new Date().toLocaleTimeString());
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to refresh CSRF token:', error);
+                });
         }
 
         // Initial refresh after 30 minutes
@@ -347,7 +441,9 @@ if (isset($__slots)) unset($__slots);
         ['mousedown', 'keydown', 'scroll', 'touchstart'].forEach(event => {
             document.addEventListener(event, () => {
                 lastActivity = Date.now();
-            }, { passive: true });
+            }, {
+                passive: true
+            });
         });
 
         // Handle 419 errors globally
@@ -384,7 +480,7 @@ if (isset($__slots)) unset($__slots);
             try {
                 const response = await fetch('<?php echo e(route("dashboard.chat.unread-count")); ?>');
                 const data = await response.json();
-                
+
                 if (data.success && data.count > 0) {
                     updateChatBadges(data.count);
                 }
@@ -396,15 +492,15 @@ if (isset($__slots)) unset($__slots);
         function updateChatBadges(count) {
             const sidebarBadge = document.getElementById('sidebar-chat-badge');
             const sidebarBadgeIcon = document.getElementById('sidebar-chat-badge-icon');
-            
+
             if (count > 0) {
                 const displayCount = count > 99 ? '99+' : count;
-                
+
                 if (sidebarBadge) {
                     sidebarBadge.textContent = displayCount;
                     sidebarBadge.classList.remove('hidden');
                 }
-                
+
                 if (sidebarBadgeIcon) {
                     sidebarBadgeIcon.textContent = count > 9 ? '9+' : count;
                     sidebarBadgeIcon.classList.remove('hidden');
@@ -461,16 +557,27 @@ if (isset($__slots)) unset($__slots);
             }
 
             window.Pusher = Pusher;
-            
+
             // Replace mock Echo with real Echo
             try {
                 const realEcho = new Echo({
                     broadcaster: 'reverb',
-                    key: '<?php echo e(config('broadcasting.connections.reverb.key')); ?>',
-                    wsHost: '<?php echo e(config('broadcasting.connections.reverb.options.host')); ?>',
-                    wsPort: <?php echo e(config('broadcasting.connections.reverb.options.port')); ?>,
-                    wssPort: <?php echo e(config('broadcasting.connections.reverb.options.port')); ?>,
-                    forceTLS: '<?php echo e(config('broadcasting.connections.reverb.options.scheme')); ?>' === 'https',
+                    key: '<?php echo e(config('
+                    broadcasting.connections.reverb.key ')); ?>',
+                    wsHost: '<?php echo e(config('
+                    broadcasting.connections.reverb.options.host ')); ?>',
+                    wsPort: {
+                        {
+                            config('broadcasting.connections.reverb.options.port')
+                        }
+                    },
+                    wssPort: {
+                        {
+                            config('broadcasting.connections.reverb.options.port')
+                        }
+                    },
+                    forceTLS: '<?php echo e(config('
+                    broadcasting.connections.reverb.options.scheme ')); ?>' === 'https',
                     encrypted: false,
                     disableStats: true,
                     enabledTransports: ['ws', 'wss'],
@@ -496,25 +603,28 @@ if (isset($__slots)) unset($__slots);
         }
 
         function listenForMessages() {
-            const userId = <?php echo e(Auth::id()); ?>;
-            
+            const userId = {
+                {
+                    Auth::id()
+                }
+            };
+
             window.Echo.private(`chat.${userId}`)
                 .listen('.message.sent', (data) => {
                     console.log('New message received globally:', data);
-                    
+
                     // Update unread count
                     loadChatUnreadCount();
-                    
+
                     // Show toast notification
                     if (window.toast) {
-                        const messagePreview = data.message.length > 50 
-                            ? data.message.substring(0, 50) + '...' 
-                            : data.message;
-                        
+                        const messagePreview = data.message.length > 50 ?
+                            data.message.substring(0, 50) + '...' :
+                            data.message;
+
                         window.toast.chat(
                             data.user.name,
-                            messagePreview,
-                            {
+                            messagePreview, {
                                 avatar: data.user.avatar || '/images/default-avatar.png',
                                 onClick: () => {
                                     window.location.href = '<?php echo e(route("dashboard.chat")); ?>';
@@ -530,7 +640,7 @@ if (isset($__slots)) unset($__slots);
             loadChatUnreadCount();
             setupGlobalChatNotifications();
         });
-        
+
         // Reload every 30 seconds
         setInterval(loadChatUnreadCount, 30000);
         <?php endif; ?>
@@ -538,5 +648,5 @@ if (isset($__slots)) unset($__slots);
 
     <?php echo $__env->yieldPushContent('scripts'); ?>
 </body>
-</html>
-<?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/layouts/dashboard.blade.php ENDPATH**/ ?>
+
+</html><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/layouts/dashboard.blade.php ENDPATH**/ ?>

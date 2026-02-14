@@ -7,7 +7,7 @@
 <style>
     .clock-display {
         font-family: 'Courier New', monospace;
-        font-size: 3rem;
+        font-size: 2.5rem;
         font-weight: bold;
         color: #00838f;
         text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
@@ -16,260 +16,177 @@
     .status-badge {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 8px 16px;
+        gap: 6px;
+        padding: 6px 14px;
         border-radius: 50px;
         font-weight: 600;
-        font-size: 0.875rem;
+        font-size: 0.8rem;
     }
     
-    .status-present {
-        background: #d1fae5;
-        color: #065f46;
-    }
-    
-    .status-late {
-        background: #fed7aa;
-        color: #92400e;
-    }
-    
-    .status-absent {
-        background: #fee2e2;
-        color: #991b1b;
-    }
-    
-    .status-half_day {
-        background: #dbeafe;
-        color: #1e40af;
-    }
-    
-    .status-full_day {
-        background: #d1fae5;
-        color: #065f46;
-    }
+    .status-present { background: #d1fae5; color: #065f46; }
+    .status-late { background: #fed7aa; color: #92400e; }
+    .status-absent { background: #fee2e2; color: #991b1b; }
+    .status-half_day { background: #dbeafe; color: #1e40af; }
+    .status-full_day { background: #d1fae5; color: #065f46; }
     
     .stat-card {
         background: white;
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        transition: all 0.3s ease;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+        height: 100%;
     }
     
     .stat-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
     
-    .pulse-animation {
-        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-    
-    @keyframes pulse {
-        0%, 100% {
-            opacity: 1;
-        }
-        50% {
-            opacity: 0.5;
-        }
-    }
-    
-    #live-hours {
-        transition: all 0.3s ease;
-    }
-    
-    #live-hours span {
-        display: inline-block;
-        min-width: 30px;
-        text-align: center;
+    .compact-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 </style>
 @endpush
 
 @section('content')
-<div class="max-w-7xl mx-auto">
+<div class="max-w-7xl mx-auto px-4 py-6">
     
-    {{-- Header Card with Clock --}}
-    <div class="bg-gradient-to-r from-teal-50 via-blue-50 to-purple-50 rounded-3xl p-8 mb-6 shadow-sm">
-        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="text-center md:text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
-                <h1 class="text-3xl font-bold text-[#00838f] mb-2">{{ __('attendance.title') }}</h1>
-                <p class="text-gray-600">{{ __('attendance.subtitle') }}</p>
-            </div>
-            
-            <div class="text-center">
-                <p class="text-sm text-gray-600 mb-2">{{ __('attendance.current_time') }}</p>
-                <div class="clock-display" id="current-time">--:--:--</div>
-                <p class="text-sm text-gray-500 mt-2" id="current-date"></p>
-            </div>
-        </div>
-    </div>
-
-    {{-- Leave Balance Section --}}
-    <div class="bg-white rounded-3xl shadow-lg p-8 mb-6">
-        <div class="flex items-center justify-between mb-6">
-            <h2 class="text-2xl font-bold text-gray-800">
-                <i class="fa-solid fa-umbrella-beach text-[#00838f] {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                {{ __('dashboard.leave_balance') }}
-            </h2>
-            <button onclick="openLeaveRequestModal()" class="px-6 py-3 bg-[#00838f] text-white rounded-xl font-semibold hover:bg-[#006064] transition shadow-lg hover:shadow-xl">
-                <i class="fa-solid fa-plus {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                {{ __('dashboard.request_leave') }}
-            </button>
+    {{-- Top Section: Clock + Quick Actions --}}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        
+        {{-- Clock Card --}}
+        <div class="compact-card text-center">
+            <p class="text-sm text-gray-500 mb-2">{{ __('attendance.current_time') }}</p>
+            <div class="clock-display" id="current-time">--:--:--</div>
+            <p class="text-xs text-gray-400 mt-1" id="current-date"></p>
         </div>
         
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {{-- Annual Leave --}}
-            <div class="relative overflow-hidden rounded-2xl p-6 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200">
-                <div class="absolute top-0 {{ app()->getLocale() == 'ar' ? 'left' : 'right' }}-0 w-32 h-32 bg-green-200 rounded-full -{{ app()->getLocale() == 'ar' ? 'translate-x' : 'translate-x' }}-16 -translate-y-16 opacity-20"></div>
-                <div class="relative">
-                    <div class="text-4xl mb-3">🏝️</div>
-                    <h3 class="text-sm font-semibold text-gray-600 mb-2">{{ __('dashboard.annual_leave') }}</h3>
-                    <div class="flex items-baseline gap-2">
-                        <span class="text-4xl font-bold text-green-700">{{ number_format($leaveBalance->getRemaining('annual'), 1) }}</span>
-                        <span class="text-lg text-gray-500">/{{ number_format($leaveBalance->annual_leave, 1) }}</span>
-                    </div>
-                    <p class="text-xs text-gray-500 mt-2">{{ __('dashboard.day') }}</p>
-                </div>
+        {{-- Leave Balance Summary --}}
+        <div class="compact-card lg:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-gray-800">
+                    <i class="fa-solid fa-umbrella-beach text-[#00838f] {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                    {{ __('dashboard.leave_balance') }}
+                </h3>
+                <button onclick="openLeaveRequestModal()" class="px-4 py-2 bg-[#00838f] text-white rounded-lg text-sm font-semibold hover:bg-[#006064] transition">
+                    <i class="fa-solid fa-plus {{ app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1' }}"></i>
+                    {{ __('dashboard.request_leave') }}
+                </button>
             </div>
             
-            {{-- Sick Leave --}}
-            <div class="relative overflow-hidden rounded-2xl p-6 bg-gradient-to-br from-red-50 to-pink-50 border-2 border-red-200">
-                <div class="absolute top-0 {{ app()->getLocale() == 'ar' ? 'left' : 'right' }}-0 w-32 h-32 bg-red-200 rounded-full -{{ app()->getLocale() == 'ar' ? 'translate-x' : 'translate-x' }}-16 -translate-y-16 opacity-20"></div>
-                <div class="relative">
-                    <div class="text-4xl mb-3">🤒</div>
-                    <h3 class="text-sm font-semibold text-gray-600 mb-2">{{ __('dashboard.sick_leave') }}</h3>
-                    <div class="flex items-baseline gap-2">
-                        <span class="text-4xl font-bold text-red-700">{{ number_format($leaveBalance->getRemaining('sick'), 1) }}</span>
-                        <span class="text-lg text-gray-500">/{{ number_format($leaveBalance->sick_leave, 1) }}</span>
-                    </div>
-                    <p class="text-xs text-gray-500 mt-2">{{ __('dashboard.day') }}</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="text-center p-3 bg-green-50 rounded-lg border border-green-200">
+                    <div class="text-2xl mb-1">🏝️</div>
+                    <p class="text-xs text-gray-600 mb-1">{{ __('dashboard.annual_leave') }}</p>
+                    <p class="text-xl font-bold text-green-700">{{ number_format($leaveBalance->getRemaining('annual'), 1) }}</p>
                 </div>
-            </div>
-            
-            {{-- Personal Leave --}}
-            <div class="relative overflow-hidden rounded-2xl p-6 bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-200">
-                <div class="absolute top-0 {{ app()->getLocale() == 'ar' ? 'left' : 'right' }}-0 w-32 h-32 bg-blue-200 rounded-full -{{ app()->getLocale() == 'ar' ? 'translate-x' : 'translate-x' }}-16 -translate-y-16 opacity-20"></div>
-                <div class="relative">
-                    <div class="text-4xl mb-3">🏠</div>
-                    <h3 class="text-sm font-semibold text-gray-600 mb-2">{{ __('dashboard.personal_leave') }}</h3>
-                    <div class="flex items-baseline gap-2">
-                        <span class="text-4xl font-bold text-blue-700">{{ number_format($leaveBalance->getRemaining('personal'), 1) }}</span>
-                        <span class="text-lg text-gray-500">/{{ number_format($leaveBalance->personal_leave, 1) }}</span>
-                    </div>
-                    <p class="text-xs text-gray-500 mt-2">{{ __('dashboard.day') }}</p>
+                
+                <div class="text-center p-3 bg-red-50 rounded-lg border border-red-200">
+                    <div class="text-2xl mb-1">🤒</div>
+                    <p class="text-xs text-gray-600 mb-1">{{ __('dashboard.sick_leave') }}</p>
+                    <p class="text-xl font-bold text-red-700">{{ number_format($leaveBalance->getRemaining('sick'), 1) }}</p>
                 </div>
-            </div>
-            
-            {{-- Travel Allowance --}}
-            <div class="relative overflow-hidden rounded-2xl p-6 bg-gradient-to-br from-purple-50 to-indigo-50 border-2 border-purple-200">
-                <div class="absolute top-0 {{ app()->getLocale() == 'ar' ? 'left' : 'right' }}-0 w-32 h-32 bg-purple-200 rounded-full -{{ app()->getLocale() == 'ar' ? 'translate-x' : 'translate-x' }}-16 -translate-y-16 opacity-20"></div>
-                <div class="relative">
-                    <div class="text-4xl mb-3">✈️</div>
-                    <h3 class="text-sm font-semibold text-gray-600 mb-2">{{ __('dashboard.travel_hours') }}</h3>
-                    <div class="flex items-baseline gap-2">
-                        <span class="text-4xl font-bold text-purple-700">{{ number_format($leaveBalance->getRemaining('travel'), 1) }}</span>
-                        <span class="text-lg text-gray-500">/{{ number_format($leaveBalance->travel_allowance, 1) }}</span>
-                    </div>
-                    <p class="text-xs text-gray-500 mt-2">{{ __('dashboard.day') }}</p>
+                
+                <div class="text-center p-3 bg-blue-50 rounded-lg border border-blue-200">
+                    <div class="text-2xl mb-1">🏠</div>
+                    <p class="text-xs text-gray-600 mb-1">{{ __('dashboard.personal_leave') }}</p>
+                    <p class="text-xl font-bold text-blue-700">{{ number_format($leaveBalance->getRemaining('personal'), 1) }}</p>
+                </div>
+                
+                <div class="text-center p-3 bg-purple-50 rounded-lg border border-purple-200">
+                    <div class="text-2xl mb-1">✈️</div>
+                    <p class="text-xs text-gray-600 mb-1">{{ __('dashboard.travel_hours') }}</p>
+                    <p class="text-xl font-bold text-purple-700">{{ number_format($leaveBalance->getRemaining('travel'), 1) }}</p>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- Main Grid --}}
+    {{-- Main Content: Attendance + Statistics --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         
         {{-- Check In/Out Card --}}
-        <div class="lg:col-span-2 bg-white rounded-3xl shadow-lg p-8">
-            <h2 class="text-2xl font-bold text-gray-800 mb-6">{{ __('attendance.todays_status') }}</h2>
-            
-            {{-- Livewire Component --}}
+        <div class="lg:col-span-2 compact-card">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">{{ __('attendance.todays_status') }}</h2>
             @livewire('attendance-manager')
         </div>
         
         {{-- Monthly Statistics --}}
-        <div class="bg-white rounded-3xl shadow-lg p-6">
-            <h3 class="text-xl font-bold text-gray-800 mb-4">{{ __('attendance.monthly_statistics') }}</h3>
+        <div class="compact-card">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">{{ __('attendance.monthly_statistics') }}</h3>
             
-            <div class="space-y-4">
+            <div class="space-y-3">
                 <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-green-500">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-sm text-gray-600">{{ __('attendance.present_days') }}</p>
-                            <p class="text-3xl font-bold text-green-600">{{ $monthStats['present_days'] }}</p>
+                            <p class="text-xs text-gray-600">{{ __('attendance.present_days') }}</p>
+                            <p class="text-2xl font-bold text-green-600">{{ $monthStats['present_days'] }}</p>
                         </div>
-                        <i class="fa-solid fa-check-circle text-4xl text-green-500 opacity-20"></i>
+                        <i class="fa-solid fa-check-circle text-3xl text-green-500 opacity-20"></i>
                     </div>
                 </div>
                 
                 <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-emerald-500">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-sm text-gray-600">{{ __('attendance.full_days') }}</p>
-                            <p class="text-3xl font-bold text-emerald-600">{{ $monthStats['full_days'] }}</p>
+                            <p class="text-xs text-gray-600">{{ __('attendance.full_days') }}</p>
+                            <p class="text-2xl font-bold text-emerald-600">{{ $monthStats['full_days'] }}</p>
                         </div>
-                        <i class="fa-solid fa-calendar-check text-4xl text-emerald-500 opacity-20"></i>
+                        <i class="fa-solid fa-calendar-check text-3xl text-emerald-500 opacity-20"></i>
                     </div>
                 </div>
                 
                 <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-sky-500">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-sm text-gray-600">{{ __('attendance.half_days') }}</p>
-                            <p class="text-3xl font-bold text-sky-600">{{ $monthStats['half_days'] }}</p>
+                            <p class="text-xs text-gray-600">{{ __('attendance.half_days') }}</p>
+                            <p class="text-2xl font-bold text-sky-600">{{ $monthStats['half_days'] }}</p>
                         </div>
-                        <i class="fa-solid fa-calendar-day text-4xl text-sky-500 opacity-20"></i>
+                        <i class="fa-solid fa-calendar-day text-3xl text-sky-500 opacity-20"></i>
                     </div>
                 </div>
                 
                 <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-amber-500">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-sm text-gray-600">{{ __('attendance.late_days') }}</p>
-                            <p class="text-3xl font-bold text-amber-600">{{ $monthStats['late_days'] }}</p>
+                            <p class="text-xs text-gray-600">{{ __('attendance.late_days') }}</p>
+                            <p class="text-2xl font-bold text-amber-600">{{ $monthStats['late_days'] }}</p>
                         </div>
-                        <i class="fa-solid fa-clock text-4xl text-amber-500 opacity-20"></i>
+                        <i class="fa-solid fa-clock text-3xl text-amber-500 opacity-20"></i>
                     </div>
                 </div>
                 
                 <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-red-500">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-sm text-gray-600">{{ __('attendance.absent_days') }}</p>
-                            <p class="text-3xl font-bold text-red-600">{{ $monthStats['absent_days'] }}</p>
+                            <p class="text-xs text-gray-600">{{ __('attendance.absent_days') }}</p>
+                            <p class="text-2xl font-bold text-red-600">{{ $monthStats['absent_days'] }}</p>
                         </div>
-                        <i class="fa-solid fa-times-circle text-4xl text-red-500 opacity-20"></i>
+                        <i class="fa-solid fa-times-circle text-3xl text-red-500 opacity-20"></i>
                     </div>
                 </div>
                 
                 <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-blue-500">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-sm text-gray-600">{{ __('attendance.total_hours') }}</p>
-                            <p class="text-2xl font-bold text-blue-600">{{ number_format($monthStats['total_hours'], 1) }}h</p>
+                            <p class="text-xs text-gray-600">{{ __('attendance.total_hours') }}</p>
+                            <p class="text-xl font-bold text-blue-600">{{ number_format($monthStats['total_hours'], 1) }}h</p>
                         </div>
-                        <i class="fa-solid fa-business-time text-4xl text-blue-500 opacity-20"></i>
-                    </div>
-                </div>
-                
-                <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-purple-500">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm text-gray-600">{{ __('attendance.logged_time') }}</p>
-                            <p class="text-2xl font-bold text-purple-600">{{ number_format($monthStats['total_logged_hours'], 1) }}h</p>
-                        </div>
-                        <i class="fa-solid fa-clock-rotate-left text-4xl text-purple-500 opacity-20"></i>
+                        <i class="fa-solid fa-business-time text-3xl text-blue-500 opacity-20"></i>
                     </div>
                 </div>
                 
                 <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-orange-500">
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-sm text-gray-600">{{ __('attendance.bonus_hours') }}</p>
-                            <p class="text-2xl font-bold text-orange-600">{{ number_format($monthStats['bonus_hours'], 1) }}h</p>
+                            <p class="text-xs text-gray-600">{{ __('attendance.bonus_hours') }}</p>
+                            <p class="text-xl font-bold text-orange-600">{{ number_format($monthStats['bonus_hours'], 1) }}h</p>
                         </div>
-                        <i class="fa-solid fa-star text-4xl text-orange-500 opacity-20"></i>
+                        <i class="fa-solid fa-star text-3xl text-orange-500 opacity-20"></i>
                     </div>
                 </div>
             </div>
@@ -277,10 +194,10 @@
     </div>
 
     {{-- Recent Attendance History --}}
-    <div class="bg-white rounded-3xl shadow-lg p-8">
-        <div class="flex items-center justify-between mb-6">
-            <h3 class="text-2xl font-bold text-gray-800">{{ __('attendance.recent_attendance') }}</h3>
-            <a href="{{ route('dashboard.attendance.all') }}" class="px-4 py-2 text-[#00838f] hover:bg-[#00838f] hover:text-white rounded-lg transition font-semibold border-2 border-[#00838f]">
+    <div class="compact-card">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-gray-800">{{ __('attendance.recent_attendance') }}</h3>
+            <a href="{{ route('dashboard.attendance.all') }}" class="px-4 py-2 text-[#00838f] hover:bg-[#00838f] hover:text-white rounded-lg transition font-semibold border-2 border-[#00838f] text-sm">
                 {{ __('attendance.view_all') }}
             </a>
         </div>
@@ -289,47 +206,37 @@
             <table class="w-full">
                 <thead>
                     <tr class="border-b-2 border-gray-200">
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.date') }}</th>
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.check_in_time') }}</th>
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.check_out_time') }}</th>
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.hours_worked') }}</th>
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.logged_time') }}</th>
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700">{{ __('attendance.status') }}</th>
+                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.date') }}</th>
+                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.check_in_time') }}</th>
+                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.check_out_time') }}</th>
+                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.hours_worked') }}</th>
+                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.status') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($recentAttendance->take(10) as $record)
                         <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
-                            <td class="py-4 px-4">
-                                <span class="font-semibold">{{ $record->date->format('d M Y') }}</span>
+                            <td class="py-3 px-4">
+                                <span class="font-semibold text-sm">{{ $record->date->format('d M Y') }}</span>
                                 <br>
-                                <span class="text-sm text-gray-500">{{ $record->date->format('l') }}</span>
+                                <span class="text-xs text-gray-500">{{ $record->date->format('l') }}</span>
                             </td>
-                            <td class="py-4 px-4">
+                            <td class="py-3 px-4 text-sm">
                                 {{ $record->check_in_time ? $record->check_in_time->format('h:i A') : '--:--' }}
                             </td>
-                            <td class="py-4 px-4">
+                            <td class="py-3 px-4 text-sm">
                                 {{ $record->check_out_time ? $record->check_out_time->format('h:i A') : '--:--' }}
                             </td>
-                            <td class="py-4 px-4">
+                            <td class="py-3 px-4">
                                 @if($record->total_hours)
-                                    <span class="font-semibold text-blue-600">
+                                    <span class="font-semibold text-blue-600 text-sm">
                                         {{ floor($record->total_hours) }}h {{ round(($record->total_hours - floor($record->total_hours)) * 60) }}m
                                     </span>
                                 @else
-                                    <span class="text-gray-400">--</span>
+                                    <span class="text-gray-400 text-sm">--</span>
                                 @endif
                             </td>
-                            <td class="py-4 px-4">
-                                @if(isset($record->logged_time_seconds) && $record->logged_time_seconds > 0)
-                                    <span class="font-semibold text-purple-600">
-                                        {{ floor($record->logged_time_seconds / 3600) }}h {{ floor(($record->logged_time_seconds % 3600) / 60) }}m
-                                    </span>
-                                @else
-                                    <span class="text-gray-400">--</span>
-                                @endif
-                            </td>
-                            <td class="py-4 px-4">
+                            <td class="py-3 px-4">
                                 <span class="status-badge status-{{ $record->status }}">
                                     {{ __('attendance.' . $record->status) }}
                                 </span>
@@ -337,8 +244,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-400">
-                                <i class="fa-solid fa-calendar-xmark text-5xl mb-3 opacity-20"></i>
+                            <td colspan="5" class="py-12 text-center text-gray-400">
+                                <i class="fa-solid fa-calendar-xmark text-4xl mb-3 opacity-20"></i>
                                 <p>{{ __('attendance.no_records') }}</p>
                             </td>
                         </tr>
@@ -348,14 +255,6 @@
         </div>
     </div>
 
-    {{-- Loading Overlay --}}
-    <div id="loading-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
-        <div class="bg-white rounded-2xl p-8 text-center max-w-sm">
-            <div class="spinner mx-auto mb-4 w-12 h-12 border-4 border-gray-200 border-t-[#00838f] rounded-full animate-spin"></div>
-            <h3 class="text-xl font-bold text-gray-800 mb-2">{{ __('attendance.processing') }}</h3>
-            <p class="text-gray-600" id="loading-message"></p>
-        </div>
-    </div>
 
     {{-- Leave Request Modal --}}
     <div id="leave-request-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
@@ -365,7 +264,7 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
-                            <i class="fa-solid fa-calendar-days text-2xl" style="color: #0A6270;"></i>
+                            <i class="fa-solid fa-calendar-days text-2xl"></i>
                         </div>
                         <div>
                             <h3 class="text-2xl font-bold">{{ __('dashboard.request_leave') }}</h3>
@@ -373,7 +272,7 @@
                         </div>
                     </div>
                     <button onclick="closeLeaveRequestModal()" class="w-10 h-10 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-xl transition">
-                        <i class="fa-solid fa-times text-xl" style="color: #0A6270;"></i>
+                        <i class="fa-solid fa-times text-xl"></i>
                     </button>
                 </div>
             </div>
@@ -555,11 +454,6 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
     e.preventDefault();
     
     const formData = new FormData(this);
-    const loadingOverlay = document.getElementById('loading-overlay');
-    const loadingMessage = document.getElementById('loading-message');
-    
-    loadingMessage.textContent = '{{ __("attendance.submitting_request") }}...';
-    loadingOverlay.classList.remove('hidden');
     
     try {
         const response = await fetch('{{ route("dashboard.attendance.leave.request") }}', {
@@ -579,9 +473,7 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
         }
         
     } catch (error) {
-        console.error('Error:', error);
-    } finally {
-        loadingOverlay.classList.add('hidden');
+        console.error('Error submitting leave request:', error);
     }
 });
 

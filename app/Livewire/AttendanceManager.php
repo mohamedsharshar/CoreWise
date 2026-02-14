@@ -75,6 +75,13 @@ class AttendanceManager extends Component
         $user = Auth::user();
         $today = today();
         
+        \Log::info('CheckIn called', [
+            'gpsData' => $gpsData,
+            'gpsData_type' => gettype($gpsData),
+            'has_latitude' => $gpsData && isset($gpsData['latitude']),
+            'has_longitude' => $gpsData && isset($gpsData['longitude']),
+        ]);
+        
         // Check if already checked in today
         $existing = Attendance::forUser($user->id)
             ->whereDate('date', $today)
@@ -113,21 +120,30 @@ class AttendanceManager extends Component
                 'latitude' => $latitude,
                 'longitude' => $longitude,
                 'location' => $locationResult['location'] ? $locationResult['location']->name : 'None',
-                'within_geofence' => $locationResult['within_geofence']
+                'within_geofence' => $locationResult['within_geofence'],
+                'locationData' => $locationData,
+            ]);
+        } else {
+            \Log::warning('GPS data not available for check-in', [
+                'gpsData' => $gpsData
             ]);
         }
         
         // Create or update attendance
+        $attendanceData = array_merge([
+            'check_in_time' => $checkInTime,
+            'status' => $status,
+            'check_in_ip' => request()->ip(),
+        ], $locationData);
+        
+        \Log::info('Creating attendance with data', $attendanceData);
+        
         Attendance::updateOrCreate(
             [
                 'user_id' => $user->id,
                 'date' => $today,
             ],
-            array_merge([
-                'check_in_time' => $checkInTime,
-                'status' => $status,
-                'check_in_ip' => request()->ip(),
-            ], $locationData)
+            $attendanceData
         );
         
         $this->loadAttendance();

@@ -33,7 +33,9 @@
             </div>
 
             {{-- Time Info --}}
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" 
+                 data-check-in-time="{{ $todayAttendance->check_in_time }}"
+                 data-logged-time="{{ $todayLoggedTime }}">
                 <div class="p-4 bg-green-50 rounded-xl">
                     <p class="text-sm text-gray-600 mb-1">{{ __('attendance.check_in_time') }}</p>
                     <p class="text-2xl font-bold text-green-700">
@@ -114,12 +116,12 @@
 
                     @if($canCancelCheckout)
                         <div id="cancel-checkout-container" class="bg-amber-100 border-2 border-amber-400 rounded-xl p-4 shadow-md"
-                             data-checkout-time="{{ $todayAttendance->check_out_time }}" wire:ignore.self>
+                             data-checkout-time="{{ $todayAttendance->check_out_time }}">
                             <div class="flex items-center justify-between mb-3">
                                 <div class="flex items-center gap-2">
                                     <i class="fa-solid fa-clock text-amber-700"></i>
                                     <span class="text-sm text-amber-900 font-bold">
-                                        <span id="countdown-timer" wire:ignore>5:00</span> {{ __('attendance.time_remaining') }}
+                                        <span id="countdown-timer">5:00</span> {{ __('attendance.time_remaining') }}
                                     </span>
                                 </div>
                             </div>
@@ -133,51 +135,6 @@
                                 </span>
                             </button>
                         </div>
-
-                        <script>
-                            // Real-time countdown for cancel checkout (5 minutes)
-                            (function() {
-                                const container = document.getElementById('cancel-checkout-container');
-                                if (!container) return;
-
-                                const checkoutTime = new Date(container.dataset.checkoutTime);
-                                const countdownElement = document.getElementById('countdown-timer');
-                                let countdownInterval; // Declare first
-
-                                function updateCountdown() {
-                                    const now = new Date();
-                                    const diffInMs = now.getTime() - checkoutTime.getTime();
-                                    const totalSecondsPassed = Math.floor(diffInMs / 1000);
-
-                                    // Calculate remaining time (5 minutes = 300 seconds)
-                                    const totalSecondsRemaining = 300 - totalSecondsPassed;
-
-                                    if (totalSecondsRemaining <= 0) {
-                                        // Time's up - hide the cancel button
-                                        container.style.display = 'none';
-                                        if (countdownInterval) clearInterval(countdownInterval);
-
-                                        // Refresh the component to update state
-                                        @this.call('loadAttendance');
-                                        return;
-                                    }
-
-                                    // Calculate minutes and seconds remaining
-                                    const minutesRemaining = Math.floor(totalSecondsRemaining / 60);
-                                    const secondsRemaining = totalSecondsRemaining % 60;
-
-                                    // Display format: "4:45" (minutes:seconds)
-                                    countdownElement.textContent = minutesRemaining + ':' +
-                                        (secondsRemaining < 10 ? '0' : '') + secondsRemaining;
-                                }
-
-                                // Update immediately
-                                updateCountdown();
-
-                                // Update every second
-                                countdownInterval = setInterval(updateCountdown, 1000);
-                            })();
-                        </script>
                     @endif
                 </div>
             @endif
@@ -206,10 +163,11 @@
 
     {{-- Cancel Checkout Modal --}}
     @if($showCancelModal)
-        <div class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+        <div class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-fadeIn"
              wire:click.self="closeCancelModal"
              id="cancel-modal-overlay">
-            <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full transform transition-all" @click.stop>
+            <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full transform transition-all animate-scaleIn"
+                 onclick="event.stopPropagation()">
                 {{-- Modal Header --}}
                 <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-black p-6 rounded-t-3xl">
                     <div class="flex items-center justify-between">
@@ -226,9 +184,9 @@
                 </div>
 
                 {{-- Modal Body --}}
-                <div class="p-6">
+                <div class="p-6" wire:ignore.self>
                     <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-6"
-                         data-checkout-time="{{ $todayAttendance->check_out_time }}" wire:ignore.self>
+                         data-checkout-time="{{ $todayAttendance->check_out_time }}">
                         <div class="flex items-start gap-3">
                             <i class="fa-solid fa-info-circle text-2xl text-amber-600 mt-1"></i>
                             <div class="flex-1">
@@ -236,7 +194,7 @@
                                 <ul class="text-sm text-amber-700 space-y-1">
                                     <li>• {{ __('attendance.cancel_checkout_info_1') }}</li>
                                     <li>• {{ __('attendance.cancel_checkout_info_2') }}</li>
-                                    <li>• <strong><span id="modal-countdown-timer" wire:ignore>5:00</span> {{ __('attendance.time_remaining') }}</strong></li>
+                                    <li>• <strong><span id="modal-countdown-timer">5:00</span> {{ __('attendance.time_remaining') }}</strong></li>
                                 </ul>
                             </div>
                         </div>
@@ -315,16 +273,95 @@
         </script>
     @endif
 
+    {{-- Cancel Checkout Countdown Script --}}
+    <script>
+        (function() {
+            let countdownInterval = null;
+            
+            function initializeCancelCountdown() {
+                // Clear any existing interval
+                if (countdownInterval) {
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                }
+                
+                const container = document.getElementById('cancel-checkout-container');
+                if (!container) return;
+
+                const checkoutTime = new Date(container.dataset.checkoutTime);
+                const countdownElement = document.getElementById('countdown-timer');
+                if (!countdownElement) return;
+
+                function updateCountdown() {
+                    if (!countdownElement) return;
+                    
+                    const now = new Date();
+                    const diffInMs = now.getTime() - checkoutTime.getTime();
+                    const totalSecondsPassed = Math.floor(diffInMs / 1000);
+
+                    // Calculate remaining time (5 minutes = 300 seconds)
+                    const totalSecondsRemaining = 300 - totalSecondsPassed;
+
+                    if (totalSecondsRemaining <= 0) {
+                        // Time's up - hide the cancel button
+                        container.style.display = 'none';
+                        if (countdownInterval) clearInterval(countdownInterval);
+
+                        // Refresh the component to update state
+                        @this.call('loadAttendance');
+                        return;
+                    }
+
+                    // Calculate minutes and seconds remaining
+                    const minutesRemaining = Math.floor(totalSecondsRemaining / 60);
+                    const secondsRemaining = totalSecondsRemaining % 60;
+
+                    // Display format: "4:45" (minutes:seconds)
+                    countdownElement.textContent = minutesRemaining + ':' +
+                        (secondsRemaining < 10 ? '0' : '') + secondsRemaining;
+                }
+
+                // Update immediately
+                updateCountdown();
+
+                // Update every second
+                countdownInterval = setInterval(updateCountdown, 1000);
+            }
+            
+            // Initialize on page load
+            initializeCancelCountdown();
+            
+            // Re-initialize after Livewire updates
+            document.addEventListener('livewire:init', () => {
+                Livewire.hook('morph.updated', (params) => {
+                    setTimeout(initializeCancelCountdown, 100);
+                });
+            });
+        })();
+    </script>
+
     {{-- Live Hours Counter Script --}}
-    @if($todayAttendance && !$todayAttendance->check_out_time)
-        <script>
-            (function() {
-                const checkInTime = @json($todayAttendance->check_in_time);
-                let initialLoggedTime = {{ $todayLoggedTime }};
+    <script>
+        (function() {
+            let liveHoursInterval = null;
+            
+            function initializeLiveCounter() {
+                // Clear any existing interval
+                if (liveHoursInterval) {
+                    clearInterval(liveHoursInterval);
+                    liveHoursInterval = null;
+                }
+                
+                const checkInTimeElement = document.querySelector('[data-check-in-time]');
+                if (!checkInTimeElement) return;
+                
+                const checkInTime = checkInTimeElement.dataset.checkInTime;
+                if (!checkInTime) return;
+                
+                const loggedTimeElement = document.querySelector('[data-logged-time]');
+                let initialLoggedTime = loggedTimeElement ? parseInt(loggedTimeElement.dataset.loggedTime) : 0;
 
                 function updateLiveHours() {
-                    if (!checkInTime) return;
-
                     const checkIn = new Date(checkInTime);
                     const now = new Date();
 
@@ -358,16 +395,15 @@
                 updateLoggedTimeDisplay();
 
                 // Update live hours every second
-                const liveHoursInterval = setInterval(updateLiveHours, 1000);
+                liveHoursInterval = setInterval(updateLiveHours, 1000);
 
-                // Update logged time from server every 30 seconds (without full page refresh)
+                // Update logged time from server every 30 seconds
                 setInterval(function() {
                     fetch(window.location.href, {
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'
                         }
                     }).then(response => response.text()).then(html => {
-                        // Extract logged time from response without full reload
                         const parser = new DOMParser();
                         const doc = parser.parseFromString(html, 'text/html');
                         const newLoggedTimeElement = doc.getElementById('logged-time-display');
@@ -381,18 +417,20 @@
                         console.info('Could not update logged time');
                     });
                 }, 30000);
-
-                // Listen for Livewire updates to refresh initialLoggedTime
-                document.addEventListener('livewire:init', () => {
-                    Livewire.hook('morph.updated', ({ el, component }) => {
-                        // Update initialLoggedTime when Livewire updates
-                        initialLoggedTime = {{ $todayLoggedTime }};
-                        updateLoggedTimeDisplay();
-                    });
+            }
+            
+            // Initialize on page load
+            initializeLiveCounter();
+            
+            // Re-initialize after Livewire updates
+            document.addEventListener('livewire:init', () => {
+                Livewire.hook('morph.updated', (params) => {
+                    // Small delay to ensure DOM is updated
+                    setTimeout(initializeLiveCounter, 100);
                 });
-            })();
-        </script>
-    @endif
+            });
+        })();
+    </script>
 
     {{-- GPS Geolocation Script --}}
     <script>
@@ -447,34 +485,57 @@
         // Request location on page load (use cached for speed)
         requestLocation(false);
 
-        // Intercept Livewire wire:click to add GPS data
+        // Intercept Livewire calls to add GPS data
         document.addEventListener('livewire:init', () => {
-            Livewire.hook('commit', ({ component, commit, respond, succeed, fail }) => {
-                const commits = commit.calls || [];
-
-                commits.forEach(call => {
-                    if (call.method === 'checkIn' || call.method === 'checkOut') {
-                        // Add GPS data to params if available
-                        if (userLocation) {
-                            if (!call.params) {
-                                call.params = [];
-                            }
-
-                            call.params.push({
-                                latitude: userLocation.latitude,
-                                longitude: userLocation.longitude
-                            });
-
-                            console.log('✓ GPS data added to ' + call.method + ':', userLocation);
-                        } else {
-                            console.info('ℹ No GPS data available for ' + call.method + ' — requesting fresh...');
-                            // Trigger a fresh request for next time
-                            gpsRetryCount = 0;
-                            requestLocation(true);
-                        }
+            // Override checkIn method
+            const originalCheckIn = Livewire.find('{{ $_instance->getId() }}')?.checkIn;
+            const originalCheckOut = Livewire.find('{{ $_instance->getId() }}')?.checkOut;
+            
+            // Listen for wire:click events
+            document.addEventListener('click', async function(e) {
+                const wireClick = e.target.closest('[wire\\:click]');
+                if (!wireClick) return;
+                
+                const action = wireClick.getAttribute('wire:click');
+                
+                if (action === 'checkIn') {
+                    console.log('Intercepting checkIn call');
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Get fresh GPS if not available
+                    if (!userLocation) {
+                        console.info('ℹ Requesting GPS for check-in...');
+                        await requestLocation(true);
                     }
-                });
-            });
+                    
+                    if (userLocation) {
+                        console.log('✓ Calling checkIn with GPS:', userLocation);
+                        @this.call('checkIn', userLocation);
+                    } else {
+                        console.info('ℹ No GPS data available for checkIn');
+                        @this.call('checkIn', null);
+                    }
+                } else if (action === 'checkOut') {
+                    console.log('Intercepting checkOut call');
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Get fresh GPS if not available
+                    if (!userLocation) {
+                        console.info('ℹ Requesting GPS for check-out...');
+                        await requestLocation(true);
+                    }
+                    
+                    if (userLocation) {
+                        console.log('✓ Calling checkOut with GPS:', userLocation);
+                        @this.call('checkOut', userLocation);
+                    } else {
+                        console.info('ℹ No GPS data available for checkOut');
+                        @this.call('checkOut', null);
+                    }
+                }
+            }, true); // Use capture phase
         });
     </script>
 </div>
