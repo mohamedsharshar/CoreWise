@@ -110,16 +110,9 @@
         <div class="hr-card rounded-b-[30px] shadow-2xl p-8">
 
             <!-- Logo Section -->
-            <div class="flex justify-center mb-2">
+            <div class="flex justify-center mb-6">
                 <div class="text-center">
-                    <img src="/images/logo.png" alt="HR Genie" class="h-12 mx-auto">
-                </div>
-            </div>
-
-            <!-- Icon -->
-            <div class="flex justify-center mb-4">
-                <div class="w-20 h-20 bg-gradient-to-br from-[#00838f] to-[#006064] rounded-full flex items-center justify-center icon-glow">
-                    <i class="fa-solid fa-user-shield text-4xl text-white"></i>
+                    <img src="/images/logo.png" alt="HR Genie" class="h-16 mx-auto">
                 </div>
             </div>
 
