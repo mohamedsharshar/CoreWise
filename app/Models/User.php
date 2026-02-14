@@ -101,6 +101,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the company this user belongs to
+     */
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    /**
      * Get the user's initials.
      */
     public function getInitialsAttribute(): string

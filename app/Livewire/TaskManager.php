@@ -499,10 +499,17 @@ class TaskManager extends Component
     public function render()
     {
         $user = Auth::user();
+        
+        // Check if user has HR role
+        $isHR = $user->hasRole('hr');
 
-        // Build base query
-        $baseQuery = Task::with(['assignedBy', 'subtasks'])
-            ->assignedToUser($user->id);
+        // Build base query - HR sees all tasks, others see only their assigned tasks
+        if ($isHR) {
+            $baseQuery = Task::with(['assignedBy', 'assignedTo', 'subtasks']);
+        } else {
+            $baseQuery = Task::with(['assignedBy', 'subtasks'])
+                ->assignedToUser($user->id);
+        }
 
         // Apply priority filter
         if ($this->filterPriority !== 'all') {
@@ -537,19 +544,31 @@ class TaskManager extends Component
             $task->autoStopTimerIfNeeded();
         }
 
-        // Get stats
-        $stats = [
-            'total' => Task::assignedToUser($user->id)->count(),
-            'todo' => Task::assignedToUser($user->id)->where('status', 'todo')->count(),
-            'in_progress' => Task::assignedToUser($user->id)->where('status', 'in_progress')->count(),
-            'review' => Task::assignedToUser($user->id)->where('status', 'review')->count(),
-            'done' => Task::assignedToUser($user->id)->where('status', 'done')->count(),
-            'overdue' => Task::assignedToUser($user->id)->overdue()->count(),
-        ];
+        // Get stats - HR sees all tasks stats, others see only their tasks
+        if ($isHR) {
+            $stats = [
+                'total' => Task::count(),
+                'todo' => Task::where('status', 'todo')->count(),
+                'in_progress' => Task::where('status', 'in_progress')->count(),
+                'review' => Task::where('status', 'review')->count(),
+                'done' => Task::where('status', 'done')->count(),
+                'overdue' => Task::overdue()->count(),
+            ];
+        } else {
+            $stats = [
+                'total' => Task::assignedToUser($user->id)->count(),
+                'todo' => Task::assignedToUser($user->id)->where('status', 'todo')->count(),
+                'in_progress' => Task::assignedToUser($user->id)->where('status', 'in_progress')->count(),
+                'review' => Task::assignedToUser($user->id)->where('status', 'review')->count(),
+                'done' => Task::assignedToUser($user->id)->where('status', 'done')->count(),
+                'overdue' => Task::assignedToUser($user->id)->overdue()->count(),
+            ];
+        }
 
         return view('livewire.task-manager', [
             'tasks' => $tasks,
             'stats' => $stats,
+            'isHR' => $isHR,
         ]);
     }
 }

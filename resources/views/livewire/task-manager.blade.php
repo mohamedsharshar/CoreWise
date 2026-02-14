@@ -65,48 +65,48 @@
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <h3 class="font-bold text-gray-700 flex items-center gap-2">
                         <i class="fa-solid fa-list-check text-[#00838f]"></i>
-                        قائمة المهام
-                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">{{ $tasks->count() }} مهمة</span>
+                        {{ __('tasks.task_list') }}
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">{{ $tasks->count() }} {{ __('tasks.task') }}</span>
                     </h3>
 
                     <div class="flex flex-wrap items-center gap-3">
                         {{-- Status Filter --}}
                         <div class="flex items-center gap-2">
-                            <span class="text-xs text-gray-500 font-medium">الحالة:</span>
+                            <span class="text-xs text-gray-500 font-medium">{{ __('tasks.status') }}:</span>
                             <div class="flex bg-gray-100 rounded-lg p-1">
                                 <button wire:click="$set('filterStatus', 'all')"
                                         class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'all' ? 'bg-white text-[#00838f] shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
-                                    الكل
+                                    {{ __('tasks.all') }}
                                 </button>
                                 <button wire:click="$set('filterStatus', 'todo')"
                                         class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'todo' ? 'bg-white text-gray-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
-                                    <i class="fa-regular fa-circle"></i> انتظار
+                                    <i class="fa-regular fa-circle"></i> {{ __('tasks.todo') }}
                                 </button>
                                 <button wire:click="$set('filterStatus', 'in_progress')"
                                         class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'in_progress' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
-                                    <i class="fa-solid fa-spinner"></i> جاري
+                                    <i class="fa-solid fa-spinner"></i> {{ __('tasks.in_progress') }}
                                 </button>
                                 <button wire:click="$set('filterStatus', 'review')"
                                         class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'review' ? 'bg-white text-yellow-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
-                                    <i class="fa-solid fa-eye"></i> مراجعة
+                                    <i class="fa-solid fa-eye"></i> {{ __('tasks.review') }}
                                 </button>
                                 <button wire:click="$set('filterStatus', 'done')"
                                         class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'done' ? 'bg-white text-green-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
-                                    <i class="fa-solid fa-check"></i> مكتملة
+                                    <i class="fa-solid fa-check"></i> {{ __('tasks.done') }}
                                 </button>
                             </div>
                         </div>
 
                         {{-- Priority Filter --}}
                         <div class="flex items-center gap-2">
-                            <span class="text-xs text-gray-500 font-medium">الأولوية:</span>
+                            <span class="text-xs text-gray-500 font-medium">{{ __('tasks.priority') }}:</span>
                             <select wire:model.live="filterPriority"
                                     class="bg-white border border-gray-200 text-gray-600 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-[#00838f] shadow-sm min-w-[100px]">
-                                <option value="all">الكل</option>
-                                <option value="urgent">🔴 عاجلة</option>
-                                <option value="high">🟠 عالية</option>
-                                <option value="medium">🟡 متوسطة</option>
-                                <option value="low">🟢 منخفضة</option>
+                                <option value="all">{{ __('tasks.all') }}</option>
+                                <option value="urgent">🔴 {{ __('tasks.urgent') }}</option>
+                                <option value="high">🟠 {{ __('tasks.high') }}</option>
+                                <option value="medium">🟡 {{ __('tasks.medium') }}</option>
+                                <option value="low">🟢 {{ __('tasks.low') }}</option>
                             </select>
                         </div>
 
@@ -114,7 +114,7 @@
                         <div class="relative">
                             <input type="text"
                                    wire:model.live.debounce.300ms="searchTerm"
-                                   placeholder="بحث..."
+                                   placeholder="{{ __('tasks.search_tasks') }}"
                                    class="bg-white border border-gray-200 text-gray-600 text-xs rounded-lg pl-8 pr-3 py-2 focus:outline-none focus:border-[#00838f] shadow-sm w-40">
                             <i class="fa-solid fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
                         </div>
@@ -124,16 +124,16 @@
                 {{-- Active Filters Tags --}}
                 @if($filterStatus !== 'all' || $filterPriority !== 'all' || $searchTerm)
                     <div class="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100">
-                        <span class="text-xs text-gray-500">الفلاتر النشطة:</span>
+                        <span class="text-xs text-gray-500">{{ __('tasks.active_filters') }}:</span>
                         @if($filterStatus !== 'all')
                             <span class="inline-flex items-center gap-1 bg-[#00838f]/10 text-[#00838f] text-xs px-2 py-1 rounded-full">
-                                {{ match($filterStatus) { 'todo' => 'انتظار', 'in_progress' => 'جاري', 'review' => 'مراجعة', 'done' => 'مكتملة', default => $filterStatus } }}
+                                {{ __('tasks.' . $filterStatus) }}
                                 <button wire:click="$set('filterStatus', 'all')" class="hover:text-red-500"><i class="fa-solid fa-times"></i></button>
                             </span>
                         @endif
                         @if($filterPriority !== 'all')
                             <span class="inline-flex items-center gap-1 bg-orange-100 text-orange-600 text-xs px-2 py-1 rounded-full">
-                                {{ match($filterPriority) { 'urgent' => 'عاجلة', 'high' => 'عالية', 'medium' => 'متوسطة', 'low' => 'منخفضة', default => $filterPriority } }}
+                                {{ __('tasks.' . $filterPriority) }}
                                 <button wire:click="$set('filterPriority', 'all')" class="hover:text-red-500"><i class="fa-solid fa-times"></i></button>
                             </span>
                         @endif
@@ -145,7 +145,7 @@
                         @endif
                         <button wire:click="$set('filterStatus', 'all'); $set('filterPriority', 'all'); $set('searchTerm', '')"
                                 class="text-xs text-red-500 hover:text-red-700 font-bold mr-2">
-                            <i class="fa-solid fa-trash-can"></i> مسح الكل
+                            <i class="fa-solid fa-trash-can"></i> {{ __('tasks.clear_all') }}
                         </button>
                     </div>
                 @endif
@@ -172,13 +172,7 @@
                         default => 'bg-gray-100 text-gray-500'
                     };
 
-                    $statusText = match($task->status) {
-                        'todo' => 'قيد الانتظار',
-                        'in_progress' => 'جاري العمل',
-                        'review' => 'قيد المراجعة',
-                        'done' => 'مكتملة',
-                        default => $task->status
-                    };
+                    $statusText = __('tasks.' . $task->status);
                 @endphp
 
                 <div class="task-card {{ $borderClass }} bg-white rounded-xl p-5 shadow-sm relative group" wire:key="task-{{ $task->id }}-{{ $task->status }}">
@@ -220,12 +214,12 @@
                                     @if($task->due_date)
                                         <span class="flex items-center gap-1">
                                             <i class="fa-regular fa-calendar"></i>
-                                            الموعد: <span class="text-gray-600 font-bold">{{ $task->due_date->format('M d, Y') }}</span>
+                                            {{ __('tasks.due_date') }}: <span class="text-gray-600 font-bold">{{ $task->due_date->format('M d, Y') }}</span>
                                         </span>
                                     @endif
                                     <span class="flex items-center gap-1">
                                         <i class="fa-solid fa-user-tag"></i>
-                                        بواسطة: <span class="text-gray-600 font-bold">{{ $task->assignedBy->name }}</span>
+                                        {{ __('tasks.assigned_by') }}: <span class="text-gray-600 font-bold">{{ $task->assignedBy->name }}</span>
                                     </span>
                                 </div>
                             </div>
@@ -235,25 +229,25 @@
                         <div class="text-left flex flex-col items-end gap-2">
                             @if($task->timer_running)
                                 <span class="inline-block bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full animate-pulse">
-                                    <i class="fa-solid fa-spinner fa-spin"></i> جاري العمل...
+                                    <i class="fa-solid fa-spinner fa-spin"></i> {{ __('tasks.timer_running') }}...
                                 </span>
                                 <button wire:click="openTask({{ $task->id }})" class="text-red-500 text-xs font-bold hover:bg-red-50 px-2 py-1 rounded border border-red-200 bg-white">
-                                    <i class="fa-solid fa-pause"></i> إيقاف المؤقت
+                                    <i class="fa-solid fa-pause"></i> {{ __('tasks.pause_timer') }}
                                 </button>
                             @elseif($task->total_time_seconds > 0 && !$task->timer_running && $task->status !== 'done')
                                 {{-- Paused Timer Badge --}}
                                 <span class="inline-block bg-yellow-100 text-yellow-700 text-xs font-bold px-3 py-1 rounded-full">
-                                    <i class="fa-solid fa-pause-circle"></i> إيقاف مؤقت
+                                    <i class="fa-solid fa-pause-circle"></i> {{ __('tasks.paused') }}
                                 </span>
                                 <button wire:click="openTask({{ $task->id }})" class="text-blue-500 text-xs font-bold hover:bg-blue-50 px-2 py-1 rounded border border-blue-200 bg-white">
-                                    <i class="fa-solid fa-play"></i> استئناف
+                                    <i class="fa-solid fa-play"></i> {{ __('tasks.resume_timer') }}
                                 </button>
                             @else
                                 <span class="inline-block {{ $statusBg }} text-xs font-bold px-3 py-1 rounded-full">
                                     {{ $statusText }}
                                 </span>
                                 <button wire:click="openTask({{ $task->id }})" class="text-[#00838f] text-xs font-bold hover:bg-teal-50 px-2 py-1 rounded">
-                                    عرض التفاصيل
+                                    {{ __('tasks.view_details') }}
                                 </button>
                             @endif
                         </div>
@@ -264,14 +258,14 @@
                         <div class="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between gap-4 bg-red-50/30 -mx-5 -mb-5 p-4 rounded-b-xl">
                             <div class="flex items-center gap-2">
                                 <i class="fa-solid fa-triangle-exclamation text-orange-500"></i>
-                                <span class="text-sm font-bold text-gray-700">مطلوب تقدير الوقت للبدء</span>
+                                <span class="text-sm font-bold text-gray-700">{{ __('tasks.estimation_required') }}</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <input type="number" wire:model="estimatedHours" placeholder="0"
                                        class="w-20 px-2 py-1.5 border border-gray-300 rounded-lg text-sm">
                                 <button wire:click="startTaskWithEstimation({{ $task->id }})"
                                         class="bg-[#00838f] hover:bg-[#006064] text-white px-4 py-1.5 rounded-lg text-sm font-bold">
-                                    تأكيد وبدء
+                                    {{ __('tasks.confirm_and_start') }}
                                 </button>
                             </div>
                         </div>
@@ -280,7 +274,7 @@
             @empty
                 <div class="text-center py-16 bg-white rounded-2xl">
                     <i class="fa-solid fa-inbox text-6xl text-gray-300 mb-4"></i>
-                    <p class="text-gray-500">لا توجد مهام</p>
+                    <p class="text-gray-500">{{ __('tasks.no_tasks') }}</p>
                 </div>
             @endforelse
         </div>
@@ -309,7 +303,7 @@
                  wire:poll.1s>
                 <h3 class="font-bold text-lg mb-4 text-center text-gray-800">
                     <i class="fa-solid fa-clock text-[#00838f]"></i>
-                    الوقت المسجل اليوم
+                    {{ __('tasks.time_today') }}
                 </h3>
 
                 <div class="flex justify-center items-center gap-2 mb-4 bg-[#00838f] rounded-xl py-4 px-6">
@@ -324,25 +318,25 @@
 
                 <p class="text-center text-sm text-gray-600 mb-4">
                     <i class="fa-regular fa-clock text-[#00838f]"></i>
-                    <span class="font-bold">{{ $h }}</span> ساعة و <span class="font-bold">{{ $m }}</span> دقيقة
+                    <span class="font-bold">{{ $h }}</span> {{ __('tasks.hours_and') }} <span class="font-bold">{{ $m }}</span> {{ __('tasks.minutes') }}
                 </p>
 
                 @if($activeTask)
                     <div class="flex items-center justify-center gap-2 mb-3 bg-green-50 py-2 rounded-lg">
                         <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                        <span class="text-sm text-green-700 font-bold">المؤقت يعمل</span>
+                        <span class="text-sm text-green-700 font-bold">{{ __('tasks.timer_running') }}</span>
                     </div>
                     <button wire:click="pauseTimer" class="w-full py-3 bg-red-500 hover:bg-red-600 rounded-lg font-bold text-white text-sm shadow-md">
-                        <i class="fa-solid fa-stop"></i> إيقاف العمل
+                        <i class="fa-solid fa-stop"></i> {{ __('tasks.stop_work') }}
                     </button>
                     <p class="text-center text-xs text-gray-500 mt-3 bg-gray-50 py-2 rounded-lg">
                         <i class="fa-solid fa-tasks text-[#00838f]"></i>
-                        تعمل على: <span class="font-bold text-gray-700">{{ Str::limit($activeTask->title, 25) }}</span>
+                        {{ __('tasks.working_on_task') }}: <span class="font-bold text-gray-700">{{ Str::limit($activeTask->title, 25) }}</span>
                     </p>
                 @else
                     <div class="bg-gray-100 py-3 rounded-lg text-center">
                         <i class="fa-solid fa-pause-circle text-gray-400 text-xl mb-1"></i>
-                        <p class="text-gray-500 font-bold text-sm">لا يوجد مؤقت نشط</p>
+                        <p class="text-gray-500 font-bold text-sm">{{ __('tasks.no_active_timer') }}</p>
                     </div>
                 @endif
             </div>
@@ -357,8 +351,8 @@
                                 <i class="fa-solid fa-calendar-check text-white text-xl"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-white text-xl">قواعد التسليم القادمة</h3>
-                                <p class="text-white text-sm font-semibold">المهام المستحقة قريباً</p>
+                                <h3 class="font-bold text-white text-xl">{{ __('tasks.upcoming_deadlines_title') }}</h3>
+                                <p class="text-white text-sm font-semibold">{{ __('tasks.tasks_due_soon') }}</p>
                             </div>
                         </div>
                         <span class="bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-full">
@@ -398,16 +392,16 @@
                             // Different labels/icons based on timing
                             if ($isOverdue) {
                                 $statusIcon = 'fa-exclamation-triangle';
-                                $statusLabel = 'متأخر بـ ' . abs($daysRemaining) . ' يوم';
+                                $statusLabel = __('tasks.overdue_by') . ' ' . abs($daysRemaining) . ' ' . __('tasks.day');
                             } elseif ($isToday) {
                                 $statusIcon = 'fa-clock';
-                                $statusLabel = 'اليوم';
+                                $statusLabel = __('tasks.today');
                             } elseif ($isTomorrow) {
                                 $statusIcon = 'fa-hourglass-half';
-                                $statusLabel = 'غداً';
+                                $statusLabel = __('tasks.tomorrow');
                             } else {
                                 $statusIcon = 'fa-calendar';
-                                $statusLabel = 'باقي ' . $daysRemaining . ' يوم';
+                                $statusLabel = __('tasks.remaining') . ' ' . $daysRemaining . ' ' . __('tasks.day');
                             }
                         @endphp
 
@@ -433,7 +427,7 @@
                                         {{-- Priority Badge --}}
                                         @if($task->priority == 'high' || $task->priority == 'urgent')
                                             <span class="{{ $priorityBg }} {{ $priorityText }} text-sm font-bold px-3 py-1 rounded-full">
-                                                <i class="fa-solid fa-fire"></i> عاجل
+                                                <i class="fa-solid fa-fire"></i> {{ __('tasks.urgent_label') }}
                                             </span>
                                         @endif
                                     </div>
@@ -450,8 +444,8 @@
                             <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <i class="fa-solid fa-calendar-check text-gray-400 text-3xl"></i>
                             </div>
-                            <p class="text-gray-600 font-bold text-lg">لا توجد مواعيد تسليم قادمة</p>
-                            <p class="text-gray-400 text-sm mt-1">جميع مهامك بدون موعد محدد</p>
+                            <p class="text-gray-600 font-bold text-lg">{{ __('tasks.no_upcoming_deadlines_title') }}</p>
+                            <p class="text-gray-400 text-sm mt-1">{{ __('tasks.all_tasks_no_deadline') }}</p>
                         </div>
                     @endforelse
                 </div>
@@ -477,7 +471,7 @@
                     <div class="bg-gradient-to-br from-slate-50 to-gray-100 rounded-2xl p-6">
                         <div class="flex flex-col items-center">
                             <label class="block text-sm font-semibold text-gray-700 mb-4 text-center">
-                                الوقت المقدر للمهمة
+                                {{ __('tasks.estimated_hours') }}
                             </label>
 
                             {{-- Simple Time Input --}}
@@ -491,7 +485,7 @@
                                     </button>
                                     <div class="my-2 text-center">
                                         <span class="text-4xl font-black text-[#00838f]">{{ floor($taskEstimatedHours ?? 0) }}</span>
-                                        <span class="text-sm text-gray-500 block">ساعة</span>
+                                        <span class="text-sm text-gray-500 block">{{ __('tasks.hour') }}</span>
                                     </div>
                                     <button wire:click="decrementHours"
                                             class="w-10 h-10 bg-white border-2 border-gray-300 text-gray-600 rounded-full hover:bg-gray-100 transition shadow text-xl font-bold"
@@ -514,7 +508,7 @@
                                             $displayMinutes = round((($taskEstimatedHours ?? 0) - floor($taskEstimatedHours ?? 0)) * 60);
                                         @endphp
                                         <span class="text-4xl font-black text-[#00838f]">{{ str_pad($displayMinutes, 2, '0', STR_PAD_LEFT) }}</span>
-                                        <span class="text-sm text-gray-500 block">دقيقة</span>
+                                        <span class="text-sm text-gray-500 block">{{ __('tasks.minute') }}</span>
                                     </div>
                                     <button wire:click="decrementMinutes"
                                             class="w-10 h-10 bg-white border-2 border-gray-300 text-gray-600 rounded-full hover:bg-gray-100 transition shadow text-xl font-bold"
@@ -569,7 +563,7 @@
                                             @if($selectedTask->hasPendingExtensionRequest())
                                                 <div class="bg-yellow-100 border border-yellow-300 rounded-lg p-3 text-center">
                                                     <i class="fa-solid fa-clock text-yellow-600"></i>
-                                                    <span class="text-yellow-700 font-bold text-sm">طلب التمديد قيد المراجعة</span>
+                                                    <span class="text-yellow-700 font-bold text-sm">{{ __('tasks.pending_review') }}</span>
                                                 </div>
                                             @else
                                                 <button wire:click="openExtensionModal"
@@ -717,7 +711,7 @@
                             @empty
                                 <p class="text-center text-gray-400 text-sm py-4">
                                     <i class="fa-solid fa-clipboard-list text-2xl mb-2 block"></i>
-                                    لا توجد مهام فرعية
+                                    {{ __('tasks.no_subtasks') }}
                                 </p>
                             @endforelse
                         </div>
@@ -742,11 +736,11 @@
                             حالة المهمة <span class="text-red-500">*</span>
                         </label>
                         <select wire:model="taskStatus" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg mb-3 focus:border-[#00838f] focus:ring focus:ring-teal-200" required>
-                            <option value="">-- اختر حالة المهمة --</option>
-                            <option value="todo">قيد الانتظار</option>
-                            <option value="in_progress">جاري العمل</option>
-                            <option value="review">قيد المراجعة</option>
-                            <option value="done">مكتملة</option>
+                            <option value="">-- {{ __('tasks.choose_task_status') }} --</option>
+                            <option value="todo">{{ __('tasks.todo') }}</option>
+                            <option value="in_progress">{{ __('tasks.in_progress') }}</option>
+                            <option value="review">{{ __('tasks.review') }}</option>
+                            <option value="done">{{ __('tasks.done') }}</option>
                         </select>
 
                         @if(!$taskStatus)
@@ -767,7 +761,7 @@
                         </div>
                         <p class="text-xs text-gray-400 mb-3">
                             <i class="fa-solid fa-info-circle"></i>
-                            نسبة التقدم تُحسب تلقائياً من المهام الفرعية المكتملة
+                            {{ __('tasks.progress_auto_calculated') }}
                         </p>
 
                         <button wire:click="updateTaskStatus"
@@ -823,7 +817,7 @@
                             </button>
                             <div class="text-center px-6 py-3 rounded-xl border-2" style="background-color: #e0f7fa; border-color: #00828E;">
                                 <span class="text-4xl font-black" style="color: #00828E;">{{ $extensionMinutes }}</span>
-                                <span class="block text-sm font-bold" style="color: #006064;">دقيقة</span>
+                                <span class="block text-sm font-bold" style="color: #006064;">{{ __('tasks.minute') }}</span>
                             </div>
                             <button wire:click="incrementExtensionMinutes"
                                     class="w-12 h-12 text-black rounded-full text-xl font-bold transition shadow border-2"

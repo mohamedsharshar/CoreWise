@@ -70,74 +70,8 @@
             </div>
 
             <!-- Laravel Form Start -->
-            <form method="POST" action="{{ route('register') }}">
+            <form method="POST" action="{{ route('register.send-otp') }}">
                 @csrf
-
-                <!-- Row 1: First Name & Last Name -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <!-- First Name -->
-                    <div>
-                        <label for="first_name" class="block text-sm font-semibold text-[#00695c] mb-1">{{ __('auth.first_name') }}</label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3' }} flex items-center pointer-events-none">
-                                <i class="fa-regular fa-user text-[#00838f]"></i>
-                            </div>
-                            <input
-                                type="text"
-                                id="first_name"
-                                name="first_name"
-                                value="{{ old('first_name') }}"
-                                class="block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-3' : 'pl-10 pr-3' }} py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d7e8c] focus:border-transparent placeholder-gray-300 text-sm"
-                                placeholder="{{ __('auth.first_name_placeholder') }}"
-                                required>
-                        </div>
-                        @error('first_name')
-                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <!-- Last Name -->
-                    <div>
-                        <label for="last_name" class="block text-sm font-semibold text-[#00695c] mb-1">{{ __('auth.last_name') }}</label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3' }} flex items-center pointer-events-none">
-                                <i class="fa-solid fa-user-plus text-[#00838f] text-xs"></i>
-                            </div>
-                            <input
-                                type="text"
-                                id="last_name"
-                                name="last_name"
-                                value="{{ old('last_name') }}"
-                                class="block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-3' : 'pl-10 pr-3' }} py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d7e8c] focus:border-transparent placeholder-gray-300 text-sm"
-                                placeholder="{{ __('auth.last_name_placeholder') }}"
-                                required>
-                        </div>
-                        @error('last_name')
-                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
-                        @enderror
-                    </div>
-                </div>
-
-                <!-- Username -->
-                <div class="mb-4">
-                    <label for="username" class="block text-sm font-semibold text-[#00695c] mb-1">{{ __('auth.username') }}</label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3' }} flex items-center pointer-events-none">
-                            <i class="fa-regular fa-circle-user text-[#00838f]"></i>
-                        </div>
-                        <input
-                            type="text"
-                            id="username"
-                            name="username"
-                            value="{{ old('username') }}"
-                            class="block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-3' : 'pl-10 pr-3' }} py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d7e8c] focus:border-transparent placeholder-gray-300 text-sm"
-                            placeholder="{{ __('auth.username_placeholder') }}"
-                            required>
-                    </div>
-                    @error('username')
-                        <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
-                    @enderror
-                </div>
 
                 <!-- Email -->
                 <div class="mb-4">
@@ -153,16 +87,19 @@
                             value="{{ old('email') }}"
                             class="block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-3' : 'pl-10 pr-3' }} py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d7e8c] focus:border-transparent placeholder-gray-300 text-sm"
                             placeholder="{{ __('auth.email_placeholder') }}"
-                            required>
+                            required
+                            autofocus>
                     </div>
                     @error('email')
                         <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
                     @enderror
                 </div>
 
-                <!-- Join Code (Optional) -->
+                <!-- Join Code (Required) -->
                 <div class="mb-4">
-                    <label for="join_code" class="block text-sm font-semibold text-[#00695c] mb-1">{{ __('auth.join_code') }}</label>
+                    <label for="join_code" class="block text-sm font-semibold text-[#00695c] mb-1">
+                        {{ __('auth.join_code_required') }} <span class="text-red-500">*</span>
+                    </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3' }} flex items-center pointer-events-none">
                             <i class="fa-solid fa-key text-[#00838f]"></i>
@@ -172,44 +109,26 @@
                             id="join_code"
                             name="join_code"
                             value="{{ old('join_code') }}"
-                            class="block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-3' : 'pl-10 pr-3' }} py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d7e8c] focus:border-transparent placeholder-gray-300 text-sm"
-                            placeholder="{{ __('auth.join_code_placeholder') }}">
+                            maxlength="8"
+                            class="block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-3' : 'pl-10 pr-3' }} py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d7e8c] focus:border-transparent placeholder-gray-300 text-sm uppercase"
+                            placeholder="{{ __('auth.join_code_placeholder_required') }}"
+                            style="text-transform: uppercase;"
+                            required>
                     </div>
                     @error('join_code')
                         <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
                     @enderror
+                    <p class="text-xs text-gray-500 mt-1">
+                        <i class="fa-solid fa-info-circle text-[#00838f]"></i>
+                        {{ __('auth.join_code_help') }}
+                    </p>
                 </div>
-
-                <!-- Password -->
-                <div class="mb-2">
-                    <label for="password" class="block text-sm font-semibold text-[#00695c] mb-1">{{ __('auth.password') }}</label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3' }} flex items-center pointer-events-none">
-                            <i class="fa-solid fa-lock text-[#00838f]"></i>
-                        </div>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            class="block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-10' : 'pl-10 pr-10' }} py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d7e8c] focus:border-transparent placeholder-gray-300 text-sm"
-                            placeholder="{{ __('auth.password_placeholder') }}"
-                            required>
-                        <!-- Eye Toggle -->
-                        <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'left-0 pl-3' : 'right-0 pr-3' }} flex items-center cursor-pointer" onclick="togglePassword('password')">
-                            <i class="fa-regular fa-eye-slash text-[#006064]" id="password-eye"></i>
-                        </div>
-                    </div>
-                    @error('password')
-                        <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
-                    @enderror
-                </div>
-                <p class="text-xs text-gray-400 mb-6 {{ app()->getLocale() == 'ar' ? 'pr-1' : 'pl-1' }}">{{ __('auth.password_min_length') }}</p>
 
                 <!-- Submit Button -->
                 <button
                     type="submit"
                     class="w-full bg-[#0d7e8c] hover:bg-[#0a6270] text-white font-bold py-3 px-4 rounded-lg shadow-md transition duration-200 ease-in-out mb-4">
-                    {{ __('auth.create_account_button') }}
+                    {{ __('auth.continue_button') }}
                 </button>
 
                 <!-- Terms Text -->

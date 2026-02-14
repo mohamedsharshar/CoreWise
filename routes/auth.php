@@ -12,17 +12,48 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
+    // Regular User Registration with OTP - Step 1: Enter Email
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store'])
+    Route::post('register/send-otp', [RegisteredUserController::class, 'sendOtp'])
+        ->name('register.send-otp')
         ->middleware('throttle:3,1');
 
+    // Registration with OTP - Step 2: Verify OTP
+    Route::get('register/verify', [RegisteredUserController::class, 'showVerify'])
+        ->name('register.verify');
+
+    Route::post('register/verify', [RegisteredUserController::class, 'verifyOtp'])
+        ->name('register.verify.submit')
+        ->middleware('throttle:5,1');
+
+    Route::post('register/resend-otp', [RegisteredUserController::class, 'resendOtp'])
+        ->name('register.resend-otp')
+        ->middleware('throttle:2,1');
+
+    // Registration with OTP - Step 3: Complete Registration
+    Route::get('register/complete', [RegisteredUserController::class, 'showComplete'])
+        ->name('register.complete');
+
+    Route::post('register/complete', [RegisteredUserController::class, 'store'])
+        ->name('register.store')
+        ->middleware('throttle:3,1');
+
+    // Regular User Login
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store'])
         ->middleware('throttle:5,1');
+
+    // HR & Admin Login (Hidden URL)
+    Route::get('secure-admin-portal-2024-hrgenie', [\App\Http\Controllers\Auth\HrLoginController::class, 'showLoginForm'])
+        ->name('hr.login');
+
+    Route::post('secure-admin-portal-2024-hrgenie', [\App\Http\Controllers\Auth\HrLoginController::class, 'login'])
+        ->name('hr.login.submit')
+        ->middleware('throttle:3,1');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
@@ -60,4 +91,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
+    
+    // HR/Admin Logout
+    Route::post('hr-logout', [\App\Http\Controllers\Auth\HrLoginController::class, 'logout'])
+        ->name('hr.logout');
 });

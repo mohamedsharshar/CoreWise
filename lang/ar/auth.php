@@ -80,4 +80,22 @@ return [
     'failed' => 'بيانات الاعتماد هذه غير متطابقة مع البيانات المسجلة لدينا.',
     'password_incorrect' => 'كلمة المرور المقدمة غير صحيحة.',
     'throttle' => 'محاولات تسجيل دخول كثيرة جداً. يرجى المحاولة مرة أخرى خلال :seconds ثانية.',
+    
+    // OTP Verification
+    'verify_otp_title' => 'التحقق من البريد الإلكتروني - HR Genie',
+    'verify_email' => 'تحقق من بريدك الإلكتروني',
+    'otp_sent_to' => 'تم إرسال كود التحقق المكون من 6 أرقام إلى',
+    'verify_button' => 'تحقق',
+    'didnt_receive_code' => 'لم تستلم الكود؟',
+    'resend_code' => 'إعادة إرسال الكود',
+    'back_to_register' => 'العودة إلى التسجيل',
+    'otp_expired' => 'انتهت صلاحية كود التحقق',
+    'otp_invalid' => 'كود التحقق غير صحيح',
+    'complete_registration_title' => 'إكمال التسجيل - HR Genie',
+    'complete_your_info' => 'أكمل بياناتك',
+    'complete_registration_subtitle' => 'تم التحقق من بريدك الإلكتروني بنجاح! أكمل بياناتك لإنشاء حسابك',
+    'continue_button' => 'متابعة',
+    'join_code_required' => 'كود الانضمام',
+    'join_code_placeholder_required' => 'أدخل كود الانضمام (8 أحرف)',
+    'join_code_help' => 'احصل على كود الانضمام من مدير الموارد البشرية في شركتك',
 ];

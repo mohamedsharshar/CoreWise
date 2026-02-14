@@ -30,7 +30,7 @@
             </p>
             <p class="text-xs text-center px-4 py-2 bg-blue-50 rounded-lg border border-blue-100">
                 <i class="fa-solid fa-circle-info text-blue-500"></i>
-                <span class="text-blue-700">اسحب النقطة البيضاء للف وتحديد الساعات. كل لفة = ساعة واحدة</span>
+                <span class="text-blue-700">{{ __('tasks.drag_to_set_hours') }}</span>
             </p>
 
             {{-- Hidden input --}}

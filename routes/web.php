@@ -177,6 +177,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // User Search for Sharing
         Route::get('/users/search', [DocumentFolderController::class, 'searchUsers'])->name('dashboard.users.search');
 
+        // Company Information
+        Route::get('/company', [\App\Http\Controllers\CompanyController::class, 'index'])->name('dashboard.company');
+        
+        // Company Settings (HR Only)
+        Route::middleware(['hr'])->group(function () {
+            Route::get('/company/settings', [\App\Http\Controllers\CompanyController::class, 'settings'])->name('dashboard.company.settings');
+            Route::patch('/company/settings', [\App\Http\Controllers\CompanyController::class, 'update'])->name('dashboard.company.update');
+            Route::post('/company/regenerate-code', [\App\Http\Controllers\CompanyController::class, 'regenerateCode'])->name('dashboard.company.regenerate-code');
+        });
+
         // Notifications
         Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/{notification}/mark-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-read');
