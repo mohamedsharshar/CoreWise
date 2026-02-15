@@ -112,4 +112,11 @@ return [
     'submitting_request' => 'Submitting request',
     'leave_request_submitted' => 'Leave request submitted successfully',
     'insufficient_leave_balance' => 'Insufficient leave balance',
+    
+    // Auto Check-out & Manual Management
+    'auto_checkout_applied' => 'Auto check-out applied',
+    'manual_checkout_by_hr' => 'Manual check-out by HR',
+    'checkout_updated_by_hr' => 'Check-out time updated by HR',
+    'checkout_time_updated' => 'Check-out time updated successfully',
+    'checkout_after_checkin' => 'Check-out time must be after check-in time',
 ];

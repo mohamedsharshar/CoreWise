@@ -517,5 +517,250 @@ class AttendanceController extends Controller
             'leave_request' => $leaveRequest,
         ]);
     }
+
+    /**
+     * Manual check-out by HR (for employees who forgot)
+     */
+    public function manualCheckOut(Request $request)
+    {
+        // Only HR can do this
+        if (!Auth::user()->hasRole('hr')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
+        $request->validate([
+            'attendance_id' => 'required|exists:attendances,id',
+            'check_out_time' => 'required|date_format:Y-m-d H:i:s',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $attendance = Attendance::findOrFail($request->attendance_id);
+
+        if (!$attendance->check_in_time) {
+            return response()->json([
+                'success' => false,
+                'message' => __('attendance.not_checked_in'),
+            ], 400);
+        }
+
+        if ($attendance->check_out_time) {
+            return response()->json([
+                'success' => false,
+                'message' => __('attendance.already_checked_out'),
+            ], 400);
+        }
+
+        $checkOutTime = Carbon::parse($request->check_out_time);
+        $checkIn = Carbon::parse($attendance->check_in_time);
+
+        // Validate check_out is after check_in
+        if ($checkOutTime->lte($checkIn)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Check-out time must be after check-in time',
+            ], 400);
+        }
+
+        // Update attendance
+        $attendance->check_out_time = $checkOutTime;
+        $totalMinutes = $checkOutTime->diffInMinutes($checkIn);
+        $totalHours = $totalMinutes / 60;
+        $attendance->total_hours = $totalHours;
+
+        // Update status
+        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
+        if ($totalHours >= $fullDayHours) {
+            $attendance->status = 'full_day';
+        } else {
+            $attendance->status = 'half_day';
+        }
+
+        // Add notes
+        $hrNote = 'Manual check-out by HR: ' . Auth::user()->name;
+        if ($request->notes) {
+            $hrNote .= ' - ' . $request->notes;
+        }
+        $attendance->notes = ($attendance->notes ? $attendance->notes . ' | ' : '') . $hrNote;
+
+        $attendance->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Check-out time updated successfully',
+            'attendance' => $attendance,
+        ]);
+    }
+
+    /**
+     * Update check-out time by HR
+     */
+    public function updateCheckOut(Request $request)
+    {
+        // Only HR can do this
+        if (!Auth::user()->hasRole('hr')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
+        $request->validate([
+            'attendance_id' => 'required|exists:attendances,id',
+            'check_out_time' => 'required|date_format:Y-m-d H:i:s',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $attendance = Attendance::findOrFail($request->attendance_id);
+
+        if (!$attendance->check_in_time) {
+            return response()->json([
+                'success' => false,
+                'message' => __('attendance.not_checked_in'),
+            ], 400);
+        }
+
+        $checkOutTime = Carbon::parse($request->check_out_time);
+        $checkIn = Carbon::parse($attendance->check_in_time);
+
+        // Validate check_out is after check_in
+        if ($checkOutTime->lte($checkIn)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Check-out time must be after check-in time',
+            ], 400);
+        }
+
+        // Update attendance
+        $attendance->check_out_time = $checkOutTime;
+        $totalMinutes = $checkOutTime->diffInMinutes($checkIn);
+        $totalHours = $totalMinutes / 60;
+        $attendance->total_hours = $totalHours;
+
+        // Update status
+        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
+        if ($totalHours >= $fullDayHours) {
+            $attendance->status = 'full_day';
+        } else {
+            $attendance->status = 'half_day';
+        }
+
+        // Add notes
+        $hrNote = 'Check-out time updated by HR: ' . Auth::user()->name;
+        if ($request->notes) {
+            $hrNote .= ' - ' . $request->notes;
+        }
+        $attendance->notes = ($attendance->notes ? $attendance->notes . ' | ' : '') . $hrNote;
+
+        $attendance->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Check-out time updated successfully',
+            'attendance' => $attendance,
+        ]);
+    }
+
+    /**
+     * Get last activity for a user on a specific date (for HR)
+     */
+    public function getLastActivity(Request $request)
+    {
+        // Only HR can do this
+        if (!Auth::user()->hasRole('hr')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'date' => 'required|date',
+        ]);
+
+        $userId = $request->user_id;
+        $date = Carbon::parse($request->date);
+        $activities = [];
+
+        // Check task time logs
+        $taskLogs = \App\Models\TaskTimeLog::where('user_id', $userId)
+            ->whereDate('ended_at', $date)
+            ->orderBy('ended_at', 'desc')
+            ->limit(5)
+            ->get()
+            ->map(function ($log) {
+                return [
+                    'type' => 'task',
+                    'time' => $log->ended_at,
+                    'description' => 'Task: ' . ($log->task->title ?? 'N/A'),
+                ];
+            });
+
+        // Check document logs
+        $docLogs = \App\Models\DocumentLog::where('user_id', $userId)
+            ->whereDate('created_at', $date)
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get()
+            ->map(function ($log) {
+                return [
+                    'type' => 'document',
+                    'time' => $log->created_at,
+                    'description' => 'Document: ' . $log->action,
+                ];
+            });
+
+        // Check employee document logs
+        $empDocLogs = \App\Models\EmployeeDocumentLog::where('user_id', $userId)
+            ->whereDate('created_at', $date)
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get()
+            ->map(function ($log) {
+                return [
+                    'type' => 'employee_document',
+                    'time' => $log->created_at,
+                    'description' => 'Employee Document: ' . $log->action,
+                ];
+            });
+
+        // Check chat messages
+        $chatLogs = \App\Models\ChatMessage::where('user_id', $userId)
+            ->whereDate('created_at', $date)
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get()
+            ->map(function ($log) {
+                return [
+                    'type' => 'chat',
+                    'time' => $log->created_at,
+                    'description' => 'Chat message sent',
+                ];
+            });
+
+        // Merge and sort all activities
+        $allActivities = collect()
+            ->merge($taskLogs)
+            ->merge($docLogs)
+            ->merge($empDocLogs)
+            ->merge($chatLogs)
+            ->sortByDesc('time')
+            ->take(10)
+            ->values();
+
+        $lastActivity = $allActivities->first();
+
+        return response()->json([
+            'success' => true,
+            'last_activity' => $lastActivity,
+            'recent_activities' => $allActivities,
+            'suggested_checkout' => $lastActivity 
+                ? Carbon::parse($lastActivity['time'])->addMinutes(30)->format('Y-m-d H:i:s')
+                : null,
+        ]);
+    }
 }
 

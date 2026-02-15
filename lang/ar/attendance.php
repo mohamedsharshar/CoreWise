@@ -112,4 +112,11 @@ return [
     'submitting_request' => 'جاري إرسال الطلب',
     'leave_request_submitted' => 'تم إرسال طلب الإجازة بنجاح',
     'insufficient_leave_balance' => 'رصيد الإجازة غير كافٍ',
+    
+    // Auto Check-out & Manual Management
+    'auto_checkout_applied' => 'تم تطبيق تسجيل خروج تلقائي',
+    'manual_checkout_by_hr' => 'تم تسجيل الخروج يدوياً بواسطة HR',
+    'checkout_updated_by_hr' => 'تم تحديث وقت الانصراف بواسطة HR',
+    'checkout_time_updated' => 'تم تحديث وقت الانصراف بنجاح',
+    'checkout_after_checkin' => 'وقت الانصراف يجب أن يكون بعد وقت الحضور',
 ];

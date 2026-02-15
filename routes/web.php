@@ -155,6 +155,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/attendance/cancel-checkout', [AttendanceController::class, 'cancelCheckOut'])->name('dashboard.attendance.cancel.checkout');
         Route::get('/attendance/history', [AttendanceController::class, 'history'])->name('dashboard.attendance.history');
         Route::post('/attendance/leave-request', [AttendanceController::class, 'submitLeaveRequest'])->name('dashboard.attendance.leave.request');
+        
+        // HR attendance management
+        Route::post('/attendance/manual-checkout', [AttendanceController::class, 'manualCheckOut'])->name('dashboard.attendance.manual.checkout');
+        Route::post('/attendance/update-checkout', [AttendanceController::class, 'updateCheckOut'])->name('dashboard.attendance.update.checkout');
+        Route::get('/attendance/last-activity', [AttendanceController::class, 'getLastActivity'])->name('dashboard.attendance.last.activity');
 
         // Calendar
         Route::get('/calendar', [\App\Http\Controllers\CalendarController::class, 'index'])->name('dashboard.calendar');

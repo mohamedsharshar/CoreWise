@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Schedule OCR history cleanup daily at 2 AM
 Schedule::command('ocr:cleanup')->daily()->at('02:00');
+
+// Auto check-out for employees who forgot - runs daily at 1 AM
+Schedule::command('attendance:auto-checkout')->daily()->at('01:00');
