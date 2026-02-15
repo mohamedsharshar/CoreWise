@@ -487,10 +487,6 @@
 
         // Intercept Livewire calls to add GPS data
         document.addEventListener('livewire:init', () => {
-            // Override checkIn method
-            const originalCheckIn = Livewire.find('{{ $_instance->getId() }}')?.checkIn;
-            const originalCheckOut = Livewire.find('{{ $_instance->getId() }}')?.checkOut;
-            
             // Listen for wire:click events
             document.addEventListener('click', async function(e) {
                 const wireClick = e.target.closest('[wire\\:click]');

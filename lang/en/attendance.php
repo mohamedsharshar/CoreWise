@@ -112,6 +112,8 @@ return [
     'submitting_request' => 'Submitting request',
     'leave_request_submitted' => 'Leave request submitted successfully',
     'insufficient_leave_balance' => 'Insufficient leave balance',
+    'error_occurred' => 'An error occurred, please try again',
+    'min_10_chars' => 'Minimum 10 characters',
     
     // Auto Check-out & Manual Management
     'auto_checkout_applied' => 'Auto check-out applied',

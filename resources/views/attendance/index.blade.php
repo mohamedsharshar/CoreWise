@@ -49,6 +49,21 @@
         padding: 28px;
         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
     }
+
+    .animate-slideIn {
+        animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX({{ app()->getLocale() == 'ar' ? '-' : '' }}100px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
 </style>
 @endpush
 
@@ -261,6 +276,22 @@
 
 
     {{-- Leave Request Modal --}}
+    {{-- Success/Error Toast Notification --}}
+    <div id="toast-notification" class="hidden fixed top-4 {{ app()->getLocale() == 'ar' ? 'left-4' : 'right-4' }} z-[60] animate-slideIn">
+        <div id="toast-content" class="bg-white rounded-2xl shadow-2xl p-6 max-w-md border-l-4 flex items-start gap-4">
+            <div id="toast-icon" class="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center">
+                <i class="text-2xl"></i>
+            </div>
+            <div class="flex-1">
+                <h4 id="toast-title" class="font-bold text-lg mb-1"></h4>
+                <p id="toast-message" class="text-sm text-gray-600"></p>
+            </div>
+            <button onclick="closeToast()" class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+        </div>
+    </div>
+
     <div id="leave-request-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             {{-- Modal Header --}}
@@ -307,14 +338,14 @@
                             <i class="fa-solid fa-calendar-day {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}" style="color: #0A6270;"></i>
                             {{ __('attendance.start_date') }}
                         </label>
-                        <input type="date" name="start_date" id="start_date" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
+                        <input type="date" name="start_date" id="start_date" required min="{{ date('Y-m-d') }}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">
                             <i class="fa-solid fa-calendar-check {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}" style="color: #0A6270;"></i>
                             {{ __('attendance.end_date') }}
                         </label>
-                        <input type="date" name="end_date" id="end_date" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
+                        <input type="date" name="end_date" id="end_date" required min="{{ date('Y-m-d') }}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
                     </div>
                 </div>
 
@@ -335,7 +366,8 @@
                         <i class="fa-solid fa-message {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}" style="color: #0A6270;"></i>
                         {{ __('attendance.reason') }}
                     </label>
-                    <textarea name="reason" id="reason" rows="4" required placeholder="{{ __('attendance.reason_placeholder') }}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition resize-none"></textarea>
+                    <textarea name="reason" id="reason" rows="4" required minlength="10" maxlength="500" placeholder="{{ __('attendance.reason_placeholder') }}" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition resize-none"></textarea>
+                    <p class="text-xs text-gray-500 mt-1">{{ __('attendance.min_10_chars') }}</p>
                 </div>
 
                 {{-- Attachment (Optional) --}}
@@ -372,6 +404,53 @@
 
 @push('scripts')
 <script>
+// Toast Notification Functions
+function showToast(type, title, message) {
+    const toast = document.getElementById('toast-notification');
+    const toastContent = document.getElementById('toast-content');
+    const toastIcon = document.getElementById('toast-icon');
+    const toastIconElement = toastIcon.querySelector('i');
+    const toastTitle = document.getElementById('toast-title');
+    const toastMessage = document.getElementById('toast-message');
+    
+    // Reset classes
+    toastContent.className = 'bg-white rounded-2xl shadow-2xl p-6 max-w-md border-l-4 flex items-start gap-4';
+    toastIcon.className = 'flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center';
+    toastIconElement.className = 'text-2xl';
+    
+    if (type === 'success') {
+        toastContent.classList.add('border-green-500');
+        toastIcon.classList.add('bg-green-100');
+        toastIconElement.classList.add('fa-solid', 'fa-check-circle', 'text-green-600');
+        toastTitle.className = 'font-bold text-lg mb-1 text-green-800';
+    } else if (type === 'error') {
+        toastContent.classList.add('border-red-500');
+        toastIcon.classList.add('bg-red-100');
+        toastIconElement.classList.add('fa-solid', 'fa-exclamation-circle', 'text-red-600');
+        toastTitle.className = 'font-bold text-lg mb-1 text-red-800';
+    } else if (type === 'warning') {
+        toastContent.classList.add('border-amber-500');
+        toastIcon.classList.add('bg-amber-100');
+        toastIconElement.classList.add('fa-solid', 'fa-triangle-exclamation', 'text-amber-600');
+        toastTitle.className = 'font-bold text-lg mb-1 text-amber-800';
+    }
+    
+    toastTitle.textContent = title;
+    toastMessage.textContent = message;
+    
+    toast.classList.remove('hidden');
+    
+    // Auto close after 5 seconds
+    setTimeout(() => {
+        closeToast();
+    }, 5000);
+}
+
+function closeToast() {
+    const toast = document.getElementById('toast-notification');
+    toast.classList.add('hidden');
+}
+
 // Update clock every second
 function updateClock() {
     const now = new Date();
@@ -457,6 +536,11 @@ function calculateDuration() {
 document.getElementById('leave-request-form').addEventListener('submit', async function(e) {
     e.preventDefault();
     
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin {{ app()->getLocale() == "ar" ? "ml-2" : "mr-2" }}"></i> {{ __("attendance.processing") }}...';
+    
     const formData = new FormData(this);
     
     try {
@@ -471,13 +555,31 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
         
         const data = await response.json();
         
-        if (data.success) {
+        if (response.ok && data.success) {
+            // Success
             closeLeaveRequestModal();
-            setTimeout(() => window.location.reload(), 1000);
+            showToast('success', '{{ __("attendance.submit_request") }}', data.message);
+            setTimeout(() => window.location.reload(), 2000);
+        } else {
+            // Error
+            let errorMessage = data.message || '{{ __("attendance.error_occurred") }}';
+            
+            // Handle validation errors
+            if (data.errors) {
+                const errors = Object.values(data.errors).flat();
+                errorMessage = errors.join('\n');
+            }
+            
+            showToast('error', '{{ __("attendance.error_occurred") }}', errorMessage);
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalText;
         }
         
     } catch (error) {
         console.error('Error submitting leave request:', error);
+        showToast('error', '{{ __("attendance.error_occurred") }}', '{{ __("attendance.error_occurred") }}');
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalText;
     }
 });
 

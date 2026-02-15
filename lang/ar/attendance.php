@@ -112,6 +112,8 @@ return [
     'submitting_request' => 'جاري إرسال الطلب',
     'leave_request_submitted' => 'تم إرسال طلب الإجازة بنجاح',
     'insufficient_leave_balance' => 'رصيد الإجازة غير كافٍ',
+    'error_occurred' => 'حدث خطأ، يرجى المحاولة مرة أخرى',
+    'min_10_chars' => 'الحد الأدنى 10 أحرف',
     
     // Auto Check-out & Manual Management
     'auto_checkout_applied' => 'تم تطبيق تسجيل خروج تلقائي',
