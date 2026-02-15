@@ -175,11 +175,26 @@
                     $borderClass = $task->priority === 'urgent' ? 'border-l-high' :
                                    ($task->priority === 'high' ? 'border-l-medium' : 'border-l-low');
 
-                    $iconBg = $task->category === 'bug' ? 'bg-red-50 text-red-500' :
-                              ($task->category === 'frontend' ? 'bg-blue-50 text-blue-500' : 'bg-purple-50 text-purple-500');
+                    // Category icon and color mapping
+                    $categoryMap = [
+                        'backend' => ['icon' => 'fa-server', 'bg' => 'bg-purple-50', 'text' => 'text-purple-500', 'badge' => 'bg-purple-100 text-purple-700'],
+                        'frontend' => ['icon' => 'fa-layer-group', 'bg' => 'bg-blue-50', 'text' => 'text-blue-500', 'badge' => 'bg-blue-100 text-blue-700'],
+                        'bug' => ['icon' => 'fa-bug', 'bg' => 'bg-red-50', 'text' => 'text-red-500', 'badge' => 'bg-red-100 text-red-700'],
+                        'feature' => ['icon' => 'fa-star', 'bg' => 'bg-yellow-50', 'text' => 'text-yellow-500', 'badge' => 'bg-yellow-100 text-yellow-700'],
+                        'design' => ['icon' => 'fa-palette', 'bg' => 'bg-pink-50', 'text' => 'text-pink-500', 'badge' => 'bg-pink-100 text-pink-700'],
+                        'testing' => ['icon' => 'fa-flask', 'bg' => 'bg-green-50', 'text' => 'text-green-500', 'badge' => 'bg-green-100 text-green-700'],
+                        'documentation' => ['icon' => 'fa-book', 'bg' => 'bg-indigo-50', 'text' => 'text-indigo-500', 'badge' => 'bg-indigo-100 text-indigo-700'],
+                        'security' => ['icon' => 'fa-shield', 'bg' => 'bg-orange-50', 'text' => 'text-orange-500', 'badge' => 'bg-orange-100 text-orange-700'],
+                        'database' => ['icon' => 'fa-database', 'bg' => 'bg-teal-50', 'text' => 'text-teal-500', 'badge' => 'bg-teal-100 text-teal-700'],
+                        'api' => ['icon' => 'fa-plug', 'bg' => 'bg-cyan-50', 'text' => 'text-cyan-500', 'badge' => 'bg-cyan-100 text-cyan-700'],
+                        'deployment' => ['icon' => 'fa-rocket', 'bg' => 'bg-red-50', 'text' => 'text-red-500', 'badge' => 'bg-red-100 text-red-700'],
+                        'other' => ['icon' => 'fa-ellipsis', 'bg' => 'bg-gray-50', 'text' => 'text-gray-500', 'badge' => 'bg-gray-100 text-gray-700'],
+                    ];
 
-                    $icon = $task->category === 'bug' ? 'fa-bug' :
-                            ($task->category === 'frontend' ? 'fa-layer-group' : 'fa-code');
+                    $category = $categoryMap[$task->category] ?? $categoryMap['other'];
+                    $iconBg = $category['bg'] . ' ' . $category['text'];
+                    $icon = $category['icon'];
+                    $categoryBadge = $category['badge'];
 
                     // Status badge styling
                     $statusBg = match($task->status) {
@@ -202,12 +217,20 @@
                             </div>
 
                             <div class="flex-1">
-                                <div class="flex items-center gap-2 mb-1">
+                                <div class="flex items-center gap-2 mb-1 flex-wrap">
                                     <h4 class="font-bold text-gray-800 text-lg"><?php echo e($task->title); ?></h4>
                                     <span class="bg-red-100 text-red-600 text-[10px] px-2 py-0.5 rounded font-bold">
                                         <?php echo e(__('tasks.' . $task->priority)); ?>
 
                                     </span>
+                                    
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($task->category): ?>
+                                        <span class="<?php echo e($categoryBadge); ?> text-[10px] px-2 py-0.5 rounded font-bold uppercase">
+                                            <i class="fa-solid <?php echo e($icon); ?> text-[9px]"></i>
+                                            <?php echo e(ucfirst($task->category)); ?>
+
+                                        </span>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                 </div>
 
                                 <p class="text-sm text-gray-500 mb-3 leading-relaxed">

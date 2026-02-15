@@ -17,6 +17,78 @@ class EmployeeDocumentController extends Controller
      */
     public function index(Request $request)
     {
+        // Check if we want grouped view (by employee)
+        $viewMode = $request->get('view', 'grouped'); // 'grouped' or 'list'
+
+        if ($viewMode === 'grouped') {
+            return $this->groupedView($request);
+        }
+
+        return $this->listView($request);
+    }
+
+    /**
+     * Grouped view - employees with their documents
+     */
+    private function groupedView(Request $request)
+    {
+        $query = User::with(['employeeDocuments' => function($q) {
+            $q->latest();
+        }]);
+
+        // Filter by search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('email', 'LIKE', "%{$search}%");
+            });
+        }
+
+        // Only employees with documents or all employees
+        if ($request->get('has_documents') === '1') {
+            $query->has('employeeDocuments');
+        }
+
+        $employees = $query->orderBy('name')->paginate(20);
+
+        // Get statistics
+        $stats = [
+            'total' => EmployeeDocument::count(),
+            'pending' => EmployeeDocument::where('status', 'pending')->count(),
+            'approved' => EmployeeDocument::where('status', 'approved')->count(),
+            'rejected' => EmployeeDocument::where('status', 'rejected')->count(),
+            'expired' => EmployeeDocument::whereNotNull('expiry_date')
+                ->whereDate('expiry_date', '<', now())->count(),
+            'expiring_soon' => EmployeeDocument::whereNotNull('expiry_date')
+                ->whereDate('expiry_date', '>', now())
+                ->whereDate('expiry_date', '<=', now()->addDays(30))->count(),
+            'employees_with_docs' => User::has('employeeDocuments')->count(),
+        ];
+
+        // Get document types
+        $documentTypes = [
+            'contract' => 'عقد عمل',
+            'id_card' => 'بطاقة هوية',
+            'passport' => 'جواز سفر',
+            'certificate' => 'شهادة',
+            'license' => 'رخصة',
+            'medical' => 'تقرير طبي',
+            'other' => 'أخرى',
+        ];
+
+        return view('hr.documents.grouped', compact(
+            'employees',
+            'stats',
+            'documentTypes'
+        ));
+    }
+
+    /**
+     * List view - all documents in a list
+     */
+    private function listView(Request $request)
+    {
         $query = EmployeeDocument::with(['employee', 'uploadedBy', 'reviewedBy']);
 
         // Filter by employee

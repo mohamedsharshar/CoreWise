@@ -1,142 +1,187 @@
 @extends('layouts.dashboard')
 
-@section('title', 'إدارة مستندات الموظفين')
-@section('page_title', 'إدارة مستندات الموظفين')
+@section('title', 'مستندات الموظفين')
+@section('page_title', 'مستندات الموظفين')
 
 @push('styles')
 <style>
     .stat-card {
         background: white;
         border-radius: 1rem;
-        padding: 1.5rem;
+        padding: 1.25rem;
         box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         transition: all 0.3s;
+        border: 1px solid #f3f4f6;
     }
     .stat-card:hover {
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        border-color: #00838f;
     }
     .document-card {
         background: white;
         border-radius: 0.75rem;
-        padding: 1rem;
-        border: 1px solid #e5e7eb;
-        transition: all 0.2s;
+        padding: 1.25rem;
+        border: 2px solid #e5e7eb;
+        transition: all 0.3s;
+        animation: fadeInUp 0.5s ease-out;
     }
     .document-card:hover {
         border-color: #00838f;
-        box-shadow: 0 2px 8px rgba(0,131,143,0.1);
+        box-shadow: 0 4px 12px rgba(0,131,143,0.1);
+        transform: translateY(-2px);
     }
-    .status-badge {
-        padding: 0.25rem 0.75rem;
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 700;
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .toast {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        animation: slideDown 0.3s ease-out;
+    }
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translate(-50%, -20px);
+        }
+        to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
     }
 </style>
 @endpush
 
 @section('content')
     <!-- Page Header -->
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-6 flex items-center justify-between flex-wrap gap-4">
         <div>
             <h1 class="text-3xl font-black text-gray-800 mb-2">مستندات الموظفين</h1>
-            <p class="text-gray-600">إدارة ومراجعة مستندات الموظفين</p>
+            <p class="text-gray-600">عرض وإدارة جميع المستندات</p>
         </div>
-        <button onclick="openUploadModal()" class="bg-[#00838f] hover:bg-[#006064] text-white px-6 py-3 rounded-xl font-bold transition flex items-center gap-2">
-            <i class="fa-solid fa-upload"></i>
-            رفع مستند جديد
-        </button>
+        <div class="flex items-center gap-3">
+            <!-- View Toggle -->
+            <div class="flex bg-gray-100 rounded-lg p-1">
+                <a href="{{ route('hr.documents.index', ['view' => 'grouped']) }}" class="px-4 py-2 rounded-md font-bold text-sm transition {{ request('view') === 'grouped' ? 'bg-white text-[#00838f] shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
+                    <i class="fa-solid fa-users mr-1"></i>
+                    حسب الموظف
+                </a>
+                <a href="{{ route('hr.documents.index', ['view' => 'list']) }}" class="px-4 py-2 rounded-md font-bold text-sm transition {{ request('view', 'list') === 'list' ? 'bg-white text-[#00838f] shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
+                    <i class="fa-solid fa-list mr-1"></i>
+                    قائمة
+                </a>
+            </div>
+            <button onclick="openUploadModal()" class="bg-[#00838f] hover:bg-[#006064] text-white px-6 py-3 rounded-xl font-bold transition flex items-center gap-2">
+                <i class="fa-solid fa-upload"></i>
+                رفع مستند
+            </button>
+        </div>
     </div>
-
 
     <!-- Statistics Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
         <div class="stat-card">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center">
-                    <i class="fa-solid fa-file-alt"></i>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-file-alt text-xl"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h3 class="text-2xl font-black text-gray-800">{{ $stats['total'] }}</h3>
-                    <p class="text-xs text-gray-600">إجمالي المستندات</p>
+                    <p class="text-xs text-gray-600 truncate">إجمالي المستندات</p>
                 </div>
             </div>
         </div>
 
         <div class="stat-card">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center">
-                    <i class="fa-solid fa-clock"></i>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-clock text-xl"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h3 class="text-2xl font-black text-gray-800">{{ $stats['pending'] }}</h3>
-                    <p class="text-xs text-gray-600">قيد المراجعة</p>
+                    <p class="text-xs text-gray-600 truncate">قيد المراجعة</p>
                 </div>
             </div>
         </div>
 
         <div class="stat-card">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center">
-                    <i class="fa-solid fa-check-circle"></i>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-green-100 text-green-600 rounded-lg flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-check-circle text-xl"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h3 class="text-2xl font-black text-gray-800">{{ $stats['approved'] }}</h3>
-                    <p class="text-xs text-gray-600">مقبولة</p>
+                    <p class="text-xs text-gray-600 truncate">مقبولة</p>
                 </div>
             </div>
         </div>
 
         <div class="stat-card">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 bg-red-100 text-red-600 rounded-lg flex items-center justify-center">
-                    <i class="fa-solid fa-times-circle"></i>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-red-100 text-red-600 rounded-lg flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-times-circle text-xl"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h3 class="text-2xl font-black text-gray-800">{{ $stats['rejected'] }}</h3>
-                    <p class="text-xs text-gray-600">مرفوضة</p>
+                    <p class="text-xs text-gray-600 truncate">مرفوضة</p>
                 </div>
             </div>
         </div>
 
         <div class="stat-card">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 bg-red-100 text-red-600 rounded-lg flex items-center justify-center">
-                    <i class="fa-solid fa-exclamation-triangle"></i>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-red-100 text-red-600 rounded-lg flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-exclamation-triangle text-xl"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h3 class="text-2xl font-black text-gray-800">{{ $stats['expired'] }}</h3>
-                    <p class="text-xs text-gray-600">منتهية</p>
+                    <p class="text-xs text-gray-600 truncate">منتهية</p>
                 </div>
             </div>
         </div>
 
         <div class="stat-card">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center">
-                    <i class="fa-solid fa-bell"></i>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-bell text-xl"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h3 class="text-2xl font-black text-gray-800">{{ $stats['expiring_soon'] }}</h3>
-                    <p class="text-xs text-gray-600">تنتهي قريباً</p>
+                    <p class="text-xs text-gray-600 truncate">تنتهي قريباً</p>
                 </div>
             </div>
         </div>
     </div>
 
-
-    <!-- Filters -->
+    <!-- Search & Filters -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
         <form method="GET" action="{{ route('hr.documents.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <input type="hidden" name="view" value="list">
+            
             <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">بحث</label>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="ابحث عن مستند..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
+                <label class="block text-sm font-bold text-gray-700 mb-2">
+                    <i class="fa-solid fa-search text-[#00838f] mr-1"></i>
+                    بحث
+                </label>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="ابحث عن مستند..." class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition">
             </div>
 
             <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">الموظف</label>
-                <select name="employee_id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
+                <label class="block text-sm font-bold text-gray-700 mb-2">
+                    <i class="fa-solid fa-user text-[#00838f] mr-1"></i>
+                    الموظف
+                </label>
+                <select name="employee_id" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition">
                     <option value="">جميع الموظفين</option>
                     @foreach($employees as $employee)
                         <option value="{{ $employee->id }}" {{ request('employee_id') == $employee->id ? 'selected' : '' }}>
@@ -147,8 +192,11 @@
             </div>
 
             <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">نوع المستند</label>
-                <select name="document_type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
+                <label class="block text-sm font-bold text-gray-700 mb-2">
+                    <i class="fa-solid fa-tag text-[#00838f] mr-1"></i>
+                    نوع المستند
+                </label>
+                <select name="document_type" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition">
                     <option value="">جميع الأنواع</option>
                     @foreach($documentTypes as $key => $label)
                         <option value="{{ $key }}" {{ request('document_type') == $key ? 'selected' : '' }}>
@@ -159,13 +207,15 @@
             </div>
 
             <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">الحالة</label>
-                <select name="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
+                <label class="block text-sm font-bold text-gray-700 mb-2">
+                    <i class="fa-solid fa-info-circle text-[#00838f] mr-1"></i>
+                    الحالة
+                </label>
+                <select name="status" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition">
                     <option value="">جميع الحالات</option>
                     <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>قيد المراجعة</option>
                     <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>مقبول</option>
                     <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>مرفوض</option>
-                    <option value="expired" {{ request('status') == 'expired' ? 'selected' : '' }}>منتهي</option>
                 </select>
             </div>
 
@@ -174,7 +224,7 @@
                     <i class="fa-solid fa-search mr-2"></i>
                     بحث
                 </button>
-                <a href="{{ route('hr.documents.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-lg font-bold transition">
+                <a href="{{ route('hr.documents.index', ['view' => 'list']) }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-lg font-bold transition">
                     <i class="fa-solid fa-redo mr-2"></i>
                     إعادة تعيين
                 </a>
@@ -182,99 +232,123 @@
         </form>
     </div>
 
-
     <!-- Documents List -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="p-6">
-            <h2 class="text-xl font-black text-gray-800 mb-4">المستندات</h2>
+    @if($documents->count() > 0)
+        <div class="space-y-3">
+            @foreach($documents as $document)
+                <div class="document-card">
+                    <div class="flex items-center gap-4 flex-wrap">
+                        <!-- File Icon -->
+                        <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl flex items-center justify-center shrink-0 shadow-lg">
+                            <i class="fa-solid fa-file-alt text-2xl"></i>
+                        </div>
 
-            @if($documents->count() > 0)
-                <div class="space-y-3">
-                    @foreach($documents as $document)
-                        <div class="document-card">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-4 flex-1">
-                                    <!-- File Icon -->
-                                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-file-alt text-xl"></i>
-                                    </div>
-
-                                    <!-- Document Info -->
-                                    <div class="flex-1">
-                                        <h3 class="font-bold text-gray-800 mb-1">{{ $document->title }}</h3>
-                                        <div class="flex items-center gap-4 text-sm text-gray-600">
-                                            <span><i class="fa-solid fa-user mr-1"></i>{{ $document->employee->name }}</span>
-                                            <span><i class="fa-solid fa-tag mr-1"></i>{{ $documentTypes[$document->document_type] ?? $document->document_type }}</span>
-                                            <span><i class="fa-solid fa-calendar mr-1"></i>{{ $document->created_at->format('Y/m/d') }}</span>
-                                            @if($document->expiry_date)
-                                                <span class="{{ $document->isExpired() ? 'text-red-600' : ($document->isExpiringSoon() ? 'text-yellow-600' : '') }}">
-                                                    <i class="fa-solid fa-clock mr-1"></i>
-                                                    ينتهي: {{ $document->expiry_date->format('Y/m/d') }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    <!-- Status Badge -->
-                                    <div>
-                                        @if($document->status === 'pending')
-                                            <span class="status-badge bg-orange-100 text-orange-700">
-                                                <i class="fa-solid fa-clock mr-1"></i>قيد المراجعة
-                                            </span>
-                                        @elseif($document->status === 'approved')
-                                            <span class="status-badge bg-green-100 text-green-700">
-                                                <i class="fa-solid fa-check-circle mr-1"></i>مقبول
-                                            </span>
-                                        @elseif($document->status === 'rejected')
-                                            <span class="status-badge bg-red-100 text-red-700">
-                                                <i class="fa-solid fa-times-circle mr-1"></i>مرفوض
-                                            </span>
-                                        @elseif($document->isExpired())
-                                            <span class="status-badge bg-red-100 text-red-700">
-                                                <i class="fa-solid fa-exclamation-triangle mr-1"></i>منتهي
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <!-- Actions -->
-                                <div class="flex items-center gap-2 mr-4">
-                                    <button onclick="viewDocument({{ $document->id }})" class="w-9 h-9 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition flex items-center justify-center" title="عرض التفاصيل">
-                                        <i class="fa-solid fa-eye text-sm"></i>
-                                    </button>
-                                    <a href="{{ route('hr.documents.download', $document) }}" class="w-9 h-9 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="تحميل">
-                                        <i class="fa-solid fa-download text-sm"></i>
-                                    </a>
-                                    @if($document->status === 'pending')
-                                        <button onclick="approveDocument({{ $document->id }})" class="w-9 h-9 bg-green-500 hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" title="قبول">
-                                            <i class="fa-solid fa-check text-sm"></i>
-                                        </button>
-                                        <button onclick="rejectDocument({{ $document->id }})" class="w-9 h-9 bg-red-500 hover:bg-red-600 text-white rounded-lg transition flex items-center justify-center" title="رفض">
-                                            <i class="fa-solid fa-times text-sm"></i>
-                                        </button>
-                                    @endif
-                                    <button onclick="manageAccess({{ $document->id }})" class="w-9 h-9 bg-purple-500 hover:bg-purple-600 text-white rounded-lg transition flex items-center justify-center" title="إدارة الصلاحيات">
-                                        <i class="fa-solid fa-users text-sm"></i>
-                                    </button>
-                                </div>
+                        <!-- Document Info -->
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-black text-gray-800 text-lg mb-1 truncate">{{ $document->title }}</h3>
+                            <div class="flex items-center gap-4 text-sm text-gray-600 flex-wrap">
+                                <span class="flex items-center gap-1">
+                                    <i class="fa-solid fa-user text-[#00838f]"></i>
+                                    <span class="font-bold">{{ $document->employee->name }}</span>
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <i class="fa-solid fa-tag text-[#00838f]"></i>
+                                    {{ $documentTypes[$document->document_type] ?? $document->document_type }}
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <i class="fa-regular fa-calendar text-[#00838f]"></i>
+                                    {{ $document->created_at->format('Y/m/d') }}
+                                </span>
+                                @if($document->expiry_date)
+                                    <span class="flex items-center gap-1 {{ $document->isExpired() ? 'text-red-600 font-bold' : ($document->isExpiringSoon() ? 'text-yellow-600 font-bold' : '') }}">
+                                        <i class="fa-solid fa-clock"></i>
+                                        ينتهي: {{ $document->expiry_date->format('Y/m/d') }}
+                                    </span>
+                                @endif
                             </div>
                         </div>
-                    @endforeach
-                </div>
 
-                <!-- Pagination -->
-                <div class="mt-6">
-                    {{ $documents->links() }}
+                        <!-- Status Badge -->
+                        <div class="shrink-0">
+                            @if($document->status === 'pending')
+                                <span class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-clock"></i>
+                                    قيد المراجعة
+                                </span>
+                            @elseif($document->status === 'approved')
+                                <span class="bg-green-100 text-green-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-check-circle"></i>
+                                    مقبول
+                                </span>
+                            @elseif($document->status === 'rejected')
+                                <span class="bg-red-100 text-red-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-times-circle"></i>
+                                    مرفوض
+                                </span>
+                            @elseif($document->isExpired())
+                                <span class="bg-red-100 text-red-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-exclamation-triangle"></i>
+                                    منتهي
+                                </span>
+                            @endif
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex items-center gap-2 shrink-0">
+                            <a href="{{ route('hr.documents.download', $document) }}" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="تحميل">
+                                <i class="fa-solid fa-download"></i>
+                            </a>
+                            @if($document->status === 'pending')
+                                <button onclick="approveDocument({{ $document->id }})" class="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" title="قبول">
+                                    <i class="fa-solid fa-check"></i>
+                                </button>
+                                <button onclick="rejectDocument({{ $document->id }})" class="w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-lg transition flex items-center justify-center" title="رفض">
+                                    <i class="fa-solid fa-times"></i>
+                                </button>
+                            @endif
+                        </div>
+                    </div>
                 </div>
-            @else
-                <div class="text-center py-12">
-                    <i class="fa-solid fa-folder-open text-6xl text-gray-300 mb-4"></i>
-                    <p class="text-gray-500 text-lg">لا توجد مستندات</p>
-                </div>
-            @endif
+            @endforeach
         </div>
-    </div>
 
+        <!-- Pagination -->
+        <div class="mt-6">
+            {{ $documents->links() }}
+        </div>
+    @else
+        <div class="bg-white rounded-xl shadow-sm border-2 border-dashed border-gray-300 p-12 text-center">
+            <div class="max-w-lg mx-auto">
+                <div class="w-32 h-32 bg-gradient-to-br from-blue-50 to-[#00838f]/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fa-solid fa-folder-open text-6xl text-gray-400"></i>
+                </div>
+                <h3 class="text-2xl font-black text-gray-800 mb-3">لا توجد مستندات</h3>
+                <p class="text-gray-600 mb-8 text-lg">
+                    @if(request('search') || request('employee_id') || request('document_type') || request('status'))
+                        لم نجد أي مستندات تطابق معايير البحث
+                        <br>
+                        <span class="text-sm">جرب تغيير الفلاتر أو إعادة تعيينها</span>
+                    @else
+                        لا توجد مستندات مرفوعة حتى الآن
+                        <br>
+                        <span class="text-sm">ابدأ برفع المستندات للموظفين</span>
+                    @endif
+                </p>
+                <div class="flex items-center justify-center gap-3">
+                    @if(request('search') || request('employee_id') || request('document_type') || request('status'))
+                        <a href="{{ route('hr.documents.index', ['view' => 'list']) }}" class="bg-[#00838f] hover:bg-[#006064] text-white px-8 py-3 rounded-xl font-bold transition shadow-lg">
+                            <i class="fa-solid fa-redo mr-2"></i>
+                            إعادة تعيين الفلاتر
+                        </a>
+                    @endif
+                    <button onclick="openUploadModal()" class="bg-white hover:bg-gray-50 text-[#00838f] border-2 border-[#00838f] px-8 py-3 rounded-xl font-bold transition shadow-lg">
+                        <i class="fa-solid fa-upload mr-2"></i>
+                        رفع مستند جديد
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <!-- Upload Modal -->
     <div id="uploadModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
@@ -333,6 +407,7 @@
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">الملف * (حد أقصى 10 ميجابايت)</label>
                     <input type="file" name="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">الصيغ المدعومة: PDF, DOC, DOCX, JPG, PNG</p>
                 </div>
 
                 <div class="flex gap-3 pt-4">
@@ -347,99 +422,29 @@
             </form>
         </div>
     </div>
-
-
-    <!-- Document Details Modal -->
-    <div id="detailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4 flex items-center justify-between rounded-t-2xl">
-                <h3 class="text-xl font-bold text-white">تفاصيل المستند</h3>
-                <button onclick="closeDetailsModal()" class="text-white hover:text-gray-200 transition">
-                    <i class="fa-solid fa-times text-xl"></i>
-                </button>
-            </div>
-
-            <div id="detailsContent" class="p-6">
-                <!-- Content will be loaded dynamically -->
-            </div>
-        </div>
-    </div>
-
-    <!-- Reject Modal -->
-    <div id="rejectModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4">
-            <div class="bg-gradient-to-r from-red-500 to-red-600 px-6 py-4 flex items-center justify-between rounded-t-2xl">
-                <h3 class="text-xl font-bold text-white">رفض المستند</h3>
-                <button onclick="closeRejectModal()" class="text-white hover:text-gray-200 transition">
-                    <i class="fa-solid fa-times text-xl"></i>
-                </button>
-            </div>
-
-            <form id="rejectForm" class="p-6 space-y-4">
-                @csrf
-                <input type="hidden" name="document_id" id="rejectDocumentId">
-                
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">سبب الرفض *</label>
-                    <textarea name="reason" required rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent" placeholder="اكتب سبب رفض المستند..."></textarea>
-                </div>
-
-                <div class="flex gap-3">
-                    <button type="submit" class="flex-1 bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-bold transition">
-                        <i class="fa-solid fa-times mr-2"></i>
-                        رفض المستند
-                    </button>
-                    <button type="button" onclick="closeRejectModal()" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold transition">
-                        إلغاء
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Access Management Modal -->
-    <div id="accessModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <div class="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-4 flex items-center justify-between rounded-t-2xl">
-                <h3 class="text-xl font-bold text-white">إدارة الصلاحيات</h3>
-                <button onclick="closeAccessModal()" class="text-white hover:text-gray-200 transition">
-                    <i class="fa-solid fa-times text-xl"></i>
-                </button>
-            </div>
-
-            <div class="p-6">
-                <input type="hidden" id="accessDocumentId">
-                
-                <!-- Add Access Form -->
-                <div class="mb-6 p-4 bg-gray-50 rounded-lg">
-                    <h4 class="font-bold text-gray-800 mb-3">منح صلاحية جديدة</h4>
-                    <form id="grantAccessForm" class="flex gap-3">
-                        @csrf
-                        <input type="email" name="email" required placeholder="البريد الإلكتروني للموظف" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                        <select name="permission" required class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                            <option value="view">عرض فقط</option>
-                            <option value="edit">تعديل</option>
-                            <option value="delete">حذف</option>
-                        </select>
-                        <button type="submit" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-2 rounded-lg font-bold transition">
-                            <i class="fa-solid fa-plus mr-2"></i>
-                            إضافة
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Access List -->
-                <div id="accessList">
-                    <!-- Content will be loaded dynamically -->
-                </div>
-            </div>
-        </div>
-    </div>
 @endsection
-
 
 @push('scripts')
 <script>
+// Toast notification helper
+function showToast(message, type = 'success') {
+    const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+    const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-info-circle';
+    
+    const toast = document.createElement('div');
+    toast.className = `toast ${bgColor} text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3`;
+    toast.innerHTML = `
+        <i class="fa-solid ${icon} text-2xl"></i>
+        <span class="font-bold text-lg">${message}</span>
+    `;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.animation = 'slideDown 0.3s ease-out reverse';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
 // Upload Modal
 function openUploadModal() {
     document.getElementById('uploadModal').style.display = 'flex';
@@ -456,6 +461,7 @@ document.getElementById('uploadForm').addEventListener('submit', async function(
     
     const formData = new FormData(this);
     const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>جاري الرفع...';
     
@@ -472,200 +478,54 @@ document.getElementById('uploadForm').addEventListener('submit', async function(
         
         if (data.success) {
             showToast(data.message, 'success');
-            closeUploadModal();
-            setTimeout(() => location.reload(), 1000);
+            setTimeout(() => {
+                closeUploadModal();
+                location.reload();
+            }, 1500);
         } else {
             showToast(data.message || 'حدث خطأ أثناء رفع المستند', 'error');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
         }
     } catch (error) {
+        console.error('Upload error:', error);
         showToast('حدث خطأ أثناء رفع المستند', 'error');
-    } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fa-solid fa-upload mr-2"></i>رفع المستند';
+        submitBtn.innerHTML = originalText;
     }
 });
 
-// View Document Details
-async function viewDocument(documentId) {
-    document.getElementById('detailsModal').style.display = 'flex';
-    document.getElementById('detailsContent').innerHTML = '<div class="text-center py-8"><i class="fa-solid fa-spinner fa-spin text-4xl text-gray-400"></i></div>';
+// Approve Document
+async function approveDocument(documentId) {
+    if (!confirm('هل أنت متأكد من قبول هذا المستند؟')) return;
     
     try {
-        const response = await fetch(`/dashboard/hr/documents/${documentId}`);
+        const response = await fetch(`/dashboard/hr/documents/${documentId}/approve`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            }
+        });
+        
         const data = await response.json();
         
         if (data.success) {
-            const doc = data.document;
-            let html = `
-                <div class="space-y-6">
-                    <!-- Document Info -->
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="text-sm font-bold text-gray-600">العنوان</label>
-                            <p class="text-gray-800 font-bold">${doc.title}</p>
-                        </div>
-                        <div>
-                            <label class="text-sm font-bold text-gray-600">الموظف</label>
-                            <p class="text-gray-800 font-bold">${doc.employee.name}</p>
-                        </div>
-                        <div>
-                            <label class="text-sm font-bold text-gray-600">نوع المستند</label>
-                            <p class="text-gray-800 font-bold">${doc.document_type}</p>
-                        </div>
-                        <div>
-                            <label class="text-sm font-bold text-gray-600">الحالة</label>
-                            <p class="text-gray-800 font-bold">${doc.status}</p>
-                        </div>
-                        ${doc.issue_date ? `
-                        <div>
-                            <label class="text-sm font-bold text-gray-600">تاريخ الإصدار</label>
-                            <p class="text-gray-800 font-bold">${doc.issue_date}</p>
-                        </div>
-                        ` : ''}
-                        ${doc.expiry_date ? `
-                        <div>
-                            <label class="text-sm font-bold text-gray-600">تاريخ الانتهاء</label>
-                            <p class="text-gray-800 font-bold">${doc.expiry_date}</p>
-                        </div>
-                        ` : ''}
-                    </div>
-
-                    ${doc.description ? `
-                    <div>
-                        <label class="text-sm font-bold text-gray-600">الوصف</label>
-                        <p class="text-gray-800">${doc.description}</p>
-                    </div>
-                    ` : ''}
-
-                    <!-- Audit Log -->
-                    <div>
-                        <h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-history text-blue-500"></i>
-                            سجل التعديلات
-                        </h4>
-                        <div class="space-y-2 max-h-64 overflow-y-auto">
-            `;
-            
-            if (doc.logs && doc.logs.length > 0) {
-                doc.logs.forEach(log => {
-                    html += `
-                        <div class="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                            <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-user text-xs"></i>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-bold text-gray-800">${log.user.name}</p>
-                                <p class="text-xs text-gray-600">${log.description}</p>
-                                <p class="text-xs text-gray-500 mt-1">${new Date(log.created_at).toLocaleString('ar-EG')}</p>
-                            </div>
-                        </div>
-                    `;
-                });
-            } else {
-                html += '<p class="text-gray-500 text-sm text-center py-4">لا توجد تعديلات</p>';
-            }
-            
-            html += `
-                        </div>
-                    </div>
-
-                    <!-- Access Permissions -->
-                    <div>
-                        <h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-users text-purple-500"></i>
-                            الصلاحيات الممنوحة
-                        </h4>
-                        <div class="space-y-2">
-            `;
-            
-            if (doc.access_permissions && doc.access_permissions.length > 0) {
-                doc.access_permissions.forEach(access => {
-                    html += `
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center">
-                                    <i class="fa-solid fa-user text-xs"></i>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-bold text-gray-800">${access.user.name}</p>
-                                    <p class="text-xs text-gray-600">${access.user.email}</p>
-                                </div>
-                            </div>
-                            <span class="text-xs font-bold px-3 py-1 rounded-full ${
-                                access.permission === 'view' ? 'bg-blue-100 text-blue-700' :
-                                access.permission === 'edit' ? 'bg-green-100 text-green-700' :
-                                'bg-red-100 text-red-700'
-                            }">${access.permission}</span>
-                        </div>
-                    `;
-                });
-            } else {
-                html += '<p class="text-gray-500 text-sm text-center py-4">لا توجد صلاحيات ممنوحة</p>';
-            }
-            
-            html += `
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            document.getElementById('detailsContent').innerHTML = html;
+            showToast(data.message, 'success');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showToast(data.message || 'حدث خطأ', 'error');
         }
     } catch (error) {
-        document.getElementById('detailsContent').innerHTML = '<p class="text-red-500 text-center py-8">حدث خطأ أثناء تحميل التفاصيل</p>';
+        console.error('Approve error:', error);
+        showToast('حدث خطأ أثناء قبول المستند', 'error');
     }
 }
 
-function closeDetailsModal() {
-    document.getElementById('detailsModal').style.display = 'none';
-}
-
-// Approve Document
-async function approveDocument(documentId) {
-    showConfirm(
-        'هل أنت متأكد من قبول هذا المستند؟',
-        async () => {
-            try {
-                const response = await fetch(`/dashboard/hr/documents/${documentId}/approve`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    }
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    showToast(data.message, 'success');
-                    setTimeout(() => location.reload(), 1000);
-                } else {
-                    showToast(data.message || 'حدث خطأ', 'error');
-                }
-            } catch (error) {
-                showToast('حدث خطأ أثناء قبول المستند', 'error');
-            }
-        },
-        { type: 'success', title: 'قبول المستند' }
-    );
-}
-
 // Reject Document
-function rejectDocument(documentId) {
-    document.getElementById('rejectDocumentId').value = documentId;
-    document.getElementById('rejectModal').style.display = 'flex';
-}
-
-function closeRejectModal() {
-    document.getElementById('rejectModal').style.display = 'none';
-    document.getElementById('rejectForm').reset();
-}
-
-document.getElementById('rejectForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    
-    const documentId = document.getElementById('rejectDocumentId').value;
-    const reason = this.querySelector('[name="reason"]').value;
+async function rejectDocument(documentId) {
+    const reason = prompt('اكتب سبب رفض المستند:');
+    if (!reason || reason.trim() === '') return;
     
     try {
         const response = await fetch(`/dashboard/hr/documents/${documentId}/reject`, {
@@ -674,148 +534,21 @@ document.getElementById('rejectForm').addEventListener('submit', async function(
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
             },
-            body: JSON.stringify({ reason })
+            body: JSON.stringify({ reason: reason.trim() })
         });
         
         const data = await response.json();
         
         if (data.success) {
             showToast(data.message, 'success');
-            closeRejectModal();
-            setTimeout(() => location.reload(), 1000);
+            setTimeout(() => location.reload(), 1500);
         } else {
             showToast(data.message || 'حدث خطأ', 'error');
         }
     } catch (error) {
+        console.error('Reject error:', error);
         showToast('حدث خطأ أثناء رفض المستند', 'error');
     }
-});
-
-// Manage Access
-async function manageAccess(documentId) {
-    document.getElementById('accessDocumentId').value = documentId;
-    document.getElementById('accessModal').style.display = 'flex';
-    
-    // Load current access list
-    await loadAccessList(documentId);
-}
-
-function closeAccessModal() {
-    document.getElementById('accessModal').style.display = 'none';
-    document.getElementById('grantAccessForm').reset();
-}
-
-async function loadAccessList(documentId) {
-    document.getElementById('accessList').innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin text-2xl text-gray-400"></i></div>';
-    
-    try {
-        const response = await fetch(`/dashboard/hr/documents/${documentId}`);
-        const data = await response.json();
-        
-        if (data.success && data.document.access_permissions) {
-            let html = '<div class="space-y-2">';
-            
-            if (data.document.access_permissions.length > 0) {
-                data.document.access_permissions.forEach(access => {
-                    html += `
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center">
-                                    <i class="fa-solid fa-user text-xs"></i>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-bold text-gray-800">${access.user.name}</p>
-                                    <p class="text-xs text-gray-600">${access.user.email}</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold px-3 py-1 rounded-full ${
-                                    access.permission === 'view' ? 'bg-blue-100 text-blue-700' :
-                                    access.permission === 'edit' ? 'bg-green-100 text-green-700' :
-                                    'bg-red-100 text-red-700'
-                                }">${access.permission}</span>
-                                <button onclick="revokeAccess(${documentId}, ${access.user_id}, '${access.permission}')" class="w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-lg transition">
-                                    <i class="fa-solid fa-times text-xs"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                });
-            } else {
-                html += '<p class="text-gray-500 text-sm text-center py-4">لا توجد صلاحيات ممنوحة</p>';
-            }
-            
-            html += '</div>';
-            document.getElementById('accessList').innerHTML = html;
-        }
-    } catch (error) {
-        document.getElementById('accessList').innerHTML = '<p class="text-red-500 text-center py-4">حدث خطأ</p>';
-    }
-}
-
-// Grant Access Form
-document.getElementById('grantAccessForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    
-    const documentId = document.getElementById('accessDocumentId').value;
-    const formData = new FormData(this);
-    
-    try {
-        const response = await fetch(`/dashboard/hr/documents/${documentId}/access/grant`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
-            body: JSON.stringify({
-                email: formData.get('email'),
-                permission: formData.get('permission')
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            showToast(data.message, 'success');
-            this.reset();
-            await loadAccessList(documentId);
-        } else {
-            showToast(data.message || 'حدث خطأ', 'error');
-        }
-    } catch (error) {
-        showToast('حدث خطأ أثناء منح الصلاحية', 'error');
-    }
-});
-
-// Revoke Access
-async function revokeAccess(documentId, userId, permission) {
-    showConfirm(
-        'هل أنت متأكد من إلغاء هذه الصلاحية؟',
-        async () => {
-            try {
-                const response = await fetch(`/dashboard/hr/documents/${documentId}/access/revoke`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    body: JSON.stringify({ user_id: userId, permission })
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    showToast(data.message, 'success');
-                    await loadAccessList(documentId);
-                } else {
-                    showToast(data.message || 'حدث خطأ', 'error');
-                }
-            } catch (error) {
-                showToast('حدث خطأ أثناء إلغاء الصلاحية', 'error');
-            }
-        },
-        { type: 'danger', title: 'إلغاء الصلاحية' }
-    );
 }
 </script>
 @endpush

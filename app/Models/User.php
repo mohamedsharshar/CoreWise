@@ -152,6 +152,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the user's employee documents.
+     */
+    public function employeeDocuments()
+    {
+        return $this->hasMany(EmployeeDocument::class, 'employee_id');
+    }
+
+    /**
      * Get chat messages sent by this user.
      */
     public function sentMessages()
