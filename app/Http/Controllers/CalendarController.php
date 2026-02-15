@@ -24,15 +24,21 @@ class CalendarController extends Controller
         $startOfMonth = $date->copy()->startOfMonth();
         $endOfMonth = $date->copy()->endOfMonth();
 
-        // Get events where user is creator or attendee
-        $events = CalendarEvent::where(function($query) use ($user) {
-                $query->where('created_by', $user->id)
-                      ->orWhereHas('attendees', function($q) use ($user) {
-                          $q->where('user_id', $user->id);
-                      });
+        // Build query based on user role
+        $query = CalendarEvent::where(function($q) use ($user) {
+                $q->where('created_by', $user->id)
+                  ->orWhereHas('attendees', function($subQ) use ($user) {
+                      $subQ->where('user_id', $user->id);
+                  });
             })
-            ->whereBetween('date', [$startOfMonth->format('Y-m-d'), $endOfMonth->format('Y-m-d')])
-            ->with(['creator', 'attendees'])
+            ->whereBetween('date', [$startOfMonth->format('Y-m-d'), $endOfMonth->format('Y-m-d')]);
+
+        // HR/Admin can see deleted events (archived)
+        if ($user->hasRole(['hr', 'admin'])) {
+            $query->withTrashed();
+        }
+
+        $events = $query->with(['creator', 'attendees'])
             ->orderBy('date')
             ->orderBy('start_time')
             ->get();
@@ -131,5 +137,73 @@ class CalendarController extends Controller
         $event->delete();
 
         return redirect()->back()->with('success', __('calendar.event_deleted'));
+    }
+
+    /**
+     * View archived (deleted) events - HR/Admin only
+     */
+    public function archived(Request $request)
+    {
+        $user = Auth::user();
+
+        // Only HR/Admin can view archived events
+        if (!$user->hasRole(['hr', 'admin'])) {
+            return redirect()->route('dashboard.calendar')
+                ->with('error', 'Unauthorized access');
+        }
+
+        $currentDate = $request->get('date', now());
+        $date = Carbon::parse($currentDate);
+
+        $startOfMonth = $date->copy()->startOfMonth();
+        $endOfMonth = $date->copy()->endOfMonth();
+
+        // Get only deleted events
+        $events = CalendarEvent::onlyTrashed()
+            ->whereBetween('date', [$startOfMonth->format('Y-m-d'), $endOfMonth->format('Y-m-d')])
+            ->with(['creator', 'attendees'])
+            ->orderBy('date', 'desc')
+            ->orderBy('start_time', 'desc')
+            ->get();
+
+        $eventsByDate = $events->groupBy(function($event) {
+            return $event->date->format('Y-m-d');
+        });
+
+        return view('calendar.archived', compact('date', 'events', 'eventsByDate'));
+    }
+
+    /**
+     * Restore archived event - HR/Admin only
+     */
+    public function restore($eventId)
+    {
+        $user = Auth::user();
+
+        if (!$user->hasRole(['hr', 'admin'])) {
+            return redirect()->back()->with('error', 'Unauthorized access');
+        }
+
+        $event = CalendarEvent::onlyTrashed()->findOrFail($eventId);
+        $event->restore();
+
+        return redirect()->back()->with('success', __('calendar.event_restored'));
+    }
+
+    /**
+     * Permanently delete archived event - HR/Admin only
+     */
+    public function forceDelete($eventId)
+    {
+        $user = Auth::user();
+
+        if (!$user->hasRole(['hr', 'admin'])) {
+            return redirect()->back()->with('error', 'Unauthorized access');
+        }
+
+        $event = CalendarEvent::onlyTrashed()->findOrFail($eventId);
+        $event->forceDelete();
+
+        return redirect()->back()->with('success', __('calendar.event_permanently_deleted'));
     }
 }

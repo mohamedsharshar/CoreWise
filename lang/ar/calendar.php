@@ -63,4 +63,15 @@ return [
     'events' => 'أحداث',
     'all_day' => 'طوال اليوم',
     'scroll_to_work_hours' => 'الانتقال لساعات العمل',
+    
+    // Archive
+    'archived_events' => 'الأحداث المؤرشفة',
+    'view_archived' => 'عرض الأحداث المؤرشفة',
+    'event_restored' => 'تم استرجاع الحدث بنجاح',
+    'event_permanently_deleted' => 'تم حذف الحدث نهائيًا',
+    'restore' => 'استرجاع',
+    'permanently_delete' => 'حذف نهائي',
+    'no_archived_events' => 'لا توجد أحداث مؤرشفة',
+    'archived_on' => 'تم الأرشفة في',
+    'past_events_auto_archived' => 'الأحداث الماضية يتم أرشفتها تلقائيًا',
 ];

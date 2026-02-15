@@ -166,6 +166,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/calendar', [\App\Http\Controllers\CalendarController::class, 'store'])->name('calendar.store');
         Route::patch('/calendar/{event}', [\App\Http\Controllers\CalendarController::class, 'update'])->name('calendar.update');
         Route::delete('/calendar/{event}', [\App\Http\Controllers\CalendarController::class, 'destroy'])->name('calendar.destroy');
+        
+        // Calendar Archive (HR/Admin only)
+        Route::get('/calendar/archived', [\App\Http\Controllers\CalendarController::class, 'archived'])->name('calendar.archived');
+        Route::post('/calendar/{event}/restore', [\App\Http\Controllers\CalendarController::class, 'restore'])->name('calendar.restore');
+        Route::delete('/calendar/{event}/force', [\App\Http\Controllers\CalendarController::class, 'forceDelete'])->name('calendar.force-delete');
 
         // Settings
         Route::view('/settings', 'settings.index')->name('dashboard.settings');
