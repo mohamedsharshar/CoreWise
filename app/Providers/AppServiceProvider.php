@@ -22,5 +22,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // Exclude locale cookie from encryption so it can be read easily
         EncryptCookies::except(['locale']);
+        
+        // Force HTTPS in production
+        if (config('app.env') === 'production') {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
     }
 }
