@@ -545,19 +545,21 @@
                     </div>
 
                     
-                    <div class="feature-card-large bg-[#7c3aed] rounded-[40px] p-12 text-white relative overflow-hidden shadow-xl transition-all hover:shadow-2xl">
+                    <div class="feature-card-large bg-[#DEFBFD] rounded-[40px] p-12  relative overflow-hidden shadow-xl transition-all hover:shadow-2xl">
                         <div class="flex justify-between items-start mb-6">
-                            <h3 class="text-3xl font-bold"><?php echo e(__('home.features.recruitment.title')); ?></h3>
-                            <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center text-3xl">
-                                🎯
+                            <h3 class="text-3xl font-bold text-[#155E75]"><?php echo e(__('home.features.recruitment.title')); ?></h3>
+                            <div class="w-16 h-16 bg-[#155E75] rounded-2xl flex items-center justify-center">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
                             </div>
                         </div>
-                        <p class="text-purple-100 text-lg mb-10 max-w-xl leading-relaxed">
+                        <p class="text-[#155E75] text-lg mb-10 max-w-xl leading-relaxed">
                             <?php echo e(__('home.features.recruitment.description')); ?>
 
                         </p>
                         <div class="flex justify-end">
-                            <button onclick="openFeatureModal('recruitment')" class="feature-btn bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full font-bold text-sm transition-all hover:bg-white hover:text-gray-900">
+                            <button onclick="openFeatureModal('recruitment')" class="feature-btn bg-[#dfe6f9] backdrop-blur-md border border-white/30 text-[#155E75] px-6 py-3 rounded-full font-bold text-sm transition-all hover:bg-white hover:text-gray-900">
                                 <?php echo e(__('home.features.explore')); ?>
 
                             </button>
@@ -785,7 +787,7 @@
 
     
     <div id="featureModal" class="fixed top-0 left-0 w-full h-full bg-black/60 z-50 backdrop-blur-sm items-center justify-center p-5 hidden">
-        <div class="detailed-feature-card text-white rounded-[30px] w-full max-w-[1100px] max-h-[90vh] overflow-y-auto relative shadow-2xl p-8 md:p-12">
+        <div class="detailed-feature-card text-[#155E75] rounded-[30px] w-full max-w-[1100px] max-h-[90vh] overflow-y-auto relative shadow-2xl p-8 md:p-12">
             
             <button onclick="closeFeatureModal()" class="absolute top-6 <?php echo e(app()->getLocale() == 'ar' ? 'left-6' : 'right-6'); ?> w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
                 <i class="fa-solid fa-xmark text-lg"></i>
@@ -949,7 +951,7 @@
                 icon: 'fa-user-plus',
                 title: '<?php echo e(__("home.features.recruitment.title")); ?>',
                 description: '<?php echo e(__("home.features.recruitment.modal_description")); ?>',
-                color: '#7c3aed', // Violet color
+                color: '#DEFBFD', // Teal color
                 subFeatures: [{
                         title: '<?php echo e(__("home.features.recruitment.sub1_title")); ?>',
                         description: '<?php echo e(__("home.features.recruitment.sub1_desc")); ?>'
@@ -989,14 +991,26 @@
             // Change modal background color based on feature
             modalCard.style.backgroundColor = feature.color;
 
+            // Special styling for recruitment (light background)
+            const isLightBg = featureType === 'recruitment';
+            const textColor = isLightBg ? '#155E75' : 'white';
+            const iconBgColor = isLightBg ? '#155E75' : 'white/10';
+            const iconColor = isLightBg ? 'white' : 'teal-200';
+            const descColor = isLightBg ? '#155E75' : 'teal-100';
+            const cardBorder = isLightBg ? '#155E75/20' : 'white/15';
+            const cardBg = isLightBg ? '#155E75/5' : 'white/5';
+            const cardHoverBg = isLightBg ? '#155E75/10' : 'white/10';
+            const cardHoverBorder = isLightBg ? '#155E75/40' : 'white/30';
+            const linkColor = isLightBg ? '#155E75' : 'teal-300';
+
             // Build modal content
             let subFeaturesHTML = '';
             feature.subFeatures.forEach(sub => {
                 subFeaturesHTML += `
-                    <div class="sub-feature-card border border-white/15 bg-white/5 rounded-2xl p-6 transition-all hover:bg-white/10 hover:border-white/30 hover:-translate-y-1 cursor-pointer">
-                        <h4 class="text-xl font-bold mb-3 group-hover:text-teal-200 transition">${sub.title}</h4>
-                        <p class="text-sm text-gray-300 mb-6 leading-relaxed">${sub.description}</p>
-                        <div class="flex items-center gap-2 text-xs font-bold text-teal-300">
+                    <div class="sub-feature-card rounded-2xl p-6 transition-all hover:-translate-y-1 cursor-pointer" style="border: 1px solid ${cardBorder}; background-color: ${cardBg};" onmouseover="this.style.backgroundColor='${cardHoverBg}'; this.style.borderColor='${cardHoverBorder}';" onmouseout="this.style.backgroundColor='${cardBg}'; this.style.borderColor='${cardBorder}';">
+                        <h4 class="text-xl font-bold mb-3 transition" style="color: ${textColor};">${sub.title}</h4>
+                        <p class="text-sm mb-6 leading-relaxed" style="color: ${descColor};">${sub.description}</p>
+                        <div class="flex items-center gap-2 text-xs font-bold" style="color: ${linkColor};">
                             <span><?php echo e(__("home.features.read_more")); ?></span>
                             <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?>"></i>
                         </div>
@@ -1006,12 +1020,12 @@
 
             modalContent.innerHTML = `
                 <div class="flex flex-col md:flex-row gap-6 mb-12 mt-4">
-                    <div class="w-20 h-20 bg-white/10 rounded-2xl flex items-center justify-center shrink-0 border border-white/20">
-                        <i class="fa-solid ${feature.icon} text-4xl text-teal-200"></i>
+                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center shrink-0" style="background-color: ${isLightBg ? '#155E75' : 'rgba(255,255,255,0.1)'}; border: 1px solid ${isLightBg ? '#155E75' : 'rgba(255,255,255,0.2)'};">
+                        <i class="fa-solid ${feature.icon} text-4xl" style="color: ${isLightBg ? 'white' : '#5eead4'};"></i>
                     </div>
                     <div class="max-w-2xl">
-                        <h2 class="text-3xl font-bold mb-4">${feature.title}</h2>
-                        <p class="text-teal-100 text-lg leading-relaxed">${feature.description}</p>
+                        <h2 class="text-3xl font-bold mb-4" style="color: ${textColor};">${feature.title}</h2>
+                        <p class="text-lg leading-relaxed" style="color: ${descColor};">${feature.description}</p>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
