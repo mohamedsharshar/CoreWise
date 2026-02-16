@@ -1,257 +1,173 @@
-# نشر المشروع على Railway.app
+# 🚀 Railway Deployment Guide - HR Genie
 
-## المتطلبات
-- حساب على [Railway.app](https://railway.app)
-- حساب GitHub
-- المشروع موجود على GitHub
+## خطوات النشر على Railway
 
-## خطوات النشر
+### 1️⃣ إنشاء حساب على Railway
+- اذهب إلى: https://railway.app
+- سجل دخول باستخدام GitHub
 
-### 1. تجهيز المشروع
+### 2️⃣ إنشاء مشروع جديد
+1. اضغط على "New Project"
+2. اختر "Deploy from GitHub repo"
+3. اختر repository الخاص بك
+4. Railway سيبدأ في الـ build تلقائياً
 
-تأكد من وجود الملفات التالية:
-- ✅ `railway.json` - إعدادات Railway
-- ✅ `Procfile` - أمر التشغيل
-- ✅ `nixpacks.toml` - إعدادات البناء
-- ✅ `.env.example` - مثال للمتغيرات
-
-### 2. رفع المشروع على GitHub
-
-```bash
-git add .
-git commit -m "Prepare for Railway deployment"
-git push origin main
-```
-
-### 3. إنشاء مشروع على Railway
-
-1. اذهب إلى [railway.app](https://railway.app)
-2. اضغط "Start a New Project"
-3. اختر "Deploy from GitHub repo"
-4. اختر المشروع من القائمة
-5. Railway هيبدأ يعمل deploy تلقائيًا
-
-### 4. إضافة قاعدة البيانات
-
-1. في لوحة التحكم، اضغط "+ New"
+### 3️⃣ إضافة قاعدة بيانات MySQL
+1. في نفس المشروع، اضغط على "+ New"
 2. اختر "Database" → "Add MySQL"
-3. Railway هيعمل database تلقائيًا
+3. Railway سيضيف MySQL تلقائياً ويربطها بالتطبيق
 
-### 5. ضبط المتغيرات (Environment Variables)
+### 4️⃣ إضافة المتغيرات البيئية (Environment Variables)
 
-في إعدادات المشروع، أضف المتغيرات التالية:
+اذهب إلى Settings → Variables وأضف:
 
-#### متغيرات أساسية
-```env
-APP_NAME="HR Genie Demo"
+#### المتغيرات الأساسية:
+```bash
+APP_NAME=HR Genie
 APP_ENV=production
-APP_KEY=base64:YOUR_KEY_HERE
 APP_DEBUG=false
-APP_URL=https://your-app.up.railway.app
-
-APP_LOCALE=ar
-APP_FALLBACK_LOCALE=en
-
-BCRYPT_ROUNDS=12
-LOG_LEVEL=error
+APP_KEY=base64:YOUR_KEY_HERE
 ```
 
-#### قاعدة البيانات (تلقائية من Railway)
-```env
-DB_CONNECTION=mysql
-DB_HOST=${{MYSQL.MYSQL_HOST}}
-DB_PORT=${{MYSQL.MYSQL_PORT}}
-DB_DATABASE=${{MYSQL.MYSQL_DATABASE}}
-DB_USERNAME=${{MYSQL.MYSQL_USER}}
-DB_PASSWORD=${{MYSQL.MYSQL_PASSWORD}}
-```
-
-#### الجلسات والأمان
-```env
-SESSION_DRIVER=database
-SESSION_LIFETIME=120
-SESSION_ENCRYPT=true
-SESSION_SECURE_COOKIE=true
-
-CACHE_STORE=database
-QUEUE_CONNECTION=database
-```
-
-#### البريد الإلكتروني (اختياري)
-```env
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USERNAME=your-email@gmail.com
-MAIL_PASSWORD=your-app-password
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=noreply@yourdomain.com
-MAIL_FROM_NAME="HR Genie"
-```
-
-### 6. توليد APP_KEY
-
-في Terminal على Railway:
+#### لتوليد APP_KEY محلياً:
 ```bash
 php artisan key:generate --show
 ```
 
-انسخ المفتاح وضعه في `APP_KEY`
-
-### 7. تشغيل الـ Migrations
-
-Railway هيشغلها تلقائيًا، لكن لو محتاج تشغلها يدويًا:
+#### إعدادات Reverb (للدردشة):
 ```bash
-php artisan migrate --force
+BROADCAST_CONNECTION=reverb
+
+REVERB_APP_ID=hr-genie
+REVERB_APP_KEY=your-random-key
+REVERB_APP_SECRET=your-random-secret
+REVERB_SCHEME=https
+REVERB_PORT=443
+
+REVERB_SERVER_HOST=0.0.0.0
+REVERB_SERVER_PORT=8080
 ```
 
-### 8. إنشاء مستخدم تجريبي
-
+#### لتوليد Reverb Keys:
 ```bash
-php artisan tinker
+# في terminal محلي
+php artisan reverb:install
+# سيظهر لك APP_KEY و SECRET
 ```
 
-ثم:
-```php
-$company = \App\Models\Company::create([
-    'name' => 'Demo Company',
-    'email' => 'demo@company.com',
-    'phone' => '01234567890',
-    'address' => 'Cairo, Egypt'
-]);
-
-$user = \App\Models\User::create([
-    'name' => 'Admin Demo',
-    'email' => 'admin@demo.com',
-    'password' => bcrypt('password123'),
-    'company_id' => $company->id,
-    'phone' => '01234567890',
-    'hire_date' => now()
-]);
-
-// إضافة صلاحيات HR
-$user->assignRole('hr');
-```
-
-## الأوامر المفيدة
-
-### عرض الـ Logs
-في Railway Dashboard → Deployments → View Logs
-
-### تشغيل أوامر Artisan
-في Railway Dashboard → Settings → Terminal
-
+#### إعدادات الأمان:
 ```bash
-# مسح الـ cache
-php artisan cache:clear
-php artisan config:clear
-php artisan route:clear
-php artisan view:clear
-
-# تشغيل migrations
-php artisan migrate --force
-
-# تشغيل seeders
-php artisan db:seed --force
-
-# عرض الـ routes
-php artisan route:list
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true
+SESSION_HTTP_ONLY=true
+SESSION_SAME_SITE=lax
 ```
 
-## التكلفة
+### 5️⃣ تحديث APP_URL و REVERB_HOST
 
-Railway يوفر:
-- ✅ **$5 مجانًا شهريًا** (حوالي 500 ساعة تشغيل)
-- ✅ **Database مجاني** (حتى 1GB)
-- ✅ **Auto-deploy** من GitHub
-- ✅ **SSL مجاني**
-
-## نصائح مهمة
-
-### 1. تحسين الأداء
+بعد ما Railway يديك الـ domain:
+1. انسخ الـ URL (مثال: `your-app.up.railway.app`)
+2. حدث المتغيرات:
 ```bash
-# في production، استخدم cache
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+APP_URL=https://your-app.up.railway.app
+REVERB_HOST=your-app.up.railway.app
+SANCTUM_STATEFUL_DOMAINS=your-app.up.railway.app
+SESSION_DOMAIN=.your-app.up.railway.app
 ```
 
-### 2. الأمان
-- ✅ تأكد من `APP_DEBUG=false`
-- ✅ استخدم `SESSION_SECURE_COOKIE=true`
-- ✅ غير `APP_KEY` لمفتاح جديد
-- ✅ استخدم كلمات مرور قوية
+### 6️⃣ إعادة Deploy
+- بعد إضافة المتغيرات، اضغط على "Redeploy"
+- أو اعمل push جديد على GitHub
 
-### 3. النسخ الاحتياطي
-Railway بيعمل backup تلقائي للـ database، لكن يفضل:
-```bash
-# تصدير database
-php artisan db:backup
+### 7️⃣ التحقق من التشغيل
+
+#### تحقق من الموقع:
+```
+https://your-app.up.railway.app
 ```
 
-### 4. المراقبة
-- راقب استهلاك الـ credits من Dashboard
-- فعّل الإشعارات للأخطاء
-- راجع الـ logs بانتظام
-
-## استكشاف الأخطاء
-
-### مشكلة: "500 Internal Server Error"
-```bash
-# تحقق من الـ logs
-railway logs
-
-# امسح الـ cache
-php artisan cache:clear
-php artisan config:clear
+#### تحقق من Reverb (WebSocket):
+```
+https://your-app.up.railway.app:443
 ```
 
-### مشكلة: "Database connection failed"
-- تأكد من متغيرات قاعدة البيانات
-- تحقق من أن MySQL service شغال
-
-### مشكلة: "Storage link not found"
-```bash
-php artisan storage:link
-```
-
-### مشكلة: "Permission denied"
-```bash
-chmod -R 775 storage bootstrap/cache
-```
-
-## الترقية للخطة المدفوعة
-
-إذا احتجت موارد أكثر:
-- **Hobby Plan**: $5/شهر - موارد أكثر
-- **Pro Plan**: $20/شهر - موارد غير محدودة
-
-## روابط مفيدة
-
-- [Railway Documentation](https://docs.railway.app)
-- [Laravel Deployment Guide](https://laravel.com/docs/deployment)
-- [Railway Discord](https://discord.gg/railway)
-
-## ملاحظات للـ Demo
-
-- استخدم بيانات تجريبية فقط
-- لا تضع بيانات حقيقية أو حساسة
-- راقب استهلاك الـ credits
-- يمكنك إيقاف المشروع مؤقتًا لتوفير الـ credits
-
-## الخطوات التالية
-
-بعد النشر الناجح:
-1. ✅ اختبر كل المميزات
-2. ✅ أنشئ بيانات تجريبية
-3. ✅ شارك الرابط مع الفريق
-4. ✅ اجمع الملاحظات والتحسينات
-5. ✅ استمر في التطوير
+### 8️⃣ مراقبة الـ Logs
+- في Railway Dashboard → Deployments → View Logs
+- تابع أي أخطاء في:
+  - Build logs
+  - Deploy logs
+  - Application logs
 
 ---
 
-**ملحوظة**: Railway مناسب جدًا للـ demo والتطوير، لكن للـ production الحقيقي، يفضل استخدام:
-- AWS / DigitalOcean / Linode
-- مع CDN (Cloudflare)
-- مع Backup منتظم
-- مع Monitoring (Sentry, New Relic)
+## 🔧 استكشاف الأخطاء
+
+### مشكلة: Database Connection Failed
+**الحل:**
+- تأكد من إضافة MySQL plugin
+- تأكد من أن Railway ربط المتغيرات تلقائياً
+- راجع Variables: `MYSQLHOST`, `MYSQLPORT`, إلخ
+
+### مشكلة: 500 Error
+**الحل:**
+```bash
+# في Variables أضف:
+APP_DEBUG=true
+LOG_LEVEL=debug
+```
+- راجع الـ logs
+- بعد حل المشكلة، ارجع `APP_DEBUG=false`
+
+### مشكلة: الدردشة لا تعمل
+**الحل:**
+- تأكد من `BROADCAST_CONNECTION=reverb`
+- تأكد من إعدادات Reverb صحيحة
+- تأكد من `REVERB_HOST` يطابق domain الفعلي
+- راجع logs: `php artisan reverb:start`
+
+### مشكلة: Session/Login لا يعمل
+**الحل:**
+```bash
+SESSION_DOMAIN=.your-app.up.railway.app
+SANCTUM_STATEFUL_DOMAINS=your-app.up.railway.app
+SESSION_SECURE_COOKIE=true
+```
+
+---
+
+## 📝 ملاحظات مهمة
+
+1. **قاعدة البيانات**: Railway MySQL مجاني لحد 500MB
+2. **الدردشة**: Reverb يعمل على نفس الـ container
+3. **SSL**: Railway يوفر SSL مجاني تلقائياً
+4. **Custom Domain**: يمكنك ربط domain خاص من Settings
+5. **Backups**: فعّل automatic backups من MySQL settings
+
+---
+
+## 🎯 الخطوات السريعة (TL;DR)
+
+```bash
+# 1. Push الكود على GitHub
+git add .
+git commit -m "Prepare for Railway deployment"
+git push
+
+# 2. في Railway:
+- New Project → Deploy from GitHub
+- Add MySQL Database
+- Add Environment Variables (من .env.railway)
+- Update APP_URL و REVERB_HOST
+- Redeploy
+
+# 3. Done! 🎉
+```
+
+---
+
+## 📞 الدعم
+
+إذا واجهت أي مشكلة:
+1. راجع Railway Logs
+2. راجع Laravel Logs: `storage/logs/laravel.log`
+3. تأكد من جميع المتغيرات البيئية صحيحة
