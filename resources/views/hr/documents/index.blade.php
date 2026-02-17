@@ -44,10 +44,10 @@
     .toast {
         position: fixed;
         top: 20px;
-        left: 50%;
-        transform: translateX(-50%);
+        right: 20px;
         z-index: 9999;
-        animation: slideDown 0.3s ease-out;
+        animation: slideInRight 0.3s ease-out;
+        max-width: 400px;
     }
     @keyframes slideDown {
         from {
@@ -58,6 +58,36 @@
             opacity: 1;
             transform: translate(-50%, 0);
         }
+    }
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+    .animate-fadeIn {
+        animation: fadeIn 0.2s ease-out;
+    }
+    .animate-scaleIn {
+        animation: scaleIn 0.3s ease-out;
     }
 </style>
 @endpush
@@ -313,8 +343,34 @@
         </div>
 
         <!-- Pagination -->
-        <div class="mt-6">
-            {{ $documents->links() }}
+        <div class="mt-8">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                <div class="flex items-center justify-between flex-wrap gap-4">
+                    <!-- Pagination Info -->
+                    <div class="text-sm text-gray-600">
+                        <span class="font-bold text-gray-800">عرض {{ $documents->firstItem() ?? 0 }} - {{ $documents->lastItem() ?? 0 }}</span>
+                        من أصل
+                        <span class="font-bold text-gray-800">{{ $documents->total() }}</span>
+                        مستند
+                    </div>
+                    
+                    <!-- Pagination Links -->
+                    <div class="flex items-center gap-2">
+                        {{ $documents->links() }}
+                    </div>
+                    
+                    <!-- Per Page Selector -->
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm text-gray-600 font-bold">عرض:</label>
+                        <select onchange="changePerPage(this.value)" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-bold focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
+                            <option value="10" {{ request('per_page') == 10 ? 'selected' : '' }}>10</option>
+                            <option value="20" {{ request('per_page', 20) == 20 ? 'selected' : '' }}>20</option>
+                            <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
+                            <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
         </div>
     @else
         <div class="bg-white rounded-xl shadow-sm border-2 border-dashed border-gray-300 p-12 text-center">
@@ -426,21 +482,29 @@
 
 @push('scripts')
 <script>
+// Change Per Page
+function changePerPage(perPage) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('per_page', perPage);
+    url.searchParams.set('page', 1); // Reset to first page
+    window.location.href = url.toString();
+}
+
 // Toast notification helper
 function showToast(message, type = 'success') {
     const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
     const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-info-circle';
     
     const toast = document.createElement('div');
-    toast.className = `toast ${bgColor} text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3`;
+    toast.className = `toast ${bgColor} text-white px-4 py-3 rounded-lg shadow-2xl flex items-center gap-2`;
     toast.innerHTML = `
-        <i class="fa-solid ${icon} text-2xl"></i>
-        <span class="font-bold text-lg">${message}</span>
+        <i class="fa-solid ${icon} text-lg"></i>
+        <span class="font-bold text-sm">${message}</span>
     `;
     document.body.appendChild(toast);
     
     setTimeout(() => {
-        toast.style.animation = 'slideDown 0.3s ease-out reverse';
+        toast.style.animation = 'slideInRight 0.3s ease-out reverse';
         setTimeout(() => toast.remove(), 300);
     }, 3000);
 }
@@ -497,58 +561,135 @@ document.getElementById('uploadForm').addEventListener('submit', async function(
 
 // Approve Document
 async function approveDocument(documentId) {
-    if (!confirm('هل أنت متأكد من قبول هذا المستند؟')) return;
-    
-    try {
-        const response = await fetch(`/dashboard/hr/documents/${documentId}/approve`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+    showConfirmPopup(
+        'تأكيد قبول المستند',
+        'هل أنت متأكد من قبول هذا المستند؟ سيتم إشعار الموظف بالقبول.',
+        'قبول المستند',
+        'إلغاء',
+        async () => {
+            try {
+                const response = await fetch(`/dashboard/hr/documents/${documentId}/approve`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(data.message || 'حدث خطأ', 'error');
+                }
+            } catch (error) {
+                console.error('Approve error:', error);
+                showToast('حدث خطأ أثناء قبول المستند', 'error');
             }
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            showToast(data.message, 'success');
-            setTimeout(() => location.reload(), 1500);
-        } else {
-            showToast(data.message || 'حدث خطأ', 'error');
         }
-    } catch (error) {
-        console.error('Approve error:', error);
-        showToast('حدث خطأ أثناء قبول المستند', 'error');
-    }
+    );
 }
 
 // Reject Document
 async function rejectDocument(documentId) {
-    const reason = prompt('اكتب سبب رفض المستند:');
-    if (!reason || reason.trim() === '') return;
+    showRejectPopup(documentId);
+}
+
+// Show Confirm Popup
+function showConfirmPopup(title, message, confirmText, cancelText, onConfirm) {
+    const popup = document.createElement('div');
+    popup.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] animate-fadeIn';
+    popup.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 animate-scaleIn">
+            <div class="bg-gradient-to-r from-green-500 to-green-600 px-6 py-4 rounded-t-2xl">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-check-circle"></i>
+                    ${title}
+                </h3>
+            </div>
+            <div class="p-6">
+                <p class="text-gray-700 text-lg mb-6">${message}</p>
+                <div class="flex gap-3">
+                    <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-xl font-bold transition">
+                        ${cancelText}
+                    </button>
+                    <button id="confirmBtn" class="flex-1 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-xl font-bold transition">
+                        ${confirmText}
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(popup);
     
-    try {
-        const response = await fetch(`/dashboard/hr/documents/${documentId}/reject`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
-            body: JSON.stringify({ reason: reason.trim() })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            showToast(data.message, 'success');
-            setTimeout(() => location.reload(), 1500);
-        } else {
-            showToast(data.message || 'حدث خطأ', 'error');
+    popup.querySelector('#confirmBtn').addEventListener('click', () => {
+        popup.remove();
+        onConfirm();
+    });
+}
+
+// Show Reject Popup
+function showRejectPopup(documentId) {
+    const popup = document.createElement('div');
+    popup.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] animate-fadeIn';
+    popup.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 animate-scaleIn">
+            <div class="bg-gradient-to-r from-red-500 to-red-600 px-6 py-4 rounded-t-2xl">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-times-circle"></i>
+                    رفض المستند
+                </h3>
+            </div>
+            <div class="p-6">
+                <p class="text-gray-700 mb-4">يرجى كتابة سبب رفض المستند:</p>
+                <textarea id="rejectReason" rows="4" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent transition" placeholder="اكتب السبب هنا..."></textarea>
+                <div class="flex gap-3 mt-6">
+                    <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-xl font-bold transition">
+                        إلغاء
+                    </button>
+                    <button id="rejectBtn" class="flex-1 bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-xl font-bold transition">
+                        رفض المستند
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(popup);
+    
+    popup.querySelector('#rejectBtn').addEventListener('click', async () => {
+        const reason = popup.querySelector('#rejectReason').value.trim();
+        if (!reason) {
+            showToast('يرجى كتابة سبب الرفض', 'error');
+            return;
         }
-    } catch (error) {
-        console.error('Reject error:', error);
-        showToast('حدث خطأ أثناء رفض المستند', 'error');
-    }
+        
+        popup.remove();
+        
+        try {
+            const response = await fetch(`/dashboard/hr/documents/${documentId}/reject`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({ reason: reason })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast(data.message, 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showToast(data.message || 'حدث خطأ', 'error');
+            }
+        } catch (error) {
+            console.error('Reject error:', error);
+            showToast('حدث خطأ أثناء رفض المستند', 'error');
+        }
+    });
 }
 </script>
 @endpush

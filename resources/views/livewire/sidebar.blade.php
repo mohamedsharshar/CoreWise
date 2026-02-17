@@ -46,9 +46,9 @@
         
         {{-- Dashboard - Show HR Dashboard for HR users, regular Dashboard for others --}}
         @can('access-hr-dashboard')
-            <a href="{{ route('dashboard.hr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.hr') || request()->routeIs('dashboard') ? 'active' : '' }}" title="لوحة التحكم">
+            <a href="{{ route('dashboard.hr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.hr') || request()->routeIs('dashboard') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
                 <i class="fa-solid fa-table-columns text-lg"></i>
-                @if($isOpen)<span>لوحة التحكم</span>@endif
+                @if($isOpen)<span>{{ __('dashboard.nav.dashboard') }}</span>@endif
             </a>
         @else
             <a href="{{ route('dashboard') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">

@@ -50,7 +50,8 @@ class EmployeeDocumentController extends Controller
             $query->has('employeeDocuments');
         }
 
-        $employees = $query->orderBy('name')->paginate(20);
+        $perPage = $request->get('per_page', 20);
+        $employees = $query->orderBy('name')->paginate($perPage)->appends($request->except('page'));
 
         // Get statistics
         $stats = [
@@ -118,7 +119,7 @@ class EmployeeDocumentController extends Controller
             });
         }
 
-        $documents = $query->latest()->paginate(20);
+        $documents = $query->latest()->paginate($request->get('per_page', 20))->appends($request->except('page'));
 
         // Get all employees for filter
         $employees = User::select('id', 'name', 'email')->orderBy('name')->get();

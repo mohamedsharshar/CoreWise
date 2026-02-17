@@ -45,16 +45,6 @@
 @endpush
 
 @section('content')
-    <!-- Toggle & Actions -->
-    <div class="flex items-center gap-4 mb-8">
-        <div class="toggle-group">
-            <button class="toggle-btn active">{{ __('dashboard.dashboard') }}</button>
-            <button class="toggle-btn inactive">{{ __('dashboard.performance') }}</button>
-        </div>
-        <button class="circle-btn"><i class="fa-solid fa-plus"></i></button>
-        <button class="circle-btn"><i class="fa-solid fa-pen"></i></button>
-    </div>
-
     <!-- DASHBOARD GRID LAYOUT -->
     <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 pb-8">
 
