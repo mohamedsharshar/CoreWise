@@ -166,4 +166,10 @@ return [
     'add_subtask' => 'Add Subtask',
     'subtask_title' => 'Subtask Title',
     'add_task' => 'Add Task',
+    
+    // Pagination
+    'showing' => 'Showing',
+    'of' => 'of',
+    'tasks' => 'tasks',
+    'show' => 'Show',
 ];

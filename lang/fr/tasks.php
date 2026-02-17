@@ -162,4 +162,10 @@ return [
     'all_tasks_no_deadline' => 'Toutes vos tâches n\'ont pas d\'échéance',
     'no_subtasks' => 'Aucune sous-tâche',
     'choose_task_status' => 'Choisir le statut de la tâche',
+    
+    // Pagination
+    'showing' => 'Affichage',
+    'of' => 'sur',
+    'tasks' => 'tâches',
+    'show' => 'Afficher',
 ];

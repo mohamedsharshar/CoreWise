@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Livewire\WithPagination;
 use App\Models\Task;
 use App\Models\TaskComment;
 use App\Models\Subtask;
@@ -11,11 +12,14 @@ use Illuminate\Support\Facades\Auth;
 
 class TaskManager extends Component
 {
+    use WithPagination;
+    
     public $selectedTask = null;
     public $showTaskModal = false;
     public $filterStatus = 'all';
     public $filterPriority = 'all';
     public $searchTerm = '';
+    public $perPage = 3;
 
     // Task update properties
     public $taskStatus;
@@ -512,6 +516,12 @@ class TaskManager extends Component
         $this->dispatch('refreshTasks');
     }
 
+    public function changePerPage($value)
+    {
+        $this->perPage = (int) $value;
+        $this->resetPage();
+    }
+
     public function render()
     {
         $user = Auth::user();
@@ -540,19 +550,19 @@ class TaskManager extends Component
             });
         }
 
-        // Get tasks based on status filter
+        // Get tasks based on status filter with pagination
         if ($this->filterStatus === 'all') {
             $tasks = (clone $baseQuery)
                 ->orderByRaw("FIELD(status, 'in_progress', 'todo', 'review', 'done')")
                 ->orderBy('priority', 'desc')
                 ->orderBy('due_date', 'asc')
-                ->get();
+                ->paginate($this->perPage);
         } else {
             $tasks = (clone $baseQuery)
                 ->where('status', $this->filterStatus)
                 ->orderBy('priority', 'desc')
                 ->orderBy('due_date', 'asc')
-                ->get();
+                ->paginate($this->perPage);
         }
 
         // Auto-stop timers if needed for all tasks

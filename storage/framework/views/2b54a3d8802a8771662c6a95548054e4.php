@@ -338,6 +338,42 @@
                     <p class="text-gray-500"><?php echo e(__('tasks.no_tasks')); ?></p>
                 </div>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+            
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($tasks->hasPages()): ?>
+                <div class="mt-6">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                        <div class="flex items-center justify-between flex-wrap gap-4">
+                            <!-- Pagination Info -->
+                            <div class="text-sm text-gray-600">
+                                <span class="font-bold text-gray-800"><?php echo e(__('tasks.showing')); ?> <?php echo e($tasks->firstItem() ?? 0); ?> - <?php echo e($tasks->lastItem() ?? 0); ?></span>
+                                <?php echo e(__('tasks.of')); ?>
+
+                                <span class="font-bold text-gray-800"><?php echo e($tasks->total()); ?></span>
+                                <?php echo e(__('tasks.tasks')); ?>
+
+                            </div>
+                            
+                            <!-- Pagination Links -->
+                            <div class="flex items-center gap-2">
+                                <?php echo e($tasks->links()); ?>
+
+                            </div>
+                            
+                            <!-- Per Page Selector -->
+                            <div class="flex items-center gap-2">
+                                <label class="text-sm text-gray-600 font-bold"><?php echo e(__('tasks.show')); ?>:</label>
+                                <select wire:model.live="perPage" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-bold focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="50">50</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
 
         

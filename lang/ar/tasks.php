@@ -177,4 +177,10 @@ return [
     'add_subtask' => 'إضافة مهمة فرعية',
     'subtask_title' => 'عنوان المهمة الفرعية',
     'add_task' => 'إضافة المهمة',
+    
+    // Pagination
+    'showing' => 'عرض',
+    'of' => 'من أصل',
+    'tasks' => 'مهمة',
+    'show' => 'عرض',
 ];
