@@ -231,6 +231,40 @@ if (isset($__slots)) unset($__slots);
                         <i class="fa-solid fa-star text-3xl text-orange-500 opacity-20"></i>
                     </div>
                 </div>
+                
+                
+                <div class="stat-card border-<?php echo e(app()->getLocale() == 'ar' ? 'r' : 'l'); ?>-4 border-red-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-600 mb-1"><?php echo e(__('attendance.total_late_time')); ?></p>
+                            <p class="text-xl font-bold text-red-600"><?php echo e(floor($monthStats['total_late_minutes'] / 60)); ?>h <?php echo e($monthStats['total_late_minutes'] % 60); ?>m</p>
+                            <p class="text-[10px] text-gray-500 mt-1"><?php echo e($monthStats['late_days_count']); ?> <?php echo e(__('attendance.days')); ?></p>
+                        </div>
+                        <i class="fa-solid fa-hourglass-half text-3xl text-red-500 opacity-20"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card border-<?php echo e(app()->getLocale() == 'ar' ? 'r' : 'l'); ?>-4 border-yellow-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-600 mb-1"><?php echo e(__('attendance.total_early_leave')); ?></p>
+                            <p class="text-xl font-bold text-yellow-600"><?php echo e(floor($monthStats['total_early_leave_minutes'] / 60)); ?>h <?php echo e($monthStats['total_early_leave_minutes'] % 60); ?>m</p>
+                            <p class="text-[10px] text-gray-500 mt-1"><?php echo e($monthStats['early_leave_days_count']); ?> <?php echo e(__('attendance.days')); ?></p>
+                        </div>
+                        <i class="fa-solid fa-door-open text-3xl text-yellow-500 opacity-20"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card border-<?php echo e(app()->getLocale() == 'ar' ? 'r' : 'l'); ?>-4 border-teal-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-600 mb-1"><?php echo e(__('attendance.total_overtime')); ?></p>
+                            <p class="text-xl font-bold text-teal-600"><?php echo e(number_format($monthStats['total_overtime_hours'], 1)); ?>h</p>
+                            <p class="text-[10px] text-gray-500 mt-1"><?php echo e($monthStats['overtime_days_count']); ?> <?php echo e(__('attendance.days')); ?></p>
+                        </div>
+                        <i class="fa-solid fa-clock-rotate-left text-3xl text-teal-500 opacity-20"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -253,6 +287,7 @@ if (isset($__slots)) unset($__slots);
                         <th class="text-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> py-3 px-4 font-semibold text-gray-700 text-sm"><?php echo e(__('attendance.check_in_time')); ?></th>
                         <th class="text-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> py-3 px-4 font-semibold text-gray-700 text-sm"><?php echo e(__('attendance.check_out_time')); ?></th>
                         <th class="text-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> py-3 px-4 font-semibold text-gray-700 text-sm"><?php echo e(__('attendance.hours_worked')); ?></th>
+                        <th class="text-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> py-3 px-4 font-semibold text-gray-700 text-sm"><?php echo e(__('attendance.metrics')); ?></th>
                         <th class="text-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> py-3 px-4 font-semibold text-gray-700 text-sm"><?php echo e(__('attendance.status')); ?></th>
                     </tr>
                 </thead>
@@ -282,6 +317,46 @@ if (isset($__slots)) unset($__slots);
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             </td>
                             <td class="py-3 px-4">
+                                <div class="flex flex-wrap gap-1">
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($record->is_absent): ?>
+                                        <span class="inline-flex items-center gap-1 px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-semibold">
+                                            <i class="fa-solid fa-user-slash"></i>
+                                            <?php echo e(__('attendance.absent')); ?>
+
+                                        </span>
+                                    <?php else: ?>
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($record->is_late): ?>
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold" title="<?php echo e(__('attendance.late_by')); ?> <?php echo e($record->late_minutes); ?> <?php echo e(__('attendance.minutes')); ?>">
+                                                <i class="fa-solid fa-clock"></i>
+                                                <?php echo e(__('attendance.late')); ?> (<?php echo e($record->late_minutes); ?><?php echo e(__('attendance.min')); ?>)
+                                            </span>
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                        
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($record->is_early_leave): ?>
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-semibold" title="<?php echo e(__('attendance.early_leave_by')); ?> <?php echo e($record->early_leave_minutes); ?> <?php echo e(__('attendance.minutes')); ?>">
+                                                <i class="fa-solid fa-door-open"></i>
+                                                <?php echo e(__('attendance.early')); ?> (<?php echo e($record->early_leave_minutes); ?><?php echo e(__('attendance.min')); ?>)
+                                            </span>
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                        
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($record->has_overtime): ?>
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold" title="<?php echo e(__('attendance.overtime_hours')); ?>: <?php echo e(number_format($record->overtime_hours, 2)); ?>">
+                                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                                <?php echo e(__('attendance.overtime')); ?> (<?php echo e(number_format($record->overtime_hours, 1)); ?>h)
+                                            </span>
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                        
+                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$record->is_late && !$record->is_early_leave && !$record->has_overtime && !$record->is_absent): ?>
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+                                                <i class="fa-solid fa-check"></i>
+                                                <?php echo e(__('attendance.on_time')); ?>
+
+                                            </span>
+                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
                                 <span class="status-badge status-<?php echo e($record->status); ?>">
                                     <?php echo e(__('attendance.' . $record->status)); ?>
 
@@ -290,7 +365,7 @@ if (isset($__slots)) unset($__slots);
                         </tr>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                         <tr>
-                            <td colspan="5" class="py-12 text-center text-gray-400">
+                            <td colspan="6" class="py-12 text-center text-gray-400">
                                 <i class="fa-solid fa-calendar-xmark text-4xl mb-3 opacity-20"></i>
                                 <p><?php echo e(__('attendance.no_records')); ?></p>
                             </td>

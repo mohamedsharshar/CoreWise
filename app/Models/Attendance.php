@@ -25,6 +25,13 @@ class Attendance extends Model
         'check_out_longitude',
         'work_location_id',
         'notes',
+        'late_minutes',
+        'early_leave_minutes',
+        'overtime_hours',
+        'is_absent',
+        'is_late',
+        'is_early_leave',
+        'has_overtime',
     ];
 
     protected $casts = [
@@ -36,6 +43,11 @@ class Attendance extends Model
         'check_in_longitude' => 'decimal:8',
         'check_out_latitude' => 'decimal:8',
         'check_out_longitude' => 'decimal:8',
+        'overtime_hours' => 'decimal:2',
+        'is_absent' => 'boolean',
+        'is_late' => 'boolean',
+        'is_early_leave' => 'boolean',
+        'has_overtime' => 'boolean',
     ];
 
     public function user(): BelongsTo
@@ -58,6 +70,114 @@ class Attendance extends Model
             $checkOut = Carbon::parse($this->check_out_time);
             $this->total_hours = $checkOut->diffInMinutes($checkIn) / 60;
         }
+    }
+
+    /**
+     * Calculate all attendance metrics (Rules Engine)
+     */
+    public function calculateAttendanceMetrics(): void
+    {
+        // Get user's work schedule for this day
+        $dayOfWeek = $this->date->dayOfWeek; // 0 = Sunday, 6 = Saturday
+        $schedule = WorkSchedule::where('user_id', $this->user_id)
+            ->where('day_of_week', $dayOfWeek)
+            ->first();
+
+        // If no schedule or not a working day, mark as absent
+        if (!$schedule || !$schedule->is_working_day) {
+            $this->is_absent = !$this->check_in_time;
+            $this->calculateTotalHours();
+            return;
+        }
+
+        // Get grace period from settings (default 15 minutes)
+        $gracePeriod = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
+
+        // Parse shift times
+        $shiftStart = Carbon::parse($this->date->format('Y-m-d') . ' ' . $schedule->start_time);
+        $shiftEnd = Carbon::parse($this->date->format('Y-m-d') . ' ' . $schedule->end_time);
+        
+        // Handle overnight shifts
+        if ($shiftEnd->lt($shiftStart)) {
+            $shiftEnd->addDay();
+        }
+
+        // Calculate expected shift hours
+        $expectedHours = $shiftEnd->diffInMinutes($shiftStart) / 60;
+
+        // 1. Check for Absence
+        if (!$this->check_in_time) {
+            $this->is_absent = true;
+            $this->is_late = false;
+            $this->is_early_leave = false;
+            $this->has_overtime = false;
+            $this->late_minutes = 0;
+            $this->early_leave_minutes = 0;
+            $this->overtime_hours = 0;
+            $this->total_hours = 0;
+            return;
+        }
+
+        $this->is_absent = false;
+        $checkIn = Carbon::parse($this->check_in_time);
+
+        // 2. Calculate Late Minutes
+        // Late minutes = (check_in - shift_start - grace)
+        $lateMinutes = $checkIn->diffInMinutes($shiftStart, false);
+        if ($lateMinutes > $gracePeriod) {
+            $this->is_late = true;
+            $this->late_minutes = $lateMinutes - $gracePeriod;
+        } else {
+            $this->is_late = false;
+            $this->late_minutes = 0;
+        }
+
+        // 3. Calculate Early Leave Minutes (only if checked out)
+        if ($this->check_out_time) {
+            $checkOut = Carbon::parse($this->check_out_time);
+            
+            // Early leave = (shift_end - check_out)
+            $earlyLeaveMinutes = $shiftEnd->diffInMinutes($checkOut, false);
+            if ($earlyLeaveMinutes > 0) {
+                $this->is_early_leave = true;
+                $this->early_leave_minutes = $earlyLeaveMinutes;
+            } else {
+                $this->is_early_leave = false;
+                $this->early_leave_minutes = 0;
+            }
+
+            // Calculate total hours worked
+            $this->calculateTotalHours();
+
+            // 4. Calculate Overtime
+            // Overtime = total hours worked - expected shift hours
+            if ($this->total_hours > $expectedHours) {
+                $this->has_overtime = true;
+                $this->overtime_hours = $this->total_hours - $expectedHours;
+            } else {
+                $this->has_overtime = false;
+                $this->overtime_hours = 0;
+            }
+        } else {
+            // Not checked out yet
+            $this->is_early_leave = false;
+            $this->early_leave_minutes = 0;
+            $this->has_overtime = false;
+            $this->overtime_hours = 0;
+            $this->total_hours = 0;
+        }
+    }
+
+    /**
+     * Auto-calculate metrics when checking in or out
+     */
+    public static function boot()
+    {
+        parent::boot();
+
+        static::saving(function ($attendance) {
+            $attendance->calculateAttendanceMetrics();
+        });
     }
 
     /**

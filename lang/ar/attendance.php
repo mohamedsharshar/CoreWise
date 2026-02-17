@@ -121,4 +121,20 @@ return [
     'checkout_updated_by_hr' => 'تم تحديث وقت الانصراف بواسطة HR',
     'checkout_time_updated' => 'تم تحديث وقت الانصراف بنجاح',
     'checkout_after_checkin' => 'وقت الانصراف يجب أن يكون بعد وقت الحضور',
+    
+    // Attendance Metrics
+    'metrics' => 'المقاييس',
+    'late' => 'متأخر',
+    'early' => 'مبكر',
+    'overtime' => 'وقت إضافي',
+    'on_time' => 'في الوقت',
+    'late_by' => 'متأخر بـ',
+    'early_leave_by' => 'انصراف مبكر بـ',
+    'overtime_hours' => 'ساعات إضافية',
+    'minutes' => 'دقيقة',
+    'min' => 'د',
+    'total_late_time' => 'إجمالي التأخير',
+    'total_early_leave' => 'إجمالي الانصراف المبكر',
+    'total_overtime' => 'إجمالي الوقت الإضافي',
+    'days' => 'يوم',
 ];

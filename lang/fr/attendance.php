@@ -105,4 +105,20 @@ return [
     'submitting_request' => 'Soumission de la demande',
     'leave_request_submitted' => 'Demande de congé soumise avec succès',
     'insufficient_leave_balance' => 'Solde de congé insuffisant',
+    
+    // Attendance Metrics
+    'metrics' => 'Métriques',
+    'late' => 'En retard',
+    'early' => 'Tôt',
+    'overtime' => 'Heures supplémentaires',
+    'on_time' => 'À l\'heure',
+    'late_by' => 'En retard de',
+    'early_leave_by' => 'Départ anticipé de',
+    'overtime_hours' => 'Heures supplémentaires',
+    'minutes' => 'minutes',
+    'min' => 'm',
+    'total_late_time' => 'Temps de retard total',
+    'total_early_leave' => 'Départ anticipé total',
+    'total_overtime' => 'Heures supplémentaires totales',
+    'days' => 'jours',
 ];

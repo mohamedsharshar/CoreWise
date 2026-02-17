@@ -208,6 +208,40 @@
                         <i class="fa-solid fa-star text-3xl text-orange-500 opacity-20"></i>
                     </div>
                 </div>
+                
+                {{-- New Metrics Cards --}}
+                <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-red-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-600 mb-1">{{ __('attendance.total_late_time') }}</p>
+                            <p class="text-xl font-bold text-red-600">{{ floor($monthStats['total_late_minutes'] / 60) }}h {{ $monthStats['total_late_minutes'] % 60 }}m</p>
+                            <p class="text-[10px] text-gray-500 mt-1">{{ $monthStats['late_days_count'] }} {{ __('attendance.days') }}</p>
+                        </div>
+                        <i class="fa-solid fa-hourglass-half text-3xl text-red-500 opacity-20"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-yellow-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-600 mb-1">{{ __('attendance.total_early_leave') }}</p>
+                            <p class="text-xl font-bold text-yellow-600">{{ floor($monthStats['total_early_leave_minutes'] / 60) }}h {{ $monthStats['total_early_leave_minutes'] % 60 }}m</p>
+                            <p class="text-[10px] text-gray-500 mt-1">{{ $monthStats['early_leave_days_count'] }} {{ __('attendance.days') }}</p>
+                        </div>
+                        <i class="fa-solid fa-door-open text-3xl text-yellow-500 opacity-20"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-4 border-teal-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-600 mb-1">{{ __('attendance.total_overtime') }}</p>
+                            <p class="text-xl font-bold text-teal-600">{{ number_format($monthStats['total_overtime_hours'], 1) }}h</p>
+                            <p class="text-[10px] text-gray-500 mt-1">{{ $monthStats['overtime_days_count'] }} {{ __('attendance.days') }}</p>
+                        </div>
+                        <i class="fa-solid fa-clock-rotate-left text-3xl text-teal-500 opacity-20"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -229,6 +263,7 @@
                         <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.check_in_time') }}</th>
                         <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.check_out_time') }}</th>
                         <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.hours_worked') }}</th>
+                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.metrics') }}</th>
                         <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.status') }}</th>
                     </tr>
                 </thead>
@@ -256,6 +291,44 @@
                                 @endif
                             </td>
                             <td class="py-3 px-4">
+                                <div class="flex flex-wrap gap-1">
+                                    @if($record->is_absent)
+                                        <span class="inline-flex items-center gap-1 px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-semibold">
+                                            <i class="fa-solid fa-user-slash"></i>
+                                            {{ __('attendance.absent') }}
+                                        </span>
+                                    @else
+                                        @if($record->is_late)
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold" title="{{ __('attendance.late_by') }} {{ $record->late_minutes }} {{ __('attendance.minutes') }}">
+                                                <i class="fa-solid fa-clock"></i>
+                                                {{ __('attendance.late') }} ({{ $record->late_minutes }}{{ __('attendance.min') }})
+                                            </span>
+                                        @endif
+                                        
+                                        @if($record->is_early_leave)
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-semibold" title="{{ __('attendance.early_leave_by') }} {{ $record->early_leave_minutes }} {{ __('attendance.minutes') }}">
+                                                <i class="fa-solid fa-door-open"></i>
+                                                {{ __('attendance.early') }} ({{ $record->early_leave_minutes }}{{ __('attendance.min') }})
+                                            </span>
+                                        @endif
+                                        
+                                        @if($record->has_overtime)
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold" title="{{ __('attendance.overtime_hours') }}: {{ number_format($record->overtime_hours, 2) }}">
+                                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                                {{ __('attendance.overtime') }} ({{ number_format($record->overtime_hours, 1) }}h)
+                                            </span>
+                                        @endif
+                                        
+                                        @if(!$record->is_late && !$record->is_early_leave && !$record->has_overtime && !$record->is_absent)
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+                                                <i class="fa-solid fa-check"></i>
+                                                {{ __('attendance.on_time') }}
+                                            </span>
+                                        @endif
+                                    @endif
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
                                 <span class="status-badge status-{{ $record->status }}">
                                     {{ __('attendance.' . $record->status) }}
                                 </span>
@@ -263,7 +336,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-12 text-center text-gray-400">
+                            <td colspan="6" class="py-12 text-center text-gray-400">
                                 <i class="fa-solid fa-calendar-xmark text-4xl mb-3 opacity-20"></i>
                                 <p>{{ __('attendance.no_records') }}</p>
                             </td>

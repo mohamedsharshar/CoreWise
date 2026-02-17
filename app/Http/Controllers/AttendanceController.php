@@ -356,6 +356,15 @@ class AttendanceController extends Controller
             }
         }
         
+        // Calculate new metrics
+        $totalLateMinutes = $attendances->sum('late_minutes');
+        $totalEarlyLeaveMinutes = $attendances->sum('early_leave_minutes');
+        $totalOvertimeHours = $attendances->sum('overtime_hours');
+        $lateDaysCount = $attendances->where('is_late', true)->count();
+        $earlyLeaveDaysCount = $attendances->where('is_early_leave', true)->count();
+        $overtimeDaysCount = $attendances->where('has_overtime', true)->count();
+        $absentDaysCount = $attendances->where('is_absent', true)->count();
+        
         return [
             'total_days' => $attendances->count(),
             'present_days' => $presentDays,
@@ -368,6 +377,14 @@ class AttendanceController extends Controller
             'total_logged_hours' => round($totalLoggedHours, 2),
             'total_logged_seconds' => $totalLoggedSeconds,
             'bonus_hours' => round($bonusHours, 2),
+            // New metrics
+            'total_late_minutes' => $totalLateMinutes,
+            'total_early_leave_minutes' => $totalEarlyLeaveMinutes,
+            'total_overtime_hours' => round($totalOvertimeHours, 2),
+            'late_days_count' => $lateDaysCount,
+            'early_leave_days_count' => $earlyLeaveDaysCount,
+            'overtime_days_count' => $overtimeDaysCount,
+            'absent_days_count' => $absentDaysCount,
         ];
     }
 

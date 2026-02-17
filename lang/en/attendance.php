@@ -121,4 +121,20 @@ return [
     'checkout_updated_by_hr' => 'Check-out time updated by HR',
     'checkout_time_updated' => 'Check-out time updated successfully',
     'checkout_after_checkin' => 'Check-out time must be after check-in time',
+    
+    // Attendance Metrics
+    'metrics' => 'Metrics',
+    'late' => 'Late',
+    'early' => 'Early',
+    'overtime' => 'Overtime',
+    'on_time' => 'On Time',
+    'late_by' => 'Late by',
+    'early_leave_by' => 'Early leave by',
+    'overtime_hours' => 'Overtime hours',
+    'minutes' => 'minutes',
+    'min' => 'm',
+    'total_late_time' => 'Total Late Time',
+    'total_early_leave' => 'Total Early Leave',
+    'total_overtime' => 'Total Overtime',
+    'days' => 'days',
 ];
