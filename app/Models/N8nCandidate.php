@@ -6,8 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class N8nCandidate extends Model
 {
-    protected $connection = 'n8n';
-    protected $table = 'candidates';
+    protected $table = 'n8n_candidates';
+    
+    public $timestamps = false;
     
     protected $fillable = [
         'full_name',

@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\N8n\N8nJob;
+use App\Models\N8nJob;
 use Illuminate\Database\Seeder;
 
 class N8nJobSeeder extends Seeder

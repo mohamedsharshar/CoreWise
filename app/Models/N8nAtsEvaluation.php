@@ -6,8 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class N8nAtsEvaluation extends Model
 {
-    protected $connection = 'n8n';
-    protected $table = 'ats_evaluations';
+    protected $table = 'n8n_ats_evaluations';
+    
+    public $timestamps = false;
     
     protected $fillable = [
         'application_id',
