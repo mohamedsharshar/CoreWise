@@ -91,6 +91,18 @@
                         <input type="email" name="email" id="email" required
                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                                placeholder="example@email.com">
+                        <div id="existingApplicationAlert" class="hidden mt-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-info-circle text-blue-600 mt-1"></i>
+                                <div class="flex-1">
+                                    <p class="text-sm font-bold text-blue-800 mb-1">لقد قدمت على هذه الوظيفة مسبقاً</p>
+                                    <p class="text-xs text-blue-700" id="existingApplicationMessage"></p>
+                                    <button type="button" onclick="loadExistingData()" class="mt-2 text-xs font-bold text-blue-600 hover:text-blue-800 underline">
+                                        تحميل بياناتي السابقة
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- الهاتف -->
@@ -264,6 +276,81 @@
 
     <script>
         let currentStep = 1;
+        let existingApplicationData = null;
+        
+        // التحقق من التقديم السابق عند إدخال البريد
+        document.getElementById('email').addEventListener('blur', async function() {
+            const email = this.value;
+            const position = document.querySelector('input[name="position"]').value;
+            
+            if (!email || !position) return;
+            
+            try {
+                const response = await fetch('<?php echo e(route("public.apply.check")); ?>', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: JSON.stringify({ email, position })
+                });
+                
+                const data = await response.json();
+                
+                if (data.exists) {
+                    existingApplicationData = data.application;
+                    const alert = document.getElementById('existingApplicationAlert');
+                    const message = document.getElementById('existingApplicationMessage');
+                    
+                    if (data.can_edit) {
+                        message.textContent = 'يمكنك تعديل طلبك السابق. اضغط على "تحميل بياناتي السابقة" لملء النموذج تلقائياً.';
+                        alert.classList.remove('hidden');
+                    } else {
+                        message.textContent = `طلبك في مرحلة: ${getStatusText(data.status)}. لا يمكن التعديل في هذه المرحلة.`;
+                        alert.classList.remove('hidden');
+                        alert.classList.remove('bg-blue-50', 'border-blue-200');
+                        alert.classList.add('bg-yellow-50', 'border-yellow-200');
+                        alert.querySelector('i').classList.remove('text-blue-600');
+                        alert.querySelector('i').classList.add('text-yellow-600');
+                        alert.querySelector('p').classList.remove('text-blue-800');
+                        alert.querySelector('p').classList.add('text-yellow-800');
+                        alert.querySelector('button').classList.add('hidden');
+                    }
+                } else {
+                    document.getElementById('existingApplicationAlert').classList.add('hidden');
+                }
+            } catch (error) {
+                console.error('Error checking application:', error);
+            }
+        });
+        
+        // تحميل البيانات السابقة
+        function loadExistingData() {
+            if (!existingApplicationData) return;
+            
+            document.getElementById('name').value = existingApplicationData.name;
+            document.getElementById('email').value = existingApplicationData.email;
+            document.getElementById('phone').value = existingApplicationData.phone;
+            document.getElementById('cover_letter').value = existingApplicationData.cover_letter || '';
+            
+            showToast('success', 'تم التحميل', 'تم تحميل بياناتك السابقة بنجاح. يمكنك تعديلها الآن.');
+            
+            // إخفاء التنبيه
+            document.getElementById('existingApplicationAlert').classList.add('hidden');
+        }
+        
+        // الحصول على نص الحالة بالعربي
+        function getStatusText(status) {
+            const statuses = {
+                'new': 'جديد',
+                'reviewing': 'قيد المراجعة',
+                'shortlisted': 'القائمة المختصرة',
+                'interview': 'مقابلة',
+                'rejected': 'مرفوض',
+                'hired': 'تم التوظيف'
+            };
+            return statuses[status] || status;
+        }
         
         // Step Navigation
         function nextStep(step) {

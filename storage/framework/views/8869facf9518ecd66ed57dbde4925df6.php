@@ -73,6 +73,61 @@
     <div class="ats-content-card">
         <div class="ats-page-header">
             <div class="ats-page-title-area">
+                <h3 class="ats-page-title">الوظائف المتاحة</h3>
+                <p class="ats-page-breadcrumb">إدارة الوظائف المعلنة</p>
+            </div>
+        </div>
+
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($jobs->count() > 0): ?>
+        <div class="jobs-grid">
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $jobs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $job): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
+            <div class="job-card">
+                <div class="job-header">
+                    <h4 class="job-title"><?php echo e($job->title); ?></h4>
+                    <span class="job-badge">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <?php echo e($job->type ?? 'دوام كامل'); ?>
+
+                    </span>
+                </div>
+                <p class="job-description"><?php echo e(Str::limit($job->description, 100)); ?></p>
+                <div class="job-footer">
+                    <div class="job-stats">
+                        <span class="job-stat">
+                            <i class="fa-solid fa-users"></i>
+                            <?php echo e(\App\Models\Applicant::where('position', $job->title)->count()); ?> متقدم
+                        </span>
+                        <span class="job-stat">
+                            <i class="fa-solid fa-calendar"></i>
+                            <?php echo e($job->created_at->diffForHumans()); ?>
+
+                        </span>
+                    </div>
+                    <a href="<?php echo e(route('careers.job', $job->id)); ?>" target="_blank" class="job-view-btn">
+                        <i class="fa-solid fa-external-link"></i>
+                        عرض
+                    </a>
+                </div>
+            </div>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+        </div>
+        <?php else: ?>
+        <div class="ats-empty-state" style="padding: 3rem 2rem;">
+            <div class="ats-empty-content">
+                <div class="ats-empty-icon">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+                <p class="ats-empty-title">لا توجد وظائف متاحة</p>
+                <p class="ats-empty-subtitle">لم يتم إضافة أي وظائف بعد</p>
+            </div>
+        </div>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    </div>
+
+    
+    <div class="ats-content-card">
+        <div class="ats-page-header">
+            <div class="ats-page-title-area">
                 <h3 class="ats-page-title">قائمة المتقدمين</h3>
                 <p class="ats-page-breadcrumb">إدارة وتتبع جميع طلبات التوظيف</p>
             </div>
@@ -1060,6 +1115,115 @@
     .ats-cancel-btn:hover {
         background: #e5e7eb;
         color: #374151;
+    }
+
+    /* ===== Jobs Grid ===== */
+    .jobs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+    }
+
+    .job-card {
+        background: #ffffff;
+        border: 1.5px solid #e8ecef;
+        border-radius: 16px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .job-card:hover {
+        border-color: #00838f;
+        box-shadow: 0 8px 24px rgba(0, 131, 143, 0.1);
+        transform: translateY(-3px);
+    }
+
+    .job-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .job-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin: 0;
+        flex: 1;
+    }
+
+    .job-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        color: #1e40af;
+        border: 1px solid #93c5fd;
+        white-space: nowrap;
+    }
+
+    .job-description {
+        font-size: 0.85rem;
+        color: #6b7280;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .job-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #f3f4f6;
+    }
+
+    .job-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .job-stat {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        color: #6b7280;
+    }
+
+    .job-stat i {
+        color: #00838f;
+        font-size: 0.7rem;
+    }
+
+    .job-view-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #00838f, #00695c);
+        color: #ffffff;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 131, 143, 0.2);
+    }
+
+    .job-view-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 131, 143, 0.3);
     }
 
     /* ===== Responsive ===== */

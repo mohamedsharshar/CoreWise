@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Applicant;
+use App\Models\N8n\N8nJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -31,7 +32,10 @@ class AtsController extends Controller
             'avg_score' => Applicant::where('company_id', $companyId)->avg('ai_score') ?? 0,
         ];
         
-        return view('hr.ats.index', compact('applicants', 'stats'));
+        // جلب الوظائف المتاحة
+        $jobs = N8nJob::orderBy('created_at', 'desc')->get();
+        
+        return view('hr.ats.index', compact('applicants', 'stats', 'jobs'));
     }
 
     /**

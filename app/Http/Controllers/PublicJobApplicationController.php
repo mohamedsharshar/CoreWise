@@ -50,20 +50,30 @@ class PublicJobApplicationController extends Controller
     /**
      * عرض نموذج التقديم لوظيفة محددة
      */
-    public function showApplicationForm($jobId)
+    public function showApplicationForm($jobId, Request $request)
     {
         try {
             $job = N8nJob::findOrFail($jobId);
             $company = Company::first();
             
-            // التحقق من التقديم المسبق
+            // التحقق من التقديم المسبق باستخدام البريد من الـ session أو query parameter
             $existingApplication = null;
             $canEdit = false;
+            $email = $request->query('email');
             
-            // البحث عن طلب سابق بنفس البريد (سيتم التحقق من البريد في الفورم)
-            // هنا نعرض الفورم فقط ونتحقق عند الإرسال
+            if ($email) {
+                $existingApplication = Applicant::where('email', $email)
+                    ->where('position', $job->title)
+                    ->first();
+                    
+                if ($existingApplication) {
+                    // التحقق من إمكانية التعديل
+                    $editableStatuses = ['new', 'pending', 'under_review', 'reviewing'];
+                    $canEdit = in_array($existingApplication->status, $editableStatuses);
+                }
+            }
             
-            return view('public.apply', compact('job', 'company'));
+            return view('public.apply', compact('job', 'company', 'existingApplication', 'canEdit'));
         } catch (\Exception $e) {
             Log::error('Error loading application form: ' . $e->getMessage());
             return redirect()->route('careers.index')->with('error', 'الوظيفة غير موجودة');
@@ -237,6 +247,40 @@ class PublicJobApplicationController extends Controller
                 'error' => config('app.debug') ? $e->getMessage() : null,
             ], 500);
         }
+    }
+
+    /**
+     * التحقق من التقديم السابق
+     */
+    public function checkExistingApplication(Request $request)
+    {
+        $email = $request->input('email');
+        $position = $request->input('position');
+        
+        $existingApplication = Applicant::where('email', $email)
+            ->where('position', $position)
+            ->first();
+            
+        if ($existingApplication) {
+            $editableStatuses = ['new', 'pending', 'under_review', 'reviewing'];
+            $canEdit = in_array($existingApplication->status, $editableStatuses);
+            
+            return response()->json([
+                'exists' => true,
+                'can_edit' => $canEdit,
+                'status' => $existingApplication->status,
+                'application' => [
+                    'name' => $existingApplication->name,
+                    'email' => $existingApplication->email,
+                    'phone' => $existingApplication->phone,
+                    'cover_letter' => $existingApplication->cover_letter,
+                    'resume_name' => $existingApplication->resume_path ? basename($existingApplication->resume_path) : null,
+                    'applied_at' => $existingApplication->applied_at->format('Y-m-d'),
+                ],
+            ]);
+        }
+        
+        return response()->json(['exists' => false]);
     }
 
     /**

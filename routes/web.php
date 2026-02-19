@@ -70,6 +70,7 @@ Route::get('/careers', [\App\Http\Controllers\PublicJobApplicationController::cl
 Route::get('/careers/job/{id}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showJob'])->name('careers.job');
 Route::get('/careers/apply/{jobId}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showApplicationForm'])->name('public.apply');
 Route::post('/careers/apply', [\App\Http\Controllers\PublicJobApplicationController::class, 'submitApplication'])->name('public.apply.submit');
+Route::post('/careers/check-application', [\App\Http\Controllers\PublicJobApplicationController::class, 'checkExistingApplication'])->name('public.apply.check');
 Route::get('/careers/thank-you', [\App\Http\Controllers\PublicJobApplicationController::class, 'thankYou'])->name('public.apply.thanks');
 
 Route::middleware(['auth', 'verified'])->group(function () {
