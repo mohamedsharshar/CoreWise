@@ -6,13 +6,21 @@
 <?php $__env->startSection('content'); ?>
     <div class="space-y-6">
 
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($salary): ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($displayData): ?>
                 
-                <div class="bg-gradient-to-br from-teal-500 to-teal-700 rounded-2xl shadow-xl p-8 mb-8 text-white">
+                <div style="background-color: #0A6270;" class="rounded-2xl shadow-xl p-8 mb-8 text-white">
                     <div class="flex items-center justify-between mb-6">
                         <div>
-                            <p class="text-teal-100 text-sm font-medium"><?php echo e(__('payroll.current_salary')); ?></p>
-                            <h2 class="text-4xl font-bold mt-2"><?php echo e(number_format($salary->net_salary, 2)); ?> <?php echo e($salary->currency); ?></h2>
+                            <p class="text-white/80 text-sm font-medium">
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($latestPayslip): ?>
+                                    <?php echo e(__('payroll.latest_payslip')); ?> - <?php echo e($latestPayslip->payrollRun->period); ?>
+
+                                <?php else: ?>
+                                    <?php echo e(__('payroll.current_salary')); ?>
+
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                            </p>
+                            <h2 class="text-4xl font-bold mt-2"><?php echo e(number_format($displayData->net_salary, 2)); ?> <?php echo e($displayData->currency ?? 'EGP'); ?></h2>
                         </div>
                         <div class="bg-white/20 backdrop-blur-sm rounded-full p-4">
                             <i class="fa-solid fa-wallet text-4xl"></i>
@@ -21,16 +29,16 @@
                     
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
                         <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-                            <p class="text-teal-100 text-xs font-medium"><?php echo e(__('payroll.basic_salary')); ?></p>
-                            <p class="text-2xl font-bold mt-1"><?php echo e(number_format($salary->basic_salary, 2)); ?></p>
+                            <p class="text-white/80 text-xs font-medium"><?php echo e(__('payroll.basic_salary')); ?></p>
+                            <p class="text-2xl font-bold mt-1"><?php echo e(number_format($displayData->basic_salary, 2)); ?></p>
                         </div>
                         <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-                            <p class="text-teal-100 text-xs font-medium"><?php echo e(__('payroll.allowances')); ?></p>
-                            <p class="text-2xl font-bold mt-1 text-green-300">+<?php echo e(number_format($salary->total_allowances, 2)); ?></p>
+                            <p class="text-white/80 text-xs font-medium"><?php echo e(__('payroll.allowances')); ?></p>
+                            <p class="text-2xl font-bold mt-1 text-green-300">+<?php echo e(number_format($displayData->total_allowances, 2)); ?></p>
                         </div>
                         <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-                            <p class="text-teal-100 text-xs font-medium"><?php echo e(__('payroll.deductions')); ?></p>
-                            <p class="text-2xl font-bold mt-1 text-red-300">-<?php echo e(number_format($salary->total_deductions + $salary->income_tax + $salary->social_insurance, 2)); ?></p>
+                            <p class="text-white/80 text-xs font-medium"><?php echo e(__('payroll.deductions')); ?></p>
+                            <p class="text-2xl font-bold mt-1 text-red-300">-<?php echo e(number_format(($displayData->total_deductions ?? 0) + ($displayData->income_tax ?? 0) + ($displayData->social_insurance ?? 0), 2)); ?></p>
                         </div>
                     </div>
                 </div>
@@ -47,15 +55,15 @@
                         <div class="space-y-3">
                             <div class="flex justify-between items-center py-2 border-b border-gray-100">
                                 <span class="text-gray-600"><?php echo e(__('payroll.basic_salary')); ?></span>
-                                <span class="font-semibold text-gray-900"><?php echo e(number_format($salary->basic_salary, 2)); ?></span>
+                                <span class="font-semibold text-gray-900"><?php echo e(number_format($displayData->basic_salary, 2)); ?></span>
                             </div>
                             <div class="flex justify-between items-center py-2 border-b border-gray-100">
                                 <span class="text-gray-600"><?php echo e(__('payroll.allowances')); ?></span>
-                                <span class="font-semibold text-green-600"><?php echo e(number_format($salary->total_allowances, 2)); ?></span>
+                                <span class="font-semibold text-green-600"><?php echo e(number_format($displayData->total_allowances, 2)); ?></span>
                             </div>
                             <div class="flex justify-between items-center py-3 bg-green-50 rounded-lg px-3">
                                 <span class="font-bold text-gray-900"><?php echo e(__('payroll.gross_salary')); ?></span>
-                                <span class="font-bold text-green-600 text-lg"><?php echo e(number_format($salary->gross_salary, 2)); ?></span>
+                                <span class="font-bold text-green-600 text-lg"><?php echo e(number_format($displayData->gross_salary ?? ($displayData->basic_salary + $displayData->total_allowances), 2)); ?></span>
                             </div>
                         </div>
                     </div>
@@ -70,19 +78,19 @@
                         <div class="space-y-3">
                             <div class="flex justify-between items-center py-2 border-b border-gray-100">
                                 <span class="text-gray-600"><?php echo e(__('payroll.income_tax')); ?></span>
-                                <span class="font-semibold text-red-600"><?php echo e(number_format($salary->income_tax, 2)); ?></span>
+                                <span class="font-semibold text-red-600"><?php echo e(number_format($displayData->income_tax ?? 0, 2)); ?></span>
                             </div>
                             <div class="flex justify-between items-center py-2 border-b border-gray-100">
                                 <span class="text-gray-600"><?php echo e(__('payroll.social_insurance')); ?></span>
-                                <span class="font-semibold text-red-600"><?php echo e(number_format($salary->social_insurance, 2)); ?></span>
+                                <span class="font-semibold text-red-600"><?php echo e(number_format($displayData->social_insurance ?? 0, 2)); ?></span>
                             </div>
                             <div class="flex justify-between items-center py-2 border-b border-gray-100">
                                 <span class="text-gray-600"><?php echo e(__('payroll.deductions')); ?></span>
-                                <span class="font-semibold text-red-600"><?php echo e(number_format($salary->total_deductions, 2)); ?></span>
+                                <span class="font-semibold text-red-600"><?php echo e(number_format($displayData->total_deductions ?? 0, 2)); ?></span>
                             </div>
-                            <div class="flex justify-between items-center py-3 bg-teal-50 rounded-lg px-3">
+                            <div class="flex justify-between items-center py-3 rounded-lg px-3" style="background-color: rgba(10, 98, 112, 0.1);">
                                 <span class="font-bold text-gray-900"><?php echo e(__('payroll.net_salary')); ?></span>
-                                <span class="font-bold text-teal-600 text-lg"><?php echo e(number_format($salary->net_salary, 2)); ?></span>
+                                <span class="font-bold text-lg" style="color: #0A6270;"><?php echo e(number_format($displayData->net_salary, 2)); ?></span>
                             </div>
                         </div>
                     </div>

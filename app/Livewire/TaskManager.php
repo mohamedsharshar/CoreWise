@@ -27,6 +27,16 @@ class TaskManager extends Component
     public $actualHours;
     public $newComment = '';
 
+    // Task CRUD properties
+    public $showCreateModal = false;
+    public $showEditModal = false;
+    public $taskTitle = '';
+    public $taskDescription = '';
+    public $taskPriority = 'medium';
+    public $taskDueDate = '';
+    public $taskAssignedTo = null;
+    public $editingTaskId = null;
+
     // Timer
     public $timerRunning = false;
     public $timerSeconds = 0;
@@ -514,6 +524,130 @@ class TaskManager extends Component
         
         session()->flash('success', 'تم حذف المهمة بنجاح');
         $this->dispatch('refreshTasks');
+    }
+
+    // Create Task Methods
+    public function openCreateModal()
+    {
+        $this->resetTaskForm();
+        $this->showCreateModal = true;
+    }
+
+    public function closeCreateModal()
+    {
+        $this->showCreateModal = false;
+        $this->resetTaskForm();
+    }
+
+    public function createTask()
+    {
+        // Check if user is HR
+        if (!auth()->user()->hasRole('hr')) {
+            session()->flash('error', 'غير مصرح لك بإنشاء المهام');
+            return;
+        }
+
+        $this->validate([
+            'taskTitle' => 'required|string|min:3|max:255',
+            'taskDescription' => 'nullable|string|max:1000',
+            'taskPriority' => 'required|in:low,medium,high',
+            'taskDueDate' => 'required|date|after:today',
+            'taskAssignedTo' => 'required|exists:users,id',
+        ], [
+            'taskTitle.required' => 'عنوان المهمة مطلوب',
+            'taskTitle.min' => 'يجب أن يكون العنوان على الأقل 3 أحرف',
+            'taskDueDate.required' => 'تاريخ الاستحقاق مطلوب',
+            'taskDueDate.after' => 'يجب أن يكون تاريخ الاستحقاق في المستقبل',
+            'taskAssignedTo.required' => 'يجب اختيار موظف',
+        ]);
+
+        Task::create([
+            'title' => $this->taskTitle,
+            'description' => $this->taskDescription,
+            'priority' => $this->taskPriority,
+            'due_date' => $this->taskDueDate,
+            'assigned_to' => $this->taskAssignedTo,
+            'assigned_by' => auth()->id(),
+            'status' => 'todo',
+            'progress' => 0,
+        ]);
+
+        $this->closeCreateModal();
+        session()->flash('success', 'تم إنشاء المهمة بنجاح');
+        $this->dispatch('refreshTasks');
+    }
+
+    // Edit Task Methods
+    public function openEditModal($taskId)
+    {
+        // Check if user is HR
+        if (!auth()->user()->hasRole('hr')) {
+            session()->flash('error', 'غير مصرح لك بتعديل المهام');
+            return;
+        }
+
+        $task = Task::findOrFail($taskId);
+        
+        $this->editingTaskId = $task->id;
+        $this->taskTitle = $task->title;
+        $this->taskDescription = $task->description;
+        $this->taskPriority = $task->priority;
+        $this->taskDueDate = $task->due_date ? $task->due_date->format('Y-m-d') : '';
+        $this->taskAssignedTo = $task->assigned_to;
+        
+        $this->showEditModal = true;
+    }
+
+    public function closeEditModal()
+    {
+        $this->showEditModal = false;
+        $this->resetTaskForm();
+    }
+
+    public function updateTask()
+    {
+        // Check if user is HR
+        if (!auth()->user()->hasRole('hr')) {
+            session()->flash('error', 'غير مصرح لك بتعديل المهام');
+            return;
+        }
+
+        $this->validate([
+            'taskTitle' => 'required|string|min:3|max:255',
+            'taskDescription' => 'nullable|string|max:1000',
+            'taskPriority' => 'required|in:low,medium,high',
+            'taskDueDate' => 'required|date',
+            'taskAssignedTo' => 'required|exists:users,id',
+        ], [
+            'taskTitle.required' => 'عنوان المهمة مطلوب',
+            'taskTitle.min' => 'يجب أن يكون العنوان على الأقل 3 أحرف',
+            'taskDueDate.required' => 'تاريخ الاستحقاق مطلوب',
+            'taskAssignedTo.required' => 'يجب اختيار موظف',
+        ]);
+
+        $task = Task::findOrFail($this->editingTaskId);
+        
+        $task->update([
+            'title' => $this->taskTitle,
+            'description' => $this->taskDescription,
+            'priority' => $this->taskPriority,
+            'due_date' => $this->taskDueDate,
+            'assigned_to' => $this->taskAssignedTo,
+        ]);
+
+        $this->closeEditModal();
+        session()->flash('success', 'تم تحديث المهمة بنجاح');
+        $this->dispatch('refreshTasks');
+    }
+
+    private function resetTaskForm()
+    {
+        $this->taskTitle = '';
+        $this->taskDescription = '';
+        $this->taskPriority = 'medium';
+        $this->taskDueDate = '';
+        $this->taskAssignedTo = null;
+        $this->editingTaskId = null;
     }
 
     public function changePerPage($value)

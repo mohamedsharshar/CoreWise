@@ -72,10 +72,10 @@
                     <div class="flex flex-wrap items-center gap-3">
                         {{-- Add Task Button - HR Only --}}
                         @if($isHR)
-                            <a href="{{ route('tasks.create') }}" class="bg-[#00838f] hover:bg-[#006064] text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                            <button wire:click="openCreateModal" class="bg-[#00838f] hover:bg-[#006064] text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 shadow-sm">
                                 <i class="fa-solid fa-plus"></i>
                                 {{ __('tasks.add_task') }}
-                            </a>
+                            </button>
                         @endif
                         
                         {{-- Status Filter --}}
@@ -283,9 +283,9 @@
                                     
                                     {{-- HR Only Actions --}}
                                     @if($isHR)
-                                        <a href="{{ route('tasks.edit', $task->id) }}" class="text-blue-500 text-xs font-bold hover:bg-blue-50 px-2 py-1 rounded" title="{{ __('tasks.edit') }}">
+                                        <button wire:click="openEditModal({{ $task->id }})" class="text-blue-500 text-xs font-bold hover:bg-blue-50 px-2 py-1 rounded" title="{{ __('tasks.edit') }}">
                                             <i class="fa-solid fa-pen"></i>
-                                        </a>
+                                        </button>
                                         <button wire:click="deleteTask({{ $task->id }})" wire:confirm="{{ __('tasks.confirm_delete') }}" class="text-red-500 text-xs font-bold hover:bg-red-50 px-2 py-1 rounded" title="{{ __('tasks.delete') }}">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
@@ -951,3 +951,172 @@
 </div>
 
 
+
+
+    {{-- Create Task Modal --}}
+    @if($showCreateModal)
+        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            {{-- Backdrop --}}
+            <div class="absolute inset-0 bg-black/70" wire:click="closeCreateModal"></div>
+
+            {{-- Modal Content --}}
+            <div class="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden z-10">
+                {{-- Header --}}
+                <div class="p-5 border-b border-gray-200" style="background-color: #0A6270;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-plus-circle text-2xl text-white"></i>
+                            <h3 class="text-xl font-bold text-white">{{ __('tasks.add_task') }}</h3>
+                        </div>
+                        <button wire:click="closeCreateModal" class="text-white hover:text-gray-200 transition">
+                            <i class="fa-solid fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Body --}}
+                <div class="p-6 space-y-5 bg-white max-h-[70vh] overflow-y-auto">
+                    {{-- Title --}}
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.task_title') }} <span class="text-red-500">*</span></label>
+                        <input type="text" wire:model="taskTitle" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]" placeholder="{{ __('tasks.enter_task_title') }}">
+                        @error('taskTitle') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                    </div>
+
+                    {{-- Description --}}
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.description') }}</label>
+                        <textarea wire:model="taskDescription" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]" placeholder="{{ __('tasks.enter_description') }}"></textarea>
+                        @error('taskDescription') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                    </div>
+
+                    {{-- Priority & Due Date --}}
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.priority') }} <span class="text-red-500">*</span></label>
+                            <select wire:model="taskPriority" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]">
+                                <option value="low">🟢 {{ __('tasks.low') }}</option>
+                                <option value="medium">🟡 {{ __('tasks.medium') }}</option>
+                                <option value="high">🟠 {{ __('tasks.high') }}</option>
+                                <option value="urgent">🔴 {{ __('tasks.urgent') }}</option>
+                            </select>
+                            @error('taskPriority') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.due_date') }} <span class="text-red-500">*</span></label>
+                            <input type="date" wire:model="taskDueDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]">
+                            @error('taskDueDate') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    {{-- Assign To --}}
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.assign_to') }} <span class="text-red-500">*</span></label>
+                        <select wire:model="taskAssignedTo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]">
+                            <option value="">{{ __('tasks.select_employee') }}</option>
+                            @foreach(\App\Models\User::where('company_id', auth()->user()->company_id)->orderBy('name')->get() as $user)
+                                <option value="{{ $user->id }}">{{ $user->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('taskAssignedTo') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                {{-- Footer --}}
+                <div class="p-5 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
+                    <button wire:click="closeCreateModal" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-bold hover:bg-gray-300 transition">
+                        {{ __('tasks.cancel') }}
+                    </button>
+                    <button wire:click="createTask" class="px-6 py-2 text-white rounded-lg font-bold hover:opacity-90 transition" style="background-color: #0A6270;">
+                        <i class="fa-solid fa-check mr-2"></i>
+                        {{ __('tasks.create') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Edit Task Modal --}}
+    @if($showEditModal)
+        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            {{-- Backdrop --}}
+            <div class="absolute inset-0 bg-black/70" wire:click="closeEditModal"></div>
+
+            {{-- Modal Content --}}
+            <div class="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden z-10">
+                {{-- Header --}}
+                <div class="p-5 border-b border-gray-200" style="background-color: #0A6270;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-pen text-2xl text-white"></i>
+                            <h3 class="text-xl font-bold text-white">{{ __('tasks.edit_task') }}</h3>
+                        </div>
+                        <button wire:click="closeEditModal" class="text-white hover:text-gray-200 transition">
+                            <i class="fa-solid fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Body --}}
+                <div class="p-6 space-y-5 bg-white max-h-[70vh] overflow-y-auto">
+                    {{-- Title --}}
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.task_title') }} <span class="text-red-500">*</span></label>
+                        <input type="text" wire:model="taskTitle" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]" placeholder="{{ __('tasks.enter_task_title') }}">
+                        @error('taskTitle') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                    </div>
+
+                    {{-- Description --}}
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.description') }}</label>
+                        <textarea wire:model="taskDescription" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]" placeholder="{{ __('tasks.enter_description') }}"></textarea>
+                        @error('taskDescription') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                    </div>
+
+                    {{-- Priority & Due Date --}}
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.priority') }} <span class="text-red-500">*</span></label>
+                            <select wire:model="taskPriority" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]">
+                                <option value="low">🟢 {{ __('tasks.low') }}</option>
+                                <option value="medium">🟡 {{ __('tasks.medium') }}</option>
+                                <option value="high">🟠 {{ __('tasks.high') }}</option>
+                                <option value="urgent">🔴 {{ __('tasks.urgent') }}</option>
+                            </select>
+                            @error('taskPriority') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.due_date') }} <span class="text-red-500">*</span></label>
+                            <input type="date" wire:model="taskDueDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]">
+                            @error('taskDueDate') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    {{-- Assign To --}}
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.assign_to') }} <span class="text-red-500">*</span></label>
+                        <select wire:model="taskAssignedTo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]">
+                            <option value="">{{ __('tasks.select_employee') }}</option>
+                            @foreach(\App\Models\User::where('company_id', auth()->user()->company_id)->orderBy('name')->get() as $user)
+                                <option value="{{ $user->id }}">{{ $user->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('taskAssignedTo') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                {{-- Footer --}}
+                <div class="p-5 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
+                    <button wire:click="closeEditModal" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-bold hover:bg-gray-300 transition">
+                        {{ __('tasks.cancel') }}
+                    </button>
+                    <button wire:click="updateTask" class="px-6 py-2 text-white rounded-lg font-bold hover:opacity-90 transition" style="background-color: #0A6270;">
+                        <i class="fa-solid fa-check mr-2"></i>
+                        {{ __('tasks.update') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif

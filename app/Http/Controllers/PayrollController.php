@@ -587,13 +587,19 @@ class PayrollController extends Controller
             ->latest('created_at')
             ->paginate(12);
         
-        $latestPayslip = $payslips->first();
+        $latestPayslip = Payslip::where('user_id', auth()->id())
+            ->with('payrollRun')
+            ->latest('created_at')
+            ->first();
         
         if ($latestPayslip) {
             $latestPayslip->markAsViewed();
         }
         
-        return view('payroll.index', compact('salary', 'payslips', 'latestPayslip'));
+        // Use latest payslip data if available, otherwise use salary template
+        $displayData = $latestPayslip ?? $salary;
+        
+        return view('payroll.index', compact('salary', 'payslips', 'latestPayslip', 'displayData'));
     }
     
     /**

@@ -29,30 +29,7 @@
 
         </div>
 
-        <div class="hidden sm:flex-1 sm:flex sm:gap-2 sm:items-center sm:justify-between">
-
-            <div>
-                <p class="text-sm text-gray-700 leading-5 dark:text-gray-600">
-                    <?php echo __('Showing'); ?>
-
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($paginator->firstItem()): ?>
-                        <span class="font-medium"><?php echo e($paginator->firstItem()); ?></span>
-                        <?php echo __('to'); ?>
-
-                        <span class="font-medium"><?php echo e($paginator->lastItem()); ?></span>
-                    <?php else: ?>
-                        <?php echo e($paginator->count()); ?>
-
-                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                    <?php echo __('of'); ?>
-
-                    <span class="font-medium"><?php echo e($paginator->total()); ?></span>
-                    <?php echo __('results'); ?>
-
-                </p>
-            </div>
-
-            <div>
+        <div class="hidden sm:flex sm:gap-2 sm:items-center sm:justify-end">
                 <span class="inline-flex rtl:flex-row-reverse shadow-sm rounded-md">
 
                     
@@ -115,8 +92,7 @@
                         </span>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </span>
-            </div>
         </div>
     </nav>
 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-<?php /**PATH C:\laragon\www\HR-Genie\web\vendor\laravel\framework\src\Illuminate\Pagination/resources/views/tailwind.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/vendor/pagination/tailwind.blade.php ENDPATH**/ ?>

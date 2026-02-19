@@ -41,6 +41,22 @@
     .toggle-btn.active { background: #1e293b; color: white; }
     .toggle-btn.inactive { background: transparent; color: #64748b; }
     .toggle-btn.inactive:hover { background: #f1f5f9; }
+
+    /* Custom Scrollbar */
+    .overflow-y-auto::-webkit-scrollbar {
+        width: 6px;
+    }
+    .overflow-y-auto::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+    .overflow-y-auto::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+    .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
 </style>
 @endpush
 
@@ -155,14 +171,14 @@
         <!-- COLUMN 2: Recent Activities & Tasks -->
         <div class="xl:col-span-2 space-y-6">
 
-            <div class="dash-card h-full">
+            <div class="dash-card h-full flex flex-col">
                 <div class="flex justify-between items-center mb-6">
                     <h3 class="font-bold text-gray-700">النشاطات الأخيرة</h3>
                     <span class="text-xs text-gray-500">{{ \Carbon\Carbon::today()->format('d M Y') }}</span>
                 </div>
 
                 @if($recentActivities->count() > 0)
-                <div class="space-y-6 relative border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-2 border-gray-100 {{ app()->getLocale() == 'ar' ? 'mr-2 pr-4' : 'ml-2 pl-4' }}">
+                <div class="space-y-6 relative border-{{ app()->getLocale() == 'ar' ? 'r' : 'l' }}-2 border-gray-100 {{ app()->getLocale() == 'ar' ? 'mr-2 pr-4' : 'ml-2 pl-4' }} overflow-y-auto" style="max-height: 600px; scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9;">
                     @php
                         $colors = ['teal-600', 'green-400', 'purple-400', 'orange-400', 'blue-400', 'pink-400'];
                         $colorIndex = 0;
