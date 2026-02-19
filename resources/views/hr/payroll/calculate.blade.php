@@ -4,34 +4,168 @@
 @section('page_title', __('payroll.payroll_management'))
 
 @section('content')
-    <div class="space-y-6">
-        
-        {{-- Navigation Tabs --}}
-        <div class="bg-white rounded-xl shadow-sm p-1.5 mb-8 flex flex-wrap gap-2 w-fit">
-            <a href="{{ route('hr.payroll.transactions') }}" class="flex items-center gap-2 px-6 py-2.5 {{ request()->routeIs('hr.payroll.transactions') ? 'bg-[#00838f] text-white' : 'text-gray-500 hover:bg-gray-50 hover:text-[#00838f]' }} rounded-lg font-bold text-sm shadow-sm transition">
-                <i class="fa-solid fa-money-bill-transfer"></i>
-                {{ __('payroll.financial_transactions') }}
-            </a>
-            <a href="{{ route('hr.payroll.overtime') }}" class="flex items-center gap-2 px-6 py-2.5 {{ request()->routeIs('hr.payroll.overtime') ? 'bg-[#00838f] text-white' : 'text-gray-500 hover:bg-gray-50 hover:text-[#00838f]' }} rounded-lg font-bold text-sm shadow-sm transition">
-                <i class="fa-regular fa-clock"></i>
-                {{ __('payroll.overtime_management') }}
-            </a>
-            <a href="{{ route('hr.payroll.calculate') }}" class="flex items-center gap-2 px-6 py-2.5 {{ request()->routeIs('hr.payroll.calculate') ? 'bg-[#00838f] text-white' : 'text-gray-500 hover:bg-gray-50 hover:text-[#00838f]' }} rounded-lg font-bold text-sm shadow-sm transition">
-                <i class="fa-solid fa-calculator"></i>
-                {{ __('payroll.calculate_payroll') }}
-            </a>
-            <a href="{{ route('hr.payroll.runs') }}" class="flex items-center gap-2 px-6 py-2.5 {{ request()->routeIs('hr.payroll.runs*') ? 'bg-[#00838f] text-white' : 'text-gray-500 hover:bg-gray-50 hover:text-[#00838f]' }} rounded-lg font-bold text-sm shadow-sm transition">
-                <i class="fa-solid fa-list-ul"></i>
-                {{ __('payroll.payroll_runs') }}
-            </a>
-        </div>
-        
-        {{-- Coming Soon --}}
-        <div class="bg-white rounded-xl shadow-md p-12 text-center">
-            <i class="fa-solid fa-calculator text-6xl text-teal-600 mb-4"></i>
-            <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ __('payroll.calculate_payroll') }}</h2>
-            <p class="text-gray-600">{{ __('Coming Soon') }}</p>
-        </div>
+<div class="payroll-page-wrapper">
 
+    {{-- Navigation Tabs --}}
+    @include('hr.payroll._tabs')
+
+    {{-- Page Header --}}
+    <div class="payroll-content-card">
+        <div class="payroll-page-header">
+            <div class="payroll-page-title-area">
+                <h3 class="payroll-page-title">{{ __('payroll.calculate_payroll') }}</h3>
+                <p class="payroll-page-breadcrumb">{{ __('payroll.payroll_management') }}</p>
+            </div>
+        </div>
     </div>
+
+    {{-- Coming Soon --}}
+    <div class="payroll-coming-soon-card">
+        <div class="payroll-coming-soon-icon">
+            <i class="fa-solid fa-calculator"></i>
+        </div>
+        <h2 class="payroll-coming-soon-title">{{ __('payroll.calculate_payroll') }}</h2>
+        <p class="payroll-coming-soon-text">{{ __('Coming Soon') }}</p>
+        <div class="payroll-coming-soon-dots">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+
+</div>
 @endsection
+
+@push('styles')
+<style>
+    .payroll-page-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .payroll-content-card {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e8ecef;
+        padding: 1.75rem;
+    }
+
+    .payroll-page-header {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .payroll-page-title-area {
+        text-align: right;
+    }
+
+    .payroll-page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin: 0;
+        line-height: 1.3;
+    }
+
+    .payroll-page-breadcrumb {
+        font-size: 0.82rem;
+        color: #00838f;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+
+    .payroll-coming-soon-card {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e8ecef;
+        padding: 4rem 2rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .payroll-coming-soon-icon {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #e0f7fa, #b2dfdb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        animation: iconPulse 2s ease-in-out infinite;
+    }
+
+    .payroll-coming-soon-icon i {
+        font-size: 2.5rem;
+        color: #00838f;
+    }
+
+    @keyframes iconPulse {
+
+        0%,
+        100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+    }
+
+    .payroll-coming-soon-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin: 0 0 0.5rem;
+    }
+
+    .payroll-coming-soon-text {
+        font-size: 1rem;
+        color: #6b7280;
+        margin: 0 0 1.5rem;
+        font-weight: 500;
+    }
+
+    .payroll-coming-soon-dots {
+        display: flex;
+        gap: 8px;
+    }
+
+    .payroll-coming-soon-dots span {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #00838f, #26a69a);
+        animation: dotBounce 1.4s ease-in-out infinite;
+    }
+
+    .payroll-coming-soon-dots span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .payroll-coming-soon-dots span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes dotBounce {
+
+        0%,
+        80%,
+        100% {
+            transform: scale(0.6);
+            opacity: 0.4;
+        }
+
+        40% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>
+@endpush

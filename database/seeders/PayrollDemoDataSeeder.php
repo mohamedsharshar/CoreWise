@@ -23,7 +23,7 @@ class PayrollDemoDataSeeder extends Seeder
             ['type' => 'income', 'category' => 'Bonus', 'amount' => 1000],
             ['type' => 'income', 'category' => 'Commission', 'amount' => 500],
             ['type' => 'deduction', 'category' => 'Loan Deduction', 'amount' => 300],
-            ['type' => 'income', 'category' => 'Transportation Allowance', 'amount' => 200],
+            ['type' => 'income', 'category' => 'Transportation', 'amount' => 200],
         ];
         
         foreach ($users as $user) {

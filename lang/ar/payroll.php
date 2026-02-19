@@ -164,4 +164,22 @@ return [
     'no_overtime' => 'لا توجد سجلات وقت إضافي',
     'no_runs' => 'لا توجد دورات رواتب',
     'no_employees' => 'لا يوجد موظفون',
+    
+    // Transaction Categories (الفئات)
+    'Bonus' => 'مكافأة',
+    'Commission' => 'عمولة',
+    'Transportation' => 'مواصلات',
+    'Housing' => 'سكن',
+    'Food' => 'طعام',
+    'Medical' => 'طبي',
+    'Education' => 'تعليم',
+    'Overtime' => 'وقت إضافي',
+    'Allowance' => 'بدل',
+    'Loan Deduction' => 'خصم قرض',
+    'Penalty' => 'غرامة',
+    'Late' => 'تأخير',
+    'Absent' => 'غياب',
+    'Insurance' => 'تأمين',
+    'Tax' => 'ضريبة',
+    'Other' => 'أخرى',
 ];
