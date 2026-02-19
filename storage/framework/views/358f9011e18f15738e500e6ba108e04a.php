@@ -94,10 +94,16 @@
         </a>
         
         
+        <a href="<?php echo e(route('payroll.index')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('payroll.*') && !request()->routeIs('hr.payroll.*') ? 'active' : ''); ?>" title="<?php echo e(__('payroll.my_salary')); ?>">
+            <i class="fa-solid fa-money-bill-wave text-lg"></i>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span><?php echo e(__('payroll.my_salary')); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        </a>
+        
+        
         <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('manage-payroll')): ?>
-        <a href="#" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?>" title="<?php echo e(__('dashboard.payroll')); ?>">
-            <i class="fa-solid fa-wallet text-lg"></i>
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span><?php echo e(__('dashboard.payroll')); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        <a href="<?php echo e(route('hr.payroll.transactions')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('hr.payroll.*') ? 'active' : ''); ?>" title="<?php echo e(__('payroll.payroll_management')); ?>">
+            <i class="fa-solid fa-money-check-dollar text-lg"></i>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span><?php echo e(__('payroll.payroll_management')); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </a>
         <?php endif; ?>
         

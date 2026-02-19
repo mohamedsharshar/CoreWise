@@ -93,11 +93,17 @@
             @if($isOpen)<span>{{ __('calendar.title') }}</span>@endif
         </a>
         
-        {{-- Payroll - Only for HR --}}
+        {{-- Payroll - For all employees --}}
+        <a href="{{ route('payroll.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('payroll.*') && !request()->routeIs('hr.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.my_salary') }}">
+            <i class="fa-solid fa-money-bill-wave text-lg"></i>
+            @if($isOpen)<span>{{ __('payroll.my_salary') }}</span>@endif
+        </a>
+        
+        {{-- Payroll Management - Only for HR --}}
         @can('manage-payroll')
-        <a href="#" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }}" title="{{ __('dashboard.payroll') }}">
-            <i class="fa-solid fa-wallet text-lg"></i>
-            @if($isOpen)<span>{{ __('dashboard.payroll') }}</span>@endif
+        <a href="{{ route('hr.payroll.transactions') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('hr.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.payroll_management') }}">
+            <i class="fa-solid fa-money-check-dollar text-lg"></i>
+            @if($isOpen)<span>{{ __('payroll.payroll_management') }}</span>@endif
         </a>
         @endcan
         

@@ -1,0 +1,612 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Models\EmployeeSalary;
+use App\Models\PayrollRun;
+use App\Models\Payslip;
+use App\Models\FinancialTransaction;
+use App\Models\OvertimeRecord;
+use App\Models\Attendance;
+use App\Models\CountryTaxRule;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+
+class PayrollController extends Controller
+{
+    // ==================== HR/Admin Methods ====================
+    
+    /**
+     * Show financial transactions management page
+     */
+    public function transactions(Request $request)
+    {
+        $query = FinancialTransaction::with(['user', 'creator', 'payrollRun']);
+        
+        // Filters
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->user_id);
+        }
+        
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+        
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        
+        if ($request->filled('month')) {
+            $query->whereMonth('effective_date', Carbon::parse($request->month)->month);
+            $query->whereYear('effective_date', Carbon::parse($request->month)->year);
+        }
+        
+        $perPage = $request->get('per_page', 20);
+        $transactions = $query->latest()->paginate($perPage);
+        
+        $employees = User::where('company_id', auth()->user()->company_id)
+            ->orderBy('name')
+            ->get();
+        
+        return view('hr.payroll.transactions', compact('transactions', 'employees'));
+    }
+    
+    /**
+     * Store new financial transaction
+     */
+    public function storeTransaction(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'type' => 'required|in:income,deduction',
+            'category' => 'required|string',
+            'name' => 'required|string',
+            'amount' => 'required|numeric|min:0',
+            'notes' => 'nullable|string',
+            'effective_date' => 'required|date',
+            'is_recurring' => 'boolean',
+            'is_taxable' => 'boolean',
+            'is_social_insurance' => 'boolean',
+        ]);
+        
+        $validated['created_by'] = auth()->id();
+        $validated['status'] = 'approved';
+        $validated['calculation_type'] = 'inside_payroll';
+        $validated['source'] = 'manual';
+        
+        FinancialTransaction::create($validated);
+        
+        return redirect()->back()->with('success', __('payroll.transaction_created'));
+    }
+    
+    /**
+     * Update financial transaction
+     */
+    public function updateTransaction(Request $request, $id)
+    {
+        $transaction = FinancialTransaction::findOrFail($id);
+        
+        $validated = $request->validate([
+            'amount' => 'required|numeric|min:0',
+            'notes' => 'nullable|string',
+            'effective_date' => 'required|date',
+            'is_taxable' => 'boolean',
+            'is_social_insurance' => 'boolean',
+        ]);
+        
+        $transaction->update($validated);
+        
+        return redirect()->back()->with('success', __('payroll.transaction_updated'));
+    }
+    
+    /**
+     * Delete financial transaction
+     */
+    public function deleteTransaction($id)
+    {
+        $transaction = FinancialTransaction::findOrFail($id);
+        
+        if ($transaction->payroll_run_id) {
+            return redirect()->back()->with('error', __('payroll.cannot_delete_processed'));
+        }
+        
+        $transaction->delete();
+        
+        return redirect()->back()->with('success', __('payroll.transaction_deleted'));
+    }
+    
+    /**
+     * Show overtime management page
+     */
+    public function overtime(Request $request)
+    {
+        $query = OvertimeRecord::with(['user', 'creator', 'approver']);
+        
+        // Filters
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->user_id);
+        }
+        
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        
+        if ($request->filled('month')) {
+            $query->whereMonth('date', Carbon::parse($request->month)->month);
+            $query->whereYear('date', Carbon::parse($request->month)->year);
+        }
+        
+        $perPage = $request->get('per_page', 20);
+        $overtimes = $query->latest('date')->paginate($perPage);
+        
+        $employees = User::where('company_id', auth()->user()->company_id)
+            ->orderBy('name')
+            ->get();
+        
+        return view('hr.payroll.overtime', compact('overtimes', 'employees'));
+    }
+    
+    /**
+     * Store overtime record
+     */
+    public function storeOvertime(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'date' => 'required|date',
+            'hours' => 'required|numeric|min:0',
+            'overtime_type' => 'required|in:regular,weekend,holiday',
+            'hourly_rate' => 'required|numeric|min:0',
+            'description' => 'nullable|string',
+        ]);
+        
+        $validated['created_by'] = auth()->id();
+        $validated['status'] = 'approved';
+        $validated['approved_by'] = auth()->id();
+        $validated['approved_at'] = now();
+        
+        $overtime = OvertimeRecord::create($validated);
+        $overtime->calculateAmount();
+        $overtime->save();
+        
+        return redirect()->back()->with('success', __('payroll.overtime_created'));
+    }
+    
+    /**
+     * Store batch overtime records
+     */
+    public function storeBatchOvertime(Request $request)
+    {
+        $validated = $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'exists:users,id',
+            'date' => 'required|date',
+            'hours' => 'required|numeric|min:0',
+            'overtime_type' => 'required|in:regular,weekend,holiday',
+            'hourly_rate' => 'required|numeric|min:0',
+            'description' => 'nullable|string',
+        ]);
+        
+        foreach ($validated['user_ids'] as $userId) {
+            $overtime = OvertimeRecord::create([
+                'user_id' => $userId,
+                'date' => $validated['date'],
+                'hours' => $validated['hours'],
+                'overtime_type' => $validated['overtime_type'],
+                'hourly_rate' => $validated['hourly_rate'],
+                'description' => $validated['description'],
+                'created_by' => auth()->id(),
+                'status' => 'approved',
+                'approved_by' => auth()->id(),
+                'approved_at' => now(),
+            ]);
+            
+            $overtime->calculateAmount();
+            $overtime->save();
+        }
+        
+        return redirect()->back()->with('success', __('payroll.batch_overtime_created'));
+    }
+    
+    /**
+     * Delete overtime record
+     */
+    public function deleteOvertime($id)
+    {
+        $overtime = OvertimeRecord::findOrFail($id);
+        
+        if ($overtime->processed_in_payroll) {
+            return redirect()->back()->with('error', __('payroll.cannot_delete_processed'));
+        }
+        
+        $overtime->delete();
+        
+        return redirect()->back()->with('success', __('payroll.overtime_deleted'));
+    }
+    
+    /**
+     * Show calculate payroll page
+     */
+    public function calculate()
+    {
+        $employees = User::where('company_id', auth()->user()->company_id)
+            ->with('employeeSalary')
+            ->orderBy('name')
+            ->get();
+        
+        $pendingTransactions = FinancialTransaction::where('status', 'pending')
+            ->with('user')
+            ->get();
+        
+        return view('hr.payroll.calculate', compact('employees', 'pendingTransactions'));
+    }
+    
+    /**
+     * Process payroll calculation
+     */
+    public function processCalculation(Request $request)
+    {
+        $validated = $request->validate([
+            'period' => 'required|date_format:Y-m',
+            'branch_id' => 'nullable|exists:branches,id',
+            'department' => 'nullable|string',
+            'user_ids' => 'nullable|array',
+            'user_ids.*' => 'exists:users,id',
+            'move_pending' => 'boolean',
+        ]);
+        
+        $period = $validated['period'];
+        $startDate = Carbon::parse($period)->startOfMonth();
+        $endDate = Carbon::parse($period)->endOfMonth();
+        
+        // Create payroll run
+        $payrollRun = PayrollRun::create([
+            'period' => $period,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'payment_date' => $endDate->copy()->addDay(),
+            'status' => 'draft',
+            'branch_id' => $validated['branch_id'] ?? null,
+            'department' => $validated['department'] ?? null,
+        ]);
+        
+        // Get employees
+        $query = User::where('company_id', auth()->user()->company_id)
+            ->whereHas('employeeSalary', function($q) {
+                $q->where('is_active', true);
+            });
+        
+        if (!empty($validated['user_ids'])) {
+            $query->whereIn('id', $validated['user_ids']);
+        }
+        
+        if (!empty($validated['branch_id'])) {
+            $query->where('branch_id', $validated['branch_id']);
+        }
+        
+        if (!empty($validated['department'])) {
+            $query->where('department', $validated['department']);
+        }
+        
+        $employees = $query->with('employeeSalary')->get();
+        
+        $totalGross = 0;
+        $totalNet = 0;
+        $totalTax = 0;
+        $totalInsurance = 0;
+        
+        foreach ($employees as $employee) {
+            $payslip = $this->calculateEmployeePayslip($employee, $payrollRun, $startDate, $endDate);
+            
+            $totalGross += $payslip->gross_salary;
+            $totalNet += $payslip->net_salary;
+            $totalTax += $payslip->income_tax;
+            $totalInsurance += $payslip->social_insurance;
+        }
+        
+        // Update payroll run totals
+        $payrollRun->update([
+            'total_gross' => $totalGross,
+            'total_net' => $totalNet,
+            'total_tax' => $totalTax,
+            'total_insurance' => $totalInsurance,
+            'employee_count' => $employees->count(),
+        ]);
+        
+        // Handle pending transactions
+        if ($request->move_pending) {
+            FinancialTransaction::where('status', 'pending')
+                ->update([
+                    'transaction_date' => $endDate->copy()->addMonth(),
+                ]);
+        }
+        
+        return redirect()->route('hr.payroll.runs.show', $payrollRun->id)
+            ->with('success', __('payroll.calculation_completed'));
+    }
+    
+    /**
+     * Calculate individual employee payslip
+     */
+    private function calculateEmployeePayslip($employee, $payrollRun, $startDate, $endDate)
+    {
+        $salary = $employee->employeeSalary;
+        
+        // Get attendance data
+        $attendances = Attendance::where('user_id', $employee->id)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->get();
+        
+        $workingDays = $attendances->where('status', 'present')->count();
+        $absentDays = $attendances->where('status', 'absent')->count();
+        $lateDays = $attendances->where('late_minutes', '>', 0)->count();
+        
+        // Calculate overtime
+        $overtimeRecords = OvertimeRecord::where('user_id', $employee->id)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->where('status', 'approved')
+            ->where('processed_in_payroll', false)
+            ->get();
+        
+        $overtimeHours = $overtimeRecords->sum('hours');
+        $overtimeAmount = $overtimeRecords->sum('total_amount');
+        
+        // Mark overtime as processed
+        $overtimeRecords->each(function($record) use ($payrollRun) {
+            $record->update([
+                'processed_in_payroll' => true,
+                'payroll_run_id' => $payrollRun->id,
+            ]);
+        });
+        
+        // Get financial transactions
+        $transactions = FinancialTransaction::where('user_id', $employee->id)
+            ->whereMonth('transaction_date', $startDate->month)
+            ->whereYear('transaction_date', $startDate->year)
+            ->where('status', 'approved')
+            ->where('processed_in_payroll', false)
+            ->get();
+        
+        $additionalIncome = $transactions->where('type', 'income')->sum('amount');
+        $additionalDeductions = $transactions->where('type', 'deduction')->sum('amount');
+        
+        // Mark transactions as processed
+        $transactions->each(function($transaction) use ($payrollRun) {
+            $transaction->update([
+                'processed_in_payroll' => true,
+                'payroll_run_id' => $payrollRun->id,
+            ]);
+        });
+        
+        // Calculate deductions from attendance
+        $lateDeduction = $attendances->sum('late_deduction') ?? 0;
+        $absentDeduction = $attendances->sum('absent_deduction') ?? 0;
+        
+        // Calculate gross salary
+        $basicSalary = $salary->basic_salary;
+        $totalAllowances = $salary->total_allowances + $overtimeAmount + $additionalIncome;
+        $grossSalary = $basicSalary + $totalAllowances;
+        
+        // Calculate tax and insurance
+        $incomeTax = $this->calculateIncomeTax($grossSalary, $employee->country_code ?? 'EG');
+        $socialInsurance = $this->calculateSocialInsurance($basicSalary, $employee->country_code ?? 'EG');
+        
+        // Calculate total deductions
+        $totalDeductions = $salary->total_deductions + $additionalDeductions + $lateDeduction + $absentDeduction;
+        
+        // Calculate net salary
+        $netSalary = $grossSalary - $incomeTax - $socialInsurance - $totalDeductions;
+        
+        // Create payslip
+        $payslip = Payslip::create([
+            'payroll_run_id' => $payrollRun->id,
+            'user_id' => $employee->id,
+            'employee_salary_id' => $salary->id,
+            'payslip_number' => $this->generatePayslipNumber($payrollRun, $employee),
+            'basic_salary' => $basicSalary,
+            'total_allowances' => $totalAllowances,
+            'total_deductions' => $totalDeductions,
+            'gross_salary' => $grossSalary,
+            'income_tax' => $incomeTax,
+            'social_insurance' => $socialInsurance,
+            'net_salary' => $netSalary,
+            'allowances_breakdown' => [
+                'base_allowances' => $salary->total_allowances,
+                'overtime' => $overtimeAmount,
+                'additional' => $additionalIncome,
+            ],
+            'deductions_breakdown' => [
+                'base_deductions' => $salary->total_deductions,
+                'late' => $lateDeduction,
+                'absent' => $absentDeduction,
+                'additional' => $additionalDeductions,
+            ],
+            'working_days' => $workingDays,
+            'absent_days' => $absentDays,
+            'late_days' => $lateDays,
+            'overtime_hours' => $overtimeHours,
+            'overtime_amount' => $overtimeAmount,
+            'late_deduction' => $lateDeduction,
+            'absent_deduction' => $absentDeduction,
+            'status' => 'pending',
+        ]);
+        
+        return $payslip;
+    }
+    
+    /**
+     * Calculate income tax based on country rules
+     */
+    private function calculateIncomeTax($annualIncome, $countryCode)
+    {
+        $taxRule = CountryTaxRule::where('country_code', $countryCode)->first();
+        
+        if (!$taxRule) {
+            return 0;
+        }
+        
+        $brackets = $taxRule->tax_brackets;
+        $totalTax = 0;
+        
+        foreach ($brackets as $bracket) {
+            $from = $bracket['from'];
+            $to = $bracket['to'] ?? PHP_INT_MAX;
+            $rate = $bracket['rate'];
+            
+            if ($annualIncome > $from) {
+                $taxableAmount = min($annualIncome, $to) - $from;
+                $totalTax += $taxableAmount * ($rate / 100);
+            }
+        }
+        
+        return $totalTax / 12; // Monthly tax
+    }
+    
+    /**
+     * Calculate social insurance based on country rules
+     */
+    private function calculateSocialInsurance($basicSalary, $countryCode)
+    {
+        $taxRule = CountryTaxRule::where('country_code', $countryCode)->first();
+        
+        if (!$taxRule) {
+            return 0;
+        }
+        
+        // Egypt has a maximum cap of 10,900
+        if ($countryCode === 'EG') {
+            $basicSalary = min($basicSalary, 10900);
+        }
+        
+        return $basicSalary * ($taxRule->social_insurance_employee / 100);
+    }
+    
+    /**
+     * Generate unique payslip number
+     */
+    private function generatePayslipNumber($payrollRun, $employee)
+    {
+        return sprintf(
+            'PS-%s-%05d',
+            $payrollRun->period,
+            $employee->id
+        );
+    }
+    
+    /**
+     * Show payroll runs list
+     */
+    public function runs(Request $request)
+    {
+        $query = PayrollRun::with(['approver']);
+        
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        
+        $perPage = $request->get('per_page', 20);
+        $runs = $query->latest('period')->paginate($perPage);
+        
+        return view('hr.payroll.runs', compact('runs'));
+    }
+    
+    /**
+     * Show single payroll run
+     */
+    public function showRun($id)
+    {
+        $run = PayrollRun::with(['payslips.user', 'approver'])->findOrFail($id);
+        
+        return view('hr.payroll.run-detail', compact('run'));
+    }
+    
+    /**
+     * Approve payroll run
+     */
+    public function approveRun($id)
+    {
+        $run = PayrollRun::findOrFail($id);
+        $run->approve(auth()->id());
+        
+        return redirect()->back()->with('success', __('payroll.run_approved'));
+    }
+    
+    /**
+     * Send payslips to employees
+     */
+    public function sendPayslips($id)
+    {
+        $run = PayrollRun::findOrFail($id);
+        
+        if ($run->status !== 'approved') {
+            return redirect()->back()->with('error', __('payroll.must_approve_first'));
+        }
+        
+        $run->sendPayslips();
+        
+        return redirect()->back()->with('success', __('payroll.payslips_sent'));
+    }
+    
+    /**
+     * Delete payroll run
+     */
+    public function deleteRun($id)
+    {
+        $run = PayrollRun::findOrFail($id);
+        
+        if ($run->status === 'approved') {
+            return redirect()->back()->with('error', __('payroll.cannot_delete_approved'));
+        }
+        
+        // Reset processed flags
+        FinancialTransaction::where('payroll_run_id', $id)
+            ->update(['processed_in_payroll' => false, 'payroll_run_id' => null]);
+        
+        OvertimeRecord::where('payroll_run_id', $id)
+            ->update(['processed_in_payroll' => false, 'payroll_run_id' => null]);
+        
+        $run->payslips()->delete();
+        $run->delete();
+        
+        return redirect()->route('hr.payroll.runs')->with('success', __('payroll.run_deleted'));
+    }
+    
+    // ==================== Employee Methods ====================
+    
+    /**
+     * Show employee payroll page
+     */
+    public function myPayroll()
+    {
+        $salary = auth()->user()->employeeSalary;
+        
+        $payslips = Payslip::where('user_id', auth()->id())
+            ->with('payrollRun')
+            ->latest('created_at')
+            ->paginate(12);
+        
+        $latestPayslip = $payslips->first();
+        
+        if ($latestPayslip) {
+            $latestPayslip->markAsViewed();
+        }
+        
+        return view('payroll.index', compact('salary', 'payslips', 'latestPayslip'));
+    }
+    
+    /**
+     * Show single payslip
+     */
+    public function viewPayslip($id)
+    {
+        $payslip = Payslip::where('user_id', auth()->id())
+            ->with(['payrollRun', 'user'])
+            ->findOrFail($id);
+        
+        $payslip->markAsViewed();
+        
+        return view('payroll.payslip', compact('payslip'));
+    }
+}

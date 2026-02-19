@@ -218,6 +218,36 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/notifications/{notification}/mark-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-read');
         Route::post('/notifications/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
         Route::delete('/notifications/{notification}', [\App\Http\Controllers\NotificationController::class, 'destroy'])->name('notifications.destroy');
+
+        // Payroll - Employee Routes
+        Route::get('/payroll', [\App\Http\Controllers\PayrollController::class, 'myPayroll'])->name('payroll.index');
+        Route::get('/payroll/{id}', [\App\Http\Controllers\PayrollController::class, 'viewPayslip'])->name('payroll.payslip');
+
+        // Payroll - HR/Admin Routes
+        Route::middleware(['hr.session'])->prefix('hr/payroll')->name('hr.payroll.')->group(function () {
+            // Financial Transactions
+            Route::get('/transactions', [\App\Http\Controllers\PayrollController::class, 'transactions'])->name('transactions');
+            Route::post('/transactions', [\App\Http\Controllers\PayrollController::class, 'storeTransaction'])->name('transactions.store');
+            Route::patch('/transactions/{id}', [\App\Http\Controllers\PayrollController::class, 'updateTransaction'])->name('transactions.update');
+            Route::delete('/transactions/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteTransaction'])->name('transactions.delete');
+            
+            // Overtime Management
+            Route::get('/overtime', [\App\Http\Controllers\PayrollController::class, 'overtime'])->name('overtime');
+            Route::post('/overtime', [\App\Http\Controllers\PayrollController::class, 'storeOvertime'])->name('overtime.store');
+            Route::post('/overtime/batch', [\App\Http\Controllers\PayrollController::class, 'storeBatchOvertime'])->name('overtime.batch');
+            Route::delete('/overtime/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteOvertime'])->name('overtime.delete');
+            
+            // Calculate Payroll
+            Route::get('/calculate', [\App\Http\Controllers\PayrollController::class, 'calculate'])->name('calculate');
+            Route::post('/calculate', [\App\Http\Controllers\PayrollController::class, 'processCalculation'])->name('calculate.process');
+            
+            // Payroll Runs
+            Route::get('/runs', [\App\Http\Controllers\PayrollController::class, 'runs'])->name('runs');
+            Route::get('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'showRun'])->name('runs.show');
+            Route::post('/runs/{id}/approve', [\App\Http\Controllers\PayrollController::class, 'approveRun'])->name('runs.approve');
+            Route::post('/runs/{id}/send', [\App\Http\Controllers\PayrollController::class, 'sendPayslips'])->name('runs.send');
+            Route::delete('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteRun'])->name('runs.delete');
+        });
     });
 });
 

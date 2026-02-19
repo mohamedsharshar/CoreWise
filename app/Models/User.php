@@ -174,4 +174,36 @@ class User extends Authenticatable
     {
         return $this->hasMany(ChatMessage::class, 'receiver_id');
     }
+
+    /**
+     * Get the user's salary information.
+     */
+    public function employeeSalary()
+    {
+        return $this->hasOne(EmployeeSalary::class);
+    }
+
+    /**
+     * Get the user's payslips.
+     */
+    public function payslips()
+    {
+        return $this->hasMany(Payslip::class);
+    }
+
+    /**
+     * Get the user's financial transactions.
+     */
+    public function financialTransactions()
+    {
+        return $this->hasMany(FinancialTransaction::class);
+    }
+
+    /**
+     * Get the user's overtime records.
+     */
+    public function overtimeRecords()
+    {
+        return $this->hasMany(OvertimeRecord::class);
+    }
 }
