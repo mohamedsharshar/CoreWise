@@ -7,25 +7,23 @@
     <div class="space-y-6">
         
         {{-- Navigation Tabs --}}
-        <div class="bg-white rounded-xl shadow-md p-2">
-            <div class="flex gap-2 overflow-x-auto">
-                <a href="{{ route('hr.payroll.transactions') }}" class="px-6 py-3 rounded-lg font-medium transition-colors {{ request()->routeIs('hr.payroll.transactions') ? 'bg-teal-600 text-white' : 'text-gray-600 hover:bg-gray-100' }}">
-                    <i class="fa-solid fa-money-bill-transfer mr-2"></i>
-                    {{ __('payroll.financial_transactions') }}
-                </a>
-                <a href="{{ route('hr.payroll.overtime') }}" class="px-6 py-3 rounded-lg font-medium transition-colors {{ request()->routeIs('hr.payroll.overtime') ? 'bg-teal-600 text-white' : 'text-gray-600 hover:bg-gray-100' }}">
-                    <i class="fa-solid fa-clock mr-2"></i>
-                    {{ __('payroll.overtime_management') }}
-                </a>
-                <a href="{{ route('hr.payroll.calculate') }}" class="px-6 py-3 rounded-lg font-medium transition-colors {{ request()->routeIs('hr.payroll.calculate') ? 'bg-teal-600 text-white' : 'text-gray-600 hover:bg-gray-100' }}">
-                    <i class="fa-solid fa-calculator mr-2"></i>
-                    {{ __('payroll.calculate_payroll') }}
-                </a>
-                <a href="{{ route('hr.payroll.runs') }}" class="px-6 py-3 rounded-lg font-medium transition-colors {{ request()->routeIs('hr.payroll.runs*') ? 'bg-teal-600 text-white' : 'text-gray-600 hover:bg-gray-100' }}">
-                    <i class="fa-solid fa-list mr-2"></i>
-                    {{ __('payroll.payroll_runs') }}
-                </a>
-            </div>
+        <div class="bg-white rounded-xl shadow-sm p-1.5 mb-8 flex flex-wrap gap-2 w-fit">
+            <a href="{{ route('hr.payroll.transactions') }}" class="flex items-center gap-2 px-6 py-2.5 {{ request()->routeIs('hr.payroll.transactions') ? 'bg-[#00838f] text-white' : 'text-gray-500 hover:bg-gray-50 hover:text-[#00838f]' }} rounded-lg font-bold text-sm shadow-sm transition">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                {{ __('payroll.financial_transactions') }}
+            </a>
+            <a href="{{ route('hr.payroll.overtime') }}" class="flex items-center gap-2 px-6 py-2.5 {{ request()->routeIs('hr.payroll.overtime') ? 'bg-[#00838f] text-white' : 'text-gray-500 hover:bg-gray-50 hover:text-[#00838f]' }} rounded-lg font-bold text-sm shadow-sm transition">
+                <i class="fa-regular fa-clock"></i>
+                {{ __('payroll.overtime_management') }}
+            </a>
+            <a href="{{ route('hr.payroll.calculate') }}" class="flex items-center gap-2 px-6 py-2.5 {{ request()->routeIs('hr.payroll.calculate') ? 'bg-[#00838f] text-white' : 'text-gray-500 hover:bg-gray-50 hover:text-[#00838f]' }} rounded-lg font-bold text-sm shadow-sm transition">
+                <i class="fa-solid fa-calculator"></i>
+                {{ __('payroll.calculate_payroll') }}
+            </a>
+            <a href="{{ route('hr.payroll.runs') }}" class="flex items-center gap-2 px-6 py-2.5 {{ request()->routeIs('hr.payroll.runs*') ? 'bg-[#00838f] text-white' : 'text-gray-500 hover:bg-gray-50 hover:text-[#00838f]' }} rounded-lg font-bold text-sm shadow-sm transition">
+                <i class="fa-solid fa-list-ul"></i>
+                {{ __('payroll.payroll_runs') }}
+            </a>
         </div>
         
         {{-- Coming Soon --}}
