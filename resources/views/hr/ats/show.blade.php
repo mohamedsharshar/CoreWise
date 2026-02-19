@@ -1130,7 +1130,7 @@
         };
         
         try {
-            const response = await fetch('https://u4371-156-198-100-143.ngrok-free.app/webhook-test/ats/apply', {
+            const response = await fetch('https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

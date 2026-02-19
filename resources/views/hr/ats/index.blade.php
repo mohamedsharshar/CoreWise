@@ -84,10 +84,6 @@
             <div class="job-card">
                 <div class="job-header">
                     <h4 class="job-title">{{ $job->title }}</h4>
-                    <span class="job-badge">
-                        <i class="fa-solid fa-briefcase"></i>
-                        {{ $job->type ?? 'دوام كامل' }}
-                    </span>
                 </div>
                 <p class="job-description">{{ Str::limit($job->description, 100) }}</p>
                 <div class="job-footer">
@@ -98,13 +94,13 @@
                         </span>
                         <span class="job-stat">
                             <i class="fa-solid fa-calendar"></i>
-                            {{ $job->created_at->diffForHumans() }}
+                            {{ $job->created_at ? $job->created_at->diffForHumans() : 'منذ يوم' }}
                         </span>
                     </div>
-                    <a href="{{ route('careers.job', $job->id) }}" target="_blank" class="job-view-btn">
-                        <i class="fa-solid fa-external-link"></i>
+                    <button onclick="showJobDetailsModal(0, '{{ addslashes($job->title) }}', '{{ addslashes($job->description) }}', '', '', '', 0, 0, '')" class="job-view-btn">
+                        <i class="fa-solid fa-eye"></i>
                         عرض
-                    </a>
+                    </button>
                 </div>
             </div>
             @endforeach
@@ -128,6 +124,12 @@
             <div class="ats-page-title-area">
                 <h3 class="ats-page-title">قائمة المتقدمين</h3>
                 <p class="ats-page-breadcrumb">إدارة وتتبع جميع طلبات التوظيف</p>
+            </div>
+            <div class="ats-page-actions">
+                <button type="button" class="ats-analyze-btn" onclick="analyzeResumes()">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>تحليل السير الذاتية بالذكاء الاصطناعي</span>
+                </button>
             </div>
         </div>
 
@@ -182,16 +184,22 @@
                     <tr>
                         <td class="text-center">
                             <div class="ats-table-actions">
-                                <a href="{{ route('hr.ats.show', $applicant->id) }}" class="ats-action-btn ats-action-view" title="عرض التفاصيل">
+                                <button onclick="showJobDetailsModal({{ $applicant->id }}, '{{ addslashes($applicant->position) }}', '{{ addslashes($applicant->name) }}', '{{ $applicant->email }}', '{{ $applicant->phone ?? '' }}', '{{ $applicant->status }}', {{ $applicant->ai_score }}, {{ $applicant->match_percentage }}, '{{ $applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : '' }}')" class="ats-action-btn ats-action-view" title="عرض التفاصيل">
                                     <i class="fa-regular fa-eye"></i>
-                                </a>
+                                </button>
                                 @if($applicant->resume_path)
                                 <a href="{{ route('hr.ats.resume', $applicant->id) }}" class="ats-action-btn ats-action-download" title="تحميل السيرة الذاتية">
                                     <i class="fa-solid fa-download"></i>
                                 </a>
+                                @else
+                                <button onclick="uploadResume({{ $applicant->id }})" class="ats-action-btn ats-action-upload" title="رفع السيرة الذاتية">
+                                    <i class="fa-solid fa-upload"></i>
+                                </button>
                                 @endif
-                                <button onclick="sendToN8n({{ $applicant->id }}, '{{ $applicant->name }}', '{{ $applicant->email }}', '{{ $applicant->phone }}', '{{ $applicant->position }}', {{ $applicant->company_id }})" 
-                                        class="ats-action-btn ats-action-analyze" title="تحليل بالـ ATS">
+                                <button onclick="analyzeApplicant({{ $applicant->id }})" 
+                                        class="ats-action-btn ats-action-analyze" 
+                                        title="تحليل بالـ AI"
+                                        {{ !$applicant->resume_path ? 'disabled' : '' }}>
                                     <i class="fa-solid fa-robot"></i>
                                 </button>
                                 <button onclick="updateStatus({{ $applicant->id }})" class="ats-action-btn ats-action-edit" title="تحديث الحالة">
@@ -324,6 +332,27 @@
         @endif
     </div>
 
+</div>
+
+{{-- Job Details Modal --}}
+<div id="jobDetailsModal" class="ats-modal hidden">
+    <div class="ats-modal-backdrop" onclick="closeJobDetailsModal()"></div>
+    <div class="ats-modal-content" style="max-width: 600px;">
+        <div class="ats-modal-header">
+            <h3 id="jobModalTitle">تفاصيل</h3>
+            <button onclick="closeJobDetailsModal()" class="ats-modal-close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="ats-modal-body">
+            <div class="job-details-grid"></div>
+            <div class="ats-modal-footer" style="margin-top: 1.5rem;">
+                <button type="button" onclick="closeJobDetailsModal()" class="ats-cancel-btn" style="flex: 1;">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 {{-- Status Update Modal --}}
@@ -496,6 +525,58 @@
         color: #00838f;
         margin-top: 4px;
         font-weight: 500;
+    }
+
+    .ats-page-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .ats-analyze-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .ats-analyze-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 200%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+        0% { transform: translateX(-50%); }
+        100% { transform: translateX(50%); }
+    }
+
+    .ats-analyze-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 28px rgba(139, 92, 246, 0.4);
+    }
+
+    .ats-analyze-btn:active {
+        transform: translateY(0);
+    }
+
+    .ats-analyze-btn i {
+        font-size: 1rem;
     }
 
     /* ===== Filter Section ===== */
@@ -692,8 +773,11 @@
     .ats-action-view:hover { background: #ccfbf1; color: #0d9488; }
     .ats-action-download { color: #3b82f6; }
     .ats-action-download:hover { background: #dbeafe; color: #3b82f6; }
+    .ats-action-upload { color: #10b981; }
+    .ats-action-upload:hover { background: #d1fae5; color: #10b981; }
     .ats-action-analyze { color: #8b5cf6; }
     .ats-action-analyze:hover { background: #ede9fe; color: #8b5cf6; }
+    .ats-action-analyze:disabled { opacity: 0.4; cursor: not-allowed; }
     .ats-action-edit { color: #f59e0b; }
     .ats-action-edit:hover { background: #fef3c7; }
     .ats-action-delete { color: #ef4444; }
@@ -1118,6 +1202,38 @@
         color: #374151;
     }
 
+    /* ===== Job Details Modal Styles ===== */
+    .job-details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+
+    .job-detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .job-detail-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .job-detail-value {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1a202c;
+        margin: 0;
+        padding: 10px 14px;
+        background: #f8fafb;
+        border-radius: 8px;
+        border: 1px solid #e8ecef;
+    }
+
     /* ===== Jobs Grid ===== */
     .jobs-grid {
         display: grid;
@@ -1264,6 +1380,117 @@
 
 @push('scripts')
 <script>
+// Analyze Resumes with AI
+async function analyzeResumes() {
+    const webhookUrl = 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply';
+    
+    if (!confirm('هل تريد تحليل جميع السير الذاتية باستخدام الذكاء الاصطناعي؟')) {
+        return;
+    }
+
+    const btn = event.target.closest('.ats-analyze-btn');
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري التحليل...</span>';
+
+    try {
+        // هنا يمكنك إرسال طلب لتحليل السير الذاتية
+        const response = await fetch(webhookUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({
+                action: 'analyze_all',
+                company_id: '{{ auth()->user()->company_id }}'
+            })
+        });
+
+        if (response.ok) {
+            alert('تم بدء عملية التحليل بنجاح! سيتم تحديث النتائج تلقائياً.');
+            location.reload();
+        } else {
+            throw new Error('فشل الاتصال بخدمة التحليل');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('حدث خطأ أثناء التحليل. يرجى التأكد من أن خدمة n8n تعمل بشكل صحيح.');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+    }
+}
+
+function showJobDetailsModal(id, position, name, email, phone, status, aiScore, matchPercentage, appliedDate) {
+    // إذا كان id = 0 فهذا يعني أننا نعرض تفاصيل وظيفة وليس متقدم
+    if (id === 0) {
+        document.getElementById('jobModalTitle').textContent = 'تفاصيل الوظيفة: ' + position;
+        document.querySelector('.job-details-grid').innerHTML = `
+            <div class="job-detail-item" style="grid-column: 1 / -1;">
+                <label class="job-detail-label">اسم الوظيفة</label>
+                <p class="job-detail-value">${position}</p>
+            </div>
+            <div class="job-detail-item" style="grid-column: 1 / -1;">
+                <label class="job-detail-label">الوصف</label>
+                <p class="job-detail-value">${name}</p>
+            </div>
+        `;
+    } else {
+        // عرض تفاصيل المتقدم
+        document.getElementById('jobModalTitle').textContent = 'تفاصيل المتقدم: ' + name;
+        const statusMap = {
+            'new': 'جديد',
+            'reviewing': 'قيد المراجعة',
+            'shortlisted': 'القائمة المختصرة',
+            'interview': 'مقابلة',
+            'rejected': 'مرفوض',
+            'hired': 'تم التوظيف'
+        };
+        
+        document.querySelector('.job-details-grid').innerHTML = `
+            <div class="job-detail-item">
+                <label class="job-detail-label">اسم المتقدم</label>
+                <p class="job-detail-value">${name}</p>
+            </div>
+            <div class="job-detail-item">
+                <label class="job-detail-label">البريد الإلكتروني</label>
+                <p class="job-detail-value">${email}</p>
+            </div>
+            <div class="job-detail-item">
+                <label class="job-detail-label">الهاتف</label>
+                <p class="job-detail-value">${phone || '-'}</p>
+            </div>
+            <div class="job-detail-item">
+                <label class="job-detail-label">الوظيفة</label>
+                <p class="job-detail-value">${position}</p>
+            </div>
+            <div class="job-detail-item">
+                <label class="job-detail-label">الحالة</label>
+                <p class="job-detail-value">${statusMap[status] || status}</p>
+            </div>
+            <div class="job-detail-item">
+                <label class="job-detail-label">تاريخ التقديم</label>
+                <p class="job-detail-value">${appliedDate || '-'}</p>
+            </div>
+            <div class="job-detail-item">
+                <label class="job-detail-label">تقييم AI</label>
+                <p class="job-detail-value">${aiScore || '0'}</p>
+            </div>
+            <div class="job-detail-item">
+                <label class="job-detail-label">نسبة التطابق</label>
+                <p class="job-detail-value">${matchPercentage}%</p>
+            </div>
+        `;
+    }
+    
+    document.getElementById('jobDetailsModal').classList.remove('hidden');
+}
+
+function closeJobDetailsModal() {
+    document.getElementById('jobDetailsModal').classList.add('hidden');
+}
+
 function updateStatus(applicantId) {
     document.getElementById('applicantId').value = applicantId;
     document.getElementById('statusModal').classList.remove('hidden');
@@ -1303,6 +1530,80 @@ document.getElementById('statusForm').addEventListener('submit', async function(
     }
 });
 
+// إرسال للتحليل بالـ n8n
+async function analyzeApplicant(applicantId) {
+    if (!confirm('هل تريد تحليل السيرة الذاتية بالذكاء الاصطناعي؟')) return;
+    
+    const btn = event.target.closest('.ats-action-analyze');
+    const originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+    
+    try {
+        const response = await fetch(`/dashboard/hr/ats/${applicantId}/analyze`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast('تم إرسال السيرة الذاتية للتحليل بنجاح! سيتم تحديث النتائج قريباً.', 'success');
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            showToast(data.message || 'حدث خطأ في التحليل', 'error');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('حدث خطأ في الاتصال بخدمة التحليل', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+    }
+}
+
+// رفع السيرة الذاتية
+function uploadResume(applicantId) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.pdf,.doc,.docx';
+    
+    input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const formData = new FormData();
+        formData.append('resume', file);
+        
+        try {
+            const response = await fetch(`/dashboard/hr/ats/${applicantId}/upload-resume`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast('تم رفع السيرة الذاتية بنجاح', 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showToast(data.message || 'حدث خطأ في رفع الملف', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showToast('حدث خطأ في رفع الملف', 'error');
+        }
+    };
+    
+    input.click();
+}
+
 async function deleteApplicant(applicantId) {
     if (!confirm('هل أنت متأكد من حذف هذا المتقدم؟')) return;
     
@@ -1329,36 +1630,8 @@ async function deleteApplicant(applicantId) {
 
 // إرسال للتحليل بالـ n8n
 async function sendToN8n(applicantId, name, email, phone, position, companyId) {
-    if (!confirm(`هل تريد إرسال ${name} للتحليل بالـ ATS (n8n)؟`)) return;
-    
-    const applicantData = {
-        name: name,
-        email: email,
-        phone: phone,
-        position: position,
-        company_id: companyId,
-        applicant_id: applicantId
-    };
-    
-    try {
-        const response = await fetch('https://u4371-156-198-100-143.ngrok-free.app/webhook-test/ats/apply', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(applicantData)
-        });
-        
-        if (response.ok) {
-            showToast('تم إرسال البيانات للتحليل بنجاح!', 'success');
-        } else {
-            const data = await response.json();
-            showToast('حدث خطأ في إرسال البيانات: ' + (data.message || 'خطأ غير معروف'), 'error');
-        }
-    } catch (error) {
-        console.error('Error:', error);
-        showToast('حدث خطأ في الاتصال بـ n8n. تأكد من أن الـ webhook يعمل.', 'error');
-    }
+    // This function is deprecated, use analyzeApplicant instead
+    analyzeApplicant(applicantId);
 }
 
 // دالة عرض Toast

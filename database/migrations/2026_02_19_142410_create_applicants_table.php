@@ -26,6 +26,13 @@ return new class extends Migration
             $table->timestamp('applied_at')->nullable();
             $table->timestamp('reviewed_at')->nullable();
             $table->foreignId('reviewed_by')->nullable()->constrained('users')->onDelete('set null');
+            $table->decimal('ai_score', 5, 2)->default(0);
+            $table->decimal('match_percentage', 5, 2)->default(0);
+            $table->json('ai_analysis')->nullable();
+            $table->json('skills')->nullable();
+            $table->integer('experience_years')->nullable();
+            $table->string('education')->nullable();
+            $table->decimal('ranking_score', 8, 2)->default(0);
             $table->timestamps();
             
             $table->index(['company_id', 'status']);

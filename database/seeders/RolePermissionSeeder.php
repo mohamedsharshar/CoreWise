@@ -49,18 +49,19 @@ class RolePermissionSeeder extends Seeder
         
         // Employee Role
         $employeeRole = Role::create(['name' => 'employee']);
-        $employeeRole->givePermissionTo([
+        $employeePermissions = Permission::whereIn('name', [
             'view-own-profile',
             'edit-own-profile',
             'view-own-attendance',
             'request-leave',
             'view-own-documents',
             'upload-documents',
-        ]);
+        ])->get();
+        $employeeRole->syncPermissions($employeePermissions);
 
         // HR Role
         $hrRole = Role::create(['name' => 'hr']);
-        $hrRole->givePermissionTo([
+        $hrPermissions = Permission::whereIn('name', [
             'access-hr-dashboard',
             'manage-candidates',
             'manage-payroll',
@@ -74,11 +75,12 @@ class RolePermissionSeeder extends Seeder
             'request-leave',
             'view-own-documents',
             'upload-documents',
-        ]);
+        ])->get();
+        $hrRole->syncPermissions($hrPermissions);
 
         // Admin Role (has all permissions)
         $adminRole = Role::create(['name' => 'admin']);
-        $adminRole->givePermissionTo(Permission::all());
+        $adminRole->syncPermissions(Permission::all());
 
         $this->command->info('Roles and Permissions created successfully!');
     }

@@ -64,6 +64,8 @@ Route::get('/refresh-csrf', function () {
 
 // ATS Webhook - Public endpoint for automation
 Route::post('/webhook-test/ats/apply', [\App\Http\Controllers\AtsController::class, 'webhookApply'])->name('ats.webhook.apply');
+Route::post('/webhook/ats/apply', [\App\Http\Controllers\AtsController::class, 'webhookApply'])->name('ats.webhook.n8n');
+Route::post('/webhook/ats/update-scores', [\App\Http\Controllers\AtsController::class, 'updateScores'])->name('ats.webhook.scores');
 
 // Public Careers & Jobs
 Route::get('/careers', [\App\Http\Controllers\PublicJobApplicationController::class, 'listJobs'])->name('careers.index');
@@ -110,6 +112,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::get('/{id}', [\App\Http\Controllers\AtsController::class, 'show'])->name('show');
                 Route::post('/{id}/status', [\App\Http\Controllers\AtsController::class, 'updateStatus'])->name('status');
                 Route::get('/{id}/resume', [\App\Http\Controllers\AtsController::class, 'downloadResume'])->name('resume');
+                Route::post('/{id}/upload-resume', [\App\Http\Controllers\AtsController::class, 'uploadResume'])->name('upload-resume');
+                Route::post('/{id}/analyze', [\App\Http\Controllers\AtsController::class, 'analyzeResume'])->name('analyze');
                 Route::delete('/{id}', [\App\Http\Controllers\AtsController::class, 'destroy'])->name('destroy');
             });
 
@@ -151,6 +155,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         
         // Jobs - Available to all authenticated users
         Route::view('/jobs', 'jobs.index')->name('dashboard.jobs');
+
+        // Employee ATS - Apply for jobs
+        Route::prefix('employee/ats')->name('employee.ats.')->group(function () {
+            Route::get('/apply', [\App\Http\Controllers\EmployeeAtsController::class, 'showApplicationForm'])->name('apply');
+            Route::post('/submit', [\App\Http\Controllers\EmployeeAtsController::class, 'submitApplication'])->name('submit');
+            Route::get('/my-applications', [\App\Http\Controllers\EmployeeAtsController::class, 'myApplications'])->name('my-applications');
+            Route::get('/status/{applicationId}', [\App\Http\Controllers\EmployeeAtsController::class, 'checkStatus'])->name('status');
+        });
 
         // Chat
         Route::view('/chat', 'chat.index')->name('dashboard.chat');

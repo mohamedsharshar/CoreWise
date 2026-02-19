@@ -7,6 +7,7 @@ use App\Models\N8n\N8nJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Http;
 
 class AtsController extends Controller
 {
@@ -164,5 +165,135 @@ class AtsController extends Controller
             'success' => true,
             'message' => 'تم حذف المتقدم بنجاح',
         ]);
+    }
+
+    /**
+     * Analyze applicant resume with n8n
+     */
+    public function analyzeResume(Request $request, $id)
+    {
+        $applicant = Applicant::where('company_id', auth()->user()->company_id)
+            ->findOrFail($id);
+
+        try {
+            // Send to n8n for analysis
+            $webhookUrl = 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply';
+            
+            $response = Http::post($webhookUrl, [
+                'applicant_id' => $applicant->id,
+                'name' => $applicant->name,
+                'email' => $applicant->email,
+                'phone' => $applicant->phone,
+                'position' => $applicant->position,
+                'company_id' => $applicant->company_id,
+                'resume_path' => $applicant->resume_path,
+            ]);
+
+            if ($response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'تم إرسال السيرة الذاتية للتحليل بنجاح',
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'فشل الاتصال بخدمة التحليل',
+            ], 500);
+
+        } catch (\Exception $e) {
+            Log::error('Resume analysis error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في التحليل',
+            ], 500);
+        }
+    }
+
+    /**
+     * Update applicant AI scores from n8n
+     */
+    public function updateScores(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'applicant_id' => 'required|exists:applicants,id',
+                'ai_score' => 'required|numeric|min:0|max:100',
+                'match_percentage' => 'required|numeric|min:0|max:100',
+                'ai_analysis' => 'nullable|array',
+                'skills' => 'nullable|array',
+                'experience_years' => 'nullable|integer',
+                'education' => 'nullable|string',
+            ]);
+
+            $applicant = Applicant::findOrFail($validated['applicant_id']);
+            
+            $applicant->update([
+                'ai_score' => $validated['ai_score'],
+                'match_percentage' => $validated['match_percentage'],
+                'ai_analysis' => $validated['ai_analysis'] ?? null,
+                'skills' => $validated['skills'] ?? null,
+                'experience_years' => $validated['experience_years'] ?? null,
+                'education' => $validated['education'] ?? null,
+                'ranking_score' => ($validated['ai_score'] * 0.6) + ($validated['match_percentage'] * 0.4),
+                'status' => 'reviewing',
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم تحديث النتائج بنجاح',
+                'applicant' => $applicant,
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Update scores error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في تحديث النتائج',
+            ], 500);
+        }
+    }
+
+    /**
+     * Upload resume for applicant
+     */
+    public function uploadResume(Request $request, $id)
+    {
+        $applicant = Applicant::where('company_id', auth()->user()->company_id)
+            ->findOrFail($id);
+
+        $request->validate([
+            'resume' => 'required|file|mimes:pdf,doc,docx|max:5120',
+        ]);
+
+        try {
+            // Delete old resume if exists
+            if ($applicant->resume_path && Storage::disk('public')->exists($applicant->resume_path)) {
+                Storage::disk('public')->delete($applicant->resume_path);
+            }
+
+            // Upload new resume
+            $path = $request->file('resume')->store('resumes', 'public');
+            
+            $applicant->update([
+                'resume_path' => $path,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم رفع السيرة الذاتية بنجاح',
+                'resume_path' => $path,
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Resume upload error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في رفع الملف',
+            ], 500);
+        }
     }
 }

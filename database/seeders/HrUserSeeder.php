@@ -14,21 +14,31 @@ class HrUserSeeder extends Seeder
     public function run(): void
     {
         // Create HR User
-        $hrUser = User::create([
-            'name' => 'HR Manager',
-            'username' => 'hr_manager',
-            'email' => 'hr@hrgenie.com',
-            'password' => Hash::make('password'),
-            'role' => 'hr',
-            'email_verified_at' => now(),
-        ]);
+        $company = \App\Models\Company::first();
+        
+        if (!$company) {
+            $this->command->warn('⚠️  لا توجد شركة. سيتم إنشاء المستخدم بدون شركة.');
+        }
+
+        $hrUser = User::firstOrCreate(
+            ['email' => 'hr@hrgenie.com'],
+            [
+                'name' => 'HR Manager',
+                'username' => 'hr_manager',
+                'password' => Hash::make('password'),
+                'company_id' => $company ? $company->id : null,
+                'role' => 'hr',
+                'email_verified_at' => now(),
+            ]
+        );
 
         // Assign HR role
-        $hrUser->assignRole('hr');
+        if (!$hrUser->hasRole('hr')) {
+            $hrUser->assignRole('hr');
+        }
 
         $this->command->info('✅ HR User created successfully!');
-        $this->command->info('Email: hr@hrgenie.com');
-        $this->command->info('Username: hr_manager');
-        $this->command->info('Password: password');
+        $this->command->info('   Email: hr@hrgenie.com');
+        $this->command->info('   Password: password');
     }
 }

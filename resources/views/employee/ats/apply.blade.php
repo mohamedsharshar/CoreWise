@@ -57,8 +57,13 @@
                                 <h4 class="ats-job-title">{{ $job->title }}</h4>
                                 <p class="ats-job-desc">{{ $job->description }}</p>
                             </div>
-                            <div class="ats-job-check">
-                                <i class="fa-solid fa-circle-check"></i>
+                            <div class="ats-job-actions">
+                                <button type="button" class="ats-job-view-btn" onclick="event.stopPropagation(); showJobDetails({{ $job->id }}, '{{ addslashes($job->title) }}', '{{ addslashes($job->description) }}', '{{ addslashes($job->requirements ?? '') }}')" title="عرض التفاصيل">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                                <div class="ats-job-check">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -178,6 +183,51 @@
         <p class="ats-loading-text">يرجى الانتظار بينما يقوم الذكاء الاصطناعي بتقييم طلبك</p>
         <div class="ats-loading-dots">
             <span></span><span></span><span></span>
+        </div>
+    </div>
+</div>
+
+{{-- Job Details Modal --}}
+<div id="jobDetailsModal" class="ats-job-modal hidden">
+    <div class="ats-job-modal-backdrop" onclick="closeJobDetails()"></div>
+    <div class="ats-job-modal-content">
+        <div class="ats-job-modal-header">
+            <div class="ats-job-modal-icon">
+                <i class="fa-solid fa-briefcase"></i>
+            </div>
+            <div class="ats-job-modal-title-area">
+                <h3 class="ats-job-modal-title" id="modalJobTitle"></h3>
+                <p class="ats-job-modal-subtitle">تفاصيل الوظيفة</p>
+            </div>
+            <button type="button" class="ats-job-modal-close" onclick="closeJobDetails()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="ats-job-modal-body">
+            <div class="ats-job-modal-section">
+                <h4 class="ats-job-modal-section-title">
+                    <i class="fa-solid fa-align-right"></i>
+                    الوصف
+                </h4>
+                <p class="ats-job-modal-text" id="modalJobDescription"></p>
+            </div>
+            <div class="ats-job-modal-section">
+                <h4 class="ats-job-modal-section-title">
+                    <i class="fa-solid fa-list-check"></i>
+                    المتطلبات
+                </h4>
+                <p class="ats-job-modal-text" id="modalJobRequirements"></p>
+            </div>
+        </div>
+        <div class="ats-job-modal-footer">
+            <button type="button" class="ats-job-modal-btn ats-job-modal-btn-secondary" onclick="closeJobDetails()">
+                <i class="fa-solid fa-xmark"></i>
+                إغلاق
+            </button>
+            <button type="button" class="ats-job-modal-btn ats-job-modal-btn-primary" onclick="selectJobFromModal()">
+                <i class="fa-solid fa-check"></i>
+                اختيار هذه الوظيفة
+            </button>
         </div>
     </div>
 </div>
@@ -470,6 +520,34 @@
         -webkit-box-orient: vertical;
         overflow: hidden;
         line-height: 1.5;
+    }
+
+    .ats-job-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .ats-job-view-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: none;
+        background: #f3f4f6;
+        color: #6b7280;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 0.85rem;
+    }
+
+    .ats-job-view-btn:hover {
+        background: #00838f;
+        color: #ffffff;
+        transform: scale(1.05);
     }
 
     .ats-job-check {
@@ -891,16 +969,237 @@
             align-items: center;
         }
     }
+
+    /* ===== Job Details Modal ===== */
+    .ats-job-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .ats-job-modal.hidden {
+        display: none;
+    }
+
+    .ats-job-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(8px);
+    }
+
+    .ats-job-modal-content {
+        position: relative;
+        background: #ffffff;
+        border-radius: 24px;
+        max-width: 600px;
+        width: 100%;
+        max-height: 90vh;
+        overflow: hidden;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+        animation: atsModalSlideIn 0.3s ease-out;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ats-job-modal-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 1.75rem 2rem;
+        border-bottom: 1px solid #f1f5f9;
+        background: linear-gradient(135deg, #f8fafb, #ffffff);
+        flex-shrink: 0;
+    }
+
+    .ats-job-modal-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+        color: #00838f;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .ats-job-modal-title-area {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ats-job-modal-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin: 0 0 3px;
+    }
+
+    .ats-job-modal-subtitle {
+        font-size: 0.78rem;
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .ats-job-modal-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: none;
+        background: #f3f4f6;
+        color: #6b7280;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .ats-job-modal-close:hover {
+        background: #fee2e2;
+        color: #ef4444;
+        transform: scale(1.05);
+    }
+
+    .ats-job-modal-body {
+        padding: 2rem;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .ats-job-modal-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .ats-job-modal-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .ats-job-modal-section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #374151;
+        margin: 0 0 10px;
+    }
+
+    .ats-job-modal-section-title i {
+        color: #00838f;
+        font-size: 0.9rem;
+    }
+
+    .ats-job-modal-text {
+        font-size: 0.88rem;
+        color: #6b7280;
+        line-height: 1.7;
+        margin: 0;
+        white-space: pre-wrap;
+    }
+
+    .ats-job-modal-footer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 1.5rem 2rem;
+        border-top: 1px solid #f1f5f9;
+        background: #f8fafb;
+        flex-shrink: 0;
+    }
+
+    .ats-job-modal-btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .ats-job-modal-btn-secondary {
+        background: #ffffff;
+        color: #6b7280;
+        border: 1.5px solid #d1d5db;
+    }
+
+    .ats-job-modal-btn-secondary:hover {
+        background: #f9fafb;
+        border-color: #9ca3af;
+        color: #374151;
+    }
+
+    .ats-job-modal-btn-primary {
+        background: linear-gradient(135deg, #00838f, #00695c);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 131, 143, 0.25);
+    }
+
+    .ats-job-modal-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 131, 143, 0.35);
+    }
+
+    @media (max-width: 640px) {
+        .ats-job-modal-footer {
+            flex-direction: column;
+        }
+
+        .ats-job-modal-btn {
+            width: 100%;
+        }
+    }
 </style>
 @endpush
 
 @push('scripts')
 <script>
+    let currentJobId = null;
+
     // Job Selection
     function selectJob(jobId, element) {
+        currentJobId = jobId;
         document.querySelectorAll('.ats-job-card').forEach(card => card.classList.remove('selected'));
         element.classList.add('selected');
         element.querySelector('input[type="radio"]').checked = true;
+    }
+
+    // Show Job Details Modal
+    function showJobDetails(jobId, title, description, requirements) {
+        currentJobId = jobId;
+        document.getElementById('modalJobTitle').textContent = title;
+        document.getElementById('modalJobDescription').textContent = description || 'لا يوجد وصف متاح';
+        document.getElementById('modalJobRequirements').textContent = requirements || 'لا توجد متطلبات محددة';
+        document.getElementById('jobDetailsModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // Close Job Details Modal
+    function closeJobDetails() {
+        document.getElementById('jobDetailsModal').classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    // Select Job from Modal
+    function selectJobFromModal() {
+        if (currentJobId) {
+            const jobCard = document.querySelector(`.ats-job-card input[value="${currentJobId}"]`).closest('.ats-job-card');
+            selectJob(currentJobId, jobCard);
+            closeJobDetails();
+        }
     }
 
     // Upload Area
@@ -984,6 +1283,13 @@
             alert('حدث خطأ في إرسال الطلب');
             submitBtn.disabled = false;
             loadingModal.classList.add('hidden');
+        }
+    });
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeJobDetails();
         }
     });
 </script>
