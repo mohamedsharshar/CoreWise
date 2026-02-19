@@ -53,7 +53,7 @@
                 <!-- Action Buttons -->
                 <div class="flex gap-3">
                     <a href="{{ route('careers.job', $job->id) }}" 
-                       class="flex-1 bg-teal-600 text-white px-6 py-3 rounded-lg font-bold text-center hover:bg-teal-700 transition">
+                       class="flex-1 bg-white border-2 border-[#0a6270] text-[#0a6270] px-6 py-3 rounded-lg font-bold text-center hover:bg-[#0a6270] hover:text-white transition">
                         <i class="fa-solid fa-eye ml-2"></i>
                         عرض التفاصيل
                     </a>
@@ -74,7 +74,7 @@
 
 <style>
     .gradient-bg {
-        background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+        background: #0a6270;
     }
     
     .line-clamp-3 {

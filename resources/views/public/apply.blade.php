@@ -3,7 +3,7 @@
 @section('content')
 
     <!-- Header -->
-    <div class="gradient-bg text-white py-8">
+    <div class="custom-gradient-bg text-white py-8">
         <div class="max-w-4xl mx-auto px-4">
             <div class="mb-4">
                 <a href="{{ route('careers.job', $job->id) }}" class="text-white hover:underline inline-flex items-center">
@@ -117,7 +117,7 @@
                     </div>
                     
                     <div class="flex justify-end">
-                        <button type="button" onclick="nextStep(2)" class="gradient-bg text-white px-8 py-3 rounded-lg font-bold hover:opacity-90 transition">
+                        <button type="button" onclick="nextStep(2)" class="custom-gradient-bg text-white px-8 py-3 rounded-lg font-bold hover:opacity-90 transition">
                             التالي
                             <i class="fa-solid fa-arrow-left mr-2"></i>
                         </button>
@@ -169,7 +169,7 @@
                             <i class="fa-solid fa-arrow-right mr-2"></i>
                             السابق
                         </button>
-                        <button type="button" onclick="nextStep(3)" class="gradient-bg text-white px-8 py-3 rounded-lg font-bold hover:opacity-90 transition">
+                        <button type="button" onclick="nextStep(3)" class="custom-gradient-bg text-white px-8 py-3 rounded-lg font-bold hover:opacity-90 transition">
                             التالي
                             <i class="fa-solid fa-arrow-left mr-2"></i>
                         </button>
@@ -243,7 +243,7 @@
                         
                         <div class="flex gap-3 flex-1">
                             <button type="submit" id="submitBtn"
-                                    class="flex-1 gradient-bg text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition">
+                                    class="flex-1 custom-gradient-bg text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition">
                                 <i class="fa-solid fa-paper-plane ml-2"></i>
                                 إرسال الطلب
                             </button>
@@ -635,8 +635,12 @@
     </script>
 
     <style>
+        .custom-gradient-bg {
+            background: #0a6270;
+        }
+        
         .gradient-bg {
-            background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+            background: #0a6270;
         }
         
         .form-step {
@@ -661,7 +665,7 @@
         }
         
         .step-circle.active {
-            background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+            background: #0a6270;
             color: white;
             transform: scale(1.1);
         }
@@ -679,7 +683,7 @@
         }
         
         .step-line.active {
-            background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+            background: #0a6270;
         }
         
         .upload-area {

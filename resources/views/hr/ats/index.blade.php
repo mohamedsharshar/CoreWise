@@ -190,6 +190,10 @@
                                     <i class="fa-solid fa-download"></i>
                                 </a>
                                 @endif
+                                <button onclick="sendToN8n({{ $applicant->id }}, '{{ $applicant->name }}', '{{ $applicant->email }}', '{{ $applicant->phone }}', '{{ $applicant->position }}', {{ $applicant->company_id }})" 
+                                        class="ats-action-btn ats-action-analyze" title="تحليل بالـ ATS">
+                                    <i class="fa-solid fa-robot"></i>
+                                </button>
                                 <button onclick="updateStatus({{ $applicant->id }})" class="ats-action-btn ats-action-edit" title="تحديث الحالة">
                                     <i class="fa-regular fa-pen-to-square"></i>
                                 </button>
@@ -688,6 +692,8 @@
     .ats-action-view:hover { background: #ccfbf1; color: #0d9488; }
     .ats-action-download { color: #3b82f6; }
     .ats-action-download:hover { background: #dbeafe; color: #3b82f6; }
+    .ats-action-analyze { color: #8b5cf6; }
+    .ats-action-analyze:hover { background: #ede9fe; color: #8b5cf6; }
     .ats-action-edit { color: #f59e0b; }
     .ats-action-edit:hover { background: #fef3c7; }
     .ats-action-delete { color: #ef4444; }
@@ -1320,6 +1326,111 @@ async function deleteApplicant(applicantId) {
         alert('حدث خطأ في حذف المتقدم');
     }
 }
+
+// إرسال للتحليل بالـ n8n
+async function sendToN8n(applicantId, name, email, phone, position, companyId) {
+    if (!confirm(`هل تريد إرسال ${name} للتحليل بالـ ATS (n8n)؟`)) return;
+    
+    const applicantData = {
+        name: name,
+        email: email,
+        phone: phone,
+        position: position,
+        company_id: companyId,
+        applicant_id: applicantId
+    };
+    
+    try {
+        const response = await fetch('https://u4371-156-198-100-143.ngrok-free.app/webhook-test/ats/apply', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(applicantData)
+        });
+        
+        if (response.ok) {
+            showToast('تم إرسال البيانات للتحليل بنجاح!', 'success');
+        } else {
+            const data = await response.json();
+            showToast('حدث خطأ في إرسال البيانات: ' + (data.message || 'خطأ غير معروف'), 'error');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('حدث خطأ في الاتصال بـ n8n. تأكد من أن الـ webhook يعمل.', 'error');
+    }
+}
+
+// دالة عرض Toast
+function showToast(message, type = 'info') {
+    const colors = {
+        success: 'linear-gradient(135deg, #10b981, #059669)',
+        error: 'linear-gradient(135deg, #ef4444, #dc2626)',
+        warning: 'linear-gradient(135deg, #f59e0b, #d97706)',
+        info: 'linear-gradient(135deg, #3b82f6, #2563eb)'
+    };
+    
+    const icons = {
+        success: 'fa-check-circle',
+        error: 'fa-times-circle',
+        warning: 'fa-exclamation-triangle',
+        info: 'fa-info-circle'
+    };
+    
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: ${colors[type]};
+        color: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 300px;
+        animation: slideDown 0.3s ease-out;
+        font-family: 'Almarai', sans-serif;
+        direction: rtl;
+    `;
+    
+    toast.innerHTML = `
+        <i class="fa-solid ${icons[type]} text-xl"></i>
+        <span style="flex: 1;">${message}</span>
+        <button onclick="this.parentElement.remove()" style="background: none; border: none; color: white; cursor: pointer; opacity: 0.8;">
+            <i class="fa-solid fa-times"></i>
+        </button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.animation = 'slideUp 0.3s ease-out';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// إضافة CSS للـ animations
+if (!document.getElementById('toast-animations')) {
+    const style = document.createElement('style');
+    style.id = 'toast-animations';
+    style.textContent = `
+        @keyframes slideDown {
+            from { opacity: 0; transform: translate(-50%, -20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        @keyframes slideUp {
+            from { opacity: 1; transform: translate(-50%, 0); }
+            to { opacity: 0; transform: translate(-50%, -20px); }
+        }
+    `;
+    document.head.appendChild(style);
+}
+
 
 // Search and filter
 document.getElementById('searchInput').addEventListener('input', filterTable);
