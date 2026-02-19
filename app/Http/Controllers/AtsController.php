@@ -175,38 +175,71 @@ class AtsController extends Controller
         $applicant = Applicant::where('company_id', auth()->user()->company_id)
             ->findOrFail($id);
 
+        if (!$applicant->resume_path) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لا توجد سيرة ذاتية لهذا المتقدم',
+            ], 400);
+        }
+
         try {
-            // Send to n8n for analysis
-            $webhookUrl = 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply';
+            // Get resume file path
+            $resumePath = storage_path('app/public/' . $applicant->resume_path);
             
-            $response = Http::post($webhookUrl, [
+            if (!file_exists($resumePath)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'ملف السيرة الذاتية غير موجود',
+                ], 404);
+            }
+            
+            // Send to n8n for analysis
+            $webhookUrl = config('n8n.webhook_url');
+            
+            Log::info('Sending to n8n webhook', [
+                'url' => $webhookUrl,
                 'applicant_id' => $applicant->id,
-                'name' => $applicant->name,
-                'email' => $applicant->email,
-                'phone' => $applicant->phone,
-                'position' => $applicant->position,
-                'company_id' => $applicant->company_id,
-                'resume_path' => $applicant->resume_path,
+                'resume_path' => $resumePath
             ]);
+            
+            // Prepare multipart form data matching n8n workflow expectations
+            $response = Http::timeout(config('n8n.timeout', 60))
+                ->attach('resume', file_get_contents($resumePath), basename($resumePath))
+                ->post($webhookUrl, [
+                    'job_id' => 1, // Default job ID - يمكنك تغييره حسب الوظيفة
+                    'full_name' => $applicant->name,
+                    'phone' => $applicant->phone,
+                ]);
 
             if ($response->successful()) {
+                // Update status to reviewing
+                $applicant->update(['status' => 'reviewing']);
+                
                 return response()->json([
                     'success' => true,
-                    'message' => 'تم إرسال السيرة الذاتية للتحليل بنجاح',
+                    'message' => 'تم إرسال السيرة الذاتية للتحليل بنجاح! سيتم تحديث النتائج خلال دقائق.',
                 ]);
             }
 
             return response()->json([
                 'success' => false,
-                'message' => 'فشل الاتصال بخدمة التحليل',
+                'message' => 'فشل الاتصال بخدمة التحليل. تأكد من أن n8n يعمل.',
             ], 500);
 
         } catch (\Exception $e) {
             Log::error('Resume analysis error: ' . $e->getMessage());
             
+            // Check if it's a connection error
+            if (strpos($e->getMessage(), 'Empty reply') !== false || strpos($e->getMessage(), 'cURL error') !== false) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'خطأ في الاتصال بـ n8n. تأكد من:\n1. تفعيل الـ workflow في n8n (اضغط على زر Active)\n2. ngrok يعمل بشكل صحيح\n3. الـ webhook path صحيح: /webhook-test/ats/apply',
+                ], 500);
+            }
+            
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ في التحليل',
+                'message' => 'حدث خطأ في التحليل: ' . $e->getMessage(),
             ], 500);
         }
     }
@@ -217,26 +250,43 @@ class AtsController extends Controller
     public function updateScores(Request $request)
     {
         try {
+            Log::info('Received n8n response', $request->all());
+            
             $validated = $request->validate([
-                'applicant_id' => 'required|exists:applicants,id',
-                'ai_score' => 'required|numeric|min:0|max:100',
-                'match_percentage' => 'required|numeric|min:0|max:100',
-                'ai_analysis' => 'nullable|array',
-                'skills' => 'nullable|array',
-                'experience_years' => 'nullable|integer',
-                'education' => 'nullable|string',
+                'phone' => 'required|string',
+                'ats_score' => 'required|numeric|min:0|max:100',
+                'recommendation' => 'required|string',
+                'summary' => 'nullable|string',
             ]);
 
-            $applicant = Applicant::findOrFail($validated['applicant_id']);
+            // Find applicant in hr_genie by phone
+            $applicant = Applicant::where('phone', $validated['phone'])->first();
             
+            if (!$applicant) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'المتقدم غير موجود في hr_genie',
+                ], 404);
+            }
+            
+            // Map recommendation to match_percentage
+            $matchPercentage = match($validated['recommendation']) {
+                'strong_yes' => 95,
+                'yes' => 80,
+                'maybe' => 60,
+                'no' => 30,
+                default => 50,
+            };
+            
+            // Update applicant in hr_genie
             $applicant->update([
-                'ai_score' => $validated['ai_score'],
-                'match_percentage' => $validated['match_percentage'],
-                'ai_analysis' => $validated['ai_analysis'] ?? null,
-                'skills' => $validated['skills'] ?? null,
-                'experience_years' => $validated['experience_years'] ?? null,
-                'education' => $validated['education'] ?? null,
-                'ranking_score' => ($validated['ai_score'] * 0.6) + ($validated['match_percentage'] * 0.4),
+                'ai_score' => $validated['ats_score'],
+                'match_percentage' => $matchPercentage,
+                'ai_analysis' => [
+                    'recommendation' => $validated['recommendation'],
+                    'summary' => $validated['summary'] ?? '',
+                ],
+                'ranking_score' => ($validated['ats_score'] * 0.6) + ($matchPercentage * 0.4),
                 'status' => 'reviewing',
             ]);
 
@@ -293,6 +343,101 @@ class AtsController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في رفع الملف',
+            ], 500);
+        }
+    }
+
+    /**
+     * Get jobs list
+     */
+    public function jobsList()
+    {
+        $jobs = N8nJob::orderBy('created_at', 'desc')->get();
+        
+        return response()->json([
+            'success' => true,
+            'jobs' => $jobs,
+        ]);
+    }
+
+    /**
+     * Create new job
+     */
+    public function createJob(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'requirements' => 'nullable|string',
+        ]);
+
+        try {
+            $job = N8nJob::create($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم إضافة الوظيفة بنجاح',
+                'job' => $job,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Create job error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في إضافة الوظيفة',
+            ], 500);
+        }
+    }
+
+    /**
+     * Update job
+     */
+    public function updateJob(Request $request, $jobId)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'requirements' => 'nullable|string',
+        ]);
+
+        try {
+            $job = N8nJob::findOrFail($jobId);
+            $job->update($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم تحديث الوظيفة بنجاح',
+                'job' => $job,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Update job error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في تحديث الوظيفة',
+            ], 500);
+        }
+    }
+
+    /**
+     * Delete job
+     */
+    public function deleteJob($jobId)
+    {
+        try {
+            $job = N8nJob::findOrFail($jobId);
+            $job->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم حذف الوظيفة بنجاح',
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Delete job error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في حذف الوظيفة',
             ], 500);
         }
     }

@@ -21,6 +21,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);
+        
+        // Replace default VerifyCsrfToken with custom one
+        $middleware->validateCsrfTokens(except: [
+            'webhook/*',
+            'webhook-test/*',
+        ]);
 
         $middleware->alias([
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
