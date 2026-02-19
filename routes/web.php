@@ -65,8 +65,10 @@ Route::get('/refresh-csrf', function () {
 // ATS Webhook - Public endpoint for automation
 Route::post('/webhook-test/ats/apply', [\App\Http\Controllers\AtsController::class, 'webhookApply'])->name('ats.webhook.apply');
 
-// Public Job Application
-Route::get('/careers/apply/{company?}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showApplicationForm'])->name('public.apply');
+// Public Careers & Jobs
+Route::get('/careers', [\App\Http\Controllers\PublicJobApplicationController::class, 'listJobs'])->name('careers.index');
+Route::get('/careers/job/{id}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showJob'])->name('careers.job');
+Route::get('/careers/apply/{jobId}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showApplicationForm'])->name('public.apply');
 Route::post('/careers/apply', [\App\Http\Controllers\PublicJobApplicationController::class, 'submitApplication'])->name('public.apply.submit');
 Route::get('/careers/thank-you', [\App\Http\Controllers\PublicJobApplicationController::class, 'thankYou'])->name('public.apply.thanks');
 
@@ -239,14 +241,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Payroll - Employee Routes
         Route::get('/payroll', [\App\Http\Controllers\PayrollController::class, 'myPayroll'])->name('payroll.index');
         Route::get('/payroll/{id}', [\App\Http\Controllers\PayrollController::class, 'viewPayslip'])->name('payroll.payslip');
-
-        // Employee ATS - التقديم على الوظائف
-        Route::prefix('ats')->name('employee.ats.')->group(function () {
-            Route::get('/apply', [\App\Http\Controllers\EmployeeAtsController::class, 'showApplicationForm'])->name('apply');
-            Route::post('/apply', [\App\Http\Controllers\EmployeeAtsController::class, 'submitApplication'])->name('submit');
-            Route::get('/my-applications', [\App\Http\Controllers\EmployeeAtsController::class, 'myApplications'])->name('my-applications');
-            Route::get('/status/{id}', [\App\Http\Controllers\EmployeeAtsController::class, 'checkStatus'])->name('status');
-        });
 
         // Payroll - HR/Admin Routes
         Route::middleware(['hr.session'])->prefix('hr/payroll')->name('hr.payroll.')->group(function () {

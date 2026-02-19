@@ -1,0 +1,88 @@
+@extends('layouts.public')
+
+@section('content')
+
+<!-- Header -->
+<div class="gradient-bg text-white py-16">
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="text-center">
+            <h1 class="text-5xl font-bold mb-4">
+                <i class="fa-solid fa-briefcase ml-3"></i>
+                الوظائف المتاحة
+            </h1>
+            <p class="text-xl opacity-90">انضم إلى فريقنا واصنع مستقبلك المهني معنا</p>
+        </div>
+    </div>
+</div>
+
+<!-- Jobs List -->
+<div class="max-w-6xl mx-auto px-4 py-12">
+    
+    @if($jobs->isEmpty())
+    <!-- No Jobs Available -->
+    <div class="bg-white rounded-2xl shadow-lg p-12 text-center">
+        <i class="fa-solid fa-briefcase text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">لا توجد وظائف متاحة حالياً</h3>
+        <p class="text-gray-600">نعمل على إضافة فرص عمل جديدة قريباً. تابعنا للحصول على آخر التحديثات.</p>
+    </div>
+    @else
+    
+    <!-- Jobs Grid -->
+    <div class="grid md:grid-cols-2 gap-6">
+        @foreach($jobs as $job)
+        <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow overflow-hidden">
+            <div class="p-6">
+                <!-- Job Title -->
+                <h3 class="text-2xl font-bold text-gray-800 mb-3">
+                    {{ $job->title }}
+                </h3>
+                
+                <!-- Job Description -->
+                <p class="text-gray-600 mb-4 line-clamp-3">
+                    {{ Str::limit($job->description, 150) }}
+                </p>
+                
+                <!-- Job Meta -->
+                <div class="flex items-center gap-4 text-sm text-gray-500 mb-4">
+                    <span>
+                        <i class="fa-solid fa-calendar ml-1"></i>
+                        {{ $job->created_at ? $job->created_at->diffForHumans() : 'منذ فترة' }}
+                    </span>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex gap-3">
+                    <a href="{{ route('careers.job', $job->id) }}" 
+                       class="flex-1 bg-teal-600 text-white px-6 py-3 rounded-lg font-bold text-center hover:bg-teal-700 transition">
+                        <i class="fa-solid fa-eye ml-2"></i>
+                        عرض التفاصيل
+                    </a>
+                    <a href="{{ route('public.apply', $job->id) }}" 
+                       class="flex-1 gradient-bg text-white px-6 py-3 rounded-lg font-bold text-center hover:opacity-90 transition">
+                        <i class="fa-solid fa-paper-plane ml-2"></i>
+                        تقدم الآن
+                    </a>
+                </div>
+            </div>
+        </div>
+        @endforeach
+    </div>
+    
+    @endif
+    
+</div>
+
+<style>
+    .gradient-bg {
+        background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+    }
+    
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+
+@endsection

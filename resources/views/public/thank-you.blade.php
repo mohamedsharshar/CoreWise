@@ -108,10 +108,10 @@
                         <i class="fa-solid fa-home ml-2"></i>
                         العودة للصفحة الرئيسية
                     </a>
-                    <a href="{{ route('public.apply') }}" 
+                    <a href="{{ route('careers.index') }}" 
                        class="bg-gray-200 text-gray-700 px-8 py-3 rounded-lg font-bold hover:bg-gray-300 transition">
-                        <i class="fa-solid fa-plus ml-2"></i>
-                        تقديم طلب آخر
+                        <i class="fa-solid fa-briefcase ml-2"></i>
+                        تصفح الوظائف الأخرى
                     </a>
                 </div>
                 

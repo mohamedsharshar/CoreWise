@@ -522,7 +522,6 @@
     </div>
 
 </div>
-@endsection
 
             <!-- Company Stats -->
             <div class="dash-card relative">

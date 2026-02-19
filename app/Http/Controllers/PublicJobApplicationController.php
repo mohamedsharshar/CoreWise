@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Applicant;
 use App\Models\Company;
+use App\Models\N8n\N8nJob;
 use App\Services\AiResumeAnalyzer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -19,29 +20,54 @@ class PublicJobApplicationController extends Controller
     }
 
     /**
-     * عرض صفحة التقديم
+     * عرض قائمة الوظائف المتاحة
      */
-    public function showApplicationForm($companySlug = null)
+    public function listJobs()
     {
-        $company = null;
-        
-        if ($companySlug) {
-            $company = Company::where('slug', $companySlug)->firstOrFail();
+        try {
+            $jobs = N8nJob::orderBy('created_at', 'desc')->get();
+            return view('public.careers.index', compact('jobs'));
+        } catch (\Exception $e) {
+            Log::error('Error fetching jobs: ' . $e->getMessage());
+            return view('public.careers.index', ['jobs' => collect()]);
         }
-        
-        // يمكن إضافة قائمة الوظائف المتاحة
-        $availablePositions = [
-            'مطور برمجيات',
-            'مصمم جرافيك',
-            'مدير مشروع',
-            'محاسب',
-            'موظف مبيعات',
-            'موظف خدمة عملاء',
-            'مهندس',
-            'أخرى'
-        ];
-        
-        return view('public.apply', compact('company', 'availablePositions'));
+    }
+
+    /**
+     * عرض تفاصيل وظيفة محددة
+     */
+    public function showJob($id)
+    {
+        try {
+            $job = N8nJob::findOrFail($id);
+            return view('public.careers.job', compact('job'));
+        } catch (\Exception $e) {
+            Log::error('Error fetching job: ' . $e->getMessage());
+            return redirect()->route('careers.index')->with('error', 'الوظيفة غير موجودة');
+        }
+    }
+
+    /**
+     * عرض نموذج التقديم لوظيفة محددة
+     */
+    public function showApplicationForm($jobId)
+    {
+        try {
+            $job = N8nJob::findOrFail($jobId);
+            $company = Company::first();
+            
+            // التحقق من التقديم المسبق
+            $existingApplication = null;
+            $canEdit = false;
+            
+            // البحث عن طلب سابق بنفس البريد (سيتم التحقق من البريد في الفورم)
+            // هنا نعرض الفورم فقط ونتحقق عند الإرسال
+            
+            return view('public.apply', compact('job', 'company'));
+        } catch (\Exception $e) {
+            Log::error('Error loading application form: ' . $e->getMessage());
+            return redirect()->route('careers.index')->with('error', 'الوظيفة غير موجودة');
+        }
     }
 
     /**
@@ -50,11 +76,101 @@ class PublicJobApplicationController extends Controller
     public function submitApplication(Request $request)
     {
         try {
+            $jobId = $request->input('job_id');
+            $email = $request->input('email');
+            $position = $request->input('position');
+            
+            // التحقق من وجود طلب سابق
+            $existingApplication = Applicant::where('email', $email)
+                ->where('position', $position)
+                ->first();
+                
+            if ($existingApplication) {
+                // التحقق من حالة الطلب - هل يمكن التعديل؟
+                $editableStatuses = ['new', 'pending', 'under_review'];
+                
+                if (in_array($existingApplication->status, $editableStatuses)) {
+                    // يمكن التعديل - نحدث الطلب الموجود
+                    $validated = $request->validate([
+                        'name' => 'required|string|max:255',
+                        'email' => 'required|email|max:255',
+                        'phone' => 'required|string|max:50',
+                        'position' => 'required|string|max:255',
+                        'job_id' => 'required',
+                        'resume' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+                        'cover_letter' => 'nullable|string',
+                        'company_id' => 'required|exists:companies,id',
+                    ]);
+                    
+                    // تحديث البيانات
+                    $existingApplication->name = $validated['name'];
+                    $existingApplication->phone = $validated['phone'];
+                    $existingApplication->cover_letter = $validated['cover_letter'] ?? null;
+                    
+                    // إذا تم رفع سيرة ذاتية جديدة
+                    if ($request->hasFile('resume')) {
+                        // حذف السيرة القديمة
+                        if ($existingApplication->resume_path) {
+                            Storage::disk('public')->delete($existingApplication->resume_path);
+                        }
+                        
+                        // رفع السيرة الجديدة
+                        $resumePath = $request->file('resume')->store('resumes', 'public');
+                        $existingApplication->resume_path = $resumePath;
+                        
+                        // إعادة تحليل السيرة الذاتية
+                        $analysis = $this->aiAnalyzer->analyzeResume($resumePath, $validated['position']);
+                        $recommendedStatus = $this->aiAnalyzer->calculateRanking($analysis);
+                        
+                        $existingApplication->ai_score = $analysis['score'] ?? 0;
+                        $existingApplication->match_percentage = $analysis['match_percentage'] ?? 0;
+                        $existingApplication->ai_analysis = $analysis;
+                        $existingApplication->skills = $analysis['skills'] ?? [];
+                        $existingApplication->experience_years = $analysis['experience_years'] ?? 0;
+                        $existingApplication->education = $analysis['education'] ?? '';
+                        $existingApplication->ranking_score = ($analysis['score'] ?? 0) * 0.6 + ($analysis['match_percentage'] ?? 0) * 0.4;
+                    }
+                    
+                    $existingApplication->save();
+                    
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'تم تحديث طلبك بنجاح! سيتم التواصل معك قريباً.',
+                        'updated' => true,
+                        'applicant_id' => $existingApplication->id,
+                    ], 200);
+                    
+                } else {
+                    // الطلب في مرحلة متقدمة - لا يمكن التعديل
+                    $statusMessages = [
+                        'shortlisted' => 'تم اختيارك في القائمة المختصرة',
+                        'interview_scheduled' => 'تم جدولة مقابلة لك',
+                        'interviewed' => 'تمت مقابلتك',
+                        'offered' => 'تم عرض الوظيفة عليك',
+                        'hired' => 'تم توظيفك',
+                        'rejected' => 'تم رفض طلبك',
+                        'withdrawn' => 'تم سحب طلبك',
+                    ];
+                    
+                    $statusMessage = $statusMessages[$existingApplication->status] ?? 'طلبك قيد المعالجة';
+                    
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'لا يمكن تعديل الطلب. ' . $statusMessage . '.',
+                        'already_applied' => true,
+                        'cannot_edit' => true,
+                        'status' => $existingApplication->status,
+                    ], 422);
+                }
+            }
+            
+            // طلب جديد - إنشاء طلب جديد
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
                 'email' => 'required|email|max:255',
                 'phone' => 'required|string|max:50',
                 'position' => 'required|string|max:255',
+                'job_id' => 'required',
                 'resume' => 'required|file|mimes:pdf,doc,docx|max:5120',
                 'cover_letter' => 'nullable|string',
                 'company_id' => 'required|exists:companies,id',
@@ -93,6 +209,11 @@ class PublicJobApplicationController extends Controller
                 'ranking_score' => ($analysis['score'] ?? 0) * 0.6 + ($analysis['match_percentage'] ?? 0) * 0.4,
                 'status' => $recommendedStatus,
             ]);
+            
+            // حفظ في الـ session
+            $appliedJobs = session()->get('applied_jobs', []);
+            $appliedJobs[] = $jobId;
+            session()->put('applied_jobs', $appliedJobs);
 
             return response()->json([
                 'success' => true,

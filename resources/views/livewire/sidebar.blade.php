@@ -62,12 +62,6 @@
             @if($isOpen)<span>{{ __('dashboard.nav.jobs') }}</span>@endif
         </a>
         
-        {{-- Employee ATS - Apply for Jobs --}}
-        <a href="{{ route('employee.ats.apply') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('employee.ats.*') ? 'active' : '' }}" title="التقديم على وظيفة">
-            <i class="fa-solid fa-user-plus text-lg"></i>
-            @if($isOpen)<span>التقديم على وظيفة</span>@endif
-        </a>
-        
         {{-- Candidates - Only for HR --}}
         @can('manage-candidates')
         <a href="{{ route('dashboard.candidates') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">

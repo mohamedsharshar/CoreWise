@@ -3,172 +3,150 @@
 <?php $__env->startSection('title', 'نظام تتبع المتقدمين - ATS'); ?>
 <?php $__env->startSection('page_title', 'نظام تتبع المتقدمين (ATS)'); ?>
 
-<?php $__env->startPush('styles'); ?>
-<style>
-    .stat-card {
-        background: white;
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        transition: all 0.3s ease;
-        border: 1px solid #f1f5f9;
-    }
-    .stat-card:hover {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        transform: translateY(-2px);
-    }
-    .status-badge {
-        padding: 6px 14px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: bold;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .status-new { background: #dbeafe; color: #1e40af; }
-    .status-reviewing { background: #fef3c7; color: #92400e; }
-    .status-shortlisted { background: #d1fae5; color: #065f46; }
-    .status-interview { background: #e0e7ff; color: #3730a3; }
-    .status-rejected { background: #fee2e2; color: #991b1b; }
-    .status-hired { background: #d1fae5; color: #065f46; }
-</style>
-<?php $__env->stopPush(); ?>
-
 <?php $__env->startSection('content'); ?>
-<div class="w-full max-w-full mx-auto px-4 py-6">
+<div class="ats-page-wrapper">
+
     
-    <!-- إحصائيات -->
-    <div class="grid grid-cols-1 md:grid-cols-6 gap-4 mb-8">
-        <div class="stat-card">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 mb-1">إجمالي المتقدمين</p>
-                    <h3 class="text-2xl font-bold text-gray-800 num-font"><?php echo e($stats['total']); ?></h3>
-                </div>
-                <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
-                    <i class="fa-solid fa-users"></i>
-                </div>
+    <div class="ats-stats-grid">
+        <div class="ats-stat-card ats-stat-total">
+            <div class="ats-stat-icon-wrap ats-stat-icon-total">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="ats-stat-info">
+                <p class="ats-stat-label">إجمالي المتقدمين</p>
+                <h3 class="ats-stat-value num-font"><?php echo e($stats['total']); ?></h3>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 mb-1">جديد</p>
-                    <h3 class="text-2xl font-bold text-blue-600 num-font"><?php echo e($stats['new']); ?></h3>
-                </div>
-                <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <i class="fa-solid fa-user-plus"></i>
-                </div>
+        <div class="ats-stat-card ats-stat-new">
+            <div class="ats-stat-icon-wrap ats-stat-icon-new">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div class="ats-stat-info">
+                <p class="ats-stat-label">جديد</p>
+                <h3 class="ats-stat-value num-font"><?php echo e($stats['new']); ?></h3>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 mb-1">قيد المراجعة</p>
-                    <h3 class="text-2xl font-bold text-yellow-600 num-font"><?php echo e($stats['reviewing']); ?></h3>
-                </div>
-                <div class="w-12 h-12 rounded-full bg-yellow-50 text-yellow-600 flex items-center justify-center">
-                    <i class="fa-solid fa-eye"></i>
-                </div>
+        <div class="ats-stat-card ats-stat-review">
+            <div class="ats-stat-icon-wrap ats-stat-icon-review">
+                <i class="fa-solid fa-eye"></i>
+            </div>
+            <div class="ats-stat-info">
+                <p class="ats-stat-label">قيد المراجعة</p>
+                <h3 class="ats-stat-value num-font"><?php echo e($stats['reviewing']); ?></h3>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 mb-1">القائمة المختصرة</p>
-                    <h3 class="text-2xl font-bold text-green-600 num-font"><?php echo e($stats['shortlisted']); ?></h3>
-                </div>
-                <div class="w-12 h-12 rounded-full bg-green-50 text-green-600 flex items-center justify-center">
-                    <i class="fa-solid fa-star"></i>
-                </div>
+        <div class="ats-stat-card ats-stat-short">
+            <div class="ats-stat-icon-wrap ats-stat-icon-short">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <div class="ats-stat-info">
+                <p class="ats-stat-label">القائمة المختصرة</p>
+                <h3 class="ats-stat-value num-font"><?php echo e($stats['shortlisted']); ?></h3>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 mb-1">مرفوض</p>
-                    <h3 class="text-2xl font-bold text-red-600 num-font"><?php echo e($stats['rejected']); ?></h3>
-                </div>
-                <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
-                    <i class="fa-solid fa-times"></i>
-                </div>
+        <div class="ats-stat-card ats-stat-reject">
+            <div class="ats-stat-icon-wrap ats-stat-icon-reject">
+                <i class="fa-solid fa-times-circle"></i>
+            </div>
+            <div class="ats-stat-info">
+                <p class="ats-stat-label">مرفوض</p>
+                <h3 class="ats-stat-value num-font"><?php echo e($stats['rejected']); ?></h3>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 mb-1">متوسط التقييم AI</p>
-                    <h3 class="text-2xl font-bold text-purple-600 num-font"><?php echo e(number_format($stats['avg_score'], 1)); ?></h3>
+        <div class="ats-stat-card ats-stat-ai">
+            <div class="ats-stat-icon-wrap ats-stat-icon-ai">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="ats-stat-info">
+                <p class="ats-stat-label">متوسط التقييم AI</p>
+                <h3 class="ats-stat-value num-font"><?php echo e(number_format($stats['avg_score'], 1)); ?></h3>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="ats-content-card">
+        <div class="ats-page-header">
+            <div class="ats-page-title-area">
+                <h3 class="ats-page-title">قائمة المتقدمين</h3>
+                <p class="ats-page-breadcrumb">إدارة وتتبع جميع طلبات التوظيف</p>
+            </div>
+        </div>
+
+        
+        <div class="ats-filter-section">
+            <div class="ats-filter-grid">
+                <div class="ats-filter-item ats-filter-search">
+                    <label class="ats-filter-label ats-filter-label-primary">بحث</label>
+                    <div class="ats-filter-input-wrapper">
+                        <input type="text" id="searchInput" placeholder="ابحث بالاسم، البريد، الوظيفة..." class="ats-filter-input">
+                        <i class="fa-solid fa-magnifying-glass ats-filter-icon"></i>
+                    </div>
                 </div>
-                <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center">
-                    <i class="fa-solid fa-robot"></i>
+
+                <div class="ats-filter-item">
+                    <label class="ats-filter-label">الحالة</label>
+                    <div class="ats-filter-select-wrapper">
+                        <select id="statusFilter" class="ats-filter-select">
+                            <option value="">كل الحالات</option>
+                            <option value="new">جديد</option>
+                            <option value="reviewing">قيد المراجعة</option>
+                            <option value="shortlisted">القائمة المختصرة</option>
+                            <option value="interview">مقابلة</option>
+                            <option value="rejected">مرفوض</option>
+                            <option value="hired">تم التوظيف</option>
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- جدول المتقدمين -->
-    <div class="stat-card">
-        <div class="flex items-center justify-between mb-6">
-            <h3 class="text-lg font-bold text-gray-800">المتقدمين</h3>
-            <div class="flex gap-2">
-                <input type="text" id="searchInput" placeholder="بحث..." class="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent">
-                <select id="statusFilter" class="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent">
-                    <option value="">كل الحالات</option>
-                    <option value="new">جديد</option>
-                    <option value="reviewing">قيد المراجعة</option>
-                    <option value="shortlisted">القائمة المختصرة</option>
-                    <option value="interview">مقابلة</option>
-                    <option value="rejected">مرفوض</option>
-                    <option value="hired">تم التوظيف</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="overflow-x-auto">
-            <table class="w-full text-right">
-                <thead class="bg-gray-50 border-b border-gray-200">
+    
+    <div class="ats-table-card">
+        <div class="ats-table-wrapper">
+            <table class="ats-table">
+                <thead>
                     <tr>
-                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">إجراءات</th>
-                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">الحالة</th>
-                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">تقييم AI</th>
-                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">التطابق %</th>
-                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">تاريخ التقديم</th>
-                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">الوظيفة</th>
-                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">البريد الإلكتروني</th>
-                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">الهاتف</th>
-                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">الاسم</th>
+                        <th>إجراءات</th>
+                        <th>الحالة</th>
+                        <th>تقييم AI</th>
+                        <th>التطابق %</th>
+                        <th>تاريخ التقديم</th>
+                        <th>الوظيفة</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الهاتف</th>
+                        <th class="text-right">الاسم</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
+                <tbody>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $applicants; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $applicant): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
-                    <tr class="hover:bg-gray-50 transition">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-2">
-                                <a href="<?php echo e(route('hr.ats.show', $applicant->id)); ?>" class="text-teal-600 hover:text-teal-700" title="عرض التفاصيل">
-                                    <i class="fa-solid fa-eye"></i>
+                    <tr>
+                        <td class="text-center">
+                            <div class="ats-table-actions">
+                                <a href="<?php echo e(route('hr.ats.show', $applicant->id)); ?>" class="ats-action-btn ats-action-view" title="عرض التفاصيل">
+                                    <i class="fa-regular fa-eye"></i>
                                 </a>
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($applicant->resume_path): ?>
-                                <a href="<?php echo e(route('hr.ats.resume', $applicant->id)); ?>" class="text-blue-600 hover:text-blue-700" title="تحميل السيرة الذاتية">
+                                <a href="<?php echo e(route('hr.ats.resume', $applicant->id)); ?>" class="ats-action-btn ats-action-download" title="تحميل السيرة الذاتية">
                                     <i class="fa-solid fa-download"></i>
                                 </a>
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                                <button onclick="updateStatus(<?php echo e($applicant->id); ?>)" class="text-yellow-600 hover:text-yellow-700" title="تحديث الحالة">
-                                    <i class="fa-solid fa-edit"></i>
+                                <button onclick="updateStatus(<?php echo e($applicant->id); ?>)" class="ats-action-btn ats-action-edit" title="تحديث الحالة">
+                                    <i class="fa-regular fa-pen-to-square"></i>
                                 </button>
-                                <button onclick="deleteApplicant(<?php echo e($applicant->id); ?>)" class="text-red-600 hover:text-red-700" title="حذف">
-                                    <i class="fa-solid fa-trash"></i>
+                                <button onclick="deleteApplicant(<?php echo e($applicant->id); ?>)" class="ats-action-btn ats-action-delete" title="حذف">
+                                    <i class="fa-regular fa-trash-can"></i>
                                 </button>
                             </div>
                         </td>
-                        <td class="px-6 py-4">
-                            <span class="status-badge status-<?php echo e($applicant->status); ?>">
+                        <td class="text-center">
+                            <span class="ats-status-badge ats-status-<?php echo e($applicant->status); ?>">
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php switch($applicant->status):
                                     case ('new'): ?>
                                         <i class="fa-solid fa-circle-dot"></i> جديد
@@ -186,64 +164,65 @@
                                         <i class="fa-solid fa-times"></i> مرفوض
                                         <?php break; ?>
                                     <?php case ('hired'): ?>
-                                        <i class="fa-solid fa-check"></i> تم التوظيف
+                                        <i class="fa-solid fa-check-circle"></i> تم التوظيف
                                         <?php break; ?>
                                 <?php endswitch; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             </span>
                         </td>
-                        <td class="px-6 py-4 text-center">
-                            <div class="flex items-center justify-center gap-2">
-                                <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm
-                                    <?php echo e($applicant->ai_score >= 80 ? 'bg-green-100 text-green-700' : 
-                                       ($applicant->ai_score >= 60 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700')); ?>">
+                        <td class="text-center">
+                            <div class="ats-ai-score-cell">
+                                <div class="ats-ai-score <?php echo e($applicant->ai_score >= 80 ? 'ats-score-high' : ($applicant->ai_score >= 60 ? 'ats-score-mid' : 'ats-score-low')); ?>">
                                     <?php echo e($applicant->ai_score); ?>
 
                                 </div>
-                                <i class="fa-solid fa-robot text-purple-500" title="تقييم AI"></i>
+                                <i class="fa-solid fa-robot ats-ai-icon" title="تقييم AI"></i>
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-center">
-                            <div class="flex items-center justify-center gap-2">
-                                <div class="w-16 bg-gray-200 rounded-full h-2">
-                                    <div class="h-2 rounded-full <?php echo e($applicant->match_percentage >= 70 ? 'bg-green-500' : 
-                                        ($applicant->match_percentage >= 50 ? 'bg-yellow-500' : 'bg-red-500')); ?>" 
+                        <td class="text-center">
+                            <div class="ats-match-cell">
+                                <div class="ats-match-bar">
+                                    <div class="ats-match-fill <?php echo e($applicant->match_percentage >= 70 ? 'ats-match-high' : ($applicant->match_percentage >= 50 ? 'ats-match-mid' : 'ats-match-low')); ?>" 
                                         style="width: <?php echo e($applicant->match_percentage); ?>%"></div>
                                 </div>
-                                <span class="text-sm font-bold num-font"><?php echo e($applicant->match_percentage); ?>%</span>
+                                <span class="ats-match-text num-font"><?php echo e($applicant->match_percentage); ?>%</span>
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-sm text-gray-600 num-font">
-                            <?php echo e($applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : '-'); ?>
+                        <td class="text-center">
+                            <span class="ats-date num-font">
+                                <?php echo e($applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : '-'); ?>
 
+                            </span>
                         </td>
-                        <td class="px-6 py-4 text-sm text-gray-800 font-medium">
-                            <?php echo e($applicant->position); ?>
-
+                        <td class="text-center">
+                            <span class="ats-position"><?php echo e($applicant->position); ?></span>
                         </td>
-                        <td class="px-6 py-4 text-sm text-gray-600">
-                            <?php echo e($applicant->email); ?>
-
+                        <td class="text-center">
+                            <span class="ats-email"><?php echo e($applicant->email); ?></span>
                         </td>
-                        <td class="px-6 py-4 text-sm text-gray-600 num-font">
-                            <?php echo e($applicant->phone ?? '-'); ?>
-
+                        <td class="text-center">
+                            <span class="ats-phone num-font"><?php echo e($applicant->phone ?? '-'); ?></span>
                         </td>
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 text-white flex items-center justify-center font-bold text-sm">
+                        <td class="text-right">
+                            <div class="ats-applicant-cell">
+                                <div>
+                                    <p class="ats-applicant-name"><?php echo e($applicant->name); ?></p>
+                                </div>
+                                <div class="ats-applicant-avatar">
                                     <?php echo e(strtoupper(mb_substr($applicant->name, 0, 2))); ?>
 
                                 </div>
-                                <span class="font-bold text-gray-800"><?php echo e($applicant->name); ?></span>
                             </div>
                         </td>
                     </tr>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     <tr>
-                        <td colspan="9" class="px-6 py-12 text-center">
-                            <div class="flex flex-col items-center">
-                                <i class="fa-solid fa-users text-4xl text-gray-200 mb-3"></i>
-                                <p class="text-sm text-gray-500">لا يوجد متقدمين</p>
+                        <td colspan="9" class="ats-empty-state">
+                            <div class="ats-empty-content">
+                                <div class="ats-empty-icon">
+                                    <i class="fa-solid fa-users-slash"></i>
+                                </div>
+                                <p class="ats-empty-title">لا يوجد متقدمين</p>
+                                <p class="ats-empty-subtitle">لم يتم تسجيل أي متقدمين بعد</p>
                             </div>
                         </td>
                     </tr>
@@ -252,26 +231,62 @@
             </table>
         </div>
 
-        <!-- Pagination -->
+        
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($applicants->hasPages()): ?>
-        <div class="mt-6">
-            <?php echo e($applicants->links()); ?>
+        <div class="ats-pagination">
+            <span class="ats-pagination-info">
+                عرض <?php echo e($applicants->firstItem()); ?> إلى <?php echo e($applicants->lastItem()); ?> من أصل <?php echo e($applicants->total()); ?> متقدم
+            </span>
+            <div class="ats-pagination-buttons">
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($applicants->onFirstPage()): ?>
+                <button disabled class="ats-page-btn disabled">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+                <?php else: ?>
+                <a href="<?php echo e($applicants->previousPageUrl()); ?>" class="ats-page-btn">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </a>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($i = 1; $i <= $applicants->lastPage(); $i++): ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($i == $applicants->currentPage()): ?>
+                    <button class="ats-page-btn active"><?php echo e($i); ?></button>
+                    <?php else: ?>
+                    <a href="<?php echo e($applicants->url($i)); ?>" class="ats-page-btn"><?php echo e($i); ?></a>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($applicants->hasMorePages()): ?>
+                <a href="<?php echo e($applicants->nextPageUrl()); ?>" class="ats-page-btn">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </a>
+                <?php else: ?>
+                <button disabled class="ats-page-btn disabled">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </div>
         </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
 
 </div>
 
-<!-- Modal لتحديث الحالة -->
-<div id="statusModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
-        <h3 class="text-lg font-bold text-gray-800 mb-4">تحديث حالة المتقدم</h3>
-        <form id="statusForm">
+
+<div id="statusModal" class="ats-modal hidden">
+    <div class="ats-modal-backdrop" onclick="closeModal()"></div>
+    <div class="ats-modal-content">
+        <div class="ats-modal-header">
+            <h3>تحديث حالة المتقدم</h3>
+            <button onclick="closeModal()" class="ats-modal-close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form id="statusForm" class="ats-modal-body">
             <input type="hidden" id="applicantId">
-            <div class="mb-4">
-                <label class="block text-sm font-bold text-gray-700 mb-2">الحالة</label>
-                <select id="newStatus" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+            <div class="ats-form-group">
+                <label class="ats-form-label">الحالة</label>
+                <select id="newStatus" class="ats-form-input">
                     <option value="new">جديد</option>
                     <option value="reviewing">قيد المراجعة</option>
                     <option value="shortlisted">القائمة المختصرة</option>
@@ -280,33 +295,817 @@
                     <option value="hired">تم التوظيف</option>
                 </select>
             </div>
-            <div class="mb-4">
-                <label class="block text-sm font-bold text-gray-700 mb-2">ملاحظات</label>
-                <textarea id="notes" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"></textarea>
+            <div class="ats-form-group">
+                <label class="ats-form-label">ملاحظات</label>
+                <textarea id="notes" rows="3" class="ats-form-input ats-form-textarea"></textarea>
             </div>
-            <div class="flex gap-2">
-                <button type="submit" class="flex-1 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition">
+            <div class="ats-modal-footer">
+                <button type="submit" class="ats-submit-btn">
+                    <i class="fa-solid fa-save"></i>
                     حفظ
                 </button>
-                <button type="button" onclick="closeModal()" class="flex-1 bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+                <button type="button" onclick="closeModal()" class="ats-cancel-btn">
                     إلغاء
                 </button>
             </div>
         </form>
     </div>
 </div>
+<?php $__env->stopSection(); ?>
+
+<?php $__env->startPush('styles'); ?>
+<style>
+    /* ===== ATS Page Layout ===== */
+    .ats-page-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    /* ===== Stats Grid ===== */
+    .ats-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 1rem;
+    }
+
+    .ats-stat-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        border: 1px solid #e8ecef;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .ats-stat-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 4px;
+        height: 100%;
+        border-radius: 0 16px 16px 0;
+        transition: all 0.3s ease;
+    }
+
+    .ats-stat-total::after { background: linear-gradient(180deg, #00838f, #00695c); }
+    .ats-stat-new::after { background: linear-gradient(180deg, #3b82f6, #2563eb); }
+    .ats-stat-review::after { background: linear-gradient(180deg, #f59e0b, #d97706); }
+    .ats-stat-short::after { background: linear-gradient(180deg, #10b981, #059669); }
+    .ats-stat-reject::after { background: linear-gradient(180deg, #ef4444, #dc2626); }
+    .ats-stat-ai::after { background: linear-gradient(180deg, #8b5cf6, #7c3aed); }
+
+    .ats-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .ats-stat-icon-wrap {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+    }
+
+    .ats-stat-icon-total { background: linear-gradient(135deg, #e0f7fa, #b2ebf2); color: #00838f; }
+    .ats-stat-icon-new { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #2563eb; }
+    .ats-stat-icon-review { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #d97706; }
+    .ats-stat-icon-short { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #059669; }
+    .ats-stat-icon-reject { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #dc2626; }
+    .ats-stat-icon-ai { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; }
+
+    .ats-stat-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ats-stat-label {
+        font-size: 0.72rem;
+        color: #6b7280;
+        font-weight: 600;
+        margin: 0 0 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .ats-stat-value {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin: 0;
+        line-height: 1;
+    }
+
+    /* ===== Content Card ===== */
+    .ats-content-card {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e8ecef;
+        padding: 1.75rem;
+    }
+
+    /* ===== Page Header ===== */
+    .ats-page-header {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .ats-page-title-area {
+        text-align: right;
+    }
+
+    .ats-page-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin: 0;
+        line-height: 1.3;
+    }
+
+    .ats-page-breadcrumb {
+        font-size: 0.82rem;
+        color: #00838f;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+
+    /* ===== Filter Section ===== */
+    .ats-filter-section {
+        background: linear-gradient(135deg, #f8fafb, #f0f5f4);
+        border-radius: 14px;
+        padding: 1.25rem;
+        border: 1px solid #e0e7e6;
+    }
+
+    .ats-filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 0.875rem;
+        align-items: end;
+    }
+
+    .ats-filter-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ats-filter-label {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #6b7280;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .ats-filter-label-primary {
+        color: #00838f;
+    }
+
+    .ats-filter-input-wrapper {
+        position: relative;
+    }
+
+    .ats-filter-input {
+        width: 100%;
+        background: #ffffff;
+        border: 1.5px solid #d1d5db;
+        color: #374151;
+        font-size: 0.82rem;
+        border-radius: 10px;
+        padding: 10px 14px 10px 38px;
+        transition: all 0.25s ease;
+        font-weight: 500;
+    }
+
+    .ats-filter-input:focus {
+        border-color: #00838f;
+        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
+        outline: none;
+    }
+
+    .ats-filter-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        font-size: 0.85rem;
+        pointer-events: none;
+    }
+
+    [dir="rtl"] .ats-filter-input {
+        padding: 10px 14px 10px 14px;
+        padding-right: 38px;
+    }
+
+    [dir="rtl"] .ats-filter-icon {
+        left: auto;
+        right: 12px;
+    }
+
+    .ats-filter-select-wrapper {
+        position: relative;
+    }
+
+    .ats-filter-select {
+        width: 100%;
+        background: #1b4332;
+        border: none;
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        text-align: center;
+        text-align-last: center;
+        transition: all 0.25s ease;
+    }
+
+    .ats-filter-select:focus {
+        box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.2);
+        outline: none;
+    }
+
+    .ats-filter-select:hover {
+        background: #143d2b;
+    }
+
+    .ats-filter-select option {
+        background: #1b4332;
+        color: #ffffff;
+        padding: 8px;
+    }
+
+    /* ===== Table Card ===== */
+    .ats-table-card {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e8ecef;
+        overflow: hidden;
+    }
+
+    .ats-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .ats-table {
+        width: 100%;
+        text-align: right;
+        border-collapse: collapse;
+    }
+
+    .ats-table thead {
+        background: linear-gradient(135deg, #f8fafb, #f1f5f4);
+        border-bottom: 2px solid #e8ecef;
+    }
+
+    .ats-table thead th {
+        padding: 14px 20px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .ats-table tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: all 0.2s ease;
+    }
+
+    .ats-table tbody tr:hover {
+        background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+    }
+
+    .ats-table tbody td {
+        padding: 14px 20px;
+        vertical-align: middle;
+    }
+
+    /* ===== Table Cell Styles ===== */
+    .ats-table-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        opacity: 0.5;
+        transition: opacity 0.25s ease;
+    }
+
+    .ats-table tbody tr:hover .ats-table-actions {
+        opacity: 1;
+    }
+
+    .ats-action-btn {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 0.85rem;
+        background: transparent;
+        text-decoration: none;
+    }
+
+    .ats-action-view { color: #0d9488; }
+    .ats-action-view:hover { background: #ccfbf1; color: #0d9488; }
+    .ats-action-download { color: #3b82f6; }
+    .ats-action-download:hover { background: #dbeafe; color: #3b82f6; }
+    .ats-action-edit { color: #f59e0b; }
+    .ats-action-edit:hover { background: #fef3c7; }
+    .ats-action-delete { color: #ef4444; }
+    .ats-action-delete:hover { background: #fef2f2; }
+
+    /* ===== Status Badges ===== */
+    .ats-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .ats-status-new {
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        color: #1e40af;
+        border: 1px solid #93c5fd;
+    }
+    .ats-status-reviewing {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #92400e;
+        border: 1px solid #fcd34d;
+    }
+    .ats-status-shortlisted {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #065f46;
+        border: 1px solid #6ee7b7;
+    }
+    .ats-status-interview {
+        background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+        color: #3730a3;
+        border: 1px solid #a5b4fc;
+    }
+    .ats-status-rejected {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #991b1b;
+        border: 1px solid #fca5a5;
+    }
+    .ats-status-hired {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #065f46;
+        border: 1px solid #6ee7b7;
+    }
+
+    /* ===== AI Score ===== */
+    .ats-ai-score-cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .ats-ai-score {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.82rem;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .ats-score-high { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; border: 2px solid #6ee7b7; }
+    .ats-score-mid { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 2px solid #fcd34d; }
+    .ats-score-low { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; border: 2px solid #fca5a5; }
+
+    .ats-ai-icon {
+        color: #8b5cf6;
+        font-size: 0.82rem;
+    }
+
+    /* ===== Match Percentage ===== */
+    .ats-match-cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .ats-match-bar {
+        width: 60px;
+        height: 6px;
+        background: #e5e7eb;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .ats-match-fill {
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.6s ease;
+    }
+
+    .ats-match-high { background: linear-gradient(90deg, #10b981, #059669); }
+    .ats-match-mid { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .ats-match-low { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+    .ats-match-text {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #374151;
+    }
+
+    /* ===== Cell Styles ===== */
+    .ats-date {
+        font-size: 0.82rem;
+        color: #6b7280;
+    }
+
+    .ats-position {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #1a202c;
+    }
+
+    .ats-email {
+        font-size: 0.8rem;
+        color: #6b7280;
+    }
+
+    .ats-phone {
+        font-size: 0.82rem;
+        color: #6b7280;
+    }
+
+    .ats-applicant-cell {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .ats-applicant-name {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin: 0;
+    }
+
+    .ats-applicant-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #99f6e4, #5eead4);
+        color: #0d9488;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+        border: 2px solid #ccfbf1;
+    }
+
+    /* ===== Empty State ===== */
+    .ats-empty-state {
+        padding: 4rem 2rem !important;
+        text-align: center;
+    }
+
+    .ats-empty-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .ats-empty-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .ats-empty-icon i {
+        font-size: 2rem;
+        color: #99f6e4;
+    }
+
+    .ats-empty-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #6b7280;
+        margin: 0 0 6px;
+    }
+
+    .ats-empty-subtitle {
+        font-size: 0.82rem;
+        color: #9ca3af;
+        margin: 0;
+    }
+
+    /* ===== Pagination ===== */
+    .ats-pagination {
+        padding: 14px 20px;
+        border-top: 1px solid #e8ecef;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f8fafb;
+    }
+
+    .ats-pagination-info {
+        font-size: 0.75rem;
+        color: #6b7280;
+        font-weight: 600;
+    }
+
+    .ats-pagination-buttons {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+    }
+
+    .ats-page-btn {
+        min-width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
+        color: #374151;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .ats-page-btn:hover:not(.active):not(.disabled) {
+        background: #f0fdfa;
+        border-color: #00838f;
+        color: #00838f;
+    }
+
+    .ats-page-btn.active {
+        background: linear-gradient(135deg, #00838f, #00695c);
+        color: #ffffff;
+        border-color: #00838f;
+        box-shadow: 0 2px 8px rgba(0, 131, 143, 0.3);
+    }
+
+    .ats-page-btn.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    /* ===== Modal ===== */
+    .ats-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ats-modal.hidden {
+        display: none;
+    }
+
+    .ats-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+    }
+
+    .ats-modal-content {
+        position: relative;
+        background: #ffffff;
+        border-radius: 20px;
+        max-width: 480px;
+        width: 100%;
+        margin: 1rem;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        animation: atsModalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes atsModalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px) scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .ats-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem 1.75rem;
+        border-bottom: 1px solid #e8ecef;
+    }
+
+    .ats-modal-header h3 {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin: 0;
+    }
+
+    .ats-modal-close {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        border: none;
+        background: #f3f4f6;
+        color: #6b7280;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .ats-modal-close:hover {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+
+    .ats-modal-body {
+        padding: 1.75rem;
+    }
+
+    .ats-form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .ats-form-label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .ats-form-input {
+        width: 100%;
+        background: #ffffff;
+        border: 1.5px solid #d1d5db;
+        color: #374151;
+        font-size: 0.88rem;
+        border-radius: 10px;
+        padding: 10px 14px;
+        transition: all 0.25s ease;
+        font-weight: 500;
+        font-family: 'Almarai', sans-serif;
+    }
+
+    .ats-form-input:focus {
+        border-color: #00838f;
+        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
+        outline: none;
+    }
+
+    .ats-form-textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .ats-modal-footer {
+        display: flex;
+        gap: 10px;
+        padding-top: 0.5rem;
+    }
+
+    .ats-submit-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 24px;
+        background: linear-gradient(135deg, #00838f, #00695c);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 14px rgba(0, 131, 143, 0.3);
+    }
+
+    .ats-submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 131, 143, 0.4);
+    }
+
+    .ats-cancel-btn {
+        flex: 1;
+        padding: 11px 24px;
+        background: #f3f4f6;
+        color: #6b7280;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .ats-cancel-btn:hover {
+        background: #e5e7eb;
+        color: #374151;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1200px) {
+        .ats-stats-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ats-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .ats-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ats-page-header {
+            flex-direction: column;
+        }
+
+        .ats-pagination {
+            flex-direction: column;
+            gap: 12px;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .ats-stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+<?php $__env->stopPush(); ?>
 
 <?php $__env->startPush('scripts'); ?>
 <script>
 function updateStatus(applicantId) {
     document.getElementById('applicantId').value = applicantId;
     document.getElementById('statusModal').classList.remove('hidden');
-    document.getElementById('statusModal').classList.add('flex');
 }
 
 function closeModal() {
     document.getElementById('statusModal').classList.add('hidden');
-    document.getElementById('statusModal').classList.remove('flex');
 }
 
 document.getElementById('statusForm').addEventListener('submit', async function(e) {
@@ -370,11 +1169,12 @@ document.getElementById('statusFilter').addEventListener('change', filterTable);
 function filterTable() {
     const searchTerm = document.getElementById('searchInput').value.toLowerCase();
     const statusFilter = document.getElementById('statusFilter').value;
-    const rows = document.querySelectorAll('tbody tr');
+    const rows = document.querySelectorAll('.ats-table tbody tr');
     
     rows.forEach(row => {
         const text = row.textContent.toLowerCase();
-        const status = row.querySelector('.status-badge')?.classList[1]?.replace('status-', '') || '';
+        const statusBadge = row.querySelector('.ats-status-badge');
+        const status = statusBadge ? Array.from(statusBadge.classList).find(c => c.startsWith('ats-status-'))?.replace('ats-status-', '') : '';
         
         const matchesSearch = text.includes(searchTerm);
         const matchesStatus = !statusFilter || status === statusFilter;
@@ -384,6 +1184,5 @@ function filterTable() {
 }
 </script>
 <?php $__env->stopPush(); ?>
-<?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layouts.dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/hr/ats/index.blade.php ENDPATH**/ ?>
