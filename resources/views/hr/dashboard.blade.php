@@ -173,6 +173,22 @@
                     </div>
                 </a>
 
+                <a href="{{ route('hr.ats.index') }}" class="quick-action-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-user-check text-lg"></i>
+                                </div>
+                                <h4 class="font-bold text-gray-800">ATS</h4>
+                            </div>
+                            <p class="text-2xl font-bold text-indigo-600 num-font">{{ \App\Models\Applicant::where('company_id', auth()->user()->company_id)->count() }}</p>
+                            <p class="text-xs text-gray-500 mt-1">متقدم</p>
+                        </div>
+                        <i class="fa-solid fa-arrow-left text-gray-300"></i>
+                    </div>
+                </a>
+
                 <a href="{{ route('hr.documents.index') }}" class="quick-action-card">
                     <div class="flex items-center justify-between">
                         <div>

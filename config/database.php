@@ -83,6 +83,20 @@ return [
             ]) : [],
         ],
 
+        'n8n' => [
+            'driver' => 'mysql',
+            'host' => env('N8N_DB_HOST', '127.0.0.1'),
+            'port' => env('N8N_DB_PORT', '3306'),
+            'database' => env('N8N_DB_DATABASE', 'my_n8n'),
+            'username' => env('N8N_DB_USERNAME', 'root'),
+            'password' => env('N8N_DB_PASSWORD', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_0900_ai_ci',
+            'prefix' => '',
+            'strict' => true,
+            'engine' => null,
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DB_URL'),
