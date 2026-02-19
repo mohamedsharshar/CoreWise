@@ -33,6 +33,7 @@ class N8nAtsEvaluation extends Model
         'gaps' => 'array',
         'suggested_questions' => 'array',
         'raw_json' => 'array',
+        'created_at' => 'datetime',
     ];
     
     public function application()

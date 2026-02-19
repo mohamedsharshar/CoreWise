@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\N8n\N8nApplication;
-use App\Models\N8n\N8nAtsEvaluation;
-use App\Models\N8n\N8nJob;
-use App\Models\N8n\N8nCandidate;
+use App\Models\N8nApplication;
+use App\Models\N8nAtsEvaluation;
+use App\Models\N8nJob;
+use App\Models\N8nCandidate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -31,7 +31,7 @@ class EmployeeAtsController extends Controller
             $validated = $request->validate([
                 'full_name' => 'required|string|max:255',
                 'phone' => 'required|string|max:30',
-                'job_id' => 'required|exists:n8n.jobs,id',
+                'job_id' => 'required|exists:n8n_jobs,id',
                 'resume' => 'required|file|mimes:pdf,doc,docx|max:5120',
             ]);
 

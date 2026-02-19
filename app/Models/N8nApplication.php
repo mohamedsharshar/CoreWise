@@ -21,6 +21,10 @@ class N8nApplication extends Model
         'status',
     ];
     
+    protected $casts = [
+        'created_at' => 'datetime',
+    ];
+    
     public function candidate()
     {
         return $this->belongsTo(N8nCandidate::class, 'candidate_id');

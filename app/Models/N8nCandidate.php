@@ -15,6 +15,10 @@ class N8nCandidate extends Model
         'phone',
     ];
     
+    protected $casts = [
+        'created_at' => 'datetime',
+    ];
+    
     public function applications()
     {
         return $this->hasMany(N8nApplication::class, 'candidate_id');

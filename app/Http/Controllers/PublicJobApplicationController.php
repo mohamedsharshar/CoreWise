@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Applicant;
 use App\Models\Company;
-use App\Models\N8n\N8nJob;
+use App\Models\N8nJob;
 use App\Services\AiResumeAnalyzer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;

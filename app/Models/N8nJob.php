@@ -16,6 +16,10 @@ class N8nJob extends Model
         'requirements',
     ];
     
+    protected $casts = [
+        'created_at' => 'datetime',
+    ];
+    
     public function applications()
     {
         return $this->hasMany(N8nApplication::class, 'job_id');
