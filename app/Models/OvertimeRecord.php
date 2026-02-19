@@ -8,27 +8,25 @@ class OvertimeRecord extends Model
 {
     protected $fillable = [
         'user_id',
-        'date',
+        'overtime_date',
         'hours',
         'overtime_type',
         'hourly_rate',
         'total_amount',
-        'description',
+        'reason',
         'status',
         'approved_by',
         'approved_at',
-        'processed_in_payroll',
         'payroll_run_id',
         'created_by',
     ];
 
     protected $casts = [
-        'date' => 'date',
+        'overtime_date' => 'date',
         'hours' => 'decimal:2',
         'hourly_rate' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'approved_at' => 'datetime',
-        'processed_in_payroll' => 'boolean',
     ];
 
     public function user()

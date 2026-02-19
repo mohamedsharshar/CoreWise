@@ -134,12 +134,12 @@ class PayrollController extends Controller
         }
         
         if ($request->filled('month')) {
-            $query->whereMonth('date', Carbon::parse($request->month)->month);
-            $query->whereYear('date', Carbon::parse($request->month)->year);
+            $query->whereMonth('overtime_date', Carbon::parse($request->month)->month);
+            $query->whereYear('overtime_date', Carbon::parse($request->month)->year);
         }
         
         $perPage = $request->get('per_page', 20);
-        $overtimes = $query->latest('date')->paginate($perPage);
+        $overtimes = $query->latest('overtime_date')->paginate($perPage);
         
         $employees = User::where('company_id', auth()->user()->company_id)
             ->orderBy('name')
@@ -155,11 +155,11 @@ class PayrollController extends Controller
     {
         $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
-            'date' => 'required|date',
+            'overtime_date' => 'required|date',
             'hours' => 'required|numeric|min:0',
             'overtime_type' => 'required|in:regular,weekend,holiday',
             'hourly_rate' => 'required|numeric|min:0',
-            'description' => 'nullable|string',
+            'reason' => 'nullable|string',
         ]);
         
         $validated['created_by'] = auth()->id();
@@ -182,21 +182,21 @@ class PayrollController extends Controller
         $validated = $request->validate([
             'user_ids' => 'required|array',
             'user_ids.*' => 'exists:users,id',
-            'date' => 'required|date',
+            'overtime_date' => 'required|date',
             'hours' => 'required|numeric|min:0',
             'overtime_type' => 'required|in:regular,weekend,holiday',
             'hourly_rate' => 'required|numeric|min:0',
-            'description' => 'nullable|string',
+            'reason' => 'nullable|string',
         ]);
         
         foreach ($validated['user_ids'] as $userId) {
             $overtime = OvertimeRecord::create([
                 'user_id' => $userId,
-                'date' => $validated['date'],
+                'overtime_date' => $validated['overtime_date'],
                 'hours' => $validated['hours'],
                 'overtime_type' => $validated['overtime_type'],
                 'hourly_rate' => $validated['hourly_rate'],
-                'description' => $validated['description'],
+                'reason' => $validated['reason'] ?? null,
                 'created_by' => auth()->id(),
                 'status' => 'approved',
                 'approved_by' => auth()->id(),
@@ -211,13 +211,40 @@ class PayrollController extends Controller
     }
     
     /**
+     * Update overtime record
+     */
+    public function updateOvertime(Request $request, $id)
+    {
+        $overtime = OvertimeRecord::findOrFail($id);
+        
+        if ($overtime->payroll_run_id) {
+            return redirect()->back()->with('error', __('payroll.cannot_edit_processed'));
+        }
+        
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'overtime_date' => 'required|date',
+            'hours' => 'required|numeric|min:0',
+            'overtime_type' => 'required|in:regular,weekend,holiday',
+            'hourly_rate' => 'required|numeric|min:0',
+            'reason' => 'nullable|string',
+        ]);
+        
+        $overtime->update($validated);
+        $overtime->calculateAmount();
+        $overtime->save();
+        
+        return redirect()->back()->with('success', __('payroll.overtime_updated'));
+    }
+    
+    /**
      * Delete overtime record
      */
     public function deleteOvertime($id)
     {
         $overtime = OvertimeRecord::findOrFail($id);
         
-        if ($overtime->processed_in_payroll) {
+        if ($overtime->payroll_run_id) {
             return redirect()->back()->with('error', __('payroll.cannot_delete_processed'));
         }
         
@@ -345,9 +372,9 @@ class PayrollController extends Controller
         
         // Calculate overtime
         $overtimeRecords = OvertimeRecord::where('user_id', $employee->id)
-            ->whereBetween('date', [$startDate, $endDate])
+            ->whereBetween('overtime_date', [$startDate, $endDate])
             ->where('status', 'approved')
-            ->where('processed_in_payroll', false)
+            ->whereNull('payroll_run_id')
             ->get();
         
         $overtimeHours = $overtimeRecords->sum('hours');
@@ -356,7 +383,6 @@ class PayrollController extends Controller
         // Mark overtime as processed
         $overtimeRecords->each(function($record) use ($payrollRun) {
             $record->update([
-                'processed_in_payroll' => true,
                 'payroll_run_id' => $payrollRun->id,
             ]);
         });
@@ -366,7 +392,7 @@ class PayrollController extends Controller
             ->whereMonth('transaction_date', $startDate->month)
             ->whereYear('transaction_date', $startDate->year)
             ->where('status', 'approved')
-            ->where('processed_in_payroll', false)
+            ->whereNull('payroll_run_id')
             ->get();
         
         $additionalIncome = $transactions->where('type', 'income')->sum('amount');
@@ -375,7 +401,6 @@ class PayrollController extends Controller
         // Mark transactions as processed
         $transactions->each(function($transaction) use ($payrollRun) {
             $transaction->update([
-                'processed_in_payroll' => true,
                 'payroll_run_id' => $payrollRun->id,
             ]);
         });
@@ -562,10 +587,10 @@ class PayrollController extends Controller
         
         // Reset processed flags
         FinancialTransaction::where('payroll_run_id', $id)
-            ->update(['processed_in_payroll' => false, 'payroll_run_id' => null]);
+            ->update(['payroll_run_id' => null]);
         
         OvertimeRecord::where('payroll_run_id', $id)
-            ->update(['processed_in_payroll' => false, 'payroll_run_id' => null]);
+            ->update(['payroll_run_id' => null]);
         
         $run->payslips()->delete();
         $run->delete();

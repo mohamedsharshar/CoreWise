@@ -234,6 +234,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // Overtime Management
             Route::get('/overtime', [\App\Http\Controllers\PayrollController::class, 'overtime'])->name('overtime');
             Route::post('/overtime', [\App\Http\Controllers\PayrollController::class, 'storeOvertime'])->name('overtime.store');
+            Route::patch('/overtime/{id}', [\App\Http\Controllers\PayrollController::class, 'updateOvertime'])->name('overtime.update');
             Route::post('/overtime/batch', [\App\Http\Controllers\PayrollController::class, 'storeBatchOvertime'])->name('overtime.batch');
             Route::delete('/overtime/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteOvertime'])->name('overtime.delete');
             

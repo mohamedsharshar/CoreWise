@@ -142,6 +142,7 @@ return [
     'transaction_updated' => 'تم تحديث المعاملة بنجاح',
     'transaction_deleted' => 'تم حذف المعاملة بنجاح',
     'overtime_created' => 'تم إنشاء سجل الوقت الإضافي بنجاح',
+    'overtime_updated' => 'تم تحديث سجل الوقت الإضافي بنجاح',
     'batch_overtime_created' => 'تم إنشاء سجلات الوقت الإضافي الجماعية بنجاح',
     'overtime_deleted' => 'تم حذف سجل الوقت الإضافي بنجاح',
     'calculation_completed' => 'تم إكمال حساب الرواتب بنجاح',
@@ -149,6 +150,7 @@ return [
     'payslips_sent' => 'تم إرسال كشوف الرواتب للموظفين بنجاح',
     'run_deleted' => 'تم حذف دورة الرواتب بنجاح',
     'cannot_delete_processed' => 'لا يمكن حذف سجل معالج',
+    'cannot_edit_processed' => 'لا يمكن تعديل سجل معالج',
     'cannot_delete_approved' => 'لا يمكن حذف دورة رواتب معتمدة',
     'must_approve_first' => 'يجب اعتماد دورة الرواتب أولاً',
     
