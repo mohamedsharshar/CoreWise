@@ -115,15 +115,6 @@
                         </div>
                         <div class="w-8 h-8 rounded-full bg-white border border-gray-300 text-gray-800 flex items-center justify-center"><i class="fa-solid fa-comments"></i></div>
                     </a>
-                    @cannot('manage-candidates')
-                    <a href="{{ route('employee.ats.apply') }}" class="quick-action-btn col-span-2">
-                        <div class="flex flex-col">
-                            <span class="text-xs text-gray-500 mb-1">التقديم على وظيفة</span>
-                            <span class="text-xs font-bold text-purple-600">تقدم الآن بسيرتك الذاتية</span>
-                        </div>
-                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 text-white flex items-center justify-center"><i class="fa-solid fa-briefcase"></i></div>
-                    </a>
-                    @endcannot
                 </div>
             </div>
 

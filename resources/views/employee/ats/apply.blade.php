@@ -16,7 +16,7 @@
             </div>
             <div class="ats-ai-banner-text">
                 <h3>تحليل تلقائي بالذكاء الاصطناعي</h3>
-                <p>سيتم تحليل سيرتك الذاتية تلقائياً باستخدام نظام n8n المتقدم وتقييمها بناءً على متطلبات الوظيفة. ستحصل على نتيجة فورية مع توصيات مفصلة.</p>
+                <p>سيتم تحليل سيرتك الذاتية تلقائياً باستخدام الذكاء الاصطناعي المتقدم وتقييمها بناءً على متطلبات الوظيفة. ستحصل على نتيجة فورية مع توصيات مفصلة.</p>
             </div>
         </div>
     </div>
@@ -1272,17 +1272,20 @@
             const data = await response.json();
 
             if (data.success) {
+                loadingModal.classList.add('hidden');
+                // Show success message and redirect
+                alert('تم إرسال طلبك بنجاح! سيتم تحليله تلقائياً.');
                 window.location.href = '{{ route("employee.ats.my-applications") }}';
             } else {
+                loadingModal.classList.add('hidden');
                 alert(data.message || 'حدث خطأ في إرسال الطلب');
                 submitBtn.disabled = false;
-                loadingModal.classList.add('hidden');
             }
         } catch (error) {
             console.error('Error:', error);
+            loadingModal.classList.add('hidden');
             alert('حدث خطأ في إرسال الطلب');
             submitBtn.disabled = false;
-            loadingModal.classList.add('hidden');
         }
     });
 

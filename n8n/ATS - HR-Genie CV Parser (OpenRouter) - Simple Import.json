@@ -3,6 +3,7 @@
   "nodes": [
     {
       "parameters": {
+        "httpMethod": "POST",
         "path": "ats/apply",
         "responseMode": "responseNode",
         "options": {
@@ -12,10 +13,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -112,
-        -32
+        1344,
+        656
       ],
-      "id": "c4b765fb-caef-4478-be93-af365f49ae49",
+      "id": "9d2c8867-6a42-4632-a184-1e9ece191d62",
       "name": "Webhook",
       "webhookId": "188f69b2-cde3-44fe-ae57-e7d64c7cede2"
     },
@@ -55,10 +56,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        480,
-        0
+        1936,
+        688
       ],
-      "id": "70fc509a-c229-41a9-bf07-179e38f4a314",
+      "id": "b4b456ca-92c0-43e6-8ac9-1853a918b38a",
       "name": "Edit Fields"
     },
     {
@@ -70,10 +71,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        320,
-        0
+        1776,
+        688
       ],
-      "id": "43c4c7c9-9c6c-4af7-915a-6a682d039bc0",
+      "id": "d008b7a2-f9c0-4e7a-a697-dbca0e56841a",
       "name": "Merge"
     },
     {
@@ -85,10 +86,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        592,
-        -288
+        2048,
+        400
       ],
-      "id": "d7edf7f6-cc46-4296-b3f2-b7e5abafcb4d",
+      "id": "eca364db-b824-405d-9a6b-ed0db985cee4",
       "name": "Create Tables",
       "alwaysOutputData": true,
       "credentials": {
@@ -109,10 +110,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        576,
-        176
+        2032,
+        864
       ],
-      "id": "3a35b961-ef1c-4a23-92c0-be4e91fb4adf",
+      "id": "4ef73d9a-f193-45d4-b13c-8eead91868de",
       "name": "Upsert Candidate",
       "credentials": {
         "mySql": {
@@ -132,10 +133,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        800,
-        -288
+        2256,
+        400
       ],
-      "id": "e99e0406-459f-4376-aed3-d3cc25cf9753",
+      "id": "18c71f4a-fd0f-40a1-afb0-f7896efc61b6",
       "name": "Get Candidate ID",
       "alwaysOutputData": true,
       "credentials": {
@@ -156,10 +157,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        784,
-        176
+        2240,
+        864
       ],
-      "id": "fe8e8e84-b801-4c27-b5e9-e3adad2ca537",
+      "id": "783de180-ca05-4089-b6a4-ec6d55371fdd",
       "name": "Insert Application",
       "alwaysOutputData": false,
       "credentials": {
@@ -176,10 +177,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1648,
-        0
+        3104,
+        688
       ],
-      "id": "93d3088e-eb9c-4e4a-801a-7bbb7e363b19",
+      "id": "648f2df6-68cd-49b0-bbcc-c597296d6fa7",
       "name": "Respond to Webhook"
     },
     {
@@ -247,10 +248,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1552,
-        -272
+        3008,
+        416
       ],
-      "id": "f614c1a0-7d59-4cbf-8e2e-f3d0369c52f6",
+      "id": "4d2a2813-4047-46bc-89f0-1c5041d56a95",
       "name": "Build Response"
     },
     {
@@ -264,10 +265,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        992,
-        -288
+        2448,
+        400
       ],
-      "id": "da3e4442-7c30-4fe8-ae38-6c92d832bf53",
+      "id": "ebf89e64-8154-4e74-9733-e8a8423e0c9c",
       "name": "Get Job Details",
       "credentials": {
         "mySql": {
@@ -293,10 +294,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        992,
-        160
+        2448,
+        848
       ],
-      "id": "aea268b9-6ad7-46e4-b87d-84e0063d60c4",
+      "id": "621e9d65-d55e-497a-a2a9-93c1a4d9d0cc",
       "name": "Build ATS Prompt"
     },
     {
@@ -332,10 +333,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        1168,
-        -288
+        2624,
+        400
       ],
-      "id": "fa8dab4a-c4db-478a-b7f0-3ba017f2c33a",
+      "id": "d21eadc2-53fc-478d-b7f8-2d5afd98b2da",
       "name": "ATS Model"
     },
     {
@@ -345,10 +346,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1168,
-        176
+        2624,
+        864
       ],
-      "id": "caa71c94-c37f-4a42-b8a3-4d117f9ce276",
+      "id": "da47852b-ae00-496d-ac5b-a115f816fcb8",
       "name": "Parse ATS JSON"
     },
     {
@@ -362,10 +363,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        1408,
-        176
+        2864,
+        864
       ],
-      "id": "7a133fd8-bdbd-49f2-b4a5-4bb735ff6ac1",
+      "id": "c805eab6-60b5-4439-91ac-59cacac5bd06",
       "name": "Save ATS Result",
       "credentials": {
         "mySql": {
@@ -385,10 +386,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        1360,
-        -272
+        2816,
+        416
       ],
-      "id": "97bb4c88-363d-497f-bf21-d7e3cd4f436c",
+      "id": "70e5123a-c9e2-4a74-be2e-04c61754492b",
       "name": "Update Application",
       "credentials": {
         "mySql": {
@@ -417,10 +418,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        112,
-        176
+        1568,
+        864
       ],
-      "id": "d3f25654-827f-4152-9420-d6fcb9bfa3f4",
+      "id": "fb36eb9c-a7cd-4fc0-aa6a-bd19c88e44b6",
       "name": "HTTP Request"
     },
     {
@@ -438,16 +439,16 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ {\n  \"phone\": $node['Edit Fields'].json.phone,\n  \"ats_score\": $node['Parse ATS JSON'].json.overall_score,\n  \"recommendation\": $node['Parse ATS JSON'].json.recommendation,\n  \"summary\": $node['Parse ATS JSON'].json.summary\n} }}",
+        "jsonBody": "={{\n  {\n    \"phone\": $node[\"Edit Fields\"].json.phone,\n    \"ats_score\": $node[\"Parse ATS JSON\"].json.overall_score,\n    \"recommendation\": $node[\"Parse ATS JSON\"].json.recommendation,\n    \"summary\": $node[\"Parse ATS JSON\"].json.summary\n  }\n}}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        1424,
-        -80
+        2880,
+        608
       ],
-      "id": "b0288a30-ee0c-4c4a-a68d-43d132c9ff77",
+      "id": "eaf30767-d31f-41b7-95ca-cbeef05c7e4d",
       "name": "Send to Laravel"
     }
   ],
@@ -643,7 +644,7 @@
     "timezone": "Africa/Cairo",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "90168fb8-9899-4ac4-a6ec-e237b8c6ccb2",
+  "versionId": "243babda-a31d-4f80-bb67-5cdccc7c9eaf",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "d807b32761233d8c8799bc6e6fb068d4fde7233d934f8ff95fc14d31fc390fe0"

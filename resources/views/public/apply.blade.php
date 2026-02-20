@@ -251,7 +251,7 @@
                             <button type="button" onclick="uploadToN8n()" id="uploadN8nBtn"
                                     class="flex-1 bg-purple-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-purple-700 transition">
                                 <i class="fa-solid fa-robot ml-2"></i>
-                                رفع للتحليل (n8n)
+                                رفع للتحليل
                             </button>
                         </div>
                     </div>
@@ -522,17 +522,15 @@
                 const data = await response.json();
                 
                 if (data.success) {
-                    showModal('success', 'تم بنجاح!', 'تم رفع البيانات بنجاح للتحليل! سيتم التواصل معك قريباً.', [
-                        {
-                            text: 'حسناً',
-                            class: 'w-full bg-gradient-to-r from-teal-600 to-teal-700 text-white',
-                            action: 'window.location.href = "{{ route("public.apply.thanks") }}"'
-                        }
-                    ]);
+                    loadingOverlay.classList.remove('active');
+                    showToast('success', 'تم بنجاح!', 'تم رفع البيانات بنجاح للتحليل! سيتم التواصل معك قريباً.');
+                    setTimeout(() => {
+                        window.location.href = "{{ route('public.apply.thanks') }}";
+                    }, 2000);
                 } else {
                     showToast('error', 'خطأ', data.message || 'حدث خطأ في رفع البيانات');
                     uploadN8nBtn.disabled = false;
-                    uploadN8nBtn.innerHTML = '<i class="fa-solid fa-robot ml-2"></i> رفع للتحليل (n8n)';
+                    uploadN8nBtn.innerHTML = '<i class="fa-solid fa-robot ml-2"></i> رفع للتحليل';
                     loadingOverlay.classList.remove('active');
                 }
             } catch (error) {

@@ -124,7 +124,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             });
 
             // Candidates - HR Only
-            Route::view('/candidates', 'candidates.index')->name('dashboard.candidates');
+            Route::get('/candidates', [\App\Http\Controllers\CandidatesController::class, 'index'])->name('dashboard.candidates');
 
             // Employee Documents - HR Only
             Route::prefix('hr/documents')->name('hr.documents.')->group(function () {

@@ -505,10 +505,10 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
     </div>
 
     
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 fade-in fade-in-5">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 fade-in fade-in-5">
 
         
-        <div>
+        <div class="lg:col-span-3">
             <div class="white-card h-full flex flex-col">
                 <div class="card-header">
                     <h3>
@@ -647,8 +647,10 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </div>
                     <div class="grid grid-cols-7 gap-1 num-font place-items-center">
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($i = 0; $i < $startDay; $i++): ?> <div>
-                    </div> <?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($i = 0; $i < $startDay; $i++): ?>
+                            <div>
+                    </div>
+                    <?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($day = 1; $day <= $daysInMonth; $day++): ?>
                         <div class="cal-day <?php echo e($day == $today ? 'today' : ''); ?>"><?php echo e($day); ?>
 

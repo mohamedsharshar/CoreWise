@@ -199,6 +199,7 @@ class AtsController extends Controller
             Log::info('Sending to n8n webhook', [
                 'url' => $webhookUrl,
                 'applicant_id' => $applicant->id,
+                'applicant_email' => $applicant->email,
                 'resume_path' => $resumePath
             ]);
             
@@ -211,7 +212,8 @@ class AtsController extends Controller
                 ->post($webhookUrl, [
                     'job_id' => 1, // Default job ID - يمكنك تغييره حسب الوظيفة
                     'full_name' => $applicant->name,
-                    'phone' => $applicant->phone,
+                    'phone' => $applicant->phone ?? $applicant->email, // Use email as fallback if phone is null
+                    'email' => $applicant->email, // Add email for better tracking
                 ]);
 
             Log::info('n8n response', [
@@ -251,16 +253,30 @@ class AtsController extends Controller
             Log::info('Received n8n response', $request->all());
             
             $validated = $request->validate([
-                'phone' => 'required|string',
+                'phone' => 'nullable|string',
+                'email' => 'nullable|email',
                 'ats_score' => 'required|numeric|min:0|max:100',
                 'recommendation' => 'required|string',
                 'summary' => 'nullable|string',
             ]);
 
-            // Find applicant in hr_genie by phone
-            $applicant = Applicant::where('phone', $validated['phone'])->first();
+            // Find applicant in hr_genie by email first, then phone
+            $applicant = null;
+            
+            if (!empty($validated['email'])) {
+                $applicant = Applicant::where('email', $validated['email'])->first();
+            }
+            
+            if (!$applicant && !empty($validated['phone'])) {
+                $applicant = Applicant::where('phone', $validated['phone'])->first();
+            }
             
             if (!$applicant) {
+                Log::error('Applicant not found', [
+                    'email' => $validated['email'] ?? null,
+                    'phone' => $validated['phone'] ?? null,
+                ]);
+                
                 return response()->json([
                     'success' => false,
                     'message' => 'المتقدم غير موجود في hr_genie',
@@ -286,6 +302,11 @@ class AtsController extends Controller
                 ],
                 'ranking_score' => ($validated['ats_score'] * 0.6) + ($matchPercentage * 0.4),
                 'status' => 'reviewing',
+            ]);
+
+            Log::info('Applicant updated successfully', [
+                'applicant_id' => $applicant->id,
+                'email' => $applicant->email,
             ]);
 
             return response()->json([

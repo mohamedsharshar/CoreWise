@@ -68,7 +68,7 @@
             </div>
         </div>
 
-       
+
     </div>
 
     {{-- Jobs Section --}}
@@ -78,6 +78,10 @@
                 <h3 class="ats-page-title">الوظائف المتاحة</h3>
                 <p class="ats-page-breadcrumb">إدارة الوظائف المعلنة</p>
             </div>
+            <button onclick="openAddJobModal()" class="add-job-btn" style="margin: 0;">
+                <i class="fa-solid fa-plus"></i>
+                إضافة وظيفة جديدة
+            </button>
         </div>
 
         @if($jobs->count() > 0)
@@ -114,12 +118,6 @@
                 </div>
             </div>
             @endforeach
-        </div>
-        <div class="add-job-btn-container">
-            <button onclick="openAddJobModal()" class="add-job-btn">
-                <i class="fa-solid fa-plus"></i>
-                إضافة وظيفة جديدة
-            </button>
         </div>
         @else
         <div class="ats-empty-state" style="padding: 3rem 2rem;">
@@ -210,10 +208,10 @@
                                     <i class="fa-solid fa-upload"></i>
                                 </button>
                                 @endif
-                                <button onclick="analyzeApplicant({{ $applicant->id }})" 
-                                        class="ats-action-btn ats-action-analyze" 
-                                        title="تحليل بالـ AI"
-                                        {{ !$applicant->resume_path ? 'disabled' : '' }}>
+                                <button onclick="analyzeApplicant({{ $applicant->id }})"
+                                    class="ats-action-btn ats-action-analyze"
+                                    title="تحليل بالـ AI"
+                                    {{ !$applicant->resume_path ? 'disabled' : '' }}>
                                     <i class="fa-solid fa-robot"></i>
                                 </button>
                                 <button onclick="updateStatus({{ $applicant->id }})" class="ats-action-btn ats-action-edit" title="تحديث الحالة">
@@ -227,24 +225,24 @@
                         <td class="text-center">
                             <span class="ats-status-badge ats-status-{{ $applicant->status }}">
                                 @switch($applicant->status)
-                                    @case('new')
-                                        <i class="fa-solid fa-circle-dot"></i> جديد
-                                        @break
-                                    @case('reviewing')
-                                        <i class="fa-solid fa-eye"></i> قيد المراجعة
-                                        @break
-                                    @case('shortlisted')
-                                        <i class="fa-solid fa-star"></i> القائمة المختصرة
-                                        @break
-                                    @case('interview')
-                                        <i class="fa-solid fa-calendar"></i> مقابلة
-                                        @break
-                                    @case('rejected')
-                                        <i class="fa-solid fa-times"></i> مرفوض
-                                        @break
-                                    @case('hired')
-                                        <i class="fa-solid fa-check-circle"></i> تم التوظيف
-                                        @break
+                                @case('new')
+                                <i class="fa-solid fa-circle-dot"></i> جديد
+                                @break
+                                @case('reviewing')
+                                <i class="fa-solid fa-eye"></i> قيد المراجعة
+                                @break
+                                @case('shortlisted')
+                                <i class="fa-solid fa-star"></i> القائمة المختصرة
+                                @break
+                                @case('interview')
+                                <i class="fa-solid fa-calendar"></i> مقابلة
+                                @break
+                                @case('rejected')
+                                <i class="fa-solid fa-times"></i> مرفوض
+                                @break
+                                @case('hired')
+                                <i class="fa-solid fa-check-circle"></i> تم التوظيف
+                                @break
                                 @endswitch
                             </span>
                         </td>
@@ -259,7 +257,7 @@
                         <td class="text-center">
                             <div class="ats-match-cell">
                                 <div class="ats-match-bar">
-                                    <div class="ats-match-fill {{ $applicant->match_percentage >= 70 ? 'ats-match-high' : ($applicant->match_percentage >= 50 ? 'ats-match-mid' : 'ats-match-low') }}" 
+                                    <div class="ats-match-fill {{ $applicant->match_percentage >= 70 ? 'ats-match-high' : ($applicant->match_percentage >= 50 ? 'ats-match-mid' : 'ats-match-low') }}"
                                         style="width: {{ $applicant->match_percentage }}%"></div>
                                 </div>
                                 <span class="ats-match-text num-font">{{ $applicant->match_percentage }}%</span>
@@ -330,17 +328,17 @@
                     @else
                     <a href="{{ $applicants->url($i) }}" class="ats-page-btn">{{ $i }}</a>
                     @endif
-                @endfor
+                    @endfor
 
-                @if ($applicants->hasMorePages())
-                <a href="{{ $applicants->nextPageUrl() }}" class="ats-page-btn">
-                    <i class="fa-solid fa-chevron-left text-xs"></i>
-                </a>
-                @else
-                <button disabled class="ats-page-btn disabled">
-                    <i class="fa-solid fa-chevron-left text-xs"></i>
-                </button>
-                @endif
+                    @if ($applicants->hasMorePages())
+                    <a href="{{ $applicants->nextPageUrl() }}" class="ats-page-btn">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </a>
+                    @else
+                    <button disabled class="ats-page-btn disabled">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    @endif
             </div>
         </div>
         @endif
@@ -488,12 +486,29 @@
         transition: all 0.3s ease;
     }
 
-    .ats-stat-total::after { background: linear-gradient(180deg, #00838f, #00695c); }
-    .ats-stat-new::after { background: linear-gradient(180deg, #3b82f6, #2563eb); }
-    .ats-stat-review::after { background: linear-gradient(180deg, #f59e0b, #d97706); }
-    .ats-stat-short::after { background: linear-gradient(180deg, #10b981, #059669); }
-    .ats-stat-reject::after { background: linear-gradient(180deg, #ef4444, #dc2626); }
-    .ats-stat-ai::after { background: linear-gradient(180deg, #8b5cf6, #7c3aed); }
+    .ats-stat-total::after {
+        background: linear-gradient(180deg, #00838f, #00695c);
+    }
+
+    .ats-stat-new::after {
+        background: linear-gradient(180deg, #3b82f6, #2563eb);
+    }
+
+    .ats-stat-review::after {
+        background: linear-gradient(180deg, #f59e0b, #d97706);
+    }
+
+    .ats-stat-short::after {
+        background: linear-gradient(180deg, #10b981, #059669);
+    }
+
+    .ats-stat-reject::after {
+        background: linear-gradient(180deg, #ef4444, #dc2626);
+    }
+
+    .ats-stat-ai::after {
+        background: linear-gradient(180deg, #8b5cf6, #7c3aed);
+    }
 
     .ats-stat-card:hover {
         transform: translateY(-3px);
@@ -511,12 +526,35 @@
         flex-shrink: 0;
     }
 
-    .ats-stat-icon-total { background: linear-gradient(135deg, #e0f7fa, #b2ebf2); color: #00838f; }
-    .ats-stat-icon-new { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #2563eb; }
-    .ats-stat-icon-review { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #d97706; }
-    .ats-stat-icon-short { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #059669; }
-    .ats-stat-icon-reject { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #dc2626; }
-    .ats-stat-icon-ai { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; }
+    .ats-stat-icon-total {
+        background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+        color: #00838f;
+    }
+
+    .ats-stat-icon-new {
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        color: #2563eb;
+    }
+
+    .ats-stat-icon-review {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #d97706;
+    }
+
+    .ats-stat-icon-short {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #059669;
+    }
+
+    .ats-stat-icon-reject {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #dc2626;
+    }
+
+    .ats-stat-icon-ai {
+        background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+        color: #7c3aed;
+    }
 
     .ats-stat-info {
         flex: 1;
@@ -554,7 +592,7 @@
         display: flex;
         flex-direction: row;
         justify-content: space-between;
-        align-items: flex-start;
+        align-items: center;
         gap: 1rem;
         margin-bottom: 1.5rem;
     }
@@ -613,8 +651,13 @@
     }
 
     @keyframes shimmer {
-        0% { transform: translateX(-50%); }
-        100% { transform: translateX(50%); }
+        0% {
+            transform: translateX(-50%);
+        }
+
+        100% {
+            transform: translateX(50%);
+        }
     }
 
     .ats-analyze-btn:hover {
@@ -820,19 +863,62 @@
         text-decoration: none;
     }
 
-    .ats-action-view { color: #0d9488; }
-    .ats-action-view:hover { background: #ccfbf1; color: #0d9488; }
-    .ats-action-download { color: #3b82f6; }
-    .ats-action-download:hover { background: #dbeafe; color: #3b82f6; }
-    .ats-action-upload { color: #10b981; }
-    .ats-action-upload:hover { background: #d1fae5; color: #10b981; }
-    .ats-action-analyze { color: #8b5cf6; }
-    .ats-action-analyze:hover { background: #ede9fe; color: #8b5cf6; }
-    .ats-action-analyze:disabled { opacity: 0.4; cursor: not-allowed; }
-    .ats-action-edit { color: #f59e0b; }
-    .ats-action-edit:hover { background: #fef3c7; }
-    .ats-action-delete { color: #ef4444; }
-    .ats-action-delete:hover { background: #fef2f2; }
+    .ats-action-view {
+        color: #0d9488;
+    }
+
+    .ats-action-view:hover {
+        background: #ccfbf1;
+        color: #0d9488;
+    }
+
+    .ats-action-download {
+        color: #3b82f6;
+    }
+
+    .ats-action-download:hover {
+        background: #dbeafe;
+        color: #3b82f6;
+    }
+
+    .ats-action-upload {
+        color: #10b981;
+    }
+
+    .ats-action-upload:hover {
+        background: #d1fae5;
+        color: #10b981;
+    }
+
+    .ats-action-analyze {
+        color: #8b5cf6;
+    }
+
+    .ats-action-analyze:hover {
+        background: #ede9fe;
+        color: #8b5cf6;
+    }
+
+    .ats-action-analyze:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .ats-action-edit {
+        color: #f59e0b;
+    }
+
+    .ats-action-edit:hover {
+        background: #fef3c7;
+    }
+
+    .ats-action-delete {
+        color: #ef4444;
+    }
+
+    .ats-action-delete:hover {
+        background: #fef2f2;
+    }
 
     /* ===== Status Badges ===== */
     .ats-status-badge {
@@ -852,26 +938,31 @@
         color: #1e40af;
         border: 1px solid #93c5fd;
     }
+
     .ats-status-reviewing {
         background: linear-gradient(135deg, #fef3c7, #fde68a);
         color: #92400e;
         border: 1px solid #fcd34d;
     }
+
     .ats-status-shortlisted {
         background: linear-gradient(135deg, #d1fae5, #a7f3d0);
         color: #065f46;
         border: 1px solid #6ee7b7;
     }
+
     .ats-status-interview {
         background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
         color: #3730a3;
         border: 1px solid #a5b4fc;
     }
+
     .ats-status-rejected {
         background: linear-gradient(135deg, #fee2e2, #fecaca);
         color: #991b1b;
         border: 1px solid #fca5a5;
     }
+
     .ats-status-hired {
         background: linear-gradient(135deg, #d1fae5, #a7f3d0);
         color: #065f46;
@@ -898,9 +989,23 @@
         font-family: 'Inter', sans-serif;
     }
 
-    .ats-score-high { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; border: 2px solid #6ee7b7; }
-    .ats-score-mid { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 2px solid #fcd34d; }
-    .ats-score-low { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; border: 2px solid #fca5a5; }
+    .ats-score-high {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #065f46;
+        border: 2px solid #6ee7b7;
+    }
+
+    .ats-score-mid {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #92400e;
+        border: 2px solid #fcd34d;
+    }
+
+    .ats-score-low {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #991b1b;
+        border: 2px solid #fca5a5;
+    }
 
     .ats-ai-icon {
         color: #8b5cf6;
@@ -929,9 +1034,17 @@
         transition: width 0.6s ease;
     }
 
-    .ats-match-high { background: linear-gradient(90deg, #10b981, #059669); }
-    .ats-match-mid { background: linear-gradient(90deg, #f59e0b, #d97706); }
-    .ats-match-low { background: linear-gradient(90deg, #ef4444, #dc2626); }
+    .ats-match-high {
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+
+    .ats-match-mid {
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+
+    .ats-match-low {
+        background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
 
     .ats-match-text {
         font-size: 0.8rem;
@@ -1126,6 +1239,7 @@
             opacity: 0;
             transform: translateY(20px) scale(0.97);
         }
+
         to {
             opacity: 1;
             transform: translateY(0) scale(1);
@@ -1502,8 +1616,13 @@
     }
 
     @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
     }
 
     .custom-popup {
@@ -1522,6 +1641,7 @@
             opacity: 0;
             transform: translateY(30px) scale(0.95);
         }
+
         to {
             opacity: 1;
             transform: translateY(0) scale(1);
@@ -1644,53 +1764,53 @@
 
 @push('scripts')
 <script>
-// Analyze Resumes with AI
-async function analyzeResumes() {
-    const webhookUrl = 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply';
-    
-    if (!confirm('هل تريد تحليل جميع السير الذاتية باستخدام الذكاء الاصطناعي؟')) {
-        return;
-    }
+    // Analyze Resumes with AI
+    async function analyzeResumes() {
+        const webhookUrl = 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply';
 
-    const btn = event.target.closest('.ats-analyze-btn');
-    const originalText = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري التحليل...</span>';
-
-    try {
-        // هنا يمكنك إرسال طلب لتحليل السير الذاتية
-        const response = await fetch(webhookUrl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
-            body: JSON.stringify({
-                action: 'analyze_all',
-                company_id: '{{ auth()->user()->company_id }}'
-            })
-        });
-
-        if (response.ok) {
-            alert('تم بدء عملية التحليل بنجاح! سيتم تحديث النتائج تلقائياً.');
-            location.reload();
-        } else {
-            throw new Error('فشل الاتصال بخدمة التحليل');
+        if (!confirm('هل تريد تحليل جميع السير الذاتية باستخدام الذكاء الاصطناعي؟')) {
+            return;
         }
-    } catch (error) {
-        console.error('Error:', error);
-        alert('حدث خطأ أثناء التحليل. يرجى التأكد من أن خدمة n8n تعمل بشكل صحيح.');
-    } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalText;
-    }
-}
 
-function showJobDetailsModal(id, position, name, email, phone, status, aiScore, matchPercentage, appliedDate, requirements) {
-    // إذا كان id = 0 فهذا يعني أننا نعرض تفاصيل وظيفة وليس متقدم
-    if (id === 0) {
-        document.getElementById('jobModalTitle').textContent = 'تفاصيل الوظيفة: ' + position;
-        document.querySelector('.job-details-grid').innerHTML = `
+        const btn = event.target.closest('.ats-analyze-btn');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري التحليل...</span>';
+
+        try {
+            // هنا يمكنك إرسال طلب لتحليل السير الذاتية
+            const response = await fetch(webhookUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    action: 'analyze_all',
+                    company_id: '{{ auth()->user()->company_id }}'
+                })
+            });
+
+            if (response.ok) {
+                alert('تم بدء عملية التحليل بنجاح! سيتم تحديث النتائج تلقائياً.');
+                location.reload();
+            } else {
+                throw new Error('فشل الاتصال بخدمة التحليل');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('حدث خطأ أثناء التحليل. يرجى التأكد من أن خدمة التحليل تعمل بشكل صحيح.');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    }
+
+    function showJobDetailsModal(id, position, name, email, phone, status, aiScore, matchPercentage, appliedDate, requirements) {
+        // إذا كان id = 0 فهذا يعني أننا نعرض تفاصيل وظيفة وليس متقدم
+        if (id === 0) {
+            document.getElementById('jobModalTitle').textContent = 'تفاصيل الوظيفة: ' + position;
+            document.querySelector('.job-details-grid').innerHTML = `
             <div class="job-detail-item" style="grid-column: 1 / -1;">
                 <label class="job-detail-label">اسم الوظيفة</label>
                 <p class="job-detail-value">${position}</p>
@@ -1704,19 +1824,19 @@ function showJobDetailsModal(id, position, name, email, phone, status, aiScore, 
                 <p class="job-detail-value">${email}</p>
             </div>` : ''}
         `;
-    } else {
-        // عرض تفاصيل المتقدم
-        document.getElementById('jobModalTitle').textContent = 'تفاصيل المتقدم: ' + name;
-        const statusMap = {
-            'new': 'جديد',
-            'reviewing': 'قيد المراجعة',
-            'shortlisted': 'القائمة المختصرة',
-            'interview': 'مقابلة',
-            'rejected': 'مرفوض',
-            'hired': 'تم التوظيف'
-        };
-        
-        document.querySelector('.job-details-grid').innerHTML = `
+        } else {
+            // عرض تفاصيل المتقدم
+            document.getElementById('jobModalTitle').textContent = 'تفاصيل المتقدم: ' + name;
+            const statusMap = {
+                'new': 'جديد',
+                'reviewing': 'قيد المراجعة',
+                'shortlisted': 'القائمة المختصرة',
+                'interview': 'مقابلة',
+                'rejected': 'مرفوض',
+                'hired': 'تم التوظيف'
+            };
+
+            document.querySelector('.job-details-grid').innerHTML = `
             <div class="job-detail-item">
                 <label class="job-detail-label">اسم المتقدم</label>
                 <p class="job-detail-value">${name}</p>
@@ -1750,183 +1870,192 @@ function showJobDetailsModal(id, position, name, email, phone, status, aiScore, 
                 <p class="job-detail-value">${matchPercentage}%</p>
             </div>
         `;
-    }
-    
-    document.getElementById('jobDetailsModal').classList.remove('hidden');
-}
-
-function closeJobDetailsModal() {
-    document.getElementById('jobDetailsModal').classList.add('hidden');
-}
-
-function updateStatus(applicantId) {
-    document.getElementById('applicantId').value = applicantId;
-    document.getElementById('statusModal').classList.remove('hidden');
-}
-
-function closeModal() {
-    document.getElementById('statusModal').classList.add('hidden');
-}
-
-document.getElementById('statusForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    
-    const applicantId = document.getElementById('applicantId').value;
-    const status = document.getElementById('newStatus').value;
-    const notes = document.getElementById('notes').value;
-    
-    try {
-        const response = await fetch(`/dashboard/hr/ats/${applicantId}/status`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
-            body: JSON.stringify({ status, notes })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            location.reload();
-        } else {
-            alert('حدث خطأ في تحديث الحالة');
         }
-    } catch (error) {
-        console.error('Error:', error);
-        alert('حدث خطأ في تحديث الحالة');
+
+        document.getElementById('jobDetailsModal').classList.remove('hidden');
     }
-});
 
-// إرسال للتحليل بالـ n8n
-async function analyzeApplicant(applicantId) {
-    showConfirmPopup(
-        'تحليل السيرة الذاتية',
-        'هل تريد تحليل السيرة الذاتية بالذكاء الاصطناعي؟',
-        'تحليل',
-        async () => {
-            showLoadingPopup('جاري التحليل...', 'يتم إرسال السيرة الذاتية لخدمة التحليل');
-            
-            try {
-                const response = await fetch(`/dashboard/hr/ats/${applicantId}/analyze`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    }
-                });
-                
-                const data = await response.json();
-                closeLoadingPopup();
-                
-                if (data.success) {
-                    showSuccessPopup('تم بنجاح!', data.message);
-                    setTimeout(() => location.reload(), 2000);
-                } else {
-                    showErrorPopup('خطأ', data.message);
-                }
-            } catch (error) {
-                closeLoadingPopup();
-                console.error('Error:', error);
-                showErrorPopup('خطأ في الاتصال', 'حدث خطأ في الاتصال بخدمة التحليل');
-            }
-        }
-    );
-}
+    function closeJobDetailsModal() {
+        document.getElementById('jobDetailsModal').classList.add('hidden');
+    }
 
-// رفع السيرة الذاتية
-function uploadResume(applicantId) {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.pdf,.doc,.docx';
-    
-    input.onchange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        
-        const formData = new FormData();
-        formData.append('resume', file);
-        
+    function updateStatus(applicantId) {
+        document.getElementById('applicantId').value = applicantId;
+        document.getElementById('statusModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('statusModal').classList.add('hidden');
+    }
+
+    document.getElementById('statusForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const applicantId = document.getElementById('applicantId').value;
+        const status = document.getElementById('newStatus').value;
+        const notes = document.getElementById('notes').value;
+
         try {
-            const response = await fetch(`/dashboard/hr/ats/${applicantId}/upload-resume`, {
+            const response = await fetch(`/dashboard/hr/ats/${applicantId}/status`, {
                 method: 'POST',
                 headers: {
+                    'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                 },
-                body: formData
+                body: JSON.stringify({
+                    status,
+                    notes
+                })
             });
-            
+
             const data = await response.json();
-            
+
             if (data.success) {
-                showToast('تم رفع السيرة الذاتية بنجاح', 'success');
-                setTimeout(() => location.reload(), 1500);
+                location.reload();
             } else {
-                showToast(data.message || 'حدث خطأ في رفع الملف', 'error');
+                alert('حدث خطأ في تحديث الحالة');
             }
         } catch (error) {
             console.error('Error:', error);
-            showToast('حدث خطأ في رفع الملف', 'error');
+            alert('حدث خطأ في تحديث الحالة');
         }
-    };
-    
-    input.click();
-}
+    });
 
-async function deleteApplicant(applicantId) {
-    showConfirmPopup(
-        'حذف المتقدم',
-        'هل أنت متأكد من حذف هذا المتقدم؟ لا يمكن التراجع عن هذا الإجراء.',
-        'حذف',
-        async () => {
+    // إرسال للتحليل
+    async function analyzeApplicant(applicantId) {
+        showConfirmPopup(
+            'تحليل السيرة الذاتية',
+            'هل تريد تحليل السيرة الذاتية بالذكاء الاصطناعي؟',
+            'تحليل',
+            async () => {
+                showLoadingPopup('جاري التحليل...', 'يتم إرسال السيرة الذاتية لخدمة التحليل. قد يستغرق هذا بضع دقائق...');
+
+                try {
+                    const response = await fetch(`/dashboard/hr/ats/${applicantId}/analyze`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        // Don't close loading popup immediately
+                        // Show success message but keep loading
+                        showLoadingPopup('تم الإرسال بنجاح!', 'جاري معالجة السيرة الذاتية... سيتم تحديث الصفحة تلقائياً عند اكتمال التحليل.');
+                        
+                        // Wait for 3 seconds then reload to check for updates
+                        setTimeout(() => {
+                            location.reload();
+                        }, 3000);
+                    } else {
+                        closeLoadingPopup();
+                        showErrorPopup('خطأ', data.message);
+                    }
+                } catch (error) {
+                    closeLoadingPopup();
+                    console.error('Error:', error);
+                    showErrorPopup('خطأ في الاتصال', 'حدث خطأ في الاتصال بخدمة التحليل');
+                }
+            }
+        );
+    }
+
+    // رفع السيرة الذاتية
+    function uploadResume(applicantId) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.pdf,.doc,.docx';
+
+        input.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('resume', file);
+
             try {
-                const response = await fetch(`/dashboard/hr/ats/${applicantId}`, {
-                    method: 'DELETE',
+                const response = await fetch(`/dashboard/hr/ats/${applicantId}/upload-resume`, {
+                    method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    }
+                    },
+                    body: formData
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (data.success) {
-                    showSuccessPopup('تم الحذف!', data.message);
+                    showToast('تم رفع السيرة الذاتية بنجاح', 'success');
                     setTimeout(() => location.reload(), 1500);
                 } else {
-                    showErrorPopup('خطأ', 'حدث خطأ في حذف المتقدم');
+                    showToast(data.message || 'حدث خطأ في رفع الملف', 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showErrorPopup('خطأ', 'حدث خطأ في حذف المتقدم');
+                showToast('حدث خطأ في رفع الملف', 'error');
             }
-        }
-    );
-}
+        };
 
-// إرسال للتحليل بالـ n8n
-async function sendToN8n(applicantId, name, email, phone, position, companyId) {
-    // This function is deprecated, use analyzeApplicant instead
-    analyzeApplicant(applicantId);
-}
+        input.click();
+    }
 
-// دالة عرض Toast
-function showToast(message, type = 'info') {
-    const colors = {
-        success: 'linear-gradient(135deg, #10b981, #059669)',
-        error: 'linear-gradient(135deg, #ef4444, #dc2626)',
-        warning: 'linear-gradient(135deg, #f59e0b, #d97706)',
-        info: 'linear-gradient(135deg, #3b82f6, #2563eb)'
-    };
-    
-    const icons = {
-        success: 'fa-check-circle',
-        error: 'fa-times-circle',
-        warning: 'fa-exclamation-triangle',
-        info: 'fa-info-circle'
-    };
-    
-    const toast = document.createElement('div');
-    toast.style.cssText = `
+    async function deleteApplicant(applicantId) {
+        showConfirmPopup(
+            'حذف المتقدم',
+            'هل أنت متأكد من حذف هذا المتقدم؟ لا يمكن التراجع عن هذا الإجراء.',
+            'حذف',
+            async () => {
+                try {
+                    const response = await fetch(`/dashboard/hr/ats/${applicantId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        showSuccessPopup('تم الحذف!', data.message);
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        showErrorPopup('خطأ', 'حدث خطأ في حذف المتقدم');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showErrorPopup('خطأ', 'حدث خطأ في حذف المتقدم');
+                }
+            }
+        );
+    }
+
+    // إرسال للتحليل بالـ n8n
+    async function sendToN8n(applicantId, name, email, phone, position, companyId) {
+        // This function is deprecated, use analyzeApplicant instead
+        analyzeApplicant(applicantId);
+    }
+
+    // دالة عرض Toast
+    function showToast(message, type = 'info') {
+        const colors = {
+            success: 'linear-gradient(135deg, #10b981, #059669)',
+            error: 'linear-gradient(135deg, #ef4444, #dc2626)',
+            warning: 'linear-gradient(135deg, #f59e0b, #d97706)',
+            info: 'linear-gradient(135deg, #3b82f6, #2563eb)'
+        };
+
+        const icons = {
+            success: 'fa-check-circle',
+            error: 'fa-times-circle',
+            warning: 'fa-exclamation-triangle',
+            info: 'fa-info-circle'
+        };
+
+        const toast = document.createElement('div');
+        toast.style.cssText = `
         position: fixed;
         top: 20px;
         left: 50%;
@@ -1945,28 +2074,28 @@ function showToast(message, type = 'info') {
         font-family: 'Almarai', sans-serif;
         direction: rtl;
     `;
-    
-    toast.innerHTML = `
+
+        toast.innerHTML = `
         <i class="fa-solid ${icons[type]} text-xl"></i>
         <span style="flex: 1;">${message}</span>
         <button onclick="this.parentElement.remove()" style="background: none; border: none; color: white; cursor: pointer; opacity: 0.8;">
             <i class="fa-solid fa-times"></i>
         </button>
     `;
-    
-    document.body.appendChild(toast);
-    
-    setTimeout(() => {
-        toast.style.animation = 'slideUp 0.3s ease-out';
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
-}
 
-// إضافة CSS للـ animations
-if (!document.getElementById('toast-animations')) {
-    const style = document.createElement('style');
-    style.id = 'toast-animations';
-    style.textContent = `
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.animation = 'slideUp 0.3s ease-out';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // إضافة CSS للـ animations
+    if (!document.getElementById('toast-animations')) {
+        const style = document.createElement('style');
+        style.id = 'toast-animations';
+        style.textContent = `
         @keyframes slideDown {
             from { opacity: 0; transform: translate(-50%, -20px); }
             to { opacity: 1; transform: translate(-50%, 0); }
@@ -1976,36 +2105,36 @@ if (!document.getElementById('toast-animations')) {
             to { opacity: 0; transform: translate(-50%, -20px); }
         }
     `;
-    document.head.appendChild(style);
-}
+        document.head.appendChild(style);
+    }
 
 
-// Search and filter
-document.getElementById('searchInput').addEventListener('input', filterTable);
-document.getElementById('statusFilter').addEventListener('change', filterTable);
+    // Search and filter
+    document.getElementById('searchInput').addEventListener('input', filterTable);
+    document.getElementById('statusFilter').addEventListener('change', filterTable);
 
-function filterTable() {
-    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-    const statusFilter = document.getElementById('statusFilter').value;
-    const rows = document.querySelectorAll('.ats-table tbody tr');
-    
-    rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        const statusBadge = row.querySelector('.ats-status-badge');
-        const status = statusBadge ? Array.from(statusBadge.classList).find(c => c.startsWith('ats-status-'))?.replace('ats-status-', '') : '';
-        
-        const matchesSearch = text.includes(searchTerm);
-        const matchesStatus = !statusFilter || status === statusFilter;
-        
-        row.style.display = matchesSearch && matchesStatus ? '' : 'none';
-    });
-}
+    function filterTable() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+        const rows = document.querySelectorAll('.ats-table tbody tr');
 
-// ===== Professional Popup System =====
-function showConfirmPopup(title, message, confirmText, onConfirm) {
-    const popup = document.createElement('div');
-    popup.className = 'custom-popup-overlay';
-    popup.innerHTML = `
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const statusBadge = row.querySelector('.ats-status-badge');
+            const status = statusBadge ? Array.from(statusBadge.classList).find(c => c.startsWith('ats-status-'))?.replace('ats-status-', '') : '';
+
+            const matchesSearch = text.includes(searchTerm);
+            const matchesStatus = !statusFilter || status === statusFilter;
+
+            row.style.display = matchesSearch && matchesStatus ? '' : 'none';
+        });
+    }
+
+    // ===== Professional Popup System =====
+    function showConfirmPopup(title, message, confirmText, onConfirm) {
+        const popup = document.createElement('div');
+        popup.className = 'custom-popup-overlay';
+        popup.innerHTML = `
         <div class="custom-popup confirm-popup">
             <div class="popup-icon warning-icon">
                 <i class="fa-solid fa-exclamation-triangle"></i>
@@ -2018,17 +2147,17 @@ function showConfirmPopup(title, message, confirmText, onConfirm) {
             </div>
         </div>
     `;
-    popup.confirmAction = () => {
-        popup.remove();
-        onConfirm();
-    };
-    document.body.appendChild(popup);
-}
+        popup.confirmAction = () => {
+            popup.remove();
+            onConfirm();
+        };
+        document.body.appendChild(popup);
+    }
 
-function showSuccessPopup(title, message) {
-    const popup = document.createElement('div');
-    popup.className = 'custom-popup-overlay';
-    popup.innerHTML = `
+    function showSuccessPopup(title, message) {
+        const popup = document.createElement('div');
+        popup.className = 'custom-popup-overlay';
+        popup.innerHTML = `
         <div class="custom-popup success-popup">
             <div class="popup-icon success-icon">
                 <i class="fa-solid fa-check-circle"></i>
@@ -2040,13 +2169,13 @@ function showSuccessPopup(title, message) {
             </div>
         </div>
     `;
-    document.body.appendChild(popup);
-}
+        document.body.appendChild(popup);
+    }
 
-function showErrorPopup(title, message) {
-    const popup = document.createElement('div');
-    popup.className = 'custom-popup-overlay';
-    popup.innerHTML = `
+    function showErrorPopup(title, message) {
+        const popup = document.createElement('div');
+        popup.className = 'custom-popup-overlay';
+        popup.innerHTML = `
         <div class="custom-popup error-popup">
             <div class="popup-icon error-icon">
                 <i class="fa-solid fa-times-circle"></i>
@@ -2058,14 +2187,14 @@ function showErrorPopup(title, message) {
             </div>
         </div>
     `;
-    document.body.appendChild(popup);
-}
+        document.body.appendChild(popup);
+    }
 
-function showLoadingPopup(title, message) {
-    const popup = document.createElement('div');
-    popup.className = 'custom-popup-overlay loading-popup-overlay';
-    popup.id = 'loadingPopup';
-    popup.innerHTML = `
+    function showLoadingPopup(title, message) {
+        const popup = document.createElement('div');
+        popup.className = 'custom-popup-overlay loading-popup-overlay';
+        popup.id = 'loadingPopup';
+        popup.innerHTML = `
         <div class="custom-popup loading-popup">
             <div class="popup-icon loading-icon">
                 <i class="fa-solid fa-spinner fa-spin"></i>
@@ -2074,105 +2203,109 @@ function showLoadingPopup(title, message) {
             <p class="popup-message">${message}</p>
         </div>
     `;
-    document.body.appendChild(popup);
-}
-
-function closeLoadingPopup() {
-    const popup = document.getElementById('loadingPopup');
-    if (popup) popup.remove();
-}
-
-// ===== Job CRUD Functions =====
-function openAddJobModal() {
-    document.getElementById('jobFormTitle').textContent = 'إضافة وظيفة جديدة';
-    document.getElementById('jobId').value = '';
-    document.getElementById('jobTitle').value = '';
-    document.getElementById('jobDescription').value = '';
-    document.getElementById('jobRequirements').value = '';
-    document.getElementById('jobFormModal').classList.remove('hidden');
-}
-
-function editJob(jobId, title, description, requirements) {
-    document.getElementById('jobFormTitle').textContent = 'تعديل الوظيفة';
-    document.getElementById('jobId').value = jobId;
-    document.getElementById('jobTitle').value = title;
-    document.getElementById('jobDescription').value = description;
-    document.getElementById('jobRequirements').value = requirements || '';
-    document.getElementById('jobFormModal').classList.remove('hidden');
-}
-
-function closeJobFormModal() {
-    document.getElementById('jobFormModal').classList.add('hidden');
-}
-
-document.getElementById('jobForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    
-    const jobId = document.getElementById('jobId').value;
-    const title = document.getElementById('jobTitle').value;
-    const description = document.getElementById('jobDescription').value;
-    const requirements = document.getElementById('jobRequirements').value;
-    
-    const url = jobId ? `/dashboard/hr/ats/jobs/${jobId}` : '/dashboard/hr/ats/jobs/create';
-    const method = jobId ? 'PUT' : 'POST';
-    
-    showLoadingPopup('جاري الحفظ...', 'يتم حفظ بيانات الوظيفة');
-    
-    try {
-        const response = await fetch(url, {
-            method: method,
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
-            body: JSON.stringify({ title, description, requirements })
-        });
-        
-        const data = await response.json();
-        closeLoadingPopup();
-        closeJobFormModal();
-        
-        if (data.success) {
-            showSuccessPopup('تم بنجاح!', data.message);
-            setTimeout(() => location.reload(), 1500);
-        } else {
-            showErrorPopup('خطأ', data.message);
-        }
-    } catch (error) {
-        closeLoadingPopup();
-        console.error('Error:', error);
-        showErrorPopup('خطأ', 'حدث خطأ في حفظ الوظيفة');
+        document.body.appendChild(popup);
     }
-});
 
-function deleteJob(jobId, jobTitle) {
-    showConfirmPopup(
-        'حذف الوظيفة',
-        `هل أنت متأكد من حذف وظيفة "${jobTitle}"؟`,
-        'حذف',
-        async () => {
-            try {
-                const response = await fetch(`/dashboard/hr/ats/jobs/${jobId}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+    function closeLoadingPopup() {
+        const popup = document.getElementById('loadingPopup');
+        if (popup) popup.remove();
+    }
+
+    // ===== Job CRUD Functions =====
+    function openAddJobModal() {
+        document.getElementById('jobFormTitle').textContent = 'إضافة وظيفة جديدة';
+        document.getElementById('jobId').value = '';
+        document.getElementById('jobTitle').value = '';
+        document.getElementById('jobDescription').value = '';
+        document.getElementById('jobRequirements').value = '';
+        document.getElementById('jobFormModal').classList.remove('hidden');
+    }
+
+    function editJob(jobId, title, description, requirements) {
+        document.getElementById('jobFormTitle').textContent = 'تعديل الوظيفة';
+        document.getElementById('jobId').value = jobId;
+        document.getElementById('jobTitle').value = title;
+        document.getElementById('jobDescription').value = description;
+        document.getElementById('jobRequirements').value = requirements || '';
+        document.getElementById('jobFormModal').classList.remove('hidden');
+    }
+
+    function closeJobFormModal() {
+        document.getElementById('jobFormModal').classList.add('hidden');
+    }
+
+    document.getElementById('jobForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const jobId = document.getElementById('jobId').value;
+        const title = document.getElementById('jobTitle').value;
+        const description = document.getElementById('jobDescription').value;
+        const requirements = document.getElementById('jobRequirements').value;
+
+        const url = jobId ? `/dashboard/hr/ats/jobs/${jobId}` : '/dashboard/hr/ats/jobs/create';
+        const method = jobId ? 'PUT' : 'POST';
+
+        showLoadingPopup('جاري الحفظ...', 'يتم حفظ بيانات الوظيفة');
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    title,
+                    description,
+                    requirements
+                })
+            });
+
+            const data = await response.json();
+            closeLoadingPopup();
+            closeJobFormModal();
+
+            if (data.success) {
+                showSuccessPopup('تم بنجاح!', data.message);
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showErrorPopup('خطأ', data.message);
+            }
+        } catch (error) {
+            closeLoadingPopup();
+            console.error('Error:', error);
+            showErrorPopup('خطأ', 'حدث خطأ في حفظ الوظيفة');
+        }
+    });
+
+    function deleteJob(jobId, jobTitle) {
+        showConfirmPopup(
+            'حذف الوظيفة',
+            `هل أنت متأكد من حذف وظيفة "${jobTitle}"؟`,
+            'حذف',
+            async () => {
+                try {
+                    const response = await fetch(`/dashboard/hr/ats/jobs/${jobId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        showSuccessPopup('تم الحذف!', data.message);
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        showErrorPopup('خطأ', 'حدث خطأ في حذف الوظيفة');
                     }
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    showSuccessPopup('تم الحذف!', data.message);
-                    setTimeout(() => location.reload(), 1500);
-                } else {
+                } catch (error) {
+                    console.error('Error:', error);
                     showErrorPopup('خطأ', 'حدث خطأ في حذف الوظيفة');
                 }
-            } catch (error) {
-                console.error('Error:', error);
-                showErrorPopup('خطأ', 'حدث خطأ في حذف الوظيفة');
             }
-        }
-    );
-}
+        );
+    }
 </script>
 @endpush

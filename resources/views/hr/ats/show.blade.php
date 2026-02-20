@@ -62,9 +62,9 @@
                 تحميل السيرة الذاتية
             </a>
             @endif
-            <button onclick="sendToN8nAnalysis()" class="ats-btn ats-btn-purple">
+            <button onclick="sendToAnalysis()" class="ats-btn ats-btn-purple">
                 <i class="fa-solid fa-robot"></i>
-                تحليل بالـ ATS (n8n)
+                تحليل بالـ ATS
             </button>
             <button onclick="updateStatus()" class="ats-btn ats-btn-accent">
                 <i class="fa-solid fa-pen-to-square"></i>
@@ -1115,9 +1115,9 @@
         }
     }
 
-    // إرسال للتحليل بالـ n8n
-    async function sendToN8nAnalysis() {
-        if (!confirm('هل تريد إرسال هذا المتقدم للتحليل بالـ ATS (n8n)؟')) return;
+    // إرسال للتحليل
+    async function sendToAnalysis() {
+        if (!confirm('هل تريد إرسال هذا المتقدم للتحليل بالـ ATS؟')) return;
         
         const applicantData = {
             name: '{{ $applicant->name }}',
@@ -1147,7 +1147,7 @@
             }
         } catch (error) {
             console.error('Error:', error);
-            showToast('حدث خطأ في الاتصال بـ n8n. تأكد من أن الـ webhook يعمل.', 'error');
+            showToast('حدث خطأ في الاتصال بخدمة التحليل. تأكد من أن الـ webhook يعمل.', 'error');
         }
     }
     

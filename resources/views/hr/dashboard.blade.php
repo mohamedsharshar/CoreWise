@@ -505,10 +505,10 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
     </div>
 
     {{-- ========== ROW 3 : النشاطات + الشريط الجانبي ========== --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 fade-in fade-in-5">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 fade-in fade-in-5">
 
         {{-- النشاطات الأخيرة --}}
-        <div>
+        <div class="lg:col-span-3">
             <div class="white-card h-full flex flex-col">
                 <div class="card-header">
                     <h3>
@@ -645,8 +645,10 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
                         @endforeach
                     </div>
                     <div class="grid grid-cols-7 gap-1 num-font place-items-center">
-                        @for($i = 0; $i < $startDay; $i++) <div>
-                    </div> @endfor
+                        @for($i = 0; $i < $startDay; $i++)
+                            <div>
+                    </div>
+                    @endfor
                     @for($day = 1; $day <= $daysInMonth; $day++)
                         <div class="cal-day {{ $day == $today ? 'today' : '' }}">{{ $day }}
                 </div>
@@ -692,9 +694,9 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
         </div>
     </div>
 
-</div>
+</div>{{-- end sidebar lg:col-span-2 --}}
 
-</div>
+</div>{{-- end ROW 3 grid --}}
 
 {{-- ========== ROW 4 : جدول أحدث الموظفين ========== --}}
 <div class="white-card fade-in fade-in-5">
@@ -798,5 +800,5 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
     @endif
 </div>
 
-</div>
+</div>{{-- end hr-page --}}
 @endsection
