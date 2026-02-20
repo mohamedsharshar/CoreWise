@@ -460,7 +460,7 @@
                             @foreach($searchResults as $user)
                                 <button wire:click="addUserAccess({{ $user->id }})"
                                         class="w-full flex items-center gap-3 p-3 hover:bg-gray-50 transition text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
-                                    <img src="{{ $user->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random' }}"
+                                    <img src="{{ $user->avatar_url }}"
                                          alt="{{ $user->name }}"
                                          class="w-8 h-8 rounded-full">
                                     <div>
@@ -483,7 +483,7 @@
                         <div class="space-y-2">
                             @foreach($sharedUsers as $access)
                                 <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                                    <img src="{{ $access->user->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($access->user->name) . '&background=random' }}"
+                                    <img src="{{ $access->user->avatar_url }}"
                                          alt="{{ $access->user->name }}"
                                          class="w-10 h-10 rounded-full">
                                     <div class="flex-1">

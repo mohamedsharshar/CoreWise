@@ -144,16 +144,29 @@
         }
 
         ::-webkit-scrollbar {
-            width: 5px;
+            width: 10px;
+            height: 10px;
         }
 
         ::-webkit-scrollbar-track {
-            background: transparent;
+            background: #f1f1f1;
+            border-radius: 10px;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: #00838f;
             border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #006064;
+        }
+
+        /* For Firefox */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #00838f #f1f1f1;
         }
 
         /* Sidebar Item with Text */
@@ -609,7 +622,7 @@ if (isset($__slots)) unset($__slots);
                         window.toast.chat(
                             data.user.name,
                             messagePreview, {
-                                avatar: data.user.avatar || '/images/default-avatar.png',
+                                avatar: data.user.avatar_url,
                                 onClick: function() {
                                     window.location.href = '<?php echo e(route("dashboard.chat")); ?>';
                                 }

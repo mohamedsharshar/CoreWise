@@ -35,8 +35,15 @@
             <i class="fa-solid fa-chevron-down absolute left-3 top-3 text-gray-400 text-xs pointer-events-none"></i>
         </div>
         <div class="flex -space-x-2 space-x-reverse ml-4">
-            <img class="w-8 h-8 rounded-full border-2 border-white" src="https://i.pravatar.cc/150?img=12" title="Recruiter">
-            <img class="w-8 h-8 rounded-full border-2 border-white" src="https://i.pravatar.cc/150?img=32" title="Hiring Manager">
+            @php
+            $hrUsers = \App\Models\User::where('company_id', auth()->user()->company_id)
+            ->whereHas('roles', function($q) { $q->where('name', 'hr'); })
+            ->take(2)
+            ->get();
+            @endphp
+            @foreach($hrUsers as $hrUser)
+            <img class="w-8 h-8 rounded-full border-2 border-white" src="{{ $hrUser->avatar_url }}" alt="{{ $hrUser->name }}" title="{{ $hrUser->name }}">
+            @endforeach
             <button class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 border-2 border-white text-xs">
                 <i class="fa-solid fa-plus"></i>
             </button>
@@ -74,13 +81,7 @@
                     </div>
                     @endif
                     <div class="flex items-center gap-3 mb-3 {{ $candidate->ai_score ? 'mt-4' : '' }}">
-                        @if($candidate->resume_path)
-                        <img src="https://i.pravatar.cc/150?img={{ $candidate->id }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
-                        @else
-                        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">
-                            {{ strtoupper(mb_substr($candidate->name, 0, 2)) }}
-                        </div>
-                        @endif
+                        <img src="{{ $candidate->avatar_url }}" class="w-10 h-10 rounded-full object-cover border border-gray-100" alt="{{ $candidate->name }}">
                         <div>
                             <h4 class="font-bold text-gray-900 text-sm">{{ $candidate->name }}</h4>
                             <p class="text-xs text-gray-500">{{ $candidate->position }}</p>
@@ -137,7 +138,7 @@
                     </div>
                     @endif
                     <div class="flex items-center gap-3 mb-3 {{ $candidate->ai_score ? 'mt-4' : '' }}">
-                        <img src="https://i.pravatar.cc/150?img={{ $candidate->id }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
+                        <img src="{{ $candidate->avatar_url }}" class="w-10 h-10 rounded-full object-cover border border-gray-100" alt="{{ $candidate->name }}">
                         <div>
                             <h4 class="font-bold text-gray-900 text-sm">{{ $candidate->name }}</h4>
                             <p class="text-xs text-gray-500">{{ $candidate->position }}</p>
@@ -178,7 +179,7 @@
                 @forelse($candidates['interview'] as $candidate)
                 <div class="candidate-card" draggable="true" data-candidate-id="{{ $candidate->id }}" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)">
                     <div class="flex items-center gap-3 mb-3">
-                        <img src="https://i.pravatar.cc/150?img={{ $candidate->id }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
+                        <img src="{{ $candidate->avatar_url }}" class="w-10 h-10 rounded-full object-cover border border-gray-100" alt="{{ $candidate->name }}">
                         <div>
                             <h4 class="font-bold text-gray-900 text-sm">{{ $candidate->name }}</h4>
                             <p class="text-xs text-gray-500">{{ $candidate->position }}</p>
@@ -191,13 +192,13 @@
                         </div>
                         <p class="text-[10px] text-orange-600">
                             @if($candidate->reviewed_at)
-                                مقابلة مجدولة
+                            مقابلة مجدولة
                             @else
-                                في انتظار جدولة المقابلة
+                            في انتظار جدولة المقابلة
                             @endif
                         </p>
                     </div>
-                    <button onclick="scheduleInterview({{ $candidate->id }})" class="w-full mt-2 bg-orange-100 border border-orange-200 text-orange-700 text-xs font-bold py-1.5 rounded hover:bg-orange-200">
+                    <button onclick="scheduleInterview({{ $candidate->id }}, '{{ addslashes($candidate->name) }}')" class="w-full mt-2 bg-orange-100 border border-orange-200 text-orange-700 text-xs font-bold py-1.5 rounded hover:bg-orange-200">
                         <i class="fa-solid fa-calendar-plus"></i> جدولة مقابلة
                     </button>
                 </div>
@@ -226,7 +227,7 @@
                 @forelse($candidates['shortlisted'] as $candidate)
                 <div class="candidate-card border-l-4 border-l-teal-500" draggable="true" data-candidate-id="{{ $candidate->id }}" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)">
                     <div class="flex items-center gap-3 mb-3">
-                        <img src="https://i.pravatar.cc/150?img={{ $candidate->id }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
+                        <img src="{{ $candidate->avatar_url }}" class="w-10 h-10 rounded-full object-cover border border-gray-100" alt="{{ $candidate->name }}">
                         <div>
                             <h4 class="font-bold text-gray-900 text-sm">{{ $candidate->name }}</h4>
                             <p class="text-xs text-gray-500">{{ $candidate->position }}</p>
@@ -265,7 +266,7 @@
                 @forelse($candidates['hired'] as $candidate)
                 <div class="candidate-card border-green-200 bg-green-50/50" draggable="true" data-candidate-id="{{ $candidate->id }}" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)">
                     <div class="flex items-center gap-3 mb-2">
-                        <img src="https://i.pravatar.cc/150?img={{ $candidate->id }}" class="w-10 h-10 rounded-full object-cover border-2 border-green-200">
+                        <img src="{{ $candidate->avatar_url }}" class="w-10 h-10 rounded-full object-cover border-2 border-green-200" alt="{{ $candidate->name }}">
                         <div>
                             <h4 class="font-bold text-gray-900 text-sm">{{ $candidate->name }}</h4>
                             <span class="text-[10px] bg-green-200 text-green-800 px-2 py-0.5 rounded-full font-bold">موظف جديد</span>
@@ -282,6 +283,79 @@
                 </div>
                 @endforelse
             </div>
+        </div>
+    </div>
+</div>
+
+{{-- Interview Scheduling Modal --}}
+<div id="ivModal" class="interview-overlay" onclick="if(event.target===this)closeIV()">
+    <div class="interview-popup">
+        <div class="iv-header">
+            <h3><i class="fa-solid fa-calendar-check"></i> جدولة مقابلة</h3>
+            <button class="iv-close" onclick="closeIV()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="iv-body">
+            <div id="ivCandidateInfo" class="iv-candidate-badge" style="display:none">
+                <i class="fa-solid fa-user" style="color:#00838f"></i>
+                <span id="ivCandidateName"></span>
+            </div>
+
+            <div class="cal-nav">
+                <button class="cal-nav-btn" onclick="calNav(-1)"><i class="fa-solid fa-chevron-right"></i></button>
+                <span class="cal-month-title" id="calTitle"></span>
+                <button class="cal-nav-btn" onclick="calNav(1)"><i class="fa-solid fa-chevron-left"></i></button>
+            </div>
+
+            <div class="cal-weekdays">
+                <div class="cal-wd">أحد</div>
+                <div class="cal-wd">إثن</div>
+                <div class="cal-wd">ثلا</div>
+                <div class="cal-wd">أربع</div>
+                <div class="cal-wd">خمي</div>
+                <div class="cal-wd">جمع</div>
+                <div class="cal-wd">سبت</div>
+            </div>
+
+            <div class="cal-grid" id="calGrid"></div>
+
+            <div class="iv-time-section">
+                <div class="iv-time-label"><i class="fa-regular fa-clock" style="color:#00838f"></i> اختر الوقت</div>
+                <div class="iv-time-row">
+                    <div class="period-toggle">
+                        <button class="period-btn active" id="pAM" onclick="setP('AM')">ص</button>
+                        <button class="period-btn" id="pPM" onclick="setP('PM')">م</button>
+                    </div>
+                    <div class="time-group">
+                        <label>دقيقة</label>
+                        <div class="time-spin">
+                            <button class="spin-btn" onclick="chMin(1)"><i class="fa-solid fa-chevron-up"></i></button>
+                            <div class="spin-val" id="minVal">00</div>
+                            <button class="spin-btn" onclick="chMin(-1)"><i class="fa-solid fa-chevron-down"></i></button>
+                        </div>
+                    </div>
+                    <span class="time-colon">:</span>
+                    <div class="time-group">
+                        <label>ساعة</label>
+                        <div class="time-spin">
+                            <button class="spin-btn" onclick="chHr(1)"><i class="fa-solid fa-chevron-up"></i></button>
+                            <div class="spin-val" id="hrVal">09</div>
+                            <button class="spin-btn" onclick="chHr(-1)"><i class="fa-solid fa-chevron-down"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="iv-summary" id="ivSummary" style="display:none">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span id="ivSummaryText"></span>
+            </div>
+        </div>
+
+        <div class="iv-footer">
+            <button class="iv-btn iv-btn-cancel" onclick="closeIV()"><i class="fa-solid fa-xmark"></i> إلغاء</button>
+            <button class="iv-btn iv-btn-ok" id="ivConfirmBtn" onclick="confirmIV()" disabled>
+                <i class="fa-solid fa-check"></i> تأكيد الموعد
+            </button>
         </div>
     </div>
 </div>
@@ -305,7 +379,7 @@
         font-family: 'Inter', sans-serif;
     }
 
-    /* Kanban Wrapper */
+    /* Kanban Layout */
     .ats-kanban-wrapper {
         display: flex;
         flex-direction: column;
@@ -313,7 +387,6 @@
         height: calc(100vh - 120px);
     }
 
-    /* Header */
     .ats-kanban-header {
         background: white;
         border-radius: 16px;
@@ -324,7 +397,6 @@
         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
     }
 
-    /* Filters Bar */
     .ats-filters-bar {
         background: white;
         border-radius: 16px;
@@ -335,7 +407,6 @@
         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
     }
 
-    /* Kanban Board */
     .ats-kanban-board {
         flex: 1;
         overflow-x: auto;
@@ -345,7 +416,6 @@
         padding-bottom: 1rem;
     }
 
-    /* Kanban Column */
     .kanban-col {
         background: #f1f5f9;
         border-radius: 16px;
@@ -377,7 +447,7 @@
         border-radius: 12px;
         padding: 16px;
         margin-bottom: 12px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
         border: 1px solid transparent;
         transition: all 0.2s;
         cursor: grab;
@@ -387,7 +457,7 @@
 
     .candidate-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
         border-color: #cbd5e1;
     }
 
@@ -422,6 +492,377 @@
         border: 1px solid #fde68a;
     }
 
+    /* ========== Interview Modal ========== */
+    .interview-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .interview-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .interview-popup {
+        background: white;
+        border-radius: 20px;
+        width: 420px;
+        max-width: 95vw;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+        transform: translateY(20px) scale(0.95);
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        overflow: hidden;
+    }
+
+    .interview-overlay.active .interview-popup {
+        transform: translateY(0) scale(1);
+    }
+
+    .iv-header {
+        background: linear-gradient(135deg, #00838f, #00acc1);
+        padding: 20px 24px;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .iv-header h3 {
+        font-size: 1rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .iv-close {
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+    }
+
+    .iv-close:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .iv-body {
+        padding: 20px 24px;
+    }
+
+    .iv-candidate-badge {
+        margin-bottom: 16px;
+        padding: 10px 14px;
+        background: #f8fafc;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Calendar */
+    .cal-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    .cal-nav-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+
+    .cal-nav-btn:hover {
+        background: #f1f5f9;
+        border-color: #00838f;
+        color: #00838f;
+    }
+
+    .cal-month-title {
+        font-weight: 800;
+        color: #1e293b;
+        font-size: 0.95rem;
+    }
+
+    .cal-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+        margin-bottom: 6px;
+    }
+
+    .cal-wd {
+        text-align: center;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #94a3b8;
+        padding: 4px 0;
+    }
+
+    .cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 3px;
+    }
+
+    .cal-cell {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s;
+        font-family: 'Inter', sans-serif;
+        color: #475569;
+        border: 2px solid transparent;
+    }
+
+    .cal-cell:hover:not(.cal-empty):not(.cal-past) {
+        background: #e0f2f1;
+        color: #00838f;
+    }
+
+    .cal-cell.cal-today {
+        background: #e0f2f1;
+        color: #00838f;
+        font-weight: 800;
+    }
+
+    .cal-cell.cal-selected {
+        background: #00838f !important;
+        color: white !important;
+        font-weight: 800;
+        box-shadow: 0 4px 12px rgba(0, 131, 143, 0.3);
+    }
+
+    .cal-cell.cal-past {
+        color: #cbd5e1;
+        cursor: not-allowed;
+    }
+
+    .cal-cell.cal-empty {
+        cursor: default;
+    }
+
+    /* Time Picker */
+    .iv-time-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .iv-time-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .iv-time-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .time-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .time-group label {
+        font-size: 0.6rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+    }
+
+    .time-spin {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .spin-btn {
+        width: 36px;
+        height: 22px;
+        border: none;
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+        font-size: 0.65rem;
+    }
+
+    .spin-btn:first-child {
+        border-radius: 8px 8px 0 0;
+    }
+
+    .spin-btn:last-child {
+        border-radius: 0 0 8px 8px;
+    }
+
+    .spin-btn:hover {
+        background: #00838f;
+        color: white;
+    }
+
+    .spin-val {
+        width: 36px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', sans-serif;
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #1e293b;
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+    }
+
+    .time-colon {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #94a3b8;
+        margin-top: 22px;
+    }
+
+    .period-toggle {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-right: 8px;
+        margin-top: 22px;
+    }
+
+    .period-btn {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        font-size: 0.7rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+
+    .period-btn.active {
+        background: #00838f;
+        color: white;
+        border-color: #00838f;
+        box-shadow: 0 2px 8px rgba(0, 131, 143, 0.3);
+    }
+
+    /* Summary & Footer */
+    .iv-summary {
+        margin-top: 16px;
+        padding: 12px 16px;
+        background: linear-gradient(135deg, #e0f2f1, #f0fdf4);
+        border-radius: 12px;
+        border: 1px solid #b2dfdb;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #00695c;
+    }
+
+    .iv-summary i {
+        font-size: 1.1rem;
+    }
+
+    .iv-footer {
+        padding: 16px 24px 20px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .iv-btn {
+        flex: 1;
+        padding: 12px;
+        border-radius: 12px;
+        border: none;
+        font-weight: 800;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .iv-btn-cancel {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    .iv-btn-cancel:hover {
+        background: #e2e8f0;
+    }
+
+    .iv-btn-ok {
+        background: linear-gradient(135deg, #00838f, #00acc1);
+        color: white;
+        box-shadow: 0 4px 15px rgba(0, 131, 143, 0.3);
+    }
+
+    .iv-btn-ok:hover {
+        box-shadow: 0 6px 20px rgba(0, 131, 143, 0.4);
+        transform: translateY(-1px);
+    }
+
+    .iv-btn-ok:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
     /* Scrollbar */
     ::-webkit-scrollbar {
         width: 6px;
@@ -441,110 +882,221 @@
 
 @push('scripts')
 <script>
-let draggedElement = null;
-let draggedCandidateId = null;
+    let draggedElement = null;
+    let draggedCandidateId = null;
 
-// Drag and Drop Functions
-function handleDragStart(e) {
-    draggedElement = e.target;
-    draggedCandidateId = e.target.dataset.candidateId;
-    e.target.style.opacity = '0.5';
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/html', e.target.innerHTML);
-}
+    function handleDragStart(e) {
+        draggedElement = e.target;
+        draggedCandidateId = e.target.dataset.candidateId;
+        e.target.style.opacity = '0.5';
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/html', e.target.innerHTML);
+    }
 
-function handleDragEnd(e) {
-    e.target.style.opacity = '1';
-}
+    function handleDragEnd(e) {
+        e.target.style.opacity = '1';
+    }
 
-function handleDragOver(e) {
-    if (e.preventDefault) {
+    function handleDragOver(e) {
         e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        e.currentTarget.classList.add('bg-blue-50');
+        return false;
     }
-    e.dataTransfer.dropEffect = 'move';
-    e.currentTarget.classList.add('bg-blue-50');
-    return false;
-}
 
-function handleDragLeave(e) {
-    e.currentTarget.classList.remove('bg-blue-50');
-}
+    function handleDragLeave(e) {
+        e.currentTarget.classList.remove('bg-blue-50');
+    }
 
-async function handleDrop(e, newStatus) {
-    if (e.stopPropagation) {
+    async function handleDrop(e, newStatus) {
         e.stopPropagation();
-    }
-    e.preventDefault();
-    e.currentTarget.classList.remove('bg-blue-50');
-    
-    if (!draggedCandidateId) return false;
-    
-    // Update candidate status
-    try {
-        const response = await fetch(`/dashboard/hr/ats/${draggedCandidateId}/status`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
-            body: JSON.stringify({
-                status: newStatus
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            // Reload page to show updated status
-            location.reload();
-        } else {
+        e.preventDefault();
+        e.currentTarget.classList.remove('bg-blue-50');
+        if (!draggedCandidateId) return false;
+        try {
+            const res = await fetch(`/dashboard/hr/ats/${draggedCandidateId}/status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    status: newStatus
+                })
+            });
+            const data = await res.json();
+            if (data.success) location.reload();
+            else alert('حدث خطأ في تحديث الحالة');
+        } catch (err) {
+            console.error(err);
             alert('حدث خطأ في تحديث الحالة');
         }
-    } catch (error) {
-        console.error('Error:', error);
-        alert('حدث خطأ في تحديث الحالة');
+        return false;
     }
-    
-    return false;
-}
 
-// Schedule Interview
-function scheduleInterview(candidateId) {
-    const datetime = prompt('أدخل تاريخ ووقت المقابلة (مثال: 2024-02-25 10:00)');
-    
-    if (!datetime) return;
-    
-    fetch(`/dashboard/hr/ats/${candidateId}/schedule-interview`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-        },
-        body: JSON.stringify({
-            interview_datetime: datetime
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('تم جدولة المقابلة بنجاح!');
-            location.reload();
+    // ===== Interview Calendar =====
+    let ivId = null,
+        calDate = new Date(),
+        selDate = null,
+        selHr = 9,
+        selMin = 0,
+        selPer = 'AM';
+    const arMonths = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const arDays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    function scheduleInterview(candidateId, candidateName) {
+        ivId = candidateId;
+        calDate = new Date();
+        selDate = null;
+        selHr = 9;
+        selMin = 0;
+        selPer = 'AM';
+        if (candidateName) {
+            document.getElementById('ivCandidateInfo').style.display = 'flex';
+            document.getElementById('ivCandidateName').textContent = candidateName;
         } else {
-            alert(data.message || 'حدث خطأ');
+            document.getElementById('ivCandidateInfo').style.display = 'none';
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('حدث خطأ في جدولة المقابلة');
-    });
-}
+        updTime();
+        renderCal();
+        updSummary();
+        document.getElementById('ivModal').classList.add('active');
+    }
 
-function viewCandidate(id) {
-    window.location.href = `/dashboard/hr/ats/${id}`;
-}
+    function closeIV() {
+        document.getElementById('ivModal').classList.remove('active');
+        ivId = null;
+    }
 
-function viewAnalysis(id) {
-    window.location.href = `/dashboard/hr/ats/${id}`;
-}
+    function renderCal() {
+        const y = calDate.getFullYear(),
+            m = calDate.getMonth();
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        document.getElementById('calTitle').textContent = `${arMonths[m]} ${y}`;
+        const first = new Date(y, m, 1).getDay(),
+            days = new Date(y, m + 1, 0).getDate();
+        let h = '';
+        for (let i = 0; i < first; i++) h += '<div class="cal-cell cal-empty"></div>';
+        for (let d = 1; d <= days; d++) {
+            const dt = new Date(y, m, d);
+            const past = dt < today,
+                isToday = dt.getTime() === today.getTime();
+            const isSel = selDate && dt.getTime() === selDate.getTime();
+            let c = 'cal-cell';
+            if (past) c += ' cal-past';
+            if (isToday) c += ' cal-today';
+            if (isSel) c += ' cal-selected';
+            h += past ? `<div class="${c}">${d}</div>` : `<div class="${c}" onclick="pickDay(${y},${m},${d})">${d}</div>`;
+        }
+        document.getElementById('calGrid').innerHTML = h;
+    }
+
+    function pickDay(y, m, d) {
+        selDate = new Date(y, m, d);
+        renderCal();
+        updSummary();
+    }
+
+    function calNav(delta) {
+        calDate.setMonth(calDate.getMonth() + delta);
+        renderCal();
+    }
+
+    function chHr(d) {
+        selHr += d;
+        if (selHr > 12) selHr = 1;
+        if (selHr < 1) selHr = 12;
+        updTime();
+        updSummary();
+    }
+
+    function chMin(d) {
+        selMin += d * 15;
+        if (selMin >= 60) selMin = 0;
+        if (selMin < 0) selMin = 45;
+        updTime();
+        updSummary();
+    }
+
+    function setP(p) {
+        selPer = p;
+        document.getElementById('pAM').classList.toggle('active', p === 'AM');
+        document.getElementById('pPM').classList.toggle('active', p === 'PM');
+        updSummary();
+    }
+
+    function updTime() {
+        document.getElementById('hrVal').textContent = String(selHr).padStart(2, '0');
+        document.getElementById('minVal').textContent = String(selMin).padStart(2, '0');
+        document.getElementById('pAM').classList.toggle('active', selPer === 'AM');
+        document.getElementById('pPM').classList.toggle('active', selPer === 'PM');
+    }
+
+    function updSummary() {
+        const s = document.getElementById('ivSummary'),
+            btn = document.getElementById('ivConfirmBtn');
+        if (!selDate) {
+            s.style.display = 'none';
+            btn.disabled = true;
+            return;
+        }
+        const dn = arDays[selDate.getDay()],
+            d = selDate.getDate(),
+            mo = arMonths[selDate.getMonth()],
+            y = selDate.getFullYear();
+        const per = selPer === 'AM' ? 'صباحاً' : 'مساءً';
+        const t = `${String(selHr).padStart(2,'0')}:${String(selMin).padStart(2,'0')}`;
+        document.getElementById('ivSummaryText').textContent = `${dn} ${d} ${mo} ${y} - الساعة ${t} ${per}`;
+        s.style.display = 'flex';
+        btn.disabled = false;
+    }
+
+    async function confirmIV() {
+        if (!selDate || !ivId) return;
+        let h24 = selHr;
+        if (selPer === 'PM' && selHr !== 12) h24 += 12;
+        if (selPer === 'AM' && selHr === 12) h24 = 0;
+        const dt = `${selDate.getFullYear()}-${String(selDate.getMonth()+1).padStart(2,'0')}-${String(selDate.getDate()).padStart(2,'0')} ${String(h24).padStart(2,'0')}:${String(selMin).padStart(2,'0')}`;
+        const btn = document.getElementById('ivConfirmBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
+        try {
+            const res = await fetch(`/dashboard/hr/ats/${ivId}/schedule-interview`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    interview_datetime: dt
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                closeIV();
+                if (window.toast) window.toast.success('تم جدولة المقابلة بنجاح!');
+                else alert('تم جدولة المقابلة بنجاح!');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                alert(data.message || 'حدث خطأ');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> تأكيد الموعد';
+            }
+        } catch (err) {
+            console.error(err);
+            alert('حدث خطأ في جدولة المقابلة');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> تأكيد الموعد';
+        }
+    }
+
+    function viewCandidate(id) {
+        window.location.href = `/dashboard/hr/ats/${id}`;
+    }
+
+    function viewAnalysis(id) {
+        window.location.href = `/dashboard/hr/ats/${id}`;
+    }
 </script>
 @endpush

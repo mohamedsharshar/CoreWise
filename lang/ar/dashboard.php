@@ -150,5 +150,6 @@ return [
     'todo' => 'قيد الانتظار',
     'in_progress' => 'قيد التنفيذ',
     'no_tasks_today' => 'لا توجد مهام لليوم',
+    'settings_coming_soon' => 'صفحة الإعدادات قريباً',
     'enjoy_your_day' => 'استمتع بيومك!',
 ];

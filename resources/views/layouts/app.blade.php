@@ -28,6 +28,36 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
+    
+    {{-- Custom Scrollbar Styles --}}
+    <style>
+        /* For Webkit browsers (Chrome, Safari, Edge) */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00838f;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #006064;
+        }
+
+        /* For Firefox */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #00838f #f1f1f1;
+        }
+    </style>
 </head>
 
 <body class="bg-gray-50 text-gray-900">
@@ -39,11 +69,11 @@
                 <span class="font-bold text-xl">HR Genie</span>
             </div>
             <nav class="px-2 space-y-1">
-                <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Dashboard</a>
-                <a href="{{ route('dashboard.jobs') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Jobs</a>
-                <a href="{{ route('dashboard.candidates') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Candidates</a>
-                <a href="{{ route('dashboard.chat') }}" class="block px-3 py-2 rounded hover:bg-gray-100">HR Chat</a>
-                <a href="{{ route('dashboard.settings') }}" class="block px-3 py-2 rounded hover:bg-gray-100">Settings</a>
+                <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.dashboard') }}</a>
+                <a href="{{ route('dashboard.jobs') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.jobs') }}</a>
+                <a href="{{ route('dashboard.candidates') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.candidates') }}</a>
+                <a href="{{ route('dashboard.chat') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.chat') }}</a>
+                <a href="{{ route('dashboard.settings') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.settings') }}</a>
             </nav>
         </aside>
 
@@ -52,12 +82,12 @@
             {{-- Topbar --}}
             <header class="bg-white border-b">
                 <div class="px-6 py-4 flex items-center justify-between">
-                    <h1 class="text-lg font-semibold">@yield('page_title', 'Dashboard')</h1>
+                    <h1 class="text-lg font-semibold">@yield('page_title', __('dashboard.nav.dashboard'))</h1>
                     <div class="flex items-center gap-3">
                         <span class="text-sm text-gray-600">{{ auth()->user()->name }}</span>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button class="text-sm px-3 py-2 rounded bg-gray-900 text-white hover:opacity-90">Logout</button>
+                            <button class="text-sm px-3 py-2 rounded bg-gray-900 text-white hover:opacity-90">{{ __('dashboard.nav.logout') }}</button>
                         </form>
                     </div>
                 </div>

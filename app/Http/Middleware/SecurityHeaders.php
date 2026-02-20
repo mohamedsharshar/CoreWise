@@ -36,7 +36,7 @@ class SecurityHeaders
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://cdn.tailwindcss.com https://js.pusher.com",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://unpkg.com",
             "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
-            "img-src 'self' data: blob: https://ui-avatars.com https://*.tile.openstreetmap.org https://cdn.prod.website-files.com https://images.unsplash.com https://flagcdn.com",
+            "img-src 'self' data: blob: https: http:",
             "media-src 'self' https://ux4x.com",
             "connect-src 'self' ws://127.0.0.1:* wss://127.0.0.1:* ws://localhost:* wss://localhost:* wss://*.pusher.com https://*.pusher.com https://emkc.org https://cdnjs.cloudflare.com",
             "worker-src 'self' blob: data:",

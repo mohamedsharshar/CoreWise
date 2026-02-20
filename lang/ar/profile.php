@@ -194,6 +194,12 @@ return [
     ],
 
     // Messages
+    'password_updated' => 'تم تحديث كلمة المرور بنجاح',
+    'update_password' => 'تحديث كلمة المرور',
+    'update_password_desc' => 'تأكد من أن حسابك يستخدم كلمة مرور طويلة وعشوائية للبقاء آمناً',
+    'current_password' => 'كلمة المرور الحالية',
+    'new_password' => 'كلمة المرور الجديدة',
+    'confirm_password' => 'تأكيد كلمة المرور',
     'profile_updated' => 'تم تحديث الملف الشخصي بنجاح',
     'avatar_updated' => 'تم تحديث الصورة الشخصية بنجاح',
     'invalid_image' => 'يرجى اختيار ملف صورة صالح',

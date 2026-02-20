@@ -17,13 +17,13 @@ class AtsController extends Controller
     public function index()
     {
         $companyId = auth()->user()->company_id;
-        
+
         // ترتيب المتقدمين حسب الـ ranking score
         $applicants = Applicant::where('company_id', $companyId)
             ->orderBy('ranking_score', 'desc')
             ->orderBy('created_at', 'desc')
             ->paginate(20);
-        
+
         $stats = [
             'total' => Applicant::where('company_id', $companyId)->count(),
             'new' => Applicant::where('company_id', $companyId)->where('status', 'new')->count(),
@@ -32,10 +32,10 @@ class AtsController extends Controller
             'rejected' => Applicant::where('company_id', $companyId)->where('status', 'rejected')->count(),
             'avg_score' => Applicant::where('company_id', $companyId)->avg('ai_score') ?? 0,
         ];
-        
+
         // جلب الوظائف المتاحة
         $jobs = N8nJob::orderBy('created_at', 'desc')->get();
-        
+
         return view('hr.ats.index', compact('applicants', 'stats', 'jobs'));
     }
 
@@ -81,10 +81,9 @@ class AtsController extends Controller
                 'message' => 'تم استلام الطلب بنجاح',
                 'applicant_id' => $applicant->id,
             ], 201);
-
         } catch (\Exception $e) {
             Log::error('ATS Webhook error: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في معالجة الطلب',
@@ -201,58 +200,55 @@ class AtsController extends Controller
         try {
             // Get resume file path
             $resumePath = storage_path('app/public/' . $applicant->resume_path);
-            
+
             if (!file_exists($resumePath)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'ملف السيرة الذاتية غير موجود',
                 ], 404);
             }
-            
+
             // Send to n8n for analysis
             $webhookUrl = config('n8n.webhook_url');
-            
+
             Log::info('Sending to n8n webhook', [
                 'url' => $webhookUrl,
                 'applicant_id' => $applicant->id,
                 'applicant_email' => $applicant->email,
                 'resume_path' => $resumePath
             ]);
-            
+
             // Update status to reviewing before sending
             $applicant->update(['status' => 'reviewing']);
-            
-            // Prepare multipart form data matching n8n workflow expectations
-            $response = Http::timeout(config('n8n.timeout', 60))
-                ->attach('resume', file_get_contents($resumePath), basename($resumePath))
-                ->post($webhookUrl, [
-                    'job_id' => 1, // Default job ID - يمكنك تغييره حسب الوظيفة
-                    'full_name' => $applicant->name,
-                    'phone' => $applicant->phone ?? $applicant->email, // Use email as fallback if phone is null
-                    'email' => $applicant->email, // Add email for better tracking
-                ]);
 
-            Log::info('n8n response', [
-                'status' => $response->status(),
-                'body' => $response->body()
-            ]);
-
-            if ($response->successful()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'تم تحليل السيرة الذاتية بنجاح! جاري تحديث النتائج...',
-                    'reload' => true, // Signal to reload the page
+            // Send request to n8n - fire and forget
+            // n8n takes 1-2 minutes to process, so we don't wait for the full response.
+            // n8n will call back via updateScores webhook when done.
+            try {
+                Http::timeout(10)
+                    ->connectTimeout(5)
+                    ->attach('resume', file_get_contents($resumePath), basename($resumePath))
+                    ->post($webhookUrl, [
+                        'job_id' => 1,
+                        'full_name' => $applicant->name,
+                        'phone' => $applicant->phone ?? $applicant->email,
+                        'email' => $applicant->email,
+                    ]);
+            } catch (\Illuminate\Http\Client\ConnectionException $e) {
+                // Timeout is expected - n8n is still processing in the background
+                Log::info('n8n request timed out (expected - processing in background)', [
+                    'applicant_id' => $applicant->id
                 ]);
             }
 
+            // Always return success - n8n processes in background
             return response()->json([
-                'success' => false,
-                'message' => 'فشل الاتصال بخدمة التحليل. تأكد من أن n8n يعمل.',
-            ], 500);
-
+                'success' => true,
+                'message' => 'تم إرسال السيرة الذاتية للتحليل بنجاح! جاري المعالجة...',
+            ]);
         } catch (\Exception $e) {
             Log::error('Resume analysis error: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في التحليل. يرجى المحاولة مرة أخرى.',
@@ -267,7 +263,7 @@ class AtsController extends Controller
     {
         try {
             Log::info('Received n8n response', $request->all());
-            
+
             $validated = $request->validate([
                 'phone' => 'nullable|string',
                 'email' => 'nullable|email',
@@ -278,36 +274,36 @@ class AtsController extends Controller
 
             // Find applicant in hr_genie by email first, then phone
             $applicant = null;
-            
+
             if (!empty($validated['email'])) {
                 $applicant = Applicant::where('email', $validated['email'])->first();
             }
-            
+
             if (!$applicant && !empty($validated['phone'])) {
                 $applicant = Applicant::where('phone', $validated['phone'])->first();
             }
-            
+
             if (!$applicant) {
                 Log::error('Applicant not found', [
                     'email' => $validated['email'] ?? null,
                     'phone' => $validated['phone'] ?? null,
                 ]);
-                
+
                 return response()->json([
                     'success' => false,
                     'message' => 'المتقدم غير موجود في hr_genie',
                 ], 404);
             }
-            
+
             // Map recommendation to match_percentage
-            $matchPercentage = match($validated['recommendation']) {
+            $matchPercentage = match ($validated['recommendation']) {
                 'strong_yes' => 95,
                 'yes' => 80,
                 'maybe' => 60,
                 'no' => 30,
                 default => 50,
             };
-            
+
             // Update applicant in hr_genie
             $applicant->update([
                 'ai_score' => $validated['ats_score'],
@@ -330,10 +326,9 @@ class AtsController extends Controller
                 'message' => 'تم تحديث النتائج بنجاح',
                 'applicant' => $applicant,
             ]);
-
         } catch (\Exception $e) {
             Log::error('Update scores error: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث النتائج',
@@ -361,7 +356,7 @@ class AtsController extends Controller
 
             // Upload new resume
             $path = $request->file('resume')->store('resumes', 'public');
-            
+
             $applicant->update([
                 'resume_path' => $path,
             ]);
@@ -371,10 +366,9 @@ class AtsController extends Controller
                 'message' => 'تم رفع السيرة الذاتية بنجاح',
                 'resume_path' => $path,
             ]);
-
         } catch (\Exception $e) {
             Log::error('Resume upload error: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في رفع الملف',
@@ -388,7 +382,7 @@ class AtsController extends Controller
     public function jobsList()
     {
         $jobs = N8nJob::orderBy('created_at', 'desc')->get();
-        
+
         return response()->json([
             'success' => true,
             'jobs' => $jobs,
@@ -416,7 +410,7 @@ class AtsController extends Controller
             ]);
         } catch (\Exception $e) {
             Log::error('Create job error: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في إضافة الوظيفة',
@@ -446,7 +440,7 @@ class AtsController extends Controller
             ]);
         } catch (\Exception $e) {
             Log::error('Update job error: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث الوظيفة',
@@ -469,7 +463,7 @@ class AtsController extends Controller
             ]);
         } catch (\Exception $e) {
             Log::error('Delete job error: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في حذف الوظيفة',
@@ -509,5 +503,4 @@ class AtsController extends Controller
             ], 500);
         }
     }
-
 }

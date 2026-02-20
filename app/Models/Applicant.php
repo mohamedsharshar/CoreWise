@@ -48,4 +48,13 @@ class Applicant extends Model
     {
         return $this->belongsTo(User::class, 'reviewed_by');
     }
+
+    /**
+     * Get the applicant's avatar URL.
+     */
+    public function getAvatarUrlAttribute(): string
+    {
+        // Generate avatar using ui-avatars.com with applicant name
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=00838f&color=fff&size=200';
+    }
 }
