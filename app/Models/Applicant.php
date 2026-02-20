@@ -50,10 +50,24 @@ class Applicant extends Model
     }
 
     /**
+     * Get the user account associated with this applicant (if hired).
+     */
+    public function user()
+    {
+        return $this->hasOne(User::class, 'email', 'email');
+    }
+
+    /**
      * Get the applicant's avatar URL.
      */
     public function getAvatarUrlAttribute(): string
     {
+        // Check if there's a user with the same email (hired employee)
+        if ($this->user && $this->user->avatar) {
+            // Use the user's actual avatar
+            return $this->user->avatar_url;
+        }
+        
         // Generate avatar using ui-avatars.com with applicant name
         return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=00838f&color=fff&size=200';
     }
