@@ -128,6 +128,22 @@ class AtsController extends Controller
             ->with('reviewer')
             ->findOrFail($id);
 
+        // If request wants JSON, return JSON
+        if (request()->wantsJson() || request()->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'id' => $applicant->id,
+                'name' => $applicant->name,
+                'email' => $applicant->email,
+                'phone' => $applicant->phone,
+                'position' => $applicant->position,
+                'status' => $applicant->status,
+                'ai_score' => $applicant->ai_score,
+                'match_percentage' => $applicant->match_percentage,
+                'ai_analysis' => $applicant->ai_analysis,
+            ]);
+        }
+
         return view('hr.ats.show', compact('applicant'));
     }
 
@@ -460,4 +476,38 @@ class AtsController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Schedule interview for candidate
+     */
+    public function scheduleInterview(Request $request, $id)
+    {
+        $applicant = Applicant::where('company_id', auth()->user()->company_id)
+            ->findOrFail($id);
+
+        $validated = $request->validate([
+            'interview_datetime' => 'required|date',
+        ]);
+
+        try {
+            $applicant->update([
+                'status' => 'interview',
+                'reviewed_at' => $validated['interview_datetime'],
+                'reviewed_by' => auth()->id(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم جدولة المقابلة بنجاح',
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Schedule interview error: ' . $e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في جدولة المقابلة',
+            ], 500);
+        }
+    }
+
 }

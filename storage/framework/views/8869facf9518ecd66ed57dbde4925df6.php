@@ -197,7 +197,7 @@
                     <tr>
                         <td class="text-center">
                             <div class="ats-table-actions">
-                                <button onclick="showJobDetailsModal(<?php echo e($applicant->id); ?>, '<?php echo e(addslashes($applicant->position)); ?>', '<?php echo e(addslashes($applicant->name)); ?>', '<?php echo e($applicant->email); ?>', '<?php echo e($applicant->phone ?? ''); ?>', '<?php echo e($applicant->status); ?>', <?php echo e($applicant->ai_score); ?>, <?php echo e($applicant->match_percentage); ?>, '<?php echo e($applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : ''); ?>')" class="ats-action-btn ats-action-view" title="عرض التفاصيل">
+                                <button onclick="showJobDetailsModal(<?php echo e($applicant->id); ?>, '<?php echo e(addslashes($applicant->position)); ?>', '<?php echo e(addslashes($applicant->name)); ?>', '<?php echo e($applicant->email); ?>', '<?php echo e($applicant->phone ?? ''); ?>', '<?php echo e($applicant->status); ?>', <?php echo e($applicant->ai_score ?? 0); ?>, <?php echo e($applicant->match_percentage ?? 0); ?>, '<?php echo e($applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : ''); ?>', '')" class="ats-action-btn ats-action-view" title="عرض التفاصيل">
                                     <i class="fa-regular fa-eye"></i>
                                 </button>
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($applicant->resume_path): ?>
@@ -1946,14 +1946,50 @@
                     const data = await response.json();
 
                     if (data.success) {
-                        // Don't close loading popup immediately
-                        // Show success message but keep loading
-                        showLoadingPopup('تم الإرسال بنجاح!', 'جاري معالجة السيرة الذاتية... سيتم تحديث الصفحة تلقائياً عند اكتمال التحليل.');
-                        
-                        // Wait for 3 seconds then reload to check for updates
-                        setTimeout(() => {
-                            location.reload();
-                        }, 3000);
+                        // Show success message and start polling for results
+                        showLoadingPopup('تم الإرسال بنجاح!', 'جاري معالجة السيرة الذاتية... يرجى الانتظار...');
+
+                        // Poll for updates every 5 seconds for up to 2 minutes
+                        let attempts = 0;
+                        const maxAttempts = 24; // 24 * 5 seconds = 120 seconds (2 minutes)
+
+                        const pollInterval = setInterval(async () => {
+                            attempts++;
+
+                            try {
+                                // Check if applicant has been updated
+                                const checkResponse = await fetch(`/dashboard/hr/ats/${applicantId}`, {
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                    }
+                                });
+
+                                if (checkResponse.ok) {
+                                    const applicantData = await checkResponse.json();
+
+                                    // Check if AI score has been updated
+                                    if (applicantData.ai_score && applicantData.ai_score > 0) {
+                                        clearInterval(pollInterval);
+                                        closeLoadingPopup();
+                                        showSuccessPopup('تم التحليل بنجاح!', `تم تحليل السيرة الذاتية. النتيجة: ${applicantData.ai_score}%`);
+                                        setTimeout(() => location.reload(), 2000);
+                                        return;
+                                    }
+                                }
+
+                                // If max attempts reached, show message and reload
+                                if (attempts >= maxAttempts) {
+                                    clearInterval(pollInterval);
+                                    closeLoadingPopup();
+                                    showSuccessPopup('جاري المعالجة', 'التحليل قد يستغرق وقتاً أطول. سيتم تحديث الصفحة...');
+                                    setTimeout(() => location.reload(), 2000);
+                                }
+                            } catch (pollError) {
+                                console.error('Polling error:', pollError);
+                            }
+                        }, 5000); // Check every 5 seconds
+
                     } else {
                         closeLoadingPopup();
                         showErrorPopup('خطأ', data.message);
@@ -1966,6 +2002,7 @@
             }
         );
     }
+
 
     // رفع السيرة الذاتية
     function uploadResume(applicantId) {

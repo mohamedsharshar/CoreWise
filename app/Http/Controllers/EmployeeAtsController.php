@@ -71,7 +71,7 @@ class EmployeeAtsController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'تم إرسال طلبك بنجاح! سيتم تحليله تلقائياً.',
+                'message' => 'تم إرسال طلبك بنجاح!',
                 'application_id' => $application->id,
             ], 201);
 

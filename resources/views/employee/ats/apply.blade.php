@@ -6,17 +6,17 @@
 @section('content')
 <div class="ats-apply-wrapper">
 
-    {{-- AI Banner --}}
+    {{-- Application Info Banner --}}
     <div class="ats-ai-banner">
         <div class="ats-ai-banner-glow"></div>
         <div class="ats-ai-banner-content">
             <div class="ats-ai-banner-icon">
-                <i class="fa-solid fa-robot"></i>
+                <i class="fa-solid fa-briefcase"></i>
                 <div class="ats-ai-pulse"></div>
             </div>
             <div class="ats-ai-banner-text">
-                <h3>تحليل تلقائي بالذكاء الاصطناعي</h3>
-                <p>سيتم تحليل سيرتك الذاتية تلقائياً باستخدام الذكاء الاصطناعي المتقدم وتقييمها بناءً على متطلبات الوظيفة. ستحصل على نتيجة فورية مع توصيات مفصلة.</p>
+                <h3>التقديم على الوظائف المتاحة</h3>
+                <p>قم بملء البيانات المطلوبة وإرفاق سيرتك الذاتية للتقديم على الوظيفة. سيتم مراجعة طلبك من قبل فريق الموارد البشرية.</p>
             </div>
         </div>
     </div>
@@ -176,11 +176,11 @@
         <div class="ats-loading-animation">
             <div class="ats-loading-ring"></div>
             <div class="ats-loading-icon">
-                <i class="fa-solid fa-robot"></i>
+                <i class="fa-solid fa-paper-plane"></i>
             </div>
         </div>
-        <h3 class="ats-loading-title">جاري تحليل سيرتك الذاتية...</h3>
-        <p class="ats-loading-text">يرجى الانتظار بينما يقوم الذكاء الاصطناعي بتقييم طلبك</p>
+        <h3 class="ats-loading-title">جاري إرسال طلبك...</h3>
+        <p class="ats-loading-text">يرجى الانتظار قليلاً</p>
         <div class="ats-loading-dots">
             <span></span><span></span><span></span>
         </div>
@@ -1274,7 +1274,7 @@
             if (data.success) {
                 loadingModal.classList.add('hidden');
                 // Show success message and redirect
-                alert('تم إرسال طلبك بنجاح! سيتم تحليله تلقائياً.');
+                alert('تم إرسال طلبك بنجاح!');
                 window.location.href = '{{ route("employee.ats.my-applications") }}';
             } else {
                 loadingModal.classList.add('hidden');

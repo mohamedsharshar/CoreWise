@@ -111,6 +111,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::get('/', [\App\Http\Controllers\AtsController::class, 'index'])->name('index');
                 Route::get('/{id}', [\App\Http\Controllers\AtsController::class, 'show'])->name('show');
                 Route::post('/{id}/status', [\App\Http\Controllers\AtsController::class, 'updateStatus'])->name('status');
+                Route::post('/{id}/schedule-interview', [\App\Http\Controllers\AtsController::class, 'scheduleInterview'])->name('schedule-interview');
                 Route::get('/{id}/resume', [\App\Http\Controllers\AtsController::class, 'downloadResume'])->name('resume');
                 Route::post('/{id}/upload-resume', [\App\Http\Controllers\AtsController::class, 'uploadResume'])->name('upload-resume');
                 Route::post('/{id}/analyze', [\App\Http\Controllers\AtsController::class, 'analyzeResume'])->name('analyze');

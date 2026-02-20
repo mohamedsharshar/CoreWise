@@ -14,8 +14,8 @@
             </span>
         </div>
         <div class="flex items-center gap-4">
-            <button onclick="simulateWebhook()" class="hidden md:flex items-center gap-2 bg-gray-900 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-gray-800 transition">
-                <i class="fa-solid fa-bolt text-yellow-400"></i> محاكاة طلب جديد
+            <button onclick="location.reload()" class="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-xs font-bold hover:bg-gray-200 transition">
+                <i class="fa-solid fa-refresh"></i> تحديث
             </button>
             <div class="h-8 w-px bg-gray-200 mx-2"></div>
             <button class="bg-[#00838f] hover:bg-[#006064] text-white px-5 py-2.5 rounded-lg font-bold shadow-md transition flex items-center gap-2 text-sm">
@@ -65,9 +65,9 @@
                     <i class="fa-solid fa-ellipsis"></i>
                 </button>
             </div>
-            <div class="kanban-body" id="new-candidates">
+            <div class="kanban-body" ondrop="handleDrop(event, 'new')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
                 @forelse($candidates['new'] as $candidate)
-                <div class="candidate-card">
+                <div class="candidate-card" draggable="true" data-candidate-id="{{ $candidate->id }}" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)">
                     @if($candidate->ai_score)
                     <div class="ai-score {{ $candidate->ai_score >= 80 ? 'score-high' : 'score-med' }}">
                         <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> {{ $candidate->ai_score }}%
@@ -75,7 +75,7 @@
                     @endif
                     <div class="flex items-center gap-3 mb-3 {{ $candidate->ai_score ? 'mt-4' : '' }}">
                         @if($candidate->resume_path)
-                        <img src="https://i.pravatar.cc/150?img={{ rand(1, 70) }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
+                        <img src="https://i.pravatar.cc/150?img={{ $candidate->id }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
                         @else
                         <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">
                             {{ strtoupper(mb_substr($candidate->name, 0, 2)) }}
@@ -128,16 +128,16 @@
                     <i class="fa-solid fa-ellipsis"></i>
                 </button>
             </div>
-            <div class="kanban-body">
+            <div class="kanban-body" ondrop="handleDrop(event, 'reviewing')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
                 @forelse($candidates['reviewing'] as $candidate)
-                <div class="candidate-card border-l-4 border-l-purple-500">
+                <div class="candidate-card border-l-4 border-l-purple-500" draggable="true" data-candidate-id="{{ $candidate->id }}" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)">
                     @if($candidate->ai_score)
                     <div class="ai-score {{ $candidate->ai_score >= 80 ? 'score-high' : 'score-med' }}">
                         <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> {{ $candidate->ai_score }}%
                     </div>
                     @endif
                     <div class="flex items-center gap-3 mb-3 {{ $candidate->ai_score ? 'mt-4' : '' }}">
-                        <img src="https://i.pravatar.cc/150?img={{ rand(1, 70) }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
+                        <img src="https://i.pravatar.cc/150?img={{ $candidate->id }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
                         <div>
                             <h4 class="font-bold text-gray-900 text-sm">{{ $candidate->name }}</h4>
                             <p class="text-xs text-gray-500">{{ $candidate->position }}</p>
@@ -174,11 +174,11 @@
                     <i class="fa-solid fa-ellipsis"></i>
                 </button>
             </div>
-            <div class="kanban-body">
+            <div class="kanban-body" ondrop="handleDrop(event, 'interview')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
                 @forelse($candidates['interview'] as $candidate)
-                <div class="candidate-card">
+                <div class="candidate-card" draggable="true" data-candidate-id="{{ $candidate->id }}" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)">
                     <div class="flex items-center gap-3 mb-3">
-                        <img src="https://i.pravatar.cc/150?img={{ rand(1, 70) }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
+                        <img src="https://i.pravatar.cc/150?img={{ $candidate->id }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
                         <div>
                             <h4 class="font-bold text-gray-900 text-sm">{{ $candidate->name }}</h4>
                             <p class="text-xs text-gray-500">{{ $candidate->position }}</p>
@@ -187,10 +187,19 @@
                     <div class="bg-orange-50 p-2 rounded border border-orange-100 mb-2">
                         <div class="flex items-center gap-2 text-xs font-bold text-orange-700 mb-1">
                             <i class="fa-regular fa-calendar"></i>
-                            <span class="num-font">{{ $candidate->reviewed_at ? $candidate->reviewed_at->format('d/m/Y') : 'قريباً' }}</span>
+                            <span class="num-font">{{ $candidate->reviewed_at ? $candidate->reviewed_at->format('d/m/Y H:i') : 'لم يتم الجدولة' }}</span>
                         </div>
-                        <p class="text-[10px] text-orange-600">في انتظار جدولة المقابلة</p>
+                        <p class="text-[10px] text-orange-600">
+                            @if($candidate->reviewed_at)
+                                مقابلة مجدولة
+                            @else
+                                في انتظار جدولة المقابلة
+                            @endif
+                        </p>
                     </div>
+                    <button onclick="scheduleInterview({{ $candidate->id }})" class="w-full mt-2 bg-orange-100 border border-orange-200 text-orange-700 text-xs font-bold py-1.5 rounded hover:bg-orange-200">
+                        <i class="fa-solid fa-calendar-plus"></i> جدولة مقابلة
+                    </button>
                 </div>
                 @empty
                 <div class="text-center py-8 text-gray-400 text-sm">
@@ -213,11 +222,11 @@
                     <i class="fa-solid fa-ellipsis"></i>
                 </button>
             </div>
-            <div class="kanban-body">
+            <div class="kanban-body" ondrop="handleDrop(event, 'shortlisted')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
                 @forelse($candidates['shortlisted'] as $candidate)
-                <div class="candidate-card border-l-4 border-l-teal-500">
+                <div class="candidate-card border-l-4 border-l-teal-500" draggable="true" data-candidate-id="{{ $candidate->id }}" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)">
                     <div class="flex items-center gap-3 mb-3">
-                        <img src="https://i.pravatar.cc/150?img={{ rand(1, 70) }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
+                        <img src="https://i.pravatar.cc/150?img={{ $candidate->id }}" class="w-10 h-10 rounded-full object-cover border border-gray-100">
                         <div>
                             <h4 class="font-bold text-gray-900 text-sm">{{ $candidate->name }}</h4>
                             <p class="text-xs text-gray-500">{{ $candidate->position }}</p>
@@ -252,11 +261,11 @@
                     <i class="fa-solid fa-ellipsis"></i>
                 </button>
             </div>
-            <div class="kanban-body">
+            <div class="kanban-body" ondrop="handleDrop(event, 'hired')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
                 @forelse($candidates['hired'] as $candidate)
-                <div class="candidate-card border-green-200 bg-green-50/50">
+                <div class="candidate-card border-green-200 bg-green-50/50" draggable="true" data-candidate-id="{{ $candidate->id }}" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)">
                     <div class="flex items-center gap-3 mb-2">
-                        <img src="https://i.pravatar.cc/150?img={{ rand(1, 70) }}" class="w-10 h-10 rounded-full object-cover border-2 border-green-200">
+                        <img src="https://i.pravatar.cc/150?img={{ $candidate->id }}" class="w-10 h-10 rounded-full object-cover border-2 border-green-200">
                         <div>
                             <h4 class="font-bold text-gray-900 text-sm">{{ $candidate->name }}</h4>
                             <span class="text-[10px] bg-green-200 text-green-800 px-2 py-0.5 rounded-full font-bold">موظف جديد</span>
@@ -432,52 +441,102 @@
 
 @push('scripts')
 <script>
-function simulateWebhook() {
-    const container = document.getElementById('new-candidates');
-    const countBadge = document.getElementById('new-count');
+let draggedElement = null;
+let draggedCandidateId = null;
+
+// Drag and Drop Functions
+function handleDragStart(e) {
+    draggedElement = e.target;
+    draggedCandidateId = e.target.dataset.candidateId;
+    e.target.style.opacity = '0.5';
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/html', e.target.innerHTML);
+}
+
+function handleDragEnd(e) {
+    e.target.style.opacity = '1';
+}
+
+function handleDragOver(e) {
+    if (e.preventDefault) {
+        e.preventDefault();
+    }
+    e.dataTransfer.dropEffect = 'move';
+    e.currentTarget.classList.add('bg-blue-50');
+    return false;
+}
+
+function handleDragLeave(e) {
+    e.currentTarget.classList.remove('bg-blue-50');
+}
+
+async function handleDrop(e, newStatus) {
+    if (e.stopPropagation) {
+        e.stopPropagation();
+    }
+    e.preventDefault();
+    e.currentTarget.classList.remove('bg-blue-50');
     
-    // Create a fake new card
-    const newCard = document.createElement('div');
-    newCard.className = 'candidate-card border-l-4 border-l-blue-500 transform translate-y-4 opacity-0 transition duration-500';
-    newCard.innerHTML = `
-        <div class="ai-score score-med">
-            <i class="fa-solid fa-spinner fa-spin text-xs"></i> جاري التحليل...
-        </div>
-        <div class="flex items-center gap-3 mb-3 mt-4">
-            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">N</div>
-            <div>
-                <h4 class="font-bold text-gray-900 text-sm">مرشح جديد (Webhook)</h4>
-                <p class="text-xs text-gray-500">Frontend Developer</p>
-            </div>
-        </div>
-        <div class="flex gap-2 mb-3">
-            <span class="px-2 py-1 bg-gray-50 text-gray-500 text-[10px] rounded border border-gray-100">Vue.js</span>
-        </div>
-        <div class="flex justify-between items-center text-xs text-gray-400 border-t border-gray-50 pt-2">
-            <span class="text-blue-600 font-bold text-[10px]">وصل الآن</span>
-        </div>
-    `;
+    if (!draggedCandidateId) return false;
     
-    // Add to top
-    container.insertBefore(newCard, container.firstChild);
+    // Update candidate status
+    try {
+        const response = await fetch(`/dashboard/hr/ats/${draggedCandidateId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({
+                status: newStatus
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Reload page to show updated status
+            location.reload();
+        } else {
+            alert('حدث خطأ في تحديث الحالة');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('حدث خطأ في تحديث الحالة');
+    }
     
-    // Animate In
-    setTimeout(() => {
-        newCard.classList.remove('translate-y-4', 'opacity-0');
-    }, 100);
+    return false;
+}
+
+// Schedule Interview
+function scheduleInterview(candidateId) {
+    const datetime = prompt('أدخل تاريخ ووقت المقابلة (مثال: 2024-02-25 10:00)');
     
-    // Update Counter
-    let currentCount = parseInt(countBadge.innerText);
-    countBadge.innerText = currentCount + 1;
-    countBadge.classList.add('bg-blue-100', 'text-blue-600');
-    setTimeout(() => countBadge.classList.remove('bg-blue-100', 'text-blue-600'), 500);
+    if (!datetime) return;
     
-    // Simulate AI Analysis completion after 2 seconds
-    setTimeout(() => {
-        const scoreDiv = newCard.querySelector('.ai-score');
-        scoreDiv.className = 'ai-score score-high';
-        scoreDiv.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles text-xs"></i> 92%';
-    }, 2000);
+    fetch(`/dashboard/hr/ats/${candidateId}/schedule-interview`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+        },
+        body: JSON.stringify({
+            interview_datetime: datetime
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('تم جدولة المقابلة بنجاح!');
+            location.reload();
+        } else {
+            alert(data.message || 'حدث خطأ');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('حدث خطأ في جدولة المقابلة');
+    });
 }
 
 function viewCandidate(id) {
