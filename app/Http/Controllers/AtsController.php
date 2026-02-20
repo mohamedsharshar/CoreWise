@@ -202,6 +202,9 @@ class AtsController extends Controller
                 'resume_path' => $resumePath
             ]);
             
+            // Update status to reviewing before sending
+            $applicant->update(['status' => 'reviewing']);
+            
             // Prepare multipart form data matching n8n workflow expectations
             $response = Http::timeout(config('n8n.timeout', 60))
                 ->attach('resume', file_get_contents($resumePath), basename($resumePath))
@@ -211,13 +214,16 @@ class AtsController extends Controller
                     'phone' => $applicant->phone,
                 ]);
 
+            Log::info('n8n response', [
+                'status' => $response->status(),
+                'body' => $response->body()
+            ]);
+
             if ($response->successful()) {
-                // Update status to reviewing
-                $applicant->update(['status' => 'reviewing']);
-                
                 return response()->json([
                     'success' => true,
-                    'message' => 'تم إرسال السيرة الذاتية للتحليل بنجاح! سيتم تحديث النتائج خلال دقائق.',
+                    'message' => 'تم تحليل السيرة الذاتية بنجاح! جاري تحديث النتائج...',
+                    'reload' => true, // Signal to reload the page
                 ]);
             }
 
@@ -229,17 +235,9 @@ class AtsController extends Controller
         } catch (\Exception $e) {
             Log::error('Resume analysis error: ' . $e->getMessage());
             
-            // Check if it's a connection error
-            if (strpos($e->getMessage(), 'Empty reply') !== false || strpos($e->getMessage(), 'cURL error') !== false) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'خطأ في الاتصال بـ n8n. تأكد من:\n1. تفعيل الـ workflow في n8n (اضغط على زر Active)\n2. ngrok يعمل بشكل صحيح\n3. الـ webhook path صحيح: /webhook-test/ats/apply',
-                ], 500);
-            }
-            
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ في التحليل: ' . $e->getMessage(),
+                'message' => 'حدث خطأ في التحليل. يرجى المحاولة مرة أخرى.',
             ], 500);
         }
     }

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 class TaskManager extends Component
 {
     use WithPagination;
-    
+
     public $selectedTask = null;
     public $showTaskModal = false;
     public $filterStatus = 'all';
@@ -47,6 +47,14 @@ class TaskManager extends Component
     public $newSubtaskTitle = '';
     public $subtasks = [];
 
+    // Create modal subtasks
+    public $createSubtasks = [];
+    public $newCreateSubtaskTitle = '';
+
+    // Edit modal subtasks
+    public $editSubtasks = [];
+    public $newEditSubtaskTitle = '';
+
     // Extension request
     public $extensionMinutes = 30;
     public $extensionReason = '';
@@ -74,9 +82,9 @@ class TaskManager extends Component
         }
 
         if ($this->searchTerm) {
-            $query->where(function($q) {
+            $query->where(function ($q) {
                 $q->where('title', 'like', '%' . $this->searchTerm . '%')
-                  ->orWhere('description', 'like', '%' . $this->searchTerm . '%');
+                    ->orWhere('description', 'like', '%' . $this->searchTerm . '%');
             });
         }
 
@@ -233,15 +241,15 @@ class TaskManager extends Component
     {
         if ($this->selectedTask) {
             $this->selectedTask->refresh();
-            
+
             // Auto-stop timer if needed
             $wasStopped = $this->selectedTask->autoStopTimerIfNeeded();
-            
+
             if ($wasStopped) {
                 $this->selectedTask->refresh();
                 session()->flash('info', 'تم إيقاف المؤقت تلقائياً');
             }
-            
+
             $this->timerRunning = $this->selectedTask->timer_running;
             $this->timerSeconds = intval($this->selectedTask->total_time_seconds);
             if ($this->timerRunning && $this->selectedTask->timer_started_at) {
@@ -369,6 +377,13 @@ class TaskManager extends Component
     {
         if (!$this->selectedTask || !$this->newSubtaskTitle) return;
 
+        // Allow HR or the assigned employee to add subtasks
+        $user = auth()->user();
+        if (!$user->hasRole('hr') && $this->selectedTask->assigned_to !== $user->id) {
+            session()->flash('error', 'غير مصرح لك بإضافة مهام فرعية');
+            return;
+        }
+
         $this->validate([
             'newSubtaskTitle' => 'required|string|min:2|max:255',
         ]);
@@ -387,10 +402,33 @@ class TaskManager extends Component
         $this->updateProgressFromSubtasks();
     }
 
+    // Add subtask to create modal list (before task is created)
+    public function addCreateSubtask()
+    {
+        if (!$this->newCreateSubtaskTitle || strlen(trim($this->newCreateSubtaskTitle)) < 2) return;
+
+        $this->createSubtasks[] = [
+            'title' => trim($this->newCreateSubtaskTitle),
+        ];
+
+        $this->newCreateSubtaskTitle = '';
+    }
+
+    public function removeCreateSubtask($index)
+    {
+        unset($this->createSubtasks[$index]);
+        $this->createSubtasks = array_values($this->createSubtasks);
+    }
+
     public function toggleSubtask($subtaskId)
     {
         $subtask = Subtask::find($subtaskId);
         if ($subtask && $subtask->task_id === $this->selectedTask->id) {
+            // Allow HR or the assigned employee
+            $user = auth()->user();
+            if (!$user->hasRole('hr') && $this->selectedTask->assigned_to !== $user->id) {
+                return;
+            }
             $subtask->update(['is_completed' => !$subtask->is_completed]);
             $this->refreshSubtasks();
             $this->updateProgressFromSubtasks();
@@ -401,6 +439,11 @@ class TaskManager extends Component
     {
         $subtask = Subtask::find($subtaskId);
         if ($subtask && $subtask->task_id === $this->selectedTask->id) {
+            // Allow HR or the assigned employee
+            $user = auth()->user();
+            if (!$user->hasRole('hr') && $this->selectedTask->assigned_to !== $user->id) {
+                return;
+            }
             $subtask->delete();
             $this->refreshSubtasks();
             $this->updateProgressFromSubtasks();
@@ -513,15 +556,15 @@ class TaskManager extends Component
     public function deleteTask($taskId)
     {
         $task = Task::findOrFail($taskId);
-        
+
         // Check if user is HR
         if (!auth()->user()->hasRole('hr')) {
             session()->flash('error', 'غير مصرح لك بحذف المهام');
             return;
         }
-        
+
         $task->delete();
-        
+
         session()->flash('success', 'تم حذف المهمة بنجاح');
         $this->dispatch('refreshTasks');
     }
@@ -561,7 +604,7 @@ class TaskManager extends Component
             'taskAssignedTo.required' => 'يجب اختيار موظف',
         ]);
 
-        Task::create([
+        $task = Task::create([
             'title' => $this->taskTitle,
             'description' => $this->taskDescription,
             'priority' => $this->taskPriority,
@@ -571,6 +614,16 @@ class TaskManager extends Component
             'status' => 'todo',
             'progress' => 0,
         ]);
+
+        // Create subtasks if any were added
+        foreach ($this->createSubtasks as $index => $subtask) {
+            Subtask::create([
+                'task_id' => $task->id,
+                'title' => $subtask['title'],
+                'is_completed' => false,
+                'order' => $index + 1,
+            ]);
+        }
 
         $this->closeCreateModal();
         session()->flash('success', 'تم إنشاء المهمة بنجاح');
@@ -586,16 +639,42 @@ class TaskManager extends Component
             return;
         }
 
-        $task = Task::findOrFail($taskId);
-        
+        $task = Task::with('subtasks')->findOrFail($taskId);
+
         $this->editingTaskId = $task->id;
         $this->taskTitle = $task->title;
         $this->taskDescription = $task->description;
         $this->taskPriority = $task->priority;
         $this->taskDueDate = $task->due_date ? $task->due_date->format('Y-m-d') : '';
         $this->taskAssignedTo = $task->assigned_to;
-        
+
+        // Load existing subtasks
+        $this->editSubtasks = $task->subtasks->map(function ($s) {
+            return ['id' => $s->id, 'title' => $s->title, 'is_new' => false];
+        })->toArray();
+        $this->newEditSubtaskTitle = '';
+
         $this->showEditModal = true;
+    }
+
+    // Edit modal subtask methods
+    public function addEditSubtask()
+    {
+        if (!$this->newEditSubtaskTitle || strlen(trim($this->newEditSubtaskTitle)) < 2) return;
+
+        $this->editSubtasks[] = [
+            'id' => null,
+            'title' => trim($this->newEditSubtaskTitle),
+            'is_new' => true,
+        ];
+
+        $this->newEditSubtaskTitle = '';
+    }
+
+    public function removeEditSubtask($index)
+    {
+        unset($this->editSubtasks[$index]);
+        $this->editSubtasks = array_values($this->editSubtasks);
     }
 
     public function closeEditModal()
@@ -626,7 +705,7 @@ class TaskManager extends Component
         ]);
 
         $task = Task::findOrFail($this->editingTaskId);
-        
+
         $task->update([
             'title' => $this->taskTitle,
             'description' => $this->taskDescription,
@@ -634,6 +713,36 @@ class TaskManager extends Component
             'due_date' => $this->taskDueDate,
             'assigned_to' => $this->taskAssignedTo,
         ]);
+
+        // Sync subtasks
+        $existingIds = collect($this->editSubtasks)
+            ->where('is_new', false)
+            ->pluck('id')
+            ->filter()
+            ->toArray();
+
+        // Delete removed subtasks
+        Subtask::where('task_id', $task->id)
+            ->whereNotIn('id', $existingIds)
+            ->delete();
+
+        // Add new subtasks
+        $maxOrder = Subtask::where('task_id', $task->id)->max('order') ?? 0;
+        foreach ($this->editSubtasks as $sub) {
+            if (!empty($sub['is_new']) && $sub['is_new']) {
+                $maxOrder++;
+                Subtask::create([
+                    'task_id' => $task->id,
+                    'title' => $sub['title'],
+                    'is_completed' => false,
+                    'order' => $maxOrder,
+                ]);
+            }
+        }
+
+        // Recalculate progress
+        $progress = $task->calculateSubtaskProgress();
+        $task->update(['progress' => $progress]);
 
         $this->closeEditModal();
         session()->flash('success', 'تم تحديث المهمة بنجاح');
@@ -648,6 +757,10 @@ class TaskManager extends Component
         $this->taskDueDate = '';
         $this->taskAssignedTo = null;
         $this->editingTaskId = null;
+        $this->createSubtasks = [];
+        $this->newCreateSubtaskTitle = '';
+        $this->editSubtasks = [];
+        $this->newEditSubtaskTitle = '';
     }
 
     public function changePerPage($value)
@@ -659,7 +772,7 @@ class TaskManager extends Component
     public function render()
     {
         $user = Auth::user();
-        
+
         // Check if user has HR role
         $isHR = $user->hasRole('hr');
 
@@ -678,9 +791,9 @@ class TaskManager extends Component
 
         // Apply search filter
         if ($this->searchTerm) {
-            $baseQuery->where(function($q) {
+            $baseQuery->where(function ($q) {
                 $q->where('title', 'like', '%' . $this->searchTerm . '%')
-                  ->orWhere('description', 'like', '%' . $this->searchTerm . '%');
+                    ->orWhere('description', 'like', '%' . $this->searchTerm . '%');
             });
         }
 

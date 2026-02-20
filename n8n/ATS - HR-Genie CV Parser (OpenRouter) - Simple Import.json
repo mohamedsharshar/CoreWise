@@ -438,7 +438,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"phone\": \"={{ $node['Edit Fields'].json.phone }}\",\n  \"ats_score\": {{ $node['Parse ATS JSON'].json.overall_score }},\n  \"recommendation\": \"={{ $node['Parse ATS JSON'].json.recommendation }}\",\n  \"summary\": \"={{ $node['Parse ATS JSON'].json.summary }}\"\n}",
+        "jsonBody": "={{ {\n  \"phone\": $node['Edit Fields'].json.phone,\n  \"ats_score\": $node['Parse ATS JSON'].json.overall_score,\n  \"recommendation\": $node['Parse ATS JSON'].json.recommendation,\n  \"summary\": $node['Parse ATS JSON'].json.summary\n} }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",

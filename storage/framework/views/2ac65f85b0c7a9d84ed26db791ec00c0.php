@@ -262,28 +262,34 @@
         [x-cloak] {
             display: none !important;
         }
-        
+
         /* Modal animations */
         @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
         }
-        
+
         @keyframes scaleIn {
-            from { 
+            from {
                 opacity: 0;
                 transform: scale(0.95);
             }
-            to { 
+
+            to {
                 opacity: 1;
                 transform: scale(1);
             }
         }
-        
+
         .animate-fadeIn {
             animation: fadeIn 0.2s ease-out;
         }
-        
+
         .animate-scaleIn {
             animation: scaleIn 0.2s ease-out;
         }
@@ -526,58 +532,46 @@ if (isset($__slots)) unset($__slots);
                     echoScript.onload = () => {
                         initializeEcho();
                     };
-                    echoScript.onerror = () => {
-                        console.info('ℹ Echo library not available. Real-time chat disabled.');
-                    };
+                    echoScript.onerror = () => {};
                     document.head.appendChild(echoScript);
                 };
-                pusherScript.onerror = () => {
-                    console.info('ℹ Pusher library not available. Real-time chat disabled.');
-                };
+                pusherScript.onerror = () => {};
                 document.head.appendChild(pusherScript);
             } else if (typeof Echo !== 'undefined' && typeof Echo === 'function') {
                 initializeEcho();
-            } else {
-                // Echo mock is in place, real-time disabled
-                console.info('ℹ Real-time chat disabled (optional feature).');
             }
         }
 
         function initializeEcho() {
             // Check if Pusher is actually loaded
             if (typeof Pusher === 'undefined') {
-                console.info('ℹ Pusher not loaded. Real-time chat disabled (optional feature).');
                 return;
             }
 
             // Check if Echo constructor exists
             if (typeof Echo === 'undefined' || typeof Echo !== 'function') {
-                console.info('ℹ Echo not loaded. Real-time chat disabled (optional feature).');
+                return;
+            }
+
+            var reverbKey = <?php echo json_encode(config('broadcasting.connections.reverb.key', ''), 512) ?>;
+            var reverbHost = <?php echo json_encode(config('broadcasting.connections.reverb.options.host', '127.0.0.1'), 512) ?>;
+            var reverbPort = <?php echo json_encode(config('broadcasting.connections.reverb.options.port', 8080), 512) ?>;
+            var reverbScheme = <?php echo json_encode(config('broadcasting.connections.reverb.options.scheme', 'http'), 512) ?>;
+
+            if (!reverbKey) {
                 return;
             }
 
             window.Pusher = Pusher;
 
-            // Replace mock Echo with real Echo
             try {
-                const realEcho = new Echo({
+                var realEcho = new Echo({
                     broadcaster: 'reverb',
-                    key: '<?php echo e(config('
-                    broadcasting.connections.reverb.key ')); ?>',
-                    wsHost: '<?php echo e(config('
-                    broadcasting.connections.reverb.options.host ')); ?>',
-                    wsPort: {
-                        {
-                            config('broadcasting.connections.reverb.options.port')
-                        }
-                    },
-                    wssPort: {
-                        {
-                            config('broadcasting.connections.reverb.options.port')
-                        }
-                    },
-                    forceTLS: '<?php echo e(config('
-                    broadcasting.connections.reverb.options.scheme ')); ?>' === 'https',
+                    key: reverbKey,
+                    wsHost: reverbHost,
+                    wsPort: reverbPort,
+                    wssPort: reverbPort,
+                    forceTLS: reverbScheme === 'https',
                     encrypted: false,
                     disableStats: true,
                     enabledTransports: ['ws', 'wss'],
@@ -592,33 +586,23 @@ if (isset($__slots)) unset($__slots);
                     wsPath: '',
                 });
 
-                // Only replace if successful
                 window.Echo = realEcho;
-                console.log('✓ Real-time chat enabled');
                 listenForMessages();
             } catch (e) {
-                console.info('ℹ Real-time chat disabled:', e.message);
-                // Mock Echo stays in place via the defineProperty trap
+                // Real-time stays disabled, mock Echo is in place
             }
         }
 
         function listenForMessages() {
-            const userId = {
-                {
-                    Auth::id()
-                }
-            };
+            var userId = <?php echo json_encode(Auth::id(), 15, 512) ?>;
+            if (!userId) return;
 
-            window.Echo.private(`chat.${userId}`)
-                .listen('.message.sent', (data) => {
-                    console.log('New message received globally:', data);
-
-                    // Update unread count
+            window.Echo.private('chat.' + userId)
+                .listen('.message.sent', function(data) {
                     loadChatUnreadCount();
 
-                    // Show toast notification
                     if (window.toast) {
-                        const messagePreview = data.message.length > 50 ?
+                        var messagePreview = data.message.length > 50 ?
                             data.message.substring(0, 50) + '...' :
                             data.message;
 
@@ -626,7 +610,7 @@ if (isset($__slots)) unset($__slots);
                             data.user.name,
                             messagePreview, {
                                 avatar: data.user.avatar || '/images/default-avatar.png',
-                                onClick: () => {
+                                onClick: function() {
                                     window.location.href = '<?php echo e(route("dashboard.chat")); ?>';
                                 }
                             }
@@ -636,7 +620,7 @@ if (isset($__slots)) unset($__slots);
         }
 
         // Load on page load
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', function() {
             loadChatUnreadCount();
             setupGlobalChatNotifications();
         });
@@ -644,6 +628,13 @@ if (isset($__slots)) unset($__slots);
         // Reload every 30 seconds
         setInterval(loadChatUnreadCount, 30000);
         <?php endif; ?>
+
+        // Suppress noisy unhandled promise rejections from Livewire polling
+        window.addEventListener('unhandledrejection', function(event) {
+            if (event.reason && event.reason.status === null && event.reason.body === null) {
+                event.preventDefault();
+            }
+        });
     </script>
 
     <?php echo $__env->yieldPushContent('scripts'); ?>

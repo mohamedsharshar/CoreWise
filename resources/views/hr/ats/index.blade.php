@@ -67,6 +67,8 @@
                 <h3 class="ats-stat-value num-font">{{ number_format($stats['avg_score'], 1) }}</h3>
             </div>
         </div>
+
+       
     </div>
 
     {{-- Jobs Section --}}
@@ -142,12 +144,6 @@
             <div class="ats-page-title-area">
                 <h3 class="ats-page-title">قائمة المتقدمين</h3>
                 <p class="ats-page-breadcrumb">إدارة وتتبع جميع طلبات التوظيف</p>
-            </div>
-            <div class="ats-page-actions">
-                <button type="button" class="ats-analyze-btn" onclick="analyzeResumes()">
-                    <i class="fa-solid fa-robot"></i>
-                    <span>تحليل السير الذاتية بالذكاء الاصطناعي</span>
-                </button>
             </div>
         </div>
 
