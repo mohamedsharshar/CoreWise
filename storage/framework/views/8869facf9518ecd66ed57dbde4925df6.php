@@ -1925,14 +1925,14 @@
         }
     });
 
-    // إرسال للتحليل بالـ n8n
+    // إرسال للتحليل
     async function analyzeApplicant(applicantId) {
         showConfirmPopup(
             'تحليل السيرة الذاتية',
             'هل تريد تحليل السيرة الذاتية بالذكاء الاصطناعي؟',
             'تحليل',
             async () => {
-                showLoadingPopup('جاري التحليل...', 'يتم إرسال السيرة الذاتية لخدمة التحليل');
+                showLoadingPopup('جاري التحليل...', 'يتم إرسال السيرة الذاتية لخدمة التحليل. قد يستغرق هذا بضع دقائق...');
 
                 try {
                     const response = await fetch(`/dashboard/hr/ats/${applicantId}/analyze`, {
@@ -1944,12 +1944,18 @@
                     });
 
                     const data = await response.json();
-                    closeLoadingPopup();
 
                     if (data.success) {
-                        showSuccessPopup('تم بنجاح!', data.message);
-                        setTimeout(() => location.reload(), 2000);
+                        // Don't close loading popup immediately
+                        // Show success message but keep loading
+                        showLoadingPopup('تم الإرسال بنجاح!', 'جاري معالجة السيرة الذاتية... سيتم تحديث الصفحة تلقائياً عند اكتمال التحليل.');
+                        
+                        // Wait for 3 seconds then reload to check for updates
+                        setTimeout(() => {
+                            location.reload();
+                        }, 3000);
                     } else {
+                        closeLoadingPopup();
                         showErrorPopup('خطأ', data.message);
                     }
                 } catch (error) {

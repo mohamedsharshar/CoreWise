@@ -43,6 +43,12 @@
               "type": "string"
             },
             {
+              "id": "1c9e8f67-3d45-4e89-bc12-5f7a9b2c8d3e",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
               "id": "008fe9e8-6822-4b75-adff-aa51427351a2",
               "name": "text",
               "value": "={{ $json.text }}",
@@ -439,7 +445,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{\n  {\n    \"phone\": $node[\"Edit Fields\"].json.phone,\n    \"ats_score\": $node[\"Parse ATS JSON\"].json.overall_score,\n    \"recommendation\": $node[\"Parse ATS JSON\"].json.recommendation,\n    \"summary\": $node[\"Parse ATS JSON\"].json.summary\n  }\n}}",
+        "jsonBody": "={{\n  {\n    \"email\": $node[\"Webhook\"].json.body.email || null,\n    \"phone\": $node[\"Edit Fields\"].json.phone,\n    \"ats_score\": $node[\"Parse ATS JSON\"].json.overall_score,\n    \"recommendation\": $node[\"Parse ATS JSON\"].json.recommendation,\n    \"summary\": $node[\"Parse ATS JSON\"].json.summary\n  }\n}}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
