@@ -24,14 +24,27 @@
 
     
     <div class="ats-filters-bar">
-        <div class="relative">
-            <select class="pl-8 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 focus:ring-[#00838f] focus:border-[#00838f] appearance-none cursor-pointer">
-                <option>Senior UX Designer</option>
-                <option>Backend Developer (Laravel)</option>
-                <option>HR Specialist</option>
-            </select>
-            <i class="fa-solid fa-chevron-down absolute left-3 top-3 text-gray-400 text-xs pointer-events-none"></i>
-        </div>
+        <form method="GET" action="<?php echo e(route('dashboard.candidates')); ?>" class="flex items-center gap-4 flex-1">
+            <div class="relative">
+                <select name="job_id" onchange="this.form.submit()" class="pl-8 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 focus:ring-[#00838f] focus:border-[#00838f] appearance-none cursor-pointer">
+                    <option value="">جميع الوظائف</option>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $jobs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $job): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
+                        <option value="<?php echo e($job->id); ?>" <?php echo e($selectedJobId == $job->id ? 'selected' : ''); ?>>
+                            <?php echo e($job->title); ?>
+
+                        </option>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                </select>
+                <i class="fa-solid fa-chevron-down absolute left-3 top-3 text-gray-400 text-xs pointer-events-none"></i>
+            </div>
+            
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedJobId): ?>
+                <a href="<?php echo e(route('dashboard.candidates')); ?>" class="text-xs text-gray-500 hover:text-[#00838f] flex items-center gap-1">
+                    <i class="fa-solid fa-xmark"></i> إلغاء الفلتر
+                </a>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        </form>
+        
         <div class="flex -space-x-2 space-x-reverse ml-4">
             <?php
             $hrUsers = \App\Models\User::where('company_id', auth()->user()->company_id)

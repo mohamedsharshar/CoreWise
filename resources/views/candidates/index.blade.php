@@ -26,14 +26,26 @@
 
     {{-- Filters Bar --}}
     <div class="ats-filters-bar">
-        <div class="relative">
-            <select class="pl-8 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 focus:ring-[#00838f] focus:border-[#00838f] appearance-none cursor-pointer">
-                <option>Senior UX Designer</option>
-                <option>Backend Developer (Laravel)</option>
-                <option>HR Specialist</option>
-            </select>
-            <i class="fa-solid fa-chevron-down absolute left-3 top-3 text-gray-400 text-xs pointer-events-none"></i>
-        </div>
+        <form method="GET" action="{{ route('dashboard.candidates') }}" class="flex items-center gap-4 flex-1">
+            <div class="relative">
+                <select name="job_id" onchange="this.form.submit()" class="pl-8 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 focus:ring-[#00838f] focus:border-[#00838f] appearance-none cursor-pointer">
+                    <option value="">جميع الوظائف</option>
+                    @foreach($jobs as $job)
+                        <option value="{{ $job->id }}" {{ $selectedJobId == $job->id ? 'selected' : '' }}>
+                            {{ $job->title }}
+                        </option>
+                    @endforeach
+                </select>
+                <i class="fa-solid fa-chevron-down absolute left-3 top-3 text-gray-400 text-xs pointer-events-none"></i>
+            </div>
+            
+            @if($selectedJobId)
+                <a href="{{ route('dashboard.candidates') }}" class="text-xs text-gray-500 hover:text-[#00838f] flex items-center gap-1">
+                    <i class="fa-solid fa-xmark"></i> إلغاء الفلتر
+                </a>
+            @endif
+        </form>
+        
         <div class="flex -space-x-2 space-x-reverse ml-4">
             @php
             $hrUsers = \App\Models\User::where('company_id', auth()->user()->company_id)
