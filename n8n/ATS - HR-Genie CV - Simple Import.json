@@ -1,5 +1,5 @@
 {
-  "name": "ATS - HR-Genie CV Parser (OpenRouter) - Simple Import",
+  "name": "ATS - HR-Genie CV - Simple Import",
   "nodes": [
     {
       "parameters": {
@@ -13,10 +13,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        1344,
-        656
+        1776,
+        992
       ],
-      "id": "9d2c8867-6a42-4632-a184-1e9ece191d62",
+      "id": "e0ae8a32-1429-422f-b3f4-28e7d071b6b2",
       "name": "Webhook",
       "webhookId": "188f69b2-cde3-44fe-ae57-e7d64c7cede2"
     },
@@ -62,10 +62,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1936,
-        688
+        2368,
+        1024
       ],
-      "id": "b4b456ca-92c0-43e6-8ac9-1853a918b38a",
+      "id": "2533e55e-ec36-4401-9090-606e95e165b8",
       "name": "Edit Fields"
     },
     {
@@ -77,10 +77,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1776,
-        688
+        2208,
+        1024
       ],
-      "id": "d008b7a2-f9c0-4e7a-a697-dbca0e56841a",
+      "id": "88e264f8-c656-4591-83f1-7c784c34e95d",
       "name": "Merge"
     },
     {
@@ -92,10 +92,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2048,
-        400
+        2480,
+        736
       ],
-      "id": "eca364db-b824-405d-9a6b-ed0db985cee4",
+      "id": "554e3cec-2d76-40da-905f-9fe5700db128",
       "name": "Create Tables",
       "alwaysOutputData": true,
       "credentials": {
@@ -116,10 +116,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2032,
-        864
+        2464,
+        1200
       ],
-      "id": "4ef73d9a-f193-45d4-b13c-8eead91868de",
+      "id": "de8042f7-0138-4e39-9354-e6858f2b655c",
       "name": "Upsert Candidate",
       "credentials": {
         "mySql": {
@@ -139,10 +139,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2256,
-        400
+        2688,
+        736
       ],
-      "id": "18c71f4a-fd0f-40a1-afb0-f7896efc61b6",
+      "id": "4c28912b-d58e-4062-9a83-30a233f68a3e",
       "name": "Get Candidate ID",
       "alwaysOutputData": true,
       "credentials": {
@@ -163,10 +163,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2240,
-        864
+        2672,
+        1200
       ],
-      "id": "783de180-ca05-4089-b6a4-ec6d55371fdd",
+      "id": "f10f1845-9a96-480b-9378-669f6b51863c",
       "name": "Insert Application",
       "alwaysOutputData": false,
       "credentials": {
@@ -183,10 +183,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        3104,
-        688
+        3536,
+        1024
       ],
-      "id": "648f2df6-68cd-49b0-bbcc-c597296d6fa7",
+      "id": "4f4add4f-528c-41a1-ba9d-1efe1d26a32f",
       "name": "Respond to Webhook"
     },
     {
@@ -254,10 +254,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3008,
-        416
+        3440,
+        752
       ],
-      "id": "4d2a2813-4047-46bc-89f0-1c5041d56a95",
+      "id": "03d9f545-583e-4b90-844a-0d5852291b42",
       "name": "Build Response"
     },
     {
@@ -271,10 +271,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2448,
-        400
+        2880,
+        736
       ],
-      "id": "ebf89e64-8154-4e74-9733-e8a8423e0c9c",
+      "id": "af1e4b79-0cd9-4273-8852-ccba679d91da",
       "name": "Get Job Details",
       "credentials": {
         "mySql": {
@@ -300,10 +300,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2448,
-        848
+        2880,
+        1184
       ],
-      "id": "621e9d65-d55e-497a-a2a9-93c1a4d9d0cc",
+      "id": "47f7a963-c1a6-4aa2-b679-ca4b30032d50",
       "name": "Build ATS Prompt"
     },
     {
@@ -339,10 +339,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        2624,
-        400
+        3056,
+        736
       ],
-      "id": "d21eadc2-53fc-478d-b7f8-2d5afd98b2da",
+      "id": "09dcd0e4-b35d-49a3-999a-7f9ad985f011",
       "name": "ATS Model"
     },
     {
@@ -352,10 +352,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2624,
-        864
+        3056,
+        1200
       ],
-      "id": "da47852b-ae00-496d-ac5b-a115f816fcb8",
+      "id": "085e36ad-eb63-44e6-81bd-a3a6fa1bf294",
       "name": "Parse ATS JSON"
     },
     {
@@ -369,10 +369,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2864,
-        864
+        3296,
+        1200
       ],
-      "id": "c805eab6-60b5-4439-91ac-59cacac5bd06",
+      "id": "0cc55d53-082e-4899-80f6-ed9e60274a3b",
       "name": "Save ATS Result",
       "credentials": {
         "mySql": {
@@ -392,10 +392,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2816,
-        416
+        3248,
+        752
       ],
-      "id": "70e5123a-c9e2-4a74-be2e-04c61754492b",
+      "id": "3c622432-89ff-4e0f-9bbe-21b05be0fdf2",
       "name": "Update Application",
       "credentials": {
         "mySql": {
@@ -424,10 +424,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        1568,
-        864
+        2000,
+        1200
       ],
-      "id": "fb36eb9c-a7cd-4fc0-aa6a-bd19c88e44b6",
+      "id": "e2290600-a865-4dba-9df3-94133c63291c",
       "name": "HTTP Request"
     },
     {
@@ -451,10 +451,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        2880,
-        608
+        3312,
+        944
       ],
-      "id": "eaf30767-d31f-41b7-95ca-cbeef05c7e4d",
+      "id": "5c9dbbdd-63f3-477b-9e84-be2b672ac029",
       "name": "Send to Laravel"
     }
   ],
@@ -650,11 +650,11 @@
     "timezone": "Africa/Cairo",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "243babda-a31d-4f80-bb67-5cdccc7c9eaf",
+  "versionId": "f4b73af8-19ae-42e7-9b2f-00b8c04ba5aa",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "d807b32761233d8c8799bc6e6fb068d4fde7233d934f8ff95fc14d31fc390fe0"
   },
-  "id": "8YCrheucHzbBfbejnpaLv",
+  "id": "GEiEAYFxBGGUIJDt",
   "tags": []
 }
