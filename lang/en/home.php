@@ -438,5 +438,9 @@ return [
         'faq3_a' => 'Absolutely. There are no long-term binding contracts (unless you choose annual billing). You can cancel or change your plan anytime from settings.',
         'faq4_q' => 'Do prices include VAT?',
         'faq4_a' => 'Prices shown above do not include VAT. Applicable tax will be added based on your country at checkout.',
+        'cta_title' => 'Ready to transform your HR management?',
+        'cta_subtitle' => 'Join over 500 companies using HR Genie to manage their teams smartly and efficiently.',
+        'cta_demo' => 'Request a free demo',
+        'cta_contact' => 'Contact our team',
     ],
 ];

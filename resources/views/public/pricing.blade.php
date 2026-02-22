@@ -65,7 +65,7 @@
 </style>
 
 <!-- Pricing Hero Section -->
-<section class="relative pt-28 pb-20 overflow-hidden bg-[#f8fafc]">
+<section class="relative pt-40 pb-20 bg-[#f8fafc]">
     <!-- Background Decor -->
     <div class="absolute top-[-10%] {{ app()->getLocale() == 'ar' ? 'right-[-5%]' : 'left-[-5%]' }} w-[500px] h-[500px] rounded-full bg-[#00838f]/10 blur-[100px] animate-blob z-0"></div>
     <div class="absolute top-[20%] {{ app()->getLocale() == 'ar' ? 'left-[-10%]' : 'right-[-10%]' }} w-[400px] h-[400px] rounded-full bg-blue-500/10 blur-[100px] animate-blob z-0" style="animation-delay: 2s"></div>
@@ -105,7 +105,7 @@
                         <i class="fa-solid fa-seedling"></i>
                     </div>
                     <h3 class="text-2xl font-black text-slate-800 mb-2">{{ __('home.pricing.starter_name') }}</h3>
-                    <p class="text-slate-500 text-sm h-10">{{ __('home.pricing.starter_desc') }}</p>
+                    <p class="text-slate-500 text-sm min-h-[2.5rem]">{{ __('home.pricing.starter_desc') }}</p>
                 </div>
 
                 <div class="mb-8">
@@ -143,7 +143,7 @@
                         <i class="fa-solid fa-rocket"></i>
                     </div>
                     <h3 class="text-2xl font-black text-white mb-2">{{ __('home.pricing.growth_name') }}</h3>
-                    <p class="text-slate-400 text-sm h-10">{{ __('home.pricing.growth_desc') }}</p>
+                    <p class="text-slate-400 text-sm min-h-[2.5rem]">{{ __('home.pricing.growth_desc') }}</p>
                 </div>
 
                 <div class="mb-8 border-b border-white/10 pb-8">
@@ -177,7 +177,7 @@
                         <i class="fa-solid fa-building"></i>
                     </div>
                     <h3 class="text-2xl font-black text-slate-800 mb-2">{{ __('home.pricing.enterprise_name') }}</h3>
-                    <p class="text-slate-500 text-sm h-10">{{ __('home.pricing.enterprise_desc') }}</p>
+                    <p class="text-slate-500 text-sm min-h-[2.5rem]">{{ __('home.pricing.enterprise_desc') }}</p>
                 </div>
 
                 <div class="mb-8">
@@ -307,6 +307,26 @@
                 <h4 class="font-bold text-slate-800 text-lg mb-3">{{ __('home.pricing.faq4_q') }}</h4>
                 <p class="text-slate-600 text-sm leading-relaxed">{{ __('home.pricing.faq4_a') }}</p>
             </div>
+        </div>
+    </div>
+</section>
+
+<!-- Final CTA Section -->
+<section class="relative py-24 bg-gradient-to-br from-[#0B1A1E] to-[#00838f] overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-10 {{ app()->getLocale() == 'ar' ? 'right-10' : 'left-10' }} w-72 h-72 bg-white rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-10 {{ app()->getLocale() == 'ar' ? 'left-10' : 'right-10' }} w-96 h-96 bg-teal-300 rounded-full blur-[120px]"></div>
+    </div>
+    <div class="max-w-4xl mx-auto px-4 relative z-10 text-center">
+        <h2 class="text-3xl md:text-5xl font-black text-white mb-6">{{ __('home.pricing.cta_title') }}</h2>
+        <p class="text-lg text-teal-100 mb-10 max-w-2xl mx-auto">{{ __('home.pricing.cta_subtitle') }}</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="#" class="bg-white text-[#00838f] font-bold px-10 py-4 rounded-full shadow-lg shadow-black/20 hover:shadow-xl hover:-translate-y-1 transition-all text-lg">
+                {{ __('home.pricing.cta_demo') }}
+            </a>
+            <a href="#" class="border-2 border-white/30 text-white font-bold px-10 py-4 rounded-full hover:bg-white/10 transition-all text-lg">
+                {{ __('home.pricing.cta_contact') }}
+            </a>
         </div>
     </div>
 </section>

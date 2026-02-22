@@ -320,5 +320,9 @@ return [
         'faq3_a' => 'Absolument. Il n\'y a pas de contrats contraignants à long terme (sauf si vous choisissez la facturation annuelle). Vous pouvez annuler ou changer votre forfait à tout moment depuis les paramètres.',
         'faq4_q' => 'Les prix incluent-ils la TVA ?',
         'faq4_a' => 'Les prix affichés ci-dessus n\'incluent pas la TVA. La taxe applicable sera ajoutée en fonction de votre pays lors du paiement.',
+        'cta_title' => 'Prêt à transformer votre gestion RH ?',
+        'cta_subtitle' => 'Rejoignez plus de 500 entreprises qui utilisent HR Genie pour gérer leurs équipes intelligemment.',
+        'cta_demo' => 'Demander une démo gratuite',
+        'cta_contact' => 'Contacter notre équipe',
     ],
 ];

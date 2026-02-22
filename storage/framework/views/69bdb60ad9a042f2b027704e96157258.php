@@ -176,7 +176,7 @@
                 <div class="absolute <?php echo e(app()->getLocale() == 'ar' ? 'right-0' : 'left-0'); ?> top-full mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[100]">
                     <div class="p-4">
                         <div class="grid grid-cols-1 gap-2">
-                            <a href="#" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="<?php echo e(route('pricing')); ?>" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-tag text-[#0F696D]"></i>
                                 </div>

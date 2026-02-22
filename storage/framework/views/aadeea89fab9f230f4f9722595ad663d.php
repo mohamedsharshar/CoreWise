@@ -340,8 +340,14 @@
                 <textarea name="description" id="eventDesc" rows="3" placeholder="<?php echo e(__('calendar.type_note')); ?>" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"></textarea>
                 <input type="date" name="date" id="eventDate" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
                 <div class="grid grid-cols-2 gap-4">
-                    <input type="time" name="start_time" id="eventStart" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
-                    <input type="time" name="end_time" id="eventEnd" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                    <div>
+                        <label for="eventStart" class="block text-sm font-medium text-gray-700 mb-1"><?php echo e(__('calendar.start_time')); ?></label>
+                        <input type="time" name="start_time" id="eventStart" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label for="eventEnd" class="block text-sm font-medium text-gray-700 mb-1"><?php echo e(__('calendar.end_time')); ?></label>
+                        <input type="time" name="end_time" id="eventEnd" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                    </div>
                 </div>
                 <div id="attendees"></div>
                 <button type="button" onclick="toggleSearch()" class="add-btn"><i class="fa-solid fa-user-plus"></i> <?php echo e(__('calendar.add_people')); ?></button>

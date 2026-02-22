@@ -36,60 +36,93 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4" 
                  data-check-in-time="{{ $todayAttendance->check_in_time }}"
                  data-logged-time="{{ $todayLoggedTime }}">
-                <div class="p-4 bg-green-50 rounded-xl">
-                    <p class="text-sm text-gray-600 mb-1">{{ __('attendance.check_in_time') }}</p>
-                    <p class="text-2xl font-bold text-green-700">
+                <div class="p-4 bg-green-50 rounded-xl border-2 border-green-200">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fa-solid fa-arrow-right-to-bracket text-green-600"></i>
+                        <p class="text-sm font-semibold text-green-800">{{ __('attendance.check_in_time') }}</p>
+                    </div>
+                    <p class="text-3xl font-bold text-green-700">
                         {{ $todayAttendance->check_in_time ? $todayAttendance->check_in_time->format('h:i A') : '--:--' }}
                     </p>
+                    <p class="text-xs text-green-600 mt-1">{{ __('attendance.start_label') }}</p>
                 </div>
 
-                <div class="p-4 bg-red-50 rounded-xl">
-                    <p class="text-sm text-gray-600 mb-1">{{ __('attendance.check_out_time') }}</p>
-                    <p class="text-2xl font-bold text-red-700">
+                <div class="p-4 bg-red-50 rounded-xl border-2 border-red-200">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fa-solid fa-arrow-right-from-bracket text-red-600"></i>
+                        <p class="text-sm font-semibold text-red-800">{{ __('attendance.check_out_time') }}</p>
+                    </div>
+                    <p class="text-3xl font-bold text-red-700">
                         {{ $todayAttendance->check_out_time ? $todayAttendance->check_out_time->format('h:i A') : '--:--' }}
                     </p>
+                    <p class="text-xs text-red-600 mt-1">{{ __('attendance.end_label') }}</p>
                 </div>
 
-                <div class="p-4 bg-purple-50 rounded-xl">
-                    <p class="text-sm text-gray-600 mb-1 flex items-center gap-2">
-                        {{ __('attendance.logged_time') }}
-                        <span class="group relative">
-                            <i class="fa-solid fa-circle-info text-purple-500 cursor-help"></i>
-                            <span class="invisible group-hover:visible absolute {{ app()->getLocale() == 'ar' ? 'right' : 'left' }}-0 top-6 bg-gray-800 text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-10">
-                                {{ __('attendance.logged_time_tooltip') }}
+                <div class="p-4 bg-purple-50 rounded-xl border-2 border-purple-200">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fa-solid fa-clock text-purple-600"></i>
+                        <p class="text-sm font-semibold text-purple-800 flex items-center gap-2">
+                            {{ __('attendance.logged_time') }}
+                            <span class="group relative">
+                                <i class="fa-solid fa-circle-info text-purple-500 cursor-help text-xs"></i>
+                                <span class="invisible group-hover:visible absolute {{ app()->getLocale() == 'ar' ? 'right' : 'left' }}-0 top-6 bg-gray-800 text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-10">
+                                    {{ __('attendance.logged_time_tooltip') }}
+                                </span>
                             </span>
-                        </span>
-                    </p>
-                    <p class="text-2xl font-bold text-purple-700" id="logged-time-display" wire:ignore>
+                        </p>
+                    </div>
+                    <p class="text-3xl font-bold text-purple-700" id="logged-time-display" wire:ignore>
                         @php
                             $loggedHours = floor($todayLoggedTime / 3600);
                             $loggedMinutes = floor(($todayLoggedTime % 3600) / 60);
                         @endphp
                         {{ $loggedHours }}h {{ $loggedMinutes }}m
                     </p>
+                    <p class="text-xs text-purple-600 mt-1">{{ __('attendance.tasks_time_label') }}</p>
                 </div>
             </div>
 
             {{-- Total Hours --}}
             @if($todayAttendance->check_out_time)
-                <div class="p-4 bg-blue-50 rounded-xl">
-                    <p class="text-sm text-gray-600 mb-1">{{ __('attendance.total_hours_today') }}</p>
-                    <p class="text-3xl font-bold text-blue-700">
+                <div class="p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-300 shadow-md">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-business-time text-blue-600 text-xl"></i>
+                            <p class="text-sm font-semibold text-blue-800">{{ __('attendance.total_hours_today') }}</p>
+                        </div>
+                        <span class="px-3 py-1 bg-blue-200 text-blue-800 rounded-full text-xs font-bold">
+                            {{ __('attendance.checked_out') }}
+                        </span>
+                    </div>
+                    <p class="text-4xl font-bold text-blue-700">
                         @php
                             $hours = floor($todayAttendance->total_hours);
                             $minutes = round(($todayAttendance->total_hours - $hours) * 60);
                         @endphp
                         {{ $hours }}h {{ $minutes }}m
                     </p>
+                    <p class="text-xs text-blue-600 mt-2">
+                        <i class="fa-solid fa-check-circle"></i>
+                        {{ __('attendance.counting_live') }}
+                    </p>
                 </div>
             @else
-                <div class="p-4 bg-blue-50 rounded-xl">
-                    <p class="text-sm text-gray-600 mb-1">{{ __('attendance.total_hours_today') }}</p>
-                    <p class="text-3xl font-bold text-blue-700 num-font" id="live-hours" dir="ltr" style="text-align: right;" wire:ignore>
+                <div class="p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-300 shadow-md">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-business-time text-blue-600 text-xl"></i>
+                            <p class="text-sm font-semibold text-blue-800">{{ __('attendance.total_hours_today') }}</p>
+                        </div>
+                        <span class="px-3 py-1 bg-green-200 text-green-800 rounded-full text-xs font-bold animate-pulse">
+                            <i class="fa-solid fa-circle text-green-500"></i>
+                            {{ __('attendance.counting_live') }}
+                        </span>
+                    </div>
+                    <p class="text-4xl font-bold text-blue-700 num-font" id="live-hours" dir="ltr" style="text-align: right;" wire:ignore>
                         <span id="hours-display">0</span>h <span id="minutes-display">0</span>m <span id="seconds-display">0</span>s
                     </p>
-                    <p class="text-xs text-gray-500 mt-2">
-                        <i class="fa-solid fa-circle text-green-500 animate-pulse"></i>
+                    <p class="text-xs text-blue-600 mt-2">
+                        <i class="fa-solid fa-stopwatch"></i>
                         {{ __('attendance.counting_live') }}
                     </p>
                 </div>
