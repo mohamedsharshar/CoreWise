@@ -63,6 +63,9 @@ class Attendance extends Model
     /**
      * Calculate total hours worked
      */
+    /**
+     * Calculate total hours worked
+     */
     public function calculateTotalHours(): void
     {
         if ($this->check_in_time && $this->check_out_time) {
@@ -73,13 +76,31 @@ class Attendance extends Model
             $checkOut = $this->check_out_time instanceof Carbon 
                 ? $this->check_out_time 
                 : Carbon::parse($this->check_out_time);
-            
+
             // Calculate difference in minutes (always positive)
             $totalMinutes = $checkIn->diffInMinutes($checkOut, false);
-            
+
             // Convert to hours with 2 decimal precision
             $this->total_hours = round($totalMinutes / 60, 2);
+        } elseif (!$this->check_in_time) {
+            // If user forgot to check in, use task hours as fallback
+            $taskHours = $this->calculateTaskHours();
+            if ($taskHours > 0) {
+                $this->total_hours = $taskHours;
+                $this->notes = ($this->notes ? $this->notes . ' | ' : '') . 'Hours calculated from task logs (no check-in recorded)';
+            }
         }
+    }
+    /**
+     * Calculate total hours from task time logs for the day
+     */
+    public function calculateTaskHours(): float
+    {
+        $taskHours = TaskTimeLog::where('user_id', $this->user_id)
+            ->whereDate('started_at', $this->date)
+            ->sum('duration_seconds');
+
+        return round($taskHours / 3600, 2); // Convert seconds to hours
     }
 
     /**
@@ -135,6 +156,40 @@ class Attendance extends Model
 
         // 1. Check for Absence
         if (!$this->check_in_time) {
+            // Check if user has task hours for the day
+            $taskHours = $this->calculateTaskHours();
+            
+            if ($taskHours > 0) {
+                // User forgot to check in but has task hours
+                $this->is_absent = false;
+                $this->is_late = false;
+                $this->is_early_leave = false;
+                $this->late_minutes = 0;
+                $this->early_leave_minutes = 0;
+                
+                // Calculate overtime based on task hours vs expected hours
+                if ($taskHours > $expectedHours) {
+                    $this->has_overtime = true;
+                    $this->overtime_hours = $taskHours - $expectedHours;
+                } else {
+                    $this->has_overtime = false;
+                    $this->overtime_hours = 0;
+                }
+                
+                // Set status based on task hours
+                $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
+                if ($taskHours >= $fullDayHours) {
+                    $this->status = 'full_day';
+                } elseif ($taskHours >= ($fullDayHours / 2)) {
+                    $this->status = 'half_day';
+                } else {
+                    $this->status = 'partial';
+                }
+                
+                return;
+            }
+            
+            // No check-in and no task hours = absent
             $this->is_absent = true;
             $this->is_late = false;
             $this->is_early_leave = false;

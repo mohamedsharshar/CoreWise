@@ -125,6 +125,8 @@ return [
     'checkout_updated_by_hr' => 'تم تحديث وقت الانصراف بواسطة HR',
     'checkout_time_updated' => 'تم تحديث وقت الانصراف بنجاح',
     'checkout_after_checkin' => 'وقت الانصراف يجب أن يكون بعد وقت الحضور',
+    'hours_from_tasks' => 'الساعات محسوبة من المهام (لم يتم تسجيل الحضور)',
+    'calculated_from_tasks' => 'محسوب من المهام',
     
     // Attendance Metrics
     'metrics' => 'المقاييس',

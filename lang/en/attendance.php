@@ -125,6 +125,8 @@ return [
     'checkout_updated_by_hr' => 'Check-out time updated by HR',
     'checkout_time_updated' => 'Check-out time updated successfully',
     'checkout_after_checkin' => 'Check-out time must be after check-in time',
+    'hours_from_tasks' => 'Hours calculated from tasks (no check-in recorded)',
+    'calculated_from_tasks' => 'Calculated from tasks',
     
     // Attendance Metrics
     'metrics' => 'Metrics',
