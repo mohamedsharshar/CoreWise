@@ -1,4 +1,5 @@
 # 🏗️ HR Genie - Software Design Document
+
 # مستند التصميم البرمجي الشامل
 
 > جميع الرسومات مكتوبة بلغة **Mermaid** — يمكن عرضها على [mermaid.live](https://mermaid.live/) أو [mermaidchart.com](https://www.mermaidchart.com/)
@@ -21,6 +22,7 @@
 ---
 
 # 1. System Architecture
+
 # البنية المعمارية العامة
 
 ```mermaid
@@ -84,6 +86,7 @@ graph TB
 ---
 
 # 2. Component Diagram
+
 # مخطط المكونات
 
 ```mermaid
@@ -165,6 +168,7 @@ graph LR
 ---
 
 # 3. Deployment Diagram
+
 # مخطط النشر
 
 ```mermaid
@@ -218,6 +222,7 @@ graph TB
 ---
 
 # 4. Use Case Diagrams
+
 # مخططات حالات الاستخدام
 
 ```mermaid
@@ -266,6 +271,7 @@ graph LR
 ---
 
 # 5. Class Diagram
+
 # مخطط الفئات (Models)
 
 ```mermaid
@@ -503,6 +509,7 @@ classDiagram
 ---
 
 # 6. ERD
+
 # مخطط العلاقات بين الكيانات
 
 > **الرسم الكامل المفصل بكل الأعمدة موجود في ملف [ERD.md](./ERD.md)**
@@ -563,6 +570,7 @@ erDiagram
 ---
 
 # 7. Sequence Diagrams
+
 # مخططات التسلسل
 
 ## 7.1 تسجيل مستخدم جديد (Registration with OTP)
@@ -782,6 +790,7 @@ sequenceDiagram
 ---
 
 # 8. State Diagrams
+
 # مخططات الحالة
 
 ## 8.1 حالات طلب الإجازة
@@ -892,6 +901,7 @@ stateDiagram-v2
 ---
 
 # 9. Activity Diagrams
+
 # مخططات النشاط
 
 ## 9.1 عملية التسجيل الكاملة
@@ -956,6 +966,7 @@ flowchart TD
 ---
 
 # 10. Data Flow Diagram
+
 # مخطط تدفق البيانات
 
 ```mermaid
@@ -1022,6 +1033,7 @@ flowchart LR
 ---
 
 > **📌 ملاحظة**: لعرض أي رسم من الرسومات:
+>
 > 1. انسخ كود Mermaid (بين ` ```mermaid ` و ` ``` `)
 > 2. الصقه في [mermaid.live](https://mermaid.live/) أو [mermaidchart.com](https://www.mermaidchart.com/)
 > 3. يمكنك تصدير الصورة بصيغة PNG أو SVG

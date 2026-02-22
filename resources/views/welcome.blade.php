@@ -421,6 +421,54 @@
                         </ul>
                         <a href="#" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all">{{ __('home.compliance.read_more') }} <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-sm"></i></a>
                     </div>
+
+                    {{-- Kuwait Card --}}
+                    <div class="snap-start shrink-0 w-[320px] bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 relative group overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-blue-600 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="flex items-center gap-4 mb-8">
+                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d608741b4a2232cd0_kuwait-flag-32.webp" alt="Kuwait" class="w-12 h-12 rounded-full object-cover border-2 border-slate-50 shadow-md">
+                            <h3 class="text-2xl font-black text-slate-800">الكويت</h3>
+                        </div>
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span>امتثال كامل لقانون العمل الكويتي</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span>حساب نهاية الخدمة وفقاً للقانون</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span>إدارة الإجازات والعطلات الرسمية</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span>تقارير الهيئة العامة للقوى العاملة</span></li>
+                        </ul>
+                        <a href="#" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all">{{ __('home.compliance.read_more') }} <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-sm"></i></a>
+                    </div>
+
+                    {{-- Iraq Card --}}
+                    <div class="snap-start shrink-0 w-[320px] bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 relative group overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-red-600 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="flex items-center gap-4 mb-8">
+                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d1c7325da5123cca9_iraq-flag-32.webp" alt="Iraq" class="w-12 h-12 rounded-full object-cover border-2 border-slate-50 shadow-md">
+                            <h3 class="text-2xl font-black text-slate-800">العراق</h3>
+                        </div>
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span>امتثال لقانون العمل العراقي</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span>حساب نهاية الخدمة والتأمينات</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span>إدارة الإجازات والعطلات الرسمية</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span>تقارير وزارة العمل العراقية</span></li>
+                        </ul>
+                        <a href="#" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all">{{ __('home.compliance.read_more') }} <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-sm"></i></a>
+                    </div>
+
+                    {{-- Jordan Card --}}
+                    <div class="snap-start shrink-0 w-[320px] bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 relative group overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-indigo-600 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                        <div class="flex items-center gap-4 mb-8">
+                            <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d75eaf45083632b30_jordan-flag-32.webp" alt="Jordan" class="w-12 h-12 rounded-full object-cover border-2 border-slate-50 shadow-md">
+                            <h3 class="text-2xl font-black text-slate-800">الأردن</h3>
+                        </div>
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span>امتثال لقانون العمل الأردني</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span>حساب الضمان الاجتماعي</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span>إدارة الإجازات والعطلات</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span>تقارير وزارة العمل الأردنية</span></li>
+                        </ul>
+                        <a href="#" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all">{{ __('home.compliance.read_more') }} <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-sm"></i></a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -436,47 +484,47 @@
 
                 {{-- Bento Grid Layout --}}
                 <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 auto-rows-[280px]">
-                    {{-- Payroll - Gradient 1 (Dark Teal to Lighter) --}}
-                    <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 row-span-2 bg-gradient-to-br from-[#0f766e] to-[#14b8a6] rounded-[2.5rem] p-10 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" onclick="openFeatureModal('payroll')">
+                    {{-- Payroll - Color #0E3237 --}}
+                    <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 row-span-2 rounded-[2.5rem] p-10 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" style="background-color: #0E3237;" onclick="openFeatureModal('payroll')">
                         <div class="absolute -right-20 -top-20 w-64 h-64 bg-white/5 rounded-full blur-3xl group-hover:bg-white/10 transition-colors"></div>
                         <div>
                             <div class="bento-icon-wrapper w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-3xl mb-8 border border-white/10">
                                 <i class="fa-solid fa-money-check-dollar text-teal-200"></i>
                             </div>
                             <h3 class="text-3xl font-black mb-4">{{ __('home.features.payroll.title') }}</h3>
-                            <p class="text-teal-100/80 text-lg leading-relaxed max-w-md">{{ __('home.features.payroll.description') }}</p>
+                            <p class="text-white/80 text-lg leading-relaxed max-w-md">{{ __('home.features.payroll.description') }}</p>
                         </div>
                         <div class="flex justify-between items-end mt-8">
                             <span class="inline-flex items-center gap-2 text-sm font-bold bg-white/10 hover:bg-white/20 px-5 py-2.5 rounded-full backdrop-blur-md transition-colors border border-white/20">{{ __('home.features.explore') }} <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}"></i></span>
                         </div>
                     </div>
 
-                    {{-- Time & Attendance - Gradient 2 (Dark Blue to Lighter) --}}
-                    <div class="bento-card col-span-1 lg:col-span-1 row-span-1 bg-gradient-to-br from-[#1e40af] to-[#3b82f6] rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" onclick="openFeatureModal('time')">
+                    {{-- Time & Attendance - Color #183B3F --}}
+                    <div class="bento-card col-span-1 lg:col-span-1 row-span-1 rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" style="background-color: #183B3F;" onclick="openFeatureModal('time')">
                         <div>
                             <div class="bento-icon-wrapper w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl mb-4">
-                                <i class="fa-regular fa-clock text-blue-200"></i>
+                                <i class="fa-regular fa-clock text-teal-200"></i>
                             </div>
                             <h3 class="text-2xl font-bold mb-2">{{ __('home.features.time.title') }}</h3>
-                            <p class="text-blue-100/80 text-sm line-clamp-2">{{ __('home.features.time.description') }}</p>
+                            <p class="text-white/80 text-sm line-clamp-2">{{ __('home.features.time.description') }}</p>
                         </div>
                         <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} absolute bottom-8 {{ app()->getLocale() == 'ar' ? 'right-8' : 'left-8' }} text-white/50 group-hover:text-white group-hover:{{ app()->getLocale() == 'ar' ? 'translate-x-2' : '-translate-x-2' }} transition-all text-xl"></i>
                     </div>
 
-                    {{-- Employee Management - Gradient 3 (Dark Indigo to Lighter) --}}
-                    <div class="bento-card col-span-1 lg:col-span-1 row-span-1 bg-gradient-to-br from-[#4338ca] to-[#6366f1] rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" onclick="openFeatureModal('employee')">
+                    {{-- Employee Management - Color #24464A --}}
+                    <div class="bento-card col-span-1 lg:col-span-1 row-span-1 rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" style="background-color: #24464A;" onclick="openFeatureModal('employee')">
                         <div>
                             <div class="bento-icon-wrapper w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl mb-4">
-                                <i class="fa-solid fa-users text-indigo-200"></i>
+                                <i class="fa-solid fa-users text-teal-200"></i>
                             </div>
                             <h3 class="text-2xl font-bold mb-2">{{ __('home.features.employee.title') }}</h3>
-                            <p class="text-indigo-100/80 text-sm line-clamp-2">{{ __('home.features.employee.description') }}</p>
+                            <p class="text-white/80 text-sm line-clamp-2">{{ __('home.features.employee.description') }}</p>
                         </div>
                         <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} absolute bottom-8 {{ app()->getLocale() == 'ar' ? 'right-8' : 'left-8' }} text-white/50 group-hover:text-white group-hover:{{ app()->getLocale() == 'ar' ? 'translate-x-2' : '-translate-x-2' }} transition-all text-xl"></i>
                     </div>
 
-                    {{-- Recruitment ATS - Light Gradient --}}
-                    <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 row-span-1 bg-gradient-to-br from-[#06b6d4] to-[#67e8f9] rounded-[2.5rem] p-8 relative overflow-hidden flex flex-row items-center justify-between group cursor-pointer" onclick="openFeatureModal('recruitment')">
+                    {{-- Recruitment ATS - Color #2F636A --}}
+                    <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 row-span-1 rounded-[2.5rem] p-8 relative overflow-hidden flex flex-row items-center justify-between group cursor-pointer" style="background-color: #2F636A;" onclick="openFeatureModal('recruitment')">
                         <div class="max-w-[60%]">
                             <div class="bento-icon-wrapper w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center text-2xl mb-4 shadow-lg shadow-cyan-900/30">
                                 <i class="fa-solid fa-user-plus text-white"></i>
@@ -488,15 +536,15 @@
                         <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} absolute bottom-8 {{ app()->getLocale() == 'ar' ? 'right-8' : 'left-8' }} text-white/60 group-hover:text-white group-hover:{{ app()->getLocale() == 'ar' ? 'translate-x-2' : '-translate-x-2' }} transition-all text-xl relative z-10"></i>
                     </div>
 
-                    {{-- Reports - Gradient 4 (Dark Purple to Lighter) --}}
-                    <div class="bento-card col-span-1 md:col-span-1 lg:col-span-2 row-span-1 bg-gradient-to-br from-[#7c3aed] to-[#a78bfa] rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-center group cursor-pointer pattern-bg" onclick="openFeatureModal('reports')"></div>
+                    {{-- Reports - Color #0E6F7B --}}
+                    <div class="bento-card col-span-1 md:col-span-3 lg:col-span-4 row-span-1 rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-center group cursor-pointer" style="background-color: #0E6F7B;" onclick="openFeatureModal('reports')">
                         <div class="relative z-10 flex items-center justify-between">
                             <div>
                                 <div class="bento-icon-wrapper w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl mb-4 backdrop-blur-md">
-                                    <i class="fa-solid fa-chart-pie text-purple-200"></i>
+                                    <i class="fa-solid fa-chart-pie text-teal-200"></i>
                                 </div>
                                 <h3 class="text-2xl font-bold mb-1">{{ __('home.features.reports.title') }}</h3>
-                                <p class="text-purple-100/80 text-sm">{{ __('home.features.reports.description') }}</p>
+                                <p class="text-white/80 text-sm">{{ __('home.features.reports.description') }}</p>
                             </div>
                             <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-white/50 group-hover:text-white group-hover:{{ app()->getLocale() == 'ar' ? 'translate-x-2' : '-translate-x-2' }} transition-all text-3xl"></i>
                         </div>
@@ -539,42 +587,8 @@
                             <div class="absolute inset-0 bg-[#152126] rounded-[3.5rem] border-[6px] border-[#27363C] transform {{ app()->getLocale() == 'ar' ? 'translate-x-[25px]' : '-translate-x-[25px]' }} translate-y-[12px] md:{{ app()->getLocale() == 'ar' ? 'translate-x-[45px]' : '-translate-x-[45px]' }} md:translate-y-[22px] z-10 shadow-[-10px_10px_20px_rgba(0,0,0,0.3)]"></div>
                             {{-- Main Phone (Front) --}}
                             <div class="absolute inset-0 z-20 bg-[#0B1A1E] rounded-[3.5rem] border-[6px] border-[#3E5259] shadow-[-20px_20px_50px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col">
-                                {{-- Phone Screen Area --}}
-                                <div class="bg-[#F8FAFC] flex-1 flex flex-col relative w-full h-full">
-                                    {{-- Teal Header --}}
-                                    <div class="bg-[#00838F] text-white px-6 pt-16 pb-12 rounded-b-[2.5rem] shadow-sm relative z-10 text-left" dir="ltr">
-                                        <p class="text-sm opacity-90 mb-1 font-sans">Good Morning,</p>
-                                        <h3 class="text-2xl font-bold font-sans tracking-wide">Ahmed Ali</h3>
-                                    </div>
-                                    {{-- Body Cards --}}
-                                    <div class="px-5 -mt-6 relative z-20 space-y-4" dir="ltr">
-                                        {{-- Attendance Card --}}
-                                        <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-slate-100">
-                                            <div class="flex justify-between items-center mb-4">
-                                                <span class="text-xs font-black text-slate-500 tracking-wider">ATTENDANCE</span>
-                                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
-                                            </div>
-                                            <h4 class="text-[32px] font-black text-slate-800 mb-1 font-sans tracking-tight">09:02 AM</h4>
-                                            <p class="text-[11px] font-semibold text-slate-400">Checked In - Cairo Office</p>
-                                        </div>
-                                        {{-- Grid Cards (Leaves & Payslip) --}}
-                                        <div class="grid grid-cols-2 gap-4">
-                                            {{-- Leaves Card --}}
-                                            <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-slate-100 flex flex-col items-center justify-center text-center hover:-translate-y-1 transition-transform cursor-pointer">
-                                                <div class="w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center mb-4 text-orange-500">
-                                                    <i class="fa-solid fa-umbrella text-xl"></i>
-                                                </div>
-                                                <span class="text-xs font-black text-slate-800">Leaves</span>
-                                            </div>
-                                            {{-- Payslip Card --}}
-                                            <div class="bg-white p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-slate-100 flex flex-col items-center justify-center text-center hover:-translate-y-1 transition-transform cursor-pointer">
-                                                <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mb-4 text-blue-500">
-                                                    <i class="fa-solid fa-file-invoice-dollar text-xl"></i>
-                                                </div>
-                                                <span class="text-xs font-black text-slate-800">Payslip</span>
-                                            </div>
-                                        </div>
-                                    </div>
+                                {{-- Phone Screen Area with App Screenshot as Background --}}
+                                <div class="flex-1 w-full h-full bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('images/mobile_img2.png') }}'); background-size: cover; background-position: center;">
                                 </div>
                             </div>
                         </div>
@@ -623,10 +637,10 @@
                 </div>
             </div>
         </section>
+    </div>
+
     {{-- Feature Detail Modal --}}
     <div id="featureModal" class="fixed inset-0 bg-slate-900/60 z-[100] backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
-    {{-- Feature Detail Modal --}}
-    <div id="featureModal" class="fixed inset-0 bg-slate-900/60 z-[100] backdrop-blur-sm items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
         {{-- Modal Card --}}
         <div class="bg-white rounded-[2rem] w-full max-w-[1000px] max-h-[90vh] overflow-y-auto relative shadow-2xl transform scale-95 transition-transform duration-300" id="modalInner">
             {{-- Close Button --}}
@@ -751,12 +765,12 @@
         }
 
         // Mock Data for Modal
-        const featureData = {}
+        const featureData = {
             payroll: {
                 icon: 'fa-money-check-dollar',
                 title: '{{ __("home.features.payroll.title") }}',
                 desc: '{{ __("home.features.payroll.description") }}',
-                color: '#0f766e',
+                color: '#0E3237',
                 subFeatures: [
                     { title: 'حساب تلقائي للرواتب', desc: 'توليد مسيرات الرواتب بضغطة زر بناءً على الحضور والانصراف.' },
                     { title: 'تكامل مع البنوك', desc: 'تصدير ملفات حماية الأجور (WPS) والصيغ البنكية مباشرة.' },
@@ -768,7 +782,7 @@
                 icon: 'fa-clock',
                 title: '{{ __("home.features.time.title") }}',
                 desc: '{{ __("home.features.time.description") }}',
-                color: '#1e40af',
+                color: '#183B3F',
                 subFeatures: [
                     { title: 'التسجيل الجغرافي (Geofencing)', desc: 'السماح للموظفين بتسجيل الحضور من هواتفهم ضمن نطاق محدد.' },
                     { title: 'الربط بأجهزة البصمة', desc: 'تكامل مباشر مع أجهزة البصمة الحيوية المتعارف عليها.' },
@@ -780,7 +794,7 @@
                 icon: 'fa-users',
                 title: '{{ __("home.features.employee.title") }}',
                 desc: '{{ __("home.features.employee.description") }}',
-                color: '#4338ca',
+                color: '#24464A',
                 subFeatures: [
                     { title: 'الملف الإلكتروني للموظف', desc: 'أرشفة رقمية لكل المستندات الشخصية والعقود.' },
                     { title: 'إدارة العهد والأصول', desc: 'تتبع الأجهزة والمعدات المسلمة لكل موظف.' },
@@ -790,9 +804,9 @@
             },
             recruitment: {
                 icon: 'fa-user-plus',
-                title: '{{ __("home.features.recruitment.title") }}',
-                desc: '{{ __("home.features.recruitment.description") }}',
-                color: '#06b6d4',
+                title: 'نظام التوظيف (ATS)',
+                desc: 'استقطب، قيم، ووظف أفضل الكفاءات في مسار عمل مؤتمت بالكامل.',
+                color: '#2F636A',
                 subFeatures: [
                     { title: 'نشر الوظائف', desc: 'نشر الوظائف على منصات متعددة بضغطة زر واحدة.' },
                     { title: 'تتبع المتقدمين', desc: 'إدارة كاملة لمسار التوظيف من التقديم حتى التعيين.' },
@@ -802,9 +816,9 @@
             },
             reports: {
                 icon: 'fa-chart-pie',
-                title: '{{ __("home.features.reports.title") }}',
-                desc: '{{ __("home.features.reports.description") }}',
-                color: '#7c3aed',
+                title: 'التقارير والتحليلات',
+                desc: 'بيانات دقيقة لدعم قراراتك الإدارية.',
+                color: '#0E6F7B',
                 subFeatures: [
                     { title: 'تقارير مخصصة', desc: 'إنشاء تقارير مخصصة حسب احتياجاتك.' },
                     { title: 'لوحات تحكم تفاعلية', desc: 'رؤية شاملة لبيانات الموارد البشرية في الوقت الفعلي.' },
