@@ -125,7 +125,7 @@
 
                 <div class="mb-8">
                     <div class="flex items-end gap-1 mb-2">
-                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="15" data-annual="12"><?php echo e(app()->getLocale() == 'ar' ? '12' : '$12'); ?></span>
+                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="8" data-annual="6">$6</span>
                         <span class="text-slate-500 font-bold mb-1"><?php echo e(__('home.pricing.per_employee')); ?></span>
                     </div>
                     <p class="text-slate-400 text-xs"><?php echo e(__('home.pricing.billed')); ?> <span class="billing-period text-slate-500 font-bold"><?php echo e(__('home.pricing.annually')); ?></span></p>
@@ -165,7 +165,7 @@
 
                 <div class="mb-8 border-b border-white/10 pb-8">
                     <div class="flex items-end gap-1 mb-2 text-white">
-                        <span class="text-5xl font-black plan-price" data-monthly="30" data-annual="24"><?php echo e(app()->getLocale() == 'ar' ? '24' : '$24'); ?></span>
+                        <span class="text-5xl font-black plan-price" data-monthly="15" data-annual="12">$12</span>
                         <span class="text-slate-400 font-bold mb-1"><?php echo e(__('home.pricing.per_employee')); ?></span>
                     </div>
                     <p class="text-slate-500 text-xs"><?php echo e(__('home.pricing.billed')); ?> <span class="billing-period text-slate-400 font-bold"><?php echo e(__('home.pricing.annually')); ?></span></p>
@@ -444,11 +444,8 @@
             monthly: <?php echo json_encode(__('home.pricing.monthly_period'), 15, 512) ?>,
         };
 
-        const currencySymbol = '<?php echo e(app()->getLocale() == "ar" ? "" : "$"); ?>';
-        const isRTL = {
-            {
-                app() - > getLocale() == 'ar' ? 'true' : 'false'
-            }
+        const currencySymbol = '$';
+        const isRTL = <?php echo e(app()->getLocale() == 'ar' ? 'true' : 'false'); ?>;
         };
 
         toggle.addEventListener('change', function() {
