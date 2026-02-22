@@ -560,20 +560,20 @@
                     {{-- Text Side --}}
                     <div class="{{ app()->getLocale() == 'ar' ? 'text-right' : 'text-left' }}">
                         {{-- Pill Badge --}}
-                        <div class="inline-block px-4 py-1.5 rounded-full border border-white/20 bg-white/5 text-sm font-bold text-slate-300 mb-6">متوفر على أنظمة iOS و Android</div>
+                        <div class="inline-block px-4 py-1.5 rounded-full border border-white/20 bg-white/5 text-sm font-bold text-slate-300 mb-6">{{ __('home.mobile.badge') }}</div>
                         {{-- Headline --}}
-                        <h2 class="text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-tight">الموارد البشرية في جيبك.<br>في أي وقت، وأي مكان.</h2>
+                        <h2 class="text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-tight">{{ __('home.mobile.title') }}<br>{{ __('home.mobile.subtitle') }}</h2>
                         {{-- Paragraph --}}
-                        <p class="text-slate-400 text-lg mb-10 max-w-lg leading-relaxed">يمنح تطبيق الجوال من Genie فريقك الحرية التي يستحقونها. سجل الدخول عبر نظام التموضع العالمي (GPS)، اطلب إجازة، واطلع على مستحقاتك أثناء التنقل.</p>
+                        <p class="text-slate-400 text-lg mb-10 max-w-lg leading-relaxed">{{ __('home.mobile.description') }}</p>
                         {{-- Buttons --}}
                         <div class="flex flex-wrap gap-4">
                             {{-- App Store --}}
                             <button class="bg-white text-slate-900 px-6 py-3.5 rounded-xl flex items-center gap-3 hover:bg-slate-200 transition font-black text-sm">
-                                <i class="fa-brands fa-apple text-xl"></i> App Store
+                                <i class="fa-brands fa-apple text-xl"></i> {{ __('home.mobile.app_store') }}
                             </button>
                             {{-- Play Store --}}
                             <button class="bg-transparent border border-slate-600 text-white px-6 py-3.5 rounded-xl flex items-center gap-3 hover:bg-white/10 transition font-black text-sm">
-                                <i class="fa-brands fa-android text-xl"></i> Play Store
+                                <i class="fa-brands fa-android text-xl"></i> {{ __('home.mobile.play_store') }}
                             </button>
                         </div>
                     </div>
@@ -601,8 +601,8 @@
         <section class="py-24 bg-white border-b border-slate-100">
             <div class="max-w-7xl mx-auto px-4">
                 <div class="text-center mb-16 max-w-3xl mx-auto">
-                    <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-6">دعم فني <span class="text-primary">يليق بعلامتك التجارية</span></h2>
-                    <p class="text-lg text-slate-600">فريقنا متواجد دائماً لضمان عمل النظام بسلاسة، لتركز أنت على نمو أعمالك.</p>
+                    <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-6">{{ __('home.support.title') }} <span class="text-primary">{{ __('home.support.title_highlight') }}</span></h2>
+                    <p class="text-lg text-slate-600">{{ __('home.support.description') }}</p>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {{-- Stat Card 1 --}}
@@ -611,8 +611,8 @@
                             <i class="fa-solid fa-face-smile text-3xl text-teal-600"></i>
                         </div>
                         <h3 class="text-6xl font-black gradient-text mb-4 font-sans">98%</h3>
-                        <p class="text-xl font-bold text-slate-800 mb-2">نسبة رضا العملاء</p>
-                        <p class="text-sm text-slate-500">مؤشر CSAT لعام 2023</p>
+                        <p class="text-xl font-bold text-slate-800 mb-2">{{ __('home.support.satisfaction') }}</p>
+                        <p class="text-sm text-slate-500">{{ __('home.support.satisfaction_note') }}</p>
                     </div>
 
                     {{-- Stat Card 2 --}}
@@ -620,9 +620,9 @@
                         <div class="w-20 h-20 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                             <i class="fa-solid fa-bolt text-3xl text-blue-600"></i>
                         </div>
-                        <h3 class="text-6xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500 mb-4 font-sans"><span class="text-4xl">دقائق</span> 3</h3>
-                        <p class="text-xl font-bold text-slate-800 mb-2">متوسط وقت الاستجابة</p>
-                        <p class="text-sm text-slate-500">عبر المحادثات المباشرة</p>
+                        <h3 class="text-6xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500 mb-4 font-sans"><span class="text-4xl">{{ __('home.support.minutes') }}</span> 3</h3>
+                        <p class="text-xl font-bold text-slate-800 mb-2">{{ __('home.support.response_time') }}</p>
+                        <p class="text-sm text-slate-500">{{ __('home.support.response_note') }}</p>
                     </div>
 
                     {{-- Stat Card 3 --}}
@@ -631,8 +631,8 @@
                             <i class="fa-solid fa-headset text-3xl text-purple-600"></i>
                         </div>
                         <h3 class="text-6xl font-black bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-pink-500 mb-4 font-sans">7/24</h3>
-                        <p class="text-xl font-bold text-slate-800 mb-2">دعم متواصل</p>
-                        <p class="text-sm text-slate-500">مدراء حسابات مخصصين</p>
+                        <p class="text-xl font-bold text-slate-800 mb-2">{{ __('home.support.availability') }}</p>
+                        <p class="text-sm text-slate-500">{{ __('home.support.availability_note') }}</p>
                     </div>
                 </div>
             </div>
@@ -662,7 +662,7 @@
             </div>
             {{-- Sub Features Grid --}}
             <div class="p-8 md:p-12 bg-slate-50">
-                <h3 class="text-xl font-bold text-slate-800 mb-6 border-b border-slate-200 pb-2 inline-block">الخصائص المتاحة</h3>
+                <h3 class="text-xl font-bold text-slate-800 mb-6 border-b border-slate-200 pb-2 inline-block">{{ __('home.modals.available_features') }}</h3>
                 <div id="modalFeaturesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {{-- Populated via JS --}}
                 </div>
@@ -683,7 +683,7 @@
                         </div>
                         <span class="font-black text-2xl tracking-tight text-white">HR <span class="text-primary">Genie</span></span>
                     </div>
-                    <p class="text-slate-400 leading-relaxed mb-8 max-w-sm text-sm">منصة الموارد البشرية المتكاملة التي تضع راحة فريقك ونمو شركتك في المقام الأول. مصممة لتتوافق مع قوانين العمل في الشرق الأوسط وشمال أفريقيا.</p>
+                    <p class="text-slate-400 leading-relaxed mb-8 max-w-sm text-sm">{{ __('home.footer.description') }}</p>
                     <div class="flex gap-3">
                         <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-white transition-all text-slate-400">
                             <i class="fa-brands fa-linkedin-in"></i>
@@ -702,46 +702,46 @@
 
                 {{-- Quick Links 1 --}}
                 <div>
-                    <h4 class="text-white font-bold mb-6 text-lg">المنتج</h4>
+                    <h4 class="text-white font-bold mb-6 text-lg">{{ __('home.footer.product') }}</h4>
                     <ul class="space-y-4 text-sm font-medium">
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> إدارة الرواتب</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> الحضور والانصراف</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> نظام التوظيف (ATS)</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> تطبيق الجوال</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> تقييم الأداء</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.payroll') }}</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.attendance') }}</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.ats') }}</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.mobile_app') }}</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.performance') }}</a></li>
                     </ul>
                 </div>
 
                 {{-- Quick Links 2 --}}
                 <div>
-                    <h4 class="text-white font-bold mb-6 text-lg">الموارد</h4>
+                    <h4 class="text-white font-bold mb-6 text-lg">{{ __('home.footer.resources') }}</h4>
                     <ul class="space-y-4 text-sm font-medium">
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> المدونة</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> مركز المساعدة</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> القوانين والتشريعات</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> دليل الاستخدام</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.blog') }}</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.help_center') }}</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.regulations') }}</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.user_guide') }}</a></li>
                     </ul>
                 </div>
 
                 {{-- Quick Links 3 --}}
                 <div>
-                    <h4 class="text-white font-bold mb-6 text-lg">الشركة</h4>
+                    <h4 class="text-white font-bold mb-6 text-lg">{{ __('home.footer.company') }}</h4>
                     <ul class="space-y-4 text-sm font-medium">
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> من نحن</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> اتصل بنا</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> الوظائف</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> شركاء النجاح</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.about') }}</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.contact') }}</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.careers') }}</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.partners') }}</a></li>
                     </ul>
                 </div>
             </div>
 
             {{-- Footer Bottom --}}
             <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-                <p class="text-slate-500 text-sm font-medium">© 2024 HR Genie. جميع الحقوق محفوظة.</p>
+                <p class="text-slate-500 text-sm font-medium">© {{ date('Y') }} HR Genie. {{ __('home.footer.rights') }}</p>
                 <div class="flex gap-6 text-sm font-medium">
-                    <a href="#" class="text-slate-500 hover:text-white transition-colors">شروط الاستخدام</a>
-                    <a href="#" class="text-slate-500 hover:text-white transition-colors">سياسة الخصوصية</a>
-                    <a href="#" class="text-slate-500 hover:text-white transition-colors">أمن المعلومات</a>
+                    <a href="#" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.terms') }}</a>
+                    <a href="#" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.privacy') }}</a>
+                    <a href="#" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.security') }}</a>
                 </div>
             </div>
         </div>
@@ -772,10 +772,10 @@
                 desc: '{{ __("home.features.payroll.description") }}',
                 color: '#0E3237',
                 subFeatures: [
-                    { title: 'حساب تلقائي للرواتب', desc: 'توليد مسيرات الرواتب بضغطة زر بناءً على الحضور والانصراف.' },
-                    { title: 'تكامل مع البنوك', desc: 'تصدير ملفات حماية الأجور (WPS) والصيغ البنكية مباشرة.' },
-                    { title: 'إدارة السلف والقروض', desc: 'تتبع سلف الموظفين وجدولتها للخصم التلقائي شهرياً.' },
-                    { title: 'قسائم الرواتب الإلكترونية', desc: 'إرسال تفاصيل الراتب للموظف عبر التطبيق المحمول.' }
+                    { title: '{{ __("home.modals.payroll.sub1_title") }}', desc: '{{ __("home.modals.payroll.sub1_desc") }}' },
+                    { title: '{{ __("home.modals.payroll.sub2_title") }}', desc: '{{ __("home.modals.payroll.sub2_desc") }}' },
+                    { title: '{{ __("home.modals.payroll.sub3_title") }}', desc: '{{ __("home.modals.payroll.sub3_desc") }}' },
+                    { title: '{{ __("home.modals.payroll.sub4_title") }}', desc: '{{ __("home.modals.payroll.sub4_desc") }}' }
                 ]
             },
             time: {
@@ -784,10 +784,10 @@
                 desc: '{{ __("home.features.time.description") }}',
                 color: '#183B3F',
                 subFeatures: [
-                    { title: 'التسجيل الجغرافي (Geofencing)', desc: 'السماح للموظفين بتسجيل الحضور من هواتفهم ضمن نطاق محدد.' },
-                    { title: 'الربط بأجهزة البصمة', desc: 'تكامل مباشر مع أجهزة البصمة الحيوية المتعارف عليها.' },
-                    { title: 'إدارة الورديات', desc: 'جدولة معقدة لورديات العمل المختلفة وتعيينها للموظفين.' },
-                    { title: 'حساب العمل الإضافي', desc: 'حساب تلقائي لساعات العمل الإضافية وفقاً للقانون.' }
+                    { title: '{{ __("home.modals.time.sub1_title") }}', desc: '{{ __("home.modals.time.sub1_desc") }}' },
+                    { title: '{{ __("home.modals.time.sub2_title") }}', desc: '{{ __("home.modals.time.sub2_desc") }}' },
+                    { title: '{{ __("home.modals.time.sub3_title") }}', desc: '{{ __("home.modals.time.sub3_desc") }}' },
+                    { title: '{{ __("home.modals.time.sub4_title") }}', desc: '{{ __("home.modals.time.sub4_desc") }}' }
                 ]
             },
             employee: {
@@ -796,34 +796,34 @@
                 desc: '{{ __("home.features.employee.description") }}',
                 color: '#24464A',
                 subFeatures: [
-                    { title: 'الملف الإلكتروني للموظف', desc: 'أرشفة رقمية لكل المستندات الشخصية والعقود.' },
-                    { title: 'إدارة العهد والأصول', desc: 'تتبع الأجهزة والمعدات المسلمة لكل موظف.' },
-                    { title: 'تنبيهات انتهاء الصلاحية', desc: 'إشعارات قبل انتهاء الإقامات، الجوازات، والعقود.' },
-                    { title: 'الخدمة الذاتية', desc: 'تمكين الموظف من تحديث بياناته وطلب خطابات التعريف.' }
+                    { title: '{{ __("home.modals.employee.sub1_title") }}', desc: '{{ __("home.modals.employee.sub1_desc") }}' },
+                    { title: '{{ __("home.modals.employee.sub2_title") }}', desc: '{{ __("home.modals.employee.sub2_desc") }}' },
+                    { title: '{{ __("home.modals.employee.sub3_title") }}', desc: '{{ __("home.modals.employee.sub3_desc") }}' },
+                    { title: '{{ __("home.modals.employee.sub4_title") }}', desc: '{{ __("home.modals.employee.sub4_desc") }}' }
                 ]
             },
             recruitment: {
                 icon: 'fa-user-plus',
-                title: 'نظام التوظيف (ATS)',
-                desc: 'استقطب، قيم، ووظف أفضل الكفاءات في مسار عمل مؤتمت بالكامل.',
+                title: '{{ __("home.modals.recruitment.title") }}',
+                desc: '{{ __("home.modals.recruitment.desc") }}',
                 color: '#2F636A',
                 subFeatures: [
-                    { title: 'نشر الوظائف', desc: 'نشر الوظائف على منصات متعددة بضغطة زر واحدة.' },
-                    { title: 'تتبع المتقدمين', desc: 'إدارة كاملة لمسار التوظيف من التقديم حتى التعيين.' },
-                    { title: 'تقييم المرشحين', desc: 'أدوات تقييم متقدمة لاختيار أفضل الكفاءات.' },
-                    { title: 'جدولة المقابلات', desc: 'تنسيق المقابلات وإرسال الدعوات تلقائياً.' }
+                    { title: '{{ __("home.modals.recruitment.sub1_title") }}', desc: '{{ __("home.modals.recruitment.sub1_desc") }}' },
+                    { title: '{{ __("home.modals.recruitment.sub2_title") }}', desc: '{{ __("home.modals.recruitment.sub2_desc") }}' },
+                    { title: '{{ __("home.modals.recruitment.sub3_title") }}', desc: '{{ __("home.modals.recruitment.sub3_desc") }}' },
+                    { title: '{{ __("home.modals.recruitment.sub4_title") }}', desc: '{{ __("home.modals.recruitment.sub4_desc") }}' }
                 ]
             },
             reports: {
                 icon: 'fa-chart-pie',
-                title: 'التقارير والتحليلات',
-                desc: 'بيانات دقيقة لدعم قراراتك الإدارية.',
+                title: '{{ __("home.modals.reports.title") }}',
+                desc: '{{ __("home.modals.reports.desc") }}',
                 color: '#0E6F7B',
                 subFeatures: [
-                    { title: 'تقارير مخصصة', desc: 'إنشاء تقارير مخصصة حسب احتياجاتك.' },
-                    { title: 'لوحات تحكم تفاعلية', desc: 'رؤية شاملة لبيانات الموارد البشرية في الوقت الفعلي.' },
-                    { title: 'تحليلات متقدمة', desc: 'رؤى ذكية لدعم قراراتك الإدارية.' },
-                    { title: 'تصدير البيانات', desc: 'تصدير التقارير بصيغ متعددة (PDF, Excel, CSV).' }
+                    { title: '{{ __("home.modals.reports.sub1_title") }}', desc: '{{ __("home.modals.reports.sub1_desc") }}' },
+                    { title: '{{ __("home.modals.reports.sub2_title") }}', desc: '{{ __("home.modals.reports.sub2_desc") }}' },
+                    { title: '{{ __("home.modals.reports.sub3_title") }}', desc: '{{ __("home.modals.reports.sub3_desc") }}' },
+                    { title: '{{ __("home.modals.reports.sub4_title") }}', desc: '{{ __("home.modals.reports.sub4_desc") }}' }
                 ]
             }
         };

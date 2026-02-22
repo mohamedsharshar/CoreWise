@@ -202,7 +202,7 @@
 
             {{-- Menu Item 5: Careers --}}
             <a href="{{ route('careers.index') }}" class="text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
-                الوظائف
+                {{ __('navbar.careers') }}
             </a>
 
         </div>

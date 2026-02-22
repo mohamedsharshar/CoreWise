@@ -206,7 +206,8 @@
 
             
             <a href="<?php echo e(route('careers.index')); ?>" class="text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
-                الوظائف
+                <?php echo e(__('navbar.careers')); ?>
+
             </a>
 
         </div>
