@@ -147,50 +147,820 @@ External Services (N8n AI, Laravel Reverb WebSocket)
 
 ---
 
-# 4. قاعدة البيانات
+# 4. قاعدة البيانات - ERD الشامل
 
-## ERD - الجداول الرئيسية:
+> **إجمالي الجداول: 48+ جدول** مقسمة على 8 وحدات رئيسية
 
-### جداول المستخدمين والشركات:
-- `users` - المستخدمين (مع company_id)
-- `companies` - الشركات (مع join_code)
-- `otps` - أكواد التحقق
-- `sessions` - الجلسات
+---
 
-### جداول الحضور:
-- `attendances` - سجلات الحضور
-- `work_schedules` - جداول العمل
-- `leaves` - الإجازات
+## 🔷 ERD Diagram (Mermaid)
 
-### جداول الرواتب (10 جداول):
-- `salary_templates` - قوالب الرواتب
-- `salary_allowances` - بدلات القوالب
-- `salary_deductions` - خصومات القوالب
-- `country_tax_rules` - قواعد الضرائب (7 دول)
-- `employee_salaries` - رواتب الموظفين
-- `employee_allowances` - بدلات الموظفين
-- `employee_deductions` - خصومات الموظفين
-- `payroll_runs` - دورات الرواتب الشهرية
-- `payslips` - كشوف الرواتب
-- `payroll_adjustments` - التعديلات
+```mermaid
+erDiagram
+    %% ===== Users & Auth =====
+    companies ||--o{ users : "has many"
+    users ||--o{ attendances : "has many"
+    users ||--o{ leave_requests : "has many"
+    users ||--o{ leave_balances : "has many"
+    users ||--o{ tasks : "assigned_to"
+    users ||--o{ tasks : "assigned_by"
+    users ||--o{ documents : "owns"
+    users ||--o{ employee_documents : "owns"
+    users ||--o{ chat_messages : "sends"
+    users ||--o{ notifications : "receives"
+    users ||--o{ calendar_events : "creates"
+    users ||--o{ employee_salaries : "has"
+    users ||--o{ applicants : "reviews"
+    users ||--o{ ocr_history : "has"
+    users ||--o{ work_schedules : "has"
+    users }o--o| users : "manager_id"
 
-### جداول التوظيف (ATS):
-- `job_listings` - إعلانات الوظائف
-- `applicants` - المتقدمين
-- `interviews` - المقابلات
+    %% ===== Documents =====
+    document_folders ||--o{ documents : "contains"
+    document_folders }o--o| document_folders : "parent_id"
+    documents ||--o{ document_access : "has access"
+    documents ||--o{ document_logs : "has logs"
+    documents }o--o| documents : "parent_version_id"
 
-### جداول أخرى:
-- `documents` - المستندات
-- `tasks` - المهام
-- `messages` - الرسائل
-- `calendar_events` - الأحداث
-- `notifications` - الإشعارات
+    %% ===== Employee Documents =====
+    employee_documents ||--o{ employee_document_access : "has access"
+    employee_documents ||--o{ employee_document_logs : "has logs"
+
+    %% ===== Tasks =====
+    tasks ||--o{ subtasks : "has"
+    tasks ||--o{ task_comments : "has"
+    tasks ||--o{ task_attachments : "has"
+    tasks ||--o{ task_time_logs : "has"
+    tasks ||--o{ time_extension_requests : "has"
+
+    %% ===== Attendance =====
+    attendances }o--o| work_locations : "checked at"
+
+    %% ===== Payroll =====
+    salary_templates ||--o{ salary_allowances : "has"
+    salary_templates ||--o{ salary_deductions : "has"
+    employee_salaries ||--o{ employee_allowances : "has"
+    employee_salaries ||--o{ employee_deductions : "has"
+    payroll_runs ||--o{ payslips : "contains"
+    payroll_runs ||--o{ payroll_calculations : "has"
+    payroll_runs ||--o{ payroll_adjustments : "has"
+    payroll_runs ||--o{ financial_transactions : "linked"
+    payroll_runs ||--o{ overtime_records : "linked"
+    payslips ||--o{ payslip_approvals : "has"
+    employee_salaries ||--o{ payslips : "generates"
+
+    %% ===== Calendar =====
+    calendar_events ||--o{ calendar_event_user : "attendees"
+
+    %% ===== ATS / N8n =====
+    companies ||--o{ applicants : "receives"
+    n8n_candidates ||--o{ n8n_applications : "applies"
+    n8n_jobs ||--o{ n8n_applications : "receives"
+    n8n_applications ||--o{ n8n_ats_evaluations : "evaluated"
+
+    %% ===== Permissions (Spatie) =====
+    roles ||--o{ role_has_permissions : "has"
+    permissions ||--o{ role_has_permissions : "assigned to"
+```
+
+---
+
+## 📋 الوحدة 1: المستخدمين والمصادقة (Users & Auth) - 7 جداول
+
+### `users` - المستخدمين
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| company_id | bigint (FK → companies) | الشركة |
+| name | string | الاسم بالعربي |
+| name_en | string | الاسم بالإنجليزي |
+| username | string (unique) | اسم المستخدم |
+| email | string (unique) | البريد الإلكتروني |
+| role | string | الدور (employee/hr/admin) |
+| password | string | كلمة المرور (hashed) |
+| avatar | string | الصورة الشخصية |
+| birth_date | date | تاريخ الميلاد |
+| nationality | string | الجنسية |
+| gender | enum(male/female) | الجنس |
+| marital_status | enum(single/married/divorced/widowed) | الحالة الاجتماعية |
+| national_id | string | الرقم القومي |
+| phone | string | الهاتف الأساسي |
+| phone_secondary | string | الهاتف الثانوي |
+| linkedin | string | رابط LinkedIn |
+| city | string | المدينة |
+| district | string | المنطقة |
+| street | string | الشارع |
+| building_number | string | رقم المبنى |
+| zip_code | string | الرمز البريدي |
+| country | string | الدولة |
+| job_title | string | المسمى الوظيفي |
+| job_title_en | string | المسمى بالإنجليزي |
+| department | string | القسم |
+| employee_id | string | رقم الموظف |
+| hire_date | date | تاريخ التعيين |
+| employment_type | enum(full_time/part_time/contract/freelance) | نوع التوظيف |
+| employment_status | enum(active/on_leave/suspended/terminated) | حالة التوظيف |
+| manager_id | bigint (FK → users) | المدير المباشر |
+| salary | decimal(12,2) | الراتب |
+| salary_currency | string(3) | عملة الراتب (EGP) |
+| vacation_balance | integer | رصيد الإجازات (21) |
+| skills | json | المهارات |
+| bio | text | نبذة شخصية |
+| email_verified_at | timestamp | تاريخ تأكيد الإيميل |
+| remember_token | string | رمز التذكر |
+| timestamps | | created_at, updated_at |
+
+### `companies` - الشركات
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| name | string | اسم الشركة بالعربي |
+| slug | string (unique) | الـ Slug |
+| name_en | string | اسم الشركة بالإنجليزي |
+| join_code | string (unique) | كود الانضمام (8 أحرف) |
+| email | string | البريد الإلكتروني |
+| phone | string | رقم الهاتف |
+| website | string | الموقع الإلكتروني |
+| address | text | العنوان |
+| logo | string | الشعار |
+| industry | string | المجال |
+| employee_count | integer | عدد الموظفين |
+| is_active | boolean | نشط/غير نشط |
+| timestamps | | created_at, updated_at |
+
+### `otps` - أكواد التحقق
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| email | string (index) | البريد الإلكتروني |
+| otp | string(6) | كود التحقق |
+| type | enum(registration/password_reset/login) | نوع الكود |
+| verified | boolean | تم التحقق؟ |
+| expires_at | timestamp | تاريخ الانتهاء |
+| timestamps | | created_at, updated_at |
+
+### `sessions` - الجلسات
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | string (PK) | معرف الجلسة |
+| user_id | bigint (FK → users) | المستخدم |
+| ip_address | string(45) | عنوان IP |
+| user_agent | text | المتصفح |
+| payload | longText | بيانات الجلسة |
+| last_activity | integer (index) | آخر نشاط |
+
+### `password_reset_tokens` - رموز إعادة تعيين كلمة المرور
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| email | string (PK) | البريد الإلكتروني |
+| token | string | رمز إعادة التعيين |
+| created_at | timestamp | تاريخ الإنشاء |
+
+### `permissions` - الصلاحيات (Spatie)
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| name | string | اسم الصلاحية |
+| guard_name | string | نوع الحارس |
+| timestamps | | created_at, updated_at |
+
+### `roles` - الأدوار (Spatie)
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| name | string | اسم الدور |
+| guard_name | string | نوع الحارس |
+| timestamps | | created_at, updated_at |
+
+**+ 3 جداول وسيطة (Pivot):** `model_has_permissions`, `model_has_roles`, `role_has_permissions`
+
+---
+
+## 📋 الوحدة 2: المستندات (Documents) - 8 جداول
+
+### `document_folders` - مجلدات المستندات
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| user_id | bigint (FK → users) | المالك |
+| parent_id | bigint (FK → document_folders) | المجلد الأب (self-ref) |
+| created_by | bigint (FK → users) | المنشئ |
+| name | string | اسم المجلد |
+| slug | string (unique) | Slug |
+| description | text | الوصف |
+| color | string | اللون (#00838f) |
+| icon | string | الأيقونة (folder) |
+| order | integer | الترتيب |
+| is_system | boolean | مجلد نظام؟ |
+| timestamps | | created_at, updated_at |
+
+### `documents` - المستندات
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| user_id | bigint (FK → users) | المالك |
+| uploaded_by | bigint (FK → users) | الرافع |
+| folder_id | bigint (FK → document_folders) | المجلد |
+| name | string | اسم المستند |
+| file_name | string | اسم الملف |
+| file_path | string | مسار الملف |
+| file_type | string | نوع الملف |
+| mime_type | string | MIME type |
+| file_size | integer | الحجم (KB) |
+| category | enum(cv/certificate/contract/id/passport/training/other) | التصنيف |
+| version | integer | رقم النسخة (default: 1) |
+| parent_version_id | bigint (FK → documents) | النسخة السابقة |
+| description | text | الوصف |
+| timestamps | | created_at, updated_at |
+
+### `document_access` - صلاحيات الوصول للمستندات
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| folder_id | bigint (FK → document_folders) | المجلد |
+| document_id | bigint (FK → documents) | المستند |
+| user_id | bigint (FK → users) | المستخدم |
+| granted_by | bigint (FK → users) | مانح الصلاحية |
+| permission | enum(view/edit/full) | نوع الصلاحية |
+| timestamps | | created_at, updated_at |
+
+### `document_logs` - سجل تدقيق المستندات
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| document_id | bigint (FK → documents) | المستند |
+| user_id | bigint (FK → users) | المستخدم |
+| action | string | الإجراء (created/updated/deleted/downloaded) |
+| description | text | الوصف |
+| old_values | json | القيم القديمة |
+| new_values | json | القيم الجديدة |
+| ip_address | string | عنوان IP |
+| user_agent | text | المتصفح |
+| timestamps | | created_at, updated_at |
+
+### `employee_documents` - مستندات الموظفين (HR)
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| employee_id | bigint (FK → users) | الموظف |
+| title | string | عنوان المستند |
+| document_type | string | النوع (contract/id_card/passport/certificate) |
+| description | text | الوصف |
+| file_path | string | مسار الملف |
+| file_name | string | اسم الملف |
+| file_type | string | نوع الملف |
+| file_size | integer | الحجم |
+| status | enum(pending/approved/rejected/expired) | الحالة |
+| issue_date | date | تاريخ الإصدار |
+| expiry_date | date | تاريخ الانتهاء |
+| rejection_reason | text | سبب الرفض |
+| uploaded_by | bigint (FK → users) | الرافع |
+| reviewed_by | bigint (FK → users) | المراجع |
+| reviewed_at | timestamp | تاريخ المراجعة |
+| timestamps + softDeletes | | created_at, updated_at, deleted_at |
+
+### `employee_document_access` - صلاحيات مستندات الموظفين
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| document_id | bigint (FK → employee_documents) | المستند |
+| user_id | bigint (FK → users) | المستخدم |
+| permission | enum(view/edit/delete) | الصلاحية |
+| granted_by | bigint (FK → users) | مانح الصلاحية |
+| timestamps | | created_at, updated_at |
+
+### `employee_document_logs` - سجل تدقيق مستندات الموظفين
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| document_id | bigint (FK → employee_documents) | المستند |
+| user_id | bigint (FK → users) | المستخدم |
+| action | string | الإجراء |
+| description | text | الوصف |
+| old_values / new_values | json | التغييرات |
+| ip_address | string | عنوان IP |
+| user_agent | string | المتصفح |
+| timestamps | | created_at, updated_at |
+
+### `ocr_history` - سجل استخراج النصوص
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| user_id | bigint (FK → users) | المستخدم |
+| file_name | string | اسم الملف |
+| file_type | string | النوع (pdf/image) |
+| extracted_text | text | النص المستخرج |
+| file_size | integer | الحجم (KB) |
+| timestamps | | created_at, updated_at |
+
+---
+
+## 📋 الوحدة 3: الحضور والانصراف (Attendance) - 6 جداول
+
+### `attendances` - سجلات الحضور
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| user_id | bigint (FK → users) | الموظف |
+| date | date | التاريخ |
+| check_in_time | time | وقت الحضور |
+| check_out_time | time | وقت الانصراف |
+| total_hours | decimal(5,2) | إجمالي الساعات |
+| late_minutes | integer | دقائق التأخير |
+| early_leave_minutes | integer | دقائق المغادرة المبكرة |
+| overtime_hours | decimal(5,2) | ساعات الوقت الإضافي |
+| is_absent | boolean | غائب؟ |
+| is_late | boolean | متأخر؟ |
+| is_early_leave | boolean | مغادرة مبكرة؟ |
+| has_overtime | boolean | لديه وقت إضافي؟ |
+| status | enum(present/absent/late/half_day/full_day/on_leave) | الحالة |
+| check_in_ip / check_out_ip | string | عنوان IP |
+| check_in_location / check_out_location | string | الموقع (JSON) |
+| check_in_latitude / check_in_longitude | decimal(10,8)/(11,8) | إحداثيات GPS الحضور |
+| check_out_latitude / check_out_longitude | decimal(10,8)/(11,8) | إحداثيات GPS الانصراف |
+| work_location_id | bigint (FK → work_locations) | موقع العمل |
+| notes | text | ملاحظات |
+| timestamps | | created_at, updated_at |
+| **Unique** | user_id + date | سجل واحد يومياً لكل موظف |
+
+### `leave_requests` - طلبات الإجازة
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| user_id | bigint (FK → users) | الموظف |
+| leave_type | enum(annual/sick/personal/travel/emergency/unpaid/other) | نوع الإجازة |
+| start_date / end_date | date | فترة الإجازة |
+| days_count | decimal(5,2) | عدد الأيام |
+| total_days | decimal(5,2) | إجمالي الأيام |
+| reason | text | السبب |
+| attachment | string | المرفق |
+| status | enum(pending/approved/rejected) | الحالة |
+| approved_by | bigint (FK → users) | المعتمد |
+| approved_at | timestamp | تاريخ الاعتماد |
+| rejection_reason | text | سبب الرفض |
+| timestamps | | created_at, updated_at |
+
+### `leave_balances` - أرصدة الإجازات
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| user_id | bigint (FK → users) | الموظف |
+| year | integer | السنة |
+| annual_leave / sick_leave / personal_leave / travel_allowance | decimal(5,2) | الرصيد (21/14/5/6) |
+| annual_used / sick_used / personal_used / travel_used | decimal(5,2) | المستخدم |
+| **Unique** | user_id + year | رصيد واحد في السنة |
+
+### `work_schedules` - جداول العمل
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| user_id | bigint (FK → users, nullable) | الموظف (null = للجميع) |
+| day_of_week | tinyInteger | يوم الأسبوع (0=أحد, 6=سبت) |
+| start_time / end_time | time | أوقات العمل |
+| is_working_day | boolean | يوم عمل؟ |
+| timestamps | | created_at, updated_at |
+
+### `attendance_settings` - إعدادات الحضور
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| key | string (unique) | المفتاح |
+| value | text | القيمة |
+| type | string | النوع (string/integer/boolean/time) |
+| description | text | الوصف |
+| **Default values** | | work_start_time=09:00, work_end_time=17:00, late_threshold=15min, half_day=4h, full_day=8h, inactivity=30min |
+
+### `work_locations` - مواقع العمل (Geo-fencing)
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| name | string | اسم الموقع |
+| address | text | العنوان |
+| latitude | decimal(10,8) | خط العرض |
+| longitude | decimal(11,8) | خط الطول |
+| radius_meters | integer | نصف قطر السياج (100m) |
+| is_active | boolean | نشط؟ |
+| timestamps | | created_at, updated_at |
+
+---
+
+## 📋 الوحدة 4: إدارة المهام (Tasks) - 6 جداول
+
+### `tasks` - المهام
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| title | string | عنوان المهمة |
+| description | text | الوصف |
+| assigned_to | bigint (FK → users) | المكلف |
+| assigned_by | bigint (FK → users) | المكلِّف |
+| priority | enum(low/medium/high/urgent) | الأولوية |
+| status | enum(todo/in_progress/review/done/cancelled) | الحالة |
+| due_date | date | تاريخ الاستحقاق |
+| estimated_hours | decimal(5,2) | الساعات المقدرة |
+| actual_hours | decimal(5,2) | الساعات الفعلية |
+| progress | integer (0-100) | نسبة الإنجاز |
+| category | string | التصنيف (frontend/backend/bug/feature) |
+| tags | json | الوسوم |
+| started_at / completed_at | timestamp | بداية/انتهاء |
+| timer_running | boolean | المؤقت يعمل؟ |
+| timer_started_at | timestamp | بداية المؤقت |
+| total_time_seconds | integer | إجمالي الوقت |
+| timestamps | | created_at, updated_at |
+
+### `subtasks` - المهام الفرعية
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| task_id | bigint (FK → tasks) | المهمة الأصلية |
+| title | string | العنوان |
+| is_completed | boolean | مكتملة؟ |
+| order | integer | الترتيب |
+| timestamps | | created_at, updated_at |
+
+### `task_comments` - تعليقات المهام
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| task_id | bigint (FK → tasks) | المهمة |
+| user_id | bigint (FK → users) | المعلق |
+| comment | text | التعليق |
+| timestamps | | created_at, updated_at |
+
+### `task_attachments` - مرفقات المهام
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| task_id | bigint (FK → tasks) | المهمة |
+| uploaded_by | bigint (FK → users) | الرافع |
+| file_name / file_path / file_type | string | بيانات الملف |
+| file_size | integer | الحجم (bytes) |
+| timestamps | | created_at, updated_at |
+
+### `task_time_logs` - سجلات الوقت
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| task_id | bigint (FK → tasks) | المهمة |
+| user_id | bigint (FK → users) | المستخدم |
+| started_at / ended_at | timestamp | بداية/نهاية |
+| duration_seconds | integer | المدة بالثواني |
+| note | text | ملاحظة |
+| timestamps | | created_at, updated_at |
+
+### `time_extension_requests` - طلبات تمديد الوقت
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| task_id | bigint (FK → tasks) | المهمة |
+| user_id | bigint (FK → users) | مقدم الطلب |
+| requested_hours | decimal(5,2) | الساعات المطلوبة |
+| reason | text | السبب |
+| status | enum(pending/approved/rejected) | الحالة |
+| reviewed_by | bigint (FK → users) | المراجع |
+| reviewed_at | timestamp | تاريخ المراجعة |
+| review_notes | text | ملاحظات المراجعة |
+| timestamps | | created_at, updated_at |
+
+---
+
+## 📋 الوحدة 5: التواصل (Communication) - 4 جداول
+
+### `chat_messages` - الرسائل
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| user_id | bigint (FK → users) | المرسل |
+| receiver_id | bigint (FK → users) | المستقبل |
+| message | text | نص الرسالة |
+| attachment_path | string | مسار المرفق |
+| attachment_type | string | نوع المرفق |
+| attachment_name | string | اسم المرفق |
+| attachment_size | integer | حجم المرفق |
+| is_read | boolean | مقروءة؟ |
+| read_at | timestamp | تاريخ القراءة |
+| timestamps | | created_at, updated_at |
+
+### `notifications` - الإشعارات
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| user_id | bigint (FK → users) | المستخدم |
+| type | string | النوع (info/success/warning/error) |
+| title | string | العنوان |
+| message | text | الرسالة |
+| icon | string | الأيقونة |
+| link | string | الرابط |
+| is_read | boolean | مقروء؟ |
+| read_at | timestamp | تاريخ القراءة |
+| timestamps | | created_at, updated_at |
+
+### `calendar_events` - أحداث التقويم
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| title | string | العنوان |
+| type | string | النوع |
+| description | text | الوصف |
+| date | date | التاريخ |
+| start_time / end_time | time | أوقات البداية/النهاية |
+| location | string | المكان |
+| is_online | boolean | اجتماع أونلاين؟ |
+| meeting_link | string | رابط الاجتماع |
+| color | string | اللون |
+| created_by | bigint (FK → users) | المنشئ |
+| timestamps + softDeletes | | created_at, updated_at, deleted_at |
+
+### `calendar_event_user` - حضور الأحداث (Pivot)
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| calendar_event_id | bigint (FK → calendar_events) | الحدث |
+| user_id | bigint (FK → users) | المستخدم |
+| **Unique** | calendar_event_id + user_id | حضور واحد لكل مستخدم |
+
+---
+
+## 📋 الوحدة 6: الرواتب (Payroll) - 16 جدول
+
+### `salary_templates` - قوالب الرواتب
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| name | string | اسم القالب |
+| job_title | string | المسمى الوظيفي |
+| department | string | القسم |
+| country_code | string(2) | كود الدولة (EG/SA/AE) |
+| basic_salary | decimal(10,2) | الراتب الأساسي |
+| description | text | الوصف |
+| is_active | boolean | نشط؟ |
+
+### `salary_allowances` / `salary_deductions` - بدلات وخصومات القوالب
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| template_id | bigint (FK → salary_templates) | القالب |
+| name | string | الاسم |
+| type | string | النوع (fixed/percentage) |
+| amount | decimal(10,2) | المبلغ/النسبة |
+| is_taxable | boolean | خاضع للضريبة؟ (allowances فقط) |
+| is_social_insurance | boolean | خاضع للتأمينات؟ (allowances فقط) |
+| is_mandatory | boolean | إلزامي؟ (deductions فقط) |
+
+### `country_tax_rules` - قواعد الضرائب (7 دول)
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| country_code | string(2) | كود الدولة |
+| country_name | string | اسم الدولة |
+| tax_threshold | decimal(10,2) | الحد المعفى |
+| tax_brackets | json | شرائح الضريبة |
+| social_insurance_employee / social_insurance_employer | decimal(5,2) | نسب التأمينات |
+| has_wps / has_gosi | boolean | دعم WPS/GOSI |
+
+### `employee_salaries` - رواتب الموظفين
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| user_id | bigint (FK → users) | الموظف |
+| template_id | bigint (FK → salary_templates) | القالب |
+| basic_salary / gross_salary / net_salary | decimal(10,2) | الرواتب |
+| total_allowances / total_deductions | decimal(10,2) | الإجماليات |
+| income_tax / social_insurance | decimal(10,2) | الضرائب/التأمينات |
+| currency | string(3) | العملة |
+| payment_method | string | طريقة الدفع |
+| bank_name / bank_account / iban | string | البيانات البنكية |
+| effective_date | date | تاريخ السريان |
+
+### `employee_allowances` / `employee_deductions` - بدلات وخصومات الموظف
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| employee_salary_id | bigint (FK → employee_salaries) | راتب الموظف |
+| name / type / amount | | نفس هيكل القوالب |
+
+### `payroll_runs` - دورات الرواتب الشهرية
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| period | string | الفترة (2026-02) |
+| branch / department | string | الفرع/القسم |
+| start_date / end_date / payment_date | date | التواريخ |
+| status | string | الحالة (draft/processing/approved/paid) |
+| total_gross / total_net / total_tax / total_insurance | decimal(12,2) | الإجماليات |
+| employee_count | integer | عدد الموظفين |
+| include_pending_transactions | boolean | تضمين المعلقة؟ |
+| calculation_summary | json | ملخص الحسابات |
+| approved_by / calculated_by | bigint (FK → users) | |
+
+### `payslips` - كشوف الرواتب
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| payroll_run_id | bigint (FK → payroll_runs) | دورة الرواتب |
+| user_id | bigint (FK → users) | الموظف |
+| employee_salary_id | bigint (FK → employee_salaries) | الراتب |
+| payslip_number | string (unique) | رقم الكشف |
+| basic_salary / gross_salary / net_salary | decimal(10,2) | الرواتب |
+| allowances_breakdown / deductions_breakdown / financial_transactions | json | التفاصيل |
+| working_days / absent_days / late_days | integer | أيام العمل |
+| overtime_hours / overtime_amount | decimal | الوقت الإضافي |
+| late_deduction / absent_deduction | decimal(10,2) | خصومات التأخير/الغياب |
+| total_bonuses / total_penalties | decimal(10,2) | المكافآت/الجزاءات |
+| status | string | الحالة (pending/sent/viewed) |
+| is_approved / is_locked | boolean | معتمد؟/مقفل؟ |
+
+### `financial_transactions` - المعاملات المالية
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| user_id | bigint (FK → users) | الموظف |
+| payroll_run_id | bigint (FK → payroll_runs) | دورة الرواتب |
+| type | string | النوع (allowance/deduction/bonus/penalty) |
+| category | string | الفئة (housing/transport/food/overtime) |
+| name | string | الاسم |
+| amount | decimal(10,2) | المبلغ |
+| calculation_type | string | inside_payroll/outside_payroll |
+| is_taxable / is_social_insurance / is_recurring | boolean | خصائص |
+| status | string | الحالة (pending/approved/processed/cancelled) |
+| effective_date / end_date | date | التواريخ |
+| source | string | المصدر (manual/imported/system) |
+| created_by / approved_by | bigint (FK → users) | |
+
+### `overtime_records` - سجلات الوقت الإضافي
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| user_id | bigint (FK → users) | الموظف |
+| payroll_run_id | bigint (FK → payroll_runs) | دورة الرواتب |
+| overtime_date | date | التاريخ |
+| start_time / end_time | time | الأوقات |
+| hours | decimal(5,2) | عدد الساعات |
+| overtime_type | string | النوع (regular/holiday/weekend) |
+| rate_multiplier | decimal(3,2) | المضاعف (1.5x/2x) |
+| hourly_rate / total_amount | decimal(10,2) | الأسعار |
+| status | string | الحالة |
+| created_by / approved_by | bigint (FK → users) | |
+
+### `payroll_calculations` - حسابات الرواتب المفصلة
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| payroll_run_id | bigint (FK → payroll_runs) | دورة الرواتب |
+| user_id | bigint (FK → users) | الموظف |
+| calculation_step | string | الخطوة (basic/allowances/deductions/tax/insurance/net) |
+| calculation_data | json | تفاصيل الحساب |
+| amount | decimal(10,2) | المبلغ |
+
+### `payslip_approvals` - اعتمادات كشوف الرواتب
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| payslip_id | bigint (FK → payslips) | الكشف |
+| approved_by | bigint (FK → users) | المعتمد |
+| action | string | الإجراء (approved/rejected/sent) |
+| notes | text | ملاحظات |
+
+### `payroll_adjustments` - تعديلات الرواتب
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| user_id | bigint (FK → users) | الموظف |
+| payroll_run_id | bigint (FK → payroll_runs) | دورة الرواتب |
+| type | string | النوع (bonus/deduction/adjustment) |
+| reason | string | السبب |
+| amount | decimal(10,2) | المبلغ |
+| is_recurring | boolean | متكررة؟ |
+| effective_date | date | تاريخ السريان |
+| created_by | bigint (FK → users) | المنشئ |
+
+### `payroll_imports` - سجل الاستيراد من Excel
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| file_name / file_path | string | بيانات الملف |
+| import_type | string | النوع (financial_transactions/overtime/adjustments) |
+| total_rows / successful_rows / failed_rows | integer | الإحصائيات |
+| errors | json | الأخطاء |
+| status | string | الحالة (processing/completed/failed) |
+| imported_by | bigint (FK → users) | المستورد |
+
+### `payroll_settings` - إعدادات الرواتب
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| key | string (unique) | المفتاح |
+| value | text | القيمة |
+| type | string | النوع (string/number/boolean/json) |
+| description | text | الوصف |
+
+---
+
+## 📋 الوحدة 7: التوظيف ATS و N8n - 5 جداول
+
+### `applicants` - المتقدمين للوظائف
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| company_id | bigint (FK → companies) | الشركة |
+| name | string | الاسم |
+| email | string | البريد |
+| phone | string | الهاتف |
+| position | string | الوظيفة |
+| resume_path | string | مسار السيرة الذاتية |
+| cover_letter | text | خطاب التقديم |
+| status | enum(new/reviewing/shortlisted/interview/rejected/hired) | الحالة |
+| source | string | المصدر (automation) |
+| notes | text | ملاحظات |
+| applied_at / reviewed_at | timestamp | التواريخ |
+| reviewed_by | bigint (FK → users) | المراجع |
+| ai_score | decimal(5,2) | تقييم AI |
+| match_percentage | decimal(5,2) | نسبة التطابق |
+| ai_analysis | json | تحليل AI |
+| skills | json | المهارات |
+| experience_years | integer | سنوات الخبرة |
+| education | string | مستوى التعليم |
+| ranking_score | decimal(8,2) | درجة الترتيب |
+
+### `n8n_candidates` - المرشحين (N8n)
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| full_name | string(255) | الاسم الكامل |
+| phone | string(30) (unique) | رقم الهاتف |
+| created_at | timestamp | تاريخ الإنشاء |
+
+### `n8n_jobs` - الوظائف (N8n)
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| title | string(255) | المسمى الوظيفي |
+| description | text | الوصف |
+| requirements | text | المتطلبات |
+| created_at | timestamp | تاريخ الإنشاء |
+
+### `n8n_applications` - التقديمات (N8n)
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| candidate_id | bigint (FK → n8n_candidates) | المرشح |
+| job_id | bigint (FK → n8n_jobs) | الوظيفة |
+| resume_text | longText | نص السيرة الذاتية |
+| ats_status | string(50) | حالة ATS |
+| overall_score | integer | الدرجة الكلية |
+| recommendation | string(20) | التوصية |
+| ats_score | integer | درجة ATS |
+| status | string(50) | الحالة |
+
+### `n8n_ats_evaluations` - تقييمات ATS (N8n)
+| الحقل | النوع | الوصف |
+|-------|-------|-------|
+| id | bigint (PK) | المعرف |
+| application_id | bigint (FK → n8n_applications) | التقديم |
+| candidate_id | bigint (FK → n8n_candidates) | المرشح |
+| job_id | bigint (FK → n8n_jobs) | الوظيفة |
+| model | string(120) | نموذج AI المستخدم |
+| overall_score | integer | الدرجة الكلية |
+| skills_score / experience_score / education_score / language_score | integer | الدرجات الفرعية |
+| recommendation | string(20) | التوصية |
+| strengths / gaps | text | نقاط القوة/الضعف |
+| suggested_questions | text | أسئلة مقترحة للمقابلة |
+| summary | text | الملخص |
+| raw_json | json | نتيجة AI الخام |
+
+---
+
+## 📋 الوحدة 8: جداول Laravel النظامية - 5 جداول
+
+### `cache` / `cache_locks` - التخزين المؤقت
+### `jobs` - طوابير العمل
+### `job_batches` - دُفعات العمل
+### `failed_jobs` - الوظائف الفاشلة
+
+---
+
+## 📊 ملخص العلاقات الرئيسية (Foreign Keys)
+
+| من (Table) | الحقل | إلى (Table) | نوع العلاقة | On Delete |
+|------------|-------|-------------|-------------|-----------|
+| users | company_id | companies | ManyToOne | CASCADE |
+| users | manager_id | users | Self-ref | SET NULL |
+| documents | user_id | users | ManyToOne | CASCADE |
+| documents | folder_id | document_folders | ManyToOne | SET NULL |
+| documents | parent_version_id | documents | Self-ref | SET NULL |
+| document_folders | parent_id | document_folders | Self-ref | CASCADE |
+| document_access | user_id, folder_id, document_id | users, folders, docs | ManyToOne | CASCADE |
+| attendances | user_id | users | ManyToOne | CASCADE |
+| leave_requests | user_id, approved_by | users | ManyToOne | CASCADE/SET NULL |
+| tasks | assigned_to, assigned_by | users | ManyToOne | CASCADE |
+| subtasks/comments/attachments/time_logs | task_id | tasks | ManyToOne | CASCADE |
+| chat_messages | user_id, receiver_id | users | ManyToOne | CASCADE |
+| calendar_events | created_by | users | ManyToOne | CASCADE |
+| calendar_event_user | calendar_event_id, user_id | events, users | Pivot | CASCADE |
+| employee_salaries | user_id, template_id | users, templates | ManyToOne | CASCADE/SET NULL |
+| employee_allowances/deductions | employee_salary_id | employee_salaries | ManyToOne | CASCADE |
+| salary_allowances/deductions | template_id | salary_templates | ManyToOne | CASCADE |
+| payroll_runs | approved_by, calculated_by | users | ManyToOne | SET NULL |
+| payslips | payroll_run_id, user_id, employee_salary_id | runs, users, salaries | ManyToOne | CASCADE |
+| financial_transactions | user_id, payroll_run_id | users, runs | ManyToOne | CASCADE/SET NULL |
+| overtime_records | user_id, payroll_run_id | users, runs | ManyToOne | CASCADE/SET NULL |
+| applicants | company_id, reviewed_by | companies, users | ManyToOne | CASCADE/SET NULL |
+| n8n_applications | candidate_id, job_id | candidates, jobs | ManyToOne | CASCADE |
+| n8n_ats_evaluations | application_id, candidate_id, job_id | apps, candidates, jobs | ManyToOne | CASCADE |
 
 ## أداء قاعدة البيانات:
 - **نوع**: MySQL 8.0+
 - **الحد الأقصى للسجلات**: 10 مليون سجل
 - **معدل الاستجابة**: أقل من 200ms للاستعلامات البسيطة
 - **النسخ الاحتياطي**: يومي تلقائي
+- **Indexes**: مُحسّنة على جميع الحقول المستخدمة في البحث والفلترة
 
 ---
 
