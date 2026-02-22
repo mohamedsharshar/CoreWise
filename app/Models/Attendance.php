@@ -66,9 +66,19 @@ class Attendance extends Model
     public function calculateTotalHours(): void
     {
         if ($this->check_in_time && $this->check_out_time) {
-            $checkIn = Carbon::parse($this->check_in_time);
-            $checkOut = Carbon::parse($this->check_out_time);
-            $this->total_hours = $checkOut->diffInMinutes($checkIn) / 60;
+            // Ensure we're working with Carbon instances
+            $checkIn = $this->check_in_time instanceof Carbon 
+                ? $this->check_in_time 
+                : Carbon::parse($this->check_in_time);
+            $checkOut = $this->check_out_time instanceof Carbon 
+                ? $this->check_out_time 
+                : Carbon::parse($this->check_out_time);
+            
+            // Calculate difference in minutes (always positive)
+            $totalMinutes = $checkIn->diffInMinutes($checkOut, false);
+            
+            // Convert to hours with 2 decimal precision
+            $this->total_hours = round($totalMinutes / 60, 2);
         }
     }
 
@@ -77,16 +87,34 @@ class Attendance extends Model
      */
     public function calculateAttendanceMetrics(): void
     {
+        // First, always calculate total hours if both times exist
+        $this->calculateTotalHours();
+        
         // Get user's work schedule for this day
         $dayOfWeek = $this->date->dayOfWeek; // 0 = Sunday, 6 = Saturday
         $schedule = WorkSchedule::where('user_id', $this->user_id)
             ->where('day_of_week', $dayOfWeek)
             ->first();
 
-        // If no schedule or not a working day, mark as absent
-        if (!$schedule || !$schedule->is_working_day) {
+        // If no schedule, just calculate basic metrics and return
+        if (!$schedule) {
             $this->is_absent = !$this->check_in_time;
-            $this->calculateTotalHours();
+            
+            // Set basic status based on hours worked
+            if ($this->check_out_time && $this->total_hours) {
+                $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
+                if ($this->total_hours >= $fullDayHours) {
+                    $this->status = 'full_day';
+                } else {
+                    $this->status = 'half_day';
+                }
+            }
+            return;
+        }
+        
+        // If not a working day, mark as absent
+        if (!$schedule->is_working_day) {
+            $this->is_absent = !$this->check_in_time;
             return;
         }
 
@@ -119,7 +147,9 @@ class Attendance extends Model
         }
 
         $this->is_absent = false;
-        $checkIn = Carbon::parse($this->check_in_time);
+        $checkIn = $this->check_in_time instanceof Carbon 
+            ? $this->check_in_time 
+            : Carbon::parse($this->check_in_time);
 
         // 2. Calculate Late Minutes
         // Late minutes = (check_in - shift_start - grace)
@@ -134,7 +164,9 @@ class Attendance extends Model
 
         // 3. Calculate Early Leave Minutes (only if checked out)
         if ($this->check_out_time) {
-            $checkOut = Carbon::parse($this->check_out_time);
+            $checkOut = $this->check_out_time instanceof Carbon 
+                ? $this->check_out_time 
+                : Carbon::parse($this->check_out_time);
             
             // Early leave = (shift_end - check_out)
             $earlyLeaveMinutes = $shiftEnd->diffInMinutes($checkOut, false);
@@ -145,9 +177,6 @@ class Attendance extends Model
                 $this->is_early_leave = false;
                 $this->early_leave_minutes = 0;
             }
-
-            // Calculate total hours worked
-            $this->calculateTotalHours();
 
             // 4. Calculate Overtime
             // Overtime = total hours worked - expected shift hours
@@ -164,7 +193,6 @@ class Attendance extends Model
             $this->early_leave_minutes = 0;
             $this->has_overtime = false;
             $this->overtime_hours = 0;
-            $this->total_hours = 0;
         }
     }
 

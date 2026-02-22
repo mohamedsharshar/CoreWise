@@ -172,6 +172,14 @@ class AttendanceManager extends Component
         
         $checkOutTime = now();
         
+        // Log the raw times for debugging
+        \Log::info('Check-out - Raw times', [
+            'check_in_time_raw' => $attendance->check_in_time,
+            'check_in_time_type' => get_class($attendance->check_in_time),
+            'check_out_time_raw' => $checkOutTime,
+            'check_out_time_type' => get_class($checkOutTime),
+        ]);
+        
         // Update check out time
         $attendance->check_out_time = $checkOutTime;
         $attendance->check_out_ip = request()->ip();
@@ -187,28 +195,25 @@ class AttendanceManager extends Component
             ]);
         }
         
-        // Calculate total hours
-        $checkIn = Carbon::parse($attendance->check_in_time);
-        $checkOut = Carbon::parse($checkOutTime);
-        $totalMinutes = $checkOut->diffInMinutes($checkIn);
-        $totalHours = $totalMinutes / 60;
-        $attendance->total_hours = $totalHours;
-        
-        // Update status based on hours worked
-        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
-        
-        if ($totalHours >= $fullDayHours) {
-            // 8 hours or more = full day
-            $attendance->status = 'full_day';
-        } else {
-            // Less than 8 hours = half day
-            $attendance->status = 'half_day';
-        }
+        // Don't manually calculate - let the model's boot method handle it
+        // But we need to set status before save to avoid the boot method overriding it
+        // Actually, the boot method calls calculateAttendanceMetrics which sets total_hours
+        // So we just need to save and let it calculate
         
         $attendance->save();
         
+        // Reload to get the calculated values
+        $attendance->refresh();
+        
+        \Log::info('Check-out calculation', [
+            'check_in' => $attendance->check_in_time->toDateTimeString(),
+            'check_out' => $attendance->check_out_time->toDateTimeString(),
+            'total_hours' => $attendance->total_hours,
+        ]);
+        
         $this->loadAttendance();
         
+        $totalHours = $attendance->total_hours;
         $hours = floor($totalHours);
         $minutes = round(($totalHours - $hours) * 60);
         session()->flash('success', __('attendance.check_out_success') . " - {$hours}h {$minutes}m");

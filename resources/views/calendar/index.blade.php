@@ -213,7 +213,8 @@
                             <span class="event-dot {{$event->color}}"></span>
                             <div class="event-info">
                                 <div class="event-time">
-                                    {{\Carbon\Carbon::parse($event->start_time)->format('g:i')}} - {{\Carbon\Carbon::parse($event->end_time)->format('g:i A')}}
+                                    <span class="text-xs text-gray-500">{{ __('calendar.from') }}:</span> {{\Carbon\Carbon::parse($event->start_time)->format('g:i A')}}
+                                    <span class="text-xs text-gray-500 mx-1">{{ __('calendar.to') }}:</span> {{\Carbon\Carbon::parse($event->end_time)->format('g:i A')}}
                                     @if($event->is_online)<i class="fa-solid fa-video text-xs ml-1"></i>@endif
                                 </div>
                                 <div class="event-title">{{$event->title}}</div>

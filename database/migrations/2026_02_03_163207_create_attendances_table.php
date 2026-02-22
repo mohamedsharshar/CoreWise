@@ -12,10 +12,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->date('date');
-            $table->time('check_in_time')->nullable();
-            $table->time('check_out_time')->nullable();
+            $table->dateTime('check_in_time')->nullable();
+            $table->dateTime('check_out_time')->nullable();
             $table->decimal('total_hours', 5, 2)->nullable();
-            $table->enum('status', ['present', 'absent', 'late', 'half_day', 'on_leave'])->default('present');
+            $table->enum('status', ['present', 'absent', 'late', 'half_day', 'full_day', 'on_leave'])->default('present');
             $table->string('check_in_ip')->nullable();
             $table->string('check_out_ip')->nullable();
             $table->string('check_in_location')->nullable(); // JSON: {lat, lng, address}

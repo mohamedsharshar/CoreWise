@@ -68,4 +68,6 @@ return [
     'no_archived_events' => 'No archived events',
     'archived_on' => 'Archived on',
     'past_events_auto_archived' => 'Past events are automatically archived',
+    'from' => 'From',
+    'to' => 'To',
 ];

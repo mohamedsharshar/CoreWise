@@ -74,4 +74,6 @@ return [
     'no_archived_events' => 'لا توجد أحداث مؤرشفة',
     'archived_on' => 'تم الأرشفة في',
     'past_events_auto_archived' => 'الأحداث الماضية يتم أرشفتها تلقائيًا',
+    'from' => 'من',
+    'to' => 'إلى',
 ];
