@@ -17,7 +17,8 @@ cmds = [
 
 [phases.deploy]
 cmds = [
-  "php artisan migrate --force || echo 'Migration failed but continuing...'"
+  "php artisan migrate --force || echo 'Migration failed but continuing...'",
+  "php artisan db:seed --force || echo 'Seeding failed but continuing...'"
 ]
 
 [start]
