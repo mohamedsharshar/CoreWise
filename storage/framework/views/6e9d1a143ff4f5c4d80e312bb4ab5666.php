@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <title>HR Genie - نظام إدارة الموارد البشرية الذكي | حلول HR متكاملة في مصر</title>
-    
+
     <!-- SEO Meta Tags -->
     <meta name="description" content="نظام إدارة الموارد البشرية الذكي HR Genie - حلول متكاملة للرواتب، الحضور، والأداء مصممة لتنمو مع طموح شركتك. امتثال كامل لقوانين العمل المصرية والعربية.">
     <meta name="keywords" content="نظام موارد بشرية, HR, إدارة الموظفين, الرواتب, الحضور والانصراف, نظام HR مصري, برنامج موارد بشرية, نظام رواتب, إدارة الحضور, تقييم الأداء, توظيف, ATS, نظام HR سحابي">
@@ -19,7 +19,7 @@
     <meta name="rating" content="general">
     <meta name="distribution" content="global">
     <meta name="theme-color" content="#00838f">
-    
+
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="HR Genie - نظام إدارة الموارد البشرية الذكي | حلول HR متكاملة">
     <meta property="og:description" content="منصة الموارد البشرية الذكية التي تحقق أمنياتك الإدارية. حلول متكاملة للرواتب، الحضور، والأداء. امتثال كامل لقوانين العمل في مصر والدول العربية.">
@@ -33,7 +33,7 @@
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:site_name" content="HR Genie">
     <meta property="og:updated_time" content="<?php echo e(now()->toIso8601String()); ?>">
-    
+
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@HRGenie">
@@ -42,18 +42,18 @@
     <meta name="twitter:description" content="منصة الموارد البشرية الذكية التي تحقق أمنياتك الإدارية. حلول متكاملة للرواتب، الحضور، والأداء.">
     <meta name="twitter:image" content="<?php echo e(asset('images/og-image.jpg')); ?>">
     <meta name="twitter:image:alt" content="HR Genie - نظام إدارة الموارد البشرية">
-    
+
     <!-- Canonical URL -->
     <link rel="canonical" href="<?php echo e(url()->current()); ?>">
-    
+
     <!-- Alternate Languages -->
     <link rel="alternate" hreflang="ar" href="<?php echo e(url('/')); ?>">
     <link rel="alternate" hreflang="en" href="<?php echo e(url('/')); ?>?lang=en">
     <link rel="alternate" hreflang="x-default" href="<?php echo e(url('/')); ?>">
-    
+
     <!-- Humans.txt -->
     <link type="text/plain" rel="author" href="<?php echo e(asset('humans.txt')); ?>">
-    
+
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="<?php echo e(asset('favicon.ico')); ?>">
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(file_exists(public_path('images/logo.svg'))): ?>
@@ -86,7 +86,7 @@
 
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <style>
         body {
             font-family: "Almarai", sans-serif;
@@ -95,14 +95,33 @@
         }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #00838f; }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00838f;
+        }
 
         /* Hide Scrollbar for Horizontal Scroll but keep functionality */
-        .hide-scroll::-webkit-scrollbar { display: none; }
-        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        .hide-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
 
         .glass-panel {
             background: rgba(255, 255, 255, 0.7);
@@ -124,7 +143,7 @@
 
         .bento-card:hover {
             transform: translateY(-8px);
-            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.2);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2);
         }
 
         .bento-icon-wrapper {
@@ -135,97 +154,97 @@
             transform: scale(1.1) rotate(5deg);
         }
     </style>
-    
+
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "HR Genie",
-        "applicationCategory": "BusinessApplication",
-        "applicationSubCategory": "Human Resources Management",
-        "operatingSystem": "Web, iOS, Android",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "EGP",
-            "availability": "https://schema.org/InStock",
-            "priceValidUntil": "<?php echo e(now()->addYear()->format('Y-m-d')); ?>"
-        },
-        "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.8",
-            "ratingCount": "300",
-            "bestRating": "5",
-            "worstRating": "1"
-        },
-        "description": "نظام إدارة الموارد البشرية الذكي - حلول متكاملة للرواتب، الحضور، والأداء. امتثال كامل لقوانين العمل المصرية والعربية.",
-        "url": "<?php echo e(url('/')); ?>",
-        "image": "<?php echo e(asset('images/logo.svg')); ?>",
-        "author": {
-            "@type": "Organization",
-            "name": "HR Genie"
-        },
-        "provider": {
-            "@type": "Organization",
+        {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
             "name": "HR Genie",
-            "url": "<?php echo e(url('/')); ?>"
-        },
-        "featureList": [
-            "إدارة الرواتب",
-            "نظام الحضور والانصراف",
-            "إدارة الموظفين",
-            "تقييم الأداء",
-            "نظام التوظيف ATS",
-            "التقارير والتحليلات",
-            "الامتثال القانوني"
-        ],
-        "inLanguage": ["ar", "en"],
-        "availableLanguage": ["Arabic", "English"]
-    }
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Human Resources Management",
+            "operatingSystem": "Web, iOS, Android",
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "EGP",
+                "availability": "https://schema.org/InStock",
+                "priceValidUntil": "<?php echo e(now()->addYear()->format('Y-m-d')); ?>"
+            },
+            "aggregateRating": {
+                "@type": "AggregateRating",
+                "ratingValue": "4.8",
+                "ratingCount": "300",
+                "bestRating": "5",
+                "worstRating": "1"
+            },
+            "description": "نظام إدارة الموارد البشرية الذكي - حلول متكاملة للرواتب، الحضور، والأداء. امتثال كامل لقوانين العمل المصرية والعربية.",
+            "url": "<?php echo e(url('/')); ?>",
+            "image": "<?php echo e(asset('images/logo.svg')); ?>",
+            "author": {
+                "@type": "Organization",
+                "name": "HR Genie"
+            },
+            "provider": {
+                "@type": "Organization",
+                "name": "HR Genie",
+                "url": "<?php echo e(url('/')); ?>"
+            },
+            "featureList": [
+                "إدارة الرواتب",
+                "نظام الحضور والانصراف",
+                "إدارة الموظفين",
+                "تقييم الأداء",
+                "نظام التوظيف ATS",
+                "التقارير والتحليلات",
+                "الامتثال القانوني"
+            ],
+            "inLanguage": ["ar", "en"],
+            "availableLanguage": ["Arabic", "English"]
+        }
     </script>
-    
+
     <!-- Organization Schema -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "HR Genie",
-        "url": "<?php echo e(url('/')); ?>",
-        "logo": "<?php echo e(asset('images/logo.svg')); ?>",
-        "description": "نظام إدارة الموارد البشرية الذكي",
-        "address": {
-            "@type": "PostalAddress",
-            "addressCountry": "EG",
-            "addressRegion": "Cairo"
-        },
-        "contactPoint": {
-            "@type": "ContactPoint",
-            "contactType": "Customer Service",
-            "availableLanguage": ["Arabic", "English"]
-        },
-        "sameAs": [
-            "https://www.facebook.com/HRGenie",
-            "https://twitter.com/HRGenie",
-            "https://www.linkedin.com/company/hrgenie"
-        ]
-    }
+        {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "HR Genie",
+            "url": "<?php echo e(url('/')); ?>",
+            "logo": "<?php echo e(asset('images/logo.svg')); ?>",
+            "description": "نظام إدارة الموارد البشرية الذكي",
+            "address": {
+                "@type": "PostalAddress",
+                "addressCountry": "EG",
+                "addressRegion": "Cairo"
+            },
+            "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "Customer Service",
+                "availableLanguage": ["Arabic", "English"]
+            },
+            "sameAs": [
+                "https://www.facebook.com/HRGenie",
+                "https://twitter.com/HRGenie",
+                "https://www.linkedin.com/company/hrgenie"
+            ]
+        }
     </script>
-    
+
     <!-- WebSite Schema -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "HR Genie",
-        "url": "<?php echo e(url('/')); ?>",
-        "potentialAction": {
-            "@type": "SearchAction",
-            "target": "<?php echo e(url('/')); ?>/search?q={search_term_string}",
-            "query-input": "required name=search_term_string"
-        },
-        "inLanguage": "ar"
-    }
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "HR Genie",
+            "url": "<?php echo e(url('/')); ?>",
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": "<?php echo e(url('/')); ?>/search?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+            },
+            "inLanguage": "ar"
+        }
     </script>
 </head>
 
@@ -289,7 +308,7 @@
                             <?php echo e(__('home.hero.headline_highlight')); ?>
 
                             <svg class="absolute w-full h-4 -bottom-2 <?php echo e(app()->getLocale() == 'ar' ? 'right-0' : 'left-0'); ?> text-yellow-300 opacity-70 z-[-1]" viewBox="0 0 100 10" preserveAspectRatio="none">
-                                <path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="8" fill="none"/>
+                                <path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="8" fill="none" />
                             </svg>
                         </span>
                     </h1>
@@ -330,7 +349,7 @@
                         <div class="absolute -bottom-10 <?php echo e(app()->getLocale() == 'ar' ? 'left-10' : 'right-10'); ?> hidden sm:flex items-center gap-2 text-primary opacity-80 transform <?php echo e(app()->getLocale() == 'ar' ? 'rotate-6' : '-rotate-6'); ?>">
                             <span class="font-handwriting text-xl"><?php echo e(__('home.hero.handwritten_text')); ?></span>
                             <svg class="w-8 h-8 transform <?php echo e(app()->getLocale() == 'ar' ? '' : 'rotate-180'); ?>" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
                             </svg>
                         </div>
                     </div>
@@ -429,13 +448,13 @@
                         <div class="absolute top-0 left-0 w-full h-1 bg-blue-600 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
                         <div class="flex items-center gap-4 mb-8">
                             <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d608741b4a2232cd0_kuwait-flag-32.webp" alt="Kuwait" class="w-12 h-12 rounded-full object-cover border-2 border-slate-50 shadow-md">
-                            <h3 class="text-2xl font-black text-slate-800">الكويت</h3>
+                            <h3 class="text-2xl font-black text-slate-800"><?php echo e(__('navbar.countries.kuwait')); ?></h3>
                         </div>
                         <ul class="space-y-4 mb-8">
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span>امتثال كامل لقانون العمل الكويتي</span></li>
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span>حساب نهاية الخدمة وفقاً للقانون</span></li>
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span>إدارة الإجازات والعطلات الرسمية</span></li>
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span>تقارير الهيئة العامة للقوى العاملة</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span><?php echo e(__('home.compliance.kuwait.feature1')); ?></span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span><?php echo e(__('home.compliance.kuwait.feature2')); ?></span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span><?php echo e(__('home.compliance.kuwait.feature3')); ?></span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span><?php echo e(__('home.compliance.kuwait.feature4')); ?></span></li>
                         </ul>
                         <a href="#" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
                     </div>
@@ -445,13 +464,13 @@
                         <div class="absolute top-0 left-0 w-full h-1 bg-red-600 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
                         <div class="flex items-center gap-4 mb-8">
                             <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d1c7325da5123cca9_iraq-flag-32.webp" alt="Iraq" class="w-12 h-12 rounded-full object-cover border-2 border-slate-50 shadow-md">
-                            <h3 class="text-2xl font-black text-slate-800">العراق</h3>
+                            <h3 class="text-2xl font-black text-slate-800"><?php echo e(__('navbar.countries.iraq')); ?></h3>
                         </div>
                         <ul class="space-y-4 mb-8">
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span>امتثال لقانون العمل العراقي</span></li>
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span>حساب نهاية الخدمة والتأمينات</span></li>
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span>إدارة الإجازات والعطلات الرسمية</span></li>
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span>تقارير وزارة العمل العراقية</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span><?php echo e(__('home.compliance.iraq.feature1')); ?></span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span><?php echo e(__('home.compliance.iraq.feature2')); ?></span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span><?php echo e(__('home.compliance.iraq.feature3')); ?></span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span><?php echo e(__('home.compliance.iraq.feature4')); ?></span></li>
                         </ul>
                         <a href="#" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
                     </div>
@@ -461,13 +480,13 @@
                         <div class="absolute top-0 left-0 w-full h-1 bg-indigo-600 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
                         <div class="flex items-center gap-4 mb-8">
                             <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d75eaf45083632b30_jordan-flag-32.webp" alt="Jordan" class="w-12 h-12 rounded-full object-cover border-2 border-slate-50 shadow-md">
-                            <h3 class="text-2xl font-black text-slate-800">الأردن</h3>
+                            <h3 class="text-2xl font-black text-slate-800"><?php echo e(__('navbar.countries.jordan')); ?></h3>
                         </div>
                         <ul class="space-y-4 mb-8">
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span>امتثال لقانون العمل الأردني</span></li>
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span>حساب الضمان الاجتماعي</span></li>
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span>إدارة الإجازات والعطلات</span></li>
-                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span>تقارير وزارة العمل الأردنية</span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span><?php echo e(__('home.compliance.jordan.feature1')); ?></span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span><?php echo e(__('home.compliance.jordan.feature2')); ?></span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span><?php echo e(__('home.compliance.jordan.feature3')); ?></span></li>
+                            <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span><?php echo e(__('home.compliance.jordan.feature4')); ?></span></li>
                         </ul>
                         <a href="#" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
                     </div>
@@ -761,10 +780,16 @@
 
         if (scrollContainer && scrollLeftBtn && scrollRightBtn) {
             scrollLeftBtn.addEventListener('click', () => {
-                scrollContainer.scrollBy({ left: isRTL ? 350 : -350, behavior: 'smooth' });
+                scrollContainer.scrollBy({
+                    left: isRTL ? 350 : -350,
+                    behavior: 'smooth'
+                });
             });
             scrollRightBtn.addEventListener('click', () => {
-                scrollContainer.scrollBy({ left: isRTL ? -350 : 350, behavior: 'smooth' });
+                scrollContainer.scrollBy({
+                    left: isRTL ? -350 : 350,
+                    behavior: 'smooth'
+                });
             });
         }
 
@@ -775,11 +800,22 @@
                 title: '<?php echo e(__("home.features.payroll.title")); ?>',
                 desc: '<?php echo e(__("home.features.payroll.description")); ?>',
                 color: '#0E3237',
-                subFeatures: [
-                    { title: '<?php echo e(__("home.modals.payroll.sub1_title")); ?>', desc: '<?php echo e(__("home.modals.payroll.sub1_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.payroll.sub2_title")); ?>', desc: '<?php echo e(__("home.modals.payroll.sub2_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.payroll.sub3_title")); ?>', desc: '<?php echo e(__("home.modals.payroll.sub3_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.payroll.sub4_title")); ?>', desc: '<?php echo e(__("home.modals.payroll.sub4_desc")); ?>' }
+                subFeatures: [{
+                        title: '<?php echo e(__("home.modals.payroll.sub1_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.payroll.sub1_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.payroll.sub2_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.payroll.sub2_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.payroll.sub3_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.payroll.sub3_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.payroll.sub4_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.payroll.sub4_desc")); ?>'
+                    }
                 ]
             },
             time: {
@@ -787,11 +823,22 @@
                 title: '<?php echo e(__("home.features.time.title")); ?>',
                 desc: '<?php echo e(__("home.features.time.description")); ?>',
                 color: '#183B3F',
-                subFeatures: [
-                    { title: '<?php echo e(__("home.modals.time.sub1_title")); ?>', desc: '<?php echo e(__("home.modals.time.sub1_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.time.sub2_title")); ?>', desc: '<?php echo e(__("home.modals.time.sub2_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.time.sub3_title")); ?>', desc: '<?php echo e(__("home.modals.time.sub3_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.time.sub4_title")); ?>', desc: '<?php echo e(__("home.modals.time.sub4_desc")); ?>' }
+                subFeatures: [{
+                        title: '<?php echo e(__("home.modals.time.sub1_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.time.sub1_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.time.sub2_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.time.sub2_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.time.sub3_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.time.sub3_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.time.sub4_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.time.sub4_desc")); ?>'
+                    }
                 ]
             },
             employee: {
@@ -799,11 +846,22 @@
                 title: '<?php echo e(__("home.features.employee.title")); ?>',
                 desc: '<?php echo e(__("home.features.employee.description")); ?>',
                 color: '#24464A',
-                subFeatures: [
-                    { title: '<?php echo e(__("home.modals.employee.sub1_title")); ?>', desc: '<?php echo e(__("home.modals.employee.sub1_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.employee.sub2_title")); ?>', desc: '<?php echo e(__("home.modals.employee.sub2_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.employee.sub3_title")); ?>', desc: '<?php echo e(__("home.modals.employee.sub3_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.employee.sub4_title")); ?>', desc: '<?php echo e(__("home.modals.employee.sub4_desc")); ?>' }
+                subFeatures: [{
+                        title: '<?php echo e(__("home.modals.employee.sub1_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.employee.sub1_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.employee.sub2_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.employee.sub2_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.employee.sub3_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.employee.sub3_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.employee.sub4_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.employee.sub4_desc")); ?>'
+                    }
                 ]
             },
             recruitment: {
@@ -811,11 +869,22 @@
                 title: '<?php echo e(__("home.modals.recruitment.title")); ?>',
                 desc: '<?php echo e(__("home.modals.recruitment.desc")); ?>',
                 color: '#2F636A',
-                subFeatures: [
-                    { title: '<?php echo e(__("home.modals.recruitment.sub1_title")); ?>', desc: '<?php echo e(__("home.modals.recruitment.sub1_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.recruitment.sub2_title")); ?>', desc: '<?php echo e(__("home.modals.recruitment.sub2_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.recruitment.sub3_title")); ?>', desc: '<?php echo e(__("home.modals.recruitment.sub3_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.recruitment.sub4_title")); ?>', desc: '<?php echo e(__("home.modals.recruitment.sub4_desc")); ?>' }
+                subFeatures: [{
+                        title: '<?php echo e(__("home.modals.recruitment.sub1_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.recruitment.sub1_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.recruitment.sub2_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.recruitment.sub2_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.recruitment.sub3_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.recruitment.sub3_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.recruitment.sub4_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.recruitment.sub4_desc")); ?>'
+                    }
                 ]
             },
             reports: {
@@ -823,11 +892,22 @@
                 title: '<?php echo e(__("home.modals.reports.title")); ?>',
                 desc: '<?php echo e(__("home.modals.reports.desc")); ?>',
                 color: '#0E6F7B',
-                subFeatures: [
-                    { title: '<?php echo e(__("home.modals.reports.sub1_title")); ?>', desc: '<?php echo e(__("home.modals.reports.sub1_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.reports.sub2_title")); ?>', desc: '<?php echo e(__("home.modals.reports.sub2_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.reports.sub3_title")); ?>', desc: '<?php echo e(__("home.modals.reports.sub3_desc")); ?>' },
-                    { title: '<?php echo e(__("home.modals.reports.sub4_title")); ?>', desc: '<?php echo e(__("home.modals.reports.sub4_desc")); ?>' }
+                subFeatures: [{
+                        title: '<?php echo e(__("home.modals.reports.sub1_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.reports.sub1_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.reports.sub2_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.reports.sub2_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.reports.sub3_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.reports.sub3_desc")); ?>'
+                    },
+                    {
+                        title: '<?php echo e(__("home.modals.reports.sub4_title")); ?>',
+                        desc: '<?php echo e(__("home.modals.reports.sub4_desc")); ?>'
+                    }
                 ]
             }
         };
@@ -883,5 +963,5 @@
         });
     </script>
 </body>
-</html>
-<?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/welcome.blade.php ENDPATH**/ ?>
+
+</html><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/welcome.blade.php ENDPATH**/ ?>
