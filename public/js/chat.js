@@ -295,12 +295,41 @@ function renderMessages(messages) {
                 ${msg.user?.name?.charAt(0).toUpperCase() || 'U'}
                </div>`;
         
+        // Attachment HTML
+        let attachmentHtml = '';
+        if (msg.attachment_url) {
+            if (msg.is_image) {
+                attachmentHtml = `
+                    <a href="${msg.attachment_url}" target="_blank" class="block mt-2">
+                        <img src="${msg.attachment_url}" 
+                             alt="${escapeHtml(msg.attachment_name || 'Image')}" 
+                             class="max-w-xs rounded-lg border border-gray-200 hover:opacity-90 transition">
+                    </a>
+                `;
+            } else {
+                const fileIcon = getFileIcon(msg.attachment_type);
+                attachmentHtml = `
+                    <a href="${msg.attachment_url}" 
+                       download="${escapeHtml(msg.attachment_name || 'file')}"
+                       class="flex items-center gap-2 mt-2 p-2 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition">
+                        <i class="fa-solid ${fileIcon} text-lg"></i>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium truncate">${escapeHtml(msg.attachment_name || 'File')}</p>
+                            <p class="text-xs opacity-75">${msg.attachment_size || ''}</p>
+                        </div>
+                        <i class="fa-solid fa-download text-sm"></i>
+                    </a>
+                `;
+            }
+        }
+        
         return `
             <div class="message-item mb-4 flex ${msg.is_mine ? (isRTL ? 'justify-start' : 'justify-end') : (isRTL ? 'justify-end' : 'justify-start')}">
                 <div class="flex items-end gap-2 max-w-[70%] ${msg.is_mine ? (isRTL ? 'flex-row' : 'flex-row-reverse') : (isRTL ? 'flex-row-reverse' : 'flex-row')}">
                     ${!msg.is_mine ? userAvatar : ''}
                     <div class="${msg.is_mine ? 'text-white' : 'bg-gray-100 text-gray-800'} rounded-2xl px-4 py-2 shadow-sm" style="${msg.is_mine ? 'background-color: #00838F;' : ''}">
-                        <p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(msg.message)}</p>
+                        ${msg.message ? `<p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(msg.message)}</p>` : ''}
+                        ${attachmentHtml}
                         <div class="flex items-center gap-2 mt-1">
                             <span class="text-xs opacity-75">${msg.time}</span>
                             ${msg.is_mine ? `
@@ -314,15 +343,29 @@ function renderMessages(messages) {
     }).join('');
 }
 
+// Get file icon based on type
+function getFileIcon(mimeType) {
+    if (!mimeType) return 'fa-file';
+    
+    if (mimeType.includes('pdf')) return 'fa-file-pdf';
+    if (mimeType.includes('word') || mimeType.includes('document')) return 'fa-file-word';
+    if (mimeType.includes('excel') || mimeType.includes('spreadsheet')) return 'fa-file-excel';
+    if (mimeType.includes('zip') || mimeType.includes('rar') || mimeType.includes('compressed')) return 'fa-file-zipper';
+    if (mimeType.includes('image')) return 'fa-file-image';
+    
+    return 'fa-file';
+}
+
 // Send message
 async function sendMessage() {
     if (!currentChatUser) return;
 
     const input = document.getElementById('message-input');
     const message = input.value.trim();
+    const fileInput = document.getElementById('file-input');
 
-    // Check if we have message or files
-    if (!message && selectedFiles.length === 0) return;
+    // Check if we have message or file
+    if (!message && !fileInput.files.length) return;
 
     const sendBtn = document.getElementById('send-btn');
     if (sendBtn) sendBtn.disabled = true;
@@ -335,10 +378,10 @@ async function sendMessage() {
             formData.append('message', message);
         }
         
-        // Add files
-        selectedFiles.forEach((file, index) => {
-            formData.append(`files[${index}]`, file);
-        });
+        // Add file if selected
+        if (fileInput.files.length > 0) {
+            formData.append('attachment', fileInput.files[0]);
+        }
 
         const response = await fetch(window.routes.chatSend, {
             method: 'POST',
@@ -357,15 +400,17 @@ async function sendMessage() {
             renderMessages(messages);
             scrollToBottom();
             
-            // Clear input and files
+            // Clear input and file
             input.value = '';
             input.style.height = 'auto';
-            selectedFiles = [];
-            updateFilesPreview();
+            fileInput.value = '';
             
-            // Reset file input
-            const fileInput = document.getElementById('file-input');
-            if (fileInput) fileInput.value = '';
+            // Hide files preview
+            const preview = document.getElementById('files-preview');
+            if (preview) {
+                preview.classList.add('hidden');
+                preview.innerHTML = '';
+            }
             
             input.focus();
         } else {
@@ -382,64 +427,56 @@ async function sendMessage() {
 // Handle file selection
 function handleFileSelect(files) {
     const maxSize = 10 * 1024 * 1024; // 10MB
-    const maxFiles = 5;
-    
-    // Check file count
-    if (selectedFiles.length + files.length > maxFiles) {
-        showNotification('error', `Maximum ${maxFiles} files allowed`);
-        return;
-    }
-    
-    // Add files
-    Array.from(files).forEach(file => {
-        // Check file size
-        if (file.size > maxSize) {
-            showNotification('error', `File ${file.name} is too large (max 10MB)`);
-            return;
-        }
-        
-        selectedFiles.push(file);
-    });
-    
-    updateFilesPreview();
-}
-
-// Update files preview
-function updateFilesPreview() {
     const preview = document.getElementById('files-preview');
-    if (!preview) return;
     
-    if (selectedFiles.length === 0) {
-        preview.classList.add('hidden');
-        preview.innerHTML = '';
+    if (!files || files.length === 0) {
+        if (preview) {
+            preview.classList.add('hidden');
+            preview.innerHTML = '';
+        }
         return;
     }
     
-    preview.classList.remove('hidden');
-    preview.innerHTML = selectedFiles.map((file, index) => {
+    const file = files[0]; // Only take first file
+    
+    // Check file size
+    if (file.size > maxSize) {
+        showNotification('error', `File is too large (max 10MB)`);
+        return;
+    }
+    
+    // Show preview
+    if (preview) {
         const isImage = file.type.startsWith('image/');
-        const icon = isImage ? 'fa-image' : 'fa-file';
+        const icon = isImage ? 'fa-image' : getFileIcon(file.type);
         const size = formatFileSize(file.size);
         
-        return `
-            <div class="flex items-center gap-2 bg-gray-100 rounded-lg px-3 py-2 text-sm">
-                <i class="fa-solid ${icon} text-teal-500"></i>
-                <span class="text-gray-700 truncate max-w-[150px]">${escapeHtml(file.name)}</span>
-                <span class="text-gray-400 text-xs">${size}</span>
+        preview.classList.remove('hidden');
+        preview.innerHTML = `
+            <div class="flex items-center gap-2 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2 text-sm">
+                <i class="fa-solid ${icon} text-teal-600"></i>
+                <span class="text-gray-700 truncate flex-1">${escapeHtml(file.name)}</span>
+                <span class="text-gray-500 text-xs">${size}</span>
                 <button type="button" 
-                        onclick="removeFile(${index})"
+                        onclick="removeFile()"
                         class="text-gray-400 hover:text-red-500 transition">
-                    <i class="fa-solid fa-times text-xs"></i>
+                    <i class="fa-solid fa-times"></i>
                 </button>
             </div>
         `;
-    }).join('');
+    }
 }
 
 // Remove file from selection
-function removeFile(index) {
-    selectedFiles.splice(index, 1);
-    updateFilesPreview();
+function removeFile() {
+    const fileInput = document.getElementById('file-input');
+    const preview = document.getElementById('files-preview');
+    
+    if (fileInput) fileInput.value = '';
+    if (preview) {
+        preview.classList.add('hidden');
+        preview.innerHTML = '';
+    }
 }
 
 // Format file size

@@ -48,10 +48,10 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,1');
 
     // HR & Admin Login (Hidden URL)
-    Route::get('secure-admin-portal-2024-hrgenie', [\App\Http\Controllers\Auth\HrLoginController::class, 'showLoginForm'])
+    Route::get('secure-admin-portal-2026-hrgenie', [\App\Http\Controllers\Auth\HrLoginController::class, 'showLoginForm'])
         ->name('hr.login');
 
-    Route::post('secure-admin-portal-2024-hrgenie', [\App\Http\Controllers\Auth\HrLoginController::class, 'login'])
+    Route::post('secure-admin-portal-2026-hrgenie', [\App\Http\Controllers\Auth\HrLoginController::class, 'login'])
         ->name('hr.login.submit')
         ->middleware('throttle:3,1');
 

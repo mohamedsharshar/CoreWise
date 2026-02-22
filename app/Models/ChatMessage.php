@@ -13,6 +13,10 @@ class ChatMessage extends Model
         'message',
         'is_read',
         'read_at',
+        'attachment_path',
+        'attachment_type',
+        'attachment_name',
+        'attachment_size',
     ];
 
     protected $casts = [
@@ -43,3 +47,47 @@ class ChatMessage extends Model
         }
     }
 }
+
+
+    /**
+     * Get attachment URL
+     */
+    public function getAttachmentUrlAttribute(): ?string
+    {
+        if ($this->attachment_path) {
+            return asset('storage/' . $this->attachment_path);
+        }
+        return null;
+    }
+
+    /**
+     * Check if attachment is image
+     */
+    public function isImage(): bool
+    {
+        if (!$this->attachment_type) {
+            return false;
+        }
+        return str_starts_with($this->attachment_type, 'image/');
+    }
+
+    /**
+     * Get formatted file size
+     */
+    public function getFormattedSizeAttribute(): ?string
+    {
+        if (!$this->attachment_size) {
+            return null;
+        }
+
+        $size = $this->attachment_size;
+        $units = ['B', 'KB', 'MB', 'GB'];
+        $i = 0;
+
+        while ($size >= 1024 && $i < count($units) - 1) {
+            $size /= 1024;
+            $i++;
+        }
+
+        return round($size, 2) . ' ' . $units[$i];
+    }

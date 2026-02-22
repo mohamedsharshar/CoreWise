@@ -806,7 +806,7 @@ User (Manager) ----< (Many) User (Subordinates)
 - **Model**: `Otp`
 
 #### بوابة HR المخفية
-- رابط خاص للإدارة: `/secure-admin-portal-2024-hrgenie`
+- رابط خاص للإدارة: `/secure-admin-portal-2026-hrgenie`
 - منفصل عن تسجيل دخول الموظفين
 - حماية إضافية
 
@@ -1489,5 +1489,5 @@ tar -czf storage_backup_$(date +%Y%m%d).tar.gz storage/
 ---
 
 **تم إعداد هذا التوثيق بواسطة**: فريق تطوير HR Genie
-**التاريخ**: 2024
+**التاريخ**: 2026
 **الإصدار**: 1.0

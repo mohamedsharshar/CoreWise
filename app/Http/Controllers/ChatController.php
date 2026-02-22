@@ -93,6 +93,11 @@ class ChatController extends Controller
                 'message' => $message->message,
                 'is_mine' => $message->user_id === $currentUserId,
                 'is_read' => $message->is_read,
+                'attachment_url' => $message->attachment_url,
+                'attachment_name' => $message->attachment_name,
+                'attachment_type' => $message->attachment_type,
+                'attachment_size' => $message->formatted_size,
+                'is_image' => $message->isImage(),
                 'user' => [
                     'id' => $message->user->id,
                     'name' => $message->user->name,
@@ -125,22 +130,55 @@ class ChatController extends Controller
     {
         $request->validate([
             'receiver_id' => 'required|exists:users,id',
-            'message' => 'required|string|max:5000',
+            'message' => 'nullable|string|max:5000',
+            'attachment' => 'nullable|file|max:10240|mimes:jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,zip,rar',
         ]);
+
+        // Validate that either message or attachment is provided
+        if (!$request->message && !$request->hasFile('attachment')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'يجب إرسال رسالة أو ملف',
+            ], 422);
+        }
+
+        $attachmentPath = null;
+        $attachmentType = null;
+        $attachmentName = null;
+        $attachmentSize = null;
+
+        // Handle file upload
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $attachmentName = $file->getClientOriginalName();
+            $attachmentType = $file->getMimeType();
+            $attachmentSize = $file->getSize();
+            
+            // Store file
+            $attachmentPath = $file->store('chat_attachments', 'public');
+        }
 
         $message = ChatMessage::create([
             'user_id' => Auth::id(),
             'receiver_id' => $request->receiver_id,
-            'message' => $request->message,
+            'message' => $request->message ?? '',
+            'attachment_path' => $attachmentPath,
+            'attachment_type' => $attachmentType,
+            'attachment_name' => $attachmentName,
+            'attachment_size' => $attachmentSize,
         ]);
 
         $message->load('user:id,name,avatar');
 
         // Create notification for receiver
+        $notificationMessage = $attachmentPath 
+            ? Auth::user()->name . ': ' . ($request->message ? \Illuminate\Support\Str::limit($request->message, 30) . ' 📎' : '📎 ' . $attachmentName)
+            : Auth::user()->name . ': ' . \Illuminate\Support\Str::limit($request->message, 50);
+
         \App\Helpers\NotificationHelper::create(
             $request->receiver_id,
             __('dashboard.new_message'),
-            Auth::user()->name . ': ' . \Illuminate\Support\Str::limit($request->message, 50),
+            $notificationMessage,
             'info',
             'fa-solid fa-message',
             route('dashboard.chat')
@@ -151,6 +189,7 @@ class ChatController extends Controller
             'message_id' => $message->id,
             'from' => Auth::id(),
             'to' => $request->receiver_id,
+            'has_attachment' => $attachmentPath !== null,
         ]);
 
         // Broadcast the message
@@ -173,6 +212,11 @@ class ChatController extends Controller
                 'message' => $message->message,
                 'is_mine' => true,
                 'is_read' => false,
+                'attachment_url' => $message->attachment_url,
+                'attachment_name' => $message->attachment_name,
+                'attachment_type' => $message->attachment_type,
+                'attachment_size' => $message->formatted_size,
+                'is_image' => $message->isImage(),
                 'user' => [
                     'id' => $message->user->id,
                     'name' => $message->user->name,

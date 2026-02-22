@@ -8,7 +8,7 @@
 | Project Name | HR Genie |
 | Document Type | Software Requirements Specification |
 | Version | 1.0 |
-| Date | 2024 |
+| Date | 2026 |
 | Status | Final |
 | Prepared By | Development Team |
 
@@ -987,7 +987,7 @@ Medium - Communication enhancement
 
 | Version | Date | Author | Description |
 |---------|------|--------|-------------|
-| 1.0 | 2024 | Development Team | Initial SRS document |
+| 1.0 | 2026 | Development Team | Initial SRS document |
 
 ---
 
