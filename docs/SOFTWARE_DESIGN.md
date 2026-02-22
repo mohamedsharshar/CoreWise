@@ -1,1127 +1,1027 @@
-# Software Design Document
-# HR Genie - Human Resource Management System
+# 🏗️ HR Genie - Software Design Document
+# مستند التصميم البرمجي الشامل
 
-## Document Information
-
-| Item | Details |
-|------|---------|
-| Project Name | HR Genie |
-| Document Type | Software Design Document |
-| Version | 1.0 |
-| Date | 2026 |
-| Prepared By | Development Team |
+> جميع الرسومات مكتوبة بلغة **Mermaid** — يمكن عرضها على [mermaid.live](https://mermaid.live/) أو [mermaidchart.com](https://www.mermaidchart.com/)
 
 ---
 
-## Table of Contents
+## 📑 جدول المحتويات
 
-1. [System Architecture](#1-system-architecture)
-2. [Database Design](#2-database-design)
-3. [Component Design](#3-component-design)
-4. [Sequence Diagrams](#4-sequence-diagrams)
-5. [State Diagrams](#5-state-diagrams)
-6. [Deployment Architecture](#6-deployment-architecture)
+1. [System Architecture - البنية المعمارية](#1-system-architecture)
+2. [Component Diagram - مخطط المكونات](#2-component-diagram)
+3. [Deployment Diagram - مخطط النشر](#3-deployment-diagram)
+4. [Use Case Diagrams - مخططات حالات الاستخدام](#4-use-case-diagrams)
+5. [Class Diagram - مخطط الفئات](#5-class-diagram)
+6. [ERD - مخطط العلاقات](#6-erd)
+7. [Sequence Diagrams - مخططات التسلسل](#7-sequence-diagrams)
+8. [State Diagrams - مخططات الحالة](#8-state-diagrams)
+9. [Activity Diagrams - مخططات النشاط](#9-activity-diagrams)
+10. [Data Flow Diagram - مخطط تدفق البيانات](#10-data-flow-diagram)
 
 ---
 
-## 1. System Architecture
-
-### 1.1 High-Level Architecture
+# 1. System Architecture
+# البنية المعمارية العامة
 
 ```mermaid
 graph TB
-    subgraph "Client Layer"
-        Browser[Web Browser]
-        Mobile[Mobile Browser]
+    subgraph Client["🖥️ Client Layer - طبقة العميل"]
+        Browser["🌐 Web Browser"]
+        PWA["📱 PWA"]
     end
-    
-    subgraph "Presentation Layer"
-        Blade[Blade Templates]
-        Livewire[Livewire Components]
-        Assets[CSS/JS Assets]
+
+    subgraph Frontend["🎨 Frontend Layer - طبقة الواجهة"]
+        Blade["📄 Blade Templates"]
+        Livewire["⚡ Livewire 4.1 Components"]
+        Tailwind["🎨 Tailwind CSS 3.1"]
+        AlpineJS["🏔️ Alpine.js"]
+        Vite["⚙️ Vite 7.0 Build Tool"]
     end
-    
-    subgraph "Application Layer"
-        Controllers[Controllers]
-        Middleware[Middleware]
-        Services[Services]
-        Events[Events]
+
+    subgraph Backend["⚙️ Backend Layer - طبقة الخادم"]
+        Laravel["🔴 Laravel 12.x / PHP 8.3+"]
+        Controllers["📋 Controllers"]
+        Middleware["🛡️ Middleware Stack"]
+        Services["🔧 Service Layer"]
+        Models["📦 Eloquent Models"]
+        Events["📡 Events & Broadcasting"]
+        Queue["📬 Queue Jobs"]
     end
-    
-    subgraph "Domain Layer"
-        Models[Eloquent Models]
-        Repositories[Repositories]
-        BusinessLogic[Business Logic]
+
+    subgraph Data["💾 Data Layer - طبقة البيانات"]
+        MySQL["🗄️ MySQL 8.0+"]
+        FileStorage["📁 Laravel Storage"]
+        Cache["⚡ Cache (Database)"]
     end
-    
-    subgraph "Data Layer"
-        MySQL[(MySQL Database)]
-        FileStorage[File Storage]
-        Cache[Cache Store]
+
+    subgraph External["🌍 External Services - خدمات خارجية"]
+        N8n["🤖 N8n AI Automation"]
+        Reverb["📡 Laravel Reverb WebSocket"]
+        HuggingFace["🧠 HuggingFace RAG Chatbot"]
+        SMTP["📧 SMTP Mail Server"]
     end
-    
-    subgraph "External Services"
-        N8n[N8n Automation]
-        Email[SMTP Email]
-        S3[AWS S3]
-        Reverb[Laravel Reverb]
-    end
-    
+
     Browser --> Blade
-    Mobile --> Blade
+    PWA --> Blade
     Blade --> Livewire
     Livewire --> Controllers
+    Blade --> Tailwind
+    Blade --> AlpineJS
+    Vite --> Blade
     Controllers --> Middleware
     Middleware --> Services
     Services --> Models
     Models --> MySQL
     Services --> FileStorage
     Services --> Cache
-    Controllers --> Events
-    Events --> N8n
-    Events --> Email
-    FileStorage --> S3
-    Livewire --> Reverb
-```
-
-### 1.2 MVC Architecture Pattern
-
-```mermaid
-graph LR
-    subgraph "MVC Pattern"
-        View[Views<br/>Blade Templates<br/>Livewire Components]
-        Controller[Controllers<br/>HTTP Handlers<br/>Request Processing]
-        Model[Models<br/>Eloquent ORM<br/>Business Logic]
-    end
-    
-    User[User] --> View
-    View --> Controller
-    Controller --> Model
-    Model --> DB[(Database)]
-    Model --> Controller
-    Controller --> View
-    View --> User
-```
-
-
-### 1.3 Layered Architecture
-
-```mermaid
-graph TD
-    subgraph "Layer 1: Presentation"
-        UI[User Interface]
-        Blade[Blade Templates]
-        Livewire[Livewire Components]
-    end
-    
-    subgraph "Layer 2: Application"
-        Routes[Routes]
-        Controllers[Controllers]
-        Middleware[Middleware]
-        Requests[Form Requests]
-    end
-    
-    subgraph "Layer 3: Business Logic"
-        Services[Services]
-        Events[Events]
-        Listeners[Listeners]
-        Jobs[Queue Jobs]
-    end
-    
-    subgraph "Layer 4: Data Access"
-        Models[Eloquent Models]
-        Migrations[Migrations]
-        Seeders[Seeders]
-    end
-    
-    subgraph "Layer 5: Infrastructure"
-        Database[(MySQL)]
-        Storage[File Storage]
-        Cache[Cache]
-        Queue[Queue]
-    end
-    
-    UI --> Routes
-    Routes --> Controllers
-    Controllers --> Middleware
-    Middleware --> Requests
-    Requests --> Services
-    Services --> Events
-    Events --> Jobs
-    Services --> Models
-    Models --> Database
-    Services --> Storage
-    Services --> Cache
-    Jobs --> Queue
+    Events --> Reverb
+    Queue --> N8n
+    Queue --> SMTP
+    Services --> HuggingFace
+    Reverb --> Browser
 ```
 
 ---
 
-## 2. Database Design
-
-### 2.1 Entity Relationship Diagram (ERD)
+# 2. Component Diagram
+# مخطط المكونات
 
 ```mermaid
-erDiagram
-    COMPANIES ||--o{ USERS : has
-    COMPANIES ||--o{ APPLICANTS : has
-    COMPANIES ||--o{ DOCUMENTS : has
-    
-    USERS ||--o{ ATTENDANCES : records
-    USERS ||--o{ TASKS : "assigned to"
-    USERS ||--o{ TASKS : "assigned by"
-    USERS ||--o{ DOCUMENTS : owns
-    USERS ||--o{ PAYSLIPS : receives
-    USERS ||--o{ CHAT_MESSAGES : sends
-    USERS ||--o{ FINANCIAL_TRANSACTIONS : has
-    USERS ||--o{ OVERTIME_RECORDS : has
-    USERS ||--o{ LEAVE_REQUESTS : submits
-    USERS ||--o{ USERS : manages
-    USERS ||--|| EMPLOYEE_SALARY : has
-    
-    TASKS ||--o{ SUBTASKS : contains
-    TASKS ||--o{ TASK_COMMENTS : has
-    TASKS ||--o{ TASK_ATTACHMENTS : has
-    TASKS ||--o{ TASK_TIME_LOGS : has
-    TASKS ||--o{ TIME_EXTENSION_REQUESTS : has
-    
-    DOCUMENTS ||--o{ DOCUMENT_LOGS : has
-    DOCUMENTS }o--|| DOCUMENT_FOLDERS : "belongs to"
-    DOCUMENTS }o--o{ USERS : "accessed by"
-    
-    PAYROLL_RUNS ||--o{ PAYSLIPS : generates
-    PAYROLL_RUNS ||--o{ FINANCIAL_TRANSACTIONS : includes
-    PAYROLL_RUNS ||--o{ OVERTIME_RECORDS : includes
-    
-    ATTENDANCES }o--|| WORK_LOCATIONS : "at"
-    USERS ||--o{ WORK_SCHEDULES : has
-    
-    APPLICANTS }o--|| N8N_JOBS : "applies for"
-    
-    COMPANIES {
-        int id PK
-        string name
-        string join_code
-        timestamp created_at
-    }
-    
-    USERS {
-        int id PK
-        int company_id FK
-        int manager_id FK
-        string name
-        string email UK
-        string password
-        string role
-        string employee_id
-        string department
-        string job_title
-        decimal salary
-        date hire_date
-        timestamp created_at
-    }
-    
-    ATTENDANCES {
-        int id PK
-        int user_id FK
-        int work_location_id FK
-        date date
-        datetime check_in_time
-        datetime check_out_time
-        decimal total_hours
-        int late_minutes
-        int early_leave_minutes
-        decimal overtime_hours
-        boolean is_absent
-        boolean is_late
-        decimal check_in_latitude
-        decimal check_in_longitude
-    }
-    
-    TASKS {
-        int id PK
-        int assigned_to FK
-        int assigned_by FK
-        string title
-        text description
-        enum priority
-        enum status
-        date due_date
-        decimal estimated_hours
-        decimal actual_hours
-        int progress
-        boolean timer_running
-        datetime timer_started_at
-        int total_time_seconds
-    }
-    
-    PAYSLIPS {
-        int id PK
-        int user_id FK
-        int payroll_run_id FK
-        string period
-        decimal basic_salary
-        decimal allowances
-        decimal overtime_amount
-        decimal deductions
-        decimal tax_amount
-        decimal insurance_amount
-        decimal gross_salary
-        decimal net_salary
-        enum status
-    }
-    
-    DOCUMENTS {
-        int id PK
-        int user_id FK
-        int folder_id FK
-        string name
-        string path
-        string type
-        int size
-        int version
-        timestamp created_at
-    }
-    
-    APPLICANTS {
-        int id PK
-        int company_id FK
-        int job_id FK
-        string name
-        string email
-        string phone
-        string position
-        string resume_path
-        decimal ai_score
-        decimal ranking_score
-        enum status
-        timestamp applied_at
-    }
+graph LR
+    subgraph AUTH["🔐 Authentication Module"]
+        Login["Login Controller"]
+        Register["Registration (OTP)"]
+        RBAC["Spatie Permissions"]
+    end
+
+    subgraph ATS["🎯 ATS Module - نظام التوظيف"]
+        JobListings["Job Listings"]
+        Applications["Applications"]
+        AIEval["AI Evaluation (N8n)"]
+        CareerPortal["Career Portal"]
+    end
+
+    subgraph ATT["⏰ Attendance Module - الحضور"]
+        CheckInOut["Check In/Out (GPS)"]
+        LeaveManagement["Leave Management"]
+        WorkSchedules["Work Schedules"]
+        GeoFencing["Geo-Fencing"]
+    end
+
+    subgraph PAY["💰 Payroll Module - الرواتب"]
+        Templates["Salary Templates"]
+        TaxEngine["Tax Engine (7 Countries)"]
+        PayrollRun["Payroll Processing"]
+        Payslips["Payslip Generation"]
+        Overtime["Overtime Management"]
+        FinTransactions["Financial Transactions"]
+    end
+
+    subgraph DOC["📄 Document Module - المستندات"]
+        FolderMgmt["Folder Management"]
+        DocUpload["Document Upload"]
+        DocACL["Access Control (ACL)"]
+        OCR["OCR Text Extraction"]
+        AuditLog["Audit Logging"]
+    end
+
+    subgraph TASK["✅ Task Module - المهام"]
+        TaskMgmt["Task Management"]
+        TimeTracker["Time Tracker"]
+        Subtasks["Subtasks"]
+        TaskReports["Productivity Reports"]
+    end
+
+    subgraph COMM["💬 Communication Module - التواصل"]
+        RealTimeChat["Real-time Chat (Reverb)"]
+        Notifications["Notifications"]
+        Calendar["Calendar & Events"]
+    end
+
+    subgraph COMPANY["🏢 Company Module - الشركات"]
+        CompanyMgmt["Company Management"]
+        JoinCode["Join Code System"]
+        EmployeeMgmt["Employee Management"]
+    end
+
+    subgraph CHATBOT["🤖 AI Chatbot Module"]
+        RAG["RAG Pipeline"]
+        KnowledgeBase["Knowledge Base (JSON)"]
+        FAISS["FAISS Vector Store"]
+    end
+
+    AUTH --> ATS
+    AUTH --> ATT
+    AUTH --> PAY
+    AUTH --> DOC
+    AUTH --> TASK
+    AUTH --> COMM
+    COMPANY --> AUTH
+    ATT --> PAY
+    ATS --> AIEval
+    CHATBOT --> KnowledgeBase
 ```
 
-### 2.2 Database Schema - Core Tables
+---
+
+# 3. Deployment Diagram
+# مخطط النشر
+
+```mermaid
+graph TB
+    subgraph Production["☁️ Production Server"]
+        subgraph WebServer["🌐 Apache / Nginx"]
+            PHP["PHP 8.3+ FPM"]
+            Laravel_App["Laravel 12 Application"]
+        end
+
+        subgraph Services["🔧 Background Services"]
+            ReverbServer["Laravel Reverb (Port 8080)"]
+            QueueWorker["Queue Worker (Supervisor)"]
+            Scheduler["Task Scheduler (Cron)"]
+        end
+
+        subgraph Database_Server["🗄️ Database"]
+            MySQL_DB["MySQL 8.0+"]
+        end
+
+        subgraph Storage_Server["📁 Storage"]
+            Documents_Store["Documents Storage"]
+            Avatars_Store["User Avatars"]
+            Resumes_Store["Resumes (ATS)"]
+        end
+    end
+
+    subgraph External_Services["🌍 External"]
+        N8n_Server["N8n Automation Server"]
+        HF_Spaces["HuggingFace Spaces (Chatbot)"]
+        Mail_Server["SMTP Mail Server"]
+    end
+
+    subgraph Client_Devices["📱 Client Devices"]
+        Desktop["🖥️ Desktop Browser"]
+        Mobile["📱 Mobile Browser (PWA)"]
+    end
+
+    Desktop -->|"HTTPS"| WebServer
+    Mobile -->|"HTTPS"| WebServer
+    Desktop -->|"WSS (8080)"| ReverbServer
+    Mobile -->|"WSS (8080)"| ReverbServer
+    Laravel_App --> MySQL_DB
+    Laravel_App --> Storage_Server
+    Laravel_App --> N8n_Server
+    Laravel_App --> HF_Spaces
+    QueueWorker --> Mail_Server
+    QueueWorker --> MySQL_DB
+```
+
+---
+
+# 4. Use Case Diagrams
+# مخططات حالات الاستخدام
+
+```mermaid
+graph LR
+    Employee((👤 Employee<br/>موظف))
+    HR((👔 HR<br/>موارد بشرية))
+    Admin((🔑 Admin<br/>مسؤول))
+    AI((🤖 AI/N8n))
+    System((⚙️ System))
+
+    Employee --> UC1["تسجيل حضور/انصراف GPS"]
+    Employee --> UC2["طلب إجازة"]
+    Employee --> UC3["عرض المهام والعمل عليها"]
+    Employee --> UC4["إدارة المستندات الشخصية"]
+    Employee --> UC5["الدردشة الفورية"]
+    Employee --> UC6["عرض كشف الراتب"]
+    Employee --> UC7["عرض التقويم والأحداث"]
+    Employee --> UC8["التحدث مع Chatbot"]
+    Employee --> UC9["تعديل الملف الشخصي"]
+
+    HR --> UC10["إدارة الموظفين"]
+    HR --> UC11["مراجعة طلبات الإجازة"]
+    HR --> UC12["تشغيل دورة الرواتب"]
+    HR --> UC13["إدارة المتقدمين ATS"]
+    HR --> UC14["جدولة المقابلات"]
+    HR --> UC15["عرض التقارير والإحصائيات"]
+    HR --> UC16["إدارة المعاملات المالية"]
+    HR --> UC17["إدارة الوقت الإضافي"]
+    HR --> UC18["إعداد جداول العمل"]
+    HR --> UC19["إدارة مستندات الموظفين"]
+
+    Admin --> UC20["إدارة الشركات"]
+    Admin --> UC21["إدارة الأدوار والصلاحيات"]
+    Admin --> UC22["إعدادات النظام"]
+    Admin --> UC23["النسخ الاحتياطي"]
+
+    AI --> UC25["تحليل السير الذاتية"]
+    AI --> UC26["ترتيب المتقدمين"]
+    AI --> UC27["الإجابة على استفسارات HR"]
+
+    System --> UC28["حساب الضرائب والتأمينات"]
+    System --> UC29["إرسال الإشعارات"]
+    System --> UC30["Auto Check-out"]
+```
+
+---
+
+# 5. Class Diagram
+# مخطط الفئات (Models)
 
 ```mermaid
 classDiagram
-    class users {
-        +int id
-        +int company_id
-        +int manager_id
+    class User {
+        +bigint id
         +string name
-        +string name_en
         +string email
-        +string password
         +string role
-        +string employee_id
-        +string department
-        +string job_title
-        +decimal salary
-        +date hire_date
-        +date birth_date
-        +string phone
-        +string avatar
+        +bigint company_id
+        +bigint manager_id
+        +string employment_status
         +json skills
-        +timestamps
+        +attendances()
+        +tasks()
+        +documents()
+        +leaveRequests()
+        +salary()
+        +company()
+        +manager()
+        +subordinates()
+        +chatMessages()
+        +notifications()
     }
-    
-    class attendances {
-        +int id
-        +int user_id
-        +int work_location_id
+
+    class Company {
+        +bigint id
+        +string name
+        +string join_code
+        +boolean is_active
+        +int employee_count
+        +employees()
+        +applicants()
+        +generateJoinCode()
+    }
+
+    class Attendance {
+        +bigint id
+        +bigint user_id
         +date date
-        +datetime check_in_time
-        +datetime check_out_time
+        +time check_in_time
+        +time check_out_time
         +decimal total_hours
-        +int late_minutes
-        +int early_leave_minutes
-        +decimal overtime_hours
-        +boolean is_absent
-        +boolean is_late
-        +boolean is_early_leave
-        +boolean has_overtime
+        +enum status
         +decimal check_in_latitude
         +decimal check_in_longitude
-        +string check_in_ip
-        +timestamps
+        +calculateHours()
+        +isLate()
+        +hasOvertime()
     }
-    
-    class tasks {
-        +int id
-        +int assigned_to
-        +int assigned_by
+
+    class LeaveRequest {
+        +bigint id
+        +bigint user_id
+        +enum leave_type
+        +date start_date
+        +date end_date
+        +enum status
+        +bigint approved_by
+        +approve()
+        +reject()
+        +calculateDays()
+    }
+
+    class LeaveBalance {
+        +bigint id
+        +bigint user_id
+        +int year
+        +decimal annual_leave
+        +decimal sick_leave
+        +deductLeave()
+        +getRemainingBalance()
+    }
+
+    class Task {
+        +bigint id
         +string title
-        +text description
+        +bigint assigned_to
+        +bigint assigned_by
         +enum priority
         +enum status
-        +date due_date
-        +decimal estimated_hours
-        +decimal actual_hours
         +int progress
-        +string category
-        +json tags
         +boolean timer_running
-        +datetime timer_started_at
         +int total_time_seconds
-        +datetime started_at
-        +datetime completed_at
-        +timestamps
+        +startTimer()
+        +stopTimer()
+        +updateProgress()
+        +subtasks()
+        +comments()
+        +attachments()
+        +timeLogs()
     }
-    
-    class payslips {
-        +int id
-        +int user_id
-        +int payroll_run_id
-        +string period
+
+    class Document {
+        +bigint id
+        +bigint user_id
+        +bigint folder_id
+        +string file_path
+        +enum category
+        +int version
+        +upload()
+        +download()
+        +grantAccess()
+        +revokeAccess()
+    }
+
+    class DocumentFolder {
+        +bigint id
+        +bigint user_id
+        +bigint parent_id
+        +string name
+        +string slug
+        +children()
+        +documents()
+        +accessList()
+    }
+
+    class SalaryTemplate {
+        +bigint id
+        +string name
+        +string country_code
         +decimal basic_salary
-        +decimal allowances
-        +decimal overtime_amount
-        +decimal deductions
-        +decimal tax_amount
-        +decimal insurance_amount
+        +allowances()
+        +deductions()
+        +applyToEmployee()
+    }
+
+    class EmployeeSalary {
+        +bigint id
+        +bigint user_id
+        +decimal basic_salary
         +decimal gross_salary
         +decimal net_salary
-        +date payment_date
+        +decimal income_tax
+        +decimal social_insurance
+        +calculateGross()
+        +calculateTax()
+        +calculateNet()
+    }
+
+    class PayrollRun {
+        +bigint id
+        +string period
         +enum status
-        +timestamps
+        +decimal total_gross
+        +decimal total_net
+        +int employee_count
+        +process()
+        +approve()
+        +generatePayslips()
     }
-    
-    class documents {
-        +int id
-        +int user_id
-        +int folder_id
-        +string name
-        +string path
-        +string type
-        +int size
-        +string mime_type
-        +int version
-        +text description
-        +json metadata
-        +timestamps
+
+    class Payslip {
+        +bigint id
+        +string payslip_number
+        +bigint payroll_run_id
+        +bigint user_id
+        +decimal net_salary
+        +json allowances_breakdown
+        +json deductions_breakdown
+        +generate()
+        +send()
+        +approve()
     }
-    
-    class applicants {
-        +int id
-        +int company_id
-        +int job_id
+
+    class ChatMessage {
+        +bigint id
+        +bigint user_id
+        +bigint receiver_id
+        +text message
+        +boolean is_read
+        +send()
+        +markAsRead()
+    }
+
+    class CalendarEvent {
+        +bigint id
+        +string title
+        +date date
+        +bigint created_by
+        +attendees()
+        +addAttendee()
+    }
+
+    class Applicant {
+        +bigint id
+        +bigint company_id
         +string name
-        +string email
-        +string phone
-        +string position
-        +string resume_path
-        +text cover_letter
+        +enum status
         +decimal ai_score
-        +decimal ranking_score
-        +enum status
-        +string source
-        +datetime applied_at
-        +timestamps
+        +json ai_analysis
+        +evaluate()
+        +shortlist()
+        +scheduleInterview()
     }
+
+    class Notification {
+        +bigint id
+        +bigint user_id
+        +string type
+        +string title
+        +boolean is_read
+        +markAsRead()
+    }
+
+    class CountryTaxRule {
+        +string country_code
+        +decimal tax_threshold
+        +json tax_brackets
+        +calculateTax()
+        +calculateInsurance()
+    }
+
+    Company "1" --> "*" User : employees
+    User "1" --> "*" Attendance
+    User "1" --> "*" LeaveRequest
+    User "1" --> "1" LeaveBalance
+    User "1" --> "*" Task : assigned
+    User "1" --> "*" Document
+    User "1" --> "0..1" EmployeeSalary
+    User "1" --> "*" ChatMessage : sent
+    User "1" --> "*" Notification
+    User "0..1" --> "*" User : manager
+    DocumentFolder "1" --> "*" Document
+    DocumentFolder "0..1" --> "*" DocumentFolder : parent
+    SalaryTemplate "1" --> "*" EmployeeSalary
+    PayrollRun "1" --> "*" Payslip
+    EmployeeSalary "1" --> "*" Payslip
+    CalendarEvent "1" --> "*" User : attendees
+    Company "1" --> "*" Applicant
+    CountryTaxRule "1" --> "*" SalaryTemplate
+    Task "1" --> "*" Task : subtasks
 ```
 
 ---
 
-## 3. Component Design
+# 6. ERD
+# مخطط العلاقات بين الكيانات
 
-### 3.1 Attendance Management Component
-
-```mermaid
-graph TB
-    subgraph "Attendance System"
-        UI[Attendance UI<br/>Livewire Component]
-        Controller[AttendanceController]
-        Model[Attendance Model]
-        Schedule[WorkSchedule Model]
-        Location[WorkLocation Model]
-        Settings[AttendanceSetting Model]
-        
-        UI -->|Check-in/out| Controller
-        Controller -->|Validate| Schedule
-        Controller -->|Verify Location| Location
-        Controller -->|Get Settings| Settings
-        Controller -->|Save| Model
-        Model -->|Calculate Metrics| Model
-        Model -->|Rules Engine| Model
-    end
-    
-    subgraph "Rules Engine"
-        CheckAbsent[Check Absent]
-        CalcLate[Calculate Late]
-        CalcEarly[Calculate Early Leave]
-        CalcOvertime[Calculate Overtime]
-        
-        Model --> CheckAbsent
-        CheckAbsent --> CalcLate
-        CalcLate --> CalcEarly
-        CalcEarly --> CalcOvertime
-    end
-```
-
-### 3.2 Payroll Processing Component
+> **الرسم الكامل المفصل بكل الأعمدة موجود في ملف [ERD.md](./ERD.md)**
 
 ```mermaid
-graph TB
-    subgraph "Payroll System"
-        UI[Payroll UI]
-        Controller[PayrollController]
-        PayrollRun[PayrollRun Model]
-        Payslip[Payslip Model]
-        Salary[EmployeeSalary Model]
-        Transaction[FinancialTransaction Model]
-        Overtime[OvertimeRecord Model]
-        Tax[CountryTaxRule Model]
-        
-        UI -->|Create Run| Controller
-        Controller -->|Initialize| PayrollRun
-        PayrollRun -->|For Each Employee| Salary
-        Salary -->|Get Base| Payslip
-        Transaction -->|Add Income/Deductions| Payslip
-        Overtime -->|Add Overtime| Payslip
-        Tax -->|Calculate Tax| Payslip
-        Payslip -->|Calculate Net| Payslip
-        Payslip -->|Save| PayrollRun
-    end
-    
-    subgraph "Calculation Flow"
-        Basic[Basic Salary]
-        Allow[+ Allowances]
-        OT[+ Overtime]
-        Gross[= Gross Salary]
-        Deduct[- Deductions]
-        TaxCalc[- Tax]
-        Insurance[- Insurance]
-        Net[= Net Salary]
-        
-        Basic --> Allow
-        Allow --> OT
-        OT --> Gross
-        Gross --> Deduct
-        Deduct --> TaxCalc
-        TaxCalc --> Insurance
-        Insurance --> Net
-    end
-```
-
-### 3.3 ATS (Applicant Tracking) Component
-
-```mermaid
-graph TB
-    subgraph "ATS System"
-        Public[Public Career Page]
-        Form[Application Form]
-        Controller[AtsController]
-        Applicant[Applicant Model]
-        Job[N8nJob Model]
-        Webhook[N8n Webhook]
-        AI[AI Analysis Service]
-        
-        Public -->|View Jobs| Job
-        Public -->|Apply| Form
-        Form -->|Submit| Controller
-        Controller -->|Save| Applicant
-        Controller -->|Send Resume| Webhook
-        Webhook -->|Analyze| AI
-        AI -->|Return Score| Webhook
-        Webhook -->|Update| Applicant
-    end
-    
-    subgraph "Candidate Pipeline"
-        New[New]
-        Review[Reviewing]
-        Short[Shortlisted]
-        Interview[Interview]
-        Decision{Decision}
-        Hired[Hired]
-        Rejected[Rejected]
-        
-        New --> Review
-        Review --> Short
-        Short --> Interview
-        Interview --> Decision
-        Decision -->|Accept| Hired
-        Decision -->|Reject| Rejected
-    end
-```
-
-### 3.4 Task Management Component
-
-```mermaid
-graph TB
-    subgraph "Task System"
-        UI[Task UI<br/>Livewire Component]
-        Controller[TaskController]
-        Task[Task Model]
-        Subtask[Subtask Model]
-        TimeLog[TaskTimeLog Model]
-        Comment[TaskComment Model]
-        Attachment[TaskAttachment Model]
-        Extension[TimeExtensionRequest Model]
-        
-        UI -->|CRUD| Controller
-        Controller -->|Manage| Task
-        Task -->|Has| Subtask
-        Task -->|Has| TimeLog
-        Task -->|Has| Comment
-        Task -->|Has| Attachment
-        Task -->|Has| Extension
-    end
-    
-    subgraph "Timer System"
-        Start[Start Timer]
-        Running{Timer Running?}
-        Pause[Pause Timer]
-        Calculate[Calculate Duration]
-        Update[Update Total Time]
-        Check{Time Exceeded?}
-        Alert[Alert User]
-        
-        Start --> Running
-        Running -->|Yes| Pause
-        Pause --> Calculate
-        Calculate --> Update
-        Update --> Check
-        Check -->|Yes| Alert
-    end
-```
-
-### 3.5 Document Management Component
-
-```mermaid
-graph TB
-    subgraph "Document System"
-        UI[Document UI<br/>Livewire Component]
-        Controller[DocumentController]
-        Document[Document Model]
-        Folder[DocumentFolder Model]
-        Access[DocumentAccess Model]
-        Log[DocumentLog Model]
-        OCR[OcrProcessor]
-        Storage[File Storage]
-        
-        UI -->|Browse| Controller
-        Controller -->|List| Folder
-        Controller -->|Manage| Document
-        Document -->|Check| Access
-        Document -->|Store| Storage
-        Document -->|Extract Text| OCR
-        Document -->|Log Action| Log
-    end
-    
-    subgraph "Access Control"
-        User[User Request]
-        CheckPerm{Has Permission?}
-        FolderPerm[Check Folder Permission]
-        DocPerm[Check Document Permission]
-        Allow[Allow Access]
-        Deny[Deny Access]
-        
-        User --> CheckPerm
-        CheckPerm --> FolderPerm
-        FolderPerm --> DocPerm
-        DocPerm -->|Yes| Allow
-        DocPerm -->|No| Deny
-    end
+erDiagram
+    companies ||--o{ users : "has employees"
+    users }o--o| users : "manager_id"
+    users ||--o{ documents : "owns"
+    users ||--o{ document_folders : "owns"
+    document_folders ||--o{ documents : "contains"
+    document_folders }o--o| document_folders : "parent"
+    documents ||--o{ document_access : "has"
+    documents ||--o{ document_logs : "logged"
+    documents }o--o| documents : "versioning"
+    users ||--o{ employee_documents : "has"
+    employee_documents ||--o{ employee_document_access : "has"
+    employee_documents ||--o{ employee_document_logs : "logged"
+    users ||--o{ ocr_history : "uses"
+    users ||--o{ attendances : "records"
+    attendances }o--o| work_locations : "at location"
+    users ||--o{ leave_requests : "requests"
+    users ||--o{ leave_balances : "has balance"
+    users ||--o{ work_schedules : "has schedule"
+    users ||--o{ tasks : "assigned"
+    tasks ||--o{ subtasks : "has"
+    tasks ||--o{ task_comments : "discussed"
+    tasks ||--o{ task_attachments : "attached"
+    tasks ||--o{ task_time_logs : "tracked"
+    tasks ||--o{ time_extension_requests : "extended"
+    users ||--o{ chat_messages : "sends"
+    users ||--o{ notifications : "receives"
+    users ||--o{ calendar_events : "creates"
+    calendar_events ||--o{ calendar_event_user : "attendees"
+    salary_templates ||--o{ salary_allowances : "has"
+    salary_templates ||--o{ salary_deductions : "has"
+    users ||--o{ employee_salaries : "has salary"
+    salary_templates ||--o{ employee_salaries : "based on"
+    employee_salaries ||--o{ employee_allowances : "has"
+    employee_salaries ||--o{ employee_deductions : "has"
+    payroll_runs ||--o{ payslips : "generates"
+    payroll_runs ||--o{ payroll_adjustments : "adjusts"
+    payroll_runs ||--o{ financial_transactions : "includes"
+    payroll_runs ||--o{ overtime_records : "includes"
+    payroll_runs ||--o{ payroll_calculations : "calculates"
+    payslips ||--o{ payslip_approvals : "approved"
+    employee_salaries ||--o{ payslips : "generates"
+    companies ||--o{ applicants : "receives"
+    n8n_candidates ||--o{ n8n_applications : "applies"
+    n8n_jobs ||--o{ n8n_applications : "receives"
+    n8n_applications ||--o{ n8n_ats_evaluations : "evaluated"
+    roles ||--o{ role_has_permissions : "has"
+    permissions ||--o{ role_has_permissions : "assigned"
+    roles ||--o{ model_has_roles : "assigned to"
+    permissions ||--o{ model_has_permissions : "assigned to"
 ```
 
 ---
 
-## 4. Sequence Diagrams
+# 7. Sequence Diagrams
+# مخططات التسلسل
 
-### 4.1 User Login Sequence
+## 7.1 تسجيل مستخدم جديد (Registration with OTP)
 
 ```mermaid
 sequenceDiagram
-    actor User
-    participant Browser
-    participant LoginController
-    participant Auth
-    participant Database
-    participant Session
-    
-    User->>Browser: Enter credentials
-    Browser->>LoginController: POST /login
-    LoginController->>Auth: attempt(credentials)
-    Auth->>Database: SELECT user WHERE email
-    Database-->>Auth: User record
-    Auth->>Auth: verify password
-    alt Password valid
-        Auth->>Session: create session
-        Session-->>Auth: session_id
-        Auth-->>LoginController: authenticated
-        LoginController-->>Browser: redirect /dashboard
-        Browser-->>User: Show dashboard
-    else Password invalid
-        Auth-->>LoginController: failed
-        LoginController-->>Browser: error message
-        Browser-->>User: Show error
+    actor User as 👤 المستخدم
+    participant UI as 🖥️ Registration Page
+    participant Controller as ⚙️ RegisterController
+    participant Company as 🏢 Company Model
+    participant OTP as 🔐 OTP Service
+    participant Mail as 📧 Mail Server
+    participant DB as 🗄️ Database
+
+    User->>UI: إدخال الإيميل + كود الانضمام
+    UI->>Controller: POST /register/send-otp
+    Controller->>Company: البحث عن الشركة بالكود
+    Company->>DB: SELECT WHERE join_code = ?
+    DB-->>Company: ✅ الشركة موجودة
+    Controller->>OTP: إنشاء OTP (6 أرقام، 10 دقائق)
+    OTP->>DB: INSERT INTO otps
+    OTP->>Mail: إرسال OTP بالإيميل
+    Mail-->>User: 📧 OTP Code
+    Controller-->>UI: redirect /register/verify
+
+    User->>UI: إدخال OTP
+    UI->>Controller: POST /register/verify
+    Controller->>OTP: التحقق من OTP
+    OTP->>DB: SELECT WHERE email AND otp AND NOT expired
+    DB-->>OTP: ✅ Valid OTP
+    Controller-->>UI: redirect /register/complete
+
+    User->>UI: إدخال الاسم + كلمة المرور
+    UI->>Controller: POST /register/complete
+    Controller->>DB: INSERT INTO users (company_id = ?)
+    Controller->>Company: INCREMENT employee_count
+    Controller-->>UI: redirect /dashboard ✅
+```
+
+## 7.2 تسجيل الحضور (Check-in with GPS)
+
+```mermaid
+sequenceDiagram
+    actor Emp as 👤 الموظف
+    participant UI as 🖥️ Attendance Page
+    participant Livewire as ⚡ Livewire Component
+    participant Service as 🔧 Attendance Service
+    participant Schedule as 📅 Work Schedule
+    participant Location as 📍 Work Location
+    participant DB as 🗄️ Database
+
+    Emp->>UI: الضغط على تسجيل حضور
+    UI->>Livewire: requestCheckIn()
+    Livewire->>UI: طلب إذن الموقع GPS
+    UI-->>Livewire: latitude, longitude
+    Livewire->>Service: checkIn(user, lat, lng)
+
+    Service->>Location: التحقق من Geo-fence
+    Location->>DB: SELECT work_locations WHERE is_active
+    DB-->>Location: قائمة المواقع + radius
+    Location-->>Service: ✅ داخل النطاق
+
+    Service->>Schedule: الحصول على جدول العمل
+    Schedule->>DB: SELECT work_schedules WHERE user_id AND day
+    DB-->>Schedule: start_time = 09:00
+
+    Service->>Service: حساب التأخير
+    Note over Service: check_in > 09:15 = متأخر
+
+    Service->>DB: INSERT INTO attendances
+    Service-->>Livewire: ✅ تم تسجيل الحضور
+    Livewire-->>UI: تحديث الواجهة
+    UI-->>Emp: ✅ تم التسجيل 09:05 AM
+```
+
+## 7.3 معالجة الرواتب (Payroll Processing)
+
+```mermaid
+sequenceDiagram
+    actor HR as 👔 HR Manager
+    participant UI as 🖥️ Payroll Page
+    participant Controller as ⚙️ PayrollController
+    participant Engine as 💰 Payroll Engine
+    participant TaxService as 🏛️ Tax Service
+    participant AttService as ⏰ Attendance Service
+    participant DB as 🗄️ Database
+
+    HR->>UI: إنشاء دورة رواتب جديدة
+    UI->>Controller: POST /payroll/runs
+    Controller->>DB: INSERT payroll_runs (status=draft)
+
+    HR->>UI: حساب الرواتب
+    UI->>Controller: POST /payroll/runs/calculate
+
+    loop لكل موظف في الشركة
+        Controller->>Engine: calculateForEmployee(user)
+        Engine->>DB: SELECT employee_salaries
+        Engine->>Engine: Gross = Basic + Allowances
+
+        Engine->>AttService: getAttendanceReport(user, period)
+        AttService-->>Engine: working_days, absent_days, late_days
+
+        Engine->>Engine: حساب خصومات الحضور
+
+        Engine->>TaxService: calculateTax(gross, country_code)
+        TaxService->>DB: SELECT country_tax_rules
+        TaxService-->>Engine: income_tax
+
+        Engine->>TaxService: calculateInsurance(basic)
+        TaxService-->>Engine: social_insurance
+
+        Engine->>Engine: Net = Gross - Tax - Insurance - Deductions
+        Engine->>DB: INSERT payslips
     end
+
+    Controller->>DB: UPDATE payroll_runs SET status=processing
+    Controller-->>UI: ✅ تم الحساب
+
+    HR->>UI: اعتماد الرواتب
+    Controller->>DB: UPDATE payroll_runs SET status=approved
 ```
 
-### 4.2 Attendance Check-in Sequence
+## 7.4 التقدم لوظيفة مع تقييم AI
 
 ```mermaid
 sequenceDiagram
-    actor Employee
-    participant UI as Livewire UI
-    participant Controller
-    participant GPS
-    participant Attendance
-    participant WorkSchedule
-    participant Database
-    
-    Employee->>UI: Click Check-in
-    UI->>GPS: Request location
-    GPS-->>UI: Coordinates
-    UI->>Controller: checkIn(user_id, coordinates)
-    Controller->>WorkSchedule: getSchedule(user_id, today)
-    WorkSchedule-->>Controller: Schedule data
-    Controller->>Attendance: create(data)
-    Attendance->>Attendance: calculateMetrics()
-    Attendance->>Database: save()
-    Database-->>Attendance: saved
-    Attendance-->>Controller: attendance record
-    Controller-->>UI: success
-    UI-->>Employee: Check-in successful
+    actor Candidate as 👤 المتقدم
+    participant Portal as 🌐 Career Portal
+    participant Controller as ⚙️ ATS Controller
+    participant N8n as 🤖 N8n Automation
+    participant AI as 🧠 AI Model
+    participant DB as 🗄️ Database
+    actor HR as 👔 HR
+
+    Candidate->>Portal: تعبئة نموذج التقديم + رفع CV
+    Portal->>Controller: POST /careers/apply
+    Controller->>DB: INSERT INTO applicants (status=new)
+    Controller-->>Portal: ✅ تم التقديم بنجاح
+
+    Controller->>N8n: Webhook: New Application
+    N8n->>N8n: استخراج نص CV
+    N8n->>DB: INSERT INTO n8n_candidates
+    N8n->>DB: INSERT INTO n8n_applications
+
+    N8n->>AI: تحليل CV مقابل متطلبات الوظيفة
+    AI-->>N8n: scores + recommendation
+
+    N8n->>DB: INSERT INTO n8n_ats_evaluations
+    N8n->>DB: UPDATE applicants SET ai_score, status=reviewing
+
+    HR->>DB: عرض المتقدمين مرتبين حسب AI Score
+    HR->>DB: UPDATE applicants SET status=shortlisted
+    HR->>Candidate: 📧 دعوة للمقابلة
 ```
 
-### 4.3 Payroll Processing Sequence
+## 7.5 الدردشة الفورية (Real-time Chat)
 
 ```mermaid
 sequenceDiagram
-    actor HR
-    participant UI
-    participant Controller
-    participant PayrollRun
-    participant Employee
-    participant Salary
-    participant Transaction
-    participant Overtime
-    participant Tax
-    participant Payslip
-    participant Email
-    
-    HR->>UI: Create Payroll Run
-    UI->>Controller: createPayrollRun(month)
-    Controller->>PayrollRun: create(month)
-    PayrollRun->>Employee: getAll()
-    loop For each employee
-        PayrollRun->>Salary: getSalary(employee)
-        PayrollRun->>Transaction: getTransactions(employee, month)
-        PayrollRun->>Overtime: getOvertime(employee, month)
-        PayrollRun->>Tax: calculateTax(gross)
-        PayrollRun->>Payslip: create(employee, calculations)
-        Payslip->>Email: queue(payslip)
-    end
-    PayrollRun-->>Controller: completed
-    Controller-->>UI: success
-    UI-->>HR: Payroll processed
+    actor Sender as 👤 المرسل
+    participant UI_S as 🖥️ Sender Chat
+    participant Livewire as ⚡ Livewire
+    participant Event as 📡 MessageSent Event
+    participant Reverb as 📡 Laravel Reverb
+    participant UI_R as 🖥️ Receiver Chat
+    actor Receiver as 👤 المستقبل
+    participant DB as 🗄️ Database
+
+    Sender->>UI_S: إرسال رسالة
+    UI_S->>Livewire: sendMessage(receiver_id, text)
+    Livewire->>DB: INSERT INTO chat_messages
+    Livewire->>Event: dispatch MessageSent
+    Event->>Reverb: broadcast on private channel
+    Livewire-->>UI_S: ✅ تم الإرسال ✓
+
+    Reverb->>UI_R: WebSocket Push
+    UI_R->>UI_R: عرض الرسالة + صوت 🔔
+    UI_R-->>Receiver: 💬 رسالة جديدة
+
+    Receiver->>UI_R: فتح المحادثة
+    UI_R->>DB: UPDATE chat_messages SET is_read=true
+    UI_R->>Event: dispatch MessageRead
+    Event->>Reverb: broadcast read receipt
+    Reverb->>UI_S: ✓✓ مقروءة
 ```
 
-### 4.4 Job Application with AI Analysis Sequence
+## 7.6 طلب إجازة والموافقة
 
 ```mermaid
 sequenceDiagram
-    actor Candidate
-    participant CareerPage
-    participant Controller
-    participant Applicant
-    participant Storage
-    participant N8n
-    participant AI
-    participant Database
-    
-    Candidate->>CareerPage: Fill application
-    Candidate->>CareerPage: Upload resume
-    CareerPage->>Controller: submitApplication(data, file)
-    Controller->>Storage: store(resume)
-    Storage-->>Controller: file_path
-    Controller->>Applicant: create(data)
-    Applicant->>Database: save()
-    Controller->>N8n: POST /webhook (applicant_data)
-    N8n->>AI: analyze(resume)
-    AI-->>N8n: scores
-    N8n->>Controller: POST /callback (scores)
-    Controller->>Applicant: update(scores)
-    Applicant->>Database: save()
-    Controller-->>CareerPage: success
-    CareerPage-->>Candidate: Application submitted
-```
+    actor Emp as 👤 الموظف
+    participant UI as 🖥️ Leave Page
+    participant Controller as ⚙️ Leave Controller
+    participant Balance as 📊 Leave Balance
+    participant DB as 🗄️ Database
+    participant Notif as 🔔 Notification
+    actor HR as 👔 HR
 
-### 4.5 Task Timer Sequence
+    Emp->>UI: تعبئة طلب إجازة
+    UI->>Controller: POST /leaves
+    Controller->>Balance: checkBalance(user, type, days)
+    Balance->>DB: SELECT leave_balances
+    Balance-->>Controller: ✅ رصيد كافي
 
-```mermaid
-sequenceDiagram
-    actor Employee
-    participant UI
-    participant Task
-    participant TimeLog
-    participant Database
-    
-    Employee->>UI: Click Start Timer
-    UI->>Task: startTimer(user_id)
-    Task->>Task: Check if already running
-    alt Not running
-        Task->>Task: Set timer_running = true
-        Task->>Task: Set timer_started_at = now
-        Task->>TimeLog: create(task_id, user_id, started_at)
-        Task->>Database: save()
-        Database-->>Task: saved
-        Task-->>UI: Timer started
-        UI-->>Employee: Timer running
-    else Already running
-        Task-->>UI: Already running
-        UI-->>Employee: Timer already active
-    end
-    
-    Note over Employee,Database: Later...
-    
-    Employee->>UI: Click Pause Timer
-    UI->>Task: pauseTimer()
-    Task->>Task: Calculate duration
-    Task->>Task: Add to total_time_seconds
-    Task->>Task: Set timer_running = false
-    Task->>TimeLog: update(ended_at, duration)
-    Task->>Database: save()
-    Database-->>Task: saved
-    Task-->>UI: Timer paused
-    UI-->>Employee: Timer stopped
+    Controller->>DB: INSERT leave_requests (status=pending)
+    Controller->>Notif: إشعار HR
+    Notif-->>HR: 🔔 طلب إجازة جديد
+
+    HR->>Controller: POST /leaves/approve
+    Controller->>DB: UPDATE leave_requests SET status=approved
+    Controller->>Balance: deductLeave(user, type, days)
+    Balance->>DB: UPDATE leave_balances
+    Controller->>Notif: إشعار الموظف
+    Notif-->>Emp: ✅ تمت الموافقة
 ```
 
 ---
 
-## 5. State Diagrams
+# 8. State Diagrams
+# مخططات الحالة
 
-### 5.1 Task Status State Diagram
+## 8.1 حالات طلب الإجازة
 
 ```mermaid
 stateDiagram-v2
-    [*] --> ToDo: Create Task
-    
-    ToDo --> InProgress: Start Work
-    InProgress --> Review: Submit for Review
-    Review --> InProgress: Request Changes
-    Review --> Done: Approve
-    InProgress --> Done: Complete
-    
-    ToDo --> Cancelled: Cancel
-    InProgress --> Cancelled: Cancel
-    Review --> Cancelled: Cancel
-    
+    [*] --> Pending : الموظف يقدم الطلب
+    Pending --> Approved : HR يوافق
+    Pending --> Rejected : HR يرفض
+    Approved --> [*] : خصم من الرصيد
+    Rejected --> [*] : إشعار الموظف
+
+    note right of Pending
+        إشعار HR
+        في انتظار المراجعة
+    end note
+
+    note right of Approved
+        خصم أيام من الرصيد
+        تسجيل on_leave في الحضور
+    end note
+```
+
+## 8.2 حالات المهمة
+
+```mermaid
+stateDiagram-v2
+    [*] --> Todo : إنشاء مهمة جديدة
+    Todo --> InProgress : بدء العمل
+    InProgress --> Review : إرسال للمراجعة
+    InProgress --> Todo : إعادة فتح
+    Review --> Done : الموافقة
+    Review --> InProgress : طلب تعديلات
     Done --> [*]
+    InProgress --> Cancelled : إلغاء
+    Todo --> Cancelled : إلغاء
     Cancelled --> [*]
-    
-    note right of InProgress
-        Timer can be running
-        Time tracking active
-    end note
-    
-    note right of Done
-        Timer auto-stops
-        Calculate final metrics
-    end note
 ```
 
-### 5.2 Applicant Status State Diagram
+## 8.3 حالات المتقدم للوظيفة (ATS)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> New: Submit Application
-    
-    New --> Reviewing: HR Reviews
-    Reviewing --> Shortlisted: Pass Initial Review
-    Reviewing --> Rejected: Fail Review
-    
-    Shortlisted --> Interview: Schedule Interview
-    Interview --> Hired: Pass Interview
-    Interview --> Rejected: Fail Interview
-    Interview --> Reviewing: Need More Review
-    
+    [*] --> New : تقديم طلب
+    New --> Reviewing : بدء المراجعة + AI
+    Reviewing --> Shortlisted : اختيار أولي
+    Reviewing --> Rejected : رفض
+    Shortlisted --> Interview : جدولة مقابلة
+    Interview --> Hired : قبول
+    Interview --> Rejected : رفض بعد المقابلة
     Hired --> [*]
     Rejected --> [*]
-    
-    note right of New
-        AI analysis triggered
-        Ranking score calculated
-    end note
-    
-    note right of Shortlisted
-        Top candidates
-        Ready for interview
-    end note
 ```
 
-### 5.3 Payroll Run Status State Diagram
+## 8.4 حالات دورة الرواتب
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Draft: Create Payroll Run
-    
-    Draft --> Draft: Add/Edit Payslips
-    Draft --> Approved: HR Approves
-    Draft --> Cancelled: Cancel
-    
-    Approved --> Paid: Process Payment
-    Approved --> Draft: Revert to Draft
-    
+    [*] --> Draft : إنشاء دورة جديدة
+    Draft --> Processing : بدء الحساب
+    Processing --> Draft : خطأ في الحساب
+    Processing --> Approved : HR يعتمد
+    Approved --> Paid : تم الدفع
     Paid --> [*]
-    Cancelled --> [*]
-    
-    note right of Draft
-        Payslips can be modified
-        Calculations can be adjusted
-    end note
-    
-    note right of Approved
-        Payslips locked
-        Ready for payment
-    end note
-    
-    note right of Paid
-        Payment completed
-        Payslips sent to employees
+
+    note right of Processing
+        حساب الإجمالي
+        حساب الضرائب 7 دول
+        حساب التأمينات
+        خصم التأخير والغياب
+        إنشاء كشوف الرواتب
     end note
 ```
 
-### 5.4 Document Access State Diagram
+## 8.5 حالات المستند
 
 ```mermaid
 stateDiagram-v2
-    [*] --> CheckPermission: User Requests Document
-    
-    CheckPermission --> CheckFolder: Has Document Permission?
-    CheckFolder --> CheckInherit: Has Folder Permission?
-    CheckInherit --> GrantAccess: Permission Found
-    CheckInherit --> DenyAccess: No Permission
-    
-    GrantAccess --> LogAccess: Log Action
-    LogAccess --> ReturnDocument: Return Document
-    ReturnDocument --> [*]
-    
-    DenyAccess --> LogDenial: Log Denial
-    LogDenial --> Return403: Return 403 Error
-    Return403 --> [*]
-    
-    note right of CheckPermission
-        Check document-level permissions first
-    end note
-    
-    note right of CheckFolder
-        Check folder-level permissions
-        Permissions can be inherited
-    end note
+    [*] --> Pending : رفع مستند جديد
+    Pending --> Approved : HR يوافق
+    Pending --> Rejected : HR يرفض
+    Approved --> Expired : تاريخ الانتهاء مر
+    Expired --> Pending : تجديد المستند
+    Rejected --> Pending : إعادة الرفع
 ```
 
-### 5.5 Attendance Calculation State Diagram
+## 8.6 حالات الحضور اليومي
 
 ```mermaid
 stateDiagram-v2
-    [*] --> CheckIn: Employee Checks In
-    
-    CheckIn --> GetSchedule: Get Work Schedule
-    GetSchedule --> CheckAbsent: Has Check-in?
-    
-    CheckAbsent --> MarkAbsent: No Check-in
-    CheckAbsent --> CalculateLate: Has Check-in
-    
-    CalculateLate --> CheckGrace: Compare with Start Time
-    CheckGrace --> MarkLate: After Grace Period
-    CheckGrace --> MarkOnTime: Within Grace Period
-    
-    MarkLate --> WaitCheckout
-    MarkOnTime --> WaitCheckout
-    MarkAbsent --> [*]
-    
-    WaitCheckout --> CheckOut: Employee Checks Out
-    CheckOut --> CalculateEarly: Compare with End Time
-    CalculateEarly --> MarkEarlyLeave: Before End Time
-    CalculateEarly --> CalculateOvertime: After End Time
-    
-    MarkEarlyLeave --> CalculateTotal
-    CalculateOvertime --> CalculateTotal
-    
-    CalculateTotal --> SaveRecord: Calculate Total Hours
-    SaveRecord --> [*]
-    
-    note right of CheckGrace
-        Grace period default: 15 minutes
-        Configurable per company
-    end note
-    
-    note right of CalculateOvertime
-        Overtime = Total Hours - Expected Hours
-    end note
+    [*] --> NoRecord : بداية اليوم
+    NoRecord --> Present : تسجيل حضور في الوقت
+    NoRecord --> Late : تسجيل حضور متأخر
+    NoRecord --> Absent : لم يسجل حضور
+    NoRecord --> OnLeave : إجازة معتمدة
+
+    Present --> HalfDay : انصراف بعد 4h وقبل 8h
+    Present --> FullDay : انصراف بعد 8h+
+    Late --> HalfDay : انصراف بعد 4h وقبل 8h
+    Late --> FullDay : انصراف بعد 8h+
+
+    HalfDay --> [*]
+    FullDay --> [*]
+    Absent --> [*]
+    OnLeave --> [*]
 ```
 
 ---
 
-## 6. Deployment Architecture
+# 9. Activity Diagrams
+# مخططات النشاط
 
-### 6.1 Production Deployment Diagram
+## 9.1 عملية التسجيل الكاملة
 
 ```mermaid
-graph TB
-    subgraph "Client Devices"
-        Desktop[Desktop Browser]
-        Mobile[Mobile Browser]
-    end
-    
-    subgraph "CDN Layer"
-        CDN[CloudFlare CDN]
-    end
-    
-    subgraph "Load Balancer"
-        LB[Nginx Load Balancer]
-    end
-    
-    subgraph "Application Servers"
-        App1[Laravel App Server 1]
-        App2[Laravel App Server 2]
-        App3[Laravel App Server 3]
-    end
-    
-    subgraph "WebSocket Server"
-        Reverb[Laravel Reverb Server]
-    end
-    
-    subgraph "Queue Workers"
-        Worker1[Queue Worker 1]
-        Worker2[Queue Worker 2]
-    end
-    
-    subgraph "Database Cluster"
-        DBMaster[(MySQL Master)]
-        DBSlave1[(MySQL Slave 1)]
-        DBSlave2[(MySQL Slave 2)]
-    end
-    
-    subgraph "Cache Layer"
-        Redis[(Redis Cache)]
-    end
-    
-    subgraph "File Storage"
-        S3[AWS S3 Bucket]
-    end
-    
-    subgraph "External Services"
-        N8n[N8n Automation]
-        SMTP[Email Service]
-    end
-    
-    Desktop --> CDN
-    Mobile --> CDN
-    CDN --> LB
-    LB --> App1
-    LB --> App2
-    LB --> App3
-    
-    App1 --> DBMaster
-    App2 --> DBMaster
-    App3 --> DBMaster
-    
-    App1 --> DBSlave1
-    App2 --> DBSlave2
-    App3 --> DBSlave1
-    
-    App1 --> Redis
-    App2 --> Redis
-    App3 --> Redis
-    
-    App1 --> S3
-    App2 --> S3
-    App3 --> S3
-    
-    App1 --> Reverb
-    App2 --> Reverb
-    App3 --> Reverb
-    
-    Worker1 --> DBMaster
-    Worker2 --> DBMaster
-    Worker1 --> S3
-    Worker2 --> S3
-    
-    App1 --> N8n
-    Worker1 --> SMTP
-    Worker2 --> SMTP
-    
-    DBMaster -.Replication.-> DBSlave1
-    DBMaster -.Replication.-> DBSlave2
+flowchart TD
+    Start([بداية التسجيل]) --> Step1["إدخال الإيميل + كود الانضمام"]
+    Step1 --> Check1{كود صحيح؟}
+    Check1 -->|لا| Error1["كود غير صحيح"]
+    Error1 --> Step1
+    Check1 -->|نعم| Check2{الإيميل مسجل؟}
+    Check2 -->|نعم| Error2["الإيميل موجود"]
+    Error2 --> Step1
+    Check2 -->|لا| SendOTP["إرسال OTP"]
+    SendOTP --> Step2["إدخال OTP"]
+    Step2 --> Check3{OTP صحيح؟}
+    Check3 -->|لا| Check4{محاولات < 3؟}
+    Check4 -->|نعم| Step2
+    Check4 -->|لا| Error3["كثرة المحاولات"]
+    Error3 --> Step1
+    Check3 -->|نعم| Step3["إكمال البيانات"]
+    Step3 --> CreateUser["إنشاء الحساب"]
+    CreateUser --> LinkCompany["ربط بالشركة"]
+    LinkCompany --> AssignRole["تعيين دور employee"]
+    AssignRole --> CreateBalance["إنشاء رصيد إجازات"]
+    CreateBalance --> Dashboard([لوحة التحكم ✅])
 ```
 
-### 6.2 Development Environment
+## 9.2 عملية حساب الراتب الشهري
 
 ```mermaid
-graph TB
-    subgraph "Developer Machine"
-        Code[Source Code]
-        Composer[Composer]
-        NPM[NPM]
-        Artisan[Artisan CLI]
-    end
-    
-    subgraph "Local Services"
-        LocalDB[(MySQL Local)]
-        LocalRedis[(Redis Local)]
-        LocalMail[Mailhog]
-    end
-    
-    subgraph "Development Server"
-        DevServer[php artisan serve]
-        Vite[Vite Dev Server]
-        Queue[Queue Worker]
-    end
-    
-    Code --> Composer
-    Code --> NPM
-    Composer --> DevServer
-    NPM --> Vite
-    
-    DevServer --> LocalDB
-    DevServer --> LocalRedis
-    DevServer --> LocalMail
-    
-    Artisan --> LocalDB
-    Queue --> LocalDB
-```
+flowchart TD
+    Start([بداية حساب الراتب]) --> GetSalary["جلب بيانات الراتب"]
+    GetSalary --> GetAllowances["جمع البدلات"]
+    GetAllowances --> CalcGross["Gross = الأساسي + البدلات"]
 
-### 6.3 CI/CD Pipeline
+    CalcGross --> GetAttendance["جلب تقرير الحضور"]
+    GetAttendance --> CheckAbsent{أيام غياب؟}
+    CheckAbsent -->|نعم| DeductAbsent["خصم الغياب"]
+    CheckAbsent -->|لا| CheckLate{أيام تأخير؟}
+    DeductAbsent --> CheckLate
+    CheckLate -->|نعم| DeductLate["خصم التأخير"]
+    CheckLate -->|لا| CheckOT{وقت إضافي؟}
+    DeductLate --> CheckOT
+    CheckOT -->|نعم| AddOT["إضافة بدل الوقت الإضافي"]
+    CheckOT -->|لا| GetTransactions
+    AddOT --> GetTransactions
 
-```mermaid
-graph LR
-    subgraph "Development"
-        Dev[Developer]
-        Git[Git Repository]
-    end
-    
-    subgraph "CI/CD Pipeline"
-        Trigger[Webhook Trigger]
-        Test[Run Tests]
-        Build[Build Assets]
-        Deploy[Deploy]
-    end
-    
-    subgraph "Staging"
-        StagingServer[Staging Server]
-    end
-    
-    subgraph "Production"
-        ProdServer[Production Server]
-    end
-    
-    Dev -->|Push Code| Git
-    Git -->|Trigger| Trigger
-    Trigger --> Test
-    Test -->|Pass| Build
-    Build --> Deploy
-    Deploy -->|Auto| StagingServer
-    StagingServer -->|Manual Approval| ProdServer
+    GetTransactions["جلب المعاملات المالية"]
+    GetTransactions --> AddBonuses["إضافة المكافآت"]
+    AddBonuses --> SubPenalties["خصم الجزاءات"]
+
+    SubPenalties --> GetCountry["تحديد الدولة"]
+    GetCountry --> CalcTax["حساب ضريبة الدخل"]
+    CalcTax --> CalcInsurance["حساب التأمينات"]
+    CalcInsurance --> CalcDeductions["حساب الخصومات"]
+    CalcDeductions --> CalcNet["Net = Gross - Tax - Insurance - Deductions"]
+    CalcNet --> GeneratePayslip["إنشاء كشف الراتب"]
+    GeneratePayslip --> Done([تم ✅])
 ```
 
 ---
 
-## Document End
+# 10. Data Flow Diagram
+# مخطط تدفق البيانات
 
-**Note**: All Mermaid diagrams in this document can be rendered using any Mermaid-compatible viewer or editor. Copy the code blocks and paste them into:
-- Mermaid Live Editor: https://mermaid.live
-- GitHub (supports Mermaid in markdown)
-- VS Code with Mermaid extension
-- Any documentation tool that supports Mermaid
+```mermaid
+flowchart LR
+    subgraph Users["👥 المستخدمون"]
+        Employee["👤 موظف"]
+        HR_User["👔 HR"]
+        Admin_User["🔑 Admin"]
+        Applicant_User["📝 متقدم"]
+    end
+
+    subgraph System["⚙️ HR Genie System"]
+        Auth_Process["🔐 المصادقة"]
+        Attendance_Process["⏰ الحضور"]
+        Payroll_Process["💰 الرواتب"]
+        ATS_Process["🎯 التوظيف"]
+        Doc_Process["📄 المستندات"]
+        Task_Process["✅ المهام"]
+        Comm_Process["💬 التواصل"]
+    end
+
+    subgraph DataStores["🗄️ مخازن البيانات"]
+        DB[(MySQL Database)]
+        Files[(File Storage)]
+        VectorDB[(FAISS Vector Store)]
+    end
+
+    subgraph ExternalSystems["🌍 أنظمة خارجية"]
+        N8n_Ext["🤖 N8n AI"]
+        Reverb_Ext["📡 Reverb WebSocket"]
+        Mail_Ext["📧 Mail Server"]
+        HF_Ext["🧠 HuggingFace Chatbot"]
+    end
+
+    Employee --> Auth_Process
+    Employee --> Attendance_Process
+    Employee --> Doc_Process
+    Employee --> Task_Process
+    Employee --> Comm_Process
+
+    HR_User --> Payroll_Process
+    HR_User --> ATS_Process
+    HR_User --> Attendance_Process
+
+    Admin_User --> Auth_Process
+    Applicant_User --> ATS_Process
+
+    Auth_Process --> DB
+    Attendance_Process --> DB
+    Payroll_Process --> DB
+    ATS_Process --> DB
+    Doc_Process --> DB
+    Doc_Process --> Files
+    Task_Process --> DB
+    Comm_Process --> DB
+
+    ATS_Process --> N8n_Ext
+    Comm_Process --> Reverb_Ext
+    Auth_Process --> Mail_Ext
+    Comm_Process --> HF_Ext
+    HF_Ext --> VectorDB
+```
+
+---
+
+> **📌 ملاحظة**: لعرض أي رسم من الرسومات:
+> 1. انسخ كود Mermaid (بين ` ```mermaid ` و ` ``` `)
+> 2. الصقه في [mermaid.live](https://mermaid.live/) أو [mermaidchart.com](https://www.mermaidchart.com/)
+> 3. يمكنك تصدير الصورة بصيغة PNG أو SVG

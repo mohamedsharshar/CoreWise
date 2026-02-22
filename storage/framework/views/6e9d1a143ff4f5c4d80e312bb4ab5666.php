@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <title>HR Genie - نظام إدارة الموارد البشرية الذكي | حلول HR متكاملة في مصر</title>
     
     <!-- SEO Meta Tags -->
@@ -54,9 +55,14 @@
     <link type="text/plain" rel="author" href="<?php echo e(asset('humans.txt')); ?>">
     
     <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="<?php echo e(asset('favicon.ico')); ?>">
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(file_exists(public_path('images/logo.svg'))): ?>
     <link rel="icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>">
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(file_exists(public_path('images/apple-touch-icon.png'))): ?>
     <link rel="apple-touch-icon" href="<?php echo e(asset('images/apple-touch-icon.png')); ?>">
-    <link rel="manifest" href="<?php echo e(asset('manifest.json')); ?>">
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -70,9 +76,6 @@
     <link rel="dns-prefetch" href="https://cdn.prod.website-files.com">
     <link rel="dns-prefetch" href="https://ux4x.com">
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
     <!-- Vite Assets -->
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
 
@@ -84,40 +87,6 @@
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Almarai', 'sans-serif'],
-                        handwriting: ['Aref Ruqaa', 'serif'],
-                    },
-                    colors: {
-                        primary: '#00838f',
-                        'primary-dark': '#00565e',
-                    },
-                    animation: {
-                        'float': 'float 6s ease-in-out infinite',
-                        'float-delayed': 'float 6s ease-in-out 3s infinite',
-                        'blob': 'blob 7s infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-20px)' },
-                        },
-                        blob: {
-                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
-                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
-                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
-                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
     <style>
         body {
             font-family: "Almarai", sans-serif;
@@ -470,7 +439,7 @@
                 
                 <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 auto-rows-[280px]">
                     
-                    <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 row-span-2 bg-[#155e75] rounded-[2.5rem] p-10 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" onclick="openFeatureModal('payroll')">
+                    <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 row-span-2 bg-gradient-to-br from-[#0f766e] to-[#14b8a6] rounded-[2.5rem] p-10 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" onclick="openFeatureModal('payroll')">
                         <div class="absolute -right-20 -top-20 w-64 h-64 bg-white/5 rounded-full blur-3xl group-hover:bg-white/10 transition-colors"></div>
                         <div>
                             <div class="bento-icon-wrapper w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-3xl mb-8 border border-white/10">
@@ -485,44 +454,44 @@
                     </div>
 
                     
-                    <div class="bento-card col-span-1 lg:col-span-1 row-span-1 bg-[#5c6ac4] rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" onclick="openFeatureModal('time')">
+                    <div class="bento-card col-span-1 lg:col-span-1 row-span-1 bg-gradient-to-br from-[#1e40af] to-[#3b82f6] rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" onclick="openFeatureModal('time')">
                         <div>
                             <div class="bento-icon-wrapper w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl mb-4">
-                                <i class="fa-regular fa-clock text-indigo-200"></i>
+                                <i class="fa-regular fa-clock text-blue-200"></i>
                             </div>
                             <h3 class="text-2xl font-bold mb-2"><?php echo e(__('home.features.time.title')); ?></h3>
-                            <p class="text-indigo-100/80 text-sm line-clamp-2"><?php echo e(__('home.features.time.description')); ?></p>
+                            <p class="text-blue-100/80 text-sm line-clamp-2"><?php echo e(__('home.features.time.description')); ?></p>
                         </div>
                         <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> absolute bottom-8 <?php echo e(app()->getLocale() == 'ar' ? 'right-8' : 'left-8'); ?> text-white/50 group-hover:text-white group-hover:<?php echo e(app()->getLocale() == 'ar' ? 'translate-x-2' : '-translate-x-2'); ?> transition-all text-xl"></i>
                     </div>
 
                     
-                    <div class="bento-card col-span-1 lg:col-span-1 row-span-1 bg-[#1e3a8a] rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" onclick="openFeatureModal('employee')">
+                    <div class="bento-card col-span-1 lg:col-span-1 row-span-1 bg-gradient-to-br from-[#4338ca] to-[#6366f1] rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-between group cursor-pointer" onclick="openFeatureModal('employee')">
                         <div>
                             <div class="bento-icon-wrapper w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl mb-4">
-                                <i class="fa-solid fa-users text-blue-200"></i>
+                                <i class="fa-solid fa-users text-indigo-200"></i>
                             </div>
                             <h3 class="text-2xl font-bold mb-2"><?php echo e(__('home.features.employee.title')); ?></h3>
-                            <p class="text-blue-100/80 text-sm line-clamp-2"><?php echo e(__('home.features.employee.description')); ?></p>
+                            <p class="text-indigo-100/80 text-sm line-clamp-2"><?php echo e(__('home.features.employee.description')); ?></p>
                         </div>
                         <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> absolute bottom-8 <?php echo e(app()->getLocale() == 'ar' ? 'right-8' : 'left-8'); ?> text-white/50 group-hover:text-white group-hover:<?php echo e(app()->getLocale() == 'ar' ? 'translate-x-2' : '-translate-x-2'); ?> transition-all text-xl"></i>
                     </div>
 
                     
-                    <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 row-span-1 bg-[#DEFBFD] rounded-[2.5rem] p-8 relative overflow-hidden flex flex-row items-center justify-between group cursor-pointer" onclick="openFeatureModal('recruitment')">
+                    <div class="bento-card col-span-1 md:col-span-2 lg:col-span-2 row-span-1 bg-gradient-to-br from-[#06b6d4] to-[#67e8f9] rounded-[2.5rem] p-8 relative overflow-hidden flex flex-row items-center justify-between group cursor-pointer" onclick="openFeatureModal('recruitment')">
                         <div class="max-w-[60%]">
-                            <div class="bento-icon-wrapper w-14 h-14 bg-[#155E75] rounded-2xl flex items-center justify-center text-2xl mb-4 shadow-lg shadow-[#155E75]/30">
+                            <div class="bento-icon-wrapper w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center text-2xl mb-4 shadow-lg shadow-cyan-900/30">
                                 <i class="fa-solid fa-user-plus text-white"></i>
                             </div>
-                            <h3 class="text-2xl font-bold text-[#155E75] mb-2"><?php echo e(__('home.features.recruitment.title')); ?></h3>
-                            <p class="text-[#155E75]/70 text-sm"><?php echo e(__('home.features.recruitment.description')); ?></p>
+                            <h3 class="text-2xl font-bold text-white mb-2"><?php echo e(__('home.features.recruitment.title')); ?></h3>
+                            <p class="text-white/80 text-sm"><?php echo e(__('home.features.recruitment.description')); ?></p>
                         </div>
-                        <div class="w-32 h-32 bg-white rounded-full opacity-50 absolute <?php echo e(app()->getLocale() == 'ar' ? '-right-10' : '-left-10'); ?> -bottom-10 group-hover:scale-110 transition-transform"></div>
-                        <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> absolute bottom-8 <?php echo e(app()->getLocale() == 'ar' ? 'right-8' : 'left-8'); ?> text-[#155E75]/50 group-hover:text-[#155E75] group-hover:<?php echo e(app()->getLocale() == 'ar' ? 'translate-x-2' : '-translate-x-2'); ?> transition-all text-xl relative z-10"></i>
+                        <div class="w-32 h-32 bg-white rounded-full opacity-20 absolute <?php echo e(app()->getLocale() == 'ar' ? '-right-10' : '-left-10'); ?> -bottom-10 group-hover:scale-110 transition-transform"></div>
+                        <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> absolute bottom-8 <?php echo e(app()->getLocale() == 'ar' ? 'right-8' : 'left-8'); ?> text-white/60 group-hover:text-white group-hover:<?php echo e(app()->getLocale() == 'ar' ? 'translate-x-2' : '-translate-x-2'); ?> transition-all text-xl relative z-10"></i>
                     </div>
 
                     
-                    <div class="bento-card col-span-1 md:col-span-1 lg:col-span-2 row-span-1 bg-[#9333ea] rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-center group cursor-pointer pattern-bg" onclick="openFeatureModal('reports')">
+                    <div class="bento-card col-span-1 md:col-span-1 lg:col-span-2 row-span-1 bg-gradient-to-br from-[#7c3aed] to-[#a78bfa] rounded-[2.5rem] p-8 relative overflow-hidden text-white flex flex-col justify-center group cursor-pointer pattern-bg" onclick="openFeatureModal('reports')"></div>
                         <div class="relative z-10 flex items-center justify-between">
                             <div>
                                 <div class="bento-icon-wrapper w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl mb-4 backdrop-blur-md">
@@ -656,8 +625,8 @@
                 </div>
             </div>
         </section>
-    </div>
-
+    
+    <div id="featureModal" class="fixed inset-0 bg-slate-900/60 z-[100] backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
     
     <div id="featureModal" class="fixed inset-0 bg-slate-900/60 z-[100] backdrop-blur-sm items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
         
@@ -690,6 +659,83 @@
     </div>
 
     
+    <footer class="bg-[#0B1A1E] text-slate-300 pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-4">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+                
+                <div class="lg:col-span-2">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <span class="font-black text-2xl tracking-tight text-white">HR <span class="text-primary">Genie</span></span>
+                    </div>
+                    <p class="text-slate-400 leading-relaxed mb-8 max-w-sm text-sm">منصة الموارد البشرية المتكاملة التي تضع راحة فريقك ونمو شركتك في المقام الأول. مصممة لتتوافق مع قوانين العمل في الشرق الأوسط وشمال أفريقيا.</p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-white transition-all text-slate-400">
+                            <i class="fa-brands fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-white transition-all text-slate-400">
+                            <i class="fa-brands fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-white transition-all text-slate-400">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-white transition-all text-slate-400">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                    </div>
+                </div>
+
+                
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">المنتج</h4>
+                    <ul class="space-y-4 text-sm font-medium">
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> إدارة الرواتب</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> الحضور والانصراف</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> نظام التوظيف (ATS)</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> تطبيق الجوال</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> تقييم الأداء</a></li>
+                    </ul>
+                </div>
+
+                
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">الموارد</h4>
+                    <ul class="space-y-4 text-sm font-medium">
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> المدونة</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> مركز المساعدة</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> القوانين والتشريعات</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> دليل الاستخدام</a></li>
+                    </ul>
+                </div>
+
+                
+                <div>
+                    <h4 class="text-white font-bold mb-6 text-lg">الشركة</h4>
+                    <ul class="space-y-4 text-sm font-medium">
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> من نحن</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> اتصل بنا</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> الوظائف</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> شركاء النجاح</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-slate-500 text-sm font-medium">© 2024 HR Genie. جميع الحقوق محفوظة.</p>
+                <div class="flex gap-6 text-sm font-medium">
+                    <a href="#" class="text-slate-500 hover:text-white transition-colors">شروط الاستخدام</a>
+                    <a href="#" class="text-slate-500 hover:text-white transition-colors">سياسة الخصوصية</a>
+                    <a href="#" class="text-slate-500 hover:text-white transition-colors">أمن المعلومات</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    
     <script>
         // Horizontal scroll logic
         const scrollContainer = document.querySelector('.compliance-scroll-container');
@@ -699,20 +745,20 @@
 
         if (scrollContainer && scrollLeftBtn && scrollRightBtn) {
             scrollLeftBtn.addEventListener('click', () => {
-                scrollContainer.scrollBy({ left: isRTL ? 340 : -340, behavior: 'smooth' });
+                scrollContainer.scrollBy({ left: isRTL ? 350 : -350, behavior: 'smooth' });
             });
             scrollRightBtn.addEventListener('click', () => {
-                scrollContainer.scrollBy({ left: isRTL ? -340 : 340, behavior: 'smooth' });
+                scrollContainer.scrollBy({ left: isRTL ? -350 : 350, behavior: 'smooth' });
             });
         }
 
         // Mock Data for Modal
-        const featureData = {
+        const featureData = {}
             payroll: {
                 icon: 'fa-money-check-dollar',
                 title: '<?php echo e(__("home.features.payroll.title")); ?>',
                 desc: '<?php echo e(__("home.features.payroll.description")); ?>',
-                color: '#155e75',
+                color: '#0f766e',
                 subFeatures: [
                     { title: 'حساب تلقائي للرواتب', desc: 'توليد مسيرات الرواتب بضغطة زر بناءً على الحضور والانصراف.' },
                     { title: 'تكامل مع البنوك', desc: 'تصدير ملفات حماية الأجور (WPS) والصيغ البنكية مباشرة.' },
@@ -724,7 +770,7 @@
                 icon: 'fa-clock',
                 title: '<?php echo e(__("home.features.time.title")); ?>',
                 desc: '<?php echo e(__("home.features.time.description")); ?>',
-                color: '#5c6ac4',
+                color: '#1e40af',
                 subFeatures: [
                     { title: 'التسجيل الجغرافي (Geofencing)', desc: 'السماح للموظفين بتسجيل الحضور من هواتفهم ضمن نطاق محدد.' },
                     { title: 'الربط بأجهزة البصمة', desc: 'تكامل مباشر مع أجهزة البصمة الحيوية المتعارف عليها.' },
@@ -736,7 +782,7 @@
                 icon: 'fa-users',
                 title: '<?php echo e(__("home.features.employee.title")); ?>',
                 desc: '<?php echo e(__("home.features.employee.description")); ?>',
-                color: '#1e3a8a',
+                color: '#4338ca',
                 subFeatures: [
                     { title: 'الملف الإلكتروني للموظف', desc: 'أرشفة رقمية لكل المستندات الشخصية والعقود.' },
                     { title: 'إدارة العهد والأصول', desc: 'تتبع الأجهزة والمعدات المسلمة لكل موظف.' },
@@ -748,7 +794,7 @@
                 icon: 'fa-user-plus',
                 title: '<?php echo e(__("home.features.recruitment.title")); ?>',
                 desc: '<?php echo e(__("home.features.recruitment.description")); ?>',
-                color: '#155E75',
+                color: '#06b6d4',
                 subFeatures: [
                     { title: 'نشر الوظائف', desc: 'نشر الوظائف على منصات متعددة بضغطة زر واحدة.' },
                     { title: 'تتبع المتقدمين', desc: 'إدارة كاملة لمسار التوظيف من التقديم حتى التعيين.' },
@@ -760,7 +806,7 @@
                 icon: 'fa-chart-pie',
                 title: '<?php echo e(__("home.features.reports.title")); ?>',
                 desc: '<?php echo e(__("home.features.reports.description")); ?>',
-                color: '#9333ea',
+                color: '#7c3aed',
                 subFeatures: [
                     { title: 'تقارير مخصصة', desc: 'إنشاء تقارير مخصصة حسب احتياجاتك.' },
                     { title: 'لوحات تحكم تفاعلية', desc: 'رؤية شاملة لبيانات الموارد البشرية في الوقت الفعلي.' },

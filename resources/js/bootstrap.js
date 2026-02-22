@@ -9,7 +9,10 @@ let token = document.head.querySelector('meta[name="csrf-token"]');
 if (token) {
     window.axios.defaults.headers.common['X-CSRF-TOKEN'] = token.content;
 } else {
-    console.error('CSRF token not found: https://laravel.com/docs/csrf#csrf-x-csrf-token');
+    // Only log warning if we're on a page that requires authentication
+    if (document.body.classList.contains('authenticated') || window.location.pathname.includes('/dashboard') || window.location.pathname.includes('/admin')) {
+        console.warn('CSRF token not found: https://laravel.com/docs/csrf#csrf-x-csrf-token');
+    }
 }
 
 // Intercept responses to handle 419 errors
