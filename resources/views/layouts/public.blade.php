@@ -216,13 +216,6 @@
         @yield('content')
     </main>
     
-    <!-- Footer -->
-    <footer class="bg-gray-800 text-white py-8 mt-12">
-        <div class="max-w-6xl mx-auto px-4 text-center">
-            <p>&copy; {{ date('Y') }} HR Genie. جميع الحقوق محفوظة.</p>
-        </div>
-    </footer>
-    
     <!-- Toast Notification Script -->
     <script>
         function showToast(type, title, message, duration = 5000) {

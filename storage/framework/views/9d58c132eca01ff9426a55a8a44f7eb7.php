@@ -5,6 +5,10 @@
 <?php $__env->startSection('content'); ?>
 
 <style>
+    body {
+        overflow-x: hidden;
+    }
+    
     .glass-panel {
         background: rgba(255, 255, 255, 0.7);
         backdrop-filter: blur(16px);
@@ -62,28 +66,38 @@
         -ms-overflow-style: none;
         scrollbar-width: none;
     }
+    
+    /* Fix for RTL layout */
+    [dir="rtl"] .grid {
+        direction: rtl;
+    }
+    
+    /* Ensure cards don't overflow */
+    .grid > * {
+        min-width: 0;
+    }
 </style>
 
 <!-- Pricing Hero Section -->
-<section class="relative pt-40 pb-20 bg-[#f8fafc]">
+<section class="relative pt-32 pb-20 bg-[#f8fafc] overflow-hidden" style="margin-top: 50px;">
     <!-- Background Decor -->
     <div class="absolute top-[-10%] <?php echo e(app()->getLocale() == 'ar' ? 'right-[-5%]' : 'left-[-5%]'); ?> w-[500px] h-[500px] rounded-full bg-[#00838f]/10 blur-[100px] animate-blob z-0"></div>
-    <div class="absolute top-[20%] <?php echo e(app()->getLocale() == 'ar' ? 'left-[-10%]' : 'right-[-10%]'); ?> w-[400px] h-[400px] rounded-full bg-blue-500/10 blur-[100px] animate-blob z-0" style="animation-delay: 2s"></div>
+    <div class="absolute top-[20%] <?php echo e(app()->getLocale() == 'ar' ? 'left-[-10%]' : 'right-[-10%]'); ?> w-[400px] h-[400px] rounded-full bg-[#00838f] blur-[100px] animate-blob z-0" style="animation-delay: 2s"></div>
 
-    <div class="max-w-7xl mx-auto px-4 relative z-10 text-center">
-        <span class="text-[#00838f] font-bold text-sm tracking-widest uppercase mb-4 block"><?php echo e(__('home.pricing.badge')); ?></span>
-        <h1 class="text-4xl md:text-6xl font-black text-slate-900 mb-6 leading-tight">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        <span class="text-[#00838f] font-bold text-sm tracking-widest uppercase mb-4 block mt-8"><?php echo e(__('home.pricing.badge')); ?></span>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 mb-6 leading-tight px-4">
             <?php echo e(__('home.pricing.title_1')); ?> <br>
             <span class="gradient-text"><?php echo e(__('home.pricing.title_2')); ?></span>
         </h1>
-        <p class="text-lg text-slate-600 max-w-2xl mx-auto mb-12">
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-12 px-4">
             <?php echo e(__('home.pricing.subtitle')); ?>
 
         </p>
 
         <!-- Billing Toggle -->
-        <div class="flex items-center justify-center gap-4 mb-16">
-            <span class="font-bold text-slate-800" id="monthly-label"><?php echo e(__('home.pricing.monthly')); ?></span>
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-16 px-4">
+            <span class="font-bold text-slate-800 text-sm sm:text-base" id="monthly-label"><?php echo e(__('home.pricing.monthly')); ?></span>
 
             <div class="relative inline-block w-16 align-middle select-none transition duration-200 ease-in <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>">
                 <input type="checkbox" name="toggle" id="billing-toggle" class="toggle-checkbox absolute block w-8 h-8 rounded-full bg-white border-4 border-slate-300 appearance-none cursor-pointer z-10 transition-transform duration-300 ease-in-out" checked />
@@ -91,16 +105,16 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-500" id="annual-label"><?php echo e(__('home.pricing.annual')); ?></span>
-                <span class="bg-green-100 text-green-700 text-xs font-black px-3 py-1 rounded-full border border-green-200"><?php echo e(__('home.pricing.save')); ?></span>
+                <span class="font-bold text-slate-500 text-sm sm:text-base" id="annual-label"><?php echo e(__('home.pricing.annual')); ?></span>
+                <span class="bg-green-100 text-green-700 text-xs font-black px-2 sm:px-3 py-1 rounded-full border border-green-200 whitespace-nowrap"><?php echo e(__('home.pricing.save')); ?></span>
             </div>
         </div>
 
         <!-- Pricing Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto <?php echo e(app()->getLocale() == 'ar' ? 'text-right' : 'text-left'); ?>">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-7xl mx-auto <?php echo e(app()->getLocale() == 'ar' ? 'text-right' : 'text-left'); ?> px-4 sm:px-6 lg:px-8">
 
             <!-- Plan 1: Starter -->
-            <div class="bg-white rounded-[2.5rem] p-8 border border-slate-200 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col relative z-10">
+            <div class="bg-white rounded-[2.5rem] p-6 lg:p-8 border border-slate-200 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col relative z-10 w-full mx-auto max-w-md md:max-w-none">
                 <div class="mb-8">
                     <div class="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center text-2xl text-slate-600 mb-6 border border-slate-100">
                         <i class="fa-solid fa-seedling"></i>
@@ -111,7 +125,7 @@
 
                 <div class="mb-8">
                     <div class="flex items-end gap-1 mb-2">
-                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="15" data-annual="12">$12</span>
+                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="15" data-annual="12"><?php echo e(app()->getLocale() == 'ar' ? '12' : '$12'); ?></span>
                         <span class="text-slate-500 font-bold mb-1"><?php echo e(__('home.pricing.per_employee')); ?></span>
                     </div>
                     <p class="text-slate-400 text-xs"><?php echo e(__('home.pricing.billed')); ?> <span class="billing-period text-slate-500 font-bold"><?php echo e(__('home.pricing.annually')); ?></span></p>
@@ -134,7 +148,7 @@
             </div>
 
             <!-- Plan 2: Growth (Highlighted) -->
-            <div class="bg-[#0B1A1E] rounded-[2.5rem] p-8 border-4 border-[#00838f] shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col relative z-20 transform md:scale-105">
+            <div class="bg-[#0B1A1E] rounded-[2.5rem] p-6 lg:p-8 border-4 border-[#00838f] shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col relative z-20 transform md:scale-105 w-full mx-auto max-w-md md:max-w-none">
                 <!-- Badge -->
                 <div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-[#00838f] text-white px-6 py-1.5 rounded-full text-sm font-black tracking-wide shadow-lg">
                     <?php echo e(__('home.pricing.growth_badge')); ?>
@@ -151,7 +165,7 @@
 
                 <div class="mb-8 border-b border-white/10 pb-8">
                     <div class="flex items-end gap-1 mb-2 text-white">
-                        <span class="text-5xl font-black plan-price" data-monthly="30" data-annual="24">$24</span>
+                        <span class="text-5xl font-black plan-price" data-monthly="30" data-annual="24"><?php echo e(app()->getLocale() == 'ar' ? '24' : '$24'); ?></span>
                         <span class="text-slate-400 font-bold mb-1"><?php echo e(__('home.pricing.per_employee')); ?></span>
                     </div>
                     <p class="text-slate-500 text-xs"><?php echo e(__('home.pricing.billed')); ?> <span class="billing-period text-slate-400 font-bold"><?php echo e(__('home.pricing.annually')); ?></span></p>
@@ -175,7 +189,7 @@
             </div>
 
             <!-- Plan 3: Enterprise -->
-            <div class="bg-white rounded-[2.5rem] p-8 border border-slate-200 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col relative z-10">
+            <div class="bg-white rounded-[2.5rem] p-6 lg:p-8 border border-slate-200 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col relative z-10 w-full mx-auto max-w-md md:max-w-none">
                 <div class="mb-8">
                     <div class="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center text-2xl text-slate-600 mb-6 border border-slate-100">
                         <i class="fa-solid fa-building"></i>
@@ -317,26 +331,103 @@
 </section>
 
 <!-- Final CTA Section -->
-<section class="relative py-24 bg-gradient-to-br from-[#0B1A1E] to-[#00838f] overflow-hidden">
-    <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-10 <?php echo e(app()->getLocale() == 'ar' ? 'right-10' : 'left-10'); ?> w-72 h-72 bg-white rounded-full blur-[100px]"></div>
-        <div class="absolute bottom-10 <?php echo e(app()->getLocale() == 'ar' ? 'left-10' : 'right-10'); ?> w-96 h-96 bg-teal-300 rounded-full blur-[120px]"></div>
+<section class="relative py-24 overflow-hidden" style="background: linear-gradient(135deg, #0B1A1E 0%, #00838f 100%);">
+    <div class="absolute inset-0" style="opacity: 0.15;">
+        <div class="absolute top-10 <?php echo e(app()->getLocale() == 'ar' ? 'right-10' : 'left-10'); ?> w-72 h-72 rounded-full" style="background: white; filter: blur(100px);"></div>
+        <div class="absolute bottom-10 <?php echo e(app()->getLocale() == 'ar' ? 'left-10' : 'right-10'); ?> w-96 h-96 rounded-full" style="background: #5eead4; filter: blur(120px);"></div>
     </div>
-    <div class="max-w-4xl mx-auto px-4 relative z-10 text-center">
-        <h2 class="text-3xl md:text-5xl font-black text-white mb-6"><?php echo e(__('home.pricing.cta_title')); ?></h2>
-        <p class="text-lg text-teal-100 mb-10 max-w-2xl mx-auto"><?php echo e(__('home.pricing.cta_subtitle')); ?></p>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 relative text-center" style="z-index: 10;">
+        <h2 class="text-3xl md:text-5xl font-black mb-6" style="color: #ffffff;"><?php echo e(__('home.pricing.cta_title')); ?></h2>
+        <p class="text-base md:text-lg mb-10 max-w-2xl mx-auto" style="color: #b2f5ea;"><?php echo e(__('home.pricing.cta_subtitle')); ?></p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="#" class="bg-white text-[#00838f] font-bold px-10 py-4 rounded-full shadow-lg shadow-black/20 hover:shadow-xl hover:-translate-y-1 transition-all text-lg">
+            <a href="#" class="font-bold px-8 md:px-10 py-4 rounded-full transition-all text-base md:text-lg" style="background: #ffffff; color: #00838f; box-shadow: 0 10px 25px rgba(0,0,0,0.2);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 15px 35px rgba(0,0,0,0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.2)';">
                 <?php echo e(__('home.pricing.cta_demo')); ?>
 
             </a>
-            <a href="#" class="border-2 border-white/30 text-white font-bold px-10 py-4 rounded-full hover:bg-white/10 transition-all text-lg">
+            <a href="#" class="font-bold px-8 md:px-10 py-4 rounded-full transition-all text-base md:text-lg" style="border: 2px solid rgba(255,255,255,0.8); color: #ffffff; background: rgba(255,255,255,0.1);" onmouseover="this.style.background='rgba(255,255,255,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.1)';">
                 <?php echo e(__('home.pricing.cta_contact')); ?>
 
             </a>
         </div>
     </div>
 </section>
+
+
+<footer class="bg-[#0B1A1E] text-slate-300 pt-20 pb-10">
+    <div class="max-w-7xl mx-auto px-4">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+            
+            <div class="lg:col-span-2">
+                <div class="flex items-center gap-2 mb-6">
+                    <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <span class="font-black text-2xl tracking-tight text-white">HR <span class="text-primary">Genie</span></span>
+                </div>
+                <p class="text-slate-400 leading-relaxed mb-8 max-w-sm text-sm"><?php echo e(__('home.footer.description')); ?></p>
+                <div class="flex gap-3">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-white transition-all text-slate-400">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-white transition-all text-slate-400">
+                        <i class="fa-brands fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-white transition-all text-slate-400">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary hover:border-primary hover:text-white transition-all text-slate-400">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+
+            
+            <div>
+                <h4 class="text-white font-bold mb-6 text-lg"><?php echo e(__('home.footer.product')); ?></h4>
+                <ul class="space-y-4 text-sm font-medium">
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.payroll')); ?></a></li>
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.attendance')); ?></a></li>
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.ats')); ?></a></li>
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.mobile_app')); ?></a></li>
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.performance')); ?></a></li>
+                </ul>
+            </div>
+
+            
+            <div>
+                <h4 class="text-white font-bold mb-6 text-lg"><?php echo e(__('home.footer.resources')); ?></h4>
+                <ul class="space-y-4 text-sm font-medium">
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.blog')); ?></a></li>
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.help_center')); ?></a></li>
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.regulations')); ?></a></li>
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.user_guide')); ?></a></li>
+                </ul>
+            </div>
+
+            
+            <div>
+                <h4 class="text-white font-bold mb-6 text-lg"><?php echo e(__('home.footer.company')); ?></h4>
+                <ul class="space-y-4 text-sm font-medium">
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.about')); ?></a></li>
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.contact')); ?></a></li>
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.careers')); ?></a></li>
+                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.partners')); ?></a></li>
+                </ul>
+            </div>
+        </div>
+
+        
+        <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="text-slate-500 text-sm font-medium">© <?php echo e(date('Y')); ?> HR Genie. <?php echo e(__('home.footer.rights')); ?></p>
+            <div class="flex gap-6 text-sm font-medium">
+                <a href="#" class="text-slate-500 hover:text-white transition-colors"><?php echo e(__('home.footer.terms')); ?></a>
+                <a href="#" class="text-slate-500 hover:text-white transition-colors"><?php echo e(__('home.footer.privacy')); ?></a>
+                <a href="#" class="text-slate-500 hover:text-white transition-colors"><?php echo e(__('home.footer.security')); ?></a>
+            </div>
+        </div>
+    </div>
+</footer>
 
 <!-- Toggle Script -->
 <script>
@@ -353,16 +444,29 @@
             monthly: <?php echo json_encode(__('home.pricing.monthly_period'), 15, 512) ?>,
         };
 
+        const currencySymbol = '<?php echo e(app()->getLocale() == "ar" ? "" : "$"); ?>';
+        const isRTL = {
+            {
+                app() - > getLocale() == 'ar' ? 'true' : 'false'
+            }
+        };
+
         toggle.addEventListener('change', function() {
             if (this.checked) {
                 // Annual
-                prices.forEach(p => p.textContent = '$' + p.getAttribute('data-annual'));
+                prices.forEach(p => {
+                    const price = p.getAttribute('data-annual');
+                    p.textContent = isRTL ? price + ' ' + currencySymbol : currencySymbol + price;
+                });
                 periods.forEach(p => p.textContent = translations.annually);
                 aLabel.classList.replace('text-slate-500', 'text-slate-800');
                 mLabel.classList.replace('text-slate-800', 'text-slate-500');
             } else {
                 // Monthly
-                prices.forEach(p => p.textContent = '$' + p.getAttribute('data-monthly'));
+                prices.forEach(p => {
+                    const price = p.getAttribute('data-monthly');
+                    p.textContent = isRTL ? price + ' ' + currencySymbol : currencySymbol + price;
+                });
                 periods.forEach(p => p.textContent = translations.monthly);
                 mLabel.classList.replace('text-slate-500', 'text-slate-800');
                 aLabel.classList.replace('text-slate-800', 'text-slate-500');
