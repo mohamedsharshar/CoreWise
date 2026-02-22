@@ -86,7 +86,7 @@
                 <div class="p-4 bg-blue-50 rounded-xl">
                     <p class="text-sm text-gray-600 mb-1">{{ __('attendance.total_hours_today') }}</p>
                     <p class="text-3xl font-bold text-blue-700 num-font" id="live-hours" dir="ltr" style="text-align: right;" wire:ignore>
-                        <span id="seconds-display">0</span>s <span id="minutes-display">0</span>m <span id="hours-display">0</span>h
+                        <span id="hours-display">0</span>h <span id="minutes-display">0</span>m <span id="seconds-display">0</span>s
                     </p>
                     <p class="text-xs text-gray-500 mt-2">
                         <i class="fa-solid fa-circle text-green-500 animate-pulse"></i>

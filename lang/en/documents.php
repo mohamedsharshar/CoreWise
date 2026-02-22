@@ -79,6 +79,7 @@ return [
     'add_user' => 'Add User',
     'search_users' => 'Search users',
     'no_users_found' => 'No users found',
+    'loading' => 'Loading...',
 
     // Details Panel
     'details' => 'Details',

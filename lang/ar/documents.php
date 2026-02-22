@@ -79,6 +79,7 @@ return [
     'add_user' => 'إضافة مستخدم',
     'search_users' => 'البحث عن مستخدمين',
     'no_users_found' => 'لم يتم العثور على مستخدمين',
+    'loading' => 'جاري التحميل...',
 
     // Details Panel
     'details' => 'التفاصيل',

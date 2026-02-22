@@ -62,6 +62,11 @@
                 </div>
             </div>
 
+            {{-- Menu Item: Careers --}}
+            <a href="{{ route('careers.index') }}" class="text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
+                {{ __('navbar.careers') }}
+            </a>
+
             {{-- Menu Item 2: Resources --}}
             <div class="relative group cursor-pointer">
                 <button
@@ -200,10 +205,6 @@
                 </div>
             </div>
 
-            {{-- Menu Item 5: Careers --}}
-            <a href="{{ route('careers.index') }}" class="text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
-                {{ __('navbar.careers') }}
-            </a>
 
         </div>
 
@@ -571,6 +572,12 @@
                     <i class="fa-solid fa-briefcase text-[#00838f]"></i>
                     <span
                         class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.programs') }}</span>
+                </a>
+                <a href="{{ route('careers.index') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
+                    <i class="fa-solid fa-user-tie text-[#00838f]"></i>
+                    <span
+                        class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.careers') }}</span>
                 </a>
                 <a href="#"
                     class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">

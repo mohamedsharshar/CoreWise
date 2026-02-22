@@ -184,7 +184,7 @@ class FileManager extends Component
     public function updatedUserSearch()
     {
         if (strlen($this->userSearch) < 2) {
-            $this->searchResults = [];
+            $this->loadAllUsers();
             return;
         }
 
@@ -197,6 +197,27 @@ class FileManager extends Component
             })
             ->whereNotIn('id', $existingUserIds)
             ->limit(5)
+            ->get()
+            ->map(function($user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'avatar' => $user->avatar_url ?? '/images/default-avatar.png'
+                ];
+            })
+            ->toArray();
+    }
+
+    public function loadAllUsers()
+    {
+        $existingUserIds = collect($this->accessUsers)->pluck('id')->toArray();
+        $existingUserIds[] = Auth::id(); // Exclude current user
+
+        $this->searchResults = User::where('company_id', Auth::user()->company_id)
+            ->whereNotIn('id', $existingUserIds)
+            ->orderBy('name', 'asc')
+            ->limit(20)
             ->get()
             ->map(function($user) {
                 return [

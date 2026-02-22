@@ -342,7 +342,7 @@
                         <div class="flex items-start gap-3 mb-4">
                             {{-- Add User Button --}}
                             <div class="relative" x-data="{ showSearch: false }">
-                                <button @click="showSearch = !showSearch"
+                                <button @click="showSearch = !showSearch; if(showSearch) $wire.loadAllUsers()"
                                         class="w-12 h-12 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-[#00838f] hover:text-[#00838f] transition bg-white">
                                     <i class="fa-solid fa-plus text-lg"></i>
                                 </button>
@@ -356,7 +356,7 @@
                                            wire:model.live.debounce.300ms="userSearch"
                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm"
                                            placeholder="{{ __('documents.search_by_email') }}"
-                                           autofocus>
+                                           @focus="$wire.loadAllUsers()">
 
                                     @if(count($searchResults) > 0)
                                         <div class="mt-2 max-h-40 overflow-y-auto">
@@ -374,6 +374,8 @@
                                         </div>
                                     @elseif(strlen($userSearch) >= 2)
                                         <p class="text-sm text-gray-400 text-center py-3">{{ __('documents.no_users_found') }}</p>
+                                    @elseif(strlen($userSearch) == 0)
+                                        <p class="text-sm text-gray-400 text-center py-3">{{ __('documents.loading') }}</p>
                                     @endif
                                 </div>
                             </div>

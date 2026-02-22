@@ -7,7 +7,7 @@ return [
     'resources' => 'Ressources',
     'about' => 'À Propos',
     'market' => 'Marché',
-    
+
     // Programs Dropdown
     'programs_menu' => [
         'hr_system' => 'Système RH',
@@ -23,7 +23,7 @@ return [
         'recruitment' => 'Recrutement',
         'recruitment_desc' => 'Gestion du processus de recrutement',
     ],
-    
+
     // Resources Dropdown
     'resources_menu' => [
         'blog' => 'Blog',
@@ -39,7 +39,7 @@ return [
         'downloads' => 'Téléchargements',
         'downloads_desc' => 'Modèles et documents prêts',
     ],
-    
+
     // About Dropdown
     'about_menu' => [
         'company' => 'L\'Entreprise',
@@ -55,7 +55,7 @@ return [
         'testimonials' => 'Témoignages',
         'testimonials_desc' => 'Ce que disent nos clients',
     ],
-    
+
     // Market Dropdown
     'market_menu' => [
         'pricing' => 'Tarifs',
@@ -71,7 +71,7 @@ return [
         'integrations' => 'Intégrations',
         'integrations_desc' => 'Intégration avec vos systèmes',
     ],
-    
+
     'lets_meet' => 'Rencontrons-nous!',
     'language' => 'Français',
     'change_country' => 'Changer de Pays',
@@ -99,4 +99,5 @@ return [
         'login' => 'Connexion',
         'demo' => 'Demander une Démo',
     ],
+    'careers' => 'Carrières',
 ];
