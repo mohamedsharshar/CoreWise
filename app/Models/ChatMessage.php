@@ -46,8 +46,6 @@ class ChatMessage extends Model
             ]);
         }
     }
-}
-
 
     /**
      * Get attachment URL
@@ -91,3 +89,4 @@ class ChatMessage extends Model
 
         return round($size, 2) . ' ' . $units[$i];
     }
+}

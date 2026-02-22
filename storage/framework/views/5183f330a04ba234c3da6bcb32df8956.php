@@ -144,9 +144,9 @@
                     <div class="relative">
                         <input type="file" 
                                id="file-input" 
-                               accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip"
-                               class="hidden"
-                               multiple>
+                               accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip,.rar"
+                               onchange="handleFileSelect(this.files)"
+                               class="hidden">
                         <button type="button"
                                 onclick="document.getElementById('file-input').click()"
                                 class="w-11 h-11 flex items-center justify-center bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition shrink-0"
