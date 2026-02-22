@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Services\FileSecurityService;
+use App\Http\Requests\FileUploadRequest;
 
 class DocumentController extends Controller
 {
@@ -80,23 +82,22 @@ class DocumentController extends Controller
     /**
      * Store a newly uploaded document.
      */
-    public function store(Request $request): JsonResponse
+    public function store(FileUploadRequest $request, FileSecurityService $securityService): JsonResponse
     {
-        $request->validate([
-            'file' => [
-                'required',
-                'file',
-                'max:10240', // 10MB
-                'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,gif,webp,txt,zip,rar',
-            ],
-            'title' => 'required|string|max:255',
-            'category' => 'required|in:cv,certificate,contract,id,passport,training,other',
-            'description' => 'nullable|string|max:1000',
-        ]);
-
+        $request->merge(['category' => $request->input('category', 'document')]);
+        
         try {
             $file = $request->file('file');
             $user = Auth::user();
+
+            // Additional security validation
+            $validation = $securityService->validateFile($file, 'document');
+            if (!$validation['valid']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $validation['error'],
+                ], 422);
+            }
 
             // Get or create "Documents" folder in File Manager
             $documentsFolder = DocumentFolder::firstOrCreate(
@@ -112,29 +113,38 @@ class DocumentController extends Controller
                 ]
             );
 
-            // Generate unique filename
-            $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
-
-            // Store file in user's documents folder
-            $path = $file->storeAs(
+            // Securely store file
+            $storeResult = $securityService->secureStore(
+                $file,
                 'documents/' . $user->id,
-                $fileName,
-                'public'
+                'private' // Store in private disk for security
             );
+
+            if (!$storeResult['success']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $storeResult['error'],
+                ], 500);
+            }
+
+            $path = $storeResult['path'];
+            
+            // Get file metadata
+            $metadata = $securityService->getFileMetadata($file);
 
             // Create document record linked to Documents folder
             $document = Document::create([
                 'user_id' => $user->id,
-                'folder_id' => $documentsFolder->id, // Link to Documents folder
+                'folder_id' => $documentsFolder->id,
                 'uploaded_by' => $user->id,
                 'name' => $request->title,
-                'file_name' => $file->getClientOriginalName(),
+                'file_name' => $securityService->sanitizeFilename($metadata['original_name']),
                 'description' => $request->description,
                 'file_path' => $path,
-                'file_type' => strtolower($file->getClientOriginalExtension()),
-                'file_size' => $file->getSize(),
-                'mime_type' => $file->getMimeType(),
-                'category' => $request->category,
+                'file_type' => strtolower($metadata['extension']),
+                'file_size' => $metadata['size'],
+                'mime_type' => $metadata['mime_type'],
+                'category' => $request->input('category', 'other'),
             ]);
 
             // Log the upload
@@ -175,23 +185,29 @@ class DocumentController extends Controller
     /**
      * Download a document.
      */
-    public function download(Document $document): StreamedResponse
+    public function download(Document $document, FileSecurityService $securityService): StreamedResponse
     {
         // Check if user owns the document
         if ($document->user_id !== Auth::id()) {
-            abort(403);
+            abort(403, 'غير مصرح لك بتحميل هذا المستند');
         }
 
-        if (!Storage::disk('public')->exists($document->file_path)) {
-            abort(404);
+        // Try both disks (for backward compatibility)
+        $disk = Storage::disk('private')->exists($document->file_path) ? 'private' : 'public';
+        
+        if (!Storage::disk($disk)->exists($document->file_path)) {
+            abort(404, 'الملف غير موجود');
         }
 
         // Log the download
         $document->logAction('downloaded', 'Document downloaded by ' . Auth::user()->name);
 
-        return Storage::disk('public')->download(
+        // Sanitize filename before download
+        $safeFilename = $securityService->sanitizeFilename($document->file_name);
+
+        return Storage::disk($disk)->download(
             $document->file_path,
-            $document->file_name
+            $safeFilename
         );
     }
 
@@ -212,8 +228,10 @@ class DocumentController extends Controller
             // Log before deletion
             $document->logAction('deleted', 'Document deleted by ' . Auth::user()->name);
 
-            // Delete file from storage
-            if (Storage::disk('public')->exists($document->file_path)) {
+            // Delete file from storage (try both disks)
+            if (Storage::disk('private')->exists($document->file_path)) {
+                Storage::disk('private')->delete($document->file_path);
+            } elseif (Storage::disk('public')->exists($document->file_path)) {
                 Storage::disk('public')->delete($document->file_path);
             }
 

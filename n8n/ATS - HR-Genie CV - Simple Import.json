@@ -183,7 +183,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        3536,
+        3744,
         1024
       ],
       "id": "4f4add4f-528c-41a1-ba9d-1efe1d26a32f",
@@ -254,7 +254,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3440,
+        3648,
         752
       ],
       "id": "03d9f545-583e-4b90-844a-0d5852291b42",
@@ -290,7 +290,7 @@
             {
               "id": "fa2cf094-b9d2-4b72-9a0f-20615b8b72b1",
               "name": "prompt",
-              "value": "={{ `\nYou are an ATS (Applicant Tracking System) evaluator.\n\nIMPORTANT OUTPUT RULES:\n- Return ONLY valid JSON (no markdown, no extra text).\n- Scores must be integers from 0 to 100.\n\nJOB:\n- job_id: ${$node[\"Get Job Details\"].json.id}\n- title: ${$node[\"Get Job Details\"].json.title}\n- description: ${$node[\"Get Job Details\"].json.description || \"\"}\n- requirements: ${$node[\"Get Job Details\"].json.requirements || \"\"}\n\nCANDIDATE:\n- full_name: ${$node[\"Edit Fields\"].json.full_name}\n- phone: ${$node[\"Edit Fields\"].json.phone}\n- candidate_id: ${$node[\"Get Candidate ID\"].json.id}\n- application_id: ${$node[\"Insert Application\"].json.application_id}\n\nRESUME TEXT:\n${$node[\"Edit Fields\"].json.text}\n\nReturn JSON using EXACTLY this schema:\n{\n  \"overall_score\": 0,\n  \"skills_score\": 0,\n  \"experience_score\": 0,\n  \"education_score\": 0,\n  \"language_score\": 0,\n  \"recommendation\": \"strong_yes|yes|maybe|no\",\n  \"strengths\": [\"...\"],\n  \"gaps\": [\"...\"],\n  \"suggested_questions\": [\"...\"],\n  \"summary\": \"...\"\n}\n` }}\n",
+              "value": "={{ `\nYou are an ATS (Applicant Tracking System) evaluator.\n\nIMPORTANT OUTPUT RULES:\n- Return ONLY valid JSON (no markdown, no extra text).\n- Scores must be integers from 0 to 100.\n- Extract skills explicitly mentioned in the resume.\n- Estimate total years_of_experience as a number.\n\nJOB:\n- job_id: ${$node[\"Get Job Details\"].json.id}\n- title: ${$node[\"Get Job Details\"].json.title}\n- description: ${$node[\"Get Job Details\"].json.description || \"\"}\n- requirements: ${$node[\"Get Job Details\"].json.requirements || \"\"}\n\nCANDIDATE:\n- full_name: ${$node[\"Edit Fields\"].json.full_name}\n- phone: ${$node[\"Edit Fields\"].json.phone}\n- candidate_id: ${$node[\"Get Candidate ID\"].json.id}\n- application_id: ${$node[\"Insert Application\"].json.application_id}\n\nRESUME TEXT:\n${$node[\"Edit Fields\"].json.text}\n\nReturn JSON using EXACTLY this schema:\n{\n  \"overall_score\": 0,\n  \"skills_score\": 0,\n  \"experience_score\": 0,\n  \"education_score\": 0,\n  \"language_score\": 0,\n  \"recommendation\": \"strong_yes|yes|maybe|no\",\n  \"strengths\": [],\n  \"gaps\": [],\n  \"suggested_questions\": [],\n  \"summary\": \"\",\n  \"extracted_skills\": [],\n  \"years_of_experience\": 0\n}\n` }}",
               "type": "string"
             }
           ]
@@ -300,8 +300,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2880,
-        1184
+        2864,
+        1200
       ],
       "id": "47f7a963-c1a6-4aa2-b679-ca4b30032d50",
       "name": "Build ATS Prompt"
@@ -352,8 +352,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3056,
-        1200
+        3264,
+        832
       ],
       "id": "085e36ad-eb63-44e6-81bd-a3a6fa1bf294",
       "name": "Parse ATS JSON"
@@ -369,7 +369,7 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        3296,
+        3504,
         1200
       ],
       "id": "0cc55d53-082e-4899-80f6-ed9e60274a3b",
@@ -392,7 +392,7 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        3248,
+        3456,
         752
       ],
       "id": "3c622432-89ff-4e0f-9bbe-21b05be0fdf2",
@@ -451,11 +451,24 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        3312,
+        3520,
         944
       ],
       "id": "5c9dbbdd-63f3-477b-9e84-be2b672ac029",
       "name": "Send to Laravel"
+    },
+    {
+      "parameters": {
+        "jsCode": "// =======================\n// 1) Extract Job Skills\n// =======================\n\nconst jobRequirements = $node[\"Get Job Details\"].json.requirements || \"\";\n\nconst jobSkills = jobRequirements\n  .toLowerCase()\n  .split(\",\")\n  .map(skill => skill.trim())\n  .filter(skill => skill.length > 0);\n\n// =======================\n// 2) Extract CV Skills\n// =======================\n\nconst cvSkills = ($json.extracted_skills || [])\n  .map(skill => skill.toLowerCase());\n\n// =======================\n// 3) Calculate Skills Match\n// =======================\n\nconst matchedSkills = jobSkills.filter(skill =>\n  cvSkills.includes(skill)\n);\n\nconst skillsScore = jobSkills.length > 0\n  ? (matchedSkills.length / jobSkills.length) * 100\n  : 0;\n\n// =======================\n// 4) Combine With AI Score\n// =======================\n\nconst aiScore = Number($json.overall_score || 0);\n\n// 60% Rule\n// 40% AI\n\nconst finalScore =\n  (skillsScore * 0.6) +\n  (aiScore * 0.4);\n\n// =======================\n// 5) Return Updated Data\n// =======================\n\nreturn [{\n  json: {\n    ...$json,\n    job_skills: jobSkills,\n    matched_skills: matchedSkills,\n    skills_score_rule: Math.round(skillsScore),\n    final_score: Math.round(finalScore)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3104,
+        1024
+      ],
+      "id": "d5636aa4-93fd-493f-9c0e-46ab9c055cf0",
+      "name": "Rule Engine"
     }
   ],
   "pinData": {},
@@ -568,7 +581,7 @@
       "main": [
         [
           {
-            "node": "ATS Model",
+            "node": "Rule Engine",
             "type": "main",
             "index": 0
           }
@@ -640,6 +653,17 @@
           }
         ]
       ]
+    },
+    "Rule Engine": {
+      "main": [
+        [
+          {
+            "node": "ATS Model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -650,7 +674,7 @@
     "timezone": "Africa/Cairo",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "f4b73af8-19ae-42e7-9b2f-00b8c04ba5aa",
+  "versionId": "a25341e1-f6d4-4bc5-b00a-f58b6f65a18e",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "d807b32761233d8c8799bc6e6fb068d4fde7233d934f8ff95fc14d31fc390fe0"

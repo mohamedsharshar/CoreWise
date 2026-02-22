@@ -36,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'ensure.hr' => \App\Http\Middleware\EnsureUserIsHR::class,
             'hr.session' => \App\Http\Middleware\EnsureHrSession::class,
             'employee.session' => \App\Http\Middleware\EnsureEmployeeSession::class,
+            'monitor.uploads' => \App\Http\Middleware\MonitorFileUploads::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

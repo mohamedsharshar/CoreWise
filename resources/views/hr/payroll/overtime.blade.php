@@ -1067,8 +1067,7 @@
     }
 
     function openEditModal(id, overtime) {
-        document.getElementById('modalTitle').textContent = '{{ __('
-        payroll.edit ') }}';
+        document.getElementById('modalTitle').textContent = '{{ __('payroll.edit') }}';
         document.getElementById('overtimeForm').action = `/dashboard/hr/payroll/overtime/${id}`;
         document.getElementById('formMethod').value = 'PATCH';
 

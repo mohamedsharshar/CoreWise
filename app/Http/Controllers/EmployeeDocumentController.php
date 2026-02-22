@@ -9,6 +9,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Services\FileSecurityService;
+use App\Http\Requests\FileUploadRequest;
 
 class EmployeeDocumentController extends Controller
 {
@@ -159,14 +161,13 @@ class EmployeeDocumentController extends Controller
     /**
      * Store a new employee document
      */
-    public function store(Request $request): JsonResponse
+    public function store(FileUploadRequest $request, FileSecurityService $securityService): JsonResponse
     {
         $request->validate([
             'employee_id' => 'required|exists:users,id',
             'title' => 'required|string|max:255',
             'document_type' => 'required|string',
             'description' => 'nullable|string',
-            'file' => 'required|file|max:10240', // 10MB
             'issue_date' => 'nullable|date',
             'expiry_date' => 'nullable|date|after:issue_date',
         ]);
@@ -174,15 +175,33 @@ class EmployeeDocumentController extends Controller
         try {
             $file = $request->file('file');
             
-            // Generate unique filename
-            $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+            // Additional security validation
+            $validation = $securityService->validateFile($file, 'document');
+            if (!$validation['valid']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $validation['error'],
+                ], 422);
+            }
             
-            // Store file
-            $path = $file->storeAs(
+            // Securely store file
+            $storeResult = $securityService->secureStore(
+                $file,
                 'employee_documents',
-                $fileName,
                 'private'
             );
+
+            if (!$storeResult['success']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $storeResult['error'],
+                ], 500);
+            }
+
+            $path = $storeResult['path'];
+            
+            // Get file metadata
+            $metadata = $securityService->getFileMetadata($file);
 
             // Create document record
             $document = EmployeeDocument::create([
@@ -191,9 +210,9 @@ class EmployeeDocumentController extends Controller
                 'document_type' => $request->document_type,
                 'description' => $request->description,
                 'file_path' => $path,
-                'file_name' => $file->getClientOriginalName(),
-                'file_type' => $file->getClientOriginalExtension(),
-                'file_size' => $file->getSize(),
+                'file_name' => $securityService->sanitizeFilename($metadata['original_name']),
+                'file_type' => $metadata['extension'],
+                'file_size' => $metadata['size'],
                 'status' => 'pending',
                 'issue_date' => $request->issue_date,
                 'expiry_date' => $request->expiry_date,
@@ -422,7 +441,7 @@ class EmployeeDocumentController extends Controller
     /**
      * Download document
      */
-    public function download(EmployeeDocument $document)
+    public function download(EmployeeDocument $document, FileSecurityService $securityService)
     {
         // Check if user has access
         if (!$document->userHasAccess(Auth::id(), 'view')) {
@@ -436,9 +455,12 @@ class EmployeeDocumentController extends Controller
         // Log the download
         $document->logAction('downloaded', 'Document downloaded by ' . Auth::user()->name);
 
+        // Sanitize filename before download
+        $safeFilename = $securityService->sanitizeFilename($document->file_name);
+
         return Storage::disk('private')->download(
             $document->file_path,
-            $document->file_name
+            $safeFilename
         );
     }
 
