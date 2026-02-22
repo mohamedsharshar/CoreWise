@@ -24,13 +24,6 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        // Logout any existing session first
-        if (Auth::check()) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-        }
-
         $request->authenticate();
 
         $request->session()->regenerate();
@@ -50,7 +43,8 @@ class AuthenticatedSessionController extends Controller
         // Mark this as employee session
         $request->session()->put('is_employee_session', true);
 
-        return redirect()->intended(route('dashboard'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
+        // Redirect to dashboard (home page for employees)
+        return redirect()->route('dashboard')->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
     }
 
     /**

@@ -78,14 +78,6 @@
         </a>
         <?php endif; ?>
         
-        
-        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->denies('manage-candidates')): ?>
-        <a href="<?php echo e(route('employee.ats.apply')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('employee.ats.*') ? 'active' : ''); ?>" title="التقديم على وظيفة">
-            <i class="fa-solid fa-briefcase text-lg"></i>
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span>التقديم على وظيفة</span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-        </a>
-        <?php endif; ?>
-        
         <a href="<?php echo e(route('dashboard.chat')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('dashboard.chat*') ? 'active' : ''); ?> relative" title="<?php echo e(__('navbar.chat')); ?>">
             <i class="fa-solid fa-comments text-lg"></i>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?>

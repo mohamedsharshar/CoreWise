@@ -32,13 +32,6 @@ class HrLoginController extends Controller
             'password' => ['required'],
         ]);
 
-        // Logout any existing session first
-        if (Auth::check()) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-        }
-
         // Attempt to log in
         if (Auth::attempt($request->only('email', 'password'), $request->filled('remember'))) {
             $user = Auth::user();
@@ -58,7 +51,8 @@ class HrLoginController extends Controller
                     'user_agent' => $request->userAgent(),
                 ]);
 
-                return redirect()->intended(route('dashboard.hr'));
+                // Redirect to HR dashboard (home page for HR)
+                return redirect()->route('dashboard.hr');
             }
 
             // User doesn't have HR/Admin role

@@ -78,14 +78,6 @@
         </a>
         @endcan
         
-        {{-- Apply for Jobs - For Employees --}}
-        @cannot('manage-candidates')
-        <a href="{{ route('employee.ats.apply') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('employee.ats.*') ? 'active' : '' }}" title="التقديم على وظيفة">
-            <i class="fa-solid fa-briefcase text-lg"></i>
-            @if($isOpen)<span>التقديم على وظيفة</span>@endif
-        </a>
-        @endcannot
-        
         <a href="{{ route('dashboard.chat') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }} relative" title="{{ __('navbar.chat') }}">
             <i class="fa-solid fa-comments text-lg"></i>
             @if($isOpen)

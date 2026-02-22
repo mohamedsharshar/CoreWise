@@ -1,252 +1,199 @@
-# Security Hardening Guide
+# Security Documentation
 
-## 1. Environment Configuration
+## Overview
+This document outlines the security measures, best practices, and guidelines implemented in the HR Management System.
 
-### Production .env Settings
-```env
-APP_ENV=production
-APP_DEBUG=false
-APP_KEY=base64:GENERATE_NEW_KEY_HERE
+## Authentication & Authorization
 
-# Session Security
-SESSION_ENCRYPT=true
-SESSION_SECURE_COOKIE=true
-SESSION_HTTP_ONLY=true
-SESSION_SAME_SITE=strict
+### Authentication Methods
+- Session-based authentication for web users
+- OTP (One-Time Password) verification for sensitive operations
+- Role-based access control (RBAC) using Spatie Laravel Permission
 
-# Database
-DB_PASSWORD=STRONG_PASSWORD_HERE
+### User Roles
+- **HR**: Full access to HR management features
+- **Employee**: Limited access to personal data and assigned tasks
+- **Admin**: System-wide administrative privileges
 
-# Disable unnecessary features
-TELESCOPE_ENABLED=false
+### Session Management
+- Secure session handling with HTTP-only cookies
+- Session timeout configuration
+- CSRF protection on all state-changing requests
+
+## Middleware Security
+
+### Implemented Middleware
+1. **SecurityHeaders**: Adds security headers (CSP, X-Frame-Options, etc.)
+2. **SanitizeInput**: Sanitizes user input to prevent XSS attacks
+3. **VerifyCsrfToken**: CSRF token verification
+4. **ThrottleRequests**: Rate limiting to prevent brute force attacks
+5. **CheckHrRole**: Role-based access control
+6. **EnsureEmployeeSession**: Employee session validation
+7. **EnsureHrSession**: HR session validation
+
+## Data Protection
+
+### Sensitive Data Handling
+- Passwords hashed using bcrypt
+- Personal information encrypted at rest
+- Secure file upload validation
+- Document access logging
+
+### File Upload Security
+- File type validation
+- File size limits
+- Virus scanning (recommended)
+- Secure storage paths
+- Access control on uploaded files
+
+## API Security
+
+### N8N Integration
+- API key authentication
+- Request validation
+- Rate limiting
+- Secure webhook endpoints
+
+### Input Validation
+- Server-side validation for all inputs
+- Type checking and sanitization
+- SQL injection prevention through Eloquent ORM
+- XSS prevention through output escaping
+
+## Database Security
+
+### Best Practices
+- Parameterized queries (Eloquent ORM)
+- Least privilege principle for database users
+- Regular backups
+- Encrypted connections
+
+## Logging & Monitoring
+
+### Security Logging
+- Document access logs
+- Authentication attempts
+- Failed login tracking
+- Suspicious activity monitoring
+
+### Audit Trail
+- Document modifications tracked
+- User action logging
+- Change history for sensitive data
+
+## Compliance
+
+### Data Privacy
+- GDPR considerations
+- Data retention policies
+- Right to be forgotten implementation
+- Data export capabilities
+
+### Document Security
+- Access control lists (ACL)
+- Document encryption
+- Secure sharing mechanisms
+- Expiration dates for shared links
+
+## Security Headers
+
+### Implemented Headers
+```
+Content-Security-Policy: default-src 'self'
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: geolocation=(), microphone=(), camera=()
 ```
 
-## 2. File Permissions
+## Vulnerability Management
 
-```bash
-# Set proper permissions
-chmod -R 755 storage bootstrap/cache
-chmod -R 644 .env
+### Regular Updates
+- Keep Laravel and dependencies updated
+- Monitor security advisories
+- Apply security patches promptly
 
-# Protect sensitive files
-chmod 600 .env
-chmod 600 config/database.php
-```
+### Security Testing
+- Regular penetration testing
+- Automated security scans
+- Code review for security issues
 
-## 3. Security Headers
+## Incident Response
 
-Already implemented in `SecurityHeaders` middleware:
-- X-Frame-Options: DENY
-- X-Content-Type-Options: nosniff
-- X-XSS-Protection: 1; mode=block
-- Content-Security-Policy
-- Referrer-Policy
-- HSTS (production only)
+### Reporting Security Issues
+If you discover a security vulnerability, please email: [security@company.com]
 
-## 4. Input Validation
+### Response Process
+1. Acknowledge receipt within 24 hours
+2. Investigate and assess severity
+3. Develop and test fix
+4. Deploy patch
+5. Notify affected users if necessary
 
-Always validate user input:
-```php
-$request->validate([
-    'email' => 'required|email|max:255',
-    'password' => 'required|min:8|confirmed',
-    'name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
-]);
-```
+## Best Practices for Developers
 
-## 5. SQL Injection Prevention
+### Code Security
+- Never commit sensitive data (API keys, passwords)
+- Use environment variables for configuration
+- Validate and sanitize all user input
+- Use prepared statements for database queries
+- Implement proper error handling without exposing sensitive information
 
-✅ Use Eloquent ORM (already implemented)
-✅ Use prepared statements
-✅ Never use raw queries with user input
+### Authentication
+- Enforce strong password policies
+- Implement multi-factor authentication where appropriate
+- Use secure session management
+- Implement account lockout after failed attempts
 
-```php
-// Good
-User::where('email', $email)->first();
+### Authorization
+- Follow principle of least privilege
+- Check permissions on every request
+- Use middleware for route protection
+- Validate user permissions in controllers
 
-// Bad
-DB::select("SELECT * FROM users WHERE email = '$email'");
-```
+## Configuration Security
 
-## 6. XSS Prevention
+### Environment Variables
+- Keep .env file secure and never commit to version control
+- Use strong, unique keys for APP_KEY
+- Rotate secrets regularly
+- Use different credentials for each environment
 
-✅ Blade templates auto-escape (already implemented)
-✅ Use `{{ }}` instead of `{!! !!}`
+### Production Checklist
+- [ ] Debug mode disabled (APP_DEBUG=false)
+- [ ] HTTPS enforced
+- [ ] Security headers configured
+- [ ] Rate limiting enabled
+- [ ] Error logging configured
+- [ ] Database credentials secured
+- [ ] File permissions set correctly
+- [ ] Backup strategy implemented
 
-```blade
-{{-- Good --}}
-<p>{{ $user->name }}</p>
+## Third-Party Integrations
 
-{{-- Bad --}}
-<p>{!! $user->name !!}</p>
-```
+### Security Considerations
+- Validate all external API responses
+- Use HTTPS for all external communications
+- Implement timeout mechanisms
+- Log all external API calls
+- Monitor for unusual activity
 
-## 7. CSRF Protection
+## Maintenance
 
-✅ Already enabled for all POST/PUT/DELETE requests
-✅ Use `@csrf` in forms
+### Regular Security Tasks
+- Review access logs weekly
+- Update dependencies monthly
+- Security audit quarterly
+- Penetration testing annually
+- Review and update security policies
 
-```blade
-<form method="POST">
-    @csrf
-    <!-- form fields -->
-</form>
-```
+## Contact
 
-## 8. Authentication Security
+For security concerns or questions, contact:
+- Security Team: [security@company.com]
+- Emergency: [emergency-contact]
 
-### Password Requirements
-```php
-// In User model
-protected $fillable = ['name', 'email', 'password'];
+---
 
-protected $hidden = ['password', 'remember_token'];
-
-protected $casts = [
-    'email_verified_at' => 'datetime',
-    'password' => 'hashed',
-];
-```
-
-### Rate Limiting
-```php
-// In routes/web.php
-Route::middleware(['throttle:5,1'])->group(function () {
-    Route::post('/login', [AuthController::class, 'login']);
-});
-```
-
-## 9. File Upload Security
-
-```php
-public function upload(Request $request)
-{
-    $request->validate([
-        'file' => 'required|file|mimes:pdf,doc,docx|max:10240', // 10MB
-    ]);
-    
-    $file = $request->file('file');
-    
-    // Generate unique filename
-    $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
-    
-    // Store in private directory
-    $path = $file->storeAs('documents', $filename, 'private');
-    
-    return $path;
-}
-```
-
-## 10. API Security
-
-```php
-// Use Sanctum for API authentication
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    });
-});
-```
-
-## 11. Database Security
-
-### Backup Strategy
-```bash
-# Daily backups
-0 2 * * * mysqldump -u root -p database_name > /backups/db_$(date +\%Y\%m\%d).sql
-
-# Keep last 30 days
-find /backups -name "db_*.sql" -mtime +30 -delete
-```
-
-### Encryption
-```php
-// Encrypt sensitive data
-use Illuminate\Support\Facades\Crypt;
-
-$encrypted = Crypt::encryptString('sensitive data');
-$decrypted = Crypt::decryptString($encrypted);
-```
-
-## 12. Logging & Monitoring
-
-```php
-// Log security events
-Log::channel('security')->warning('Failed login attempt', [
-    'email' => $request->email,
-    'ip' => $request->ip(),
-    'user_agent' => $request->userAgent(),
-]);
-```
-
-## 13. Regular Updates
-
-```bash
-# Update dependencies regularly
-composer update
-npm update
-
-# Check for security vulnerabilities
-composer audit
-npm audit
-```
-
-## 14. Security Checklist
-
-- [ ] Change default APP_KEY
-- [ ] Set APP_DEBUG=false in production
-- [ ] Use HTTPS only
-- [ ] Enable HSTS
-- [ ] Implement rate limiting
-- [ ] Validate all user input
-- [ ] Use prepared statements
-- [ ] Enable CSRF protection
-- [ ] Implement proper authentication
-- [ ] Use strong passwords (min 8 chars)
-- [ ] Encrypt sensitive data
-- [ ] Set proper file permissions
-- [ ] Disable directory listing
-- [ ] Hide server information
-- [ ] Implement logging
-- [ ] Regular backups
-- [ ] Keep dependencies updated
-- [ ] Use security headers
-- [ ] Implement 2FA (optional)
-- [ ] Regular security audits
-
-## 15. Incident Response Plan
-
-1. Identify the breach
-2. Contain the damage
-3. Assess the impact
-4. Notify affected users
-5. Fix the vulnerability
-6. Document the incident
-7. Review and improve security
-
-## 16. Useful Commands
-
-```bash
-# Generate new APP_KEY
-php artisan key:generate
-
-# Clear all caches
-php artisan optimize:clear
-
-# Run security tests
-php artisan test --filter SecurityTest
-
-# Check for vulnerabilities
-composer audit
-npm audit
-
-# Update all packages
-composer update
-npm update
-```
-
-## 17. Resources
-
-- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
-- [Laravel Security Best Practices](https://laravel.com/docs/security)
-- [PHP Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/PHP_Configuration_Cheat_Sheet.html)
+**Last Updated**: February 2026
+**Version**: 1.0
