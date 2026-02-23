@@ -42,14 +42,43 @@ class FileSecurityService
      * Dangerous file extensions that should never be allowed
      */
     private const DANGEROUS_EXTENSIONS = [
-        'php', 'php3', 'php4', 'php5', 'phtml', 'phar',
-        'exe', 'com', 'bat', 'cmd', 'sh', 'bash',
-        'js', 'jar', 'app', 'deb', 'rpm',
-        'vbs', 'vbe', 'ws', 'wsf', 'wsh',
-        'scr', 'dll', 'sys', 'drv',
-        'asp', 'aspx', 'jsp', 'jspx',
-        'cgi', 'pl', 'py', 'rb',
-        'sql', 'db', 'sqlite',
+        'php',
+        'php3',
+        'php4',
+        'php5',
+        'phtml',
+        'phar',
+        'exe',
+        'com',
+        'bat',
+        'cmd',
+        'sh',
+        'bash',
+        'js',
+        'jar',
+        'app',
+        'deb',
+        'rpm',
+        'vbs',
+        'vbe',
+        'ws',
+        'wsf',
+        'wsh',
+        'scr',
+        'dll',
+        'sys',
+        'drv',
+        'asp',
+        'aspx',
+        'jsp',
+        'jspx',
+        'cgi',
+        'pl',
+        'py',
+        'rb',
+        'sql',
+        'db',
+        'sqlite',
     ];
 
     /**
@@ -233,7 +262,7 @@ class FileSecurityService
     private function isAllowedMimeType(string $mimeType, string $category): bool
     {
         $allowedTypes = self::ALLOWED_MIME_TYPES[$category] ?? [];
-        
+
         // If category not found, check all categories
         if (empty($allowedTypes)) {
             foreach (self::ALLOWED_MIME_TYPES as $types) {
@@ -253,7 +282,7 @@ class FileSecurityService
     private function hasDoubleExtension(string $filename): bool
     {
         $parts = explode('.', $filename);
-        
+
         // If more than 2 parts (name.ext1.ext2)
         if (count($parts) > 2) {
             // Check if any part before the last is a dangerous extension
@@ -274,6 +303,27 @@ class FileSecurityService
     private function scanFileContent(UploadedFile $file): array
     {
         try {
+            // Skip binary files - they can trigger false positives
+            $mimeType = $file->getMimeType();
+            $binaryPrefixes = [
+                'image/',
+                'video/',
+                'audio/',
+                'application/pdf',
+                'application/zip',
+                'application/x-rar',
+                'application/vnd.ms-',
+                'application/vnd.openxmlformats-',
+                'application/msword',
+                'application/octet-stream',
+            ];
+
+            foreach ($binaryPrefixes as $prefix) {
+                if (str_starts_with($mimeType, $prefix) || $mimeType === $prefix) {
+                    return ['safe' => true];
+                }
+            }
+
             // Read first 8KB of file
             $handle = fopen($file->getRealPath(), 'rb');
             if (!$handle) {
@@ -374,7 +424,7 @@ class FileSecurityService
     {
         $units = ['B', 'KB', 'MB', 'GB'];
         $i = 0;
-        
+
         while ($bytes >= 1024 && $i < count($units) - 1) {
             $bytes /= 1024;
             $i++;
@@ -413,7 +463,7 @@ class FileSecurityService
         try {
             // Try to get image dimensions (will fail if not a real image)
             $imageInfo = getimagesize($file->getRealPath());
-            
+
             if ($imageInfo === false) {
                 return [
                     'valid' => false,
@@ -423,7 +473,7 @@ class FileSecurityService
 
             // Check dimensions
             [$width, $height] = $imageInfo;
-            
+
             if ($width > 10000 || $height > 10000) {
                 return [
                     'valid' => false,
@@ -458,13 +508,13 @@ class FileSecurityService
     {
         // Remove any path components
         $filename = basename($filename);
-        
+
         // Remove null bytes
         $filename = str_replace("\0", '', $filename);
-        
+
         // Remove control characters
         $filename = preg_replace('/[\x00-\x1F\x7F]/', '', $filename);
-        
+
         return $filename;
     }
 }

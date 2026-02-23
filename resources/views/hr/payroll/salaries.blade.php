@@ -6,6 +6,29 @@
 @section('content')
 <div class="payroll-page-wrapper">
 
+    {{-- Success/Error Messages --}}
+    @if(session('success'))
+    <div class="alert alert-success" style="background: #d1fae5; color: #065f46; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #6ee7b7;">
+        <i class="fa-solid fa-check-circle"></i> {{ session('success') }}
+    </div>
+    @endif
+
+    @if(session('error'))
+    <div class="alert alert-danger" style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #fca5a5;">
+        <i class="fa-solid fa-exclamation-circle"></i> {{ session('error') }}
+    </div>
+    @endif
+
+    @if($errors->any())
+    <div class="alert alert-danger" style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #fca5a5;">
+        <ul style="margin: 0; padding-right: 1.5rem;">
+            @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
+
     {{-- Navigation Tabs --}}
     @include('hr.payroll._tabs')
 
@@ -813,22 +836,73 @@
         document.getElementById('salaryForm').action = '{{ route("hr.payroll.salaries.store") }}';
         document.getElementById('formMethod').value = 'POST';
         document.getElementById('salaryForm').reset();
-        document.getElementById('user_id').disabled = false;
+        
+        // Enable user select and reset values
+        const userSelect = document.getElementById('user_id');
+        userSelect.disabled = false;
+        userSelect.value = '';
+        
+        // Set default values
         document.getElementById('payment_method').value = 'bank_transfer';
+        document.getElementById('currency').value = 'EGP';
+        document.getElementById('total_allowances').value = '0';
+        document.getElementById('total_deductions').value = '0';
+        
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('effective_date').value = today;
+        
         toggleBankFields();
         document.getElementById('salaryModal').classList.remove('hidden');
     }
 
     function openAddModalForEmployee(userId, userName) {
-        openAddModal();
-        document.getElementById('user_id').value = userId;
-        document.getElementById('user_id').disabled = true;
+        // First open the modal with reset
+        document.getElementById('modalTitle').textContent = '{{ __("payroll.add_salary") }} - ' + userName;
+        document.getElementById('salaryForm').action = '{{ route("hr.payroll.salaries.store") }}';
+        document.getElementById('formMethod').value = 'POST';
+        document.getElementById('salaryForm').reset();
+        
+        // Set default values
+        document.getElementById('payment_method').value = 'bank_transfer';
+        document.getElementById('currency').value = 'EGP';
+        document.getElementById('total_allowances').value = '0';
+        document.getElementById('total_deductions').value = '0';
+        
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('effective_date').value = today;
+        
+        // Set and disable user select
+        const userSelect = document.getElementById('user_id');
+        userSelect.value = userId;
+        userSelect.disabled = true;
+        
+        // Add hidden input for user_id since disabled fields don't submit
+        let hiddenInput = document.getElementById('hidden_user_id');
+        if (!hiddenInput) {
+            hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.id = 'hidden_user_id';
+            hiddenInput.name = 'user_id';
+            document.getElementById('salaryForm').appendChild(hiddenInput);
+        }
+        hiddenInput.value = userId;
+        
+        toggleBankFields();
+        document.getElementById('salaryModal').classList.remove('hidden');
     }
 
     function openEditModal(id, salary) {
         document.getElementById('modalTitle').textContent = '{{ __("payroll.edit_salary") }}';
-        document.getElementById('salaryForm').action = `/hr/payroll/salaries/${id}`;
+        document.getElementById('salaryForm').action = `/dashboard/hr/payroll/salaries/${id}`;
         document.getElementById('formMethod').value = 'PATCH';
+        
+        // Remove hidden input if exists
+        const hiddenInput = document.getElementById('hidden_user_id');
+        if (hiddenInput) {
+            hiddenInput.remove();
+        }
         
         document.getElementById('user_id').value = salary.user_id;
         document.getElementById('user_id').disabled = true;
@@ -848,6 +922,11 @@
 
     function closeModal() {
         document.getElementById('salaryModal').classList.add('hidden');
+        // Remove hidden input if exists
+        const hiddenInput = document.getElementById('hidden_user_id');
+        if (hiddenInput) {
+            hiddenInput.remove();
+        }
     }
 </script>
 @endpush

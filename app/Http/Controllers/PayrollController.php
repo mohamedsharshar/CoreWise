@@ -41,60 +41,66 @@ class PayrollController extends Controller
      */
     public function storeSalary(Request $request)
     {
-        $validated = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'basic_salary' => 'required|numeric|min:0',
-            'total_allowances' => 'nullable|numeric|min:0',
-            'total_deductions' => 'nullable|numeric|min:0',
-            'currency' => 'nullable|string|max:3',
-            'payment_method' => 'nullable|string',
-            'bank_name' => 'nullable|string',
-            'bank_account' => 'nullable|string',
-            'iban' => 'nullable|string',
-            'effective_date' => 'required|date',
-        ]);
-        
-        // Calculate gross and net salary
-        $basicSalary = $validated['basic_salary'];
-        $allowances = $validated['total_allowances'] ?? 0;
-        $deductions = $validated['total_deductions'] ?? 0;
-        
-        $grossSalary = $basicSalary + $allowances;
-        
-        // Calculate tax and insurance (simplified)
-        $incomeTax = $this->calculateIncomeTax($grossSalary * 12, 'EG');
-        $socialInsurance = $this->calculateSocialInsurance($basicSalary, 'EG');
-        
-        $netSalary = $grossSalary - $incomeTax - $socialInsurance - $deductions;
-        
-        // Check if salary already exists
-        $existingSalary = EmployeeSalary::where('user_id', $validated['user_id'])->first();
-        
-        if ($existingSalary) {
-            // Deactivate old salary
-            $existingSalary->update(['is_active' => false]);
+        try {
+            $validated = $request->validate([
+                'user_id' => 'required|exists:users,id',
+                'basic_salary' => 'required|numeric|min:0',
+                'total_allowances' => 'nullable|numeric|min:0',
+                'total_deductions' => 'nullable|numeric|min:0',
+                'currency' => 'nullable|string|max:3',
+                'payment_method' => 'nullable|string',
+                'bank_name' => 'nullable|string',
+                'bank_account' => 'nullable|string',
+                'iban' => 'nullable|string',
+                'effective_date' => 'required|date',
+            ]);
+            
+            // Calculate gross and net salary
+            $basicSalary = $validated['basic_salary'];
+            $allowances = $validated['total_allowances'] ?? 0;
+            $deductions = $validated['total_deductions'] ?? 0;
+            
+            $grossSalary = $basicSalary + $allowances;
+            
+            // Calculate tax and insurance (simplified)
+            $incomeTax = $this->calculateIncomeTax($grossSalary * 12, 'EG');
+            $socialInsurance = $this->calculateSocialInsurance($basicSalary, 'EG');
+            
+            $netSalary = $grossSalary - $incomeTax - $socialInsurance - $deductions;
+            
+            // Check if salary already exists
+            $existingSalary = EmployeeSalary::where('user_id', $validated['user_id'])->first();
+            
+            if ($existingSalary) {
+                // Deactivate old salary
+                $existingSalary->update(['is_active' => false]);
+            }
+            
+            // Create new salary
+            $salary = EmployeeSalary::create([
+                'user_id' => $validated['user_id'],
+                'basic_salary' => $basicSalary,
+                'gross_salary' => $grossSalary,
+                'net_salary' => $netSalary,
+                'total_allowances' => $allowances,
+                'total_deductions' => $deductions,
+                'income_tax' => $incomeTax,
+                'social_insurance' => $socialInsurance,
+                'currency' => $validated['currency'] ?? 'EGP',
+                'payment_method' => $validated['payment_method'] ?? 'bank_transfer',
+                'bank_name' => $validated['bank_name'] ?? null,
+                'bank_account' => $validated['bank_account'] ?? null,
+                'iban' => $validated['iban'] ?? null,
+                'effective_date' => $validated['effective_date'],
+                'is_active' => true,
+            ]);
+            
+            return redirect()->back()->with('success', __('payroll.salary_created'));
+            
+        } catch (\Exception $e) {
+            \Log::error('Error creating salary: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'حدث خطأ: ' . $e->getMessage())->withInput();
         }
-        
-        // Create new salary
-        EmployeeSalary::create([
-            'user_id' => $validated['user_id'],
-            'basic_salary' => $basicSalary,
-            'gross_salary' => $grossSalary,
-            'net_salary' => $netSalary,
-            'total_allowances' => $allowances,
-            'total_deductions' => $deductions,
-            'income_tax' => $incomeTax,
-            'social_insurance' => $socialInsurance,
-            'currency' => $validated['currency'] ?? 'EGP',
-            'payment_method' => $validated['payment_method'] ?? 'bank_transfer',
-            'bank_name' => $validated['bank_name'] ?? null,
-            'bank_account' => $validated['bank_account'] ?? null,
-            'iban' => $validated['iban'] ?? null,
-            'effective_date' => $validated['effective_date'],
-            'is_active' => true,
-        ]);
-        
-        return redirect()->back()->with('success', __('payroll.salary_created'));
     }
     
     /**
@@ -609,17 +615,22 @@ class PayrollController extends Controller
     {
         $taxRule = CountryTaxRule::where('country_code', $countryCode)->first();
         
-        if (!$taxRule) {
+        if (!$taxRule || !$taxRule->tax_brackets) {
             return 0;
         }
         
-        $brackets = $taxRule->tax_brackets;
+        $brackets = is_array($taxRule->tax_brackets) ? $taxRule->tax_brackets : json_decode($taxRule->tax_brackets, true);
+        
+        if (!is_array($brackets)) {
+            return 0;
+        }
+        
         $totalTax = 0;
         
         foreach ($brackets as $bracket) {
-            $from = $bracket['from'];
+            $from = $bracket['from'] ?? 0;
             $to = $bracket['to'] ?? PHP_INT_MAX;
-            $rate = $bracket['rate'];
+            $rate = $bracket['rate'] ?? 0;
             
             if ($annualIncome > $from) {
                 $taxableAmount = min($annualIncome, $to) - $from;
@@ -637,7 +648,7 @@ class PayrollController extends Controller
     {
         $taxRule = CountryTaxRule::where('country_code', $countryCode)->first();
         
-        if (!$taxRule) {
+        if (!$taxRule || !$taxRule->social_insurance_employee) {
             return 0;
         }
         

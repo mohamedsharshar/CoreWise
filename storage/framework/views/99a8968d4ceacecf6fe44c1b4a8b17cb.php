@@ -7,6 +7,31 @@
 <div class="payroll-page-wrapper">
 
     
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('success')): ?>
+    <div class="alert alert-success" style="background: #d1fae5; color: #065f46; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #6ee7b7;">
+        <i class="fa-solid fa-check-circle"></i> <?php echo e(session('success')); ?>
+
+    </div>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('error')): ?>
+    <div class="alert alert-danger" style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #fca5a5;">
+        <i class="fa-solid fa-exclamation-circle"></i> <?php echo e(session('error')); ?>
+
+    </div>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($errors->any()): ?>
+    <div class="alert alert-danger" style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #fca5a5;">
+        <ul style="margin: 0; padding-right: 1.5rem;">
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
+            <li><?php echo e($error); ?></li>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+        </ul>
+    </div>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+    
     <?php echo $__env->make('hr.payroll._tabs', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     
@@ -226,24 +251,24 @@
 
                 <div>
                     <label class="payroll-form-label"><?php echo e(__('payroll.payment_method')); ?></label>
-                    <select name="payment_method" id="payment_method" class="payroll-form-input">
+                    <select name="payment_method" id="payment_method" class="payroll-form-input" onchange="toggleBankFields()">
                         <option value="bank_transfer"><?php echo e(__('payroll.bank_transfer')); ?></option>
                         <option value="cash"><?php echo e(__('payroll.cash')); ?></option>
                         <option value="wps">WPS</option>
                     </select>
                 </div>
 
-                <div class="payroll-form-full">
+                <div class="payroll-form-full bank-fields">
                     <label class="payroll-form-label"><?php echo e(__('payroll.bank_name')); ?></label>
                     <input type="text" name="bank_name" id="bank_name" class="payroll-form-input">
                 </div>
 
-                <div>
+                <div class="bank-fields">
                     <label class="payroll-form-label"><?php echo e(__('payroll.bank_account')); ?></label>
                     <input type="text" name="bank_account" id="bank_account" class="payroll-form-input">
                 </div>
 
-                <div>
+                <div class="bank-fields">
                     <label class="payroll-form-label"><?php echo e(__('payroll.iban')); ?></label>
                     <input type="text" name="iban" id="iban" class="payroll-form-input">
                 </div>
@@ -794,30 +819,102 @@
         background: #e5e7eb;
         color: #374151;
     }
+
+    .bank-fields {
+        display: block;
+    }
+
+    .bank-fields.hidden {
+        display: none;
+    }
 </style>
 <?php $__env->stopPush(); ?>
 
 <?php $__env->startPush('scripts'); ?>
 <script>
+    function toggleBankFields() {
+        const paymentMethod = document.getElementById('payment_method').value;
+        const bankFields = document.querySelectorAll('.bank-fields');
+        
+        if (paymentMethod === 'bank_transfer') {
+            bankFields.forEach(field => field.classList.remove('hidden'));
+        } else {
+            bankFields.forEach(field => field.classList.add('hidden'));
+        }
+    }
+
     function openAddModal() {
         document.getElementById('modalTitle').textContent = '<?php echo e(__("payroll.add_salary")); ?>';
         document.getElementById('salaryForm').action = '<?php echo e(route("hr.payroll.salaries.store")); ?>';
         document.getElementById('formMethod').value = 'POST';
         document.getElementById('salaryForm').reset();
-        document.getElementById('user_id').disabled = false;
+        
+        // Enable user select and reset values
+        const userSelect = document.getElementById('user_id');
+        userSelect.disabled = false;
+        userSelect.value = '';
+        
+        // Set default values
+        document.getElementById('payment_method').value = 'bank_transfer';
+        document.getElementById('currency').value = 'EGP';
+        document.getElementById('total_allowances').value = '0';
+        document.getElementById('total_deductions').value = '0';
+        
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('effective_date').value = today;
+        
+        toggleBankFields();
         document.getElementById('salaryModal').classList.remove('hidden');
     }
 
     function openAddModalForEmployee(userId, userName) {
-        openAddModal();
-        document.getElementById('user_id').value = userId;
-        document.getElementById('user_id').disabled = true;
+        // First open the modal with reset
+        document.getElementById('modalTitle').textContent = '<?php echo e(__("payroll.add_salary")); ?> - ' + userName;
+        document.getElementById('salaryForm').action = '<?php echo e(route("hr.payroll.salaries.store")); ?>';
+        document.getElementById('formMethod').value = 'POST';
+        document.getElementById('salaryForm').reset();
+        
+        // Set default values
+        document.getElementById('payment_method').value = 'bank_transfer';
+        document.getElementById('currency').value = 'EGP';
+        document.getElementById('total_allowances').value = '0';
+        document.getElementById('total_deductions').value = '0';
+        
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('effective_date').value = today;
+        
+        // Set and disable user select
+        const userSelect = document.getElementById('user_id');
+        userSelect.value = userId;
+        userSelect.disabled = true;
+        
+        // Add hidden input for user_id since disabled fields don't submit
+        let hiddenInput = document.getElementById('hidden_user_id');
+        if (!hiddenInput) {
+            hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.id = 'hidden_user_id';
+            hiddenInput.name = 'user_id';
+            document.getElementById('salaryForm').appendChild(hiddenInput);
+        }
+        hiddenInput.value = userId;
+        
+        toggleBankFields();
+        document.getElementById('salaryModal').classList.remove('hidden');
     }
 
     function openEditModal(id, salary) {
         document.getElementById('modalTitle').textContent = '<?php echo e(__("payroll.edit_salary")); ?>';
-        document.getElementById('salaryForm').action = `/hr/payroll/salaries/${id}`;
+        document.getElementById('salaryForm').action = `/dashboard/hr/payroll/salaries/${id}`;
         document.getElementById('formMethod').value = 'PATCH';
+        
+        // Remove hidden input if exists
+        const hiddenInput = document.getElementById('hidden_user_id');
+        if (hiddenInput) {
+            hiddenInput.remove();
+        }
         
         document.getElementById('user_id').value = salary.user_id;
         document.getElementById('user_id').disabled = true;
@@ -831,11 +928,17 @@
         document.getElementById('bank_account').value = salary.bank_account || '';
         document.getElementById('iban').value = salary.iban || '';
         
+        toggleBankFields();
         document.getElementById('salaryModal').classList.remove('hidden');
     }
 
     function closeModal() {
         document.getElementById('salaryModal').classList.add('hidden');
+        // Remove hidden input if exists
+        const hiddenInput = document.getElementById('hidden_user_id');
+        if (hiddenInput) {
+            hiddenInput.remove();
+        }
     }
 </script>
 <?php $__env->stopPush(); ?>
