@@ -5,7 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
+    
+    {{-- Favicon --}}
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
+    <link rel="shortcut icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
 
     {{-- SEO --}}
     <title>{{ config('app.name', 'HR Genie') }} - @yield('title', __('auth.login'))</title>
