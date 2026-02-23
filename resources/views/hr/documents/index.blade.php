@@ -275,24 +275,29 @@
 
                         <!-- Document Info -->
                         <div class="flex-1 min-w-0">
-                            <h3 class="font-black text-gray-800 text-lg mb-1 truncate">{{ $document->title }}</h3>
+                            <h3 class="font-black text-gray-800 text-lg mb-1 truncate">{{ is_array($document) ? $document['title'] : $document->title }}</h3>
                             <div class="flex items-center gap-4 text-sm text-gray-600 flex-wrap">
                                 <span class="flex items-center gap-1">
                                     <i class="fa-solid fa-user text-[#00838f]"></i>
-                                    <span class="font-bold">{{ $document->employee->name }}</span>
+                                    <span class="font-bold">{{ is_array($document) ? $document['employee']->name : $document->employee->name }}</span>
                                 </span>
                                 <span class="flex items-center gap-1">
                                     <i class="fa-solid fa-tag text-[#00838f]"></i>
-                                    {{ $documentTypes[$document->document_type] ?? $document->document_type }}
+                                    {{ $documentTypes[is_array($document) ? $document['document_type'] : $document->document_type] ?? (is_array($document) ? $document['document_type'] : $document->document_type) }}
                                 </span>
                                 <span class="flex items-center gap-1">
                                     <i class="fa-regular fa-calendar text-[#00838f]"></i>
-                                    {{ $document->created_at->format('Y/m/d') }}
+                                    {{ is_array($document) ? $document['created_at']->format('Y/m/d') : $document->created_at->format('Y/m/d') }}
                                 </span>
-                                @if($document->expiry_date)
-                                    <span class="flex items-center gap-1 {{ $document->isExpired() ? 'text-red-600 font-bold' : ($document->isExpiringSoon() ? 'text-yellow-600 font-bold' : '') }}">
+                                @if((is_array($document) && $document['expiry_date']) || (!is_array($document) && $document->expiry_date))
+                                    @php
+                                        $isExpired = is_array($document) ? $document['is_expired'] : $document->isExpired();
+                                        $isExpiringSoon = is_array($document) ? $document['is_expiring_soon'] : $document->isExpiringSoon();
+                                        $expiryDate = is_array($document) ? $document['expiry_date'] : $document->expiry_date;
+                                    @endphp
+                                    <span class="flex items-center gap-1 {{ $isExpired ? 'text-red-600 font-bold' : ($isExpiringSoon ? 'text-yellow-600 font-bold' : '') }}">
                                         <i class="fa-solid fa-clock"></i>
-                                        {{ __('hr_documents.expires_on') }}: {{ $document->expiry_date->format('Y/m/d') }}
+                                        {{ __('hr_documents.expires_on') }}: {{ $expiryDate->format('Y/m/d') }}
                                     </span>
                                 @endif
                             </div>
@@ -300,22 +305,26 @@
 
                         <!-- Status Badge -->
                         <div class="shrink-0">
-                            @if($document->status === 'pending')
+                            @php
+                                $status = is_array($document) ? $document['status'] : $document->status;
+                                $isExpired = is_array($document) ? $document['is_expired'] : $document->isExpired();
+                            @endphp
+                            @if($status === 'pending')
                                 <span class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
                                     <i class="fa-solid fa-clock"></i>
                                     {{ __('hr_documents.pending') }}
                                 </span>
-                            @elseif($document->status === 'approved')
+                            @elseif($status === 'approved')
                                 <span class="bg-green-100 text-green-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
                                     <i class="fa-solid fa-check-circle"></i>
                                     {{ __('hr_documents.approved') }}
                                 </span>
-                            @elseif($document->status === 'rejected')
+                            @elseif($status === 'rejected')
                                 <span class="bg-red-100 text-red-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
                                     <i class="fa-solid fa-times-circle"></i>
                                     {{ __('hr_documents.rejected') }}
                                 </span>
-                            @elseif($document->isExpired())
+                            @elseif($isExpired)
                                 <span class="bg-red-100 text-red-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
                                     <i class="fa-solid fa-exclamation-triangle"></i>
                                     {{ __('hr_documents.expired') }}
@@ -325,16 +334,36 @@
 
                         <!-- Actions -->
                         <div class="flex items-center gap-2 shrink-0">
-                            <a href="{{ route('hr.documents.download', $document) }}" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.download') }}">
-                                <i class="fa-solid fa-download"></i>
-                            </a>
-                            @if($document->status === 'pending')
-                                <button onclick="approveDocument({{ $document->id }})" class="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.approve') }}">
-                                    <i class="fa-solid fa-check"></i>
-                                </button>
-                                <button onclick="rejectDocument({{ $document->id }})" class="w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.reject') }}">
-                                    <i class="fa-solid fa-times"></i>
-                                </button>
+                            @if(is_array($document))
+                                @if($document['type'] === 'employee_document')
+                                    <a href="{{ route('hr.documents.download', $document['id']) }}" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.download') }}">
+                                        <i class="fa-solid fa-download"></i>
+                                    </a>
+                                @else
+                                    <a href="{{ route('documents.download', $document['id']) }}" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.download') }}">
+                                        <i class="fa-solid fa-download"></i>
+                                    </a>
+                                @endif
+                                @if($document['status'] === 'pending' && $document['type'] === 'employee_document')
+                                    <button onclick="approveDocument({{ $document['id'] }})" class="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.approve') }}">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                    <button onclick="rejectDocument({{ $document['id'] }})" class="w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.reject') }}">
+                                        <i class="fa-solid fa-times"></i>
+                                    </button>
+                                @endif
+                            @else
+                                <a href="{{ route('hr.documents.download', $document) }}" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.download') }}">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+                                @if($document->status === 'pending')
+                                    <button onclick="approveDocument({{ $document->id }})" class="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.approve') }}">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                    <button onclick="rejectDocument({{ $document->id }})" class="w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.reject') }}">
+                                        <i class="fa-solid fa-times"></i>
+                                    </button>
+                                @endif
                             @endif
                         </div>
                     </div>

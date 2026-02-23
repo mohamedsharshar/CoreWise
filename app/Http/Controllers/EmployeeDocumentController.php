@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\EmployeeDocument;
+use App\Models\Document;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -37,9 +38,14 @@ class EmployeeDocumentController extends Controller
         $companyId = Auth::user()->company_id;
         
         $query = User::where('company_id', $companyId)
-            ->with(['employeeDocuments' => function ($q) {
-                $q->latest();
-            }]);
+            ->with([
+                'employeeDocuments' => function ($q) {
+                    $q->latest();
+                },
+                'documents' => function ($q) {
+                    $q->latest();
+                }
+            ]);
 
         // Filter by search
         if ($request->filled('search')) {
@@ -52,17 +58,26 @@ class EmployeeDocumentController extends Controller
 
         // Only employees with documents or all employees
         if ($request->get('has_documents') === '1') {
-            $query->has('employeeDocuments');
+            $query->where(function($q) {
+                $q->has('employeeDocuments')
+                  ->orHas('documents');
+            });
         }
 
         $perPage = $request->get('per_page', 20);
         $employees = $query->orderBy('name')->paginate($perPage)->appends($request->except('page'));
 
         // Get statistics filtered by company
+        $employeeDocsCount = EmployeeDocument::whereHas('employee', function($q) use ($companyId) {
+            $q->where('company_id', $companyId);
+        })->count();
+        
+        $regularDocsCount = Document::whereHas('user', function($q) use ($companyId) {
+            $q->where('company_id', $companyId);
+        })->count();
+        
         $stats = [
-            'total' => EmployeeDocument::whereHas('employee', function($q) use ($companyId) {
-                $q->where('company_id', $companyId);
-            })->count(),
+            'total' => $employeeDocsCount + $regularDocsCount,
             'pending' => EmployeeDocument::where('status', 'pending')
                 ->whereHas('employee', function($q) use ($companyId) {
                     $q->where('company_id', $companyId);
@@ -87,7 +102,10 @@ class EmployeeDocumentController extends Controller
                     $q->where('company_id', $companyId);
                 })->count(),
             'employees_with_docs' => User::where('company_id', $companyId)
-                ->has('employeeDocuments')->count(),
+                ->where(function($q) {
+                    $q->has('employeeDocuments')
+                      ->orHas('documents');
+                })->count(),
         ];
 
         // Get document types
@@ -115,39 +133,108 @@ class EmployeeDocumentController extends Controller
     {
         $companyId = Auth::user()->company_id;
         
-        $query = EmployeeDocument::with(['employee', 'uploadedBy', 'reviewedBy'])
+        // Get employee documents
+        $employeeDocuments = EmployeeDocument::with(['employee', 'uploadedBy', 'reviewedBy'])
             ->whereHas('employee', function($q) use ($companyId) {
+                $q->where('company_id', $companyId);
+            });
+
+        // Get regular documents
+        $regularDocuments = Document::with(['user', 'uploader'])
+            ->whereHas('user', function($q) use ($companyId) {
                 $q->where('company_id', $companyId);
             });
 
         // Filter by employee
         if ($request->filled('employee_id')) {
-            $query->where('employee_id', $request->employee_id);
+            $employeeDocuments->where('employee_id', $request->employee_id);
+            $regularDocuments->where('user_id', $request->employee_id);
         }
 
-        // Filter by document type
+        // Filter by document type (only for employee documents)
         if ($request->filled('document_type')) {
-            $query->where('document_type', $request->document_type);
+            $employeeDocuments->where('document_type', $request->document_type);
         }
 
-        // Filter by status
+        // Filter by status (only for employee documents)
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $employeeDocuments->where('status', $request->status);
         }
 
         // Search
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function ($q) use ($search) {
+            $employeeDocuments->where(function ($q) use ($search) {
                 $q->where('title', 'LIKE', "%{$search}%")
                     ->orWhere('description', 'LIKE', "%{$search}%")
                     ->orWhereHas('employee', function ($q) use ($search) {
                         $q->where('name', 'LIKE', "%{$search}%");
                     });
             });
+            
+            $regularDocuments->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                    ->orWhere('description', 'LIKE', "%{$search}%")
+                    ->orWhereHas('user', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+                    });
+            });
         }
 
-        $documents = $query->latest()->paginate($request->get('per_page', 20))->appends($request->except('page'));
+        // Combine both collections
+        $employeeDocs = $employeeDocuments->get()->map(function($doc) {
+            return [
+                'id' => $doc->id,
+                'type' => 'employee_document',
+                'employee' => $doc->employee,
+                'title' => $doc->title,
+                'document_type' => $doc->document_type,
+                'file_name' => $doc->file_name,
+                'file_size' => $doc->file_size,
+                'status' => $doc->status,
+                'uploaded_by' => $doc->uploadedBy,
+                'reviewed_by' => $doc->reviewedBy,
+                'created_at' => $doc->created_at,
+                'updated_at' => $doc->updated_at,
+                'expiry_date' => $doc->expiry_date,
+                'is_expired' => $doc->isExpired(),
+                'is_expiring_soon' => $doc->isExpiringSoon(),
+            ];
+        });
+
+        $regularDocs = $regularDocuments->get()->map(function($doc) {
+            return [
+                'id' => $doc->id,
+                'type' => 'document',
+                'employee' => $doc->user,
+                'title' => $doc->name,
+                'document_type' => $doc->category,
+                'file_name' => $doc->file_name,
+                'file_size' => $doc->file_size,
+                'status' => 'approved', // Regular documents don't have status
+                'uploaded_by' => $doc->uploader,
+                'reviewed_by' => null,
+                'created_at' => $doc->created_at,
+                'updated_at' => $doc->updated_at,
+                'expiry_date' => null,
+                'is_expired' => false,
+                'is_expiring_soon' => false,
+            ];
+        });
+
+        // Merge and sort by created_at
+        $allDocuments = $employeeDocs->concat($regularDocs)->sortByDesc('created_at');
+
+        // Paginate manually
+        $perPage = $request->get('per_page', 20);
+        $currentPage = $request->get('page', 1);
+        $documents = new \Illuminate\Pagination\LengthAwarePaginator(
+            $allDocuments->forPage($currentPage, $perPage),
+            $allDocuments->count(),
+            $perPage,
+            $currentPage,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
 
         // Get all employees for filter (filtered by company)
         $employees = User::where('company_id', $companyId)
@@ -167,10 +254,16 @@ class EmployeeDocumentController extends Controller
         ];
 
         // Get statistics filtered by company
+        $employeeDocsCount = EmployeeDocument::whereHas('employee', function($q) use ($companyId) {
+            $q->where('company_id', $companyId);
+        })->count();
+        
+        $regularDocsCount = Document::whereHas('user', function($q) use ($companyId) {
+            $q->where('company_id', $companyId);
+        })->count();
+        
         $stats = [
-            'total' => EmployeeDocument::whereHas('employee', function($q) use ($companyId) {
-                $q->where('company_id', $companyId);
-            })->count(),
+            'total' => $employeeDocsCount + $regularDocsCount,
             'pending' => EmployeeDocument::where('status', 'pending')
                 ->whereHas('employee', function($q) use ($companyId) {
                     $q->where('company_id', $companyId);

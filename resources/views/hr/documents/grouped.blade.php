@@ -274,7 +274,7 @@
                         <div class="flex items-center gap-3">
                             <span class="bg-white/20 text-white px-4 py-2 rounded-lg font-bold text-sm">
                                 <i class="fa-solid fa-file-alt mr-1"></i>
-                                {{ $employee->employeeDocuments->count() }} {{ __('hr_documents.documents_count_label') }}
+                                {{ $employee->employeeDocuments->count() + $employee->documents->count() }} {{ __('hr_documents.documents_count_label') }}
                             </span>
                             <button onclick="openUploadModalForEmployee({{ $employee->id }})" class="bg-white text-[#00838f] hover:bg-gray-100 px-4 py-2 rounded-lg font-bold text-sm transition">
                                 <i class="fa-solid fa-plus mr-1"></i>
@@ -285,14 +285,49 @@
 
                     <!-- Documents List -->
                     <div class="p-6">
-                        @if($employee->employeeDocuments->count() > 0)
-                            @php
-                                $totalDocs = $employee->employeeDocuments->count();
-                                $visibleDocs = 6;
-                            @endphp
+                        @php
+                            $allDocuments = collect();
                             
+                            // Add employee documents
+                            foreach($employee->employeeDocuments as $doc) {
+                                $allDocuments->push([
+                                    'id' => $doc->id,
+                                    'type' => 'employee_document',
+                                    'title' => $doc->title,
+                                    'document_type' => $doc->document_type,
+                                    'status' => $doc->status,
+                                    'created_at' => $doc->created_at,
+                                    'expiry_date' => $doc->expiry_date,
+                                    'is_expired' => $doc->isExpired(),
+                                    'is_expiring_soon' => $doc->isExpiringSoon(),
+                                    'original' => $doc
+                                ]);
+                            }
+                            
+                            // Add regular documents
+                            foreach($employee->documents as $doc) {
+                                $allDocuments->push([
+                                    'id' => $doc->id,
+                                    'type' => 'document',
+                                    'title' => $doc->name,
+                                    'document_type' => $doc->category,
+                                    'status' => 'approved',
+                                    'created_at' => $doc->created_at,
+                                    'expiry_date' => null,
+                                    'is_expired' => false,
+                                    'is_expiring_soon' => false,
+                                    'original' => $doc
+                                ]);
+                            }
+                            
+                            $allDocuments = $allDocuments->sortByDesc('created_at');
+                            $totalDocs = $allDocuments->count();
+                            $visibleDocs = 6;
+                        @endphp
+                        
+                        @if($totalDocs > 0)
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" id="docs-container-{{ $employee->id }}">
-                                @foreach($employee->employeeDocuments->take($visibleDocs) as $document)
+                                @foreach($allDocuments->take($visibleDocs) as $document)
                                     <div class="document-item">
                                         <div class="flex items-start justify-between mb-2">
                                             <div class="flex items-center gap-2 flex-1 min-w-0">
@@ -300,25 +335,25 @@
                                                     <i class="fa-solid fa-file-alt"></i>
                                                 </div>
                                                 <div class="flex-1 min-w-0">
-                                                    <h4 class="font-bold text-gray-800 text-sm truncate">{{ $document->title }}</h4>
-                                                    <p class="text-xs text-gray-600 truncate">{{ $documentTypes[$document->document_type] ?? $document->document_type }}</p>
+                                                    <h4 class="font-bold text-gray-800 text-sm truncate">{{ $document['title'] }}</h4>
+                                                    <p class="text-xs text-gray-600 truncate">{{ $documentTypes[$document['document_type']] ?? $document['document_type'] }}</p>
                                                 </div>
                                             </div>
                                             
                                             <!-- Status Badge -->
-                                            @if($document->status === 'pending')
+                                            @if($document['status'] === 'pending')
                                                 <span class="bg-orange-100 text-orange-700 text-[10px] px-2 py-1 rounded-full font-bold shrink-0">
                                                     <i class="fa-solid fa-clock"></i>
                                                 </span>
-                                            @elseif($document->status === 'approved')
+                                            @elseif($document['status'] === 'approved')
                                                 <span class="bg-green-100 text-green-700 text-[10px] px-2 py-1 rounded-full font-bold shrink-0">
                                                     <i class="fa-solid fa-check"></i>
                                                 </span>
-                                            @elseif($document->status === 'rejected')
+                                            @elseif($document['status'] === 'rejected')
                                                 <span class="bg-red-100 text-red-700 text-[10px] px-2 py-1 rounded-full font-bold shrink-0">
                                                     <i class="fa-solid fa-times"></i>
                                                 </span>
-                                            @elseif($document->isExpired())
+                                            @elseif($document['is_expired'])
                                                 <span class="bg-red-100 text-red-700 text-[10px] px-2 py-1 rounded-full font-bold shrink-0">
                                                     <i class="fa-solid fa-exclamation-triangle"></i>
                                                 </span>
@@ -326,29 +361,38 @@
                                         </div>
 
                                         <div class="flex items-center justify-between text-xs text-gray-500 mb-3">
-                                            <span><i class="fa-regular fa-calendar mr-1"></i>{{ $document->created_at->format('Y/m/d') }}</span>
-                                            @if($document->expiry_date)
-                                                <span class="{{ $document->isExpired() ? 'text-red-600 font-bold' : ($document->isExpiringSoon() ? 'text-yellow-600 font-bold' : '') }}">
-                                                    <i class="fa-solid fa-clock mr-1"></i>{{ $document->expiry_date->format('Y/m/d') }}
+                                            <span><i class="fa-regular fa-calendar mr-1"></i>{{ $document['created_at']->format('Y/m/d') }}</span>
+                                            @if($document['expiry_date'])
+                                                <span class="{{ $document['is_expired'] ? 'text-red-600 font-bold' : ($document['is_expiring_soon'] ? 'text-yellow-600 font-bold' : '') }}">
+                                                    <i class="fa-solid fa-clock mr-1"></i>{{ $document['expiry_date']->format('Y/m/d') }}
                                                 </span>
                                             @endif
                                         </div>
 
                                         <!-- Actions -->
                                         <div class="flex items-center gap-1">
-                                            <button onclick="viewDocument({{ $document->id }})" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-bold transition">
-                                                <i class="fa-solid fa-eye mr-1"></i>{{ __('hr_documents.view') }}
-                                            </button>
-                                            <a href="{{ route('hr.documents.download', $document) }}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-xs font-bold transition text-center">
-                                                <i class="fa-solid fa-download mr-1"></i>{{ __('hr_documents.download') }}
-                                            </a>
-                                            @if($document->status === 'pending')
-                                                <button onclick="approveDocument({{ $document->id }})" class="bg-green-500 hover:bg-green-600 text-white px-2 py-1.5 rounded text-xs transition" title="{{ __('hr_documents.approve') }}">
-                                                    <i class="fa-solid fa-check"></i>
+                                            @if($document['type'] === 'employee_document')
+                                                <button onclick="viewDocument({{ $document['id'] }})" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-bold transition">
+                                                    <i class="fa-solid fa-eye mr-1"></i>{{ __('hr_documents.view') }}
                                                 </button>
-                                                <button onclick="rejectDocument({{ $document->id }})" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1.5 rounded text-xs transition" title="{{ __('hr_documents.reject') }}">
-                                                    <i class="fa-solid fa-times"></i>
-                                                </button>
+                                                <a href="{{ route('hr.documents.download', $document['original']) }}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-xs font-bold transition text-center">
+                                                    <i class="fa-solid fa-download mr-1"></i>{{ __('hr_documents.download') }}
+                                                </a>
+                                                @if($document['status'] === 'pending')
+                                                    <button onclick="approveDocument({{ $document['id'] }})" class="bg-green-500 hover:bg-green-600 text-white px-2 py-1.5 rounded text-xs transition" title="{{ __('hr_documents.approve') }}">
+                                                        <i class="fa-solid fa-check"></i>
+                                                    </button>
+                                                    <button onclick="rejectDocument({{ $document['id'] }})" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1.5 rounded text-xs transition" title="{{ __('hr_documents.reject') }}">
+                                                        <i class="fa-solid fa-times"></i>
+                                                    </button>
+                                                @endif
+                                            @else
+                                                <a href="{{ Storage::disk('private')->exists($document['original']->file_path) ? route('documents.download', $document['original']) : '#' }}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-xs font-bold transition text-center">
+                                                    <i class="fa-solid fa-download mr-1"></i>{{ __('hr_documents.download') }}
+                                                </a>
+                                                <span class="flex-1 bg-green-100 text-green-700 px-3 py-1.5 rounded text-xs font-bold text-center">
+                                                    <i class="fa-solid fa-check mr-1"></i>{{ __('hr_documents.approved') }}
+                                                </span>
                                             @endif
                                         </div>
                                     </div>
@@ -358,7 +402,7 @@
                             <!-- Hidden Documents -->
                             @if($totalDocs > $visibleDocs)
                                 <div class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-3" id="hidden-docs-{{ $employee->id }}">
-                                    @foreach($employee->employeeDocuments->skip($visibleDocs) as $document)
+                                    @foreach($allDocuments->skip($visibleDocs) as $document)
                                         <div class="document-item">
                                             <div class="flex items-start justify-between mb-2">
                                                 <div class="flex items-center gap-2 flex-1 min-w-0">
@@ -366,25 +410,25 @@
                                                         <i class="fa-solid fa-file-alt"></i>
                                                     </div>
                                                     <div class="flex-1 min-w-0">
-                                                        <h4 class="font-bold text-gray-800 text-sm truncate">{{ $document->title }}</h4>
-                                                        <p class="text-xs text-gray-600 truncate">{{ $documentTypes[$document->document_type] ?? $document->document_type }}</p>
+                                                        <h4 class="font-bold text-gray-800 text-sm truncate">{{ $document['title'] }}</h4>
+                                                        <p class="text-xs text-gray-600 truncate">{{ $documentTypes[$document['document_type']] ?? $document['document_type'] }}</p>
                                                     </div>
                                                 </div>
                                                 
                                                 <!-- Status Badge -->
-                                                @if($document->status === 'pending')
+                                                @if($document['status'] === 'pending')
                                                     <span class="bg-orange-100 text-orange-700 text-[10px] px-2 py-1 rounded-full font-bold shrink-0">
                                                         <i class="fa-solid fa-clock"></i>
                                                     </span>
-                                                @elseif($document->status === 'approved')
+                                                @elseif($document['status'] === 'approved')
                                                     <span class="bg-green-100 text-green-700 text-[10px] px-2 py-1 rounded-full font-bold shrink-0">
                                                         <i class="fa-solid fa-check"></i>
                                                     </span>
-                                                @elseif($document->status === 'rejected')
+                                                @elseif($document['status'] === 'rejected')
                                                     <span class="bg-red-100 text-red-700 text-[10px] px-2 py-1 rounded-full font-bold shrink-0">
                                                         <i class="fa-solid fa-times"></i>
                                                     </span>
-                                                @elseif($document->isExpired())
+                                                @elseif($document['is_expired'])
                                                     <span class="bg-red-100 text-red-700 text-[10px] px-2 py-1 rounded-full font-bold shrink-0">
                                                         <i class="fa-solid fa-exclamation-triangle"></i>
                                                     </span>
@@ -392,29 +436,38 @@
                                             </div>
 
                                             <div class="flex items-center justify-between text-xs text-gray-500 mb-3">
-                                                <span><i class="fa-regular fa-calendar mr-1"></i>{{ $document->created_at->format('Y/m/d') }}</span>
-                                                @if($document->expiry_date)
-                                                    <span class="{{ $document->isExpired() ? 'text-red-600 font-bold' : ($document->isExpiringSoon() ? 'text-yellow-600 font-bold' : '') }}">
-                                                        <i class="fa-solid fa-clock mr-1"></i>{{ $document->expiry_date->format('Y/m/d') }}
+                                                <span><i class="fa-regular fa-calendar mr-1"></i>{{ $document['created_at']->format('Y/m/d') }}</span>
+                                                @if($document['expiry_date'])
+                                                    <span class="{{ $document['is_expired'] ? 'text-red-600 font-bold' : ($document['is_expiring_soon'] ? 'text-yellow-600 font-bold' : '') }}">
+                                                        <i class="fa-solid fa-clock mr-1"></i>{{ $document['expiry_date']->format('Y/m/d') }}
                                                     </span>
                                                 @endif
                                             </div>
 
                                             <!-- Actions -->
                                             <div class="flex items-center gap-1">
-                                                <button onclick="viewDocument({{ $document->id }})" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-bold transition">
-                                                    <i class="fa-solid fa-eye mr-1"></i>{{ __('hr_documents.view') }}
-                                                </button>
-                                                <a href="{{ route('hr.documents.download', $document) }}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-xs font-bold transition text-center">
-                                                    <i class="fa-solid fa-download mr-1"></i>{{ __('hr_documents.download') }}
-                                                </a>
-                                                @if($document->status === 'pending')
-                                                    <button onclick="approveDocument({{ $document->id }})" class="bg-green-500 hover:bg-green-600 text-white px-2 py-1.5 rounded text-xs transition" title="{{ __('hr_documents.approve') }}">
-                                                        <i class="fa-solid fa-check"></i>
+                                                @if($document['type'] === 'employee_document')
+                                                    <button onclick="viewDocument({{ $document['id'] }})" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-bold transition">
+                                                        <i class="fa-solid fa-eye mr-1"></i>{{ __('hr_documents.view') }}
                                                     </button>
-                                                    <button onclick="rejectDocument({{ $document->id }})" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1.5 rounded text-xs transition" title="{{ __('hr_documents.reject') }}">
-                                                        <i class="fa-solid fa-times"></i>
-                                                    </button>
+                                                    <a href="{{ route('hr.documents.download', $document['original']) }}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-xs font-bold transition text-center">
+                                                        <i class="fa-solid fa-download mr-1"></i>{{ __('hr_documents.download') }}
+                                                    </a>
+                                                    @if($document['status'] === 'pending')
+                                                        <button onclick="approveDocument({{ $document['id'] }})" class="bg-green-500 hover:bg-green-600 text-white px-2 py-1.5 rounded text-xs transition" title="{{ __('hr_documents.approve') }}">
+                                                            <i class="fa-solid fa-check"></i>
+                                                        </button>
+                                                        <button onclick="rejectDocument({{ $document['id'] }})" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1.5 rounded text-xs transition" title="{{ __('hr_documents.reject') }}">
+                                                            <i class="fa-solid fa-times"></i>
+                                                        </button>
+                                                    @endif
+                                                @else
+                                                    <a href="{{ Storage::disk('private')->exists($document['original']->file_path) ? route('documents.download', $document['original']) : '#' }}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-xs font-bold transition text-center">
+                                                        <i class="fa-solid fa-download mr-1"></i>{{ __('hr_documents.download') }}
+                                                    </a>
+                                                    <span class="flex-1 bg-green-100 text-green-700 px-3 py-1.5 rounded text-xs font-bold text-center">
+                                                        <i class="fa-solid fa-check mr-1"></i>{{ __('hr_documents.approved') }}
+                                                    </span>
                                                 @endif
                                             </div>
                                         </div>

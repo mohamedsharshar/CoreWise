@@ -286,26 +286,31 @@
 
                         <!-- Document Info -->
                         <div class="flex-1 min-w-0">
-                            <h3 class="font-black text-gray-800 text-lg mb-1 truncate"><?php echo e($document->title); ?></h3>
+                            <h3 class="font-black text-gray-800 text-lg mb-1 truncate"><?php echo e(is_array($document) ? $document['title'] : $document->title); ?></h3>
                             <div class="flex items-center gap-4 text-sm text-gray-600 flex-wrap">
                                 <span class="flex items-center gap-1">
                                     <i class="fa-solid fa-user text-[#00838f]"></i>
-                                    <span class="font-bold"><?php echo e($document->employee->name); ?></span>
+                                    <span class="font-bold"><?php echo e(is_array($document) ? $document['employee']->name : $document->employee->name); ?></span>
                                 </span>
                                 <span class="flex items-center gap-1">
                                     <i class="fa-solid fa-tag text-[#00838f]"></i>
-                                    <?php echo e($documentTypes[$document->document_type] ?? $document->document_type); ?>
+                                    <?php echo e($documentTypes[is_array($document) ? $document['document_type'] : $document->document_type] ?? (is_array($document) ? $document['document_type'] : $document->document_type)); ?>
 
                                 </span>
                                 <span class="flex items-center gap-1">
                                     <i class="fa-regular fa-calendar text-[#00838f]"></i>
-                                    <?php echo e($document->created_at->format('Y/m/d')); ?>
+                                    <?php echo e(is_array($document) ? $document['created_at']->format('Y/m/d') : $document->created_at->format('Y/m/d')); ?>
 
                                 </span>
-                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($document->expiry_date): ?>
-                                    <span class="flex items-center gap-1 <?php echo e($document->isExpired() ? 'text-red-600 font-bold' : ($document->isExpiringSoon() ? 'text-yellow-600 font-bold' : '')); ?>">
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if((is_array($document) && $document['expiry_date']) || (!is_array($document) && $document->expiry_date)): ?>
+                                    <?php
+                                        $isExpired = is_array($document) ? $document['is_expired'] : $document->isExpired();
+                                        $isExpiringSoon = is_array($document) ? $document['is_expiring_soon'] : $document->isExpiringSoon();
+                                        $expiryDate = is_array($document) ? $document['expiry_date'] : $document->expiry_date;
+                                    ?>
+                                    <span class="flex items-center gap-1 <?php echo e($isExpired ? 'text-red-600 font-bold' : ($isExpiringSoon ? 'text-yellow-600 font-bold' : '')); ?>">
                                         <i class="fa-solid fa-clock"></i>
-                                        <?php echo e(__('hr_documents.expires_on')); ?>: <?php echo e($document->expiry_date->format('Y/m/d')); ?>
+                                        <?php echo e(__('hr_documents.expires_on')); ?>: <?php echo e($expiryDate->format('Y/m/d')); ?>
 
                                     </span>
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -314,25 +319,29 @@
 
                         <!-- Status Badge -->
                         <div class="shrink-0">
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($document->status === 'pending'): ?>
+                            <?php
+                                $status = is_array($document) ? $document['status'] : $document->status;
+                                $isExpired = is_array($document) ? $document['is_expired'] : $document->isExpired();
+                            ?>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($status === 'pending'): ?>
                                 <span class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
                                     <i class="fa-solid fa-clock"></i>
                                     <?php echo e(__('hr_documents.pending')); ?>
 
                                 </span>
-                            <?php elseif($document->status === 'approved'): ?>
+                            <?php elseif($status === 'approved'): ?>
                                 <span class="bg-green-100 text-green-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
                                     <i class="fa-solid fa-check-circle"></i>
                                     <?php echo e(__('hr_documents.approved')); ?>
 
                                 </span>
-                            <?php elseif($document->status === 'rejected'): ?>
+                            <?php elseif($status === 'rejected'): ?>
                                 <span class="bg-red-100 text-red-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
                                     <i class="fa-solid fa-times-circle"></i>
                                     <?php echo e(__('hr_documents.rejected')); ?>
 
                                 </span>
-                            <?php elseif($document->isExpired()): ?>
+                            <?php elseif($isExpired): ?>
                                 <span class="bg-red-100 text-red-700 px-4 py-2 rounded-full font-bold text-sm inline-flex items-center gap-2">
                                     <i class="fa-solid fa-exclamation-triangle"></i>
                                     <?php echo e(__('hr_documents.expired')); ?>
@@ -343,16 +352,36 @@
 
                         <!-- Actions -->
                         <div class="flex items-center gap-2 shrink-0">
-                            <a href="<?php echo e(route('hr.documents.download', $document)); ?>" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="<?php echo e(__('hr_documents.download')); ?>">
-                                <i class="fa-solid fa-download"></i>
-                            </a>
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($document->status === 'pending'): ?>
-                                <button onclick="approveDocument(<?php echo e($document->id); ?>)" class="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" title="<?php echo e(__('hr_documents.approve')); ?>">
-                                    <i class="fa-solid fa-check"></i>
-                                </button>
-                                <button onclick="rejectDocument(<?php echo e($document->id); ?>)" class="w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-lg transition flex items-center justify-center" title="<?php echo e(__('hr_documents.reject')); ?>">
-                                    <i class="fa-solid fa-times"></i>
-                                </button>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(is_array($document)): ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($document['type'] === 'employee_document'): ?>
+                                    <a href="<?php echo e(route('hr.documents.download', $document['id'])); ?>" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="<?php echo e(__('hr_documents.download')); ?>">
+                                        <i class="fa-solid fa-download"></i>
+                                    </a>
+                                <?php else: ?>
+                                    <a href="<?php echo e(route('documents.download', $document['id'])); ?>" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="<?php echo e(__('hr_documents.download')); ?>">
+                                        <i class="fa-solid fa-download"></i>
+                                    </a>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($document['status'] === 'pending' && $document['type'] === 'employee_document'): ?>
+                                    <button onclick="approveDocument(<?php echo e($document['id']); ?>)" class="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" title="<?php echo e(__('hr_documents.approve')); ?>">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                    <button onclick="rejectDocument(<?php echo e($document['id']); ?>)" class="w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-lg transition flex items-center justify-center" title="<?php echo e(__('hr_documents.reject')); ?>">
+                                        <i class="fa-solid fa-times"></i>
+                                    </button>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                            <?php else: ?>
+                                <a href="<?php echo e(route('hr.documents.download', $document)); ?>" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="<?php echo e(__('hr_documents.download')); ?>">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($document->status === 'pending'): ?>
+                                    <button onclick="approveDocument(<?php echo e($document->id); ?>)" class="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" title="<?php echo e(__('hr_documents.approve')); ?>">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                    <button onclick="rejectDocument(<?php echo e($document->id); ?>)" class="w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-lg transition flex items-center justify-center" title="<?php echo e(__('hr_documents.reject')); ?>">
+                                        <i class="fa-solid fa-times"></i>
+                                    </button>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </div>
                     </div>
