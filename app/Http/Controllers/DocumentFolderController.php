@@ -24,12 +24,22 @@ class DocumentFolderController extends Controller
         $currentFolder = null;
         $breadcrumbs = [];
 
+        // Check if user is HR
+        $isHR = $user->hasRole('hr');
+
         if ($folderId) {
-            $currentFolder = DocumentFolder::where('user_id', $user->id)
-                ->orWhereHas('accessPermissions', function($q) use ($user) {
-                    $q->where('user_id', $user->id);
-                })
-                ->findOrFail($folderId);
+            if ($isHR) {
+                // HR can access any folder in the same company
+                $currentFolder = DocumentFolder::whereHas('user', function($q) use ($user) {
+                    $q->where('company_id', $user->company_id);
+                })->findOrFail($folderId);
+            } else {
+                $currentFolder = DocumentFolder::where('user_id', $user->id)
+                    ->orWhereHas('accessPermissions', function($q) use ($user) {
+                        $q->where('user_id', $user->id);
+                    })
+                    ->findOrFail($folderId);
+            }
             $breadcrumbs = $currentFolder->breadcrumbs;
         }
 
@@ -53,38 +63,67 @@ class DocumentFolderController extends Controller
                 break;
         }
 
-        // Get folders - owned by user OR user has access to
-        $folders = DocumentFolder::where(function($query) use ($user) {
+        // Get folders - owned by user OR user has access to OR all if HR
+        $foldersQuery = DocumentFolder::query();
+        
+        if (!$isHR) {
+            $foldersQuery->where(function($query) use ($user) {
                 $query->where('user_id', $user->id)
                       ->orWhereHas('accessPermissions', function($q) use ($user) {
                           $q->where('user_id', $user->id);
                       });
-            })
-            ->where('parent_id', $folderId)
+            });
+        } else {
+            // HR can see all folders in the same company
+            $foldersQuery->whereHas('user', function($q) use ($user) {
+                $q->where('company_id', $user->company_id);
+            });
+        }
+        
+        $folders = $foldersQuery->where('parent_id', $folderId)
             ->orderBy('is_system', 'desc')
             ->orderBy($sortColumn, $sortDirection)
             ->get();
 
-        // Get documents - owned by user OR user has access to
-        $documents = Document::where(function($query) use ($user) {
+        // Get documents - owned by user OR user has access to OR all if HR
+        $documentsQuery = Document::query();
+        
+        if (!$isHR) {
+            $documentsQuery->where(function($query) use ($user) {
                 $query->where('user_id', $user->id)
                       ->orWhereHas('accessPermissions', function($q) use ($user) {
                           $q->where('user_id', $user->id);
                       });
-            })
-            ->where('folder_id', $folderId)
+            });
+        } else {
+            // HR can see all documents in the same company
+            $documentsQuery->whereHas('user', function($q) use ($user) {
+                $q->where('company_id', $user->company_id);
+            });
+        }
+        
+        $documents = $documentsQuery->where('folder_id', $folderId)
             ->orderBy($sortColumn, $sortDirection)
             ->get();
 
         // Get uncategorized files count
-        $uncategorizedCount = Document::where(function($query) use ($user) {
+        $uncategorizedQuery = Document::query();
+        
+        if (!$isHR) {
+            $uncategorizedQuery->where(function($query) use ($user) {
                 $query->where('user_id', $user->id)
                       ->orWhereHas('accessPermissions', function($q) use ($user) {
                           $q->where('user_id', $user->id);
                       });
-            })
-            ->whereNull('folder_id')
-            ->count();
+            });
+        } else {
+            // HR can see all uncategorized documents in the same company
+            $uncategorizedQuery->whereHas('user', function($q) use ($user) {
+                $q->where('company_id', $user->company_id);
+            });
+        }
+        
+        $uncategorizedCount = $uncategorizedQuery->whereNull('folder_id')->count();
 
         return view('documents.index', compact(
             'folders',

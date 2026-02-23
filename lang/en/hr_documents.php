@@ -5,16 +5,16 @@ return [
     'page_title' => 'Employee Documents',
     'page_description' => 'View and manage all documents',
     'page_description_grouped' => 'View and manage all employee documents',
-    
+
     // View Toggle
     'view_by_employee' => 'By Employee',
     'view_list' => 'List',
-    
+
     // Actions
     'upload_document' => 'Upload Document',
     'add_document' => 'Add Document',
     'upload_now' => 'Upload Now',
-    
+
     // Statistics
     'total_documents' => 'Total Documents',
     'pending_review' => 'Pending Review',
@@ -23,7 +23,7 @@ return [
     'expired' => 'Expired',
     'expiring_soon' => 'Expiring Soon',
     'employees_with_docs' => 'Employees with Documents',
-    
+
     // Search & Filters
     'search' => 'Search',
     'search_document' => 'Search for document...',
@@ -36,7 +36,7 @@ return [
     'all_statuses' => 'All Statuses',
     'reset_filters' => 'Reset',
     'only_with_documents' => 'Only with documents',
-    
+
     // Document Types
     'contract' => 'Employment Contract',
     'id_card' => 'ID Card',
@@ -45,14 +45,14 @@ return [
     'license' => 'License',
     'medical' => 'Medical Report',
     'other' => 'Other',
-    
+
     // Status
     'pending' => 'Pending Review',
     'approved' => 'Approved',
     'rejected' => 'Rejected',
     'expired' => 'Expired',
     'completed' => 'Completed',
-    
+
     // Document Info
     'document_title' => 'Document Title',
     'description' => 'Description',
@@ -61,14 +61,14 @@ return [
     'expires_on' => 'Expires',
     'uploaded_on' => 'Uploaded On',
     'file' => 'File',
-    
+
     // Actions Buttons
     'view' => 'View',
     'download' => 'Download',
     'approve' => 'Approve',
     'reject' => 'Reject',
     'review' => 'Review',
-    
+
     // Upload Modal
     'upload_new_document' => 'Upload New Document',
     'select_employee' => 'Select Employee',
@@ -79,7 +79,7 @@ return [
     'supported_formats' => 'Supported formats: PDF, DOC, DOCX, JPG, PNG',
     'uploading' => 'Uploading...',
     'cancel' => 'Cancel',
-    
+
     // Confirmation Popups
     'confirm_approve_title' => 'Confirm Document Approval',
     'confirm_approve_message' => 'Are you sure you want to approve this document? The employee will be notified.',
@@ -88,7 +88,7 @@ return [
     'reject_reason_prompt' => 'Please provide a reason for rejection:',
     'reject_reason_placeholder' => 'Enter reason here...',
     'reject_reason_required' => 'Please provide a rejection reason',
-    
+
     // Empty States
     'no_documents' => 'No Documents',
     'no_documents_match' => 'No documents match your search criteria',
@@ -105,7 +105,7 @@ return [
     'no_employees_registered' => 'No employees registered in the system',
     'add_employees_first' => 'Add employees first to manage their documents',
     'view_all_employees' => 'View All Employees',
-    
+
     // Pagination
     'showing' => 'Showing',
     'to' => '-',
@@ -116,7 +116,7 @@ return [
     'show_more' => 'Show More',
     'show_less' => 'Show Less',
     'documents_count' => 'documents',
-    
+
     // Messages
     'document_uploaded' => 'Document uploaded successfully',
     'document_approved' => 'Document approved successfully',
@@ -125,7 +125,14 @@ return [
     'approve_error' => 'Error approving document',
     'reject_error' => 'Error rejecting document',
     'error_occurred' => 'An error occurred',
-    
+    'access_grant_error' => 'Error granting access',
+    'access_revoke_error' => 'Error revoking access',
+    'user_already_has_access' => 'User already has access',
+    'access_granted_successfully' => 'Access granted successfully',
+    'access_revoked_successfully' => 'Access revoked successfully',
+    'file_not_found' => 'File not found',
+    'unauthorized' => 'You are not authorized for this action',
+
     // Employee Card
     'no_department' => 'No Department',
     'documents_count_label' => 'documents',

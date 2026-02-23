@@ -34,16 +34,19 @@ class EmployeeDocumentController extends Controller
      */
     private function groupedView(Request $request)
     {
-        $query = User::with(['employeeDocuments' => function($q) {
-            $q->latest();
-        }]);
+        $companyId = Auth::user()->company_id;
+        
+        $query = User::where('company_id', $companyId)
+            ->with(['employeeDocuments' => function ($q) {
+                $q->latest();
+            }]);
 
         // Filter by search
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
-                  ->orWhere('email', 'LIKE', "%{$search}%");
+                    ->orWhere('email', 'LIKE', "%{$search}%");
             });
         }
 
@@ -55,18 +58,36 @@ class EmployeeDocumentController extends Controller
         $perPage = $request->get('per_page', 20);
         $employees = $query->orderBy('name')->paginate($perPage)->appends($request->except('page'));
 
-        // Get statistics
+        // Get statistics filtered by company
         $stats = [
-            'total' => EmployeeDocument::count(),
-            'pending' => EmployeeDocument::where('status', 'pending')->count(),
-            'approved' => EmployeeDocument::where('status', 'approved')->count(),
-            'rejected' => EmployeeDocument::where('status', 'rejected')->count(),
+            'total' => EmployeeDocument::whereHas('employee', function($q) use ($companyId) {
+                $q->where('company_id', $companyId);
+            })->count(),
+            'pending' => EmployeeDocument::where('status', 'pending')
+                ->whereHas('employee', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
+            'approved' => EmployeeDocument::where('status', 'approved')
+                ->whereHas('employee', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
+            'rejected' => EmployeeDocument::where('status', 'rejected')
+                ->whereHas('employee', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
             'expired' => EmployeeDocument::whereNotNull('expiry_date')
-                ->whereDate('expiry_date', '<', now())->count(),
+                ->whereDate('expiry_date', '<', now())
+                ->whereHas('employee', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
             'expiring_soon' => EmployeeDocument::whereNotNull('expiry_date')
                 ->whereDate('expiry_date', '>', now())
-                ->whereDate('expiry_date', '<=', now()->addDays(30))->count(),
-            'employees_with_docs' => User::has('employeeDocuments')->count(),
+                ->whereDate('expiry_date', '<=', now()->addDays(30))
+                ->whereHas('employee', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
+            'employees_with_docs' => User::where('company_id', $companyId)
+                ->has('employeeDocuments')->count(),
         ];
 
         // Get document types
@@ -92,7 +113,12 @@ class EmployeeDocumentController extends Controller
      */
     private function listView(Request $request)
     {
-        $query = EmployeeDocument::with(['employee', 'uploadedBy', 'reviewedBy']);
+        $companyId = Auth::user()->company_id;
+        
+        $query = EmployeeDocument::with(['employee', 'uploadedBy', 'reviewedBy'])
+            ->whereHas('employee', function($q) use ($companyId) {
+                $q->where('company_id', $companyId);
+            });
 
         // Filter by employee
         if ($request->filled('employee_id')) {
@@ -114,17 +140,20 @@ class EmployeeDocumentController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'LIKE', "%{$search}%")
-                  ->orWhere('description', 'LIKE', "%{$search}%")
-                  ->orWhereHas('employee', function ($q) use ($search) {
-                      $q->where('name', 'LIKE', "%{$search}%");
-                  });
+                    ->orWhere('description', 'LIKE', "%{$search}%")
+                    ->orWhereHas('employee', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', "%{$search}%");
+                    });
             });
         }
 
         $documents = $query->latest()->paginate($request->get('per_page', 20))->appends($request->except('page'));
 
-        // Get all employees for filter
-        $employees = User::select('id', 'name', 'email')->orderBy('name')->get();
+        // Get all employees for filter (filtered by company)
+        $employees = User::where('company_id', $companyId)
+            ->select('id', 'name', 'email')
+            ->orderBy('name')
+            ->get();
 
         // Get document types
         $documentTypes = [
@@ -137,17 +166,34 @@ class EmployeeDocumentController extends Controller
             'other' => 'أخرى',
         ];
 
-        // Get statistics
+        // Get statistics filtered by company
         $stats = [
-            'total' => EmployeeDocument::count(),
-            'pending' => EmployeeDocument::where('status', 'pending')->count(),
-            'approved' => EmployeeDocument::where('status', 'approved')->count(),
-            'rejected' => EmployeeDocument::where('status', 'rejected')->count(),
+            'total' => EmployeeDocument::whereHas('employee', function($q) use ($companyId) {
+                $q->where('company_id', $companyId);
+            })->count(),
+            'pending' => EmployeeDocument::where('status', 'pending')
+                ->whereHas('employee', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
+            'approved' => EmployeeDocument::where('status', 'approved')
+                ->whereHas('employee', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
+            'rejected' => EmployeeDocument::where('status', 'rejected')
+                ->whereHas('employee', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
             'expired' => EmployeeDocument::whereNotNull('expiry_date')
-                ->whereDate('expiry_date', '<', now())->count(),
+                ->whereDate('expiry_date', '<', now())
+                ->whereHas('employee', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
             'expiring_soon' => EmployeeDocument::whereNotNull('expiry_date')
                 ->whereDate('expiry_date', '>', now())
-                ->whereDate('expiry_date', '<=', now()->addDays(30))->count(),
+                ->whereDate('expiry_date', '<=', now()->addDays(30))
+                ->whereHas('employee', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
         ];
 
         return view('hr.documents.index', compact(
@@ -163,8 +209,19 @@ class EmployeeDocumentController extends Controller
      */
     public function store(FileUploadRequest $request, FileSecurityService $securityService): JsonResponse
     {
+        $companyId = Auth::user()->company_id;
+        
         $request->validate([
-            'employee_id' => 'required|exists:users,id',
+            'employee_id' => [
+                'required',
+                'exists:users,id',
+                function ($attribute, $value, $fail) use ($companyId) {
+                    $user = User::find($value);
+                    if (!$user || $user->company_id !== $companyId) {
+                        $fail(__('hr_documents.employee_not_in_company'));
+                    }
+                },
+            ],
             'title' => 'required|string|max:255',
             'document_type' => 'required|string',
             'description' => 'nullable|string',
@@ -174,7 +231,7 @@ class EmployeeDocumentController extends Controller
 
         try {
             $file = $request->file('file');
-            
+
             // Additional security validation
             $validation = $securityService->validateFile($file, 'document');
             if (!$validation['valid']) {
@@ -183,7 +240,7 @@ class EmployeeDocumentController extends Controller
                     'message' => $validation['error'],
                 ], 422);
             }
-            
+
             // Securely store file
             $storeResult = $securityService->secureStore(
                 $file,
@@ -199,7 +256,7 @@ class EmployeeDocumentController extends Controller
             }
 
             $path = $storeResult['path'];
-            
+
             // Get file metadata
             $metadata = $securityService->getFileMetadata($file);
 
@@ -224,15 +281,15 @@ class EmployeeDocumentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'تم رفع المستند بنجاح',
+                'message' => __('hr_documents.document_uploaded'),
                 'document' => $document->load(['employee', 'uploadedBy']),
             ]);
         } catch (\Exception $e) {
             \Log::error('Employee document upload error: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ أثناء رفع المستند',
+                'message' => __('hr_documents.upload_error'),
                 'error' => $e->getMessage(),
             ], 500);
         }
@@ -243,6 +300,16 @@ class EmployeeDocumentController extends Controller
      */
     public function show(EmployeeDocument $document): JsonResponse
     {
+        $companyId = Auth::user()->company_id;
+        
+        // Check if document belongs to user's company
+        if (!$document->belongsToCompany($companyId)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('hr_documents.unauthorized'),
+            ], 403);
+        }
+        
         $document->load(['employee', 'uploadedBy', 'reviewedBy', 'logs.user', 'accessPermissions.user']);
 
         return response()->json([
@@ -256,6 +323,16 @@ class EmployeeDocumentController extends Controller
      */
     public function update(Request $request, EmployeeDocument $document): JsonResponse
     {
+        $companyId = Auth::user()->company_id;
+        
+        // Check if document belongs to user's company
+        if (!$document->belongsToCompany($companyId)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('hr_documents.unauthorized'),
+            ], 403);
+        }
+        
         $request->validate([
             'title' => 'sometimes|required|string|max:255',
             'document_type' => 'sometimes|required|string',
@@ -266,7 +343,7 @@ class EmployeeDocumentController extends Controller
 
         try {
             $oldValues = $document->only(['title', 'document_type', 'description', 'issue_date', 'expiry_date']);
-            
+
             $document->update($request->only([
                 'title',
                 'document_type',
@@ -282,13 +359,13 @@ class EmployeeDocumentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'تم تحديث المستند بنجاح',
+                'message' => __('hr_documents.document_updated'),
                 'document' => $document->load(['employee', 'uploadedBy', 'reviewedBy']),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ أثناء تحديث المستند',
+                'message' => __('hr_documents.update_error'),
             ], 500);
         }
     }
@@ -298,6 +375,16 @@ class EmployeeDocumentController extends Controller
      */
     public function approve(EmployeeDocument $document): JsonResponse
     {
+        $companyId = Auth::user()->company_id;
+        
+        // Check if document belongs to user's company
+        if (!$document->belongsToCompany($companyId)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('hr_documents.unauthorized'),
+            ], 403);
+        }
+        
         try {
             $document->update([
                 'status' => 'approved',
@@ -311,13 +398,13 @@ class EmployeeDocumentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'تم قبول المستند بنجاح',
+                'message' => __('hr_documents.document_approved'),
                 'document' => $document->load(['employee', 'uploadedBy', 'reviewedBy']),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ أثناء قبول المستند',
+                'message' => __('hr_documents.approve_error'),
             ], 500);
         }
     }
@@ -327,6 +414,16 @@ class EmployeeDocumentController extends Controller
      */
     public function reject(Request $request, EmployeeDocument $document): JsonResponse
     {
+        $companyId = Auth::user()->company_id;
+        
+        // Check if document belongs to user's company
+        if (!$document->belongsToCompany($companyId)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('hr_documents.unauthorized'),
+            ], 403);
+        }
+        
         $request->validate([
             'reason' => 'required|string|max:1000',
         ]);
@@ -344,13 +441,13 @@ class EmployeeDocumentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'تم رفض المستند',
+                'message' => __('hr_documents.document_rejected'),
                 'document' => $document->load(['employee', 'uploadedBy', 'reviewedBy']),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ أثناء رفض المستند',
+                'message' => __('hr_documents.reject_error'),
             ], 500);
         }
     }
@@ -360,6 +457,16 @@ class EmployeeDocumentController extends Controller
      */
     public function grantAccess(Request $request, EmployeeDocument $document): JsonResponse
     {
+        $companyId = Auth::user()->company_id;
+        
+        // Check if document belongs to user's company
+        if (!$document->belongsToCompany($companyId)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('hr_documents.unauthorized'),
+            ], 403);
+        }
+        
         $request->validate([
             'email' => 'required|email|exists:users,email',
             'permission' => 'required|in:view,edit,delete',
@@ -367,6 +474,14 @@ class EmployeeDocumentController extends Controller
 
         try {
             $user = User::where('email', $request->email)->firstOrFail();
+            
+            // Check if user belongs to same company
+            if ($user->company_id !== $companyId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __('hr_documents.user_not_in_company'),
+                ], 400);
+            }
 
             // Check if user already has access
             $existingAccess = $document->accessPermissions()
@@ -377,7 +492,7 @@ class EmployeeDocumentController extends Controller
             if ($existingAccess) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'المستخدم لديه صلاحية بالفعل',
+                    'message' => __('hr_documents.user_already_has_access'),
                 ], 400);
             }
 
@@ -385,13 +500,13 @@ class EmployeeDocumentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'تم منح الصلاحية بنجاح',
+                'message' => __('hr_documents.access_granted_successfully'),
                 'access' => $document->accessPermissions()->with('user')->get(),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ أثناء منح الصلاحية',
+                'message' => __('hr_documents.access_grant_error'),
             ], 500);
         }
     }
@@ -401,6 +516,16 @@ class EmployeeDocumentController extends Controller
      */
     public function revokeAccess(Request $request, EmployeeDocument $document): JsonResponse
     {
+        $companyId = Auth::user()->company_id;
+        
+        // Check if document belongs to user's company
+        if (!$document->belongsToCompany($companyId)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('hr_documents.unauthorized'),
+            ], 403);
+        }
+        
         $request->validate([
             'user_id' => 'required|exists:users,id',
             'permission' => 'nullable|in:view,edit,delete',
@@ -411,13 +536,13 @@ class EmployeeDocumentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'تم إلغاء الصلاحية بنجاح',
+                'message' => __('hr_documents.access_revoked_successfully'),
                 'access' => $document->accessPermissions()->with('user')->get(),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ أثناء إلغاء الصلاحية',
+                'message' => __('hr_documents.access_revoke_error'),
             ], 500);
         }
     }
@@ -427,6 +552,16 @@ class EmployeeDocumentController extends Controller
      */
     public function logs(EmployeeDocument $document): JsonResponse
     {
+        $companyId = Auth::user()->company_id;
+        
+        // Check if document belongs to user's company
+        if (!$document->belongsToCompany($companyId)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('hr_documents.unauthorized'),
+            ], 403);
+        }
+        
         $logs = $document->logs()
             ->with('user')
             ->latest()
@@ -443,13 +578,20 @@ class EmployeeDocumentController extends Controller
      */
     public function download(EmployeeDocument $document, FileSecurityService $securityService)
     {
+        $companyId = Auth::user()->company_id;
+        
+        // Check if document belongs to user's company
+        if (!$document->belongsToCompany($companyId)) {
+            abort(403, __('hr_documents.unauthorized'));
+        }
+        
         // Check if user has access
         if (!$document->userHasAccess(Auth::id(), 'view')) {
-            abort(403, 'ليس لديك صلاحية لتحميل هذا المستند');
+            abort(403, __('hr_documents.unauthorized'));
         }
 
         if (!Storage::disk('private')->exists($document->file_path)) {
-            abort(404, 'الملف غير موجود');
+            abort(404, __('hr_documents.file_not_found'));
         }
 
         // Log the download
@@ -469,6 +611,16 @@ class EmployeeDocumentController extends Controller
      */
     public function destroy(EmployeeDocument $document): JsonResponse
     {
+        $companyId = Auth::user()->company_id;
+        
+        // Check if document belongs to user's company
+        if (!$document->belongsToCompany($companyId)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('hr_documents.unauthorized'),
+            ], 403);
+        }
+        
         try {
             // Delete file from storage
             if (Storage::disk('private')->exists($document->file_path)) {
@@ -483,12 +635,12 @@ class EmployeeDocumentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'تم حذف المستند بنجاح',
+                'message' => __('hr_documents.document_deleted'),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ أثناء حذف المستند',
+                'message' => __('hr_documents.delete_error'),
             ], 500);
         }
     }

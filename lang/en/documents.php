@@ -109,6 +109,12 @@ return [
     'cannot_delete_system_folder' => 'Cannot delete system folder',
     'access_updated' => 'Access updated successfully',
     'access_update_error' => 'Error updating access',
+    'circular_reference_error' => 'Cannot move folder into itself or its own subfolders',
+    'folder_moved' => 'Folder moved successfully',
+    'folder_move_error' => 'Error moving folder',
+    'cannot_move_system_folder' => 'Cannot move system folder',
+    'moved_to' => 'moved to',
+    'language_not_supported' => 'Language not supported',
 
     // Confirmations
     'delete_folder_confirm' => 'Are you sure you want to delete this folder?',

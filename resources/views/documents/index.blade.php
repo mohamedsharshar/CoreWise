@@ -46,7 +46,7 @@
     }
 
     /* Selected state */
-    .folder-card.selected > div {
+    .folder-card.selected>div {
         border-color: #00838f !important;
         background-color: rgba(0, 131, 143, 0.05) !important;
         box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
@@ -63,7 +63,7 @@
         transform: scale(1.05);
     }
 
-    .folder-card.drag-over > div {
+    .folder-card.drag-over>div {
         border-color: #00838f !important;
         border-width: 3px;
     }
@@ -121,7 +121,8 @@
     .folder-card:hover {
         transform: translateY(-2px);
     }
-    .folder-card.selected > div {
+
+    .folder-card.selected>div {
         border-color: #00838f !important;
         background-color: rgba(0, 131, 143, 0.05);
     }
@@ -196,7 +197,8 @@
         margin-bottom: 0.4em;
     }
 
-    #md-preview ul, #md-preview ol {
+    #md-preview ul,
+    #md-preview ol {
         margin-left: 1.5em;
         margin-bottom: 1em;
     }
@@ -255,30 +257,30 @@
                 {{-- Breadcrumb with Drop Zone --}}
                 <div class="flex items-center gap-2 text-[#00838f] font-semibold">
                     <a href="{{ route('dashboard.file-manager') }}"
-                       class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
-                       data-folder-id=""
-                       ondragover="handleBreadcrumbDragOver(event)"
-                       ondrop="handleBreadcrumbDrop(event)"
-                       ondragleave="handleBreadcrumbDragLeave(event)">
+                        class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
+                        data-folder-id=""
+                        ondragover="handleBreadcrumbDragOver(event)"
+                        ondrop="handleBreadcrumbDrop(event)"
+                        ondragleave="handleBreadcrumbDragLeave(event)">
                         <i class="fa-solid fa-home mr-1"></i>
                         {{ __('documents.all_folders') }}
                     </a>
                     @foreach($breadcrumbs ?? [] as $crumb)
-                        @if(isset($crumb['id']) && isset($crumb['name']))
-                            <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }} text-gray-400 text-xs mx-1"></i>
-                            @if($loop->last)
-                                <span class="px-3 py-2">{{ $crumb['name'] }}</span>
-                            @else
-                                <a href="{{ route('dashboard.file-manager', ['folder' => $crumb['id']]) }}"
-                                   class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
-                                   data-folder-id="{{ $crumb['id'] }}"
-                                   ondragover="handleBreadcrumbDragOver(event)"
-                                   ondrop="handleBreadcrumbDrop(event)"
-                                   ondragleave="handleBreadcrumbDragLeave(event)">
-                                    {{ $crumb['name'] }}
-                                </a>
-                            @endif
-                        @endif
+                    @if(isset($crumb['id']) && isset($crumb['name']))
+                    <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }} text-gray-400 text-xs mx-1"></i>
+                    @if($loop->last)
+                    <span class="px-3 py-2">{{ $crumb['name'] }}</span>
+                    @else
+                    <a href="{{ route('dashboard.file-manager', ['folder' => $crumb['id']]) }}"
+                        class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
+                        data-folder-id="{{ $crumb['id'] }}"
+                        ondragover="handleBreadcrumbDragOver(event)"
+                        ondrop="handleBreadcrumbDrop(event)"
+                        ondragleave="handleBreadcrumbDragLeave(event)">
+                        {{ $crumb['name'] }}
+                    </a>
+                    @endif
+                    @endif
                     @endforeach
                 </div>
 
@@ -304,28 +306,28 @@
                         <button onclick="toggleSortDropdown(event)" class="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:border-gray-300 transition">
                             <span id="current-sort-text">
                                 @if(($sort ?? 'newest') == 'newest')
-                                    {{ __('documents.newest_first') }}
+                                {{ __('documents.newest_first') }}
                                 @elseif(($sort ?? 'newest') == 'oldest')
-                                    {{ __('documents.oldest_first') }}
+                                {{ __('documents.oldest_first') }}
                                 @else
-                                    {{ __('documents.name_asc') }}
+                                {{ __('documents.name_asc') }}
                                 @endif
                             </span>
                             <i class="fa-solid fa-chevron-down text-xs"></i>
                         </button>
                         <div id="sort-dropdown-menu" class="hidden absolute {{ app()->getLocale() == 'ar' ? 'left-0' : 'right-0' }} top-full mt-2 w-44 bg-white rounded-xl shadow-lg border z-20">
                             <a href="{{ request()->fullUrlWithQuery(['sort' => 'newest']) }}"
-                               class="block px-4 py-2 text-sm hover:bg-gray-50 rounded-t-xl {{ ($sort ?? 'newest') == 'newest' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700' }}">
+                                class="block px-4 py-2 text-sm hover:bg-gray-50 rounded-t-xl {{ ($sort ?? 'newest') == 'newest' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700' }}">
                                 <i class="fa-solid fa-clock {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                                 {{ __('documents.newest_first') }}
                             </a>
                             <a href="{{ request()->fullUrlWithQuery(['sort' => 'oldest']) }}"
-                               class="block px-4 py-2 text-sm hover:bg-gray-50 {{ ($sort ?? 'newest') == 'oldest' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700' }}">
+                                class="block px-4 py-2 text-sm hover:bg-gray-50 {{ ($sort ?? 'newest') == 'oldest' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700' }}">
                                 <i class="fa-solid fa-clock-rotate-left {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                                 {{ __('documents.oldest_first') }}
                             </a>
                             <a href="{{ request()->fullUrlWithQuery(['sort' => 'name']) }}"
-                               class="block px-4 py-2 text-sm hover:bg-gray-50 rounded-b-xl {{ ($sort ?? 'newest') == 'name' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700' }}">
+                                class="block px-4 py-2 text-sm hover:bg-gray-50 rounded-b-xl {{ ($sort ?? 'newest') == 'name' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700' }}">
                                 <i class="fa-solid fa-arrow-down-a-z {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                                 {{ __('documents.name_asc') }}
                             </a>
@@ -337,79 +339,79 @@
 
         {{-- Folders Grid --}}
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 min-h-[400px]"
-             id="items-grid"
-             ondragover="handleGridDragOver(event)"
-             ondrop="handleGridDrop(event)"
-             ondragleave="handleGridDragLeave(event)">
+            id="items-grid"
+            ondragover="handleGridDragOver(event)"
+            ondrop="handleGridDrop(event)"
+            ondragleave="handleGridDragLeave(event)">
             {{-- Folders --}}
             @foreach($folders as $folder)
-                <div class="folder-card cursor-pointer group relative"
-                     draggable="true"
-                     data-type="folder"
-                     data-id="{{ $folder->id }}"
-                     data-name="{{ $folder->name }}"
-                     onclick="selectItem('folder', {{ $folder->id }})"
-                     ondblclick="loadFolder({{ $folder->id }})"
-                     ondragstart="handleDragStart(event)"
-                     ondragend="handleDragEnd(event)"
-                     ondragover="handleDragOver(event)"
-                     ondrop="handleDrop(event)"
-                     ondragleave="handleDragLeave(event)"
-                     title="{{ __('documents.double_click_to_open') }}">
-                    <div class="bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
-                        <div class="text-5xl mb-3" style="color: {{ $folder->color ?? '#00838f' }}">
-                            <i class="fa-solid fa-folder"></i>
-                        </div>
-                        <h4 class="text-sm font-bold text-gray-800 text-center truncate w-full">{{ $folder->name }}</h4>
+            <div class="folder-card cursor-pointer group relative"
+                draggable="true"
+                data-type="folder"
+                data-id="{{ $folder->id }}"
+                data-name="{{ $folder->name }}"
+                onclick="selectItem('folder', {{ $folder->id }})"
+                ondblclick="loadFolder({{ $folder->id }})"
+                ondragstart="handleDragStart(event)"
+                ondragend="handleDragEnd(event)"
+                ondragover="handleDragOver(event)"
+                ondrop="handleDrop(event)"
+                ondragleave="handleDragLeave(event)"
+                title="{{ __('documents.double_click_to_open') }}">
+                <div class="bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
+                    <div class="text-5xl mb-3" style="color: {{ $folder->color ?? '#00838f' }}">
+                        <i class="fa-solid fa-folder"></i>
                     </div>
-                    <div class="absolute top-3 {{ app()->getLocale() == 'ar' ? 'left-3' : 'right-3' }} opacity-0 group-hover:opacity-100 transition">
-                        <button onclick="event.stopPropagation(); showFolderMenu({{ $folder->id }})" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
-                            <i class="fa-solid fa-ellipsis"></i>
-                        </button>
-                    </div>
+                    <h4 class="text-sm font-bold text-gray-800 text-center truncate w-full">{{ $folder->name }}</h4>
                 </div>
+                <div class="absolute top-3 {{ app()->getLocale() == 'ar' ? 'left-3' : 'right-3' }} opacity-0 group-hover:opacity-100 transition">
+                    <button onclick="event.stopPropagation(); showFolderMenu({{ $folder->id }})" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                </div>
+            </div>
             @endforeach
 
             {{-- Documents --}}
             @foreach($documents as $document)
-                <div class="folder-card cursor-pointer group relative"
-                     draggable="true"
-                     data-type="document"
-                     data-id="{{ $document->id }}"
-                     data-name="{{ $document->name }}"
-                     onclick="selectItem('document', {{ $document->id }})"
-                     ondragstart="handleDragStart(event)"
-                     ondragend="handleDragEnd(event)">
-                    <div class="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
-                        <div class="mb-3">
-                            @include('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'])
-                        </div>
-                        <h4 class="text-xs font-semibold text-gray-700 text-center truncate w-full" title="{{ $document->name }}">{{ $document->name }}</h4>
+            <div class="folder-card cursor-pointer group relative"
+                draggable="true"
+                data-type="document"
+                data-id="{{ $document->id }}"
+                data-name="{{ $document->name }}"
+                onclick="selectItem('document', {{ $document->id }})"
+                ondragstart="handleDragStart(event)"
+                ondragend="handleDragEnd(event)">
+                <div class="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
+                    <div class="mb-3">
+                        @include('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'])
                     </div>
-                    <div class="absolute top-3 {{ app()->getLocale() == 'ar' ? 'left-3' : 'right-3' }} opacity-0 group-hover:opacity-100 transition">
-                        <button onclick="event.stopPropagation(); showDocumentMenu({{ $document->id }})" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
-                            <i class="fa-solid fa-ellipsis"></i>
-                        </button>
-                    </div>
+                    <h4 class="text-xs font-semibold text-gray-700 text-center truncate w-full" title="{{ $document->name }}">{{ $document->name }}</h4>
                 </div>
+                <div class="absolute top-3 {{ app()->getLocale() == 'ar' ? 'left-3' : 'right-3' }} opacity-0 group-hover:opacity-100 transition">
+                    <button onclick="event.stopPropagation(); showDocumentMenu({{ $document->id }})" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                </div>
+            </div>
             @endforeach
 
             {{-- Empty State --}}
             @if($folders->isEmpty() && $documents->isEmpty() && !($uncategorizedCount ?? 0))
-                <div class="col-span-full text-center py-16">
-                    <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                        <i class="fa-solid fa-folder-open text-4xl text-gray-300"></i>
-                    </div>
-                    <p class="text-gray-400 mb-4">{{ __('documents.empty_folder') }}</p>
-                    <div class="flex items-center justify-center gap-3">
-                        <button onclick="openCreateFolderModal()" class="px-4 py-2 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition font-semibold text-sm">
-                            {{ __('documents.create_folder') }}
-                        </button>
-                        <button onclick="openUploadModal()" class="px-4 py-2 border border-[#00838f] text-[#00838f] rounded-lg hover:bg-[#00838f] hover:text-white transition font-semibold text-sm">
-                            {{ __('documents.upload_file') }}
-                        </button>
-                    </div>
+            <div class="col-span-full text-center py-16">
+                <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
+                    <i class="fa-solid fa-folder-open text-4xl text-gray-300"></i>
                 </div>
+                <p class="text-gray-400 mb-4">{{ __('documents.empty_folder') }}</p>
+                <div class="flex items-center justify-center gap-3">
+                    <button onclick="openCreateFolderModal()" class="px-4 py-2 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition font-semibold text-sm">
+                        {{ __('documents.create_folder') }}
+                    </button>
+                    <button onclick="openUploadModal()" class="px-4 py-2 border border-[#00838f] text-[#00838f] rounded-lg hover:bg-[#00838f] hover:text-white transition font-semibold text-sm">
+                        {{ __('documents.upload_file') }}
+                    </button>
+                </div>
+            </div>
             @endif
         </div>
     </div>
@@ -666,7 +668,7 @@
                     <i class="fa-solid fa-times text-xl"></i>
                 </button>
             </div>
-            
+
             {{-- Description --}}
             <p class="text-sm text-gray-600 mb-6">The selected user is granted permission to modify this folder exclusively, including the ability to delete, rename, preview, and download all contained files.</p>
 
@@ -677,13 +679,13 @@
                     <button type="button" onclick="document.getElementById('user-search').focus()" class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-gray-300 hover:border-[#00838f] flex items-center justify-center text-gray-400 hover:text-[#00838f] transition">
                         <i class="fa-solid fa-plus text-xl"></i>
                     </button>
-                    
+
                     {{-- Search Input --}}
                     <div class="flex-1 relative">
-                        <input type="email" 
-                               id="user-search" 
-                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm" 
-                               placeholder="EX: Eliza.Maguire@Cloudora.com">
+                        <input type="email"
+                            id="user-search"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm"
+                            placeholder="EX: Eliza.Maguire@Cloudora.com">
                         <div id="user-search-results" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden max-h-48 overflow-y-auto"></div>
                     </div>
                 </div>
@@ -721,7 +723,7 @@
                     <i class="fa-solid fa-times text-xl"></i>
                 </button>
             </div>
-            
+
             {{-- Description --}}
             <p class="text-sm text-gray-600 mb-6">{{ __('documents.bulk_access_description') }}</p>
 
@@ -729,44 +731,44 @@
                 {{-- Left: Select Items --}}
                 <div>
                     <h4 class="font-semibold text-gray-900 mb-3">{{ __('documents.select_items') }}</h4>
-                    
+
                     {{-- Search Items --}}
                     <div class="mb-4">
-                        <input type="text" 
-                               id="item-search" 
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm" 
-                               placeholder="{{ __('documents.search_files_folders') }}"
-                               onkeyup="filterItems(this.value)">
+                        <input type="text"
+                            id="item-search"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm"
+                            placeholder="{{ __('documents.search_files_folders') }}"
+                            onkeyup="filterItems(this.value)">
                     </div>
 
                     {{-- Items List --}}
                     <div class="border border-gray-200 rounded-lg max-h-96 overflow-y-auto" id="bulk-items-list">
                         {{-- Folders --}}
                         @foreach($folders as $folder)
-                            <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 item-row" data-name="{{ strtolower($folder->name) }}" data-type="folder">
-                                <input type="checkbox" 
-                                       class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]"
-                                       value="{{ $folder->id }}"
-                                       data-type="folder"
-                                       onchange="toggleItemSelection(this)">
-                                <i class="fa-solid fa-folder text-2xl" style="color: {{ $folder->color ?? '#00838f' }}"></i>
-                                <span class="flex-1 text-sm font-medium text-gray-900">{{ $folder->name }}</span>
-                            </label>
+                        <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 item-row" data-name="{{ strtolower($folder->name) }}" data-type="folder">
+                            <input type="checkbox"
+                                class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]"
+                                value="{{ $folder->id }}"
+                                data-type="folder"
+                                onchange="toggleItemSelection(this)">
+                            <i class="fa-solid fa-folder text-2xl" style="color: {{ $folder->color ?? '#00838f' }}"></i>
+                            <span class="flex-1 text-sm font-medium text-gray-900">{{ $folder->name }}</span>
+                        </label>
                         @endforeach
 
                         {{-- Documents --}}
                         @foreach($documents as $document)
-                            <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 item-row" data-name="{{ strtolower($document->name) }}" data-type="document">
-                                <input type="checkbox" 
-                                       class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]"
-                                       value="{{ $document->id }}"
-                                       data-type="document"
-                                       onchange="toggleItemSelection(this)">
-                                <div class="text-2xl">
-                                    @include('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'])
-                                </div>
-                                <span class="flex-1 text-sm font-medium text-gray-900 truncate">{{ $document->name }}</span>
-                            </label>
+                        <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 item-row" data-name="{{ strtolower($document->name) }}" data-type="document">
+                            <input type="checkbox"
+                                class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]"
+                                value="{{ $document->id }}"
+                                data-type="document"
+                                onchange="toggleItemSelection(this)">
+                            <div class="text-2xl">
+                                @include('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'])
+                            </div>
+                            <span class="flex-1 text-sm font-medium text-gray-900 truncate">{{ $document->name }}</span>
+                        </label>
                         @endforeach
                     </div>
 
@@ -779,19 +781,19 @@
                 {{-- Right: Add Users --}}
                 <div>
                     <h4 class="font-semibold text-gray-900 mb-3">{{ __('documents.add_users') }}</h4>
-                    
+
                     {{-- Add User Section --}}
                     <div class="mb-4">
                         <div class="flex items-center gap-3">
                             <button type="button" onclick="document.getElementById('bulk-user-search').focus()" class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-gray-300 hover:border-[#00838f] flex items-center justify-center text-gray-400 hover:text-[#00838f] transition">
                                 <i class="fa-solid fa-plus text-xl"></i>
                             </button>
-                            
+
                             <div class="flex-1 relative">
-                                <input type="email" 
-                                       id="bulk-user-search" 
-                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm" 
-                                       placeholder="EX: Eliza.Maguire@Cloudora.com">
+                                <input type="email"
+                                    id="bulk-user-search"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm"
+                                    placeholder="EX: Eliza.Maguire@Cloudora.com">
                                 <div id="bulk-user-search-results" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden max-h-48 overflow-y-auto"></div>
                             </div>
                         </div>
@@ -1040,10 +1042,12 @@
         color: #858585;
         background: transparent;
     }
+
     .preview-tab:hover {
         color: #ffffff;
         background: rgba(255, 255, 255, 0.05);
     }
+
     .preview-tab.active {
         color: #ffffff;
         background: #1e1e1e;
@@ -1055,6 +1059,7 @@
         color: #1f2937;
         max-width: 65ch;
     }
+
     .prose h1 {
         font-size: 2em;
         font-weight: 800;
@@ -1063,6 +1068,7 @@
         line-height: 1.2;
         color: #111827;
     }
+
     .prose h2 {
         font-size: 1.5em;
         font-weight: 700;
@@ -1071,6 +1077,7 @@
         line-height: 1.3;
         color: #111827;
     }
+
     .prose h3 {
         font-size: 1.25em;
         font-weight: 600;
@@ -1079,23 +1086,28 @@
         line-height: 1.4;
         color: #111827;
     }
+
     .prose p {
         margin-top: 1.25em;
         margin-bottom: 1.25em;
         line-height: 1.75;
     }
+
     .prose a {
         color: #2563eb;
         text-decoration: underline;
         font-weight: 500;
     }
+
     .prose a:hover {
         color: #1d4ed8;
     }
+
     .prose strong {
         color: #111827;
         font-weight: 600;
     }
+
     .prose code {
         color: #dc2626;
         font-weight: 600;
@@ -1105,6 +1117,7 @@
         border-radius: 0.25rem;
         font-family: 'Courier New', Courier, monospace;
     }
+
     .prose pre {
         color: #e5e7eb;
         background-color: #1f2937;
@@ -1116,6 +1129,7 @@
         border-radius: 0.375rem;
         padding: 1em;
     }
+
     .prose pre code {
         background-color: transparent;
         border-width: 0;
@@ -1127,37 +1141,43 @@
         font-family: inherit;
         line-height: inherit;
     }
+
     .prose ul {
         list-style-type: disc;
         margin-top: 1.25em;
         margin-bottom: 1.25em;
         padding-left: 1.625em;
     }
+
     .prose ol {
         list-style-type: decimal;
         margin-top: 1.25em;
         margin-bottom: 1.25em;
         padding-left: 1.625em;
     }
+
     .prose li {
         margin-top: 0.5em;
         margin-bottom: 0.5em;
     }
+
     .prose blockquote {
         font-weight: 500;
         font-style: italic;
         color: #111827;
         border-left-width: 0.25rem;
         border-left-color: #e5e7eb;
-        quotes: "\201C""\201D""\2018""\2019";
+        quotes: "\201C" "\201D" "\2018" "\2019";
         margin-top: 1.6em;
         margin-bottom: 1.6em;
         padding-left: 1em;
     }
+
     .prose img {
         margin-top: 2em;
         margin-bottom: 2em;
     }
+
     .prose hr {
         border-color: #e5e7eb;
         border-top-width: 1px;
@@ -1291,7 +1311,22 @@
         file_delete_warning: '{{ __("documents.file_delete_warning") }}',
         folder_create_error: '{{ __("documents.folder_create_error") }}',
         upload: '{{ __("documents.upload") }}',
-        save_success: '{{ __("documents.save_success") }}'
+        save_success: '{{ __("documents.save_success") }}',
+        error_saving: '{{ __("documents.file_save_error") }}',
+        error_deleting: '{{ __("documents.file_delete_error") }}',
+        error_moving: '{{ __("documents.file_move_error") }}',
+        moving: '{{ __("documents.processing") }}',
+        folder: '{{ __("documents.folder") }}',
+        file: '{{ __("documents.file") }}',
+        moved_to: '{{ __("documents.moved_to") }}',
+        language_not_supported: '{{ __("documents.language_not_supported") }}',
+        executing_code: '{{ __("documents.processing") }}',
+        program_output: '{{ __("documents.content") }}',
+        run_code: '{{ __("documents.preview") }}',
+        no_output: '{{ __("documents.no_items") }}',
+        preview_not_available: '{{ __("documents.preview_not_supported") }}',
+        download_file: '{{ __("documents.download") }}',
+        error_loading_preview: '{{ __("documents.preview_error") }}'
     };
 
     // Piston API for code execution (free, no API key needed)

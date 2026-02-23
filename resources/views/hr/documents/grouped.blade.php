@@ -548,7 +548,7 @@
                     <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('hr_documents.employee') }} *</label>
                     <select name="employee_id_select" id="employeeSelect" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
                         <option value="">{{ __('hr_documents.select_employee') }}</option>
-                        @foreach(\App\Models\User::orderBy('name')->get() as $emp)
+                        @foreach(\App\Models\User::where('company_id', auth()->user()->company_id)->orderBy('name')->get() as $emp)
                             <option value="{{ $emp->id }}">{{ $emp->name }} ({{ $emp->email }})</option>
                         @endforeach
                     </select>

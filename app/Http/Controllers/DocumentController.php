@@ -22,7 +22,7 @@ class DocumentController extends Controller
     public function index()
     {
         $user = Auth::user();
-        
+
         // Get or create "Documents" folder
         $documentsFolder = DocumentFolder::firstOrCreate(
             [
@@ -32,11 +32,11 @@ class DocumentController extends Controller
             ],
             [
                 'created_by' => $user->id,
-                'description' => 'Auto-created folder for user documents',
+                'description' => __('profile.auto_created_docs_folder'),
                 'color' => '#00838f',
             ]
         );
-        
+
         // Get user's documents ONLY from Documents folder, grouped by category
         $documents = Document::where('user_id', $user->id)
             ->where('folder_id', $documentsFolder->id)
@@ -85,7 +85,7 @@ class DocumentController extends Controller
     public function store(FileUploadRequest $request, FileSecurityService $securityService): JsonResponse
     {
         $request->merge(['category' => $request->input('category', 'document')]);
-        
+
         try {
             $file = $request->file('file');
             $user = Auth::user();
@@ -108,7 +108,7 @@ class DocumentController extends Controller
                 ],
                 [
                     'created_by' => $user->id,
-                    'description' => 'Auto-created folder for user documents',
+                    'description' => __('profile.auto_created_docs_folder'),
                     'color' => '#00838f',
                 ]
             );
@@ -128,7 +128,7 @@ class DocumentController extends Controller
             }
 
             $path = $storeResult['path'];
-            
+
             // Get file metadata
             $metadata = $securityService->getFileMetadata($file);
 
@@ -173,7 +173,7 @@ class DocumentController extends Controller
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString()
             ]);
-            
+
             return response()->json([
                 'success' => false,
                 'message' => __('profile.document_upload_error') . ': ' . $e->getMessage(),
@@ -189,14 +189,14 @@ class DocumentController extends Controller
     {
         // Check if user owns the document
         if ($document->user_id !== Auth::id()) {
-            abort(403, 'غير مصرح لك بتحميل هذا المستند');
+            abort(403, __('profile.unauthorized'));
         }
 
         // Try both disks (for backward compatibility)
         $disk = Storage::disk('private')->exists($document->file_path) ? 'private' : 'public';
-        
+
         if (!Storage::disk($disk)->exists($document->file_path)) {
-            abort(404, 'الملف غير موجود');
+            abort(404, __('profile.file_not_found'));
         }
 
         // Log the download
@@ -350,7 +350,7 @@ class DocumentController extends Controller
 
             // Create new version of the document
             $newVersion = $document->version + 1;
-            
+
             // Generate unique filename
             $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
 
@@ -409,7 +409,7 @@ class DocumentController extends Controller
                 'document_id' => $document->id,
                 'trace' => $e->getTraceAsString()
             ]);
-            
+
             return response()->json([
                 'success' => false,
                 'message' => __('profile.replace_error'),

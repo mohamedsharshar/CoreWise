@@ -5,16 +5,16 @@ return [
     'page_title' => 'مستندات الموظفين',
     'page_description' => 'عرض وإدارة جميع المستندات',
     'page_description_grouped' => 'عرض وإدارة مستندات جميع الموظفين',
-    
+
     // View Toggle
     'view_by_employee' => 'حسب الموظف',
     'view_list' => 'قائمة',
-    
+
     // Actions
     'upload_document' => 'رفع مستند',
     'add_document' => 'إضافة مستند',
     'upload_now' => 'رفع مستند الآن',
-    
+
     // Statistics
     'total_documents' => 'إجمالي المستندات',
     'pending_review' => 'قيد المراجعة',
@@ -23,7 +23,7 @@ return [
     'expired' => 'منتهية',
     'expiring_soon' => 'تنتهي قريباً',
     'employees_with_docs' => 'موظفين لديهم مستندات',
-    
+
     // Search & Filters
     'search' => 'بحث',
     'search_document' => 'ابحث عن مستند...',
@@ -36,7 +36,7 @@ return [
     'all_statuses' => 'جميع الحالات',
     'reset_filters' => 'إعادة تعيين',
     'only_with_documents' => 'فقط من لديهم مستندات',
-    
+
     // Document Types
     'contract' => 'عقد عمل',
     'id_card' => 'بطاقة هوية',
@@ -45,14 +45,14 @@ return [
     'license' => 'رخصة',
     'medical' => 'تقرير طبي',
     'other' => 'أخرى',
-    
+
     // Status
     'pending' => 'قيد المراجعة',
     'approved' => 'مقبول',
     'rejected' => 'مرفوض',
     'expired' => 'منتهي',
     'completed' => 'مكتمل',
-    
+
     // Document Info
     'document_title' => 'عنوان المستند',
     'description' => 'الوصف',
@@ -61,14 +61,14 @@ return [
     'expires_on' => 'ينتهي',
     'uploaded_on' => 'تاريخ الرفع',
     'file' => 'الملف',
-    
+
     // Actions Buttons
     'view' => 'عرض',
     'download' => 'تحميل',
     'approve' => 'قبول',
     'reject' => 'رفض',
     'review' => 'مراجعة',
-    
+
     // Upload Modal
     'upload_new_document' => 'رفع مستند جديد',
     'select_employee' => 'اختر موظف',
@@ -79,7 +79,7 @@ return [
     'supported_formats' => 'الصيغ المدعومة: PDF, DOC, DOCX, JPG, PNG',
     'uploading' => 'جاري الرفع...',
     'cancel' => 'إلغاء',
-    
+
     // Confirmation Popups
     'confirm_approve_title' => 'تأكيد قبول المستند',
     'confirm_approve_message' => 'هل أنت متأكد من قبول هذا المستند؟ سيتم إشعار الموظف بالقبول.',
@@ -88,7 +88,7 @@ return [
     'reject_reason_prompt' => 'يرجى كتابة سبب رفض المستند:',
     'reject_reason_placeholder' => 'اكتب السبب هنا...',
     'reject_reason_required' => 'يرجى كتابة سبب الرفض',
-    
+
     // Empty States
     'no_documents' => 'لا توجد مستندات',
     'no_documents_match' => 'لم نجد أي مستندات تطابق معايير البحث',
@@ -105,7 +105,7 @@ return [
     'no_employees_registered' => 'لا يوجد موظفين مسجلين في النظام حاليًا',
     'add_employees_first' => 'قم بإضافة موظفين أولاً لتتمكن من إدارة مستنداتهم',
     'view_all_employees' => 'عرض جميع الموظفين',
-    
+
     // Pagination
     'showing' => 'عرض',
     'to' => '-',
@@ -116,7 +116,7 @@ return [
     'show_more' => 'عرض المزيد',
     'show_less' => 'عرض أقل',
     'documents_count' => 'مستند',
-    
+
     // Messages
     'document_uploaded' => 'تم رفع المستند بنجاح',
     'document_approved' => 'تم قبول المستند بنجاح',
@@ -125,7 +125,14 @@ return [
     'approve_error' => 'حدث خطأ أثناء قبول المستند',
     'reject_error' => 'حدث خطأ أثناء رفض المستند',
     'error_occurred' => 'حدث خطأ',
-    
+    'access_grant_error' => 'حدث خطأ أثناء منح الصلاحية',
+    'access_revoke_error' => 'حدث خطأ أثناء إلغاء الصلاحية',
+    'user_already_has_access' => 'المستخدم لديه صلاحية بالفعل',
+    'access_granted_successfully' => 'تم منح الصلاحية بنجاح',
+    'access_revoked_successfully' => 'تم إلغاء الصلاحية بنجاح',
+    'file_not_found' => 'الملف غير موجود',
+    'unauthorized' => 'غير مصرح لك بهذا الإجراء',
+
     // Employee Card
     'no_department' => 'لا يوجد قسم',
     'documents_count_label' => 'مستند',

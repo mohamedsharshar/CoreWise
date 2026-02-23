@@ -46,7 +46,7 @@
     }
 
     /* Selected state */
-    .folder-card.selected > div {
+    .folder-card.selected>div {
         border-color: #00838f !important;
         background-color: rgba(0, 131, 143, 0.05) !important;
         box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
@@ -63,7 +63,7 @@
         transform: scale(1.05);
     }
 
-    .folder-card.drag-over > div {
+    .folder-card.drag-over>div {
         border-color: #00838f !important;
         border-width: 3px;
     }
@@ -121,7 +121,8 @@
     .folder-card:hover {
         transform: translateY(-2px);
     }
-    .folder-card.selected > div {
+
+    .folder-card.selected>div {
         border-color: #00838f !important;
         background-color: rgba(0, 131, 143, 0.05);
     }
@@ -196,7 +197,8 @@
         margin-bottom: 0.4em;
     }
 
-    #md-preview ul, #md-preview ol {
+    #md-preview ul,
+    #md-preview ol {
         margin-left: 1.5em;
         margin-bottom: 1em;
     }
@@ -255,32 +257,32 @@
                 
                 <div class="flex items-center gap-2 text-[#00838f] font-semibold">
                     <a href="<?php echo e(route('dashboard.file-manager')); ?>"
-                       class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
-                       data-folder-id=""
-                       ondragover="handleBreadcrumbDragOver(event)"
-                       ondrop="handleBreadcrumbDrop(event)"
-                       ondragleave="handleBreadcrumbDragLeave(event)">
+                        class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
+                        data-folder-id=""
+                        ondragover="handleBreadcrumbDragOver(event)"
+                        ondrop="handleBreadcrumbDrop(event)"
+                        ondragleave="handleBreadcrumbDragLeave(event)">
                         <i class="fa-solid fa-home mr-1"></i>
                         <?php echo e(__('documents.all_folders')); ?>
 
                     </a>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $breadcrumbs ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $crumb): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($crumb['id']) && isset($crumb['name'])): ?>
-                            <i class="fa-solid fa-chevron-<?php echo e(app()->getLocale() == 'ar' ? 'left' : 'right'); ?> text-gray-400 text-xs mx-1"></i>
-                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($loop->last): ?>
-                                <span class="px-3 py-2"><?php echo e($crumb['name']); ?></span>
-                            <?php else: ?>
-                                <a href="<?php echo e(route('dashboard.file-manager', ['folder' => $crumb['id']])); ?>"
-                                   class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
-                                   data-folder-id="<?php echo e($crumb['id']); ?>"
-                                   ondragover="handleBreadcrumbDragOver(event)"
-                                   ondrop="handleBreadcrumbDrop(event)"
-                                   ondragleave="handleBreadcrumbDragLeave(event)">
-                                    <?php echo e($crumb['name']); ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($crumb['id']) && isset($crumb['name'])): ?>
+                    <i class="fa-solid fa-chevron-<?php echo e(app()->getLocale() == 'ar' ? 'left' : 'right'); ?> text-gray-400 text-xs mx-1"></i>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($loop->last): ?>
+                    <span class="px-3 py-2"><?php echo e($crumb['name']); ?></span>
+                    <?php else: ?>
+                    <a href="<?php echo e(route('dashboard.file-manager', ['folder' => $crumb['id']])); ?>"
+                        class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
+                        data-folder-id="<?php echo e($crumb['id']); ?>"
+                        ondragover="handleBreadcrumbDragOver(event)"
+                        ondrop="handleBreadcrumbDrop(event)"
+                        ondragleave="handleBreadcrumbDragLeave(event)">
+                        <?php echo e($crumb['name']); ?>
 
-                                </a>
-                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    </a>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                 </div>
 
@@ -310,13 +312,13 @@
                         <button onclick="toggleSortDropdown(event)" class="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:border-gray-300 transition">
                             <span id="current-sort-text">
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(($sort ?? 'newest') == 'newest'): ?>
-                                    <?php echo e(__('documents.newest_first')); ?>
+                                <?php echo e(__('documents.newest_first')); ?>
 
                                 <?php elseif(($sort ?? 'newest') == 'oldest'): ?>
-                                    <?php echo e(__('documents.oldest_first')); ?>
+                                <?php echo e(__('documents.oldest_first')); ?>
 
                                 <?php else: ?>
-                                    <?php echo e(__('documents.name_asc')); ?>
+                                <?php echo e(__('documents.name_asc')); ?>
 
                                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             </span>
@@ -324,19 +326,19 @@
                         </button>
                         <div id="sort-dropdown-menu" class="hidden absolute <?php echo e(app()->getLocale() == 'ar' ? 'left-0' : 'right-0'); ?> top-full mt-2 w-44 bg-white rounded-xl shadow-lg border z-20">
                             <a href="<?php echo e(request()->fullUrlWithQuery(['sort' => 'newest'])); ?>"
-                               class="block px-4 py-2 text-sm hover:bg-gray-50 rounded-t-xl <?php echo e(($sort ?? 'newest') == 'newest' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700'); ?>">
+                                class="block px-4 py-2 text-sm hover:bg-gray-50 rounded-t-xl <?php echo e(($sort ?? 'newest') == 'newest' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700'); ?>">
                                 <i class="fa-solid fa-clock <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
                                 <?php echo e(__('documents.newest_first')); ?>
 
                             </a>
                             <a href="<?php echo e(request()->fullUrlWithQuery(['sort' => 'oldest'])); ?>"
-                               class="block px-4 py-2 text-sm hover:bg-gray-50 <?php echo e(($sort ?? 'newest') == 'oldest' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700'); ?>">
+                                class="block px-4 py-2 text-sm hover:bg-gray-50 <?php echo e(($sort ?? 'newest') == 'oldest' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700'); ?>">
                                 <i class="fa-solid fa-clock-rotate-left <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
                                 <?php echo e(__('documents.oldest_first')); ?>
 
                             </a>
                             <a href="<?php echo e(request()->fullUrlWithQuery(['sort' => 'name'])); ?>"
-                               class="block px-4 py-2 text-sm hover:bg-gray-50 rounded-b-xl <?php echo e(($sort ?? 'newest') == 'name' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700'); ?>">
+                                class="block px-4 py-2 text-sm hover:bg-gray-50 rounded-b-xl <?php echo e(($sort ?? 'newest') == 'name' ? 'text-[#00838f] font-semibold bg-teal-50' : 'text-gray-700'); ?>">
                                 <i class="fa-solid fa-arrow-down-a-z <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
                                 <?php echo e(__('documents.name_asc')); ?>
 
@@ -349,81 +351,81 @@
 
         
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 min-h-[400px]"
-             id="items-grid"
-             ondragover="handleGridDragOver(event)"
-             ondrop="handleGridDrop(event)"
-             ondragleave="handleGridDragLeave(event)">
+            id="items-grid"
+            ondragover="handleGridDragOver(event)"
+            ondrop="handleGridDrop(event)"
+            ondragleave="handleGridDragLeave(event)">
             
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $folders; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $folder): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
-                <div class="folder-card cursor-pointer group relative"
-                     draggable="true"
-                     data-type="folder"
-                     data-id="<?php echo e($folder->id); ?>"
-                     data-name="<?php echo e($folder->name); ?>"
-                     onclick="selectItem('folder', <?php echo e($folder->id); ?>)"
-                     ondblclick="loadFolder(<?php echo e($folder->id); ?>)"
-                     ondragstart="handleDragStart(event)"
-                     ondragend="handleDragEnd(event)"
-                     ondragover="handleDragOver(event)"
-                     ondrop="handleDrop(event)"
-                     ondragleave="handleDragLeave(event)"
-                     title="<?php echo e(__('documents.double_click_to_open')); ?>">
-                    <div class="bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
-                        <div class="text-5xl mb-3" style="color: <?php echo e($folder->color ?? '#00838f'); ?>">
-                            <i class="fa-solid fa-folder"></i>
-                        </div>
-                        <h4 class="text-sm font-bold text-gray-800 text-center truncate w-full"><?php echo e($folder->name); ?></h4>
+            <div class="folder-card cursor-pointer group relative"
+                draggable="true"
+                data-type="folder"
+                data-id="<?php echo e($folder->id); ?>"
+                data-name="<?php echo e($folder->name); ?>"
+                onclick="selectItem('folder', <?php echo e($folder->id); ?>)"
+                ondblclick="loadFolder(<?php echo e($folder->id); ?>)"
+                ondragstart="handleDragStart(event)"
+                ondragend="handleDragEnd(event)"
+                ondragover="handleDragOver(event)"
+                ondrop="handleDrop(event)"
+                ondragleave="handleDragLeave(event)"
+                title="<?php echo e(__('documents.double_click_to_open')); ?>">
+                <div class="bg-white rounded-2xl border-2 border-gray-100 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
+                    <div class="text-5xl mb-3" style="color: <?php echo e($folder->color ?? '#00838f'); ?>">
+                        <i class="fa-solid fa-folder"></i>
                     </div>
-                    <div class="absolute top-3 <?php echo e(app()->getLocale() == 'ar' ? 'left-3' : 'right-3'); ?> opacity-0 group-hover:opacity-100 transition">
-                        <button onclick="event.stopPropagation(); showFolderMenu(<?php echo e($folder->id); ?>)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
-                            <i class="fa-solid fa-ellipsis"></i>
-                        </button>
-                    </div>
+                    <h4 class="text-sm font-bold text-gray-800 text-center truncate w-full"><?php echo e($folder->name); ?></h4>
                 </div>
+                <div class="absolute top-3 <?php echo e(app()->getLocale() == 'ar' ? 'left-3' : 'right-3'); ?> opacity-0 group-hover:opacity-100 transition">
+                    <button onclick="event.stopPropagation(); showFolderMenu(<?php echo e($folder->id); ?>)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                </div>
+            </div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
 
             
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $documents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $document): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
-                <div class="folder-card cursor-pointer group relative"
-                     draggable="true"
-                     data-type="document"
-                     data-id="<?php echo e($document->id); ?>"
-                     data-name="<?php echo e($document->name); ?>"
-                     onclick="selectItem('document', <?php echo e($document->id); ?>)"
-                     ondragstart="handleDragStart(event)"
-                     ondragend="handleDragEnd(event)">
-                    <div class="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
-                        <div class="mb-3">
-                            <?php echo $__env->make('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-                        </div>
-                        <h4 class="text-xs font-semibold text-gray-700 text-center truncate w-full" title="<?php echo e($document->name); ?>"><?php echo e($document->name); ?></h4>
+            <div class="folder-card cursor-pointer group relative"
+                draggable="true"
+                data-type="document"
+                data-id="<?php echo e($document->id); ?>"
+                data-name="<?php echo e($document->name); ?>"
+                onclick="selectItem('document', <?php echo e($document->id); ?>)"
+                ondragstart="handleDragStart(event)"
+                ondragend="handleDragEnd(event)">
+                <div class="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
+                    <div class="mb-3">
+                        <?php echo $__env->make('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
                     </div>
-                    <div class="absolute top-3 <?php echo e(app()->getLocale() == 'ar' ? 'left-3' : 'right-3'); ?> opacity-0 group-hover:opacity-100 transition">
-                        <button onclick="event.stopPropagation(); showDocumentMenu(<?php echo e($document->id); ?>)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
-                            <i class="fa-solid fa-ellipsis"></i>
-                        </button>
-                    </div>
+                    <h4 class="text-xs font-semibold text-gray-700 text-center truncate w-full" title="<?php echo e($document->name); ?>"><?php echo e($document->name); ?></h4>
                 </div>
+                <div class="absolute top-3 <?php echo e(app()->getLocale() == 'ar' ? 'left-3' : 'right-3'); ?> opacity-0 group-hover:opacity-100 transition">
+                    <button onclick="event.stopPropagation(); showDocumentMenu(<?php echo e($document->id); ?>)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                </div>
+            </div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
 
             
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($folders->isEmpty() && $documents->isEmpty() && !($uncategorizedCount ?? 0)): ?>
-                <div class="col-span-full text-center py-16">
-                    <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                        <i class="fa-solid fa-folder-open text-4xl text-gray-300"></i>
-                    </div>
-                    <p class="text-gray-400 mb-4"><?php echo e(__('documents.empty_folder')); ?></p>
-                    <div class="flex items-center justify-center gap-3">
-                        <button onclick="openCreateFolderModal()" class="px-4 py-2 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition font-semibold text-sm">
-                            <?php echo e(__('documents.create_folder')); ?>
-
-                        </button>
-                        <button onclick="openUploadModal()" class="px-4 py-2 border border-[#00838f] text-[#00838f] rounded-lg hover:bg-[#00838f] hover:text-white transition font-semibold text-sm">
-                            <?php echo e(__('documents.upload_file')); ?>
-
-                        </button>
-                    </div>
+            <div class="col-span-full text-center py-16">
+                <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
+                    <i class="fa-solid fa-folder-open text-4xl text-gray-300"></i>
                 </div>
+                <p class="text-gray-400 mb-4"><?php echo e(__('documents.empty_folder')); ?></p>
+                <div class="flex items-center justify-center gap-3">
+                    <button onclick="openCreateFolderModal()" class="px-4 py-2 bg-[#00838f] text-white rounded-lg hover:bg-[#006064] transition font-semibold text-sm">
+                        <?php echo e(__('documents.create_folder')); ?>
+
+                    </button>
+                    <button onclick="openUploadModal()" class="px-4 py-2 border border-[#00838f] text-[#00838f] rounded-lg hover:bg-[#00838f] hover:text-white transition font-semibold text-sm">
+                        <?php echo e(__('documents.upload_file')); ?>
+
+                    </button>
+                </div>
+            </div>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
     </div>
@@ -692,7 +694,7 @@
                     <i class="fa-solid fa-times text-xl"></i>
                 </button>
             </div>
-            
+
             
             <p class="text-sm text-gray-600 mb-6">The selected user is granted permission to modify this folder exclusively, including the ability to delete, rename, preview, and download all contained files.</p>
 
@@ -703,13 +705,13 @@
                     <button type="button" onclick="document.getElementById('user-search').focus()" class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-gray-300 hover:border-[#00838f] flex items-center justify-center text-gray-400 hover:text-[#00838f] transition">
                         <i class="fa-solid fa-plus text-xl"></i>
                     </button>
-                    
+
                     
                     <div class="flex-1 relative">
-                        <input type="email" 
-                               id="user-search" 
-                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm" 
-                               placeholder="EX: Eliza.Maguire@Cloudora.com">
+                        <input type="email"
+                            id="user-search"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm"
+                            placeholder="EX: Eliza.Maguire@Cloudora.com">
                         <div id="user-search-results" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden max-h-48 overflow-y-auto"></div>
                     </div>
                 </div>
@@ -747,7 +749,7 @@
                     <i class="fa-solid fa-times text-xl"></i>
                 </button>
             </div>
-            
+
             
             <p class="text-sm text-gray-600 mb-6"><?php echo e(__('documents.bulk_access_description')); ?></p>
 
@@ -755,44 +757,44 @@
                 
                 <div>
                     <h4 class="font-semibold text-gray-900 mb-3"><?php echo e(__('documents.select_items')); ?></h4>
-                    
+
                     
                     <div class="mb-4">
-                        <input type="text" 
-                               id="item-search" 
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm" 
-                               placeholder="<?php echo e(__('documents.search_files_folders')); ?>"
-                               onkeyup="filterItems(this.value)">
+                        <input type="text"
+                            id="item-search"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm"
+                            placeholder="<?php echo e(__('documents.search_files_folders')); ?>"
+                            onkeyup="filterItems(this.value)">
                     </div>
 
                     
                     <div class="border border-gray-200 rounded-lg max-h-96 overflow-y-auto" id="bulk-items-list">
                         
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $folders; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $folder): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
-                            <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 item-row" data-name="<?php echo e(strtolower($folder->name)); ?>" data-type="folder">
-                                <input type="checkbox" 
-                                       class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]"
-                                       value="<?php echo e($folder->id); ?>"
-                                       data-type="folder"
-                                       onchange="toggleItemSelection(this)">
-                                <i class="fa-solid fa-folder text-2xl" style="color: <?php echo e($folder->color ?? '#00838f'); ?>"></i>
-                                <span class="flex-1 text-sm font-medium text-gray-900"><?php echo e($folder->name); ?></span>
-                            </label>
+                        <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 item-row" data-name="<?php echo e(strtolower($folder->name)); ?>" data-type="folder">
+                            <input type="checkbox"
+                                class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]"
+                                value="<?php echo e($folder->id); ?>"
+                                data-type="folder"
+                                onchange="toggleItemSelection(this)">
+                            <i class="fa-solid fa-folder text-2xl" style="color: <?php echo e($folder->color ?? '#00838f'); ?>"></i>
+                            <span class="flex-1 text-sm font-medium text-gray-900"><?php echo e($folder->name); ?></span>
+                        </label>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
 
                         
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $documents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $document): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
-                            <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 item-row" data-name="<?php echo e(strtolower($document->name)); ?>" data-type="document">
-                                <input type="checkbox" 
-                                       class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]"
-                                       value="<?php echo e($document->id); ?>"
-                                       data-type="document"
-                                       onchange="toggleItemSelection(this)">
-                                <div class="text-2xl">
-                                    <?php echo $__env->make('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-                                </div>
-                                <span class="flex-1 text-sm font-medium text-gray-900 truncate"><?php echo e($document->name); ?></span>
-                            </label>
+                        <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 item-row" data-name="<?php echo e(strtolower($document->name)); ?>" data-type="document">
+                            <input type="checkbox"
+                                class="w-4 h-4 text-[#00838f] border-gray-300 rounded focus:ring-[#00838f]"
+                                value="<?php echo e($document->id); ?>"
+                                data-type="document"
+                                onchange="toggleItemSelection(this)">
+                            <div class="text-2xl">
+                                <?php echo $__env->make('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                            </div>
+                            <span class="flex-1 text-sm font-medium text-gray-900 truncate"><?php echo e($document->name); ?></span>
+                        </label>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                     </div>
 
@@ -806,19 +808,19 @@
                 
                 <div>
                     <h4 class="font-semibold text-gray-900 mb-3"><?php echo e(__('documents.add_users')); ?></h4>
-                    
+
                     
                     <div class="mb-4">
                         <div class="flex items-center gap-3">
                             <button type="button" onclick="document.getElementById('bulk-user-search').focus()" class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-gray-300 hover:border-[#00838f] flex items-center justify-center text-gray-400 hover:text-[#00838f] transition">
                                 <i class="fa-solid fa-plus text-xl"></i>
                             </button>
-                            
+
                             <div class="flex-1 relative">
-                                <input type="email" 
-                                       id="bulk-user-search" 
-                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm" 
-                                       placeholder="EX: Eliza.Maguire@Cloudora.com">
+                                <input type="email"
+                                    id="bulk-user-search"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm"
+                                    placeholder="EX: Eliza.Maguire@Cloudora.com">
                                 <div id="bulk-user-search-results" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden max-h-48 overflow-y-auto"></div>
                             </div>
                         </div>
@@ -1073,10 +1075,12 @@
         color: #858585;
         background: transparent;
     }
+
     .preview-tab:hover {
         color: #ffffff;
         background: rgba(255, 255, 255, 0.05);
     }
+
     .preview-tab.active {
         color: #ffffff;
         background: #1e1e1e;
@@ -1088,6 +1092,7 @@
         color: #1f2937;
         max-width: 65ch;
     }
+
     .prose h1 {
         font-size: 2em;
         font-weight: 800;
@@ -1096,6 +1101,7 @@
         line-height: 1.2;
         color: #111827;
     }
+
     .prose h2 {
         font-size: 1.5em;
         font-weight: 700;
@@ -1104,6 +1110,7 @@
         line-height: 1.3;
         color: #111827;
     }
+
     .prose h3 {
         font-size: 1.25em;
         font-weight: 600;
@@ -1112,23 +1119,28 @@
         line-height: 1.4;
         color: #111827;
     }
+
     .prose p {
         margin-top: 1.25em;
         margin-bottom: 1.25em;
         line-height: 1.75;
     }
+
     .prose a {
         color: #2563eb;
         text-decoration: underline;
         font-weight: 500;
     }
+
     .prose a:hover {
         color: #1d4ed8;
     }
+
     .prose strong {
         color: #111827;
         font-weight: 600;
     }
+
     .prose code {
         color: #dc2626;
         font-weight: 600;
@@ -1138,6 +1150,7 @@
         border-radius: 0.25rem;
         font-family: 'Courier New', Courier, monospace;
     }
+
     .prose pre {
         color: #e5e7eb;
         background-color: #1f2937;
@@ -1149,6 +1162,7 @@
         border-radius: 0.375rem;
         padding: 1em;
     }
+
     .prose pre code {
         background-color: transparent;
         border-width: 0;
@@ -1160,37 +1174,43 @@
         font-family: inherit;
         line-height: inherit;
     }
+
     .prose ul {
         list-style-type: disc;
         margin-top: 1.25em;
         margin-bottom: 1.25em;
         padding-left: 1.625em;
     }
+
     .prose ol {
         list-style-type: decimal;
         margin-top: 1.25em;
         margin-bottom: 1.25em;
         padding-left: 1.625em;
     }
+
     .prose li {
         margin-top: 0.5em;
         margin-bottom: 0.5em;
     }
+
     .prose blockquote {
         font-weight: 500;
         font-style: italic;
         color: #111827;
         border-left-width: 0.25rem;
         border-left-color: #e5e7eb;
-        quotes: "\201C""\201D""\2018""\2019";
+        quotes: "\201C" "\201D" "\2018" "\2019";
         margin-top: 1.6em;
         margin-bottom: 1.6em;
         padding-left: 1em;
     }
+
     .prose img {
         margin-top: 2em;
         margin-bottom: 2em;
     }
+
     .prose hr {
         border-color: #e5e7eb;
         border-top-width: 1px;
@@ -1326,7 +1346,22 @@
         file_delete_warning: '<?php echo e(__("documents.file_delete_warning")); ?>',
         folder_create_error: '<?php echo e(__("documents.folder_create_error")); ?>',
         upload: '<?php echo e(__("documents.upload")); ?>',
-        save_success: '<?php echo e(__("documents.save_success")); ?>'
+        save_success: '<?php echo e(__("documents.save_success")); ?>',
+        error_saving: '<?php echo e(__("documents.file_save_error")); ?>',
+        error_deleting: '<?php echo e(__("documents.file_delete_error")); ?>',
+        error_moving: '<?php echo e(__("documents.file_move_error")); ?>',
+        moving: '<?php echo e(__("documents.processing")); ?>',
+        folder: '<?php echo e(__("documents.folder")); ?>',
+        file: '<?php echo e(__("documents.file")); ?>',
+        moved_to: '<?php echo e(__("documents.moved_to")); ?>',
+        language_not_supported: '<?php echo e(__("documents.language_not_supported")); ?>',
+        executing_code: '<?php echo e(__("documents.processing")); ?>',
+        program_output: '<?php echo e(__("documents.content")); ?>',
+        run_code: '<?php echo e(__("documents.preview")); ?>',
+        no_output: '<?php echo e(__("documents.no_items")); ?>',
+        preview_not_available: '<?php echo e(__("documents.preview_not_supported")); ?>',
+        download_file: '<?php echo e(__("documents.download")); ?>',
+        error_loading_preview: '<?php echo e(__("documents.preview_error")); ?>'
     };
 
     // Piston API for code execution (free, no API key needed)
@@ -1353,5 +1388,4 @@
 <?php $__env->stopPush(); ?>
 
 <?php $__env->stopSection(); ?>
-
 <?php echo $__env->make('layouts.dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/documents/index.blade.php ENDPATH**/ ?>

@@ -109,6 +109,12 @@ return [
     'cannot_delete_system_folder' => 'لا يمكن حذف مجلد النظام',
     'access_updated' => 'تم تحديث الصلاحيات بنجاح',
     'access_update_error' => 'حدث خطأ أثناء تحديث الصلاحيات',
+    'circular_reference_error' => 'لا يمكن نقل المجلد إلى نفسه أو إلى أحد مجلداته الفرعية',
+    'folder_moved' => 'تم نقل المجلد بنجاح',
+    'folder_move_error' => 'حدث خطأ أثناء نقل المجلد',
+    'cannot_move_system_folder' => 'لا يمكن نقل مجلد النظام',
+    'moved_to' => 'تم نقله إلى',
+    'language_not_supported' => 'اللغة غير مدعومة',
 
     // Confirmations
     'delete_folder_confirm' => 'هل أنت متأكد من حذف هذا المجلد؟',

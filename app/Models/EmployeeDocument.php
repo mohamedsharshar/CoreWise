@@ -133,6 +133,14 @@ class EmployeeDocument extends Model
     }
 
     /**
+     * Check if document belongs to user's company
+     */
+    public function belongsToCompany(int $companyId): bool
+    {
+        return $this->employee && $this->employee->company_id === $companyId;
+    }
+
+    /**
      * Grant access to a user
      */
     public function grantAccess(int $userId, string $permission = 'view'): void
