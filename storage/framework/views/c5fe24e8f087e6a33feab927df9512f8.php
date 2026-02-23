@@ -1,6 +1,11 @@
 
 <div class="payroll-tabs-wrapper">
     <div class="payroll-tabs-container">
+        <a href="<?php echo e(route('hr.payroll.salaries')); ?>" 
+           class="payroll-tab <?php echo e(request()->routeIs('hr.payroll.salaries') ? 'active' : ''); ?>">
+            <i class="fa-solid fa-wallet"></i>
+            <span><?php echo e(__('payroll.employee_salaries')); ?></span>
+        </a>
         <a href="<?php echo e(route('hr.payroll.transactions')); ?>" 
            class="payroll-tab <?php echo e(request()->routeIs('hr.payroll.transactions') ? 'active' : ''); ?>">
             <i class="fa-solid fa-money-bill-transfer"></i>

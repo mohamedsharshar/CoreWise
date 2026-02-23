@@ -4,11 +4,31 @@ return [
     // Page Titles
     'payroll_management' => 'إدارة الرواتب',
     'my_salary' => 'راتبي',
+    'employee_salaries' => 'رواتب الموظفين',
     'financial_transactions' => 'المعاملات المالية',
     'overtime_management' => 'إدارة الوقت الإضافي',
     'calculate_payroll' => 'حساب الرواتب',
     'payroll_runs' => 'دورات الرواتب',
     'payslip' => 'كشف الراتب',
+    
+    // Employee Salaries
+    'manage_salaries' => 'إدارة رواتب الموظفين',
+    'add_salary' => 'إضافة راتب',
+    'edit_salary' => 'تعديل راتب',
+    'no_salary' => 'لا يوجد راتب',
+    'salary_created' => 'تم إضافة الراتب بنجاح',
+    'salary_updated' => 'تم تحديث الراتب بنجاح',
+    'salary_deleted' => 'تم حذف الراتب بنجاح',
+    'delete_confirm' => 'هل أنت متأكد من الحذف؟',
+    'effective_date' => 'تاريخ السريان',
+    'currency' => 'العملة',
+    'payment_method' => 'طريقة الدفع',
+    'bank_transfer' => 'تحويل بنكي',
+    'cash' => 'نقدي',
+    'bank_name' => 'اسم البنك',
+    'bank_account' => 'رقم الحساب',
+    'iban' => 'رقم الآيبان',
+    'search_employee' => 'ابحث عن موظف',
     
     // Financial Transactions
     'manage_transactions' => 'إدارة المعاملات المالية',

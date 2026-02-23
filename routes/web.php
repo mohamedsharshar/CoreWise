@@ -269,6 +269,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Payroll - HR/Admin Routes
         Route::middleware(['hr.session'])->prefix('hr/payroll')->name('hr.payroll.')->group(function () {
+            // Employee Salaries Management
+            Route::get('/salaries', [\App\Http\Controllers\PayrollController::class, 'salaries'])->name('salaries');
+            Route::post('/salaries', [\App\Http\Controllers\PayrollController::class, 'storeSalary'])->name('salaries.store');
+            Route::patch('/salaries/{id}', [\App\Http\Controllers\PayrollController::class, 'updateSalary'])->name('salaries.update');
+            Route::delete('/salaries/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteSalary'])->name('salaries.delete');
+            
             // Financial Transactions
             Route::get('/transactions', [\App\Http\Controllers\PayrollController::class, 'transactions'])->name('transactions');
             Route::post('/transactions', [\App\Http\Controllers\PayrollController::class, 'storeTransaction'])->name('transactions.store');

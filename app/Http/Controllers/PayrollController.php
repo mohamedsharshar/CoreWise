@@ -19,6 +19,147 @@ class PayrollController extends Controller
     // ==================== HR/Admin Methods ====================
     
     /**
+     * Show employee salaries management page
+     */
+    public function salaries(Request $request)
+    {
+        $query = User::where('company_id', auth()->user()->company_id)
+            ->with('employeeSalary');
+        
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+        
+        $perPage = $request->get('per_page', 20);
+        $employees = $query->orderBy('name')->paginate($perPage);
+        
+        return view('hr.payroll.salaries', compact('employees'));
+    }
+    
+    /**
+     * Store employee salary
+     */
+    public function storeSalary(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'basic_salary' => 'required|numeric|min:0',
+            'total_allowances' => 'nullable|numeric|min:0',
+            'total_deductions' => 'nullable|numeric|min:0',
+            'currency' => 'nullable|string|max:3',
+            'payment_method' => 'nullable|string',
+            'bank_name' => 'nullable|string',
+            'bank_account' => 'nullable|string',
+            'iban' => 'nullable|string',
+            'effective_date' => 'required|date',
+        ]);
+        
+        // Calculate gross and net salary
+        $basicSalary = $validated['basic_salary'];
+        $allowances = $validated['total_allowances'] ?? 0;
+        $deductions = $validated['total_deductions'] ?? 0;
+        
+        $grossSalary = $basicSalary + $allowances;
+        
+        // Calculate tax and insurance (simplified)
+        $incomeTax = $this->calculateIncomeTax($grossSalary * 12, 'EG');
+        $socialInsurance = $this->calculateSocialInsurance($basicSalary, 'EG');
+        
+        $netSalary = $grossSalary - $incomeTax - $socialInsurance - $deductions;
+        
+        // Check if salary already exists
+        $existingSalary = EmployeeSalary::where('user_id', $validated['user_id'])->first();
+        
+        if ($existingSalary) {
+            // Deactivate old salary
+            $existingSalary->update(['is_active' => false]);
+        }
+        
+        // Create new salary
+        EmployeeSalary::create([
+            'user_id' => $validated['user_id'],
+            'basic_salary' => $basicSalary,
+            'gross_salary' => $grossSalary,
+            'net_salary' => $netSalary,
+            'total_allowances' => $allowances,
+            'total_deductions' => $deductions,
+            'income_tax' => $incomeTax,
+            'social_insurance' => $socialInsurance,
+            'currency' => $validated['currency'] ?? 'EGP',
+            'payment_method' => $validated['payment_method'] ?? 'bank_transfer',
+            'bank_name' => $validated['bank_name'] ?? null,
+            'bank_account' => $validated['bank_account'] ?? null,
+            'iban' => $validated['iban'] ?? null,
+            'effective_date' => $validated['effective_date'],
+            'is_active' => true,
+        ]);
+        
+        return redirect()->back()->with('success', __('payroll.salary_created'));
+    }
+    
+    /**
+     * Update employee salary
+     */
+    public function updateSalary(Request $request, $id)
+    {
+        $salary = EmployeeSalary::findOrFail($id);
+        
+        $validated = $request->validate([
+            'basic_salary' => 'required|numeric|min:0',
+            'total_allowances' => 'nullable|numeric|min:0',
+            'total_deductions' => 'nullable|numeric|min:0',
+            'currency' => 'nullable|string|max:3',
+            'payment_method' => 'nullable|string',
+            'bank_name' => 'nullable|string',
+            'bank_account' => 'nullable|string',
+            'iban' => 'nullable|string',
+            'effective_date' => 'required|date',
+        ]);
+        
+        // Calculate gross and net salary
+        $basicSalary = $validated['basic_salary'];
+        $allowances = $validated['total_allowances'] ?? 0;
+        $deductions = $validated['total_deductions'] ?? 0;
+        
+        $grossSalary = $basicSalary + $allowances;
+        
+        // Calculate tax and insurance
+        $incomeTax = $this->calculateIncomeTax($grossSalary * 12, 'EG');
+        $socialInsurance = $this->calculateSocialInsurance($basicSalary, 'EG');
+        
+        $netSalary = $grossSalary - $incomeTax - $socialInsurance - $deductions;
+        
+        $salary->update([
+            'basic_salary' => $basicSalary,
+            'gross_salary' => $grossSalary,
+            'net_salary' => $netSalary,
+            'total_allowances' => $allowances,
+            'total_deductions' => $deductions,
+            'income_tax' => $incomeTax,
+            'social_insurance' => $socialInsurance,
+            'currency' => $validated['currency'] ?? 'EGP',
+            'payment_method' => $validated['payment_method'] ?? 'bank_transfer',
+            'bank_name' => $validated['bank_name'] ?? null,
+            'bank_account' => $validated['bank_account'] ?? null,
+            'iban' => $validated['iban'] ?? null,
+            'effective_date' => $validated['effective_date'],
+        ]);
+        
+        return redirect()->back()->with('success', __('payroll.salary_updated'));
+    }
+    
+    /**
+     * Delete employee salary
+     */
+    public function deleteSalary($id)
+    {
+        $salary = EmployeeSalary::findOrFail($id);
+        $salary->delete();
+        
+        return redirect()->back()->with('success', __('payroll.salary_deleted'));
+    }
+    
+    /**
      * Show financial transactions management page
      */
     public function transactions(Request $request)
