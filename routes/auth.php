@@ -17,57 +17,49 @@ Route::middleware('guest')->group(function () {
         ->name('register');
 
     Route::post('register/send-otp', [RegisteredUserController::class, 'sendOtp'])
-        ->name('register.send-otp')
-        ->middleware('throttle:3,1');
+        ->name('register.send-otp');
 
     // Registration with OTP - Step 2: Verify OTP
     Route::get('register/verify', [RegisteredUserController::class, 'showVerify'])
         ->name('register.verify');
 
     Route::post('register/verify', [RegisteredUserController::class, 'verifyOtp'])
-        ->name('register.verify.submit')
-        ->middleware('throttle:5,1');
+        ->name('register.verify.submit');
 
     Route::post('register/resend-otp', [RegisteredUserController::class, 'resendOtp'])
-        ->name('register.resend-otp')
-        ->middleware('throttle:2,1');
+        ->name('register.resend-otp');
 
     // Registration with OTP - Step 3: Complete Registration
     Route::get('register/complete', [RegisteredUserController::class, 'showComplete'])
         ->name('register.complete');
 
     Route::post('register/complete', [RegisteredUserController::class, 'store'])
-        ->name('register.store')
-        ->middleware('throttle:3,1');
+        ->name('register.store');
 
     // Regular User Login
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
-    Route::post('login', [AuthenticatedSessionController::class, 'store'])
-        ->middleware('throttle:5,1');
+    Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
     // HR & Admin Login (Hidden URL)
     Route::get('secure-admin-portal-2026-hrgenie', [\App\Http\Controllers\Auth\HrLoginController::class, 'showLoginForm'])
         ->name('hr.login');
 
     Route::post('secure-admin-portal-2026-hrgenie', [\App\Http\Controllers\Auth\HrLoginController::class, 'login'])
-        ->name('hr.login.submit')
-        ->middleware('throttle:3,1');
+        ->name('hr.login.submit');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-        ->name('password.email')
-        ->middleware('throttle:5,1');
+        ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
         ->name('password.reset');
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
-        ->name('password.store')
-        ->middleware('throttle:5,1');
+        ->name('password.store');
 });
 
 Route::middleware('auth')->group(function () {
