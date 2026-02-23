@@ -62,6 +62,11 @@
             @if($isOpen)<span>{{ __('dashboard.nav.jobs') }}</span>@endif
         </a>
         
+        <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
+            <i class="fa-regular fa-clock text-lg"></i>
+            @if($isOpen)<span>{{ __('dashboard.attendance') }}</span>@endif
+        </a>
+        
         {{-- Candidates - Only for HR --}}
         @can('manage-candidates')
         <a href="{{ route('dashboard.candidates') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
@@ -90,10 +95,6 @@
         <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}" title="OCR">
             <i class="fa-solid fa-file-image text-lg"></i>
             @if($isOpen)<span>OCR</span>@endif
-        </a>
-        <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
-            <i class="fa-regular fa-clock text-lg"></i>
-            @if($isOpen)<span>{{ __('dashboard.attendance') }}</span>@endif
         </a>
         
         <a href="{{ route('dashboard.calendar') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.calendar*') ? 'active' : '' }}" title="{{ __('calendar.title') }}">
