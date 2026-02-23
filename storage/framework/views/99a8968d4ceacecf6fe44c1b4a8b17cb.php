@@ -7,29 +7,15 @@
 <div class="payroll-page-wrapper">
 
     
-    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('success')): ?>
-    <div class="alert alert-success" style="background: #d1fae5; color: #065f46; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #6ee7b7;">
-        <i class="fa-solid fa-check-circle"></i> <?php echo e(session('success')); ?>
-
+    <div id="toast" class="toast-notification hidden">
+        <div class="toast-content">
+            <i id="toast-icon" class="fa-solid fa-check-circle"></i>
+            <span id="toast-message"></span>
+        </div>
+        <button onclick="closeToast()" class="toast-close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
     </div>
-    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-
-    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('error')): ?>
-    <div class="alert alert-danger" style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #fca5a5;">
-        <i class="fa-solid fa-exclamation-circle"></i> <?php echo e(session('error')); ?>
-
-    </div>
-    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-
-    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($errors->any()): ?>
-    <div class="alert alert-danger" style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #fca5a5;">
-        <ul style="margin: 0; padding-right: 1.5rem;">
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
-            <li><?php echo e($error); ?></li>
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
-        </ul>
-    </div>
-    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
     
     <?php echo $__env->make('hr.payroll._tabs', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
@@ -90,11 +76,13 @@
                                     class="payroll-action-btn payroll-action-edit" title="<?php echo e(__('payroll.edit')); ?>">
                                     <i class="fa-regular fa-pen-to-square"></i>
                                 </button>
-                                <form action="<?php echo e(route('hr.payroll.salaries.delete', $employee->employeeSalary->id)); ?>" 
-                                    method="POST" class="inline" onsubmit="return confirm('<?php echo e(__('payroll.delete_confirm')); ?>')">
+                                <form id="delete-form-<?php echo e($employee->employeeSalary->id); ?>" 
+                                    action="<?php echo e(route('hr.payroll.salaries.delete', $employee->employeeSalary->id)); ?>" 
+                                    method="POST" class="inline">
                                     <?php echo csrf_field(); ?>
                                     <?php echo method_field('DELETE'); ?>
-                                    <button type="submit" class="payroll-action-btn payroll-action-delete" title="<?php echo e(__('payroll.delete')); ?>">
+                                    <button type="button" onclick="openDeleteModal(<?php echo e($employee->employeeSalary->id); ?>)" 
+                                        class="payroll-action-btn payroll-action-delete" title="<?php echo e(__('payroll.delete')); ?>">
                                         <i class="fa-regular fa-trash-can"></i>
                                     </button>
                                 </form>
@@ -286,6 +274,40 @@
                 </button>
             </div>
         </form>
+    </div>
+</div>
+
+
+<div id="deleteModal" class="payroll-modal hidden">
+    <div class="payroll-modal-backdrop" onclick="closeDeleteModal()"></div>
+    <div class="payroll-modal-content" style="max-width: 400px;">
+        <div class="payroll-modal-header" style="background: linear-gradient(135deg, #fee2e2, #fef2f2); border-bottom-color: #fca5a5;">
+            <h3 style="color: #991b1b;">
+                <i class="fa-solid fa-exclamation-triangle" style="color: #dc2626;"></i>
+                تأكيد الحذف
+            </h3>
+            <button onclick="closeDeleteModal()" class="payroll-modal-close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="payroll-modal-body" style="text-align: center; padding: 2rem 1.5rem;">
+            <div style="width: 80px; height: 80px; margin: 0 auto 1.5rem; border-radius: 50%; background: linear-gradient(135deg, #fee2e2, #fef2f2); display: flex; align-items: center; justify-content: center; border: 3px solid #fca5a5;">
+                <i class="fa-solid fa-trash-can" style="font-size: 2rem; color: #dc2626;"></i>
+            </div>
+            <p style="font-size: 1rem; color: #374151; margin: 0 0 0.5rem; font-weight: 600;">هل أنت متأكد من حذف هذا الراتب؟</p>
+            <p style="font-size: 0.85rem; color: #6b7280; margin: 0;">لن تتمكن من التراجع عن هذا الإجراء</p>
+        </div>
+
+        <div class="payroll-modal-footer" style="gap: 0.5rem;">
+            <button onclick="confirmDelete()" class="payroll-delete-confirm-btn">
+                <i class="fa-solid fa-trash-can"></i>
+                حذف
+            </button>
+            <button onclick="closeDeleteModal()" class="payroll-cancel-btn">
+                إلغاء
+            </button>
+        </div>
     </div>
 </div>
 
@@ -827,11 +849,179 @@
     .bank-fields.hidden {
         display: none;
     }
+
+    /* Toast Notification */
+    .toast-notification {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-100px);
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 500px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid #e5e7eb;
+    }
+
+    .toast-notification.show {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-notification.hidden {
+        display: none;
+    }
+
+    .toast-notification.success {
+        border-color: #6ee7b7;
+        background: linear-gradient(135deg, #d1fae5, #ecfdf5);
+    }
+
+    .toast-notification.error {
+        border-color: #fca5a5;
+        background: linear-gradient(135deg, #fee2e2, #fef2f2);
+    }
+
+    .toast-content {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex: 1;
+    }
+
+    .toast-notification.success .toast-content i {
+        color: #059669;
+        font-size: 1.25rem;
+    }
+
+    .toast-notification.error .toast-content i {
+        color: #dc2626;
+        font-size: 1.25rem;
+    }
+
+    .toast-content span {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1a202c;
+    }
+
+    .toast-close {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: #6b7280;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .toast-close:hover {
+        background: rgba(0, 0, 0, 0.05);
+        color: #374151;
+    }
+
+    .payroll-delete-confirm-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+    .payroll-delete-confirm-btn:hover {
+        background: linear-gradient(135deg, #b91c1c, #991b1b);
+        transform: translateY(-1px);
+        box-shadow: 0 5px 16px rgba(220, 38, 38, 0.35);
+    }
 </style>
 <?php $__env->stopPush(); ?>
 
 <?php $__env->startPush('scripts'); ?>
 <script>
+    let toastTimeout;
+    let deleteFormId = null;
+
+    function openDeleteModal(salaryId) {
+        deleteFormId = salaryId;
+        document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.add('hidden');
+        deleteFormId = null;
+    }
+
+    function confirmDelete() {
+        if (deleteFormId) {
+            document.getElementById('delete-form-' + deleteFormId).submit();
+        }
+    }
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        const toastIcon = document.getElementById('toast-icon');
+        
+        // Clear existing timeout
+        if (toastTimeout) {
+            clearTimeout(toastTimeout);
+        }
+        
+        // Set message and type
+        toastMessage.textContent = message;
+        toast.className = 'toast-notification show ' + type;
+        
+        // Set icon
+        if (type === 'success') {
+            toastIcon.className = 'fa-solid fa-check-circle';
+        } else {
+            toastIcon.className = 'fa-solid fa-exclamation-circle';
+        }
+        
+        // Auto hide after 5 seconds
+        toastTimeout = setTimeout(() => {
+            closeToast();
+        }, 5000);
+    }
+
+    function closeToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.remove('show');
+        setTimeout(() => {
+            toast.classList.add('hidden');
+        }, 300);
+    }
+
+    // Show toast on page load if there are messages
+    <?php if(session('success')): ?>
+        showToast('<?php echo e(session('success')); ?>', 'success');
+    <?php endif; ?>
+
+    <?php if(session('error')): ?>
+        showToast('<?php echo e(session('error')); ?>', 'error');
+    <?php endif; ?>
+
+    <?php if($errors->any()): ?>
+        showToast('<?php echo e($errors->first()); ?>', 'error');
+    <?php endif; ?>
     function toggleBankFields() {
         const paymentMethod = document.getElementById('payment_method').value;
         const bankFields = document.querySelectorAll('.bank-fields');

@@ -1083,92 +1083,100 @@
     }
 
     document.getElementById('statusForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
+                e.preventDefault();
 
-        const status = document.getElementById('newStatus').value;
-        const notes = document.getElementById('notes').value;
+                const status = document.getElementById('newStatus').value;
+                const notes = document.getElementById('notes').value;
 
-        try {
-            const response = await fetch(`/dashboard/hr/ats/{{ $applicant->id }}/status`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: JSON.stringify({
-                    status,
-                    notes
-                })
-            });
+                try {
+                    const response = await fetch(`/dashboard/hr/ats/{{ $applicant->id }}/status`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        },
+                        body: JSON.stringify({
+                            status,
+                            notes
+                        })
+                    });
 
-            const data = await response.json();
+                    const data = await response.json();
 
-            if (data.success) {
-                showToast('تم تحديث الحالة بنجاح', 'success');
-                setTimeout(() => location.reload(), 1000);
-            } else {
-                showToast('حدث خطأ في تحديث الحالة', 'error');
+                    if (data.success) {
+                        showToast('{{ __("ats.status_updated") }}', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast('{{ __("ats.status_update_error") }}', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('{{ __("ats.status_update_error") }}', 'error');
+                }
             }
-        } catch (error) {
-            console.error('Error:', error);
-            showToast('حدث خطأ في تحديث الحالة', 'error');
-        }
-    }
 
-    // إرسال للتحليل
-    async function sendToAnalysis() {
-        if (!confirm('هل تريد إرسال هذا المتقدم للتحليل بالـ ATS؟')) return;
-        
-        const applicantData = {
-            name: '{{ $applicant->name }}',
-            email: '{{ $applicant->email }}',
-            phone: '{{ $applicant->phone }}',
-            position: '{{ $applicant->position }}',
-            cover_letter: `{{ $applicant->cover_letter }}`,
-            company_id: {{ $applicant->company_id }},
-            applicant_id: {{ $applicant->id }}
-        };
-        
-        try {
-            const response = await fetch('https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(applicantData)
-            });
-            
-            const data = await response.json();
-            
-            if (response.ok) {
-                showToast('تم إرسال البيانات للتحليل بنجاح! سيتم تحديث النتائج قريباً.', 'success');
-            } else {
-                showToast('حدث خطأ في إرسال البيانات: ' + (data.message || 'خطأ غير معروف'), 'error');
+            // إرسال للتحليل
+            async function sendToAnalysis() {
+                if (!confirm('{{ __("ats.confirm_analyze") }}')) return;
+
+                const applicantData = {
+                    name: '{{ $applicant->name }}',
+                    email: '{{ $applicant->email }}',
+                    phone: '{{ $applicant->phone }}',
+                    position: '{{ $applicant->position }}',
+                    cover_letter: `{{ $applicant->cover_letter }}`,
+                    company_id: {
+                        {
+                            $applicant - > company_id
+                        }
+                    },
+                    applicant_id: {
+                        {
+                            $applicant - > id
+                        }
+                    }
+                };
+
+                try {
+                    const response = await fetch('https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(applicantData)
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        showToast('{{ __("ats.analysis_sent_success") }}', 'success');
+                    } else {
+                        showToast('{{ __("ats.analysis_send_error") }}: ' + (data.message || '{{ __("ats.unknown_error") }}'), 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('{{ __("ats.analysis_connection_error") }}', 'error');
+                }
             }
-        } catch (error) {
-            console.error('Error:', error);
-            showToast('حدث خطأ في الاتصال بخدمة التحليل. تأكد من أن الـ webhook يعمل.', 'error');
-        }
-    }
-    
-    // دالة عرض Toast
-    function showToast(message, type = 'info') {
-        const colors = {
-            success: 'linear-gradient(135deg, #10b981, #059669)',
-            error: 'linear-gradient(135deg, #ef4444, #dc2626)',
-            warning: 'linear-gradient(135deg, #f59e0b, #d97706)',
-            info: 'linear-gradient(135deg, #3b82f6, #2563eb)'
-        };
-        
-        const icons = {
-            success: 'fa-check-circle',
-            error: 'fa-times-circle',
-            warning: 'fa-exclamation-triangle',
-            info: 'fa-info-circle'
-        };
-        
-        const toast = document.createElement('div');
-        toast.style.cssText = `
+
+            // دالة عرض Toast
+            function showToast(message, type = 'info') {
+                const colors = {
+                    success: 'linear-gradient(135deg, #10b981, #059669)',
+                    error: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                    warning: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                    info: 'linear-gradient(135deg, #3b82f6, #2563eb)'
+                };
+
+                const icons = {
+                    success: 'fa-check-circle',
+                    error: 'fa-times-circle',
+                    warning: 'fa-exclamation-triangle',
+                    info: 'fa-info-circle'
+                };
+
+                const toast = document.createElement('div');
+                toast.style.cssText = `
             position: fixed;
             top: 20px;
             left: 50%;
@@ -1187,28 +1195,28 @@
             font-family: 'Almarai', sans-serif;
             direction: rtl;
         `;
-        
-        toast.innerHTML = `
+
+                toast.innerHTML = `
             <i class="fa-solid ${icons[type]} text-xl"></i>
             <span style="flex: 1;">${message}</span>
             <button onclick="this.parentElement.remove()" style="background: none; border: none; color: white; cursor: pointer; opacity: 0.8;">
                 <i class="fa-solid fa-times"></i>
             </button>
         `;
-        
-        document.body.appendChild(toast);
-        
-        setTimeout(() => {
-            toast.style.animation = 'slideUp 0.3s ease-out';
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
-    }
-    
-    // إضافة CSS للـ animations
-    if (!document.getElementById('toast-animations')) {
-        const style = document.createElement('style');
-        style.id = 'toast-animations';
-        style.textContent = `
+
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.animation = 'slideUp 0.3s ease-out';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            // إضافة CSS للـ animations
+            if (!document.getElementById('toast-animations')) {
+                const style = document.createElement('style');
+                style.id = 'toast-animations';
+                style.textContent = `
             @keyframes slideDown {
                 from { opacity: 0; transform: translate(-50%, -20px); }
                 to { opacity: 1; transform: translate(-50%, 0); }
@@ -1218,8 +1226,8 @@
                 to { opacity: 0; transform: translate(-50%, -20px); }
             }
         `;
-        document.head.appendChild(style);
-    }
+                document.head.appendChild(style);
+            }
 </script>
 @endpush
 @endsection

@@ -350,11 +350,11 @@
                 // Open edit modal
                 document.getElementById('editModal').style.display = 'flex';
             } else {
-                showToast('حدث خطأ أثناء تحميل بيانات المستند', 'error');
+                showToast('<?php echo e(__("profile.load_document_error")); ?>', 'error');
             }
         } catch (error) {
             console.error('Edit error:', error);
-            showToast('حدث خطأ أثناء تحميل بيانات المستند', 'error');
+            showToast('<?php echo e(__("profile.load_document_error")); ?>', 'error');
         }
     }
 
@@ -459,11 +459,11 @@
                 // Open replace modal
                 document.getElementById('replaceModal').style.display = 'flex';
             } else {
-                showToast('حدث خطأ أثناء تحميل بيانات المستند', 'error');
+                showToast('<?php echo e(__("profile.load_document_error")); ?>', 'error');
             }
         } catch (error) {
             console.error('Replace error:', error);
-            showToast('حدث خطأ أثناء تحميل بيانات المستند', 'error');
+            showToast('<?php echo e(__("profile.load_document_error")); ?>', 'error');
         }
     }
 

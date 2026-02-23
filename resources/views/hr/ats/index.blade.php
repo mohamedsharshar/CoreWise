@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'نظام تتبع المتقدمين - ATS')
-@section('page_title', 'نظام تتبع المتقدمين (ATS)')
+@section('title', __('ats.title_ats'))
+@section('page_title', __('ats.page_title_ats'))
 
 @section('content')
 <div class="ats-page-wrapper">
@@ -13,7 +13,7 @@
                 <i class="fa-solid fa-users"></i>
             </div>
             <div class="ats-stat-info">
-                <p class="ats-stat-label">إجمالي المتقدمين</p>
+                <p class="ats-stat-label">{{ __("ats.total_applicants") }}</p>
                 <h3 class="ats-stat-value num-font">{{ $stats['total'] }}</h3>
             </div>
         </div>
@@ -23,7 +23,7 @@
                 <i class="fa-solid fa-user-plus"></i>
             </div>
             <div class="ats-stat-info">
-                <p class="ats-stat-label">جديد</p>
+                <p class="ats-stat-label">{{ __("ats.statuses.new") }}</p>
                 <h3 class="ats-stat-value num-font">{{ $stats['new'] }}</h3>
             </div>
         </div>
@@ -33,7 +33,7 @@
                 <i class="fa-solid fa-eye"></i>
             </div>
             <div class="ats-stat-info">
-                <p class="ats-stat-label">قيد المراجعة</p>
+                <p class="ats-stat-label">{{ __("ats.statuses.reviewing") }}</p>
                 <h3 class="ats-stat-value num-font">{{ $stats['reviewing'] }}</h3>
             </div>
         </div>
@@ -43,7 +43,7 @@
                 <i class="fa-solid fa-star"></i>
             </div>
             <div class="ats-stat-info">
-                <p class="ats-stat-label">القائمة المختصرة</p>
+                <p class="ats-stat-label">{{ __("ats.statuses.shortlisted") }}</p>
                 <h3 class="ats-stat-value num-font">{{ $stats['shortlisted'] }}</h3>
             </div>
         </div>
@@ -53,7 +53,7 @@
                 <i class="fa-solid fa-times-circle"></i>
             </div>
             <div class="ats-stat-info">
-                <p class="ats-stat-label">مرفوض</p>
+                <p class="ats-stat-label">{{ __("ats.statuses.rejected") }}</p>
                 <h3 class="ats-stat-value num-font">{{ $stats['rejected'] }}</h3>
             </div>
         </div>
@@ -63,7 +63,7 @@
                 <i class="fa-solid fa-robot"></i>
             </div>
             <div class="ats-stat-info">
-                <p class="ats-stat-label">متوسط التقييم AI</p>
+                <p class="ats-stat-label">{{ __("ats.avg_ai_score") }}</p>
                 <h3 class="ats-stat-value num-font">{{ number_format($stats['avg_score'], 1) }}</h3>
             </div>
         </div>
@@ -75,12 +75,12 @@
     <div class="ats-content-card">
         <div class="ats-page-header">
             <div class="ats-page-title-area">
-                <h3 class="ats-page-title">الوظائف المتاحة</h3>
-                <p class="ats-page-breadcrumb">إدارة الوظائف المعلنة</p>
+                <h3 class="ats-page-title">{{ __("ats.available_jobs") }}</h3>
+                <p class="ats-page-breadcrumb">{{ __("ats.manage_jobs") }}</p>
             </div>
             <button onclick="openAddJobModal()" class="add-job-btn" style="margin: 0;">
                 <i class="fa-solid fa-plus"></i>
-                إضافة وظيفة جديدة
+                {{ __("ats.add_job") }}
             </button>
         </div>
 
@@ -91,10 +91,10 @@
                 <div class="job-header">
                     <h4 class="job-title">{{ $job->title }}</h4>
                     <div class="job-actions">
-                        <button onclick="editJob({{ $job->id }}, '{{ addslashes($job->title) }}', '{{ addslashes($job->description) }}', '{{ addslashes($job->requirements ?? '') }}')" class="job-action-btn job-action-edit" title="تعديل">
+                        <button onclick="editJob({{ $job->id }}, '{{ addslashes($job->title) }}', '{{ addslashes($job->description) }}', '{{ addslashes($job->requirements ?? '') }}')" class="job-action-btn job-action-edit" title="{{ __('ats.edit') }}">
                             <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button onclick="deleteJob({{ $job->id }}, '{{ addslashes($job->title) }}')" class="job-action-btn job-action-delete" title="حذف">
+                        <button onclick="deleteJob({{ $job->id }}, '{{ addslashes($job->title) }}')" class="job-action-btn job-action-delete" title="{{ __('ats.delete') }}">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
@@ -104,7 +104,7 @@
                     <div class="job-stats">
                         <span class="job-stat">
                             <i class="fa-solid fa-users"></i>
-                            {{ \App\Models\Applicant::where('position', $job->title)->count() }} متقدم
+                            {{ \App\Models\Applicant::where('position', $job->title)->count() }} {{ __("ats.applicant_count") }}
                         </span>
                         <span class="job-stat">
                             <i class="fa-solid fa-calendar"></i>
@@ -113,7 +113,7 @@
                     </div>
                     <button onclick="showJobDetailsModal(0, '{{ addslashes($job->title) }}', '{{ addslashes($job->description) }}', '{{ addslashes($job->requirements ?? '') }}', '', '', '', 0, 0, '')" class="job-view-btn">
                         <i class="fa-solid fa-eye"></i>
-                        عرض
+                        {{ __("ats.view") }}
                     </button>
                 </div>
             </div>
@@ -125,11 +125,11 @@
                 <div class="ats-empty-icon">
                     <i class="fa-solid fa-briefcase"></i>
                 </div>
-                <p class="ats-empty-title">لا توجد وظائف متاحة</p>
-                <p class="ats-empty-subtitle">ابدأ بإضافة وظيفة جديدة</p>
+                <p class="ats-empty-title">{{ __("ats.no_jobs_available") }}</p>
+                <p class="ats-empty-subtitle">{{ __("ats.start_by_adding_job") }}</p>
                 <button onclick="openAddJobModal()" class="add-job-btn" style="margin-top: 1rem;">
                     <i class="fa-solid fa-plus"></i>
-                    إضافة وظيفة جديدة
+                    {{ __("ats.add_job") }}
                 </button>
             </div>
         </div>
@@ -140,8 +140,8 @@
     <div class="ats-content-card">
         <div class="ats-page-header">
             <div class="ats-page-title-area">
-                <h3 class="ats-page-title">قائمة المتقدمين</h3>
-                <p class="ats-page-breadcrumb">إدارة وتتبع جميع طلبات التوظيف</p>
+                <h3 class="ats-page-title">{{ __("ats.applicants_list") }}</h3>
+                <p class="ats-page-breadcrumb">{{ __("ats.manage_applicants") }}</p>
             </div>
         </div>
 
@@ -149,24 +149,24 @@
         <div class="ats-filter-section">
             <div class="ats-filter-grid">
                 <div class="ats-filter-item ats-filter-search">
-                    <label class="ats-filter-label ats-filter-label-primary">بحث</label>
+                    <label class="ats-filter-label ats-filter-label-primary">{{ __("ats.search") }}</label>
                     <div class="ats-filter-input-wrapper">
-                        <input type="text" id="searchInput" placeholder="ابحث بالاسم، البريد، الوظيفة..." class="ats-filter-input">
+                        <input type="text" id="searchInput" placeholder="{{ __('ats.search_placeholder') }}" class="ats-filter-input">
                         <i class="fa-solid fa-magnifying-glass ats-filter-icon"></i>
                     </div>
                 </div>
 
                 <div class="ats-filter-item">
-                    <label class="ats-filter-label">الحالة</label>
+                    <label class="ats-filter-label">{{ __("ats.status") }}</label>
                     <div class="ats-filter-select-wrapper">
                         <select id="statusFilter" class="ats-filter-select">
-                            <option value="">كل الحالات</option>
-                            <option value="new">جديد</option>
-                            <option value="reviewing">قيد المراجعة</option>
-                            <option value="shortlisted">القائمة المختصرة</option>
-                            <option value="interview">مقابلة</option>
-                            <option value="rejected">مرفوض</option>
-                            <option value="hired">تم التوظيف</option>
+                            <option value="">{{ __("ats.all_statuses") }}</option>
+                            <option value="new">{{ __("ats.statuses.new") }}</option>
+                            <option value="reviewing">{{ __("ats.statuses.reviewing") }}</option>
+                            <option value="shortlisted">{{ __("ats.statuses.shortlisted") }}</option>
+                            <option value="interview">{{ __("ats.statuses.interview") }}</option>
+                            <option value="rejected">{{ __("ats.statuses.rejected") }}</option>
+                            <option value="hired">{{ __("ats.statuses.hired") }}</option>
                         </select>
                     </div>
                 </div>
@@ -180,15 +180,15 @@
             <table class="ats-table">
                 <thead>
                     <tr>
-                        <th>إجراءات</th>
-                        <th>الحالة</th>
-                        <th>تقييم AI</th>
-                        <th>التطابق %</th>
-                        <th>تاريخ التقديم</th>
-                        <th>الوظيفة</th>
-                        <th>البريد الإلكتروني</th>
-                        <th>الهاتف</th>
-                        <th class="text-right">الاسم</th>
+                        <th>{{ __("ats.actions") }}</th>
+                        <th>{{ __("ats.status") }}</th>
+                        <th>{{ __("ats.ai_score") }}</th>
+                        <th>{{ __("ats.match_percentage") }}</th>
+                        <th>{{ __("ats.applied_date") }}</th>
+                        <th>{{ __("ats.position") }}</th>
+                        <th>{{ __("ats.applicant_email") }}</th>
+                        <th>{{ __("ats.applicant_phone") }}</th>
+                        <th class="text-right">{{ __("ats.applicant_name") }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -196,28 +196,28 @@
                     <tr>
                         <td class="text-center">
                             <div class="ats-table-actions">
-                                <button onclick="showJobDetailsModal({{ $applicant->id }}, '{{ addslashes($applicant->position) }}', '{{ addslashes($applicant->name) }}', '{{ $applicant->email }}', '{{ $applicant->phone ?? '' }}', '{{ $applicant->status }}', {{ $applicant->ai_score ?? 0 }}, {{ $applicant->match_percentage ?? 0 }}, '{{ $applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : '' }}', '')" class="ats-action-btn ats-action-view" title="عرض التفاصيل">
+                                <button onclick="showJobDetailsModal({{ $applicant->id }}, '{{ addslashes($applicant->position) }}', '{{ addslashes($applicant->name) }}', '{{ $applicant->email }}', '{{ $applicant->phone ?? '' }}', '{{ $applicant->status }}', {{ $applicant->ai_score ?? 0 }}, {{ $applicant->match_percentage ?? 0 }}, '{{ $applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : '' }}', '')" class="ats-action-btn ats-action-view" title="{{ __('ats.view_details') }}">
                                     <i class="fa-regular fa-eye"></i>
                                 </button>
                                 @if($applicant->resume_path)
-                                <a href="{{ route('hr.ats.resume', $applicant->id) }}" class="ats-action-btn ats-action-download" title="تحميل السيرة الذاتية">
+                                <a href="{{ route('hr.ats.resume', $applicant->id) }}" class="ats-action-btn ats-action-download" title="{{ __('ats.download_resume') }}">
                                     <i class="fa-solid fa-download"></i>
                                 </a>
                                 @else
-                                <button onclick="uploadResume({{ $applicant->id }})" class="ats-action-btn ats-action-upload" title="رفع السيرة الذاتية">
+                                <button onclick="uploadResume({{ $applicant->id }})" class="ats-action-btn ats-action-upload" title="{{ __('ats.upload_resume') }}">
                                     <i class="fa-solid fa-upload"></i>
                                 </button>
                                 @endif
                                 <button onclick="analyzeApplicant({{ $applicant->id }})"
                                     class="ats-action-btn ats-action-analyze"
-                                    title="تحليل بالـ AI"
+                                    title="{{ __('ats.analyze_by_ai') }}"
                                     {{ !$applicant->resume_path ? 'disabled' : '' }}>
                                     <i class="fa-solid fa-robot"></i>
                                 </button>
-                                <button onclick="updateStatus({{ $applicant->id }})" class="ats-action-btn ats-action-edit" title="تحديث الحالة">
+                                <button onclick="updateStatus({{ $applicant->id }})" class="ats-action-btn ats-action-edit" title="{{ __('ats.update_status') }}">
                                     <i class="fa-regular fa-pen-to-square"></i>
                                 </button>
-                                <button onclick="deleteApplicant({{ $applicant->id }})" class="ats-action-btn ats-action-delete" title="حذف">
+                                <button onclick="deleteApplicant({{ $applicant->id }})" class="ats-action-btn ats-action-delete" title="{{ __('ats.delete') }}">
                                     <i class="fa-regular fa-trash-can"></i>
                                 </button>
                             </div>
@@ -226,22 +226,22 @@
                             <span class="ats-status-badge ats-status-{{ $applicant->status }}">
                                 @switch($applicant->status)
                                 @case('new')
-                                <i class="fa-solid fa-circle-dot"></i> جديد
+                                <i class="fa-solid fa-circle-dot"></i> {{ __("ats.statuses.new") }}
                                 @break
                                 @case('reviewing')
-                                <i class="fa-solid fa-eye"></i> قيد المراجعة
+                                <i class="fa-solid fa-eye"></i> {{ __("ats.statuses.reviewing") }}
                                 @break
                                 @case('shortlisted')
-                                <i class="fa-solid fa-star"></i> القائمة المختصرة
+                                <i class="fa-solid fa-star"></i> {{ __("ats.statuses.shortlisted") }}
                                 @break
                                 @case('interview')
-                                <i class="fa-solid fa-calendar"></i> مقابلة
+                                <i class="fa-solid fa-calendar"></i> {{ __("ats.statuses.interview") }}
                                 @break
                                 @case('rejected')
-                                <i class="fa-solid fa-times"></i> مرفوض
+                                <i class="fa-solid fa-times"></i> {{ __("ats.statuses.rejected") }}
                                 @break
                                 @case('hired')
-                                <i class="fa-solid fa-check-circle"></i> تم التوظيف
+                                <i class="fa-solid fa-check-circle"></i> {{ __("ats.statuses.hired") }}
                                 @break
                                 @endswitch
                             </span>
@@ -251,7 +251,7 @@
                                 <div class="ats-ai-score {{ $applicant->ai_score >= 80 ? 'ats-score-high' : ($applicant->ai_score >= 60 ? 'ats-score-mid' : 'ats-score-low') }}">
                                     {{ $applicant->ai_score }}
                                 </div>
-                                <i class="fa-solid fa-robot ats-ai-icon" title="تقييم AI"></i>
+                                <i class="fa-solid fa-robot ats-ai-icon" title="{{ __('ats.ai_score') }}"></i>
                             </div>
                         </td>
                         <td class="text-center">
@@ -295,8 +295,8 @@
                                 <div class="ats-empty-icon">
                                     <i class="fa-solid fa-users-slash"></i>
                                 </div>
-                                <p class="ats-empty-title">لا يوجد متقدمين</p>
-                                <p class="ats-empty-subtitle">لم يتم تسجيل أي متقدمين بعد</p>
+                                <p class="ats-empty-title">{{ __("ats.no_applicants") }}</p>
+                                <p class="ats-empty-subtitle">{{ __("ats.no_applicants_recorded") }}</p>
                             </div>
                         </td>
                     </tr>
@@ -309,7 +309,7 @@
         @if($applicants->hasPages())
         <div class="ats-pagination">
             <span class="ats-pagination-info">
-                عرض {{ $applicants->firstItem() }} إلى {{ $applicants->lastItem() }} من أصل {{ $applicants->total() }} متقدم
+                {{ __("ats.showing") }} {{ $applicants->firstItem() }} {{ __("ats.to") }} {{ $applicants->lastItem() }} {{ __("ats.of") }} {{ $applicants->total() }} {{ __("ats.applicant_count") }}
             </span>
             <div class="ats-pagination-buttons">
                 @if ($applicants->onFirstPage())
@@ -351,7 +351,7 @@
     <div class="ats-modal-backdrop" onclick="closeJobDetailsModal()"></div>
     <div class="ats-modal-content" style="max-width: 600px;">
         <div class="ats-modal-header">
-            <h3 id="jobModalTitle">تفاصيل</h3>
+            <h3 id="jobModalTitle">{{ __("ats.details") }}</h3>
             <button onclick="closeJobDetailsModal()" class="ats-modal-close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -360,7 +360,7 @@
             <div class="job-details-grid"></div>
             <div class="ats-modal-footer" style="margin-top: 1.5rem;">
                 <button type="button" onclick="closeJobDetailsModal()" class="ats-cancel-btn" style="flex: 1;">
-                    إغلاق
+                    {{ __("ats.close") }}
                 </button>
             </div>
         </div>
@@ -372,7 +372,7 @@
     <div class="ats-modal-backdrop" onclick="closeJobFormModal()"></div>
     <div class="ats-modal-content" style="max-width: 700px;">
         <div class="ats-modal-header">
-            <h3 id="jobFormTitle">إضافة وظيفة جديدة</h3>
+            <h3 id="jobFormTitle">{{ __("ats.add_job") }}</h3>
             <button onclick="closeJobFormModal()" class="ats-modal-close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -380,24 +380,24 @@
         <form id="jobForm" class="ats-modal-body">
             <input type="hidden" id="jobId">
             <div class="ats-form-group">
-                <label class="ats-form-label">عنوان الوظيفة *</label>
-                <input type="text" id="jobTitle" class="ats-form-input" required placeholder="مثال: مطور برمجيات">
+                <label class="ats-form-label">{{ __("ats.job_title_label") }} *</label>
+                <input type="text" id="jobTitle" class="ats-form-input" required placeholder="{{ __('ats.job_title_placeholder') }}">
             </div>
             <div class="ats-form-group">
-                <label class="ats-form-label">وصف الوظيفة *</label>
-                <textarea id="jobDescription" rows="4" class="ats-form-input ats-form-textarea" required placeholder="اكتب وصف تفصيلي للوظيفة..."></textarea>
+                <label class="ats-form-label">{{ __("ats.job_description_label") }} *</label>
+                <textarea id="jobDescription" rows="4" class="ats-form-input ats-form-textarea" required placeholder="{{ __('ats.job_description_placeholder') }}"></textarea>
             </div>
             <div class="ats-form-group">
-                <label class="ats-form-label">المتطلبات</label>
-                <textarea id="jobRequirements" rows="3" class="ats-form-input ats-form-textarea" placeholder="المهارات والخبرات المطلوبة..."></textarea>
+                <label class="ats-form-label">{{ __("ats.job_requirements_label") }}</label>
+                <textarea id="jobRequirements" rows="3" class="ats-form-input ats-form-textarea" placeholder="{{ __('ats.job_requirements_placeholder') }}"></textarea>
             </div>
             <div class="ats-modal-footer">
                 <button type="submit" class="ats-submit-btn">
                     <i class="fa-solid fa-save"></i>
-                    حفظ
+                    {{ __("ats.save") }}
                 </button>
                 <button type="button" onclick="closeJobFormModal()" class="ats-cancel-btn">
-                    إلغاء
+                    {{ __("ats.cancel") }}
                 </button>
             </div>
         </form>
@@ -409,7 +409,7 @@
     <div class="ats-modal-backdrop" onclick="closeModal()"></div>
     <div class="ats-modal-content">
         <div class="ats-modal-header">
-            <h3>تحديث حالة المتقدم</h3>
+            <h3>{{ __("ats.update_applicant_status") }}</h3>
             <button onclick="closeModal()" class="ats-modal-close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -417,27 +417,27 @@
         <form id="statusForm" class="ats-modal-body">
             <input type="hidden" id="applicantId">
             <div class="ats-form-group">
-                <label class="ats-form-label">الحالة</label>
+                <label class="ats-form-label">{{ __("ats.status") }}</label>
                 <select id="newStatus" class="ats-form-input">
-                    <option value="new">جديد</option>
-                    <option value="reviewing">قيد المراجعة</option>
-                    <option value="shortlisted">القائمة المختصرة</option>
-                    <option value="interview">مقابلة</option>
-                    <option value="rejected">مرفوض</option>
-                    <option value="hired">تم التوظيف</option>
+                    <option value="new">{{ __("ats.statuses.new") }}</option>
+                    <option value="reviewing">{{ __("ats.statuses.reviewing") }}</option>
+                    <option value="shortlisted">{{ __("ats.statuses.shortlisted") }}</option>
+                    <option value="interview">{{ __("ats.statuses.interview") }}</option>
+                    <option value="rejected">{{ __("ats.statuses.rejected") }}</option>
+                    <option value="hired">{{ __("ats.statuses.hired") }}</option>
                 </select>
             </div>
             <div class="ats-form-group">
-                <label class="ats-form-label">ملاحظات</label>
+                <label class="ats-form-label">{{ __("ats.notes") }}</label>
                 <textarea id="notes" rows="3" class="ats-form-input ats-form-textarea"></textarea>
             </div>
             <div class="ats-modal-footer">
                 <button type="submit" class="ats-submit-btn">
                     <i class="fa-solid fa-save"></i>
-                    حفظ
+                    {{ __("ats.save") }}
                 </button>
                 <button type="button" onclick="closeModal()" class="ats-cancel-btn">
-                    إلغاء
+                    {{ __("ats.cancel") }}
                 </button>
             </div>
         </form>
@@ -1768,14 +1768,14 @@
     async function analyzeResumes() {
         const webhookUrl = 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply';
 
-        if (!confirm('هل تريد تحليل جميع السير الذاتية باستخدام الذكاء الاصطناعي؟')) {
+        if (!confirm('{{ __("ats.confirm_analyze_all") }}')) {
             return;
         }
 
         const btn = event.target.closest('.ats-analyze-btn');
         const originalText = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري التحليل...</span>';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>{{ __("ats.analyzing") }}</span>';
 
         try {
             // هنا يمكنك إرسال طلب لتحليل السير الذاتية
@@ -1792,14 +1792,14 @@
             });
 
             if (response.ok) {
-                alert('تم بدء عملية التحليل بنجاح! سيتم تحديث النتائج تلقائياً.');
+                alert('{{ __("ats.analysis_started") }}');
                 location.reload();
             } else {
-                throw new Error('فشل الاتصال بخدمة التحليل');
+                throw new Error('{{ __("ats.analysis_service_error") }}');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('حدث خطأ أثناء التحليل. يرجى التأكد من أن خدمة التحليل تعمل بشكل صحيح.');
+            alert('{{ __("ats.analysis_error") }}');
         } finally {
             btn.disabled = false;
             btn.innerHTML = originalText;
@@ -1809,64 +1809,64 @@
     function showJobDetailsModal(id, position, name, email, phone, status, aiScore, matchPercentage, appliedDate, requirements) {
         // إذا كان id = 0 فهذا يعني أننا نعرض تفاصيل وظيفة وليس متقدم
         if (id === 0) {
-            document.getElementById('jobModalTitle').textContent = 'تفاصيل الوظيفة: ' + position;
+            document.getElementById('jobModalTitle').textContent = '{{ __("ats.job_details") }}: ' + position;
             document.querySelector('.job-details-grid').innerHTML = `
             <div class="job-detail-item" style="grid-column: 1 / -1;">
-                <label class="job-detail-label">اسم الوظيفة</label>
+                <label class="job-detail-label">{{ __("ats.job_title_label") }}</label>
                 <p class="job-detail-value">${position}</p>
             </div>
             <div class="job-detail-item" style="grid-column: 1 / -1;">
-                <label class="job-detail-label">الوصف</label>
+                <label class="job-detail-label">{{ __("ats.job_description_label") }}</label>
                 <p class="job-detail-value">${name}</p>
             </div>
             ${email ? `<div class="job-detail-item" style="grid-column: 1 / -1;">
-                <label class="job-detail-label">المتطلبات</label>
+                <label class="job-detail-label">{{ __("ats.job_requirements_label") }}</label>
                 <p class="job-detail-value">${email}</p>
             </div>` : ''}
         `;
         } else {
             // عرض تفاصيل المتقدم
-            document.getElementById('jobModalTitle').textContent = 'تفاصيل المتقدم: ' + name;
+            document.getElementById('jobModalTitle').textContent = '{{ __("ats.applicant_details") }}: ' + name;
             const statusMap = {
-                'new': 'جديد',
-                'reviewing': 'قيد المراجعة',
-                'shortlisted': 'القائمة المختصرة',
-                'interview': 'مقابلة',
-                'rejected': 'مرفوض',
-                'hired': 'تم التوظيف'
+                'new': '{{ __("ats.statuses.new") }}',
+                'reviewing': '{{ __("ats.statuses.reviewing") }}',
+                'shortlisted': '{{ __("ats.statuses.shortlisted") }}',
+                'interview': '{{ __("ats.statuses.interview") }}',
+                'rejected': '{{ __("ats.statuses.rejected") }}',
+                'hired': '{{ __("ats.statuses.hired") }}'
             };
 
             document.querySelector('.job-details-grid').innerHTML = `
             <div class="job-detail-item">
-                <label class="job-detail-label">اسم المتقدم</label>
+                <label class="job-detail-label">{{ __("ats.applicant_name") }}</label>
                 <p class="job-detail-value">${name}</p>
             </div>
             <div class="job-detail-item">
-                <label class="job-detail-label">البريد الإلكتروني</label>
+                <label class="job-detail-label">{{ __("ats.applicant_email") }}</label>
                 <p class="job-detail-value">${email}</p>
             </div>
             <div class="job-detail-item">
-                <label class="job-detail-label">الهاتف</label>
+                <label class="job-detail-label">{{ __("ats.applicant_phone") }}</label>
                 <p class="job-detail-value">${phone || '-'}</p>
             </div>
             <div class="job-detail-item">
-                <label class="job-detail-label">الوظيفة</label>
+                <label class="job-detail-label">{{ __("ats.position") }}</label>
                 <p class="job-detail-value">${position}</p>
             </div>
             <div class="job-detail-item">
-                <label class="job-detail-label">الحالة</label>
+                <label class="job-detail-label">{{ __("ats.status") }}</label>
                 <p class="job-detail-value">${statusMap[status] || status}</p>
             </div>
             <div class="job-detail-item">
-                <label class="job-detail-label">تاريخ التقديم</label>
+                <label class="job-detail-label">{{ __("ats.applied_date") }}</label>
                 <p class="job-detail-value">${appliedDate || '-'}</p>
             </div>
             <div class="job-detail-item">
-                <label class="job-detail-label">تقييم AI</label>
+                <label class="job-detail-label">{{ __("ats.ai_score") }}</label>
                 <p class="job-detail-value">${aiScore || '0'}</p>
             </div>
             <div class="job-detail-item">
-                <label class="job-detail-label">نسبة التطابق</label>
+                <label class="job-detail-label">{{ __("ats.match_percentage") }}</label>
                 <p class="job-detail-value">${matchPercentage}%</p>
             </div>
         `;
@@ -1913,22 +1913,22 @@
             if (data.success) {
                 location.reload();
             } else {
-                alert('حدث خطأ في تحديث الحالة');
+                alert('{{ __("ats.status_update_error") }}');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('حدث خطأ في تحديث الحالة');
+            alert('{{ __("ats.status_update_error") }}');
         }
     });
 
     // إرسال للتحليل
     async function analyzeApplicant(applicantId) {
         showConfirmPopup(
-            'تحليل السيرة الذاتية',
-            'هل تريد تحليل السيرة الذاتية بالذكاء الاصطناعي؟',
-            'تحليل',
+            '{{ __("ats.analyze_resume") }}',
+            '{{ __("ats.confirm_analyze_resume") }}',
+            '{{ __("ats.analyze") }}',
             async () => {
-                showLoadingPopup('جاري التحليل...', 'يتم إرسال السيرة الذاتية لخدمة التحليل. قد يستغرق هذا بضع دقائق...');
+                showLoadingPopup('{{ __("ats.analyzing_loading") }}', '{{ __("ats.analyzing_loading_desc") }}');
 
                 try {
                     const response = await fetch(`/dashboard/hr/ats/${applicantId}/analyze`, {
@@ -1943,7 +1943,7 @@
 
                     if (data.success) {
                         // Show success message and start polling for results
-                        showLoadingPopup('تم الإرسال بنجاح!', 'جاري معالجة السيرة الذاتية... يرجى الانتظار...');
+                        showLoadingPopup('{{ __("ats.sent_success") }}', '{{ __("ats.processing_resume") }}');
 
                         // Poll for updates every 5 seconds for up to 2 minutes
                         let attempts = 0;
@@ -1968,7 +1968,7 @@
                                     if (applicantData.ai_score && applicantData.ai_score > 0) {
                                         clearInterval(pollInterval);
                                         closeLoadingPopup();
-                                        showSuccessPopup('تم التحليل بنجاح!', `تم تحليل السيرة الذاتية. النتيجة: ${applicantData.ai_score}%`);
+                                        showSuccessPopup('{{ __("ats.analysis_complete") }}', `{{ __("ats.analysis_result") }} ${applicantData.ai_score}%`);
                                         setTimeout(() => location.reload(), 2000);
                                         return;
                                     }
@@ -1978,7 +1978,7 @@
                                 if (attempts >= maxAttempts) {
                                     clearInterval(pollInterval);
                                     closeLoadingPopup();
-                                    showSuccessPopup('جاري المعالجة', 'التحليل قد يستغرق وقتاً أطول. سيتم تحديث الصفحة...');
+                                    showSuccessPopup('{{ __("ats.processing") }}', '{{ __("ats.processing_longer") }}');
                                     setTimeout(() => location.reload(), 2000);
                                 }
                             } catch (pollError) {
@@ -1988,12 +1988,12 @@
 
                     } else {
                         closeLoadingPopup();
-                        showErrorPopup('خطأ', data.message);
+                        showErrorPopup('{{ __("ats.error") }}', data.message);
                     }
                 } catch (error) {
                     closeLoadingPopup();
                     console.error('Error:', error);
-                    showErrorPopup('خطأ في الاتصال', 'حدث خطأ في الاتصال بخدمة التحليل');
+                    showErrorPopup('{{ __("ats.connection_error") }}', '{{ __("ats.analysis_connection_service_error") }}');
                 }
             }
         );
@@ -2025,14 +2025,14 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    showToast('تم رفع السيرة الذاتية بنجاح', 'success');
+                    showToast('{{ __("ats.resume_uploaded") }}', 'success');
                     setTimeout(() => location.reload(), 1500);
                 } else {
-                    showToast(data.message || 'حدث خطأ في رفع الملف', 'error');
+                    showToast(data.message || '{{ __("ats.resume_upload_error") }}', 'error');
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showToast('حدث خطأ في رفع الملف', 'error');
+                showToast('{{ __("ats.resume_upload_error") }}', 'error');
             }
         };
 
@@ -2041,9 +2041,9 @@
 
     async function deleteApplicant(applicantId) {
         showConfirmPopup(
-            'حذف المتقدم',
-            'هل أنت متأكد من حذف هذا المتقدم؟ لا يمكن التراجع عن هذا الإجراء.',
-            'حذف',
+            '{{ __("ats.delete_applicant") }}',
+            '{{ __("ats.confirm_delete_applicant") }}',
+            '{{ __("ats.delete") }}',
             async () => {
                 try {
                     const response = await fetch(`/dashboard/hr/ats/${applicantId}`, {
@@ -2056,14 +2056,14 @@
                     const data = await response.json();
 
                     if (data.success) {
-                        showSuccessPopup('تم الحذف!', data.message);
+                        showSuccessPopup('{{ __("ats.deleted_success") }}', data.message);
                         setTimeout(() => location.reload(), 1500);
                     } else {
-                        showErrorPopup('خطأ', 'حدث خطأ في حذف المتقدم');
+                        showErrorPopup('{{ __("ats.error") }}', '{{ __("ats.delete_applicant_error") }}');
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    showErrorPopup('خطأ', 'حدث خطأ في حذف المتقدم');
+                    showErrorPopup('{{ __("ats.error") }}', '{{ __("ats.delete_applicant_error") }}');
                 }
             }
         );
@@ -2180,7 +2180,7 @@
             <p class="popup-message">${message}</p>
             <div class="popup-buttons">
                 <button class="popup-btn popup-btn-confirm" onclick="this.closest('.custom-popup-overlay').confirmAction()">${confirmText}</button>
-                <button class="popup-btn popup-btn-cancel" onclick="this.closest('.custom-popup-overlay').remove()">إلغاء</button>
+                <button class="popup-btn popup-btn-cancel" onclick="this.closest('.custom-popup-overlay').remove()">{{ __("ats.cancel") }}</button>
             </div>
         </div>
     `;
@@ -2202,7 +2202,7 @@
             <h3 class="popup-title">${title}</h3>
             <p class="popup-message">${message}</p>
             <div class="popup-buttons">
-                <button class="popup-btn popup-btn-primary" onclick="this.closest('.custom-popup-overlay').remove()">حسناً</button>
+                <button class="popup-btn popup-btn-primary" onclick="this.closest('.custom-popup-overlay').remove()">{{ __("ats.ok") }}</button>
             </div>
         </div>
     `;
@@ -2220,7 +2220,7 @@
             <h3 class="popup-title">${title}</h3>
             <p class="popup-message">${message}</p>
             <div class="popup-buttons">
-                <button class="popup-btn popup-btn-danger" onclick="this.closest('.custom-popup-overlay').remove()">حسناً</button>
+                <button class="popup-btn popup-btn-danger" onclick="this.closest('.custom-popup-overlay').remove()">{{ __("ats.ok") }}</button>
             </div>
         </div>
     `;
@@ -2250,7 +2250,7 @@
 
     // ===== Job CRUD Functions =====
     function openAddJobModal() {
-        document.getElementById('jobFormTitle').textContent = 'إضافة وظيفة جديدة';
+        document.getElementById('jobFormTitle').textContent = '{{ __("ats.add_job") }}';
         document.getElementById('jobId').value = '';
         document.getElementById('jobTitle').value = '';
         document.getElementById('jobDescription').value = '';
@@ -2259,7 +2259,7 @@
     }
 
     function editJob(jobId, title, description, requirements) {
-        document.getElementById('jobFormTitle').textContent = 'تعديل الوظيفة';
+        document.getElementById('jobFormTitle').textContent = '{{ __("ats.edit_job") }}';
         document.getElementById('jobId').value = jobId;
         document.getElementById('jobTitle').value = title;
         document.getElementById('jobDescription').value = description;
@@ -2282,7 +2282,7 @@
         const url = jobId ? `/dashboard/hr/ats/jobs/${jobId}` : '/dashboard/hr/ats/jobs/create';
         const method = jobId ? 'PUT' : 'POST';
 
-        showLoadingPopup('جاري الحفظ...', 'يتم حفظ بيانات الوظيفة');
+        showLoadingPopup('{{ __("ats.saving_job") }}', '{{ __("ats.saving_job_desc") }}');
 
         try {
             const response = await fetch(url, {
@@ -2303,23 +2303,23 @@
             closeJobFormModal();
 
             if (data.success) {
-                showSuccessPopup('تم بنجاح!', data.message);
+                showSuccessPopup('{{ __("ats.job_saved") }}', data.message);
                 setTimeout(() => location.reload(), 1500);
             } else {
-                showErrorPopup('خطأ', data.message);
+                showErrorPopup('{{ __("ats.error") }}', data.message);
             }
         } catch (error) {
             closeLoadingPopup();
             console.error('Error:', error);
-            showErrorPopup('خطأ', 'حدث خطأ في حفظ الوظيفة');
+            showErrorPopup('{{ __("ats.error") }}', '{{ __("ats.job_save_error") }}');
         }
     });
 
     function deleteJob(jobId, jobTitle) {
         showConfirmPopup(
-            'حذف الوظيفة',
-            `هل أنت متأكد من حذف وظيفة "${jobTitle}"؟`,
-            'حذف',
+            '{{ __("ats.delete_job") }}',
+            `{{ __("ats.confirm_delete_job") }} "${jobTitle}"؟`,
+            '{{ __("ats.delete") }}',
             async () => {
                 try {
                     const response = await fetch(`/dashboard/hr/ats/jobs/${jobId}`, {
@@ -2332,14 +2332,14 @@
                     const data = await response.json();
 
                     if (data.success) {
-                        showSuccessPopup('تم الحذف!', data.message);
+                        showSuccessPopup('{{ __("ats.job_deleted") }}', data.message);
                         setTimeout(() => location.reload(), 1500);
                     } else {
-                        showErrorPopup('خطأ', 'حدث خطأ في حذف الوظيفة');
+                        showErrorPopup('{{ __("ats.error") }}', '{{ __("ats.job_delete_error") }}');
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    showErrorPopup('خطأ', 'حدث خطأ في حذف الوظيفة');
+                    showErrorPopup('{{ __("ats.error") }}', '{{ __("ats.job_delete_error") }}');
                 }
             }
         );
