@@ -422,13 +422,18 @@
                     </div>
                 </div>
 
-                {{-- Duration Display --}}
-                <div id="duration-display" class="hidden p-4 bg-blue-50 rounded-xl border-2 border-blue-200">
-                    <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-clock text-2xl" style="color: #0A6270;"></i>
+                {{-- Duration Display - يظهر بعد اختيار التواريخ --}}
+                <div id="duration-display" class="hidden p-5 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border-2 border-blue-300 shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 bg-blue-500 rounded-xl flex items-center justify-center shadow-md">
+                            <i class="fa-solid fa-calendar-days text-2xl text-white"></i>
+                        </div>
                         <div>
-                            <p class="text-sm text-gray-600">{{ __('attendance.total_days') }}</p>
-                            <p class="text-2xl font-bold text-blue-600"><span id="total-days">0</span> {{ __('dashboard.day') }}</p>
+                            <p class="text-sm text-gray-600 font-medium mb-1">{{ __('attendance.total_days') }}</p>
+                            <p class="text-3xl font-bold text-blue-600">
+                                <span id="total-days">0</span> 
+                                <span class="text-lg">{{ __('dashboard.day') }}</span>
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -570,6 +575,10 @@ document.addEventListener('DOMContentLoaded', function() {
     if (startDateInput && endDateInput) {
         startDateInput.addEventListener('change', calculateDuration);
         endDateInput.addEventListener('change', calculateDuration);
+        
+        // Also trigger on input to show immediately
+        startDateInput.addEventListener('input', calculateDuration);
+        endDateInput.addEventListener('input', calculateDuration);
     }
     
     if (attachmentInput) {
@@ -588,6 +597,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function calculateDuration() {
     const startDate = document.getElementById('start_date').value;
     const endDate = document.getElementById('end_date').value;
+    const durationDisplay = document.getElementById('duration-display');
     
     if (startDate && endDate) {
         const start = new Date(startDate);
@@ -598,10 +608,27 @@ function calculateDuration() {
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
             
             document.getElementById('total-days').textContent = diffDays;
-            document.getElementById('duration-display').classList.remove('hidden');
+            durationDisplay.classList.remove('hidden');
+            
+            // Store the calculated days in a hidden input
+            let hiddenInput = document.getElementById('total_days_input');
+            if (!hiddenInput) {
+                hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.id = 'total_days_input';
+                hiddenInput.name = 'total_days';
+                document.getElementById('leave-request-form').appendChild(hiddenInput);
+            }
+            hiddenInput.value = diffDays;
         } else {
-            document.getElementById('duration-display').classList.add('hidden');
+            durationDisplay.classList.add('hidden');
+            const hiddenInput = document.getElementById('total_days_input');
+            if (hiddenInput) {
+                hiddenInput.remove();
+            }
         }
+    } else {
+        durationDisplay.classList.add('hidden');
     }
 }
 
@@ -643,6 +670,7 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
                 errorMessage = errors.join('\n');
             }
             
+            console.error('Leave request error:', data);
             showToast('error', '{{ __("attendance.error_occurred") }}', errorMessage);
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;

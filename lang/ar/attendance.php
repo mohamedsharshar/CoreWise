@@ -22,7 +22,6 @@ return [
     'checkout_cancelled' => 'تم إلغاء الانصراف بنجاح',
     'cancel_checkout_confirm' => 'هل أنت متأكد من إلغاء الانصراف؟',
     'minutes_remaining' => 'متبقية للإلغاء',
-    'time_remaining' => 'متبقي',
     'confirm' => 'تأكيد',
     'cancel_checkout_info_title' => 'معلومات مهمة:',
     'cancel_checkout_info_1' => 'سيتم إلغاء وقت الانصراف المسجل',
@@ -43,7 +42,11 @@ return [
     'end_label' => 'النهاية',
     'tasks_time_label' => 'وقت المهام',
     'logged_time' => 'الوقت المسجل (المهام)',
-    'logged_time_tooltip' => 'مجموع الساعات المشتغولة على المهام اليوم',
+    'logged_time_tooltip' => 'إجمالي الوقت المسجل على جميع المهام اليوم (المكتملة + الجارية)',
+    'all_tasks_today' => 'جميع المهام اليوم',
+    'completed' => 'مكتملة',
+    'active' => 'نشطة',
+    'no_tasks_today' => 'لا توجد مهام اليوم',
     'total_hours_today' => 'إجمالي ساعات الحضور',
     'counting_live' => 'يتم الحساب مباشرة من وقت تسجيل الحضور',
     'time_remaining' => 'الوقت المتبقي',
@@ -94,7 +97,6 @@ return [
     // Current Time
     'current_time' => 'الوقت الحالي',
     'today' => 'اليوم',
-    'counting_live' => 'يتم الحساب مباشرة',
     
     // Leave Request Modal
     'processing' => 'جاري المعالجة',
@@ -130,17 +132,13 @@ return [
     
     // Attendance Metrics
     'metrics' => 'المقاييس',
-    'late' => 'متأخر',
     'early' => 'مبكر',
     'overtime' => 'وقت إضافي',
-    'on_time' => 'في الوقت',
     'late_by' => 'متأخر بـ',
     'early_leave_by' => 'انصراف مبكر بـ',
     'overtime_hours' => 'ساعات إضافية',
-    'minutes' => 'دقيقة',
     'min' => 'د',
     'total_late_time' => 'إجمالي التأخير',
     'total_early_leave' => 'إجمالي الانصراف المبكر',
     'total_overtime' => 'إجمالي الوقت الإضافي',
-    'days' => 'يوم',
 ];

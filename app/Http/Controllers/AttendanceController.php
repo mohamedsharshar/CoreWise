@@ -53,7 +53,7 @@ class AttendanceController extends Controller
                 
                 foreach ($activeLogs as $log) {
                     if ($log->started_at) {
-                        $activeTimerTime += now()->diffInSeconds($log->started_at);
+                        $activeTimerTime += $log->started_at->diffInSeconds(now());
                     }
                 }
             }
@@ -334,7 +334,7 @@ class AttendanceController extends Controller
             
             foreach ($activeLogs as $log) {
                 if ($log->started_at) {
-                    $totalLoggedSeconds += now()->diffInSeconds($log->started_at);
+                    $totalLoggedSeconds += $log->started_at->diffInSeconds(now());
                 }
             }
         }
@@ -466,7 +466,7 @@ class AttendanceController extends Controller
                 
                 foreach ($activeLogs as $log) {
                     if ($log->started_at) {
-                        $activeTimerTime += now()->diffInSeconds($log->started_at);
+                        $activeTimerTime += $log->started_at->diffInSeconds(now());
                     }
                 }
             }

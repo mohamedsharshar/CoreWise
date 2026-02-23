@@ -60,12 +60,12 @@
 
                 <div class="p-4 bg-purple-50 rounded-xl border-2 border-purple-200">
                     <div class="flex items-center gap-2 mb-2">
-                        <i class="fa-solid fa-clock text-purple-600"></i>
+                        <i class="fa-solid fa-tasks text-purple-600"></i>
                         <p class="text-sm font-semibold text-purple-800 flex items-center gap-2">
                             {{ __('attendance.logged_time') }}
                             <span class="group relative">
                                 <i class="fa-solid fa-circle-info text-purple-500 cursor-help text-xs"></i>
-                                <span class="invisible group-hover:visible absolute {{ app()->getLocale() == 'ar' ? 'right' : 'left' }}-0 top-6 bg-gray-800 text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-10">
+                                <span class="invisible group-hover:visible absolute {{ app()->getLocale() == 'ar' ? 'right' : 'left' }}-0 top-6 bg-gray-800 text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-10 shadow-lg">
                                     {{ __('attendance.logged_time_tooltip') }}
                                 </span>
                             </span>
@@ -78,7 +78,26 @@
                         @endphp
                         {{ $loggedHours }}h {{ $loggedMinutes }}m
                     </p>
-                    <p class="text-xs text-purple-600 mt-1">{{ __('attendance.tasks_time_label') }}</p>
+                    <div class="flex items-center gap-2 mt-2 text-xs">
+                        @if($completedTasksCount > 0)
+                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full font-medium">
+                                <i class="fa-solid fa-check-circle"></i>
+                                {{ $completedTasksCount }} {{ __('attendance.completed') }}
+                            </span>
+                        @endif
+                        @if($activeTasksCount > 0)
+                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 rounded-full font-medium">
+                                <i class="fa-solid fa-play-circle"></i>
+                                {{ $activeTasksCount }} {{ __('attendance.active') }}
+                            </span>
+                        @endif
+                        @if($completedTasksCount == 0 && $activeTasksCount == 0)
+                            <span class="text-purple-600 font-medium">
+                                <i class="fa-solid fa-calendar-day"></i>
+                                {{ __('attendance.no_tasks_today') }}
+                            </span>
+                        @endif
+                    </div>
                 </div>
             </div>
 

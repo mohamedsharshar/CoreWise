@@ -16,6 +16,8 @@ class AttendanceManager extends Component
     public $canCancelCheckout = false;
     public $minutesRemaining = 0;
     public $todayLoggedTime = 0; // Total seconds logged on tasks today
+    public $completedTasksCount = 0; // Number of completed task logs today
+    public $activeTasksCount = 0; // Number of active task timers
     
     protected $listeners = [
         'refreshAttendance' => '$refresh',
@@ -38,10 +40,13 @@ class AttendanceManager extends Component
             ->first();
         
         // Calculate today's logged time from tasks (completed logs)
-        $completedLoggedTime = TaskTimeLog::where('user_id', $user->id)
+        $completedLogs = TaskTimeLog::where('user_id', $user->id)
             ->whereDate('started_at', $today)
             ->whereNotNull('ended_at')
-            ->sum('duration_seconds');
+            ->get();
+        
+        $this->completedTasksCount = $completedLogs->count();
+        $completedLoggedTime = $completedLogs->sum('duration_seconds');
         
         // Add time from active timers (currently running)
         $activeTimerTime = 0;
@@ -50,9 +55,11 @@ class AttendanceManager extends Component
             ->whereNull('ended_at')
             ->get();
         
+        $this->activeTasksCount = $activeLogs->count();
+        
         foreach ($activeLogs as $log) {
             if ($log->started_at) {
-                $activeTimerTime += now()->diffInSeconds($log->started_at);
+                $activeTimerTime += $log->started_at->diffInSeconds(now());
             }
         }
         
