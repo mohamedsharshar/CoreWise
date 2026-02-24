@@ -25,6 +25,7 @@ export default {
                 'float': 'float 6s ease-in-out infinite',
                 'float-delayed': 'float 6s ease-in-out 3s infinite',
                 'blob': 'blob 7s infinite',
+                'fade-in-up': 'fadeInUp 0.3s ease-out',
             },
             keyframes: {
                 fadeIn: {
@@ -34,6 +35,10 @@ export default {
                 slideUp: {
                     '0%': { transform: 'translateY(20px)', opacity: '0' },
                     '100%': { transform: 'translateY(0)', opacity: '1' },
+                },
+                fadeInUp: {
+                    '0%': { transform: 'translateY(20px) scale(0.95)', opacity: '0' },
+                    '100%': { transform: 'translateY(0) scale(1)', opacity: '1' },
                 },
                 float: {
                     '0%, 100%': { transform: 'translateY(0)' },

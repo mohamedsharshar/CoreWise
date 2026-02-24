@@ -280,20 +280,20 @@
                         <span class="inline-block {{ $statusBg }} text-xs font-bold px-3 py-1 rounded-full">
                             {{ $statusText }}
                         </span>
-                        <div class="flex items-center gap-2">
-                            <button wire:click="openTask({{ $task->id }})" class="text-[#00838f] text-xs font-bold hover:bg-teal-50 px-2 py-1 rounded">
-                                {{ __('tasks.view_details') }}
-                            </button>
+                        <button wire:click="openTask({{ $task->id }})" class="text-[#00838f] text-xs font-bold hover:bg-teal-50 px-2 py-1 rounded">
+                            {{ __('tasks.view_details') }}
+                        </button>
+                        @endif
 
-                            {{-- HR Only Actions --}}
-                            @if($isHR)
+                        {{-- HR Only Actions - Always Visible --}}
+                        @if($isHR)
+                        <div class="flex items-center gap-2">
                             <button wire:click="openEditModal({{ $task->id }})" class="text-blue-500 text-xs font-bold hover:bg-blue-50 px-2 py-1 rounded" title="{{ __('tasks.edit') }}">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button wire:click="deleteTask({{ $task->id }})" wire:confirm="{{ __('tasks.confirm_delete') }}" class="text-red-500 text-xs font-bold hover:bg-red-50 px-2 py-1 rounded" title="{{ __('tasks.delete') }}">
+                            <button wire:click="confirmDeleteTask({{ $task->id }})" class="text-red-500 text-xs font-bold hover:bg-red-50 px-2 py-1 rounded" title="{{ __('tasks.delete') }}">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
-                            @endif
                         </div>
                         @endif
                     </div>
@@ -1211,6 +1211,63 @@
                 <button wire:click="updateTask" class="px-6 py-2 text-white rounded-lg font-bold hover:opacity-90 transition" style="background-color: #0A6270;">
                     <i class="fa-solid fa-check mr-2"></i>
                     {{ __('tasks.update') }}
+                </button>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    {{-- Delete Confirmation Modal --}}
+    @if($showDeleteModal && $taskToDelete)
+    <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        {{-- Backdrop --}}
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" wire:click="closeDeleteModal"></div>
+
+        {{-- Modal --}}
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden animate-fade-in-up">
+            {{-- Header --}}
+            <div class="p-6 text-center border-b border-gray-200">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-trash text-3xl text-red-600"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">{{ __('tasks.delete_confirmation_title') }}</h3>
+                <p class="text-gray-600">{{ __('tasks.delete_confirmation_message') }}</p>
+            </div>
+
+            {{-- Body --}}
+            <div class="p-6 bg-gray-50">
+                <div class="bg-white rounded-lg p-4 border border-gray-200 mb-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-clipboard-list text-red-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-gray-800 mb-1">{{ $taskToDelete->title }}</h4>
+                            <p class="text-sm text-gray-500">{{ Str::limit($taskToDelete->description, 80) }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-red-600 mt-0.5"></i>
+                        <div class="text-sm text-red-800">
+                            <p class="font-bold mb-1">{{ __('tasks.delete_warning') }}</p>
+                            <p>{{ __('tasks.delete_warning_details') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Footer --}}
+            <div class="p-6 border-t border-gray-200 flex justify-end gap-3">
+                <button wire:click="closeDeleteModal" class="px-6 py-2.5 bg-gray-200 text-gray-700 rounded-lg font-bold hover:bg-gray-300 transition">
+                    <i class="fa-solid fa-times mr-2"></i>
+                    {{ __('tasks.cancel') }}
+                </button>
+                <button wire:click="deleteTask" class="px-6 py-2.5 bg-red-600 text-white rounded-lg font-bold hover:bg-red-700 transition">
+                    <i class="fa-solid fa-trash mr-2"></i>
+                    {{ __('tasks.delete') }}
                 </button>
             </div>
         </div>

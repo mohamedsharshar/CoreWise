@@ -60,6 +60,10 @@ class TaskManager extends Component
     public $extensionReason = '';
     public $showExtensionModal = false;
 
+    // Delete confirmation
+    public $showDeleteModal = false;
+    public $taskToDelete = null;
+
     protected $listeners = ['refreshTasks' => '$refresh', 'updateTimer' => 'updateTimerDisplay'];
 
     public function mount()
@@ -553,20 +557,42 @@ class TaskManager extends Component
         return $this->getRemainingTime() <= 0 && ($this->selectedTask->estimated_hours ?? 0) > 0;
     }
 
-    public function deleteTask($taskId)
+    public function confirmDeleteTask($taskId)
     {
-        $task = Task::findOrFail($taskId);
-
         // Check if user is HR
         if (!auth()->user()->hasRole('hr')) {
             session()->flash('error', 'غير مصرح لك بحذف المهام');
             return;
         }
 
-        $task->delete();
+        $this->taskToDelete = Task::findOrFail($taskId);
+        $this->showDeleteModal = true;
+    }
+
+    public function deleteTask()
+    {
+        if (!$this->taskToDelete) {
+            return;
+        }
+
+        // Check if user is HR
+        if (!auth()->user()->hasRole('hr')) {
+            session()->flash('error', 'غير مصرح لك بحذف المهام');
+            $this->closeDeleteModal();
+            return;
+        }
+
+        $this->taskToDelete->delete();
 
         session()->flash('success', 'تم حذف المهمة بنجاح');
+        $this->closeDeleteModal();
         $this->dispatch('refreshTasks');
+    }
+
+    public function closeDeleteModal()
+    {
+        $this->showDeleteModal = false;
+        $this->taskToDelete = null;
     }
 
     // Create Task Methods
