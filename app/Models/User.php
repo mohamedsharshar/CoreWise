@@ -207,4 +207,28 @@ class User extends Authenticatable
     {
         return $this->hasMany(OvertimeRecord::class);
     }
+
+    /**
+     * Get the user's attendance records.
+     */
+    public function attendances()
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    /**
+     * Get the user's leave requests.
+     */
+    public function leaveRequests()
+    {
+        return $this->hasMany(LeaveRequest::class);
+    }
+
+    /**
+     * Get the user's leave balance.
+     */
+    public function leaveBalance()
+    {
+        return $this->hasOne(LeaveBalance::class);
+    }
 }

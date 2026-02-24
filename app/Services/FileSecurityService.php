@@ -343,7 +343,7 @@ class FileSecurityService
                 '/system\s*\(/i',
                 '/passthru\s*\(/i',
                 '/shell_exec/i',
-                '/`.*`/i', // Backticks
+                '/`.*`/i', 
                 '/\$_GET/i',
                 '/\$_POST/i',
                 '/\$_REQUEST/i',

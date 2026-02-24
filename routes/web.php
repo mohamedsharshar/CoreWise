@@ -110,6 +110,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // HR Dashboard - Protected by HR session middleware
         Route::middleware(['hr.session'])->group(function () {
             Route::get('/hr', [HrDashboardController::class, 'index'])->name('dashboard.hr');
+            Route::get('/hr/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('hr.attendance.management');
+            Route::get('/hr/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('hr.attendance.monthly-report');
 
             // ATS - HR Only
             Route::prefix('hr/ats')->name('hr.ats.')->group(function () {

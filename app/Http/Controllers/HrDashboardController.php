@@ -142,4 +142,175 @@ class HrDashboardController extends Controller
             'recentActivities'
         ));
     }
+
+    /**
+     * Display attendance management page for HR
+     */
+    public function attendanceManagement(Request $request)
+    {
+        $companyId = auth()->user()->company_id;
+        
+        // Check if it's an AJAX request for monthly data
+        if ($request->has('ajax') && $request->input('tab') === 'monthly') {
+            return $this->getMonthlyAttendanceData($request, $companyId);
+        }
+        
+        // Get filter parameters
+        $date = $request->input('date', today()->format('Y-m-d'));
+        $userId = $request->input('user_id');
+        $status = $request->input('status');
+        
+        // Get all employees in company
+        $employees = User::where('company_id', $companyId)
+            ->where('employment_status', 'active')
+            ->orderBy('name')
+            ->get();
+        
+        // Build attendance query
+        $query = Attendance::whereHas('user', function($q) use ($companyId) {
+            $q->where('company_id', $companyId);
+        })->with('user');
+        
+        // Apply filters
+        if ($date) {
+            $query->whereDate('date', $date);
+        }
+        
+        if ($userId) {
+            $query->where('user_id', $userId);
+        }
+        
+        if ($status) {
+            $query->where('status', $status);
+        }
+        
+        // Get attendance records
+        $attendances = $query->orderBy('date', 'desc')
+            ->orderBy('check_in_time', 'desc')
+            ->paginate(20);
+        
+        // Calculate statistics for the selected date
+        $stats = [
+            'total' => Attendance::whereDate('date', $date)
+                ->whereHas('user', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })->count(),
+            'present' => Attendance::whereDate('date', $date)
+                ->whereHas('user', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })
+                ->whereIn('status', ['present', 'late', 'half_day', 'full_day'])
+                ->count(),
+            'late' => Attendance::whereDate('date', $date)
+                ->whereHas('user', function($q) use ($companyId) {
+                    $q->where('company_id', $companyId);
+                })
+                ->where('status', 'late')
+                ->count(),
+            'absent' => User::where('company_id', $companyId)
+                ->where('employment_status', 'active')
+                ->whereDoesntHave('attendances', function($q) use ($date) {
+                    $q->whereDate('date', $date);
+                })
+                ->count(),
+        ];
+        
+        return view('hr.attendance-management', compact(
+            'attendances',
+            'employees',
+            'stats',
+            'date',
+            'userId',
+            'status'
+        ));
+    }
+
+    /**
+     * Get monthly attendance data for all employees
+     */
+    private function getMonthlyAttendanceData(Request $request, $companyId)
+    {
+        $month = $request->input('month', now()->format('Y-m'));
+        $startDate = Carbon::parse($month . '-01')->startOfMonth();
+        $endDate = Carbon::parse($month . '-01')->endOfMonth();
+        
+        $employees = User::where('company_id', $companyId)
+            ->where('employment_status', 'active')
+            ->get();
+        
+        $employeeData = [];
+        
+        foreach ($employees as $employee) {
+            $attendances = Attendance::where('user_id', $employee->id)
+                ->whereBetween('date', [$startDate, $endDate])
+                ->get();
+            
+            // Calculate working days (excluding weekends)
+            $workingDays = 0;
+            $current = $startDate->copy();
+            while ($current <= $endDate && $current <= now()) {
+                if (!in_array($current->dayOfWeek, [5, 6])) { // Friday & Saturday
+                    $workingDays++;
+                }
+                $current->addDay();
+            }
+            
+            $presentDays = $attendances->whereIn('status', ['present', 'late', 'half_day', 'full_day'])->count();
+            $lateDays = $attendances->where('status', 'late')->count();
+            $absentDays = max(0, $workingDays - $presentDays);
+            
+            $employeeData[] = [
+                'id' => $employee->id,
+                'name' => $employee->name,
+                'job_title' => $employee->job_title,
+                'present_days' => $presentDays,
+                'late_days' => $lateDays,
+                'absent_days' => $absentDays,
+                'working_days' => $workingDays,
+                'total_hours' => round($attendances->sum('total_hours'), 2),
+                'total_employees' => $employees->count(),
+            ];
+        }
+        
+        return response()->json([
+            'success' => true,
+            'employees' => $employeeData,
+            'month' => $month,
+        ]);
+    }
+
+    /**
+     * Get monthly attendance report for an employee
+     */
+    public function monthlyReport(Request $request, $userId)
+    {
+        $companyId = auth()->user()->company_id;
+        $month = $request->input('month', now()->format('Y-m'));
+        
+        $user = User::where('company_id', $companyId)->findOrFail($userId);
+        
+        $startDate = Carbon::parse($month . '-01')->startOfMonth();
+        $endDate = Carbon::parse($month . '-01')->endOfMonth();
+        
+        $attendances = Attendance::where('user_id', $userId)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->orderBy('date')
+            ->get();
+        
+        $stats = [
+            'total_days' => $attendances->count(),
+            'present_days' => $attendances->whereIn('status', ['present', 'late', 'half_day', 'full_day'])->count(),
+            'late_days' => $attendances->where('status', 'late')->count(),
+            'total_hours' => round($attendances->sum('total_hours'), 2),
+            'average_hours' => round($attendances->avg('total_hours') ?? 0, 2),
+        ];
+        
+        return response()->json([
+            'success' => true,
+            'user' => $user,
+            'attendances' => $attendances,
+            'stats' => $stats,
+            'month' => $month,
+        ]);
+    }
 }

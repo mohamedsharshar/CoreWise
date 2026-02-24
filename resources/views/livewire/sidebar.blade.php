@@ -62,10 +62,18 @@
             @if($isOpen)<span>{{ __('dashboard.nav.jobs') }}</span>@endif
         </a>
         
-        <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
+        <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.attendance*') && !request()->routeIs('hr.attendance.*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
             <i class="fa-regular fa-clock text-lg"></i>
             @if($isOpen)<span>{{ __('dashboard.attendance') }}</span>@endif
         </a>
+        
+        {{-- HR Attendance Management - Only for HR --}}
+        @can('access-hr-dashboard')
+        <a href="{{ route('hr.attendance.management') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('hr.attendance.*') ? 'active' : '' }}" title="إدارة حضور الموظفين">
+            <i class="fa-solid fa-clipboard-user text-lg"></i>
+            @if($isOpen)<span>إدارة حضور الموظفين</span>@endif
+        </a>
+        @endcan
         
         {{-- Candidates - Only for HR --}}
         @can('manage-candidates')
