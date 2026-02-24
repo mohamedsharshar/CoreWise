@@ -249,7 +249,7 @@
 
     {{-- Access Management Modal --}}
     @if($showAccessModal)
-        <div class="fixed inset-0 z-50 overflow-y-auto" x-data="{ activeTab: 'items' }">
+        <div class="fixed inset-0 z-50 overflow-y-auto" x-data="{ activeTab: 'items', showSearch: false }">
             <div class="flex items-center justify-center min-h-screen px-4">
                 <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" wire:click="closeAccessModal"></div>
 
@@ -338,66 +338,59 @@
 
                     {{-- Users Tab --}}
                     <div x-show="activeTab === 'users'" class="mb-4">
-                        {{-- Add User Button & Search --}}
-                        <div class="flex items-start gap-3 mb-4">
-                            {{-- Add User Button --}}
-                            <div class="relative" x-data="{ showSearch: false }">
-                                <button @click="showSearch = !showSearch; if(showSearch) $wire.loadAllUsers()"
-                                        class="w-12 h-12 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-[#00838f] hover:text-[#00838f] transition bg-white">
-                                    <i class="fa-solid fa-plus text-lg"></i>
-                                </button>
+                        {{-- Search Box --}}
+                        <div class="mb-4">
+                            <input type="text"
+                                   wire:model.live.debounce.300ms="userSearch"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] text-sm"
+                                   placeholder="{{ __('documents.search_by_name_or_email') }}">
+                        </div>
 
-                                {{-- Search Dropdown --}}
-                                <div x-show="showSearch"
-                                     @click.away="showSearch = false"
-                                     x-transition
-                                     class="absolute top-14 {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} w-72 bg-white border border-gray-200 rounded-xl shadow-xl z-10 p-3">
-                                    <input type="text"
-                                           wire:model.live.debounce.300ms="userSearch"
-                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm"
-                                           placeholder="{{ __('documents.search_by_email') }}"
-                                           @focus="$wire.loadAllUsers()">
-
-                                    @if(count($searchResults) > 0)
-                                        <div class="mt-2 max-h-40 overflow-y-auto">
-                                            @foreach($searchResults as $user)
-                                                <button wire:click="addUser({{ $user['id'] }})"
-                                                        @click="showSearch = false"
-                                                        class="w-full flex items-center gap-3 px-3 py-2 hover:bg-gray-50 rounded-lg transition">
-                                                    <img src="{{ $user['avatar'] }}" alt="{{ $user['name'] }}" class="w-8 h-8 rounded-full border border-gray-200">
-                                                    <div class="flex-1 text-left">
-                                                        <p class="font-medium text-gray-800 text-sm">{{ $user['name'] }}</p>
-                                                        <p class="text-xs text-gray-500">{{ $user['email'] }}</p>
-                                                    </div>
-                                                </button>
-                                            @endforeach
-                                        </div>
-                                    @elseif(strlen($userSearch) >= 2)
-                                        <p class="text-sm text-gray-400 text-center py-3">{{ __('documents.no_users_found') }}</p>
-                                    @elseif(strlen($userSearch) == 0)
-                                        <p class="text-sm text-gray-400 text-center py-3">{{ __('documents.loading') }}</p>
-                                    @endif
-                                </div>
-                            </div>
-
-                            {{-- Selected Users Display --}}
-                            <div class="flex flex-wrap gap-2 flex-1">
-                                @foreach($accessUsers as $index => $user)
-                                    <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-full px-3 py-1.5 transition hover:bg-gray-100">
-                                        <img src="{{ $user['avatar'] }}" alt="{{ $user['name'] }}" class="w-7 h-7 rounded-full border border-gray-200">
-                                        <span class="text-sm font-medium text-gray-800">{{ $user['name'] }}</span>
-                                        <button wire:click="removeUser({{ $user['id'] }})"
-                                                class="w-5 h-5 rounded-full bg-gray-200 text-gray-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition">
-                                            <i class="fa-solid fa-times text-xs"></i>
-                                        </button>
+                        {{-- Available Users List --}}
+                        <div class="mb-4">
+                            <h5 class="text-sm font-semibold text-gray-700 mb-3">{{ __('documents.available_users') }}</h5>
+                            <div class="max-h-64 overflow-y-auto border border-gray-200 rounded-xl p-3">
+                                @if(count($searchResults) > 0)
+                                    <div class="space-y-2">
+                                        @foreach($searchResults as $user)
+                                            <button wire:click="addUser({{ $user['id'] }})"
+                                                    class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-teal-50 rounded-lg transition border border-transparent hover:border-[#00838f]">
+                                                <img src="{{ $user['avatar'] }}" alt="{{ $user['name'] }}" class="w-10 h-10 rounded-full border-2 border-gray-200">
+                                                <div class="flex-1 text-left">
+                                                    <p class="font-semibold text-gray-800 text-sm">{{ $user['name'] }}</p>
+                                                    <p class="text-xs text-gray-500">{{ $user['email'] }}</p>
+                                                </div>
+                                                <i class="fa-solid fa-plus text-[#00838f]"></i>
+                                            </button>
+                                        @endforeach
                                     </div>
-                                @endforeach
+                                @else
+                                    <p class="text-sm text-gray-400 text-center py-8">{{ __('documents.no_users_found') }}</p>
+                                @endif
                             </div>
                         </div>
 
-                        @if(count($accessUsers) == 0)
-                            <div class="text-center py-4">
-                                <p class="text-gray-400 text-sm">{{ __('documents.no_users_added') }}</p>
+                        {{-- Selected Users --}}
+                        @if(count($accessUsers) > 0)
+                            <div>
+                                <h5 class="text-sm font-semibold text-gray-700 mb-3">{{ __('documents.selected_users') }} ({{ count($accessUsers) }})</h5>
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach($accessUsers as $index => $user)
+                                        <div class="flex items-center gap-2 bg-teal-50 border-2 border-[#00838f] rounded-full px-3 py-2 transition">
+                                            <img src="{{ $user['avatar'] }}" alt="{{ $user['name'] }}" class="w-7 h-7 rounded-full border border-gray-200">
+                                            <span class="text-sm font-semibold text-gray-800">{{ $user['name'] }}</span>
+                                            <button wire:click="removeUser({{ $user['id'] }})"
+                                                    class="w-5 h-5 rounded-full bg-red-500 text-white hover:bg-red-600 flex items-center justify-center transition">
+                                                <i class="fa-solid fa-times text-xs"></i>
+                                            </button>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @else
+                            <div class="text-center py-4 bg-gray-50 rounded-xl">
+                                <i class="fa-solid fa-users text-3xl text-gray-300 mb-2"></i>
+                                <p class="text-gray-400 text-sm">{{ __('documents.no_users_selected') }}</p>
                             </div>
                         @endif
                     </div>

@@ -167,6 +167,9 @@ class FileManager extends Component
         $userId = Auth::id();
         $this->allFolders = DocumentFolder::where('user_id', $userId)->get();
         $this->allDocuments = Document::where('user_id', $userId)->get();
+        
+        // Load all users immediately when modal opens
+        $this->loadAllUsers();
     }
 
     public function closeAccessModal()
@@ -191,12 +194,13 @@ class FileManager extends Component
         $existingUserIds = collect($this->accessUsers)->pluck('id')->toArray();
         $existingUserIds[] = Auth::id(); // Exclude current user
 
-        $this->searchResults = User::where(function($query) {
+        $this->searchResults = User::where('company_id', Auth::user()->company_id)
+            ->where(function($query) {
                 $query->where('email', 'like', '%' . $this->userSearch . '%')
                       ->orWhere('name', 'like', '%' . $this->userSearch . '%');
             })
             ->whereNotIn('id', $existingUserIds)
-            ->limit(5)
+            ->orderBy('name', 'asc')
             ->get()
             ->map(function($user) {
                 return [
@@ -217,7 +221,6 @@ class FileManager extends Component
         $this->searchResults = User::where('company_id', Auth::user()->company_id)
             ->whereNotIn('id', $existingUserIds)
             ->orderBy('name', 'asc')
-            ->limit(20)
             ->get()
             ->map(function($user) {
                 return [
@@ -244,8 +247,8 @@ class FileManager extends Component
             'avatar' => $user->avatar_url ?? '/images/default-avatar.png'
         ];
 
-        $this->userSearch = '';
-        $this->searchResults = [];
+        // Reload users list to exclude the newly added user
+        $this->loadAllUsers();
     }
 
     public function removeUser($userId)
@@ -254,6 +257,9 @@ class FileManager extends Component
             return $user['id'] != $userId;
         });
         $this->accessUsers = array_values($this->accessUsers);
+        
+        // Reload users list to include the removed user
+        $this->loadAllUsers();
     }
 
     public function saveAccess()
