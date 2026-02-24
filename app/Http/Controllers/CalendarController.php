@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CalendarEvent;
 use App\Models\User;
+use App\Helpers\NotificationHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -25,13 +26,31 @@ class CalendarController extends Controller
         $endOfMonth = $date->copy()->endOfMonth();
 
         // Build query based on user role
-        $query = CalendarEvent::where(function($q) use ($user) {
-                $q->where('created_by', $user->id)
-                  ->orWhereHas('attendees', function($subQ) use ($user) {
-                      $subQ->where('user_id', $user->id);
-                  });
-            })
-            ->whereBetween('date', [$startOfMonth->format('Y-m-d'), $endOfMonth->format('Y-m-d')]);
+        if ($user->hasRole(['hr', 'admin'])) {
+            // HR/Admin can see all events in their company
+            $query = CalendarEvent::whereHas('creator', function($q) use ($user) {
+                    $q->where('company_id', $user->company_id);
+                })
+                ->whereBetween('date', [$startOfMonth->format('Y-m-d'), $endOfMonth->format('Y-m-d')]);
+        } else {
+            // Regular employees see their own events + HR events + events they're invited to
+            $query = CalendarEvent::where(function($q) use ($user) {
+                    // Show events created by user
+                    $q->where('created_by', $user->id)
+                      // Show events where user is attendee
+                      ->orWhereHas('attendees', function($subQ) use ($user) {
+                          $subQ->where('user_id', $user->id);
+                      })
+                      // Show events created by HR/Admin in the same company
+                      ->orWhereHas('creator', function($subQ) use ($user) {
+                          $subQ->where('company_id', $user->company_id)
+                               ->whereHas('roles', function($roleQ) {
+                                   $roleQ->whereIn('name', ['hr', 'admin']);
+                               });
+                      });
+                })
+                ->whereBetween('date', [$startOfMonth->format('Y-m-d'), $endOfMonth->format('Y-m-d')]);
+        }
 
         // HR/Admin can see deleted events (archived)
         if ($user->hasRole(['hr', 'admin'])) {
@@ -86,6 +105,9 @@ class CalendarController extends Controller
             $event->attendees()->attach($validated['attendees']);
         }
 
+        // Send notifications
+        $this->sendEventNotifications($event, 'created');
+
         // Redirect to the date of the created event
         return redirect()->route('dashboard.calendar', ['date' => $validated['date']])
             ->with('success', __('calendar.event_created'));
@@ -120,6 +142,9 @@ class CalendarController extends Controller
         if (isset($validated['attendees'])) {
             $event->attendees()->sync($validated['attendees']);
         }
+
+        // Send notifications for updated event
+        $this->sendEventNotifications($event, 'updated');
 
         // Redirect to the date of the updated event
         return redirect()->route('dashboard.calendar', ['date' => $validated['date']])
@@ -205,5 +230,51 @@ class CalendarController extends Controller
         $event->forceDelete();
 
         return redirect()->back()->with('success', __('calendar.event_permanently_deleted'));
+    }
+
+    /**
+     * Send notifications to relevant users about calendar event
+     */
+    private function sendEventNotifications(CalendarEvent $event, string $action = 'created')
+    {
+        $creator = $event->creator;
+        $eventDate = Carbon::parse($event->date)->format('Y-m-d');
+        $eventTime = Carbon::parse($event->start_time)->format('H:i');
+        
+        $actionText = $action === 'created' ? 'أنشأ' : 'حدّث';
+        $title = "اجتماع جديد: {$event->title}";
+        $message = "{$creator->name} {$actionText} اجتماع في {$eventDate} الساعة {$eventTime}";
+        $link = route('dashboard.calendar', ['date' => $event->date]);
+
+        // Get users who should receive notification
+        $notifyUsers = collect();
+
+        // If creator is HR/Admin, notify all employees in company
+        if ($creator->hasRole(['hr', 'admin'])) {
+            $notifyUsers = User::where('company_id', $creator->company_id)
+                ->where('id', '!=', $creator->id)
+                ->get();
+        } else {
+            // If regular employee, notify HR/Admin in company
+            $notifyUsers = User::where('company_id', $creator->company_id)
+                ->whereHas('roles', function($q) {
+                    $q->whereIn('name', ['hr', 'admin']);
+                })
+                ->get();
+            
+            // Also notify attendees
+            $attendees = $event->attendees()->where('user_id', '!=', $creator->id)->get();
+            $notifyUsers = $notifyUsers->merge($attendees)->unique('id');
+        }
+
+        // Send notifications
+        foreach ($notifyUsers as $user) {
+            NotificationHelper::info(
+                $user->id,
+                $title,
+                $message,
+                $link
+            );
+        }
     }
 }

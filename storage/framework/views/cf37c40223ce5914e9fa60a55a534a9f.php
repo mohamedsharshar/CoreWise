@@ -464,7 +464,7 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
                 <i class="fa-solid fa-arrow-left arrow"></i>
             </a>
 
-            <a href="<?php echo e(route('dashboard.attendance')); ?>" class="quick-action">
+            <a href="<?php echo e(route('hr.attendance.management')); ?>" class="quick-action">
                 <div class="qa-icon bg-teal-100 text-teal-600">
                     <i class="fa-solid fa-clock"></i>
                 </div>
