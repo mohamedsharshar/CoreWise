@@ -57,10 +57,43 @@
                                 <span class="text-gray-600"><?php echo e(__('payroll.basic_salary')); ?></span>
                                 <span class="font-semibold text-gray-900"><?php echo e(number_format($displayData->basic_salary, 2)); ?></span>
                             </div>
-                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                                <span class="text-gray-600"><?php echo e(__('payroll.allowances')); ?></span>
-                                <span class="font-semibold text-green-600"><?php echo e(number_format($displayData->total_allowances, 2)); ?></span>
-                            </div>
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($latestPayslip && isset($latestPayslip->allowances_breakdown)): ?>
+                                <?php
+                                    $breakdown = is_array($latestPayslip->allowances_breakdown) 
+                                        ? $latestPayslip->allowances_breakdown 
+                                        : json_decode($latestPayslip->allowances_breakdown, true);
+                                ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($breakdown['base_allowances']) && $breakdown['base_allowances'] > 0): ?>
+                                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                        <span class="text-gray-600 text-sm"><?php echo e(__('payroll.base_allowances')); ?></span>
+                                        <span class="font-semibold text-green-600"><?php echo e(number_format($breakdown['base_allowances'], 2)); ?></span>
+                                    </div>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($breakdown['overtime']) && $breakdown['overtime'] > 0): ?>
+                                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                        <span class="text-gray-600 text-sm flex items-center">
+                                            <i class="fa-solid fa-clock text-amber-500 mr-1"></i>
+                                            <?php echo e(__('payroll.overtime')); ?>
+
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($latestPayslip->overtime_hours)): ?>
+                                                <span class="text-xs text-gray-400 mr-1">(<?php echo e($latestPayslip->overtime_hours); ?> <?php echo e(__('payroll.hours')); ?>)</span>
+                                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                        </span>
+                                        <span class="font-semibold text-amber-600"><?php echo e(number_format($breakdown['overtime'], 2)); ?></span>
+                                    </div>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($breakdown['additional']) && $breakdown['additional'] > 0): ?>
+                                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                        <span class="text-gray-600 text-sm"><?php echo e(__('payroll.additional_income')); ?></span>
+                                        <span class="font-semibold text-green-600"><?php echo e(number_format($breakdown['additional'], 2)); ?></span>
+                                    </div>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                            <?php else: ?>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <span class="text-gray-600"><?php echo e(__('payroll.allowances')); ?></span>
+                                    <span class="font-semibold text-green-600"><?php echo e(number_format($displayData->total_allowances, 2)); ?></span>
+                                </div>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                             <div class="flex justify-between items-center py-3 bg-green-50 rounded-lg px-3">
                                 <span class="font-bold text-gray-900"><?php echo e(__('payroll.gross_salary')); ?></span>
                                 <span class="font-bold text-green-600 text-lg"><?php echo e(number_format($displayData->gross_salary ?? ($displayData->basic_salary + $displayData->total_allowances), 2)); ?></span>

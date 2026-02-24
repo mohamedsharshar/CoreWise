@@ -141,7 +141,7 @@
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $run->payslips; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $payslip): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
                     <tr>
                         <td class="text-center">
-                            <a href="<?php echo e(route('employee.payroll.payslip', $payslip->id)); ?>" 
+                            <a href="<?php echo e(route('payroll.payslip', $payslip->id)); ?>" 
                                 class="payroll-action-btn payroll-action-view" 
                                 title="<?php echo e(__('payroll.view_payslip')); ?>">
                                 <i class="fa-regular fa-eye"></i>

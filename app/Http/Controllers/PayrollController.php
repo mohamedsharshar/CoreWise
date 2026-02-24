@@ -313,10 +313,9 @@ class PayrollController extends Controller
         $validated['status'] = 'approved';
         $validated['approved_by'] = auth()->id();
         $validated['approved_at'] = now();
+        $validated['total_amount'] = $validated['hours'] * $validated['hourly_rate'];
         
-        $overtime = OvertimeRecord::create($validated);
-        $overtime->calculateAmount();
-        $overtime->save();
+        OvertimeRecord::create($validated);
         
         return redirect()->back()->with('success', __('payroll.overtime_created'));
     }
@@ -336,22 +335,22 @@ class PayrollController extends Controller
             'reason' => 'nullable|string',
         ]);
         
+        $totalAmount = $validated['hours'] * $validated['hourly_rate'];
+        
         foreach ($validated['user_ids'] as $userId) {
-            $overtime = OvertimeRecord::create([
+            OvertimeRecord::create([
                 'user_id' => $userId,
                 'overtime_date' => $validated['overtime_date'],
                 'hours' => $validated['hours'],
                 'overtime_type' => $validated['overtime_type'],
                 'hourly_rate' => $validated['hourly_rate'],
+                'total_amount' => $totalAmount,
                 'reason' => $validated['reason'] ?? null,
                 'created_by' => auth()->id(),
                 'status' => 'approved',
                 'approved_by' => auth()->id(),
                 'approved_at' => now(),
             ]);
-            
-            $overtime->calculateAmount();
-            $overtime->save();
         }
         
         return redirect()->back()->with('success', __('payroll.batch_overtime_created'));
@@ -506,6 +505,15 @@ class PayrollController extends Controller
      */
     private function calculateEmployeePayslip($employee, $payrollRun, $startDate, $endDate)
     {
+        // Check if payslip already exists for this employee in this payroll run
+        $existingPayslip = Payslip::where('payroll_run_id', $payrollRun->id)
+            ->where('user_id', $employee->id)
+            ->first();
+        
+        if ($existingPayslip) {
+            return $existingPayslip;
+        }
+        
         $salary = $employee->employeeSalary;
         
         // Get attendance data
@@ -665,10 +673,31 @@ class PayrollController extends Controller
      */
     private function generatePayslipNumber($payrollRun, $employee)
     {
+        // Get the count of existing payslips for this period and employee
+        $count = Payslip::where('payroll_run_id', $payrollRun->id)
+            ->where('user_id', $employee->id)
+            ->count();
+        
+        // If payslip already exists for this employee in this run, use sequential number
+        if ($count > 0) {
+            $lastPayslip = Payslip::where('user_id', $employee->id)
+                ->latest('id')
+                ->first();
+            
+            // Extract number from last payslip and increment
+            if ($lastPayslip && preg_match('/PS-\d{4}-\d{2}-(\d+)/', $lastPayslip->payslip_number, $matches)) {
+                $nextNumber = intval($matches[1]) + 1;
+            } else {
+                $nextNumber = $employee->id * 100 + $count;
+            }
+        } else {
+            $nextNumber = $employee->id;
+        }
+        
         return sprintf(
             'PS-%s-%05d',
             $payrollRun->period,
-            $employee->id
+            $nextNumber
         );
     }
     

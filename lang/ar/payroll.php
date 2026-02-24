@@ -125,6 +125,7 @@ return [
     'base_allowances' => 'البدلات الأساسية',
     'overtime' => 'وقت إضافي',
     'additional' => 'إضافي',
+    'additional_income' => 'دخل إضافي',
     'base_deductions' => 'الخصومات الأساسية',
     'late' => 'تأخير',
     'absent' => 'غياب',

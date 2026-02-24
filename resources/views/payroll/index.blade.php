@@ -54,10 +54,42 @@
                                 <span class="text-gray-600">{{ __('payroll.basic_salary') }}</span>
                                 <span class="font-semibold text-gray-900">{{ number_format($displayData->basic_salary, 2) }}</span>
                             </div>
-                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                                <span class="text-gray-600">{{ __('payroll.allowances') }}</span>
-                                <span class="font-semibold text-green-600">{{ number_format($displayData->total_allowances, 2) }}</span>
-                            </div>
+                            @if($latestPayslip && isset($latestPayslip->allowances_breakdown))
+                                @php
+                                    $breakdown = is_array($latestPayslip->allowances_breakdown) 
+                                        ? $latestPayslip->allowances_breakdown 
+                                        : json_decode($latestPayslip->allowances_breakdown, true);
+                                @endphp
+                                @if(isset($breakdown['base_allowances']) && $breakdown['base_allowances'] > 0)
+                                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                        <span class="text-gray-600 text-sm">{{ __('payroll.base_allowances') }}</span>
+                                        <span class="font-semibold text-green-600">{{ number_format($breakdown['base_allowances'], 2) }}</span>
+                                    </div>
+                                @endif
+                                @if(isset($breakdown['overtime']) && $breakdown['overtime'] > 0)
+                                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                        <span class="text-gray-600 text-sm flex items-center">
+                                            <i class="fa-solid fa-clock text-amber-500 mr-1"></i>
+                                            {{ __('payroll.overtime') }}
+                                            @if(isset($latestPayslip->overtime_hours))
+                                                <span class="text-xs text-gray-400 mr-1">({{ $latestPayslip->overtime_hours }} {{ __('payroll.hours') }})</span>
+                                            @endif
+                                        </span>
+                                        <span class="font-semibold text-amber-600">{{ number_format($breakdown['overtime'], 2) }}</span>
+                                    </div>
+                                @endif
+                                @if(isset($breakdown['additional']) && $breakdown['additional'] > 0)
+                                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                        <span class="text-gray-600 text-sm">{{ __('payroll.additional_income') }}</span>
+                                        <span class="font-semibold text-green-600">{{ number_format($breakdown['additional'], 2) }}</span>
+                                    </div>
+                                @endif
+                            @else
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <span class="text-gray-600">{{ __('payroll.allowances') }}</span>
+                                    <span class="font-semibold text-green-600">{{ number_format($displayData->total_allowances, 2) }}</span>
+                                </div>
+                            @endif
                             <div class="flex justify-between items-center py-3 bg-green-50 rounded-lg px-3">
                                 <span class="font-bold text-gray-900">{{ __('payroll.gross_salary') }}</span>
                                 <span class="font-bold text-green-600 text-lg">{{ number_format($displayData->gross_salary ?? ($displayData->basic_salary + $displayData->total_allowances), 2) }}</span>

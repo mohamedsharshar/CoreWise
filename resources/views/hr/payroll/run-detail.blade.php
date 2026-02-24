@@ -134,7 +134,7 @@
                     @foreach($run->payslips as $payslip)
                     <tr>
                         <td class="text-center">
-                            <a href="{{ route('employee.payroll.payslip', $payslip->id) }}" 
+                            <a href="{{ route('payroll.payslip', $payslip->id) }}" 
                                 class="payroll-action-btn payroll-action-view" 
                                 title="{{ __('payroll.view_payslip') }}">
                                 <i class="fa-regular fa-eye"></i>
