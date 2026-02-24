@@ -442,7 +442,7 @@ class PayrollController extends Controller
             'end_date' => $endDate,
             'payment_date' => $endDate->copy()->addDay(),
             'status' => 'draft',
-            'branch_id' => $validated['branch_id'] ?? null,
+            'branch' => $validated['branch_id'] ?? null,
             'department' => $validated['department'] ?? null,
         ]);
         
@@ -493,7 +493,7 @@ class PayrollController extends Controller
         if ($request->move_pending) {
             FinancialTransaction::where('status', 'pending')
                 ->update([
-                    'transaction_date' => $endDate->copy()->addMonth(),
+                    'effective_date' => $endDate->copy()->addMonth(),
                 ]);
         }
         
@@ -536,8 +536,8 @@ class PayrollController extends Controller
         
         // Get financial transactions
         $transactions = FinancialTransaction::where('user_id', $employee->id)
-            ->whereMonth('transaction_date', $startDate->month)
-            ->whereYear('transaction_date', $startDate->year)
+            ->whereMonth('effective_date', $startDate->month)
+            ->whereYear('effective_date', $startDate->year)
             ->where('status', 'approved')
             ->whereNull('payroll_run_id')
             ->get();

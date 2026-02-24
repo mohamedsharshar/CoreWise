@@ -20,7 +20,7 @@ class PayrollRun extends Model
         'approved_by',
         'approved_at',
         'notes',
-        'branch_id',
+        'branch',
         'department',
     ];
 
