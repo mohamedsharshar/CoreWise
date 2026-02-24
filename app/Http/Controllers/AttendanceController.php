@@ -251,7 +251,7 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Cancel check out (within 5 minutes)
+     * Cancel check out
      */
     public function cancelCheckOut(Request $request)
     {
@@ -266,18 +266,6 @@ class AttendanceController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => __('attendance.no_checkout_to_cancel'),
-            ], 400);
-        }
-        
-        // Check if within 5 minutes
-        $checkOutTime = Carbon::parse($attendance->check_out_time);
-        $now = now();
-        $minutesSinceCheckout = $now->diffInMinutes($checkOutTime);
-        
-        if ($minutesSinceCheckout > 5) {
-            return response()->json([
-                'success' => false,
-                'message' => __('attendance.cancel_timeout_exceeded'),
             ], 400);
         }
         
@@ -303,7 +291,6 @@ class AttendanceController extends Controller
         return response()->json([
             'success' => true,
             'message' => __('attendance.checkout_cancelled'),
-            'minutes_remaining' => 5 - $minutesSinceCheckout,
         ]);
     }
 

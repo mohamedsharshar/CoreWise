@@ -13,8 +13,6 @@ class AttendanceManager extends Component
 {
     public $todayAttendance;
     public $showCancelModal = false;
-    public $canCancelCheckout = false;
-    public $minutesRemaining = 0;
     public $todayLoggedTime = 0; // Total seconds logged on tasks today
     public $completedTasksCount = 0; // Number of completed task logs today
     public $activeTasksCount = 0; // Number of active task timers
@@ -64,17 +62,6 @@ class AttendanceManager extends Component
         }
         
         $this->todayLoggedTime = $completedLoggedTime + $activeTimerTime;
-        
-        // Check if can cancel checkout (within 5 minutes)
-        if ($this->todayAttendance && $this->todayAttendance->check_out_time) {
-            $checkOutTime = Carbon::parse($this->todayAttendance->check_out_time);
-            $minutesSinceCheckout = now()->diffInMinutes($checkOutTime);
-            $this->canCancelCheckout = $minutesSinceCheckout <= 5;
-            $this->minutesRemaining = max(0, 5 - $minutesSinceCheckout);
-        } else {
-            $this->canCancelCheckout = false;
-            $this->minutesRemaining = 0;
-        }
     }
 
     public function checkIn($gpsData = null)
@@ -229,11 +216,6 @@ class AttendanceManager extends Component
 
     public function openCancelModal()
     {
-        if (!$this->canCancelCheckout) {
-            session()->flash('error', __('attendance.cancel_timeout_exceeded'));
-            return;
-        }
-        
         $this->showCancelModal = true;
     }
 
@@ -253,17 +235,6 @@ class AttendanceManager extends Component
         
         if (!$attendance || !$attendance->check_out_time) {
             session()->flash('error', __('attendance.no_checkout_to_cancel'));
-            $this->closeCancelModal();
-            return;
-        }
-        
-        // Check if within 5 minutes
-        $checkOutTime = Carbon::parse($attendance->check_out_time);
-        $now = now();
-        $minutesSinceCheckout = $now->diffInMinutes($checkOutTime);
-        
-        if ($minutesSinceCheckout > 5) {
-            session()->flash('error', __('attendance.cancel_timeout_exceeded'));
             $this->closeCancelModal();
             return;
         }

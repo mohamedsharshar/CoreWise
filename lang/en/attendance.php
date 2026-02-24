@@ -18,7 +18,7 @@ return [
     'already_checked_out' => 'You have already checked out',
     'not_checked_in' => 'You must check in first',
     'no_checkout_to_cancel' => 'No check-out to cancel',
-    'cancel_timeout_exceeded' => 'Cannot cancel check-out after 5 minutes',
+    'cancel_timeout_exceeded' => 'Cannot cancel check-out after 1 minute',
     'checkout_cancelled' => 'Check-out cancelled successfully',
     'cancel_checkout_confirm' => 'Are you sure you want to cancel check-out?',
     'minutes_remaining' => 'remaining to cancel',

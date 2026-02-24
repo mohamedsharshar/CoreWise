@@ -1,4 +1,4 @@
-<div wire:poll.60s="loadAttendance">
+<div>
     
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session()->has('success')): ?>
         <div class="mb-4 bg-green-50 border-2 border-green-200 text-green-800 px-6 py-4 rounded-xl flex items-center gap-3 animate-fade-in">
@@ -180,18 +180,9 @@
                         <p class="text-gray-600 font-semibold"><?php echo e(__('attendance.checked_out')); ?></p>
                     </div>
 
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canCancelCheckout): ?>
-                        <div id="cancel-checkout-container" class="bg-amber-100 border-2 border-amber-400 rounded-xl p-4 shadow-md"
-                             data-checkout-time="<?php echo e($todayAttendance->check_out_time); ?>">
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="flex items-center gap-2">
-                                    <i class="fa-solid fa-clock text-amber-700"></i>
-                                    <span class="text-sm text-amber-900 font-bold">
-                                        <span id="countdown-timer">5:00</span> <?php echo e(__('attendance.time_remaining')); ?>
-
-                                    </span>
-                                </div>
-                            </div>
+                    
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($todayAttendance->check_out_time): ?>
+                        <div class="bg-amber-100 border-2 border-amber-400 rounded-xl p-4 shadow-md">
                             <button wire:click="openCancelModal" wire:loading.attr="disabled" class="w-full bg-amber-600 text-black py-3 rounded-lg font-bold hover:bg-amber-700 transition disabled:opacity-50 shadow-sm">
                                 <span wire:loading.remove wire:target="openCancelModal">
                                     <i class="fa-solid fa-rotate-left <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
@@ -253,9 +244,8 @@
                 </div>
 
                 
-                <div class="p-6" wire:ignore.self>
-                    <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-6"
-                         data-checkout-time="<?php echo e($todayAttendance->check_out_time); ?>">
+                <div class="p-6">
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-6">
                         <div class="flex items-start gap-3">
                             <i class="fa-solid fa-info-circle text-2xl text-amber-600 mt-1"></i>
                             <div class="flex-1">
@@ -263,7 +253,6 @@
                                 <ul class="text-sm text-amber-700 space-y-1">
                                     <li>• <?php echo e(__('attendance.cancel_checkout_info_1')); ?></li>
                                     <li>• <?php echo e(__('attendance.cancel_checkout_info_2')); ?></li>
-                                    <li>• <strong><span id="modal-countdown-timer">5:00</span> <?php echo e(__('attendance.time_remaining')); ?></strong></li>
                                 </ul>
                             </div>
                         </div>
@@ -290,126 +279,7 @@
                 </div>
             </div>
         </div>
-
-        <script>
-            // Real-time countdown in modal (5 minutes)
-            (function() {
-                const modalOverlay = document.getElementById('cancel-modal-overlay');
-                if (!modalOverlay) return;
-
-                const infoBox = modalOverlay.querySelector('[data-checkout-time]');
-                if (!infoBox) return;
-
-                const checkoutTime = new Date(infoBox.dataset.checkoutTime);
-                const modalCountdownElement = document.getElementById('modal-countdown-timer');
-                let modalCountdownInterval; // Declare first
-
-                function updateModalCountdown() {
-                    const now = new Date();
-                    const diffInMs = now.getTime() - checkoutTime.getTime();
-                    const totalSecondsPassed = Math.floor(diffInMs / 1000);
-
-                    // Calculate remaining time (5 minutes = 300 seconds)
-                    const totalSecondsRemaining = 300 - totalSecondsPassed;
-
-                    if (totalSecondsRemaining <= 0) {
-                        // Time's up - close modal
-                        window.Livewire.find('<?php echo e($_instance->getId()); ?>').call('closeCancelModal');
-                        if (modalCountdownInterval) clearInterval(modalCountdownInterval);
-                        return;
-                    }
-
-                    // Calculate minutes and seconds remaining
-                    const minutesRemaining = Math.floor(totalSecondsRemaining / 60);
-                    const secondsRemaining = totalSecondsRemaining % 60;
-
-                    // Display format: "4:45" (minutes:seconds)
-                    modalCountdownElement.textContent = minutesRemaining + ':' +
-                        (secondsRemaining < 10 ? '0' : '') + secondsRemaining;
-                }
-
-                // Update immediately
-                updateModalCountdown();
-
-                // Update every second
-                modalCountdownInterval = setInterval(updateModalCountdown, 1000);
-
-                // Clean up when modal is closed
-                modalOverlay.addEventListener('click', function(e) {
-                    if (e.target === modalOverlay) {
-                        if (modalCountdownInterval) clearInterval(modalCountdownInterval);
-                    }
-                });
-            })();
-        </script>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-
-    
-    <script>
-        (function() {
-            let countdownInterval = null;
-            
-            function initializeCancelCountdown() {
-                // Clear any existing interval
-                if (countdownInterval) {
-                    clearInterval(countdownInterval);
-                    countdownInterval = null;
-                }
-                
-                const container = document.getElementById('cancel-checkout-container');
-                if (!container) return;
-
-                const checkoutTime = new Date(container.dataset.checkoutTime);
-                const countdownElement = document.getElementById('countdown-timer');
-                if (!countdownElement) return;
-
-                function updateCountdown() {
-                    if (!countdownElement) return;
-                    
-                    const now = new Date();
-                    const diffInMs = now.getTime() - checkoutTime.getTime();
-                    const totalSecondsPassed = Math.floor(diffInMs / 1000);
-
-                    // Calculate remaining time (5 minutes = 300 seconds)
-                    const totalSecondsRemaining = 300 - totalSecondsPassed;
-
-                    if (totalSecondsRemaining <= 0) {
-                        // Time's up - hide the cancel button
-                        container.style.display = 'none';
-                        if (countdownInterval) clearInterval(countdownInterval);
-
-                        // Refresh the component to update state
-                        window.Livewire.find('<?php echo e($_instance->getId()); ?>').call('loadAttendance');
-                        return;
-                    }
-
-                    // Calculate minutes and seconds remaining
-                    const minutesRemaining = Math.floor(totalSecondsRemaining / 60);
-                    const secondsRemaining = totalSecondsRemaining % 60;
-
-                    // Display format: "4:45" (minutes:seconds)
-                    countdownElement.textContent = minutesRemaining + ':' +
-                        (secondsRemaining < 10 ? '0' : '') + secondsRemaining;
-                }
-
-                // Update immediately
-                updateCountdown();
-
-                // Update every second
-                countdownInterval = setInterval(updateCountdown, 1000);
-            }
-            
-            // Initialize on page load
-            initializeCancelCountdown();
-            
-            // Re-initialize after Livewire updates
-            document.addEventListener('livewire:init', () => {
-                Livewire.hook('morph.updated', (params) => {
-                    setTimeout(initializeCancelCountdown, 100);
-                });
-            });
-        })();
-    </script>
 
     
     <script>

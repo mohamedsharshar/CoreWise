@@ -18,7 +18,7 @@ return [
     'already_checked_out' => 'لقد سجلت انصرافك بالفعل',
     'not_checked_in' => 'يجب تسجيل الحضور أولاً',
     'no_checkout_to_cancel' => 'لا يوجد انصراف لإلغائه',
-    'cancel_timeout_exceeded' => 'لا يمكن إلغاء الانصراف بعد مرور 5 دقائق',
+    'cancel_timeout_exceeded' => 'لا يمكن إلغاء الانصراف بعد مرور 1 دقيقة',
     'checkout_cancelled' => 'تم إلغاء الانصراف بنجاح',
     'cancel_checkout_confirm' => 'هل أنت متأكد من إلغاء الانصراف؟',
     'minutes_remaining' => 'متبقية للإلغاء',
