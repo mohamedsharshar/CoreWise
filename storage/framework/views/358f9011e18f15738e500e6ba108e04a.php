@@ -45,16 +45,25 @@
         </a>
         
         
+        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-admin-dashboard')): ?>
+            <a href="<?php echo e(route('dashboard.admin')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('dashboard.admin') || request()->routeIs('admin.*') ? 'active' : ''); ?>" title="لوحة تحكم المدير">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span>لوحة تحكم المدير</span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            </a>
+        <?php endif; ?>
+        
         <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-hr-dashboard')): ?>
-            <a href="<?php echo e(route('dashboard.hr')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('dashboard.hr') || request()->routeIs('dashboard') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.dashboard')); ?>">
+            <a href="<?php echo e(route('dashboard.hr')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('dashboard.hr') || (request()->routeIs('dashboard') && !request()->routeIs('dashboard.admin')) ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.dashboard')); ?>">
                 <i class="fa-solid fa-table-columns text-lg"></i>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span><?php echo e(__('dashboard.nav.dashboard')); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </a>
         <?php else: ?>
+            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->denies('access-admin-dashboard')): ?>
             <a href="<?php echo e(route('dashboard')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.dashboard')); ?>">
                 <i class="fa-solid fa-table-columns text-lg"></i>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span><?php echo e(__('dashboard.nav.dashboard')); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </a>
+            <?php endif; ?>
         <?php endif; ?>
         
         <a href="<?php echo e(route('dashboard.jobs')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('dashboard.jobs*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.jobs')); ?>">
@@ -68,8 +77,8 @@
         </a>
         
         
-        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-hr-dashboard')): ?>
-        <a href="<?php echo e(route('hr.attendance.management')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('hr.attendance.*') ? 'active' : ''); ?>" title="إدارة حضور الموظفين">
+        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-admin-dashboard')): ?>
+        <a href="<?php echo e(route('admin.attendance.management')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('admin.attendance.*') ? 'active' : ''); ?>" title="إدارة حضور الموظفين">
             <i class="fa-solid fa-clipboard-user text-lg"></i>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span>إدارة حضور الموظفين</span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </a>
@@ -117,10 +126,10 @@
         </a>
         
         
-        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('manage-payroll')): ?>
-        <a href="<?php echo e(route('hr.payroll.transactions')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('hr.payroll.*') ? 'active' : ''); ?>" title="<?php echo e(__('payroll.payroll_management')); ?>">
+        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-admin-dashboard')): ?>
+        <a href="<?php echo e(route('admin.payroll.transactions')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('admin.payroll.*') ? 'active' : ''); ?>" title="إدارة الرواتب">
             <i class="fa-solid fa-money-check-dollar text-lg"></i>
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span><?php echo e(__('payroll.payroll_management')); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span>إدارة الرواتب</span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </a>
         <?php endif; ?>
         

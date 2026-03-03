@@ -33,8 +33,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
             'hr' => \App\Http\Middleware\CheckHrRole::class,
+            'admin' => \App\Http\Middleware\CheckAdminRole::class,
             'ensure.hr' => \App\Http\Middleware\EnsureUserIsHR::class,
             'hr.session' => \App\Http\Middleware\EnsureHrSession::class,
+            'admin.session' => \App\Http\Middleware\EnsureAdminSession::class,
             'employee.session' => \App\Http\Middleware\EnsureEmployeeSession::class,
             'monitor.uploads' => \App\Http\Middleware\MonitorFileUploads::class,
         ]);

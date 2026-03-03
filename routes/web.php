@@ -107,11 +107,51 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         });
 
+        // Admin Dashboard - Protected by Admin session middleware
+        Route::middleware(['admin.session'])->group(function () {
+            Route::get('/admin', [\App\Http\Controllers\AdminDashboardController::class, 'index'])->name('dashboard.admin');
+            
+            // Attendance Management - Admin Only
+            Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
+            Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');
+            
+            // Payroll Management - Admin Only
+            Route::prefix('admin/payroll')->name('admin.payroll.')->group(function () {
+                // Employee Salaries Management
+                Route::get('/salaries', [\App\Http\Controllers\PayrollController::class, 'salaries'])->name('salaries');
+                Route::post('/salaries', [\App\Http\Controllers\PayrollController::class, 'storeSalary'])->name('salaries.store');
+                Route::patch('/salaries/{id}', [\App\Http\Controllers\PayrollController::class, 'updateSalary'])->name('salaries.update');
+                Route::delete('/salaries/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteSalary'])->name('salaries.delete');
+                
+                // Financial Transactions
+                Route::get('/transactions', [\App\Http\Controllers\PayrollController::class, 'transactions'])->name('transactions');
+                Route::post('/transactions', [\App\Http\Controllers\PayrollController::class, 'storeTransaction'])->name('transactions.store');
+                Route::patch('/transactions/{id}', [\App\Http\Controllers\PayrollController::class, 'updateTransaction'])->name('transactions.update');
+                Route::delete('/transactions/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteTransaction'])->name('transactions.delete');
+
+                // Overtime Management
+                Route::get('/overtime', [\App\Http\Controllers\PayrollController::class, 'overtime'])->name('overtime');
+                Route::post('/overtime', [\App\Http\Controllers\PayrollController::class, 'storeOvertime'])->name('overtime.store');
+                Route::patch('/overtime/{id}', [\App\Http\Controllers\PayrollController::class, 'updateOvertime'])->name('overtime.update');
+                Route::post('/overtime/batch', [\App\Http\Controllers\PayrollController::class, 'storeBatchOvertime'])->name('overtime.batch');
+                Route::delete('/overtime/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteOvertime'])->name('overtime.delete');
+
+                // Calculate Payroll
+                Route::get('/calculate', [\App\Http\Controllers\PayrollController::class, 'calculate'])->name('calculate');
+                Route::post('/calculate', [\App\Http\Controllers\PayrollController::class, 'processCalculation'])->name('calculate.process');
+
+                // Payroll Runs
+                Route::get('/runs', [\App\Http\Controllers\PayrollController::class, 'runs'])->name('runs');
+                Route::get('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'showRun'])->name('runs.show');
+                Route::post('/runs/{id}/approve', [\App\Http\Controllers\PayrollController::class, 'approveRun'])->name('runs.approve');
+                Route::post('/runs/{id}/send', [\App\Http\Controllers\PayrollController::class, 'sendPayslips'])->name('runs.send');
+                Route::delete('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteRun'])->name('runs.delete');
+            });
+        });
+
         // HR Dashboard - Protected by HR session middleware
         Route::middleware(['hr.session'])->group(function () {
             Route::get('/hr', [HrDashboardController::class, 'index'])->name('dashboard.hr');
-            Route::get('/hr/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('hr.attendance.management');
-            Route::get('/hr/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('hr.attendance.monthly-report');
 
             // ATS - HR Only
             Route::prefix('hr/ats')->name('hr.ats.')->group(function () {
@@ -151,8 +191,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             // Regular Documents Audit - HR Only
             Route::get('/hr/document-logs', [DocumentController::class, 'hrLogs'])->name('hr.document-logs');
+        });
 
-            // Task CRUD - HR Only
+        // Admin Dashboard - Protected by Admin session middleware
+        Route::middleware(['admin.session'])->group(function () {
+            Route::get('/admin', [\App\Http\Controllers\AdminDashboardController::class, 'index'])->name('dashboard.admin');
+            
+            // Attendance Management - Admin Only
+            Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
+            Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');
+            
+            // Task CRUD - Admin Only
             Route::get('/tasks/create', function () {
                 return view('jobs.create');
             })->name('tasks.create');
@@ -202,10 +251,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/attendance/history', [AttendanceController::class, 'history'])->name('dashboard.attendance.history');
         Route::post('/attendance/leave-request', [AttendanceController::class, 'submitLeaveRequest'])->name('dashboard.attendance.leave.request');
 
-        // HR attendance management
-        Route::post('/attendance/manual-checkout', [AttendanceController::class, 'manualCheckOut'])->name('dashboard.attendance.manual.checkout');
-        Route::post('/attendance/update-checkout', [AttendanceController::class, 'updateCheckOut'])->name('dashboard.attendance.update.checkout');
-        Route::get('/attendance/last-activity', [AttendanceController::class, 'getLastActivity'])->name('dashboard.attendance.last.activity');
+        // Admin attendance management (moved from HR)
+        Route::middleware(['admin.session'])->group(function () {
+            Route::post('/attendance/manual-checkout', [AttendanceController::class, 'manualCheckOut'])->name('dashboard.attendance.manual.checkout');
+            Route::post('/attendance/update-checkout', [AttendanceController::class, 'updateCheckOut'])->name('dashboard.attendance.update.checkout');
+            Route::get('/attendance/last-activity', [AttendanceController::class, 'getLastActivity'])->name('dashboard.attendance.last.activity');
+            
+            // Leave approval - Admin Only
+            Route::post('/attendance/leave/approve/{id}', [AttendanceController::class, 'approveLeave'])->name('dashboard.attendance.leave.approve');
+            Route::post('/attendance/leave/reject/{id}', [AttendanceController::class, 'rejectLeave'])->name('dashboard.attendance.leave.reject');
+        });
 
         // Calendar
         Route::get('/calendar', [\App\Http\Controllers\CalendarController::class, 'index'])->name('dashboard.calendar');
@@ -268,39 +323,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Payroll - Employee Routes
         Route::get('/payroll', [\App\Http\Controllers\PayrollController::class, 'myPayroll'])->name('payroll.index');
         Route::get('/payroll/{id}', [\App\Http\Controllers\PayrollController::class, 'viewPayslip'])->name('payroll.payslip');
-
-        // Payroll - HR/Admin Routes
-        Route::middleware(['hr.session'])->prefix('hr/payroll')->name('hr.payroll.')->group(function () {
-            // Employee Salaries Management
-            Route::get('/salaries', [\App\Http\Controllers\PayrollController::class, 'salaries'])->name('salaries');
-            Route::post('/salaries', [\App\Http\Controllers\PayrollController::class, 'storeSalary'])->name('salaries.store');
-            Route::patch('/salaries/{id}', [\App\Http\Controllers\PayrollController::class, 'updateSalary'])->name('salaries.update');
-            Route::delete('/salaries/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteSalary'])->name('salaries.delete');
-            
-            // Financial Transactions
-            Route::get('/transactions', [\App\Http\Controllers\PayrollController::class, 'transactions'])->name('transactions');
-            Route::post('/transactions', [\App\Http\Controllers\PayrollController::class, 'storeTransaction'])->name('transactions.store');
-            Route::patch('/transactions/{id}', [\App\Http\Controllers\PayrollController::class, 'updateTransaction'])->name('transactions.update');
-            Route::delete('/transactions/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteTransaction'])->name('transactions.delete');
-
-            // Overtime Management
-            Route::get('/overtime', [\App\Http\Controllers\PayrollController::class, 'overtime'])->name('overtime');
-            Route::post('/overtime', [\App\Http\Controllers\PayrollController::class, 'storeOvertime'])->name('overtime.store');
-            Route::patch('/overtime/{id}', [\App\Http\Controllers\PayrollController::class, 'updateOvertime'])->name('overtime.update');
-            Route::post('/overtime/batch', [\App\Http\Controllers\PayrollController::class, 'storeBatchOvertime'])->name('overtime.batch');
-            Route::delete('/overtime/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteOvertime'])->name('overtime.delete');
-
-            // Calculate Payroll
-            Route::get('/calculate', [\App\Http\Controllers\PayrollController::class, 'calculate'])->name('calculate');
-            Route::post('/calculate', [\App\Http\Controllers\PayrollController::class, 'processCalculation'])->name('calculate.process');
-
-            // Payroll Runs
-            Route::get('/runs', [\App\Http\Controllers\PayrollController::class, 'runs'])->name('runs');
-            Route::get('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'showRun'])->name('runs.show');
-            Route::post('/runs/{id}/approve', [\App\Http\Controllers\PayrollController::class, 'approveRun'])->name('runs.approve');
-            Route::post('/runs/{id}/send', [\App\Http\Controllers\PayrollController::class, 'sendPayslips'])->name('runs.send');
-            Route::delete('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteRun'])->name('runs.delete');
-        });
     });
 });
 

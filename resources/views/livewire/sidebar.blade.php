@@ -44,17 +44,26 @@
             @if($isOpen)<span>{{ __('navbar.home') }}</span>@endif
         </a>
         
-        {{-- Dashboard - Show HR Dashboard for HR users, regular Dashboard for others --}}
+        {{-- Dashboard - Show Admin Dashboard for Admin, HR Dashboard for HR users, regular Dashboard for others --}}
+        @can('access-admin-dashboard')
+            <a href="{{ route('dashboard.admin') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.admin') || request()->routeIs('admin.*') ? 'active' : '' }}" title="لوحة تحكم المدير">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+                @if($isOpen)<span>لوحة تحكم المدير</span>@endif
+            </a>
+        @endcan
+        
         @can('access-hr-dashboard')
-            <a href="{{ route('dashboard.hr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.hr') || request()->routeIs('dashboard') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
+            <a href="{{ route('dashboard.hr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.hr') || (request()->routeIs('dashboard') && !request()->routeIs('dashboard.admin')) ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
                 <i class="fa-solid fa-table-columns text-lg"></i>
                 @if($isOpen)<span>{{ __('dashboard.nav.dashboard') }}</span>@endif
             </a>
         @else
+            @cannot('access-admin-dashboard')
             <a href="{{ route('dashboard') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
                 <i class="fa-solid fa-table-columns text-lg"></i>
                 @if($isOpen)<span>{{ __('dashboard.nav.dashboard') }}</span>@endif
             </a>
+            @endcannot
         @endcan
         
         <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
@@ -67,9 +76,9 @@
             @if($isOpen)<span>{{ __('dashboard.attendance') }}</span>@endif
         </a>
         
-        {{-- HR Attendance Management - Only for HR --}}
-        @can('access-hr-dashboard')
-        <a href="{{ route('hr.attendance.management') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('hr.attendance.*') ? 'active' : '' }}" title="إدارة حضور الموظفين">
+        {{-- Attendance Management - Only for Admin --}}
+        @can('access-admin-dashboard')
+        <a href="{{ route('admin.attendance.management') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}" title="إدارة حضور الموظفين">
             <i class="fa-solid fa-clipboard-user text-lg"></i>
             @if($isOpen)<span>إدارة حضور الموظفين</span>@endif
         </a>
@@ -116,11 +125,11 @@
             @if($isOpen)<span>{{ __('payroll.my_salary') }}</span>@endif
         </a>
         
-        {{-- Payroll Management - Only for HR --}}
-        @can('manage-payroll')
-        <a href="{{ route('hr.payroll.transactions') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('hr.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.payroll_management') }}">
+        {{-- Payroll Management - Only for Admin --}}
+        @can('access-admin-dashboard')
+        <a href="{{ route('admin.payroll.transactions') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="إدارة الرواتب">
             <i class="fa-solid fa-money-check-dollar text-lg"></i>
-            @if($isOpen)<span>{{ __('payroll.payroll_management') }}</span>@endif
+            @if($isOpen)<span>إدارة الرواتب</span>@endif
         </a>
         @endcan
         

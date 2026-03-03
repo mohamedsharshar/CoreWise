@@ -18,12 +18,20 @@ class RolePermissionSeeder extends Seeder
 
         // Create Permissions
         $permissions = [
+            // Admin Permissions
+            'access-admin-dashboard',
+            'manage-payroll',
+            'manage-attendance',
+            'approve-leaves',
+            'manage-tasks',
+            'manage-roles',
+            'manage-permissions',
+            'access-all-features',
+            
             // HR Permissions
             'access-hr-dashboard',
             'manage-candidates',
-            'manage-payroll',
             'manage-employees',
-            'approve-leaves',
             'view-all-attendance',
             'view-reports',
             
@@ -34,11 +42,6 @@ class RolePermissionSeeder extends Seeder
             'request-leave',
             'view-own-documents',
             'upload-documents',
-            
-            // Admin Permissions
-            'manage-roles',
-            'manage-permissions',
-            'access-all-features',
         ];
 
         foreach ($permissions as $permission) {
@@ -64,9 +67,7 @@ class RolePermissionSeeder extends Seeder
         $hrPermissions = Permission::whereIn('name', [
             'access-hr-dashboard',
             'manage-candidates',
-            'manage-payroll',
             'manage-employees',
-            'approve-leaves',
             'view-all-attendance',
             'view-reports',
             'view-own-profile',
