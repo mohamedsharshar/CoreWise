@@ -74,11 +74,26 @@ class ChatMessage extends Model
      */
     public function isAudio(): bool
     {
-        if (!$this->attachment_type) {
+        if (!$this->attachment_type && !$this->attachment_name) {
             return false;
         }
 
-        return str_starts_with($this->attachment_type, 'audio/');
+        if ($this->attachment_type && str_starts_with($this->attachment_type, 'audio/')) {
+            return true;
+        }
+
+        $extension = strtolower(pathinfo((string) $this->attachment_name, PATHINFO_EXTENSION));
+        $audioExtensions = ['mp3', 'wav', 'm4a', 'ogg', 'aac', 'opus', 'webm'];
+        $isAudioExtension = $extension !== '' && in_array($extension, $audioExtensions, true);
+
+        $normalizedName = strtolower((string) $this->attachment_name);
+        $isVoiceNoteName = str_starts_with($normalizedName, 'voice-note-');
+
+        if ($isVoiceNoteName && ($this->attachment_type === 'video/webm' || $isAudioExtension)) {
+            return true;
+        }
+
+        return $isAudioExtension && ($this->attachment_type === null || $this->attachment_type === '' || $this->attachment_type === 'video/webm');
     }
 
     /**

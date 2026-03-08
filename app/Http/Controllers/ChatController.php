@@ -152,8 +152,13 @@ class ChatController extends Controller
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
             $attachmentName = $file->getClientOriginalName();
-            $attachmentType = $file->getMimeType();
+            $attachmentType = $file->getMimeType() ?: $file->getClientMimeType();
             $attachmentSize = $file->getSize();
+
+            // Some browsers send voice notes as video/webm even for audio-only recordings.
+            if ($this->isVoiceNoteUpload($attachmentName, $attachmentType)) {
+                $attachmentType = 'audio/webm';
+            }
 
             // Store file
             $attachmentPath = $file->store('chat_attachments', 'public');
@@ -172,7 +177,7 @@ class ChatController extends Controller
         $message->load('user:id,name,avatar');
 
         // Create notification for receiver
-        $isAudioAttachment = $attachmentType && str_starts_with($attachmentType, 'audio/');
+        $isAudioAttachment = $message->isAudio();
         $attachmentPreview = $isAudioAttachment ? '[Voice note]' : '[Attachment]';
 
         $notificationMessage = $attachmentPath
@@ -284,5 +289,21 @@ class ChatController extends Controller
         }
 
         return '';
+    }
+
+    private function isVoiceNoteUpload(?string $attachmentName, ?string $attachmentType): bool
+    {
+        if (!$attachmentName) {
+            return false;
+        }
+
+        $normalizedName = strtolower($attachmentName);
+        $isVoiceNoteName = str_starts_with($normalizedName, 'voice-note-') && str_ends_with($normalizedName, '.webm');
+
+        if (!$isVoiceNoteName) {
+            return false;
+        }
+
+        return $attachmentType === null || $attachmentType === '' || $attachmentType === 'video/webm' || str_starts_with($attachmentType, 'audio/');
     }
 }

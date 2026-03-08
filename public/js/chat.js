@@ -488,7 +488,8 @@ function handleFileSelect(files) {
     // Show preview
     if (preview) {
         const isImage = file.type.startsWith('image/');
-        const isAudio = file.type.startsWith('audio/');
+        const isVoiceNoteFile = (file.name || '').toLowerCase().startsWith('voice-note-');
+        const isAudio = file.type.startsWith('audio/') || (isVoiceNoteFile && file.type === 'video/webm');
         const icon = isImage ? 'fa-image' : getFileIcon(file.type);
         const size = formatFileSize(file.size);
         
@@ -560,7 +561,7 @@ async function startVoiceRecording() {
         };
 
         mediaRecorder.onstop = () => {
-            finalizeVoiceRecording(mediaRecorder.mimeType || 'audio/webm');
+            finalizeVoiceRecording(normalizeRecordedMimeType(mediaRecorder.mimeType || 'audio/webm'));
         };
 
         mediaRecorder.start();
@@ -591,9 +592,10 @@ function finalizeVoiceRecording(mimeType) {
         return;
     }
 
-    const extension = getAudioExtension(mimeType);
-    const blob = new Blob(recordingChunks, { type: mimeType });
-    const file = new File([blob], `voice-note-${Date.now()}.${extension}`, { type: mimeType });
+    const normalizedMimeType = normalizeRecordedMimeType(mimeType);
+    const extension = getAudioExtension(normalizedMimeType);
+    const blob = new Blob(recordingChunks, { type: normalizedMimeType });
+    const file = new File([blob], `voice-note-${Date.now()}.${extension}`, { type: normalizedMimeType });
 
     setSelectedAttachment(file);
     recordingChunks = [];
@@ -652,6 +654,18 @@ function getSupportedAudioMimeType() {
     }
 
     return '';
+}
+
+function normalizeRecordedMimeType(mimeType) {
+    if (!mimeType) {
+        return 'audio/webm';
+    }
+
+    if (mimeType === 'video/webm') {
+        return 'audio/webm';
+    }
+
+    return mimeType;
 }
 
 function getAudioExtension(mimeType) {

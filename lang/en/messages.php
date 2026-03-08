@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 return [
     // Chat
@@ -16,4 +16,13 @@ return [
     'offline' => 'Offline',
     'message_sent' => 'Message sent',
     'message_error' => 'Error sending message',
+
+    // Toasts & confirmations
+    'success' => 'Success',
+    'error' => 'Error',
+    'warning' => 'Warning',
+    'info' => 'Information',
+    'confirm' => 'Confirmation',
+    'yes' => 'Yes',
+    'no' => 'No',
 ];
