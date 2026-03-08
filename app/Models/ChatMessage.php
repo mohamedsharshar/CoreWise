@@ -70,6 +70,18 @@ class ChatMessage extends Model
     }
 
     /**
+     * Check if attachment is audio
+     */
+    public function isAudio(): bool
+    {
+        if (!$this->attachment_type) {
+            return false;
+        }
+
+        return str_starts_with($this->attachment_type, 'audio/');
+    }
+
+    /**
      * Get formatted file size
      */
     public function getFormattedSizeAttribute(): ?string

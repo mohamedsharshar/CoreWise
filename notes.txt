@@ -1,3 +1,4 @@
-1- notification in calender
-2- gmail in calender 
-3- record in chatting & sharing
+1- notification in calender (✅)
+2- gmail in calender (✅)
+3- record in chatting & sharing (✅)
+4- we need to make a RAG chatbot to answer the question of the user ()

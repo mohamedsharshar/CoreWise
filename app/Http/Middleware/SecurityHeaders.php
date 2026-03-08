@@ -28,7 +28,7 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
         // Permissions Policy – allow geolocation for attendance, disable other APIs
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=()');
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(self), payment=()');
 
         // Content Security Policy
         $csp = implode('; ', [
@@ -60,3 +60,4 @@ class SecurityHeaders
         return $response;
     }
 }
+

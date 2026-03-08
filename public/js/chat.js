@@ -3,6 +3,10 @@ let currentChatUser = null;
 let chatUsers = [];
 let messages = [];
 let selectedFiles = [];
+let mediaRecorder = null;
+let recordingChunks = [];
+let recordingStream = null;
+let isRecording = false;
 
 // Initialize chat when page loads
 document.addEventListener('DOMContentLoaded', function() {
@@ -114,6 +118,11 @@ function setupEventListeners() {
         fileInput.addEventListener('change', function(e) {
             handleFileSelect(e.target.files);
         });
+    }
+
+    const recordBtn = document.getElementById('record-btn');
+    if (recordBtn) {
+        recordBtn.addEventListener('click', toggleVoiceRecording);
     }
 }
 
@@ -306,6 +315,20 @@ function renderMessages(messages) {
                              class="max-w-xs rounded-lg border border-gray-200 hover:opacity-90 transition">
                     </a>
                 `;
+            } else if (msg.is_audio) {
+                attachmentHtml = `
+                    <div class="mt-2 p-2 bg-white bg-opacity-20 rounded-lg">
+                        <audio controls preload="metadata" class="w-full max-w-xs">
+                            <source src="${msg.attachment_url}" type="${msg.attachment_type || 'audio/webm'}">
+                            Your browser does not support audio playback.
+                        </audio>
+                        <div class="text-xs opacity-75 mt-1 flex items-center gap-1">
+                            <i class="fa-solid fa-wave-square"></i>
+                            <span>${msg.attachment_name ? escapeHtml(msg.attachment_name) : 'Voice note'}</span>
+                            ${msg.attachment_size ? `<span>(${msg.attachment_size})</span>` : ''}
+                        </div>
+                    </div>
+                `;
             } else {
                 const fileIcon = getFileIcon(msg.attachment_type);
                 attachmentHtml = `
@@ -352,6 +375,7 @@ function getFileIcon(mimeType) {
     if (mimeType.includes('excel') || mimeType.includes('spreadsheet')) return 'fa-file-excel';
     if (mimeType.includes('zip') || mimeType.includes('rar') || mimeType.includes('compressed')) return 'fa-file-zipper';
     if (mimeType.includes('image')) return 'fa-file-image';
+    if (mimeType.includes('audio')) return 'fa-file-audio';
     
     return 'fa-file';
 }
@@ -359,13 +383,18 @@ function getFileIcon(mimeType) {
 // Send message
 async function sendMessage() {
     if (!currentChatUser) return;
+    if (isRecording) {
+        showChatNotification('warning', 'Stop recording before sending');
+        return;
+    }
 
     const input = document.getElementById('message-input');
     const message = input.value.trim();
     const fileInput = document.getElementById('file-input');
+    const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
 
     // Check if we have message or file
-    if (!message && !fileInput.files.length) return;
+    if (!message && !hasFile) return;
 
     const sendBtn = document.getElementById('send-btn');
     if (sendBtn) sendBtn.disabled = true;
@@ -379,7 +408,7 @@ async function sendMessage() {
         }
         
         // Add file if selected
-        if (fileInput.files.length > 0) {
+        if (hasFile) {
             formData.append('attachment', fileInput.files[0]);
         }
 
@@ -403,7 +432,9 @@ async function sendMessage() {
             // Clear input and file
             input.value = '';
             input.style.height = 'auto';
-            fileInput.value = '';
+            if (fileInput) {
+                fileInput.value = '';
+            }
             
             // Hide files preview
             const preview = document.getElementById('files-preview');
@@ -411,14 +442,16 @@ async function sendMessage() {
                 preview.classList.add('hidden');
                 preview.innerHTML = '';
             }
+
+            updateRecordingUI(false);
             
             input.focus();
         } else {
-            showNotification('error', data.message || 'Error sending message');
+            showChatNotification('error', data.message || 'Error sending message');
         }
     } catch (error) {
         console.error('Error sending message:', error);
-        showNotification('error', 'Error sending message');
+        showChatNotification('error', 'Error sending message');
     } finally {
         if (sendBtn) sendBtn.disabled = false;
     }
@@ -441,27 +474,37 @@ function handleFileSelect(files) {
     
     // Check file size
     if (file.size > maxSize) {
-        showNotification('error', `File is too large (max 10MB)`);
+        showChatNotification('error', `File is too large (max 10MB)`);
         return;
     }
     
     // Show preview
     if (preview) {
         const isImage = file.type.startsWith('image/');
+        const isAudio = file.type.startsWith('audio/');
         const icon = isImage ? 'fa-image' : getFileIcon(file.type);
         const size = formatFileSize(file.size);
         
         preview.classList.remove('hidden');
+        const audioPreview = isAudio
+            ? `<audio controls preload="metadata" class="w-full mt-2">
+                    <source src="${URL.createObjectURL(file)}" type="${file.type}">
+               </audio>`
+            : '';
+
         preview.innerHTML = `
-            <div class="flex items-center gap-2 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2 text-sm">
-                <i class="fa-solid ${icon} text-teal-600"></i>
-                <span class="text-gray-700 truncate flex-1">${escapeHtml(file.name)}</span>
-                <span class="text-gray-500 text-xs">${size}</span>
-                <button type="button" 
-                        onclick="removeFile()"
-                        class="text-gray-400 hover:text-red-500 transition">
-                    <i class="fa-solid fa-times"></i>
-                </button>
+            <div class="w-full bg-teal-50 border border-teal-200 rounded-lg px-3 py-2 text-sm">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid ${icon} text-teal-600"></i>
+                    <span class="text-gray-700 truncate flex-1">${escapeHtml(file.name)}</span>
+                    <span class="text-gray-500 text-xs">${size}</span>
+                    <button type="button" 
+                            onclick="removeFile()"
+                            class="text-gray-400 hover:text-red-500 transition">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
+                </div>
+                ${audioPreview}
             </div>
         `;
     }
@@ -479,6 +522,150 @@ function removeFile() {
     }
 }
 
+async function toggleVoiceRecording() {
+    if (isRecording) {
+        stopVoiceRecording();
+        return;
+    }
+
+    await startVoiceRecording();
+}
+
+async function startVoiceRecording() {
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+        showChatNotification('error', window.translations?.recording_not_supported || 'Voice recording is not supported in this browser');
+        return;
+    }
+
+    try {
+        recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordingChunks = [];
+
+        const mimeType = getSupportedAudioMimeType();
+        mediaRecorder = mimeType
+            ? new MediaRecorder(recordingStream, { mimeType })
+            : new MediaRecorder(recordingStream);
+
+        mediaRecorder.ondataavailable = (event) => {
+            if (event.data && event.data.size > 0) {
+                recordingChunks.push(event.data);
+            }
+        };
+
+        mediaRecorder.onstop = () => {
+            finalizeVoiceRecording(mediaRecorder.mimeType || 'audio/webm');
+        };
+
+        mediaRecorder.start();
+        updateRecordingUI(true);
+        showChatNotification('info', window.translations?.recording_started || 'Recording started');
+    } catch (error) {
+        console.error('Microphone access failed:', error);
+        showChatNotification('error', window.translations?.recording_permission_denied || 'Microphone access was denied');
+        cleanupRecordingResources();
+        updateRecordingUI(false);
+    }
+}
+
+function stopVoiceRecording() {
+    if (!mediaRecorder || mediaRecorder.state !== 'recording') {
+        cleanupRecordingResources();
+        updateRecordingUI(false);
+        return;
+    }
+
+    mediaRecorder.stop();
+    updateRecordingUI(false);
+}
+
+function finalizeVoiceRecording(mimeType) {
+    if (!recordingChunks.length) {
+        cleanupRecordingResources();
+        return;
+    }
+
+    const extension = getAudioExtension(mimeType);
+    const blob = new Blob(recordingChunks, { type: mimeType });
+    const file = new File([blob], `voice-note-${Date.now()}.${extension}`, { type: mimeType });
+
+    setSelectedAttachment(file);
+    recordingChunks = [];
+    cleanupRecordingResources();
+    showChatNotification('success', window.translations?.recording_saved || 'Voice note added');
+}
+
+function cleanupRecordingResources() {
+    if (recordingStream) {
+        recordingStream.getTracks().forEach((track) => track.stop());
+        recordingStream = null;
+    }
+
+    mediaRecorder = null;
+    isRecording = false;
+}
+
+function updateRecordingUI(recording) {
+    isRecording = recording;
+
+    const recordBtn = document.getElementById('record-btn');
+    const recordIcon = document.getElementById('record-icon');
+    const recordingStatus = document.getElementById('recording-status');
+
+    if (recordBtn) {
+        recordBtn.classList.toggle('bg-red-100', recording);
+        recordBtn.classList.toggle('text-red-600', recording);
+        recordBtn.classList.toggle('hover:bg-red-200', recording);
+        recordBtn.classList.toggle('bg-gray-100', !recording);
+        recordBtn.classList.toggle('text-gray-600', !recording);
+        recordBtn.setAttribute('title', recording ? 'Stop recording' : 'Record voice note');
+    }
+
+    if (recordIcon) {
+        recordIcon.classList.toggle('fa-stop', recording);
+        recordIcon.classList.toggle('fa-microphone', !recording);
+    }
+
+    if (recordingStatus) {
+        recordingStatus.classList.toggle('hidden', !recording);
+    }
+}
+
+function getSupportedAudioMimeType() {
+    const mimeTypes = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/ogg;codecs=opus',
+        'audio/mp4',
+    ];
+
+    for (const mimeType of mimeTypes) {
+        if (MediaRecorder.isTypeSupported(mimeType)) {
+            return mimeType;
+        }
+    }
+
+    return '';
+}
+
+function getAudioExtension(mimeType) {
+    if (!mimeType) return 'webm';
+    if (mimeType.includes('ogg')) return 'ogg';
+    if (mimeType.includes('mp4')) return 'm4a';
+    if (mimeType.includes('mpeg')) return 'mp3';
+    if (mimeType.includes('wav')) return 'wav';
+    return 'webm';
+}
+
+function setSelectedAttachment(file) {
+    const fileInput = document.getElementById('file-input');
+    if (!fileInput) return;
+
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(file);
+    fileInput.files = dataTransfer.files;
+    handleFileSelect(fileInput.files);
+}
+
 // Format file size
 function formatFileSize(bytes) {
     if (bytes === 0) return '0 B';
@@ -490,7 +677,7 @@ function formatFileSize(bytes) {
 
 // Handle new incoming message
 function handleNewMessage(data) {
-    console.log('📨 Handling new message:', data);
+    console.log('New message via Echo:', data);
     
     // Show toast notification
     showChatToast(data);
@@ -501,12 +688,18 @@ function handleNewMessage(data) {
             id: data.id,
             user_id: data.user_id,
             receiver_id: data.receiver_id,
-            message: data.message,
+            message: data.message || '',
             is_mine: false,
             is_read: false,
+            attachment_url: data.attachment_url || null,
+            attachment_name: data.attachment_name || null,
+            attachment_type: data.attachment_type || null,
+            attachment_size: data.attachment_size || null,
+            is_image: !!data.is_image,
+            is_audio: !!data.is_audio,
             user: data.user,
             created_at: data.created_at,
-            time: new Date(data.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            time: data.time || new Date(data.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
         });
         renderMessages(messages);
         scrollToBottom();
@@ -541,9 +734,15 @@ function handleNewMessage(data) {
 // Show chat toast notification
 function showChatToast(data) {
     const isRTL = document.documentElement.dir === 'rtl';
-    const messagePreview = data.message.length > 50 
-        ? data.message.substring(0, 50) + '...' 
-        : data.message;
+    const basePreview = (data.message && data.message.trim().length > 0)
+        ? data.message
+        : (data.is_audio
+            ? 'Voice note'
+            : (data.attachment_name ? `Attachment: ${data.attachment_name}` : 'New message'));
+
+    const messagePreview = basePreview.length > 50
+        ? basePreview.substring(0, 50) + '...'
+        : basePreview;
     
     // Create toast container if it doesn't exist
     let toastContainer = document.getElementById('chat-toast-container');
@@ -753,11 +952,19 @@ function escapeHtml(text) {
 }
 
 // Show notification
-function showNotification(type, message) {
-    // Use existing notification system if available
-    if (typeof window.showNotification === 'function') {
+function showChatNotification(type, message) {
+    // Prefer shared toast helper if available.
+    if (typeof window.showToast === 'function') {
+        window.showToast(message, type);
+    } else if (window.toast && typeof window.toast[type] === 'function') {
+        window.toast[type](message);
+    } else if (
+        typeof window.showNotification === 'function' &&
+        window.showNotification !== showChatNotification
+    ) {
         window.showNotification(type, message);
     } else {
-        alert(message);
+        console.log(`[${type}] ${message}`);
     }
 }
+

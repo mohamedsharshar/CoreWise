@@ -33,7 +33,7 @@
             wssPort: config.port || 8080,
             forceTLS: false,
             encrypted: false,
-            disableStats: true,
+            enableStats: false,
             enabledTransports: ['ws', 'wss'],
             authEndpoint: '/broadcasting/auth',
             auth: {

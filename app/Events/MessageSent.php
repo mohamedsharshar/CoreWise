@@ -34,12 +34,19 @@ class MessageSent implements ShouldBroadcast
             'user_id' => $this->message->user_id,
             'receiver_id' => $this->message->receiver_id,
             'message' => $this->message->message,
+            'attachment_url' => $this->message->attachment_url,
+            'attachment_name' => $this->message->attachment_name,
+            'attachment_type' => $this->message->attachment_type,
+            'attachment_size' => $this->message->formatted_size,
+            'is_image' => $this->message->isImage(),
+            'is_audio' => $this->message->isAudio(),
             'user' => [
                 'id' => $this->message->user->id,
                 'name' => $this->message->user->name,
                 'avatar' => $this->message->user->avatar_url ?? null,
             ],
             'created_at' => $this->message->created_at->format('Y-m-d H:i:s'),
+            'time' => $this->message->created_at->format('H:i'),
         ];
     }
 

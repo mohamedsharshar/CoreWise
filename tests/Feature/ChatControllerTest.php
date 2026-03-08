@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\ChatMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ChatControllerTest extends TestCase
@@ -129,5 +131,33 @@ class ChatControllerTest extends TestCase
         // user3 should not be able to mark as read
         $response = $this->actingAs($user3)->postJson("/dashboard/chat/mark-read/{$message->id}");
         $response->assertStatus(403);
+    }
+
+    public function test_user_can_send_voice_note_attachment(): void
+    {
+        Storage::fake('public');
+
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+        $voiceFile = UploadedFile::fake()->create('voice-note.webm', 256, 'audio/webm');
+
+        $response = $this->actingAs($sender)->post('/dashboard/chat/send', [
+            'receiver_id' => $receiver->id,
+            'message' => '',
+            'attachment' => $voiceFile,
+        ]);
+
+        $response->assertOk()->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('chat_messages', [
+            'user_id' => $sender->id,
+            'receiver_id' => $receiver->id,
+            'attachment_name' => 'voice-note.webm',
+        ]);
+
+        $chatMessage = ChatMessage::latest()->first();
+        $this->assertNotNull($chatMessage);
+        $this->assertStringStartsWith('audio/', $chatMessage->attachment_type ?? '');
+        Storage::disk('public')->assertExists($chatMessage->attachment_path);
     }
 }

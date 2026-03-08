@@ -146,7 +146,7 @@
                     <div class="relative">
                         <input type="file" 
                                id="file-input" 
-                               accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip,.rar"
+                               accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip,.rar,audio/*,.mp3,.wav,.ogg,.webm,.m4a,.aac"
                                onchange="handleFileSelect(this.files)"
                                class="hidden">
                         <button type="button"
@@ -156,11 +156,25 @@
                             <i class="fa-solid fa-paperclip text-lg"></i>
                         </button>
                     </div>
+
+                    {{-- Voice Record Button --}}
+                    <div class="relative">
+                        <button type="button"
+                                id="record-btn"
+                                class="w-11 h-11 flex items-center justify-center bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition shrink-0"
+                                title="Record voice note">
+                            <i id="record-icon" class="fa-solid fa-microphone text-lg"></i>
+                        </button>
+                    </div>
                     
                     {{-- Message Input Area with Send Button Inside --}}
                     <div class="flex-1 relative">
                         {{-- Selected Files Preview --}}
                         <div id="files-preview" class="hidden mb-2 flex flex-wrap gap-2"></div>
+                        <div id="recording-status" class="hidden mb-2 text-xs text-red-600 font-semibold">
+                            <i class="fa-solid fa-circle animate-pulse mr-1"></i>
+                            Recording...
+                        </div>
                         
                         <div class="relative">
                             <textarea id="message-input"
@@ -220,7 +234,11 @@
         loading: '{{ __('messages.loading') }}',
         search_users: '{{ __('messages.search_users') }}',
         type_message: '{{ __('messages.type_message') }}',
-        send: '{{ __('messages.send') }}'
+        send: '{{ __('messages.send') }}',
+        recording_not_supported: 'Voice recording is not supported in this browser',
+        recording_permission_denied: 'Microphone access was denied',
+        recording_started: 'Recording started',
+        recording_saved: 'Voice note added'
     };
 </script>
 

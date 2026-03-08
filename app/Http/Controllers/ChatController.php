@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ChatController extends Controller
 {
@@ -57,7 +57,7 @@ class ChatController extends Controller
                     'email' => $user->email,
                     'avatar' => $user->avatar_url ?? null,
                     'last_message' => $lastMessage ? [
-                        'message' => $lastMessage->message,
+                        'message' => $this->buildMessagePreview($lastMessage),
                         'created_at' => $lastMessage->created_at->diffForHumans(),
                     ] : null,
                     'unread_count' => $unreadCount,
@@ -98,6 +98,7 @@ class ChatController extends Controller
                 'attachment_type' => $message->attachment_type,
                 'attachment_size' => $message->formatted_size,
                 'is_image' => $message->isImage(),
+                'is_audio' => $message->isAudio(),
                 'user' => [
                     'id' => $message->user->id,
                     'name' => $message->user->name,
@@ -131,14 +132,14 @@ class ChatController extends Controller
         $request->validate([
             'receiver_id' => 'required|exists:users,id',
             'message' => 'nullable|string|max:5000',
-            'attachment' => 'nullable|file|max:10240|mimes:jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,zip,rar',
+            'attachment' => 'nullable|file|max:10240|mimes:jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,zip,rar,mp3,wav,m4a,ogg,webm,aac',
         ]);
 
         // Validate that either message or attachment is provided
         if (!$request->message && !$request->hasFile('attachment')) {
             return response()->json([
                 'success' => false,
-                'message' => 'يجب إرسال رسالة أو ملف',
+                'message' => 'Message or attachment is required',
             ], 422);
         }
 
@@ -153,7 +154,7 @@ class ChatController extends Controller
             $attachmentName = $file->getClientOriginalName();
             $attachmentType = $file->getMimeType();
             $attachmentSize = $file->getSize();
-            
+
             // Store file
             $attachmentPath = $file->store('chat_attachments', 'public');
         }
@@ -171,9 +172,14 @@ class ChatController extends Controller
         $message->load('user:id,name,avatar');
 
         // Create notification for receiver
-        $notificationMessage = $attachmentPath 
-            ? Auth::user()->name . ': ' . ($request->message ? \Illuminate\Support\Str::limit($request->message, 30) . ' 📎' : '📎 ' . $attachmentName)
-            : Auth::user()->name . ': ' . \Illuminate\Support\Str::limit($request->message, 50);
+        $isAudioAttachment = $attachmentType && str_starts_with($attachmentType, 'audio/');
+        $attachmentPreview = $isAudioAttachment ? '[Voice note]' : '[Attachment]';
+
+        $notificationMessage = $attachmentPath
+            ? Auth::user()->name . ': ' . ($request->message
+                ? Str::limit($request->message, 30) . ' ' . $attachmentPreview
+                : $attachmentPreview . ' ' . $attachmentName)
+            : Auth::user()->name . ': ' . Str::limit($request->message, 50);
 
         \App\Helpers\NotificationHelper::create(
             $request->receiver_id,
@@ -199,7 +205,7 @@ class ChatController extends Controller
         } catch (\Exception $e) {
             \Log::error('Broadcasting failed', [
                 'message_id' => $message->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
 
@@ -217,6 +223,7 @@ class ChatController extends Controller
                 'attachment_type' => $message->attachment_type,
                 'attachment_size' => $message->formatted_size,
                 'is_image' => $message->isImage(),
+                'is_audio' => $message->isAudio(),
                 'user' => [
                     'id' => $message->user->id,
                     'name' => $message->user->name,
@@ -260,5 +267,22 @@ class ChatController extends Controller
             'success' => true,
             'count' => $count,
         ]);
+    }
+
+    private function buildMessagePreview(ChatMessage $message): string
+    {
+        if (!empty($message->message)) {
+            return $message->message;
+        }
+
+        if ($message->isAudio()) {
+            return '[Voice note]';
+        }
+
+        if (!empty($message->attachment_name)) {
+            return '[Attachment] ' . $message->attachment_name;
+        }
+
+        return '';
     }
 }
