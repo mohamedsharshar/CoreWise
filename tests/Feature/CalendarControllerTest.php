@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Mail\MeetingScheduledMail;
 use App\Models\User;
 use App\Models\CalendarEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class CalendarControllerTest extends TestCase
@@ -122,5 +124,55 @@ class CalendarControllerTest extends TestCase
         $response = $this->actingAs($user)->delete("/dashboard/calendar/{$event->id}");
         $response->assertRedirect();
         $this->assertDatabaseMissing('calendar_events', ['id' => $event->id]);
+    }
+
+    public function test_meeting_creation_sends_email_to_attendees(): void
+    {
+        Mail::fake();
+
+        $creator = User::factory()->create();
+        $attendee = User::factory()->create();
+
+        $response = $this->actingAs($creator)->post('/dashboard/calendar', [
+            'title' => 'Weekly Sync',
+            'type' => 'MEETING',
+            'date' => now()->addDay()->format('Y-m-d'),
+            'start_time' => '10:00',
+            'end_time' => '11:00',
+            'color' => 'blue',
+            'attendees' => [$attendee->id],
+        ]);
+
+        $response->assertRedirect();
+
+        Mail::assertSent(MeetingScheduledMail::class, function (MeetingScheduledMail $mail) use ($attendee) {
+            return $mail->hasTo($attendee->email);
+        });
+
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $attendee->id,
+            'type' => 'info',
+        ]);
+    }
+
+    public function test_non_meeting_event_does_not_send_meeting_email(): void
+    {
+        Mail::fake();
+
+        $creator = User::factory()->create();
+        $attendee = User::factory()->create();
+
+        $response = $this->actingAs($creator)->post('/dashboard/calendar', [
+            'title' => 'Task Planning',
+            'type' => 'TASK',
+            'date' => now()->addDay()->format('Y-m-d'),
+            'start_time' => '10:00',
+            'end_time' => '11:00',
+            'color' => 'blue',
+            'attendees' => [$attendee->id],
+        ]);
+
+        $response->assertRedirect();
+        Mail::assertNothingSent();
     }
 }

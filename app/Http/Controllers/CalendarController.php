@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\NotificationHelper;
+use App\Mail\MeetingScheduledMail;
 use App\Models\CalendarEvent;
 use App\Models\User;
-use App\Helpers\NotificationHelper;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class CalendarController extends Controller
 {
@@ -28,27 +33,27 @@ class CalendarController extends Controller
         // Build query based on user role
         if ($user->hasRole(['hr', 'admin'])) {
             // HR/Admin can see all events in their company
-            $query = CalendarEvent::whereHas('creator', function($q) use ($user) {
-                    $q->where('company_id', $user->company_id);
-                })
+            $query = CalendarEvent::whereHas('creator', function ($q) use ($user) {
+                $q->where('company_id', $user->company_id);
+            })
                 ->whereBetween('date', [$startOfMonth->format('Y-m-d'), $endOfMonth->format('Y-m-d')]);
         } else {
             // Regular employees see their own events + HR events + events they're invited to
-            $query = CalendarEvent::where(function($q) use ($user) {
-                    // Show events created by user
-                    $q->where('created_by', $user->id)
-                      // Show events where user is attendee
-                      ->orWhereHas('attendees', function($subQ) use ($user) {
-                          $subQ->where('user_id', $user->id);
-                      })
-                      // Show events created by HR/Admin in the same company
-                      ->orWhereHas('creator', function($subQ) use ($user) {
-                          $subQ->where('company_id', $user->company_id)
-                               ->whereHas('roles', function($roleQ) {
-                                   $roleQ->whereIn('name', ['hr', 'admin']);
-                               });
-                      });
-                })
+            $query = CalendarEvent::where(function ($q) use ($user) {
+                // Show events created by user
+                $q->where('created_by', $user->id)
+                    // Show events where user is attendee
+                    ->orWhereHas('attendees', function ($subQ) use ($user) {
+                        $subQ->where('user_id', $user->id);
+                    })
+                    // Show events created by HR/Admin in the same company
+                    ->orWhereHas('creator', function ($subQ) use ($user) {
+                        $subQ->where('company_id', $user->company_id)
+                            ->whereHas('roles', function ($roleQ) {
+                                $roleQ->whereIn('name', ['hr', 'admin']);
+                            });
+                    });
+            })
                 ->whereBetween('date', [$startOfMonth->format('Y-m-d'), $endOfMonth->format('Y-m-d')]);
         }
 
@@ -63,7 +68,7 @@ class CalendarController extends Controller
             ->get();
 
         // Group events by date
-        $eventsByDate = $events->groupBy(function($event) {
+        $eventsByDate = $events->groupBy(function ($event) {
             return $event->date->format('Y-m-d');
         });
 
@@ -191,7 +196,7 @@ class CalendarController extends Controller
             ->orderBy('start_time', 'desc')
             ->get();
 
-        $eventsByDate = $events->groupBy(function($event) {
+        $eventsByDate = $events->groupBy(function ($event) {
             return $event->date->format('Y-m-d');
         });
 
@@ -233,41 +238,35 @@ class CalendarController extends Controller
     }
 
     /**
-     * Send notifications to relevant users about calendar event
+     * Send notifications to relevant users about calendar event.
      */
-    private function sendEventNotifications(CalendarEvent $event, string $action = 'created')
+    private function sendEventNotifications(CalendarEvent $event, string $action = 'created'): void
     {
+        $event->loadMissing(['creator', 'attendees']);
+
         $creator = $event->creator;
-        $eventDate = Carbon::parse($event->date)->format('Y-m-d');
-        $eventTime = Carbon::parse($event->start_time)->format('H:i');
-        
-        $actionText = $action === 'created' ? 'أنشأ' : 'حدّث';
-        $title = "اجتماع جديد: {$event->title}";
-        $message = "{$creator->name} {$actionText} اجتماع في {$eventDate} الساعة {$eventTime}";
-        $link = route('dashboard.calendar', ['date' => $event->date]);
 
-        // Get users who should receive notification
-        $notifyUsers = collect();
-
-        // If creator is HR/Admin, notify all employees in company
-        if ($creator->hasRole(['hr', 'admin'])) {
-            $notifyUsers = User::where('company_id', $creator->company_id)
-                ->where('id', '!=', $creator->id)
-                ->get();
-        } else {
-            // If regular employee, notify HR/Admin in company
-            $notifyUsers = User::where('company_id', $creator->company_id)
-                ->whereHas('roles', function($q) {
-                    $q->whereIn('name', ['hr', 'admin']);
-                })
-                ->get();
-            
-            // Also notify attendees
-            $attendees = $event->attendees()->where('user_id', '!=', $creator->id)->get();
-            $notifyUsers = $notifyUsers->merge($attendees)->unique('id');
+        if (!$creator) {
+            return;
         }
 
-        // Send notifications
+        $eventDate = Carbon::parse($event->date)->format('Y-m-d');
+        $eventTime = Carbon::parse($event->start_time)->format('H:i');
+        $isCreated = $action === 'created';
+
+        $title = $isCreated
+            ? "New calendar event: {$event->title}"
+            : "Calendar event updated: {$event->title}";
+
+        $message = $isCreated
+            ? "{$creator->name} created an event on {$eventDate} at {$eventTime}"
+            : "{$creator->name} updated an event on {$eventDate} at {$eventTime}";
+
+        $link = route('dashboard.calendar', ['date' => $eventDate]);
+
+        $notifyUsers = $this->getUsersToNotify($event, $creator);
+
+        // In-app notifications
         foreach ($notifyUsers as $user) {
             NotificationHelper::info(
                 $user->id,
@@ -276,5 +275,71 @@ class CalendarController extends Controller
                 $link
             );
         }
+
+        // Email only for newly created meetings.
+        if ($isCreated && $this->isMeetingEvent($event)) {
+            $this->sendMeetingEmails($event, $creator, $notifyUsers, $link);
+        }
+    }
+
+    private function getUsersToNotify(CalendarEvent $event, User $creator): Collection
+    {
+        if ($creator->hasRole(['hr', 'admin'])) {
+            return User::where('company_id', $creator->company_id)
+                ->where('id', '!=', $creator->id)
+                ->get();
+        }
+
+        $notifyUsers = User::where('company_id', $creator->company_id)
+            ->whereHas('roles', function ($q) {
+                $q->whereIn('name', ['hr', 'admin']);
+            })
+            ->get();
+
+        $attendees = $event->attendees()
+            ->where('user_id', '!=', $creator->id)
+            ->get();
+
+        return $notifyUsers
+            ->merge($attendees)
+            ->unique('id')
+            ->values();
+    }
+
+    private function sendMeetingEmails(
+        CalendarEvent $event,
+        User $creator,
+        Collection $notifyUsers,
+        string $link
+    ): void {
+        $recipients = $notifyUsers
+            ->filter(fn (User $user) => !empty($user->email))
+            ->unique('id')
+            ->values();
+
+        foreach ($recipients as $user) {
+            try {
+                Mail::to($user->email)->send(
+                    new MeetingScheduledMail(
+                        event: $event,
+                        creator: $creator,
+                        calendarLink: $link,
+                        recipient: $user
+                    )
+                );
+            } catch (Throwable $exception) {
+                Log::warning('Failed to send meeting notification email.', [
+                    'event_id' => $event->id,
+                    'recipient_user_id' => $user->id,
+                    'recipient_email' => $user->email,
+                    'error' => $exception->getMessage(),
+                ]);
+            }
+        }
+    }
+
+    private function isMeetingEvent(CalendarEvent $event): bool
+    {
+        return strtoupper((string) $event->type) === 'MEETING';
     }
 }
