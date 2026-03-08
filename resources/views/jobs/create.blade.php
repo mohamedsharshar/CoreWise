@@ -101,10 +101,10 @@
                     </label>
                     <select id="priority" name="priority" required
                             class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition">
-                        <option value="low">🟢 {{ __('tasks.low') }}</option>
-                        <option value="medium" selected>🟡 {{ __('tasks.medium') }}</option>
-                        <option value="high">🟠 {{ __('tasks.high') }}</option>
-                        <option value="urgent">🔴 {{ __('tasks.urgent') }}</option>
+                        <option value="low">{{ __('tasks.low') }}</option>
+                        <option value="medium" selected>{{ __('tasks.medium') }}</option>
+                        <option value="high">{{ __('tasks.high') }}</option>
+                        <option value="urgent">{{ __('tasks.urgent') }}</option>
                     </select>
                     @error('priority')
                         <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
@@ -310,3 +310,4 @@ function removeSubtask(id) {
 </script>
 @endpush
 @endsection
+

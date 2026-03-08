@@ -27,7 +27,7 @@ return [
     'register_title' => 'التسجيل - HR Genie',
     'welcome_new' => 'مرحباً بك في HR Genie!',
     'register_subtitle' => 'الوصول إلى أدوات الموارد البشرية والمساعد الذكي في مكان واحد',
-    'welcome_user' => 'مرحباً :name! 👋',
+    'welcome_user' => 'مرحباً :name!',
     'happy_to_have_you' => 'سعداء بوجودك معنا في HR Genie',
     'first_name' => 'الاسم الأول',
     'first_name_placeholder' => 'الاسم الأول',

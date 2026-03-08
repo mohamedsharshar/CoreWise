@@ -2,6 +2,14 @@
 // This file initializes Laravel Echo with Pusher for real-time broadcasting
 
 (function() {
+    const ECHO_DEBUG = window.ECHO_DEBUG === true;
+
+    function debug(...args) {
+        if (ECHO_DEBUG) {
+            console.debug(...args);
+        }
+    }
+
     // Check if Pusher is loaded
     if (typeof Pusher === 'undefined') {
         console.error('Pusher library not loaded. Please include Pusher JS before this script.');
@@ -17,10 +25,11 @@
     // Get configuration from window object (set in blade template)
     const config = window.echoConfig || {};
 
-    console.log('Echo Config:', config);
+    debug('Echo config:', config);
 
     // Set Pusher globally
     window.Pusher = Pusher;
+    Pusher.logToConsole = ECHO_DEBUG;
 
     // Initialize Echo
     window.Echo = new Echo({
@@ -31,7 +40,7 @@
         wssPort: config.port || 8080,
         forceTLS: config.scheme === 'https',
         encrypted: false,
-        disableStats: true,
+        enableStats: false,
         enabledTransports: ['ws', 'wss'],
         authEndpoint: '/broadcasting/auth',
         auth: {
@@ -45,6 +54,6 @@
         wsPath: '',
     });
 
-    console.log('Laravel Echo initialized successfully');
-    console.log('Echo instance:', window.Echo);
+    debug('Laravel Echo initialized successfully');
+    debug('Echo instance:', window.Echo);
 })();

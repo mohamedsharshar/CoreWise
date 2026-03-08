@@ -7,6 +7,13 @@ let mediaRecorder = null;
 let recordingChunks = [];
 let recordingStream = null;
 let isRecording = false;
+const CHAT_DEBUG = window.CHAT_DEBUG === true;
+
+function debugLog(...args) {
+    if (CHAT_DEBUG) {
+        console.debug(...args);
+    }
+}
 
 // Initialize chat when page loads
 document.addEventListener('DOMContentLoaded', function() {
@@ -26,54 +33,54 @@ function setupEchoListeners() {
         return;
     }
 
-    console.log('Setting up Echo listeners...');
+    debugLog('Setting up Echo listeners...');
 
     // Join presence channel
     const chatChannel = window.Echo.join('chat')
         .here((users) => {
-            console.log('Users currently in chat:', users);
+            debugLog('Users currently in chat:', users);
             updateOnlineStatus(users);
         })
         .joining((user) => {
-            console.log('User joined:', user.name);
+            debugLog('User joined:', user.name);
             updateUserOnlineStatus(user.id, true);
         })
         .leaving((user) => {
-            console.log('User left:', user.name);
+            debugLog('User left:', user.name);
             updateUserOnlineStatus(user.id, false);
         })
         .error((error) => {
             console.error('Error joining chat channel:', error);
         });
 
-    console.log('Chat channel:', chatChannel);
+    debugLog('Chat channel:', chatChannel);
 
     // Listen for new messages on private channel
     const userId = window.currentUserId;
-    console.log('Subscribing to private channel for user:', userId);
+    debugLog('Subscribing to private channel for user:', userId);
     
     const privateChannel = window.Echo.private(`chat.${userId}`)
         .listen('.message.sent', (e) => {
-            console.log('✅ New message received via Echo:', e);
+            debugLog('New message received via Echo:', e);
             handleNewMessage(e);
         })
         .listenForWhisper('typing', (e) => {
-            console.log('User is typing:', e);
+            debugLog('User is typing:', e);
         })
         .error((error) => {
-            console.error('❌ Error on private channel:', error);
+            console.error('Error on private channel:', error);
         });
 
-    console.log('Private channel:', privateChannel);
+    debugLog('Private channel:', privateChannel);
     
     // Also listen without the dot prefix (fallback)
     window.Echo.private(`chat.${userId}`)
         .listen('message.sent', (e) => {
-            console.log('✅ New message received (no dot):', e);
+            debugLog('New message received (no dot):', e);
             handleNewMessage(e);
         });
     
-    console.log('Echo listeners setup complete');
+    debugLog('Echo listeners setup complete');
 }
 
 // Setup event listeners
@@ -677,7 +684,7 @@ function formatFileSize(bytes) {
 
 // Handle new incoming message
 function handleNewMessage(data) {
-    console.log('New message via Echo:', data);
+    debugLog('New message via Echo:', data);
     
     // Show toast notification
     showChatToast(data);
@@ -938,9 +945,9 @@ function playNotificationSound() {
     try {
         const audio = new Audio('/sounds/notification.mp3');
         audio.volume = 0.5;
-        audio.play().catch(e => console.log('Could not play sound:', e));
+        audio.play().catch(() => {});
     } catch (e) {
-        console.log('Error playing sound:', e);
+        debugLog('Error playing notification sound:', e);
     }
 }
 
@@ -964,7 +971,7 @@ function showChatNotification(type, message) {
     ) {
         window.showNotification(type, message);
     } else {
-        console.log(`[${type}] ${message}`);
+        debugLog(`[${type}] ${message}`);
     }
 }
 

@@ -101,10 +101,10 @@
                     </label>
                     <select id="priority" name="priority" required
                             class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
-                        <option value="low" {{ $task->priority == 'low' ? 'selected' : '' }}>🟢 منخفضة</option>
-                        <option value="medium" {{ $task->priority == 'medium' ? 'selected' : '' }}>🟡 متوسطة</option>
-                        <option value="high" {{ $task->priority == 'high' ? 'selected' : '' }}>🟠 عالية</option>
-                        <option value="urgent" {{ $task->priority == 'urgent' ? 'selected' : '' }}>🔴 عاجلة</option>
+                        <option value="low" {{ $task->priority == 'low' ? 'selected' : '' }}>منخفضة</option>
+                        <option value="medium" {{ $task->priority == 'medium' ? 'selected' : '' }}>متوسطة</option>
+                        <option value="high" {{ $task->priority == 'high' ? 'selected' : '' }}>عالية</option>
+                        <option value="urgent" {{ $task->priority == 'urgent' ? 'selected' : '' }}>عاجلة</option>
                     </select>
                     @error('priority')
                         <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
@@ -263,3 +263,4 @@
     </div>
 </div>
 @endsection
+

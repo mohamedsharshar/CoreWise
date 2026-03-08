@@ -1,30 +1,30 @@
-// Laravel Echo Setup for Reverb (Optimized)
-(function() {
-    // Check if Pusher is loaded
+// Laravel Echo Setup for Reverb
+(function () {
+    const ECHO_DEBUG = window.ECHO_DEBUG === true;
+
+    const debug = (...args) => {
+        if (ECHO_DEBUG) {
+            console.debug(...args);
+        }
+    };
+
     if (typeof Pusher === 'undefined') {
-        console.error('❌ Pusher library not loaded');
+        console.error('Pusher library not loaded');
         return;
     }
 
-    // Check if Echo is loaded
     if (typeof Echo === 'undefined') {
-        console.error('❌ Laravel Echo library not loaded');
+        console.error('Laravel Echo library not loaded');
         return;
     }
 
-    // Get configuration
     const config = window.echoConfig || {};
-    
-    console.log('🔧 Echo Config:', config);
-
-    // Set Pusher globally
     window.Pusher = Pusher;
+    Pusher.logToConsole = ECHO_DEBUG;
 
-    // Enable Pusher logging for debugging
-    Pusher.logToConsole = true;
+    debug('Echo config:', config);
 
     try {
-        // Initialize Echo with Reverb
         window.Echo = new Echo({
             broadcaster: 'reverb',
             key: config.key,
@@ -39,49 +39,41 @@
             auth: {
                 headers: {
                     'X-CSRF-TOKEN': config.csrfToken,
-                    'Accept': 'application/json',
-                }
-            }
+                    Accept: 'application/json',
+                },
+            },
         });
 
-        console.log('✅ Laravel Echo initialized successfully');
-        console.log('📡 Echo instance:', window.Echo);
+        debug('Laravel Echo initialized');
 
-        // Listen for connection events
         if (window.Echo.connector && window.Echo.connector.pusher) {
             const pusher = window.Echo.connector.pusher;
-            
-            pusher.connection.bind('connecting', () => {
-                console.log('🔄 Connecting to Reverb...');
-            });
 
             pusher.connection.bind('connected', () => {
-                console.log('✅ Connected to Reverb!');
-                console.log('📡 Socket ID:', pusher.connection.socket_id);
+                debug('Connected to Reverb. Socket ID:', pusher.connection.socket_id);
             });
 
             pusher.connection.bind('unavailable', () => {
-                console.error('❌ Reverb unavailable');
+                console.error('Reverb unavailable');
             });
 
             pusher.connection.bind('failed', () => {
-                console.error('❌ Connection failed');
+                console.error('Reverb connection failed');
             });
 
             pusher.connection.bind('disconnected', () => {
-                console.warn('⚠️ Disconnected from Reverb');
+                debug('Disconnected from Reverb');
             });
 
             pusher.connection.bind('error', (error) => {
-                console.error('❌ Connection error:', error);
+                console.error('Reverb connection error:', error);
             });
 
             pusher.connection.bind('state_change', (states) => {
-                console.log('🔄 Connection state changed:', states.previous, '→', states.current);
+                debug('Reverb state:', states.previous, '->', states.current);
             });
         }
-
     } catch (error) {
-        console.error('❌ Failed to initialize Echo:', error);
+        console.error('Failed to initialize Echo:', error);
     }
 })();

@@ -218,6 +218,8 @@
     
     window.currentUserId = {{ Auth::id() }};
     window.csrfToken = '{{ csrf_token() }}';
+    window.ECHO_DEBUG = false;
+    window.CHAT_DEBUG = false;
     
     window.routes = {
         chatUsers: '{{ route('dashboard.chat.users') }}',
@@ -243,8 +245,8 @@
 </script>
 
 {{-- Load Echo Setup --}}
-<script src="{{ asset('js/echo-reverb.js') }}"></script>
+<script src="{{ asset('js/echo-reverb.js') }}?v={{ @filemtime(public_path('js/echo-reverb.js')) ?: time() }}"></script>
 
 {{-- Load Chat JS --}}
-<script src="{{ asset('js/chat.js') }}"></script>
+<script src="{{ asset('js/chat.js') }}?v={{ @filemtime(public_path('js/chat.js')) ?: time() }}"></script>
 @endpush

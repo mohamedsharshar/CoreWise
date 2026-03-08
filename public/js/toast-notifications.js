@@ -1,12 +1,19 @@
 // Toast Notification System
 class ToastNotification {
     constructor() {
+        this.debugEnabled = window.TOAST_DEBUG === true;
         this.container = null;
         // Wait for DOM to be ready
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => this.init());
         } else {
             this.init();
+        }
+    }
+
+    debug(...args) {
+        if (this.debugEnabled) {
+            console.debug(...args);
         }
     }
 
@@ -140,10 +147,10 @@ class ToastNotification {
             const audio = new Audio('/sounds/notification.mp3');
             audio.volume = 0.5;
             audio.play().catch(e => {
-                console.log('Could not play notification sound:', e);
+                this.debug('Could not play notification sound:', e);
             });
         } catch (e) {
-            console.log('Error playing sound:', e);
+            this.debug('Error playing sound:', e);
         }
     }
 

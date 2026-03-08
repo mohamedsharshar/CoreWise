@@ -111,7 +111,7 @@
             </p>
             
             <div class="warning">
-                <strong>⚠️ تحذير أمني:</strong><br>
+                <strong>تحذير أمني:</strong><br>
                 لا تشارك هذا الكود مع أي شخص. فريق HR Genie لن يطلب منك هذا الكود أبداً.
             </div>
             
@@ -129,3 +129,4 @@
     </div>
 </body>
 </html>
+

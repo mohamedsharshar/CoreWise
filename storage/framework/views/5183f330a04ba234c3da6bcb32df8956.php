@@ -216,6 +216,8 @@
     
     window.currentUserId = <?php echo e(Auth::id()); ?>;
     window.csrfToken = '<?php echo e(csrf_token()); ?>';
+    window.ECHO_DEBUG = false;
+    window.CHAT_DEBUG = false;
     
     window.routes = {
         chatUsers: '<?php echo e(route('dashboard.chat.users')); ?>',
@@ -241,10 +243,10 @@
 </script>
 
 
-<script src="<?php echo e(asset('js/echo-reverb.js')); ?>"></script>
+<script src="<?php echo e(asset('js/echo-reverb.js')); ?>?v=<?php echo e(@filemtime(public_path('js/echo-reverb.js')) ?: time()); ?>"></script>
 
 
-<script src="<?php echo e(asset('js/chat.js')); ?>"></script>
+<script src="<?php echo e(asset('js/chat.js')); ?>?v=<?php echo e(@filemtime(public_path('js/chat.js')) ?: time()); ?>"></script>
 <?php $__env->stopPush(); ?>
 
 <?php echo $__env->make('layouts.dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/chat/index.blade.php ENDPATH**/ ?>

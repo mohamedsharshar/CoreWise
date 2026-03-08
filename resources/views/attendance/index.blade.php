@@ -95,28 +95,28 @@
             
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="text-center p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl border-2 border-green-200 hover:shadow-md transition">
-                    <div class="text-3xl mb-2">🏝️</div>
+                    <div class="text-3xl mb-2"><i class="fa-solid fa-umbrella-beach text-green-600"></i></div>
                     <p class="text-xs text-gray-600 mb-2 font-semibold">{{ __('dashboard.annual_leave') }}</p>
                     <p class="text-2xl font-bold text-green-700">{{ number_format($leaveBalance->getRemaining('annual'), 1) }}</p>
                     <p class="text-xs text-gray-500 mt-1">/{{ number_format($leaveBalance->annual_leave, 1) }} {{ __('dashboard.day') }}</p>
                 </div>
                 
                 <div class="text-center p-4 bg-gradient-to-br from-red-50 to-pink-50 rounded-xl border-2 border-red-200 hover:shadow-md transition">
-                    <div class="text-3xl mb-2">🤒</div>
+                    <div class="text-3xl mb-2"><i class="fa-solid fa-notes-medical text-red-600"></i></div>
                     <p class="text-xs text-gray-600 mb-2 font-semibold">{{ __('dashboard.sick_leave') }}</p>
                     <p class="text-2xl font-bold text-red-700">{{ number_format($leaveBalance->getRemaining('sick'), 1) }}</p>
                     <p class="text-xs text-gray-500 mt-1">/{{ number_format($leaveBalance->sick_leave, 1) }} {{ __('dashboard.day') }}</p>
                 </div>
                 
                 <div class="text-center p-4 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl border-2 border-blue-200 hover:shadow-md transition">
-                    <div class="text-3xl mb-2">🏠</div>
+                    <div class="text-3xl mb-2"><i class="fa-solid fa-house text-blue-600"></i></div>
                     <p class="text-xs text-gray-600 mb-2 font-semibold">{{ __('dashboard.personal_leave') }}</p>
                     <p class="text-2xl font-bold text-blue-700">{{ number_format($leaveBalance->getRemaining('personal'), 1) }}</p>
                     <p class="text-xs text-gray-500 mt-1">/{{ number_format($leaveBalance->personal_leave, 1) }} {{ __('dashboard.day') }}</p>
                 </div>
                 
                 <div class="text-center p-4 bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl border-2 border-purple-200 hover:shadow-md transition">
-                    <div class="text-3xl mb-2">✈️</div>
+                    <div class="text-3xl mb-2"><i class="fa-solid fa-plane-departure text-purple-600"></i></div>
                     <p class="text-xs text-gray-600 mb-2 font-semibold">{{ __('dashboard.travel_hours') }}</p>
                     <p class="text-2xl font-bold text-purple-700">{{ number_format($leaveBalance->getRemaining('travel'), 1) }}</p>
                     <p class="text-xs text-gray-500 mt-1">/{{ number_format($leaveBalance->travel_allowance, 1) }} {{ __('dashboard.day') }}</p>
@@ -397,10 +397,10 @@
                     </label>
                     <select name="leave_type" id="leave_type" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
                         <option value="">{{ __('attendance.select_leave_type') }}</option>
-                        <option value="annual">🏝️ {{ __('dashboard.annual_leave') }} ({{ number_format($leaveBalance->getRemaining('annual'), 1) }} {{ __('dashboard.day') }})</option>
-                        <option value="sick">🤒 {{ __('dashboard.sick_leave') }} ({{ number_format($leaveBalance->getRemaining('sick'), 1) }} {{ __('dashboard.day') }})</option>
-                        <option value="personal">🏠 {{ __('dashboard.personal_leave') }} ({{ number_format($leaveBalance->getRemaining('personal'), 1) }} {{ __('dashboard.day') }})</option>
-                        <option value="travel">✈️ {{ __('dashboard.travel_hours') }} ({{ number_format($leaveBalance->getRemaining('travel'), 1) }} {{ __('dashboard.day') }})</option>
+                        <option value="annual">{{ __('dashboard.annual_leave') }} ({{ number_format($leaveBalance->getRemaining('annual'), 1) }} {{ __('dashboard.day') }})</option>
+                        <option value="sick">{{ __('dashboard.sick_leave') }} ({{ number_format($leaveBalance->getRemaining('sick'), 1) }} {{ __('dashboard.day') }})</option>
+                        <option value="personal">{{ __('dashboard.personal_leave') }} ({{ number_format($leaveBalance->getRemaining('personal'), 1) }} {{ __('dashboard.day') }})</option>
+                        <option value="travel">{{ __('dashboard.travel_hours') }} ({{ number_format($leaveBalance->getRemaining('travel'), 1) }} {{ __('dashboard.day') }})</option>
                     </select>
                 </div>
 
@@ -585,7 +585,7 @@ document.addEventListener('DOMContentLoaded', function() {
         attachmentInput.addEventListener('change', function() {
             const fileName = document.getElementById('file-name');
             if (this.files.length > 0) {
-                fileName.textContent = '📎 ' + this.files[0].name;
+                fileName.textContent = 'Attachment: ' + this.files[0].name;
                 fileName.classList.remove('hidden');
             } else {
                 fileName.classList.add('hidden');
@@ -699,3 +699,4 @@ document.addEventListener('keydown', function(e) {
 });
 </script>
 @endpush
+

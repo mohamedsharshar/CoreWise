@@ -132,7 +132,7 @@
                 <div class="flex items-start gap-2">
                     <i class="fa-solid fa-triangle-exclamation text-[#00838f] mt-1"></i>
                     <div class="text-xs text-[#006064]">
-                        <p class="font-bold mb-1">⚠️ تحذير أمني</p>
+                        <p class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation ml-1"></i> ����� ����</p>
                         <p>جميع محاولات الدخول يتم تسجيلها ومراقبتها. الوصول غير المصرح به يعتبر انتهاكاً أمنياً.</p>
                     </div>
                 </div>
@@ -297,3 +297,4 @@
 
 </body>
 </html>
+

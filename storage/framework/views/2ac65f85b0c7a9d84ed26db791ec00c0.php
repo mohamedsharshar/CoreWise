@@ -436,7 +436,7 @@ if (isset($__slots)) unset($__slots);
                             });
                         }
 
-                        console.log('CSRF token refreshed at ' + new Date().toLocaleTimeString());
+                        // Token refreshed silently to avoid noisy console output.
                     }
                 })
                 .catch(error => {
@@ -576,6 +576,7 @@ if (isset($__slots)) unset($__slots);
             }
 
             window.Pusher = Pusher;
+            window.Pusher.logToConsole = false;
 
             try {
                 var realEcho = new Echo({
@@ -586,7 +587,7 @@ if (isset($__slots)) unset($__slots);
                     wssPort: reverbPort,
                     forceTLS: reverbScheme === 'https',
                     encrypted: false,
-                    disableStats: true,
+                    enableStats: false,
                     enabledTransports: ['ws', 'wss'],
                     authEndpoint: '/broadcasting/auth',
                     auth: {
@@ -653,4 +654,5 @@ if (isset($__slots)) unset($__slots);
     <?php echo $__env->yieldPushContent('scripts'); ?>
 </body>
 
-</html><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/layouts/dashboard.blade.php ENDPATH**/ ?>
+</html>
+<?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/layouts/dashboard.blade.php ENDPATH**/ ?>

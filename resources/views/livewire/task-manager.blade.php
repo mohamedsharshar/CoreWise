@@ -115,10 +115,10 @@
                             <select wire:model.live="filterPriority"
                                 class="bg-white border border-gray-200 text-gray-600 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-[#00838f] shadow-sm min-w-[100px]">
                                 <option value="all">{{ __('tasks.all') }}</option>
-                                <option value="urgent">🔴 {{ __('tasks.urgent') }}</option>
-                                <option value="high">🟠 {{ __('tasks.high') }}</option>
-                                <option value="medium">🟡 {{ __('tasks.medium') }}</option>
-                                <option value="low">🟢 {{ __('tasks.low') }}</option>
+                                <option value="urgent">{{ __('tasks.urgent') }}</option>
+                                <option value="high">{{ __('tasks.high') }}</option>
+                                <option value="medium">{{ __('tasks.medium') }}</option>
+                                <option value="low">{{ __('tasks.low') }}</option>
                             </select>
                         </div>
 
@@ -998,10 +998,10 @@
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.priority') }} <span class="text-red-500">*</span></label>
                         <select wire:model="taskPriority" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]">
-                            <option value="low">🟢 {{ __('tasks.low') }}</option>
-                            <option value="medium">🟡 {{ __('tasks.medium') }}</option>
-                            <option value="high">🟠 {{ __('tasks.high') }}</option>
-                            <option value="urgent">🔴 {{ __('tasks.urgent') }}</option>
+                            <option value="low">{{ __('tasks.low') }}</option>
+                            <option value="medium">{{ __('tasks.medium') }}</option>
+                            <option value="high">{{ __('tasks.high') }}</option>
+                            <option value="urgent">{{ __('tasks.urgent') }}</option>
                         </select>
                         @error('taskPriority') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                     </div>
@@ -1128,10 +1128,10 @@
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('tasks.priority') }} <span class="text-red-500">*</span></label>
                         <select wire:model="taskPriority" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0A6270]">
-                            <option value="low">🟢 {{ __('tasks.low') }}</option>
-                            <option value="medium">🟡 {{ __('tasks.medium') }}</option>
-                            <option value="high">🟠 {{ __('tasks.high') }}</option>
-                            <option value="urgent">🔴 {{ __('tasks.urgent') }}</option>
+                            <option value="low">{{ __('tasks.low') }}</option>
+                            <option value="medium">{{ __('tasks.medium') }}</option>
+                            <option value="high">{{ __('tasks.high') }}</option>
+                            <option value="urgent">{{ __('tasks.urgent') }}</option>
                         </select>
                         @error('taskPriority') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                     </div>

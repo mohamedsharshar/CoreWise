@@ -27,7 +27,7 @@ return [
     'register_title' => 'Register - HR Genie',
     'welcome_new' => 'Welcome to HR Genie!',
     'register_subtitle' => 'Access HR tools and AI assistant in one place',
-    'welcome_user' => 'Hello :name! 👋',
+    'welcome_user' => 'Hello :name!',
     'happy_to_have_you' => 'We\'re happy to have you at HR Genie',
     'first_name' => 'First Name',
     'first_name_placeholder' => 'First Name',

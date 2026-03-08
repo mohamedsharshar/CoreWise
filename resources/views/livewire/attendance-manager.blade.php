@@ -1,4 +1,4 @@
-<div>
+﻿<div>
     {{-- Flash Messages --}}
     @if (session()->has('success'))
         <div class="mb-4 bg-green-50 border-2 border-green-200 text-green-800 px-6 py-4 rounded-xl flex items-center gap-3 animate-fade-in">
@@ -235,8 +235,8 @@
                             <div class="flex-1">
                                 <p class="text-amber-800 font-semibold mb-2">{{ __('attendance.cancel_checkout_info_title') }}</p>
                                 <ul class="text-sm text-amber-700 space-y-1">
-                                    <li>• {{ __('attendance.cancel_checkout_info_1') }}</li>
-                                    <li>• {{ __('attendance.cancel_checkout_info_2') }}</li>
+                                    <li><i class="fa-solid fa-circle text-[6px] me-2"></i>{{ __('attendance.cancel_checkout_info_1') }}</li>
+                                    <li><i class="fa-solid fa-circle text-[6px] me-2"></i>{{ __('attendance.cancel_checkout_info_2') }}</li>
                                 </ul>
                             </div>
                         </div>
@@ -337,7 +337,7 @@
                             }
                         }
                     }).catch(err => {
-                        console.info('Could not update logged time');
+                        attendanceDebug('Could not update logged time');
                     });
                 }, 30000);
             }
@@ -361,11 +361,18 @@
         let userLocation = null;
         let gpsRetryCount = 0;
         const GPS_MAX_RETRIES = 2;
+        const ATTENDANCE_DEBUG = window.ATTENDANCE_DEBUG === true;
+
+        function attendanceDebug(...args) {
+            if (ATTENDANCE_DEBUG) {
+                console.debug(...args);
+            }
+        }
 
         // Request location - tries cached first, then high accuracy
         function requestLocation(highAccuracy = false) {
             if (!navigator.geolocation) {
-                console.info('ℹ Geolocation API not supported');
+                attendanceDebug('Geolocation API not supported');
                 return Promise.resolve(null);
             }
 
@@ -378,22 +385,22 @@
                             accuracy: position.coords.accuracy
                         };
                         gpsRetryCount = 0;
-                        console.log('✓ GPS Location obtained (accuracy: ' + Math.round(position.coords.accuracy) + 'm):', userLocation);
+                        attendanceDebug('GPS location obtained (accuracy: ' + Math.round(position.coords.accuracy) + 'm):', userLocation);
                         resolve(userLocation);
                     },
                     function(error) {
-                        console.info('ℹ GPS attempt failed:', error.message, '(code: ' + error.code + ')');
+                        attendanceDebug('GPS attempt failed:', error.message, '(code: ' + error.code + ')');
 
                         // Retry with different settings
                         if (gpsRetryCount < GPS_MAX_RETRIES) {
                             gpsRetryCount++;
-                            console.info('ℹ Retrying GPS... (attempt ' + (gpsRetryCount + 1) + ')');
+                            attendanceDebug('Retrying GPS... (attempt ' + (gpsRetryCount + 1) + ')');
                             // Toggle accuracy mode on retry
                             requestLocation(!highAccuracy).then(resolve);
                             return;
                         }
 
-                        console.info('ℹ GPS not available after retries');
+                        attendanceDebug('GPS not available after retries');
                         resolve(null);
                     },
                     {
@@ -418,39 +425,39 @@
                 const action = wireClick.getAttribute('wire:click');
                 
                 if (action === 'checkIn') {
-                    console.log('Intercepting checkIn call');
+                    attendanceDebug('Intercepting checkIn call');
                     e.preventDefault();
                     e.stopPropagation();
                     
                     // Get fresh GPS if not available
                     if (!userLocation) {
-                        console.info('ℹ Requesting GPS for check-in...');
+                        attendanceDebug('Requesting GPS for check-in...');
                         await requestLocation(true);
                     }
                     
                     if (userLocation) {
-                        console.log('✓ Calling checkIn with GPS:', userLocation);
+                        attendanceDebug('Calling checkIn with GPS:', userLocation);
                         @this.call('checkIn', userLocation);
                     } else {
-                        console.info('ℹ No GPS data available for checkIn');
+                        attendanceDebug('No GPS data available for checkIn');
                         @this.call('checkIn', null);
                     }
                 } else if (action === 'checkOut') {
-                    console.log('Intercepting checkOut call');
+                    attendanceDebug('Intercepting checkOut call');
                     e.preventDefault();
                     e.stopPropagation();
                     
                     // Get fresh GPS if not available
                     if (!userLocation) {
-                        console.info('ℹ Requesting GPS for check-out...');
+                        attendanceDebug('Requesting GPS for check-out...');
                         await requestLocation(true);
                     }
                     
                     if (userLocation) {
-                        console.log('✓ Calling checkOut with GPS:', userLocation);
+                        attendanceDebug('Calling checkOut with GPS:', userLocation);
                         @this.call('checkOut', userLocation);
                     } else {
-                        console.info('ℹ No GPS data available for checkOut');
+                        attendanceDebug('No GPS data available for checkOut');
                         @this.call('checkOut', null);
                     }
                 }
@@ -458,3 +465,6 @@
         });
     </script>
 </div>
+
+
+

@@ -371,7 +371,7 @@
                             });
                         }
 
-                        console.log('CSRF token refreshed at ' + new Date().toLocaleTimeString());
+                        // Token refreshed silently to avoid noisy console output.
                     }
                 })
                 .catch(error => {
@@ -511,6 +511,7 @@
             }
 
             window.Pusher = Pusher;
+            window.Pusher.logToConsole = false;
 
             try {
                 var realEcho = new Echo({
@@ -521,7 +522,7 @@
                     wssPort: reverbPort,
                     forceTLS: reverbScheme === 'https',
                     encrypted: false,
-                    disableStats: true,
+                    enableStats: false,
                     enabledTransports: ['ws', 'wss'],
                     authEndpoint: '/broadcasting/auth',
                     auth: {
