@@ -90,6 +90,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/profile/skills', [ProfileController::class, 'updateSkills'])->name('profile.skills.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Standalone HR Genie Chatbot page (no dashboard sidebar)
+    Route::view('/chatbot', 'chatbot.index')->name('chatbot.index');
+
     // Document Routes (Profile)
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
     Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');

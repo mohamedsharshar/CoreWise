@@ -69,6 +69,12 @@
 
             </a>
 
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->guard()->check()): ?>
+            <a href="<?php echo e(route('chatbot.index')); ?>" class="text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors <?php echo e(request()->routeIs('chatbot.index') ? 'text-[#00838f]' : ''); ?>">
+                HR Genie (Chatbot)
+            </a>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
             
             <div class="relative group cursor-pointer">
                 <button
@@ -596,6 +602,14 @@
                     <span
                         class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]"><?php echo e(__('navbar.careers')); ?></span>
                 </a>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->guard()->check()): ?>
+                <a href="<?php echo e(route('chatbot.index')); ?>"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group <?php echo e(request()->routeIs('chatbot.index') ? 'bg-[#e0f2f1]' : ''); ?>">
+                    <i class="fa-solid fa-robot text-[#00838f]"></i>
+                    <span
+                        class="text-sm font-semibold <?php echo e(request()->routeIs('chatbot.index') ? 'text-[#00838f]' : 'text-gray-800 group-hover:text-[#00838f]'); ?>">HR Genie (Chatbot)</span>
+                </a>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <a href="#"
                     class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                     <i class="fa-solid fa-book text-[#00838f]"></i>
@@ -842,4 +856,5 @@
             });
         }
     });
-</script><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/components/navbar.blade.php ENDPATH**/ ?>
+</script>
+<?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/components/navbar.blade.php ENDPATH**/ ?>

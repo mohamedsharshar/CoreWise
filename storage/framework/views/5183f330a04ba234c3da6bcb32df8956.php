@@ -1,252 +1,479 @@
-<?php $__env->startSection('title', __('navbar.chat')); ?>
-<?php $__env->startSection('page_title', __('navbar.chat')); ?>
+<?php $__env->startSection('title', 'HR Genie (Chatbot)'); ?>
+<?php $__env->startSection('page_title', 'HR Genie (Chatbot)'); ?>
 
 <?php $__env->startPush('styles'); ?>
 <style>
-    /* Fixed height chat container */
-    .chat-container {
-        height: calc(100vh - 200px);
-        max-height: 800px;
-        min-height: 500px;
+    .genie-shell {
+        --genie-bg-1: #1b8e9c;
+        --genie-bg-2: #166772;
+        --genie-panel: #d9e8eb;
+        --genie-ink: #0f4f59;
+        --genie-muted: #dce3e6;
+        --genie-accent: #f7c600;
+        --genie-highlight: #7fb362;
+        min-height: calc(100vh - 180px);
+        display: grid;
+        grid-template-columns: 304px minmax(0, 1fr);
+        gap: 22px;
+        position: relative;
     }
-    
-    #messages-container {
-        height: 100%;
+
+    .genie-sidebar {
+        background: #d7e4e7;
+        border-radius: 22px;
+        border: 1px solid rgba(6, 81, 91, 0.18);
+        box-shadow: 0 10px 24px rgba(9, 91, 101, 0.16);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-height: 620px;
+    }
+
+    .genie-sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 24px 16px;
+        color: var(--genie-ink);
+        font-weight: 800;
+        font-size: 1.2rem;
+    }
+
+    .genie-sidebar-header .title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 2rem;
+        line-height: 1;
+    }
+
+    .genie-history {
+        padding: 0 18px 16px;
         overflow-y: auto;
-        scroll-behavior: smooth;
+        flex: 1;
     }
-    
-    #users-list {
-        height: calc(100vh - 280px);
-        max-height: 720px;
-        min-height: 400px;
-        overflow-y: auto;
+
+    .genie-history h4 {
+        color: #0d5e69;
+        font-size: 1.95rem;
+        font-weight: 800;
+        margin: 14px 6px 12px;
     }
-    
-    .online-indicator {
-        animation: pulse 2s infinite;
+
+    .genie-history ul {
+        list-style: none;
+        margin: 0;
+        padding: 0 6px;
+        display: grid;
+        gap: 8px;
     }
-    
-    @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.5; }
+
+    .genie-history li {
+        color: #0f6673;
+        font-size: 1.05rem;
+        line-height: 1.38;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
-    
-    /* Custom scrollbar */
-    #messages-container::-webkit-scrollbar,
-    #users-list::-webkit-scrollbar {
-        width: 6px;
+
+    .genie-history hr {
+        border: 0;
+        border-top: 1px solid rgba(10, 85, 94, 0.26);
+        margin: 16px 6px 10px;
     }
-    
-    #messages-container::-webkit-scrollbar-track,
-    #users-list::-webkit-scrollbar-track {
+
+    .genie-new-chat {
+        background: linear-gradient(180deg, #0d90a3 0%, #0b7f95 100%);
+        color: #ffffff;
+        padding: 18px 20px 14px;
+    }
+
+    .genie-new-chat p {
+        margin: 0 0 10px;
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .genie-new-chat button {
+        width: 100%;
+        border: 0;
+        border-radius: 12px;
+        background: #f2f4f5;
+        color: #0f6e7b;
+        font-weight: 700;
+        font-size: 1.2rem;
+        padding: 10px 14px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .genie-new-chat button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px rgba(6, 62, 70, 0.24);
+    }
+
+    .genie-main {
+        border-radius: 22px;
+        border: 1px solid rgba(8, 77, 86, 0.3);
+        box-shadow: 0 12px 28px rgba(12, 82, 92, 0.26);
+        background: linear-gradient(180deg, var(--genie-bg-1) 0%, var(--genie-bg-2) 88%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .genie-main::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(circle at 20% 8%, rgba(255, 255, 255, 0.1), transparent 45%),
+            radial-gradient(circle at 90% 120%, rgba(255, 255, 255, 0.08), transparent 50%);
+        pointer-events: none;
+    }
+
+    .genie-main-content {
+        position: relative;
+        z-index: 2;
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 86px 64px 56px;
+        color: #fff;
+    }
+
+    .genie-toggle {
+        position: absolute;
+        top: 20px;
+        left: 22px;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.46);
+        border-radius: 9px;
         background: transparent;
+        color: #fff;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 3;
     }
-    
-    #messages-container::-webkit-scrollbar-thumb,
-    #users-list::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 10px;
+
+    .genie-main h1 {
+        margin: 0;
+        font-size: clamp(2.7rem, 3.9vw, 6rem);
+        line-height: 1.15;
+        text-align: center;
+        font-weight: 800;
     }
-    
-    #messages-container::-webkit-scrollbar-thumb:hover,
-    #users-list::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+
+    .genie-main h1 .badge {
+        display: inline-block;
+        margin-inline-start: 12px;
+        padding: 5px 18px 10px;
+        background: linear-gradient(90deg, var(--genie-highlight), rgba(86, 166, 148, 0.55));
+        border-inline-start: 7px solid #ffd700;
     }
-    
-    /* Send button animation */
-    #send-btn:not(:disabled):hover {
-        transform: translateY(-50%) scale(1.1);
+
+    .genie-main .subtitle {
+        margin: 16px 0 58px;
+        font-size: clamp(1.15rem, 1.6vw, 1.75rem);
+        color: var(--genie-muted);
+        text-align: center;
     }
-    
-    #send-btn:not(:disabled):active {
-        transform: translateY(-50%) scale(0.95);
+
+    .genie-input-wrap {
+        width: min(920px, 100%);
+        background: #b8ced4;
+        border-radius: 34px;
+        padding: 20px 26px 16px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+        margin-bottom: 96px;
     }
-    
-    /* Textarea focus effect */
-    #message-input:focus {
-        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
-        border-color: #00838f;
+
+    .genie-input {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        resize: none;
+        min-height: 56px;
+        max-height: 140px;
+        color: #15464e;
+        font-size: 1.55rem;
+        line-height: 1.4;
+        outline: none;
     }
-    
-    /* Send button pulse animation when enabled */
-    #send-btn:not(:disabled) {
-        animation: pulse-glow 2s infinite;
+
+    .genie-input::placeholder {
+        color: rgba(21, 70, 78, 0.54);
     }
-    
-    @keyframes pulse-glow {
-        0%, 100% {
-            box-shadow: 0 4px 6px rgba(0, 131, 143, 0.3);
+
+    .genie-actions {
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+    .genie-attach {
+        border: 0;
+        background: transparent;
+        color: #0f7383;
+        font-size: 1.5rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .genie-send {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--genie-accent);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 16px rgba(247, 198, 0, 0.38);
+        transition: transform 0.2s ease;
+    }
+
+    .genie-send:hover {
+        transform: translateY(-1px) scale(1.04);
+    }
+
+    .genie-features {
+        width: min(980px, 100%);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 30px;
+    }
+
+    .genie-feature {
+        text-align: center;
+        color: #deecef;
+    }
+
+    .genie-feature i {
+        color: #f0f4f5;
+        font-size: 2.15rem;
+        margin-bottom: 12px;
+    }
+
+    .genie-feature h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0 0 8px;
+    }
+
+    .genie-feature p {
+        margin: 0;
+        font-size: 1.2rem;
+        line-height: 1.45;
+        color: #d5e7ea;
+    }
+
+    @media (max-width: 1260px) {
+        .genie-shell {
+            grid-template-columns: 270px minmax(0, 1fr);
         }
-        50% {
-            box-shadow: 0 4px 12px rgba(0, 131, 143, 0.5);
+
+        .genie-main-content {
+            padding-inline: 40px;
+        }
+    }
+
+    @media (max-width: 1040px) {
+        .genie-shell {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .genie-sidebar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: min(320px, calc(100% - 22px));
+            height: 100%;
+            z-index: 15;
+            transform: translateX(-110%);
+            transition: transform 0.24s ease;
+        }
+
+        .genie-shell.sidebar-open .genie-sidebar {
+            transform: translateX(0);
+        }
+
+        .genie-toggle {
+            display: inline-flex;
+        }
+
+        [dir="rtl"] .genie-sidebar {
+            left: auto;
+            right: 0;
+            transform: translateX(110%);
+        }
+
+        [dir="rtl"] .genie-shell.sidebar-open .genie-sidebar {
+            transform: translateX(0);
+        }
+    }
+
+    @media (max-width: 860px) {
+        .genie-main-content {
+            padding: 82px 20px 40px;
+        }
+
+        .genie-input-wrap {
+            margin-bottom: 58px;
+        }
+
+        .genie-features {
+            grid-template-columns: 1fr;
+            gap: 22px;
+        }
+
+        .genie-main h1 .badge {
+            display: block;
+            margin: 10px auto 0;
+            width: fit-content;
         }
     }
 </style>
 <?php $__env->stopPush(); ?>
 
 <?php $__env->startSection('content'); ?>
-<div class="flex gap-6 <?php echo e(app()->getLocale() == 'ar' ? 'flex-row-reverse' : 'flex-row'); ?>" style="height: calc(100vh - 180px);">
-    
-    <div class="w-80 shrink-0 flex flex-col">
-        <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col h-full">
-            
-            <div class="p-4 border-b border-gray-100 shrink-0">
-                <div class="relative">
-                    <input type="text" 
-                           id="search-users"
-                           placeholder="<?php echo e(__('messages.search_users')); ?>"
-                           class="w-full px-4 py-2 <?php echo e(app()->getLocale() == 'ar' ? 'pr-10' : 'pl-10'); ?> border border-gray-300 rounded-xl focus:outline-none focus:border-teal-500">
-                    <i class="fa-solid fa-search absolute top-1/2 -translate-y-1/2 <?php echo e(app()->getLocale() == 'ar' ? 'right-3' : 'left-3'); ?> text-gray-400"></i>
+<div class="genie-shell" id="genie-shell">
+    <aside class="genie-sidebar" id="genie-sidebar">
+        <div class="genie-sidebar-header">
+            <div class="title">
+                <i class="fa-regular fa-user text-[#0b8a9b] text-2xl"></i>
+                <span>HR Genie</span>
+            </div>
+            <button type="button" id="genie-close-sidebar" class="text-[#0b8a9b] text-2xl" aria-label="Close history panel">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+
+        <div class="genie-history">
+            <h4>Today</h4>
+            <ul id="genie-history-today">
+                <li>What does the policy say about leaves?</li>
+                <li>How many vacation days does Sarah have?</li>
+                <li>A summary of the latest HR policies?</li>
+                <li>Help me with web development tasks?</li>
+                <li>What are the company holidays for 2026?</li>
+            </ul>
+
+            <hr>
+
+            <h4>Previous 7 Days</h4>
+            <ul>
+                <li>Provide a list of active employees in IT.</li>
+                <li>Provide attendance stats for the Sales team.</li>
+            </ul>
+        </div>
+
+        <div class="genie-new-chat">
+            <p>Ready to start a new conversation?</p>
+            <button type="button" id="genie-new-chat-btn">New Chat</button>
+        </div>
+    </aside>
+
+    <section class="genie-main">
+        <button type="button" class="genie-toggle" id="genie-open-sidebar" aria-label="Open history panel">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="genie-main-content">
+            <h1>
+                Welcome to
+                <span class="badge">HR Genie</span>
+            </h1>
+            <p class="subtitle">The AI Assistant for Your HR - Knowledge at Your Fingertips.</p>
+
+            <form class="genie-input-wrap" id="rag-chat-form">
+                <textarea id="rag-chat-input" class="genie-input" rows="2" placeholder="Ask anything"></textarea>
+                <div class="genie-actions">
+                    <button type="button" class="genie-attach">
+                        <i class="fa-solid fa-paperclip"></i>
+                        <span>Attach</span>
+                    </button>
+                    <button type="submit" id="rag-send-btn" class="genie-send" aria-label="Send message">
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </button>
                 </div>
-            </div>
+            </form>
 
-            
-            <div id="users-list" class="flex-1 overflow-y-auto">
-                
-                <div class="text-center py-8">
-                    <i class="fa-solid fa-spinner fa-spin text-3xl text-gray-300"></i>
-                    <p class="text-gray-400 mt-2"><?php echo e(__('messages.loading')); ?></p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    
-    <div class="flex-1 flex flex-col">
-        
-        <div id="empty-state" class="bg-white rounded-2xl border border-gray-100 p-12 text-center h-full flex items-center justify-center">
-            <div class="max-w-md mx-auto">
-                <i class="fa-solid fa-comments text-6xl text-gray-200 mb-4"></i>
-                <h3 class="text-xl font-bold text-gray-800 mb-2"><?php echo e(__('messages.select_user_to_chat')); ?></h3>
-                <p class="text-gray-500"><?php echo e(__('messages.select_user_hint')); ?></p>
+            <div class="genie-features">
+                <article class="genie-feature">
+                    <i class="fa-regular fa-star"></i>
+                    <h3>Real-Time Updates</h3>
+                    <p>Employee and company files are continuously synchronized.</p>
+                </article>
+                <article class="genie-feature">
+                    <i class="fa-solid fa-crosshairs"></i>
+                    <h3>Document-Specific Guidance</h3>
+                    <p>Extract key points from contracts and policies instantly.</p>
+                </article>
+                <article class="genie-feature">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <h3>Improved Efficiency</h3>
+                    <p>Automate repetitive tasks and save time.</p>
+                </article>
             </div>
         </div>
-
-        
-        <div id="chat-area" class="hidden bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col h-full">
-            
-            <div id="chat-header" class="p-4 border-b border-gray-100 bg-gradient-to-r from-teal-50 to-purple-50 shrink-0">
-                
-            </div>
-
-            
-            <div id="messages-container" class="flex-1 overflow-y-auto p-4 bg-gray-50">
-                
-            </div>
-
-            
-            <div class="p-4 border-t border-gray-100 bg-white shrink-0">
-                <form id="message-form" class="flex items-end gap-3">
-                    <?php echo csrf_field(); ?>
-                    
-                    
-                    <div class="relative">
-                        <input type="file" 
-                               id="file-input" 
-                               accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip,.rar,audio/*,.mp3,.wav,.ogg,.webm,.m4a,.aac"
-                               onchange="handleFileSelect(this.files)"
-                               class="hidden">
-                        <button type="button"
-                                onclick="document.getElementById('file-input').click()"
-                                class="w-11 h-11 flex items-center justify-center bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition shrink-0"
-                                title="<?php echo e(__('messages.attach_file')); ?>">
-                            <i class="fa-solid fa-paperclip text-lg"></i>
-                        </button>
-                    </div>
-
-                    
-                    <div class="relative">
-                        <button type="button"
-                                id="record-btn"
-                                class="w-11 h-11 flex items-center justify-center bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition shrink-0"
-                                title="Record voice note">
-                            <i id="record-icon" class="fa-solid fa-microphone text-lg"></i>
-                        </button>
-                    </div>
-                    
-                    
-                    <div class="flex-1 relative">
-                        
-                        <div id="files-preview" class="hidden mb-2 flex flex-wrap gap-2"></div>
-                        <div id="recording-status" class="hidden mb-2 text-xs text-red-600 font-semibold">
-                            <i class="fa-solid fa-circle animate-pulse mr-1"></i>
-                            Recording...
-                        </div>
-                        
-                        <div class="relative">
-                            <textarea id="message-input"
-                                      rows="1"
-                                      placeholder="<?php echo e(__('messages.type_message')); ?>"
-                                      class="w-full px-4 py-3 <?php echo e(app()->getLocale() == 'ar' ? 'pl-14' : 'pr-14'); ?> border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none"
-                                      style="max-height: 120px;"></textarea>
-                            
-                            
-                            <button type="submit"
-                                    id="send-btn"
-                                    class="absolute <?php echo e(app()->getLocale() == 'ar' ? 'left-2' : 'right-2'); ?> top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-[#00838f] text-white rounded-full hover:bg-[#006064] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
-                                    title="<?php echo e(__('messages.send')); ?>">
-                                <i class="fa-solid fa-paper-plane text-base"></i>
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+    </section>
 </div>
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startPush('scripts'); ?>
-
-<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
-
-
-<script src="https://cdn.jsdelivr.net/npm/laravel-echo@1.16.1/dist/echo.iife.js"></script>
-
-
 <script>
-    window.echoConfig = {
-        key: '<?php echo e(config('broadcasting.connections.reverb.key')); ?>',
-        host: '<?php echo e(config('broadcasting.connections.reverb.options.host')); ?>',
-        port: <?php echo e(config('broadcasting.connections.reverb.options.port')); ?>,
-        scheme: '<?php echo e(config('broadcasting.connections.reverb.options.scheme')); ?>',
-        csrfToken: '<?php echo e(csrf_token()); ?>'
-    };
-    
-    window.currentUserId = <?php echo e(Auth::id()); ?>;
-    window.csrfToken = '<?php echo e(csrf_token()); ?>';
-    window.ECHO_DEBUG = false;
-    window.CHAT_DEBUG = false;
-    
-    window.routes = {
-        chatUsers: '<?php echo e(route('dashboard.chat.users')); ?>',
-        chatMessages: '<?php echo e(route('dashboard.chat.messages', ':user')); ?>',
-        chatSend: '<?php echo e(route('dashboard.chat.send')); ?>',
-        chatMarkRead: '<?php echo e(route('dashboard.chat.mark-read', ':message')); ?>',
-        chatUnreadCount: '<?php echo e(route('dashboard.chat.unread-count')); ?>'
-    };
-    
-    window.translations = {
-        no_users: '<?php echo e(__('messages.no_users')); ?>',
-        no_messages: '<?php echo e(__('messages.no_messages')); ?>',
-        start_conversation: '<?php echo e(__('messages.start_conversation')); ?>',
-        loading: '<?php echo e(__('messages.loading')); ?>',
-        search_users: '<?php echo e(__('messages.search_users')); ?>',
-        type_message: '<?php echo e(__('messages.type_message')); ?>',
-        send: '<?php echo e(__('messages.send')); ?>',
-        recording_not_supported: 'Voice recording is not supported in this browser',
-        recording_permission_denied: 'Microphone access was denied',
-        recording_started: 'Recording started',
-        recording_saved: 'Voice note added'
-    };
+    (() => {
+        const shell = document.getElementById('genie-shell');
+        const openSidebarBtn = document.getElementById('genie-open-sidebar');
+        const closeSidebarBtn = document.getElementById('genie-close-sidebar');
+        const newChatBtn = document.getElementById('genie-new-chat-btn');
+        const form = document.getElementById('rag-chat-form');
+        const input = document.getElementById('rag-chat-input');
+        const historyToday = document.getElementById('genie-history-today');
+
+        const closeSidebar = () => shell?.classList.remove('sidebar-open');
+        const openSidebar = () => shell?.classList.add('sidebar-open');
+
+        openSidebarBtn?.addEventListener('click', openSidebar);
+        closeSidebarBtn?.addEventListener('click', closeSidebar);
+
+        newChatBtn?.addEventListener('click', () => {
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+        });
+
+        input?.addEventListener('input', () => {
+            input.style.height = 'auto';
+            input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+        });
+
+        form?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const value = input?.value.trim();
+            if (!value || !historyToday) {
+                return;
+            }
+
+            const item = document.createElement('li');
+            item.textContent = value;
+            historyToday.prepend(item);
+
+            input.value = '';
+            input.style.height = '';
+            input.focus();
+        });
+    })();
 </script>
-
-
-<script src="<?php echo e(asset('js/echo-reverb.js')); ?>?v=<?php echo e(@filemtime(public_path('js/echo-reverb.js')) ?: time()); ?>"></script>
-
-
-<script src="<?php echo e(asset('js/chat.js')); ?>?v=<?php echo e(@filemtime(public_path('js/chat.js')) ?: time()); ?>"></script>
 <?php $__env->stopPush(); ?>
 
 <?php echo $__env->make('layouts.dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/chat/index.blade.php ENDPATH**/ ?>

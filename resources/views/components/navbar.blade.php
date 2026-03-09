@@ -67,6 +67,12 @@
                 {{ __('navbar.careers') }}
             </a>
 
+            @auth
+            <a href="{{ route('chatbot.index') }}" class="text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors {{ request()->routeIs('chatbot.index') ? 'text-[#00838f]' : '' }}">
+                HR Genie (Chatbot)
+            </a>
+            @endauth
+
             {{-- Menu Item 2: Resources --}}
             <div class="relative group cursor-pointer">
                 <button
@@ -579,6 +585,14 @@
                     <span
                         class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]">{{ __('navbar.careers') }}</span>
                 </a>
+                @auth
+                <a href="{{ route('chatbot.index') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group {{ request()->routeIs('chatbot.index') ? 'bg-[#e0f2f1]' : '' }}">
+                    <i class="fa-solid fa-robot text-[#00838f]"></i>
+                    <span
+                        class="text-sm font-semibold {{ request()->routeIs('chatbot.index') ? 'text-[#00838f]' : 'text-gray-800 group-hover:text-[#00838f]' }}">HR Genie (Chatbot)</span>
+                </a>
+                @endauth
                 <a href="#"
                     class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                     <i class="fa-solid fa-book text-[#00838f]"></i>
