@@ -1,3 +1,7 @@
+php artisan serv
+php artisan reverb:start
+php artoisan queue:work
+
 1- notification in calender (✅)
 2- gmail in calender (✅)
 3- record in chatting & sharing (✅)
