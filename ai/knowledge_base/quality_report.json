@@ -1,0 +1,92 @@
+{
+  "knowledge_chunks.jsonl": {
+    "rows": 88,
+    "json_errors": 0,
+    "json_error_sample": [],
+    "missing_required": 0,
+    "missing_required_sample": [],
+    "empty_required": 0,
+    "empty_required_sample": [],
+    "duplicate_ids": 0,
+    "duplicate_id_sample": [],
+    "duplicate_content_groups": 0,
+    "duplicate_content_rows": 0,
+    "diacritics_rows": 0,
+    "diacritics_count": 0,
+    "length_stats": {
+      "min": 53,
+      "max": 224,
+      "avg": 116.45,
+      "median": 109.5,
+      "lt100": 33,
+      "ideal_100_500": 55,
+      "gt500": 0
+    },
+    "embedding_text_length_stats": {
+      "min": 155,
+      "max": 334,
+      "avg": 224.85,
+      "median": 222.0,
+      "lt100": 0,
+      "ideal_100_500": 88,
+      "gt500": 0
+    }
+  },
+  "faq_pairs.jsonl": {
+    "rows": 111,
+    "json_errors": 0,
+    "json_error_sample": [],
+    "missing_required": 0,
+    "missing_required_sample": [],
+    "empty_required": 0,
+    "empty_required_sample": [],
+    "duplicate_ids": 0,
+    "duplicate_id_sample": [],
+    "duplicate_content_groups": 0,
+    "duplicate_content_rows": 0,
+    "diacritics_rows": 0,
+    "diacritics_count": 0,
+    "length_stats": {
+      "min": 29,
+      "max": 88,
+      "avg": 58.65,
+      "median": 60,
+      "lt100": 111,
+      "ideal_100_500": 0,
+      "gt500": 0
+    },
+    "embedding_text_length_stats": {
+      "min": 163,
+      "max": 239,
+      "avg": 193.71,
+      "median": 195,
+      "lt100": 0,
+      "ideal_100_500": 111,
+      "gt500": 0
+    }
+  },
+  "eval_set.jsonl": {
+    "rows": 121,
+    "json_errors": 0,
+    "json_error_sample": [],
+    "missing_required": 0,
+    "missing_required_sample": [],
+    "empty_required": 0,
+    "empty_required_sample": [],
+    "duplicate_ids": 0,
+    "duplicate_id_sample": [],
+    "duplicate_content_groups": 0,
+    "duplicate_content_rows": 0,
+    "diacritics_rows": 0,
+    "diacritics_count": 0,
+    "length_stats": {
+      "min": 29,
+      "max": 88,
+      "avg": 58.78,
+      "median": 60,
+      "lt100": 121,
+      "ideal_100_500": 0,
+      "gt500": 0
+    }
+  }
+}
