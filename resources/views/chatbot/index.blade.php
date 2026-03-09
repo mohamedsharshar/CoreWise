@@ -17,13 +17,8 @@
             </div>
 
             <div class="chatbot-sidebar-body">
-                <p class="chatbot-sidebar-label">Today</p>
-                <ul id="chatbot-history-list" class="chatbot-history-list">
-                    <li><button type="button">What does the policy say about leaves?</button></li>
-                    <li><button type="button">How many vacation days does Sarah have?</button></li>
-                    <li><button type="button">A summary of the latest HR policies?</button></li>
-                    <li><button type="button">What are company holidays for 2026?</button></li>
-                </ul>
+                <p class="chatbot-sidebar-label">Chats</p>
+                <ul id="chatbot-history-list" class="chatbot-history-list"></ul>
             </div>
 
             <div class="chatbot-sidebar-foot">
@@ -207,6 +202,12 @@
 
     .chatbot-history-list button:hover {
         background: rgba(21, 120, 135, 0.12);
+    }
+
+    .chatbot-history-list button.active {
+        background: rgba(16, 109, 123, 0.2);
+        color: #0c5d69;
+        font-weight: 800;
     }
 
     .chatbot-sidebar-foot {
@@ -404,22 +405,41 @@
 
     .chatbot-composer textarea {
         width: 100%;
-        border: 0;
+        border: 0 !important;
         resize: none;
         min-height: 44px;
         max-height: 160px;
         font-size: 1rem;
         color: #184b54;
         line-height: 1.45;
-        background: transparent;
-        outline: none;
+        background: transparent !important;
+        outline: none !important;
+        box-shadow: none !important;
+        -webkit-box-shadow: none !important;
+        outline-offset: 0 !important;
+        appearance: none;
+        -webkit-appearance: none;
+        --tw-ring-shadow: 0 0 #0000 !important;
+        --tw-ring-offset-shadow: 0 0 #0000 !important;
+        --tw-shadow: 0 0 #0000 !important;
     }
 
     .chatbot-composer textarea:focus,
-    .chatbot-composer textarea:focus-visible {
+    .chatbot-composer textarea:focus-visible,
+    .chatbot-composer textarea:active {
         outline: none !important;
         box-shadow: none !important;
+        -webkit-box-shadow: none !important;
+        outline-offset: 0 !important;
         border: 0 !important;
+        --tw-ring-shadow: 0 0 #0000 !important;
+        --tw-ring-offset-shadow: 0 0 #0000 !important;
+        --tw-shadow: 0 0 #0000 !important;
+    }
+
+    .chatbot-composer:focus-within {
+        border-color: rgba(217, 236, 240, 0.26) !important;
+        box-shadow: none !important;
     }
 
     .chatbot-composer textarea::placeholder {
@@ -576,9 +596,53 @@
         const sidebarBackdrop = document.getElementById('chatbot-sidebar-backdrop');
         const backBtn = document.getElementById('chatbot-back-btn');
         const suggestionButtons = document.querySelectorAll('.chatbot-suggestion');
+        const demoAssistantReply = 'Great prompt. Once the RAG endpoint is connected, the answer will appear here.';
+
+        const chats = [];
+        let activeChatId = null;
+        let chatSequence = 0;
 
         const openSidebar = () => app?.classList.add('sidebar-open');
         const closeSidebar = () => app?.classList.remove('sidebar-open');
+
+        const createChatId = () => `chat-${Date.now()}-${++chatSequence}`;
+
+        const cropTitle = (value) => {
+            const text = (value || '').trim();
+            if (!text) {
+                return 'New chat';
+            }
+            return text.length > 48 ? `${text.slice(0, 48)}...` : text;
+        };
+
+        const createChatSession = (title = 'New chat') => ({
+            id: createChatId(),
+            title,
+            messages: []
+        });
+
+        const getActiveChat = () => chats.find((chat) => chat.id === activeChatId) || null;
+
+        const renderHistory = () => {
+            if (!historyList) {
+                return;
+            }
+            historyList.innerHTML = '';
+
+            chats.forEach((chat) => {
+                const item = document.createElement('li');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.setAttribute('data-chat-id', chat.id);
+                button.textContent = chat.title;
+                button.title = chat.title;
+                if (chat.id === activeChatId) {
+                    button.classList.add('active');
+                }
+                item.appendChild(button);
+                historyList.appendChild(item);
+            });
+        };
 
         const createMessage = (text, role) => {
             const row = document.createElement('article');
@@ -592,6 +656,28 @@
             return row;
         };
 
+        const renderThread = () => {
+            if (!thread) {
+                return;
+            }
+
+            const activeChat = getActiveChat();
+            thread.innerHTML = '';
+
+            if (!activeChat || activeChat.messages.length === 0) {
+                if (emptyState) {
+                    thread.appendChild(emptyState);
+                }
+                return;
+            }
+
+            activeChat.messages.forEach((message) => {
+                thread.appendChild(createMessage(message.text, message.role));
+            });
+
+            scrollThreadToBottom();
+        };
+
         const scrollThreadToBottom = () => {
             const wrap = thread?.parentElement;
             if (wrap) {
@@ -599,33 +685,36 @@
             }
         };
 
-        const pushHistoryItem = (text) => {
-            if (!historyList || !text) {
-                return;
+        const startNewChat = ({ focusInput = true, closeMobileSidebar = true } = {}) => {
+            const newChat = createChatSession();
+            chats.unshift(newChat);
+            activeChatId = newChat.id;
+            renderHistory();
+            renderThread();
+
+            if (input) {
+                input.value = '';
+                input.style.height = '';
+                if (focusInput) {
+                    input.focus();
+                }
             }
 
-            const item = document.createElement('li');
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = text;
-            item.appendChild(button);
-            historyList.prepend(item);
-
-            while (historyList.children.length > 12) {
-                historyList.removeChild(historyList.lastElementChild);
+            if (closeMobileSidebar) {
+                closeSidebar();
             }
         };
 
-        const appendUserAndDemoAssistant = (message) => {
-            if (!thread) {
+        const appendMessageToActiveChat = (message, role) => {
+            const activeChat = getActiveChat();
+            if (!activeChat) {
                 return;
             }
 
-            emptyState?.remove();
-            thread.appendChild(createMessage(message, 'user'));
-            thread.appendChild(createMessage('Great prompt. Once the RAG endpoint is connected, the answer will appear here.', 'assistant'));
-            scrollThreadToBottom();
-            pushHistoryItem(message);
+            activeChat.messages.push({
+                role,
+                text: message
+            });
         };
 
         const submitPrompt = () => {
@@ -634,7 +723,25 @@
                 return;
             }
 
-            appendUserAndDemoAssistant(value);
+            if (!getActiveChat()) {
+                startNewChat({ focusInput: false, closeMobileSidebar: false });
+            }
+
+            const activeChat = getActiveChat();
+            if (!activeChat) {
+                return;
+            }
+
+            appendMessageToActiveChat(value, 'user');
+            appendMessageToActiveChat(demoAssistantReply, 'assistant');
+
+            if (activeChat.messages.filter((m) => m.role === 'user').length === 1) {
+                activeChat.title = cropTitle(value);
+            }
+
+            renderHistory();
+            renderThread();
+
             input.value = '';
             input.style.height = '';
             input.focus();
@@ -651,21 +758,25 @@
             window.location.href = '{{ url('/') }}';
         });
 
-        newChatBtn?.addEventListener('click', () => {
-            if (!thread) {
+        historyList?.addEventListener('click', (e) => {
+            const button = e.target.closest('button[data-chat-id]');
+            if (!button) {
                 return;
             }
 
-            thread.innerHTML = '';
-            if (emptyState) {
-                thread.appendChild(emptyState);
+            const chatId = button.getAttribute('data-chat-id');
+            if (!chatId) {
+                return;
             }
-            if (input) {
-                input.value = '';
-                input.style.height = '';
-                input.focus();
-            }
+
+            activeChatId = chatId;
+            renderHistory();
+            renderThread();
             closeSidebar();
+        });
+
+        newChatBtn?.addEventListener('click', () => {
+            startNewChat();
         });
 
         suggestionButtons.forEach((button) => {
@@ -700,6 +811,8 @@
             e.preventDefault();
             submitPrompt();
         });
+
+        startNewChat({ focusInput: false, closeMobileSidebar: false });
     })();
 </script>
 @endsection
