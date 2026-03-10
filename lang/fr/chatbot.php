@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'page_title' => 'Assistant HR Genie',
+    'brand_name' => 'HR Genie',
+    'subtitle' => 'Chatbot RH intelligent',
+    'new_chat' => 'Nouvelle discussion',
+    'close_sidebar' => 'Fermer la barre laterale',
+    'open_sidebar' => 'Ouvrir la barre laterale',
+    'back' => 'Retour',
+    'chats' => 'Discussions',
+    'history_empty' => 'Aucun historique pour le moment',
+    'assistant_name' => 'Assistant HR Genie',
+    'rag_ready' => 'Pret pour l integration RAG',
+    'empty_title' => 'Comment puis-je vous aider aujourd hui ?',
+    'empty_description' => 'Posez des questions sur les politiques, la presence, la paie, les documents ou les workflows internes.',
+    'suggestion_leave_policy' => 'Resumer la politique des conges',
+    'suggestion_attendance_rules' => 'Expliquer les regles de presence',
+    'suggestion_payroll_date' => 'Comment la date de paie est-elle geree ?',
+    'suggestion_onboarding' => 'Donnez-moi la checklist d integration',
+    'input_placeholder' => 'Message HR Genie...',
+    'attach' => 'Joindre',
+    'send' => 'Envoyer',
+    'disclaimer' => 'Les reponses seront basees sur votre pipeline RAG interne apres integration.',
+    'demo_assistant_reply' => 'Bonne question. Une fois l endpoint RAG connecte, la reponse apparaitra ici.',
+];

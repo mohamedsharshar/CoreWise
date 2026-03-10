@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
 
-    <title>@yield('title', 'HR Genie Chatbot')</title>
+    <title>@yield('title', __('chatbot.page_title'))</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

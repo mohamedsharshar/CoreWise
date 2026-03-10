@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'page_title' => 'HR Genie Assistant',
+    'brand_name' => 'HR Genie',
+    'subtitle' => 'Smart HR Chatbot',
+    'new_chat' => 'New chat',
+    'close_sidebar' => 'Close sidebar',
+    'open_sidebar' => 'Open sidebar',
+    'back' => 'Back',
+    'chats' => 'Chats',
+    'history_empty' => 'No chat history yet',
+    'assistant_name' => 'HR Genie Assistant',
+    'rag_ready' => 'Ready for RAG integration',
+    'empty_title' => 'How can I help today?',
+    'empty_description' => 'Ask about policies, attendance, payroll, documents, or internal workflows.',
+    'suggestion_leave_policy' => 'Summarize leave policy',
+    'suggestion_attendance_rules' => 'Explain attendance rules',
+    'suggestion_payroll_date' => 'How is payroll date handled?',
+    'suggestion_onboarding' => 'Give me onboarding checklist',
+    'input_placeholder' => 'Message HR Genie...',
+    'attach' => 'Attach',
+    'send' => 'Send',
+    'disclaimer' => 'Responses will be grounded with your internal RAG pipeline after integration.',
+    'demo_assistant_reply' => 'Great prompt. Once the RAG endpoint is connected, the answer will appear here.',
+];

@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'page_title' => 'مساعد HR Genie',
+    'brand_name' => 'HR Genie',
+    'subtitle' => 'مساعد الموارد البشرية الذكي',
+    'new_chat' => 'محادثة جديدة',
+    'close_sidebar' => 'إغلاق القائمة الجانبية',
+    'open_sidebar' => 'فتح القائمة الجانبية',
+    'back' => 'رجوع',
+    'chats' => 'المحادثات',
+    'history_empty' => 'لا يوجد سجل محادثات بعد',
+    'assistant_name' => 'مساعد HR Genie',
+    'rag_ready' => 'جاهز للربط مع نظام RAG',
+    'empty_title' => 'كيف أقدر أساعدك اليوم؟',
+    'empty_description' => 'اسأل عن السياسات أو الحضور أو الرواتب أو المستندات أو إجراءات العمل الداخلية.',
+    'suggestion_leave_policy' => 'لخّص سياسة الإجازات',
+    'suggestion_attendance_rules' => 'اشرح قواعد الحضور',
+    'suggestion_payroll_date' => 'كيف يتم تحديد موعد الرواتب؟',
+    'suggestion_onboarding' => 'اعطني قائمة التهيئة للموظف الجديد',
+    'input_placeholder' => 'اكتب رسالتك إلى HR Genie...',
+    'attach' => 'إرفاق',
+    'send' => 'إرسال',
+    'disclaimer' => 'ستعتمد الإجابات على نظام RAG الداخلي بعد اكتمال الربط.',
+    'demo_assistant_reply' => 'ممتاز. بعد ربط خدمة RAG ستظهر الإجابة الفعلية هنا.',
+];

@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <link rel="icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>">
 
-    <title><?php echo $__env->yieldContent('title', 'HR Genie Chatbot'); ?></title>
+    <title><?php echo $__env->yieldContent('title', __('chatbot.page_title')); ?></title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

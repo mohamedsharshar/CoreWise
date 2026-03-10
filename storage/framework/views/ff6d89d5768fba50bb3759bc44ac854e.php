@@ -1,4 +1,4 @@
-<?php $__env->startSection('title', 'HR Genie Chatbot'); ?>
+<?php $__env->startSection('title', __('chatbot.page_title')); ?>
 
 <?php $__env->startSection('content'); ?>
 <section class="chatbot-shell">
@@ -7,21 +7,21 @@
             <div class="chatbot-sidebar-head">
                 <button type="button" id="chatbot-new-chat" class="chatbot-new-chat">
                     <i class="fa-solid fa-pen-to-square"></i>
-                    <span>New chat</span>
+                    <span><?php echo e(__('chatbot.new_chat')); ?></span>
                 </button>
-                <button type="button" id="chatbot-close-sidebar" class="chatbot-close-sidebar" aria-label="Close sidebar">
+                <button type="button" id="chatbot-close-sidebar" class="chatbot-close-sidebar" aria-label="<?php echo e(__('chatbot.close_sidebar')); ?>">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <div class="chatbot-sidebar-body">
-                <p class="chatbot-sidebar-label">Chats</p>
+                <p class="chatbot-sidebar-label"><?php echo e(__('chatbot.chats')); ?></p>
                 <ul id="chatbot-history-list" class="chatbot-history-list"></ul>
             </div>
 
             <div class="chatbot-sidebar-foot">
-                <p>HR Genie Assistant</p>
-                <small>Ready for RAG integration</small>
+                <p><?php echo e(__('chatbot.assistant_name')); ?></p>
+                <small><?php echo e(__('chatbot.rag_ready')); ?></small>
             </div>
         </aside>
 
@@ -29,29 +29,29 @@
 
         <main class="chatbot-main">
             <header class="chatbot-main-top">
-                <button type="button" id="chatbot-back-btn" class="chatbot-back-btn" aria-label="Go back">
+                <button type="button" id="chatbot-back-btn" class="chatbot-back-btn" aria-label="<?php echo e(__('chatbot.back')); ?>">
                     <i class="fa-solid fa-arrow-left"></i>
-                    <span><?php echo e(app()->getLocale() == 'ar' ? 'رجوع' : 'Back'); ?></span>
+                    <span><?php echo e(__('chatbot.back')); ?></span>
                 </button>
-                <button type="button" id="chatbot-open-sidebar" class="chatbot-open-sidebar" aria-label="Open sidebar">
+                <button type="button" id="chatbot-open-sidebar" class="chatbot-open-sidebar" aria-label="<?php echo e(__('chatbot.open_sidebar')); ?>">
                     <i class="fa-solid fa-bars"></i>
                 </button>
                 <div class="chatbot-main-title">
-                    <h1>HR Genie</h1>
-                    <span>Smart HR Chatbot</span>
+                    <h1><?php echo e(__('chatbot.brand_name')); ?></h1>
+                    <span><?php echo e(__('chatbot.subtitle')); ?></span>
                 </div>
             </header>
 
             <div class="chatbot-thread-wrap">
                 <div id="rag-chat-thread" class="chatbot-thread">
                     <section id="chatbot-empty-state" class="chatbot-empty-state">
-                        <h2>How can I help today?</h2>
-                        <p>Ask about policies, attendance, payroll, documents, or internal workflows.</p>
+                        <h2><?php echo e(__('chatbot.empty_title')); ?></h2>
+                        <p><?php echo e(__('chatbot.empty_description')); ?></p>
                         <div class="chatbot-suggestions">
-                            <button type="button" class="chatbot-suggestion">Summarize leave policy</button>
-                            <button type="button" class="chatbot-suggestion">Explain attendance rules</button>
-                            <button type="button" class="chatbot-suggestion">How is payroll date handled?</button>
-                            <button type="button" class="chatbot-suggestion">Give me onboarding checklist</button>
+                            <button type="button" class="chatbot-suggestion"><?php echo e(__('chatbot.suggestion_leave_policy')); ?></button>
+                            <button type="button" class="chatbot-suggestion"><?php echo e(__('chatbot.suggestion_attendance_rules')); ?></button>
+                            <button type="button" class="chatbot-suggestion"><?php echo e(__('chatbot.suggestion_payroll_date')); ?></button>
+                            <button type="button" class="chatbot-suggestion"><?php echo e(__('chatbot.suggestion_onboarding')); ?></button>
                         </div>
                     </section>
                 </div>
@@ -59,19 +59,19 @@
 
             <footer class="chatbot-composer-wrap">
                 <form id="rag-chat-form" class="chatbot-composer">
-                    <textarea id="rag-chat-input" rows="1" placeholder="Message HR Genie..."></textarea>
+                    <textarea id="rag-chat-input" rows="1" placeholder="<?php echo e(__('chatbot.input_placeholder')); ?>"></textarea>
 
                     <div class="chatbot-composer-actions">
                         <button type="button" class="chatbot-attach-btn">
                             <i class="fa-solid fa-paperclip"></i>
-                            <span>Attach</span>
+                            <span><?php echo e(__('chatbot.attach')); ?></span>
                         </button>
-                        <button type="submit" id="rag-send-btn" class="chatbot-send-btn" aria-label="Send">
+                        <button type="submit" id="rag-send-btn" class="chatbot-send-btn" aria-label="<?php echo e(__('chatbot.send')); ?>">
                             <i class="fa-solid fa-arrow-up"></i>
                         </button>
                     </div>
                 </form>
-                <p class="chatbot-disclaimer">Responses will be grounded with your internal RAG pipeline after integration.</p>
+                <p class="chatbot-disclaimer"><?php echo e(__('chatbot.disclaimer')); ?></p>
             </footer>
         </main>
     </div>
@@ -181,6 +181,12 @@
         padding: 0;
         display: grid;
         gap: 4px;
+    }
+
+    .chatbot-history-empty {
+        padding: 10px 12px;
+        color: #4b7f88;
+        font-size: 0.86rem;
     }
 
     .chatbot-history-list button {
@@ -414,6 +420,7 @@
         outline: none !important;
         box-shadow: none !important;
         -webkit-box-shadow: none !important;
+        outline-offset: 0 !important;
         appearance: none;
         -webkit-appearance: none;
         --tw-ring-shadow: 0 0 #0000 !important;
@@ -427,6 +434,7 @@
         outline: none !important;
         box-shadow: none !important;
         -webkit-box-shadow: none !important;
+        outline-offset: 0 !important;
         border: 0 !important;
         --tw-ring-shadow: 0 0 #0000 !important;
         --tw-ring-offset-shadow: 0 0 #0000 !important;
@@ -577,8 +585,20 @@
     }
 </style>
 
+<?php
+    $chatbotI18n = [
+        'newChat' => __('chatbot.new_chat'),
+        'historyEmpty' => __('chatbot.history_empty'),
+        'demoAssistantReply' => __('chatbot.demo_assistant_reply'),
+    ];
+    $chatbotStorageKey = 'hr-genie-chatbot-history:' . (string) auth()->id();
+?>
+
 <script>
     (() => {
+        const i18n = <?php echo e(\Illuminate\Support\Js::from($chatbotI18n)); ?>;
+        const storageKey = <?php echo e(\Illuminate\Support\Js::from($chatbotStorageKey)); ?>;
+
         const app = document.getElementById('chatbot-app');
         const thread = document.getElementById('rag-chat-thread');
         const emptyState = document.getElementById('chatbot-empty-state');
@@ -592,11 +612,21 @@
         const sidebarBackdrop = document.getElementById('chatbot-sidebar-backdrop');
         const backBtn = document.getElementById('chatbot-back-btn');
         const suggestionButtons = document.querySelectorAll('.chatbot-suggestion');
-        const demoAssistantReply = 'Great prompt. Once the RAG endpoint is connected, the answer will appear here.';
 
-        const chats = [];
+        let chats = [];
         let activeChatId = null;
         let chatSequence = 0;
+
+        const isStorageAvailable = (() => {
+            try {
+                const testKey = `${storageKey}:test`;
+                window.localStorage.setItem(testKey, '1');
+                window.localStorage.removeItem(testKey);
+                return true;
+            } catch (error) {
+                return false;
+            }
+        })();
 
         const openSidebar = () => app?.classList.add('sidebar-open');
         const closeSidebar = () => app?.classList.remove('sidebar-open');
@@ -606,14 +636,89 @@
         const cropTitle = (value) => {
             const text = (value || '').trim();
             if (!text) {
-                return 'New chat';
+                return i18n.newChat;
             }
             return text.length > 48 ? `${text.slice(0, 48)}...` : text;
         };
 
-        const createChatSession = (title = 'New chat') => ({
+        const normalizeMessage = (message) => {
+            if (!message || typeof message !== 'object') {
+                return null;
+            }
+
+            const role = message.role === 'assistant' ? 'assistant' : 'user';
+            const text = typeof message.text === 'string' ? message.text.trim() : '';
+
+            if (!text) {
+                return null;
+            }
+
+            return { role, text };
+        };
+
+        const normalizeChat = (chat) => {
+            if (!chat || typeof chat !== 'object') {
+                return null;
+            }
+
+            const id = typeof chat.id === 'string' && chat.id ? chat.id : createChatId();
+            const title = cropTitle(typeof chat.title === 'string' ? chat.title : i18n.newChat);
+            const messages = Array.isArray(chat.messages)
+                ? chat.messages.map(normalizeMessage).filter(Boolean)
+                : [];
+
+            return { id, title, messages };
+        };
+
+        const persistChats = () => {
+            if (!isStorageAvailable) {
+                return;
+            }
+
+            try {
+                window.localStorage.setItem(storageKey, JSON.stringify({ chats, activeChatId }));
+            } catch (error) {
+                // Ignore write failures (quota/private mode).
+            }
+        };
+
+        const hydrateChatsFromStorage = () => {
+            if (!isStorageAvailable) {
+                return false;
+            }
+
+            try {
+                const raw = window.localStorage.getItem(storageKey);
+                if (!raw) {
+                    return false;
+                }
+
+                const payload = JSON.parse(raw);
+                if (!payload || !Array.isArray(payload.chats)) {
+                    return false;
+                }
+
+                chats = payload.chats.map(normalizeChat).filter(Boolean);
+
+                if (chats.length === 0) {
+                    return false;
+                }
+
+                activeChatId = typeof payload.activeChatId === 'string' ? payload.activeChatId : null;
+
+                if (!chats.some((chat) => chat.id === activeChatId)) {
+                    activeChatId = chats[0].id;
+                }
+
+                return true;
+            } catch (error) {
+                return false;
+            }
+        };
+
+        const createChatSession = (title = i18n.newChat) => ({
             id: createChatId(),
-            title,
+            title: cropTitle(title),
             messages: []
         });
 
@@ -624,11 +729,31 @@
                 return;
             }
 
-            historyList.innerHTML = chats.map((chat) => {
-                const activeClass = chat.id === activeChatId ? 'active' : '';
-                const safeTitle = chat.title.replace(/"/g, '&quot;');
-                return `<li><button type="button" data-chat-id="${chat.id}" class="${activeClass}" title="${safeTitle}">${chat.title}</button></li>`;
-            }).join('');
+            historyList.innerHTML = '';
+
+            if (chats.length === 0) {
+                const emptyItem = document.createElement('li');
+                emptyItem.className = 'chatbot-history-empty';
+                emptyItem.textContent = i18n.historyEmpty;
+                historyList.appendChild(emptyItem);
+                return;
+            }
+
+            chats.forEach((chat) => {
+                const item = document.createElement('li');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.setAttribute('data-chat-id', chat.id);
+                button.textContent = chat.title;
+                button.title = chat.title;
+
+                if (chat.id === activeChatId) {
+                    button.classList.add('active');
+                }
+
+                item.appendChild(button);
+                historyList.appendChild(item);
+            });
         };
 
         const createMessage = (text, role) => {
@@ -672,10 +797,22 @@
             }
         };
 
+        const moveChatToTop = (chatId) => {
+            const index = chats.findIndex((chat) => chat.id === chatId);
+            if (index <= 0) {
+                return;
+            }
+
+            const [chat] = chats.splice(index, 1);
+            chats.unshift(chat);
+        };
+
         const startNewChat = ({ focusInput = true, closeMobileSidebar = true } = {}) => {
             const newChat = createChatSession();
             chats.unshift(newChat);
+            chats = chats.slice(0, 50);
             activeChatId = newChat.id;
+            persistChats();
             renderHistory();
             renderThread();
 
@@ -698,14 +835,19 @@
                 return;
             }
 
+            const cleanedMessage = (message || '').trim();
+            if (!cleanedMessage) {
+                return;
+            }
+
             activeChat.messages.push({
                 role,
-                text: message
+                text: cleanedMessage
             });
         };
 
         const submitPrompt = () => {
-            const value = input?.value.trim();
+            const value = input?.value?.trim();
             if (!value) {
                 return;
             }
@@ -720,18 +862,22 @@
             }
 
             appendMessageToActiveChat(value, 'user');
-            appendMessageToActiveChat(demoAssistantReply, 'assistant');
+            appendMessageToActiveChat(i18n.demoAssistantReply, 'assistant');
 
-            if (activeChat.messages.filter((m) => m.role === 'user').length === 1) {
+            if (activeChat.messages.filter((message) => message.role === 'user').length === 1) {
                 activeChat.title = cropTitle(value);
             }
 
+            moveChatToTop(activeChat.id);
+            persistChats();
             renderHistory();
             renderThread();
 
-            input.value = '';
-            input.style.height = '';
-            input.focus();
+            if (input) {
+                input.value = '';
+                input.style.height = '';
+                input.focus();
+            }
         };
 
         openSidebarBtn?.addEventListener('click', openSidebar);
@@ -745,8 +891,8 @@
             window.location.href = '<?php echo e(url('/')); ?>';
         });
 
-        historyList?.addEventListener('click', (e) => {
-            const button = e.target.closest('button[data-chat-id]');
+        historyList?.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-chat-id]');
             if (!button) {
                 return;
             }
@@ -757,6 +903,7 @@
             }
 
             activeChatId = chatId;
+            persistChats();
             renderHistory();
             renderThread();
             closeSidebar();
@@ -771,6 +918,7 @@
                 if (!input) {
                     return;
                 }
+
                 input.value = button.textContent.trim();
                 input.dispatchEvent(new Event('input'));
                 input.focus();
@@ -779,29 +927,35 @@
 
         input?.addEventListener('input', () => {
             input.style.height = 'auto';
-            input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+            input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
         });
 
-        input?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
+        input?.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
                 submitPrompt();
             }
         });
 
-        form?.addEventListener('submit', (e) => {
-            e.preventDefault();
+        form?.addEventListener('submit', (event) => {
+            event.preventDefault();
             submitPrompt();
         });
 
-        sendBtn?.addEventListener('click', (e) => {
-            e.preventDefault();
+        sendBtn?.addEventListener('click', (event) => {
+            event.preventDefault();
             submitPrompt();
         });
 
-        startNewChat({ focusInput: false, closeMobileSidebar: false });
+        if (hydrateChatsFromStorage()) {
+            renderHistory();
+            renderThread();
+        } else {
+            startNewChat({ focusInput: false, closeMobileSidebar: false });
+        }
     })();
 </script>
 <?php $__env->stopSection(); ?>
+
 
 <?php echo $__env->make('layouts.chatbot', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/chatbot/index.blade.php ENDPATH**/ ?>

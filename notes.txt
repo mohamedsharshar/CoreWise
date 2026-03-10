@@ -6,3 +6,7 @@ php artoisan queue:work
 2- gmail in calender (✅)
 3- record in chatting & sharing (✅)
 4- we need to make a RAG chatbot to answer the question of the user ()
+
+
+api key openrouter:
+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
