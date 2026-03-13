@@ -10,3 +10,20 @@ php artoisan queue:work
 
 api key openrouter:
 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
+
+
+stricter grounding
+
+better filtering
+
+better citation control
+
+caching
+
+vector DB production-grade
+
+policy-safe fallback
+
+
+api key langflow:
+sk-MKiXdUoYAQae9spdzQxofWFNflsSjRtqhH62ghm_9MI
