@@ -8,6 +8,7 @@ use App\Models\LeaveBalance;
 use App\Models\User;
 use App\Models\WorkSchedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Tests\TestCase;
 
 class AttendanceControllerTest extends TestCase
@@ -27,6 +28,30 @@ class AttendanceControllerTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard/attendance');
 
         $response->assertOk();
+    }
+
+    public function test_recent_attendance_widget_is_paginated(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (range(0, 5) as $daysAgo) {
+            Attendance::create([
+                'user_id' => $user->id,
+                'date' => now()->subDays($daysAgo)->toDateString(),
+                'check_in_time' => now()->subDays($daysAgo)->setTime(9, 0),
+                'check_out_time' => now()->subDays($daysAgo)->setTime(17, 0),
+            ]);
+        }
+
+        $response = $this->actingAs($user)->get('/dashboard/attendance');
+
+        /** @var \Illuminate\Pagination\LengthAwarePaginator $recentAttendance */
+        $recentAttendance = $response->viewData('recentAttendance');
+
+        $response->assertOk();
+        $this->assertInstanceOf(LengthAwarePaginator::class, $recentAttendance);
+        $this->assertCount(5, $recentAttendance->items());
+        $this->assertSame(2, $recentAttendance->lastPage());
     }
 
     public function test_user_can_check_in(): void

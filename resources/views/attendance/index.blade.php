@@ -452,7 +452,7 @@
     </div>
 
     {{-- Recent Attendance History --}}
-    <details class="attendance-details compact-card compact-card--dense">
+    <details id="recent-attendance" class="attendance-details compact-card compact-card--dense" @if($recentAttendance->currentPage() > 1) open @endif>
         <summary class="flex cursor-pointer flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h3 class="text-xl font-bold text-gray-800">{{ __('attendance.recent_attendance') }}</h3>
@@ -484,7 +484,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($recentAttendance->take(5) as $record)
+                    @forelse($recentAttendance as $record)
                         <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
                             <td class="py-3 px-4">
                                 <span class="font-semibold text-sm">{{ $record->date->format('d M Y') }}</span>
@@ -568,6 +568,12 @@
                 </tbody>
             </table>
         </div>
+
+            @if($recentAttendance->hasPages())
+                <div class="mt-4 border-t border-slate-200 pt-4">
+                    {{ $recentAttendance->fragment('recent-attendance')->links() }}
+                </div>
+            @endif
         </div>
     </details>
 </div>

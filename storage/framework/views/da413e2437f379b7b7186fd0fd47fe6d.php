@@ -480,7 +480,7 @@ if (isset($__slots)) unset($__slots);
     </div>
 
     
-    <details class="attendance-details compact-card compact-card--dense">
+    <details id="recent-attendance" class="attendance-details compact-card compact-card--dense" <?php if($recentAttendance->currentPage() > 1): ?> open <?php endif; ?>>
         <summary class="flex cursor-pointer flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h3 class="text-xl font-bold text-gray-800"><?php echo e(__('attendance.recent_attendance')); ?></h3>
@@ -513,7 +513,7 @@ if (isset($__slots)) unset($__slots);
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $recentAttendance->take(5); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $record): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $recentAttendance; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $record): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
                         <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
                             <td class="py-3 px-4">
                                 <span class="font-semibold text-sm"><?php echo e($record->date->format('d M Y')); ?></span>
@@ -603,6 +603,13 @@ if (isset($__slots)) unset($__slots);
                 </tbody>
             </table>
         </div>
+
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($recentAttendance->hasPages()): ?>
+                <div class="mt-4 border-t border-slate-200 pt-4">
+                    <?php echo e($recentAttendance->fragment('recent-attendance')->links()); ?>
+
+                </div>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
     </details>
 </div>

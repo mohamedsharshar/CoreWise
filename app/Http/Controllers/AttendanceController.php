@@ -32,11 +32,10 @@ class AttendanceController extends Controller
         $recentAttendance = Attendance::forUser($user->id)
             ->whereBetween('date', [now()->subDays(30), now()])
             ->orderBy('date', 'desc')
-            ->limit(10)
-            ->get();
-        
+            ->paginate(5, ['*'], 'recent_page');
+
         // Calculate logged time for each attendance record
-        foreach ($recentAttendance as $record) {
+        $recentAttendance->getCollection()->transform(function ($record) use ($user) {
             // Get completed logs
             $completedLoggedTime = TaskTimeLog::where('user_id', $user->id)
                 ->whereDate('started_at', $record->date)
@@ -59,7 +58,9 @@ class AttendanceController extends Controller
             }
             
             $record->logged_time_seconds = $completedLoggedTime + $activeTimerTime;
-        }
+
+            return $record;
+        });
         
         // Get leave balance
         $leaveBalance = LeaveBalance::getOrCreateForUser($user->id);
