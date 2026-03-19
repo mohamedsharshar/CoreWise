@@ -115,8 +115,8 @@
     }
 
     .leave-modal-panel {
-        width: min(100%, 760px);
-        border-radius: 28px;
+        width: min(100%, 800px);
+        border-radius: 24px;
         overflow: hidden;
         background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
         border: 1px solid rgba(226, 232, 240, 0.9);
@@ -143,15 +143,18 @@
     }
 
     .leave-modal-body {
-        padding: 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        padding: 0.9rem;
         background: linear-gradient(180deg, #f8fbfd 0%, #ffffff 26%);
     }
 
     .leave-modal-section {
         background: rgba(255, 255, 255, 0.95);
         border: 1px solid rgba(226, 232, 240, 0.95);
-        border-radius: 22px;
-        padding: 0.95rem;
+        border-radius: 20px;
+        padding: 0.85rem;
         box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
     }
 
@@ -160,9 +163,9 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
-        margin-bottom: 0.8rem;
+        margin-bottom: 0.55rem;
         color: #334155;
-        font-size: 0.94rem;
+        font-size: 0.88rem;
         font-weight: 700;
     }
 
@@ -177,7 +180,7 @@
         border: 1.5px solid #d9e2ec;
         border-radius: 18px;
         background: #ffffff;
-        padding: 0.95rem 1rem;
+        padding: 0.82rem 0.95rem;
         color: #0f172a;
         transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
         box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
@@ -192,7 +195,7 @@
     }
 
     .leave-modal-textarea {
-        min-height: 150px;
+        min-height: 112px;
         resize: vertical;
     }
 
@@ -201,15 +204,141 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
-        border-radius: 18px;
-        padding: 0.9rem 1rem;
+        border-radius: 16px;
+        padding: 0.7rem 0.8rem;
         border: 1px solid transparent;
+    }
+
+    .leave-type-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+    }
+
+    .leave-type-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        width: 100%;
+        padding: 0.8rem 0.9rem;
+        border-radius: 18px;
+        border: 1.5px solid transparent;
+        text-align: right;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .leave-type-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    .leave-type-card.is-selected {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    .leave-type-card__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.6rem;
+        height: 2.6rem;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+        flex-shrink: 0;
+    }
+
+    .leave-type-card__check {
+        position: absolute;
+        top: 0.55rem;
+        inset-inline-start: 0.55rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.15rem;
+        height: 1.15rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: transparent;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+        transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .leave-type-card.is-selected .leave-type-card__check {
+        color: #ffffff;
+        background: #0b7d88;
+    }
+
+    .leave-type-card--annual {
+        background: linear-gradient(135deg, #ecfdf5 0%, #dff8ea 100%);
+        color: #047857;
+    }
+
+    .leave-type-card--annual.is-selected {
+        border-color: rgba(4, 120, 87, 0.35);
+    }
+
+    .leave-type-card--sick {
+        background: linear-gradient(135deg, #fff1f2 0%, #fde8eb 100%);
+        color: #e11d48;
+    }
+
+    .leave-type-card--sick.is-selected {
+        border-color: rgba(225, 29, 72, 0.28);
+    }
+
+    .leave-type-card--personal {
+        background: linear-gradient(135deg, #eff6ff 0%, #e3edff 100%);
+        color: #2563eb;
+    }
+
+    .leave-type-card--personal.is-selected {
+        border-color: rgba(37, 99, 235, 0.28);
+    }
+
+    .leave-type-card--travel {
+        background: linear-gradient(135deg, #f5f3ff 0%, #ede8ff 100%);
+        color: #7c3aed;
+    }
+
+    .leave-type-card--travel.is-selected {
+        border-color: rgba(124, 58, 237, 0.28);
+    }
+
+    .leave-type-selected {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        border: 1.5px solid rgba(203, 213, 225, 0.9);
+        border-radius: 18px;
+        padding: 0.8rem 0.95rem;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
+    }
+
+    .leave-type-selected.is-empty {
+        color: #94a3b8;
+    }
+
+    .leave-type-selected__meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0b7d88;
+        background: rgba(13, 141, 152, 0.08);
+        border-radius: 999px;
+        padding: 0.35rem 0.65rem;
     }
 
     .leave-upload-card {
         border: 2px dashed #cbd5e1;
-        border-radius: 24px;
-        padding: 1.5rem;
+        border-radius: 18px;
+        padding: 1rem;
         background:
             linear-gradient(180deg, rgba(245, 251, 252, 0.9) 0%, rgba(255, 255, 255, 0.95) 100%);
         text-align: center;
@@ -227,7 +356,40 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.85rem;
-        margin-top: 0.9rem;
+        margin-top: 0.35rem;
+    }
+
+    .leave-modal-details-section #duration-display {
+        padding: 0.9rem;
+    }
+
+    @media (min-width: 1024px) {
+        .leave-modal-body {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.92fr);
+            gap: 0.8rem;
+            align-items: start;
+        }
+
+        .leave-modal-type-section,
+        .leave-modal-footer {
+            grid-column: 1 / -1;
+        }
+
+        .leave-modal-details-section {
+            min-height: 100%;
+        }
+
+        .leave-modal-attachment-section .leave-upload-card {
+            min-height: 170px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .leave-type-options {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
     }
 
     .leave-submit-button {
@@ -248,6 +410,23 @@
         background: #096973 !important;
     }
 
+    .leave-validation-error {
+        margin-top: 0.45rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #dc2626;
+        display: none;
+    }
+
+    .leave-validation-error.is-visible {
+        display: block;
+    }
+
+    .leave-field-invalid {
+        border-color: rgba(220, 38, 38, 0.65) !important;
+        box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.08) !important;
+    }
+
     @media (max-width: 768px) {
         .leave-modal-body {
             padding: 0.9rem;
@@ -256,6 +435,10 @@
         .leave-modal-section {
             padding: 0.85rem;
             border-radius: 18px;
+        }
+
+        .leave-type-options {
+            grid-template-columns: 1fr;
         }
 
         .leave-modal-footer {
@@ -747,24 +930,24 @@
     <div id="leave-request-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/55 backdrop-blur-sm px-4 py-6 md:px-6 md:py-10">
         <div class="leave-modal-panel mx-auto my-auto max-h-[calc(100vh-3rem)] overflow-y-auto">
             {{-- Modal Header --}}
-            <div class="leave-modal-header px-5 py-5 text-white md:px-7 md:py-6">
+            <div class="leave-modal-header px-5 py-4 text-white md:px-6 md:py-5">
                 <div class="relative z-10 flex items-start justify-between gap-4">
                     <button type="button" onclick="closeLeaveRequestModal()" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/18 text-white transition hover:bg-white/28">
                         <i class="fa-solid fa-times text-lg"></i>
                     </button>
 
                     <div class="flex-1 text-right">
-                        <div class="mb-3 flex items-center justify-end gap-3">
-                            <div class="rounded-2xl bg-white/18 p-3 shadow-lg shadow-slate-900/10">
-                                <i class="fa-solid fa-calendar-days text-xl"></i>
+                        <div class="mb-2 flex items-center justify-end gap-3">
+                            <div class="rounded-2xl bg-white/18 p-2.5 shadow-lg shadow-slate-900/10">
+                                <i class="fa-solid fa-calendar-days text-lg"></i>
                             </div>
                             <div>
-                                <h3 class="text-2xl font-black tracking-tight md:text-3xl">{{ __('dashboard.request_leave') }}</h3>
-                                <p class="mt-1 text-sm text-white/80">{{ __('attendance.fill_leave_details') }}</p>
+                                <h3 class="text-xl font-black tracking-tight md:text-[1.85rem]">{{ __('dashboard.request_leave') }}</h3>
+                                <p class="mt-0.5 text-sm text-white/80">{{ __('attendance.fill_leave_details') }}</p>
                             </div>
                         </div>
 
-                        <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90">
+                        <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/90">
                             <i class="fa-solid fa-circle-info"></i>
                             <span>{{ __('attendance.min_10_chars') }}</span>
                         </div>
@@ -773,11 +956,11 @@
             </div>
 
             {{-- Modal Body --}}
-            <form id="leave-request-form" class="leave-modal-body space-y-5">
+            <form id="leave-request-form" class="leave-modal-body" novalidate>
                 @csrf
                 
                 {{-- Leave Type --}}
-                <div class="leave-modal-section">
+                <div class="leave-modal-section leave-modal-type-section">
                     <div class="mb-4 flex items-start justify-between gap-3">
                         <div class="text-right">
                             <h4 class="text-lg font-extrabold text-slate-900">{{ __('attendance.leave_type') }}</h4>
@@ -788,77 +971,95 @@
                         </div>
                     </div>
 
-                    <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                        <div class="leave-balance-chip bg-emerald-50 text-emerald-700 border-emerald-100">
-                            <div class="text-right">
-                                <p class="text-xs font-semibold text-emerald-600">{{ __('dashboard.annual_leave') }}</p>
-                                <p class="mt-1 text-lg font-black">{{ number_format($leaveBalance->getRemaining('annual'), 1) }} <span class="text-sm font-semibold">{{ __('dashboard.day') }}</span></p>
-                            </div>
-                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm">
-                                <i class="fa-solid fa-umbrella-beach"></i>
-                            </span>
-                        </div>
-
-                        <div class="leave-balance-chip bg-rose-50 text-rose-700 border-rose-100">
-                            <div class="text-right">
-                                <p class="text-xs font-semibold text-rose-600">{{ __('dashboard.sick_leave') }}</p>
-                                <p class="mt-1 text-lg font-black">{{ number_format($leaveBalance->getRemaining('sick'), 1) }} <span class="text-sm font-semibold">{{ __('dashboard.day') }}</span></p>
-                            </div>
-                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-rose-600 shadow-sm">
-                                <i class="fa-solid fa-briefcase-medical"></i>
-                            </span>
-                        </div>
-
-                        <div class="leave-balance-chip bg-blue-50 text-blue-700 border-blue-100">
-                            <div class="text-right">
-                                <p class="text-xs font-semibold text-blue-600">{{ __('dashboard.personal_leave') }}</p>
-                                <p class="mt-1 text-lg font-black">{{ number_format($leaveBalance->getRemaining('personal'), 1) }} <span class="text-sm font-semibold">{{ __('dashboard.day') }}</span></p>
-                            </div>
-                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
-                                <i class="fa-solid fa-house"></i>
-                            </span>
-                        </div>
-
-                        <div class="leave-balance-chip bg-violet-50 text-violet-700 border-violet-100">
-                            <div class="text-right">
-                                <p class="text-xs font-semibold text-violet-600">{{ __('dashboard.travel_hours') }}</p>
-                                <p class="mt-1 text-lg font-black">{{ number_format($leaveBalance->getRemaining('travel'), 1) }} <span class="text-sm font-semibold">{{ __('dashboard.day') }}</span></p>
-                            </div>
-                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-violet-600 shadow-sm">
-                                <i class="fa-solid fa-plane-departure"></i>
-                            </span>
-                        </div>
-                    </div>
-
-                    <label for="leave_type" class="leave-modal-label">
+                    <label class="leave-modal-label">
                         <span>{{ __('attendance.leave_type') }}</span>
                         <i class="fa-solid fa-list"></i>
                     </label>
-                    <select name="leave_type" id="leave_type" required class="leave-modal-select">
-                        <option value="">{{ __('attendance.select_leave_type') }}</option>
-                        <option value="annual">{{ __('dashboard.annual_leave') }} ({{ number_format($leaveBalance->getRemaining('annual'), 1) }} {{ __('dashboard.day') }})</option>
-                        <option value="sick">{{ __('dashboard.sick_leave') }} ({{ number_format($leaveBalance->getRemaining('sick'), 1) }} {{ __('dashboard.day') }})</option>
-                        <option value="personal">{{ __('dashboard.personal_leave') }} ({{ number_format($leaveBalance->getRemaining('personal'), 1) }} {{ __('dashboard.day') }})</option>
-                        <option value="travel">{{ __('dashboard.travel_hours') }} ({{ number_format($leaveBalance->getRemaining('travel'), 1) }} {{ __('dashboard.day') }})</option>
-                    </select>
+
+                    <input type="hidden" name="leave_type" id="leave_type" value="">
+
+                    <div class="leave-type-options mb-3" id="leave-type-options">
+                        <button type="button" class="leave-type-card leave-type-card--annual" data-leave-type-option data-value="annual" data-label="{{ __('dashboard.annual_leave') }}" data-balance="{{ number_format($leaveBalance->getRemaining('annual'), 1) }} {{ __('dashboard.day') }}">
+                            <span class="leave-type-card__check">
+                                <i class="fa-solid fa-check text-[10px]"></i>
+                            </span>
+                            <div class="text-right">
+                                <p class="text-xs font-semibold opacity-80">{{ __('dashboard.annual_leave') }}</p>
+                                <p class="mt-1 text-base font-black">{{ number_format($leaveBalance->getRemaining('annual'), 1) }} <span class="text-xs font-semibold">{{ __('dashboard.day') }}</span></p>
+                            </div>
+                            <span class="leave-type-card__icon">
+                                <i class="fa-solid fa-umbrella-beach"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" class="leave-type-card leave-type-card--sick" data-leave-type-option data-value="sick" data-label="{{ __('dashboard.sick_leave') }}" data-balance="{{ number_format($leaveBalance->getRemaining('sick'), 1) }} {{ __('dashboard.day') }}">
+                            <span class="leave-type-card__check">
+                                <i class="fa-solid fa-check text-[10px]"></i>
+                            </span>
+                            <div class="text-right">
+                                <p class="text-xs font-semibold opacity-80">{{ __('dashboard.sick_leave') }}</p>
+                                <p class="mt-1 text-base font-black">{{ number_format($leaveBalance->getRemaining('sick'), 1) }} <span class="text-xs font-semibold">{{ __('dashboard.day') }}</span></p>
+                            </div>
+                            <span class="leave-type-card__icon">
+                                <i class="fa-solid fa-briefcase-medical"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" class="leave-type-card leave-type-card--personal" data-leave-type-option data-value="personal" data-label="{{ __('dashboard.personal_leave') }}" data-balance="{{ number_format($leaveBalance->getRemaining('personal'), 1) }} {{ __('dashboard.day') }}">
+                            <span class="leave-type-card__check">
+                                <i class="fa-solid fa-check text-[10px]"></i>
+                            </span>
+                            <div class="text-right">
+                                <p class="text-xs font-semibold opacity-80">{{ __('dashboard.personal_leave') }}</p>
+                                <p class="mt-1 text-base font-black">{{ number_format($leaveBalance->getRemaining('personal'), 1) }} <span class="text-xs font-semibold">{{ __('dashboard.day') }}</span></p>
+                            </div>
+                            <span class="leave-type-card__icon">
+                                <i class="fa-solid fa-house"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" class="leave-type-card leave-type-card--travel" data-leave-type-option data-value="travel" data-label="{{ __('dashboard.travel_hours') }}" data-balance="{{ number_format($leaveBalance->getRemaining('travel'), 1) }} {{ __('dashboard.day') }}">
+                            <span class="leave-type-card__check">
+                                <i class="fa-solid fa-check text-[10px]"></i>
+                            </span>
+                            <div class="text-right">
+                                <p class="text-xs font-semibold opacity-80">{{ __('dashboard.travel_hours') }}</p>
+                                <p class="mt-1 text-base font-black">{{ number_format($leaveBalance->getRemaining('travel'), 1) }} <span class="text-xs font-semibold">{{ __('dashboard.day') }}</span></p>
+                            </div>
+                            <span class="leave-type-card__icon">
+                                <i class="fa-solid fa-plane-departure"></i>
+                            </span>
+                        </button>
+                    </div>
+
+                    <div id="leave-type-selected" class="leave-type-selected is-empty">
+                        <div class="text-right">
+                            <p class="text-sm font-bold" id="leave-type-selected-text">{{ __('attendance.select_leave_type') }}</p>
+                            <p class="mt-1 text-xs text-slate-500" id="leave-type-selected-hint">{{ __('attendance.leave_type') }}</p>
+                        </div>
+                        <span class="leave-type-selected__meta hidden" id="leave-type-selected-balance"></span>
+                    </div>
+                    <p id="leave_type_error" class="leave-validation-error"></p>
                 </div>
 
                 {{-- Date Range --}}
-                <div class="leave-modal-section space-y-5">
+                <div class="leave-modal-section leave-modal-details-section space-y-4">
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label for="start_date" class="leave-modal-label">
                             <span>{{ __('attendance.start_date') }}</span>
                             <i class="fa-solid fa-calendar-day"></i>
                         </label>
-                        <input type="date" name="start_date" id="start_date" required min="{{ date('Y-m-d') }}" class="leave-modal-field">
+                        <input type="date" name="start_date" id="start_date" min="{{ date('Y-m-d') }}" class="leave-modal-field">
+                        <p id="start_date_error" class="leave-validation-error"></p>
                     </div>
                     <div>
                         <label for="end_date" class="leave-modal-label">
                             <span>{{ __('attendance.end_date') }}</span>
                             <i class="fa-solid fa-calendar-check"></i>
                         </label>
-                        <input type="date" name="end_date" id="end_date" required min="{{ date('Y-m-d') }}" class="leave-modal-field">
+                        <input type="date" name="end_date" id="end_date" min="{{ date('Y-m-d') }}" class="leave-modal-field">
+                        <p id="end_date_error" class="leave-validation-error"></p>
                     </div>
                         </div>
 
@@ -887,7 +1088,8 @@
                         <span>{{ __('attendance.reason') }}</span>
                         <i class="fa-solid fa-message"></i>
                     </label>
-                    <textarea name="reason" id="reason" rows="5" required minlength="10" maxlength="500" placeholder="{{ __('attendance.reason_placeholder') }}" class="leave-modal-textarea"></textarea>
+                    <textarea name="reason" id="reason" rows="4" maxlength="500" placeholder="{{ __('attendance.reason_placeholder') }}" class="leave-modal-textarea"></textarea>
+                    <p id="reason_error" class="leave-validation-error"></p>
                     <div class="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
                         <span>{{ __('attendance.min_10_chars') }}</span>
                         <span>500 / 10</span>
@@ -896,17 +1098,17 @@
                 </div>
 
                 {{-- Attachment (Optional) --}}
-                <div class="leave-modal-section">
+                <div class="leave-modal-section leave-modal-attachment-section">
                     <label class="leave-modal-label">
                         <span>{{ __('attendance.attachment') }} <span class="font-medium text-slate-400">({{ __('attendance.optional') }})</span></span>
                         <i class="fa-solid fa-paperclip"></i>
                     </label>
                     <div class="leave-upload-card" onclick="document.getElementById('attachment').click()">
-                        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-[22px] bg-cyan-50 text-cyan-700 shadow-sm">
+                        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-[18px] bg-cyan-50 text-cyan-700 shadow-sm">
                             <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
                         </div>
-                        <p class="text-base font-bold text-slate-800">{{ __('attendance.click_to_upload') }}</p>
-                        <p class="mt-2 text-sm text-slate-500">PDF, JPG, PNG</p>
+                        <p class="text-sm font-bold text-slate-800">{{ __('attendance.click_to_upload') }}</p>
+                        <p class="mt-1 text-xs text-slate-500">PDF, JPG, PNG</p>
                         <p class="mt-1 text-xs text-slate-400">{{ __('attendance.max_5mb') }}</p>
                         <input type="file" name="attachment" id="attachment" accept=".pdf,.jpg,.jpeg,.png" class="hidden">
                     </div>
@@ -1014,6 +1216,136 @@ function closeLeaveRequestModal() {
     document.getElementById('leave-request-form').reset();
     document.getElementById('duration-display').classList.add('hidden');
     document.getElementById('file-name').classList.add('hidden');
+    clearLeaveRequestValidation();
+    resetLeaveTypeSelection();
+}
+
+function setLeaveValidationError(fieldKey, message) {
+    const errorElement = document.getElementById(`${fieldKey}_error`);
+    const targetElement = fieldKey === 'leave_type'
+        ? document.getElementById('leave-type-selected')
+        : document.getElementById(fieldKey);
+
+    if (errorElement) {
+        errorElement.textContent = message;
+        errorElement.classList.add('is-visible');
+    }
+
+    if (targetElement) {
+        targetElement.classList.add('leave-field-invalid');
+    }
+}
+
+function clearLeaveValidationError(fieldKey) {
+    const errorElement = document.getElementById(`${fieldKey}_error`);
+    const targetElement = fieldKey === 'leave_type'
+        ? document.getElementById('leave-type-selected')
+        : document.getElementById(fieldKey);
+
+    if (errorElement) {
+        errorElement.textContent = '';
+        errorElement.classList.remove('is-visible');
+    }
+
+    if (targetElement) {
+        targetElement.classList.remove('leave-field-invalid');
+    }
+}
+
+function clearLeaveRequestValidation() {
+    ['leave_type', 'start_date', 'end_date', 'reason'].forEach(clearLeaveValidationError);
+}
+
+function validateLeaveRequestForm() {
+    clearLeaveRequestValidation();
+
+    const leaveTypeValue = document.getElementById('leave_type')?.value?.trim();
+    const startDate = document.getElementById('start_date')?.value;
+    const endDate = document.getElementById('end_date')?.value;
+    const reason = document.getElementById('reason')?.value?.trim() ?? '';
+    let firstInvalidField = null;
+
+    const markInvalid = (fieldKey, message) => {
+        setLeaveValidationError(fieldKey, message);
+        if (!firstInvalidField) {
+            firstInvalidField = fieldKey;
+        }
+    };
+
+    if (!leaveTypeValue) {
+        markInvalid('leave_type', '{{ app()->getLocale() == "ar" ? "يرجى اختيار نوع الإجازة" : "Please select a leave type" }}');
+    }
+
+    if (!startDate) {
+        markInvalid('start_date', '{{ app()->getLocale() == "ar" ? "يرجى إدخال تاريخ البداية" : "Please enter a start date" }}');
+    }
+
+    if (!endDate) {
+        markInvalid('end_date', '{{ app()->getLocale() == "ar" ? "يرجى إدخال تاريخ النهاية" : "Please enter an end date" }}');
+    }
+
+    if (startDate && endDate && new Date(endDate) < new Date(startDate)) {
+        markInvalid('end_date', '{{ __("attendance.end_date_error") }}');
+    }
+
+    if (!reason) {
+        markInvalid('reason', '{{ app()->getLocale() == "ar" ? "يرجى كتابة سبب طلب الإجازة" : "Please enter the leave request reason" }}');
+    } else if (reason.length < 10) {
+        markInvalid('reason', '{{ __("attendance.min_10_chars") }}');
+    }
+
+    if (reason.length > 500) {
+        markInvalid('reason', '{{ app()->getLocale() == "ar" ? "الحد الأقصى 500 حرف" : "Maximum 500 characters" }}');
+    }
+
+    if (firstInvalidField) {
+        const focusTarget = firstInvalidField === 'leave_type'
+            ? document.querySelector('[data-leave-type-option]')
+            : document.getElementById(firstInvalidField);
+
+        focusTarget?.focus?.();
+        return false;
+    }
+
+    return true;
+}
+
+function setLeaveTypeSelection(value, label, balance) {
+    const input = document.getElementById('leave_type');
+    const cards = document.querySelectorAll('[data-leave-type-option]');
+    const selectedBox = document.getElementById('leave-type-selected');
+    const selectedText = document.getElementById('leave-type-selected-text');
+    const selectedHint = document.getElementById('leave-type-selected-hint');
+    const selectedBalance = document.getElementById('leave-type-selected-balance');
+
+    if (!input || !selectedBox || !selectedText || !selectedHint || !selectedBalance) {
+        return;
+    }
+
+    input.value = value ?? '';
+
+    cards.forEach((card) => {
+        card.classList.toggle('is-selected', card.dataset.value === value);
+    });
+
+    if (value) {
+        selectedBox.classList.remove('is-empty');
+        selectedText.textContent = label;
+        selectedHint.textContent = '{{ __("attendance.leave_type") }}';
+        selectedBalance.textContent = balance;
+        selectedBalance.classList.remove('hidden');
+        clearLeaveValidationError('leave_type');
+    } else {
+        selectedBox.classList.add('is-empty');
+        selectedText.textContent = '{{ __("attendance.select_leave_type") }}';
+        selectedHint.textContent = '{{ __("attendance.leave_type") }}';
+        selectedBalance.textContent = '';
+        selectedBalance.classList.add('hidden');
+    }
+}
+
+function resetLeaveTypeSelection() {
+    setLeaveTypeSelection('', '', '');
 }
 
 function openAttendanceCancelModal() {
@@ -1089,15 +1421,30 @@ async function submitAttendanceCancelCheckout() {
 document.addEventListener('DOMContentLoaded', function() {
     const startDateInput = document.getElementById('start_date');
     const endDateInput = document.getElementById('end_date');
+    const reasonInput = document.getElementById('reason');
     const attachmentInput = document.getElementById('attachment');
+    const leaveTypeCards = document.querySelectorAll('[data-leave-type-option]');
     
     if (startDateInput && endDateInput) {
         startDateInput.addEventListener('change', calculateDuration);
         endDateInput.addEventListener('change', calculateDuration);
+        startDateInput.addEventListener('change', () => clearLeaveValidationError('start_date'));
+        endDateInput.addEventListener('change', () => clearLeaveValidationError('end_date'));
         
         // Also trigger on input to show immediately
         startDateInput.addEventListener('input', calculateDuration);
         endDateInput.addEventListener('input', calculateDuration);
+        startDateInput.addEventListener('input', () => clearLeaveValidationError('start_date'));
+        endDateInput.addEventListener('input', () => clearLeaveValidationError('end_date'));
+    }
+
+    if (reasonInput) {
+        reasonInput.addEventListener('input', () => clearLeaveValidationError('reason'));
+        reasonInput.addEventListener('blur', () => {
+            if (reasonInput.value.trim().length >= 10) {
+                clearLeaveValidationError('reason');
+            }
+        });
     }
     
     if (attachmentInput) {
@@ -1110,6 +1457,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 fileName.classList.add('hidden');
             }
         });
+    }
+
+    if (leaveTypeCards.length) {
+        leaveTypeCards.forEach((card) => {
+            card.addEventListener('click', function() {
+                setLeaveTypeSelection(this.dataset.value, this.dataset.label, this.dataset.balance);
+            });
+        });
+
+        resetLeaveTypeSelection();
     }
 });
 
@@ -1154,6 +1511,11 @@ function calculateDuration() {
 // Submit Leave Request
 document.getElementById('leave-request-form').addEventListener('submit', async function(e) {
     e.preventDefault();
+
+    if (!validateLeaveRequestForm()) {
+        showToast('error', '{{ __("attendance.error_occurred") }}', '{{ app()->getLocale() == "ar" ? "يرجى مراجعة الحقول المطلوبة" : "Please review the required fields" }}');
+        return;
+    }
     
     const submitButton = this.querySelector('button[type="submit"]');
     const originalText = submitButton.innerHTML;
