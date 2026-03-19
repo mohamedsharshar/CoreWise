@@ -53,7 +53,7 @@ class LeaveBalance extends Model
     {
         $usedField = $type . '_used';
         
-        if (!property_exists($this, $usedField)) {
+        if (!in_array($usedField, $this->getFillable(), true)) {
             return false;
         }
         

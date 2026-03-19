@@ -29,6 +29,11 @@
         background: #fee2e2;
         color: #991b1b;
     }
+
+    .status-partial {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
     
     .status-half_day {
         background: #dbeafe;

@@ -180,7 +180,9 @@ class HrDashboardController extends Controller
             $query->where('user_id', $userId);
         }
         
-        if ($status) {
+        if ($status === 'late') {
+            $query->where('is_late', true);
+        } elseif ($status) {
             $query->where('status', $status);
         }
         
@@ -199,13 +201,13 @@ class HrDashboardController extends Controller
                 ->whereHas('user', function($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })
-                ->whereIn('status', ['present', 'late', 'half_day', 'full_day'])
+                ->whereIn('status', Attendance::ATTENDED_STATUSES)
                 ->count(),
             'late' => Attendance::whereDate('date', $date)
                 ->whereHas('user', function($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })
-                ->where('status', 'late')
+                ->where('is_late', true)
                 ->count(),
             'absent' => User::where('company_id', $companyId)
                 ->where('employment_status', 'active')
@@ -255,8 +257,8 @@ class HrDashboardController extends Controller
                 $current->addDay();
             }
             
-            $presentDays = $attendances->whereIn('status', ['present', 'late', 'half_day', 'full_day'])->count();
-            $lateDays = $attendances->where('status', 'late')->count();
+            $presentDays = $attendances->whereIn('status', Attendance::ATTENDED_STATUSES)->count();
+            $lateDays = $attendances->where('is_late', true)->count();
             $absentDays = max(0, $workingDays - $presentDays);
             
             $employeeData[] = [
@@ -299,8 +301,8 @@ class HrDashboardController extends Controller
         
         $stats = [
             'total_days' => $attendances->count(),
-            'present_days' => $attendances->whereIn('status', ['present', 'late', 'half_day', 'full_day'])->count(),
-            'late_days' => $attendances->where('status', 'late')->count(),
+            'present_days' => $attendances->whereIn('status', Attendance::ATTENDED_STATUSES)->count(),
+            'late_days' => $attendances->where('is_late', true)->count(),
             'total_hours' => round($attendances->sum('total_hours'), 2),
             'average_hours' => round($attendances->avg('total_hours') ?? 0, 2),
         ];

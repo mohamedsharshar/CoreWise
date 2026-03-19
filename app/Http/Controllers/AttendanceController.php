@@ -105,13 +105,6 @@ class AttendanceController extends Controller
         }
         
         $checkInTime = now();
-        $workStartTime = AttendanceSetting::getValue('work_start_time', '09:00');
-        $lateThreshold = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
-        
-        // Determine status
-        $startTime = Carbon::parse($today->format('Y-m-d') . ' ' . $workStartTime);
-        $minutesLate = $checkInTime->diffInMinutes($startTime, false);
-        $status = $minutesLate > $lateThreshold ? 'late' : 'present';
         
         // Validate location if GPS is provided
         $locationData = [];
@@ -153,18 +146,19 @@ class AttendanceController extends Controller
             ],
             array_merge([
                 'check_in_time' => $checkInTime,
-                'status' => $status,
                 'check_in_ip' => $request->ip(),
                 'check_in_location' => $request->input('location'),
             ], $locationData)
         );
+
+        $attendance->refresh();
         
         return response()->json([
             'success' => true,
             'message' => __('attendance.check_in_success'),
             'attendance' => $attendance,
-            'is_late' => $status === 'late',
-            'minutes_late' => max(0, $minutesLate),
+            'is_late' => (bool) $attendance->is_late,
+            'minutes_late' => (int) $attendance->late_minutes,
             'location_verified' => $withinGeofence,
             'nearest_location' => $nearestLocation ? $nearestLocation->name : null,
         ]);
@@ -202,10 +196,7 @@ class AttendanceController extends Controller
             ], 400);
         }
         
-        $checkOutTime = now();
-        
-        // Update check out time and location
-        $attendance->check_out_time = $checkOutTime;
+        $attendance->check_out_time = now();
         $attendance->check_out_ip = $request->ip();
         $attendance->check_out_location = $request->input('location');
         
@@ -215,38 +206,14 @@ class AttendanceController extends Controller
             $attendance->check_out_longitude = (float) $request->input('longitude');
         }
         
-        // Calculate total hours
-        $checkIn = Carbon::parse($attendance->check_in_time);
-        $checkOut = Carbon::parse($checkOutTime);
-        $totalMinutes = $checkOut->diffInMinutes($checkIn);
-        $totalHours = $totalMinutes / 60;
-        $attendance->total_hours = $totalHours;
-        
-        \Log::info('Check Out Calculation', [
-            'check_in' => $checkIn->toDateTimeString(),
-            'check_out' => $checkOut->toDateTimeString(),
-            'total_minutes' => $totalMinutes,
-            'total_hours' => $totalHours,
-        ]);
-        
-        // Update status based on hours worked
-        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
-        
-        if ($totalHours >= $fullDayHours) {
-            // 8 hours or more = full day
-            $attendance->status = 'full_day';
-        } else {
-            // Less than 8 hours = half day
-            $attendance->status = 'half_day';
-        }
-        
         $attendance->save();
+        $attendance->refresh();
         
         return response()->json([
             'success' => true,
             'message' => __('attendance.check_out_success'),
             'attendance' => $attendance,
-            'total_hours' => round($totalHours, 2),
+            'total_hours' => round((float) $attendance->total_hours, 2),
         ]);
     }
 
@@ -274,17 +241,6 @@ class AttendanceController extends Controller
         $attendance->check_out_ip = null;
         $attendance->check_out_location = null;
         $attendance->total_hours = null;
-        
-        // Restore status to present or late (not full_day or half_day)
-        if ($attendance->status === 'half_day' || $attendance->status === 'full_day') {
-            $workStartTime = AttendanceSetting::getValue('work_start_time', '09:00');
-            $lateThreshold = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
-            
-            $checkInTime = Carbon::parse($attendance->check_in_time);
-            $startTime = Carbon::parse($today->format('Y-m-d') . ' ' . $workStartTime);
-            $minutesLate = $checkInTime->diffInMinutes($startTime, false);
-            $attendance->status = $minutesLate > $lateThreshold ? 'late' : 'present';
-        }
         
         $attendance->save();
         
@@ -329,8 +285,9 @@ class AttendanceController extends Controller
         $totalLoggedHours = $totalLoggedSeconds / 3600;
         
         // Count present days (present + late + half_day + full_day = attended)
-        $presentDays = $attendances->whereIn('status', ['present', 'late', 'half_day', 'full_day'])->count();
-        $lateDays = $attendances->where('status', 'late')->count();
+        $presentDays = $attendances->whereIn('status', Attendance::ATTENDED_STATUSES)->count();
+        $lateDays = $attendances->where('is_late', true)->count();
+        $partialDays = $attendances->where('status', 'partial')->count();
         $halfDays = $attendances->where('status', 'half_day')->count();
         $fullDays = $attendances->where('status', 'full_day')->count();
         
@@ -347,7 +304,7 @@ class AttendanceController extends Controller
         $totalLateMinutes = $attendances->sum('late_minutes');
         $totalEarlyLeaveMinutes = $attendances->sum('early_leave_minutes');
         $totalOvertimeHours = $attendances->sum('overtime_hours');
-        $lateDaysCount = $attendances->where('is_late', true)->count();
+        $lateDaysCount = $lateDays;
         $earlyLeaveDaysCount = $attendances->where('is_early_leave', true)->count();
         $overtimeDaysCount = $attendances->where('has_overtime', true)->count();
         $absentDaysCount = $attendances->where('is_absent', true)->count();
@@ -357,6 +314,7 @@ class AttendanceController extends Controller
             'present_days' => $presentDays,
             'late_days' => $lateDays,
             'absent_days' => $this->calculateAbsentDays($userId, $startOfMonth, $endOfMonth),
+            'partial_days' => $partialDays,
             'half_days' => $halfDays,
             'full_days' => $fullDays,
             'total_hours' => round($attendances->sum('total_hours'), 2),
@@ -568,21 +526,7 @@ class AttendanceController extends Controller
             ], 400);
         }
 
-        // Update attendance
         $attendance->check_out_time = $checkOutTime;
-        $totalMinutes = $checkOutTime->diffInMinutes($checkIn);
-        $totalHours = $totalMinutes / 60;
-        $attendance->total_hours = $totalHours;
-
-        // Update status
-        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
-        if ($totalHours >= $fullDayHours) {
-            $attendance->status = 'full_day';
-        } else {
-            $attendance->status = 'half_day';
-        }
-
-        // Add notes
         $hrNote = 'Manual check-out by HR: ' . Auth::user()->name;
         if ($request->notes) {
             $hrNote .= ' - ' . $request->notes;
@@ -590,6 +534,7 @@ class AttendanceController extends Controller
         $attendance->notes = ($attendance->notes ? $attendance->notes . ' | ' : '') . $hrNote;
 
         $attendance->save();
+        $attendance->refresh();
 
         return response()->json([
             'success' => true,
@@ -637,21 +582,7 @@ class AttendanceController extends Controller
             ], 400);
         }
 
-        // Update attendance
         $attendance->check_out_time = $checkOutTime;
-        $totalMinutes = $checkOutTime->diffInMinutes($checkIn);
-        $totalHours = $totalMinutes / 60;
-        $attendance->total_hours = $totalHours;
-
-        // Update status
-        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
-        if ($totalHours >= $fullDayHours) {
-            $attendance->status = 'full_day';
-        } else {
-            $attendance->status = 'half_day';
-        }
-
-        // Add notes
         $hrNote = 'Check-out time updated by HR: ' . Auth::user()->name;
         if ($request->notes) {
             $hrNote .= ' - ' . $request->notes;
@@ -659,6 +590,7 @@ class AttendanceController extends Controller
         $attendance->notes = ($attendance->notes ? $attendance->notes . ' | ' : '') . $hrNote;
 
         $attendance->save();
+        $attendance->refresh();
 
         return response()->json([
             'success' => true,

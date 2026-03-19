@@ -79,6 +79,7 @@ return [
     'present' => 'حاضر',
     'absent' => 'غائب',
     'late' => 'متأخر',
+    'partial' => 'جزئي',
     'half_day' => 'نصف يوم',
     'full_day' => 'يوم كامل',
     'on_leave' => 'في إجازة',
@@ -141,4 +142,5 @@ return [
     'total_late_time' => 'إجمالي التأخير',
     'total_early_leave' => 'إجمالي الانصراف المبكر',
     'total_overtime' => 'إجمالي الوقت الإضافي',
+    'partial_days' => 'الأيام الجزئية',
 ];

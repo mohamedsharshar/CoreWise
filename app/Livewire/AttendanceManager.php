@@ -4,10 +4,8 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use App\Models\Attendance;
-use App\Models\AttendanceSetting;
 use App\Models\TaskTimeLog;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 
 class AttendanceManager extends Component
 {
@@ -69,13 +67,6 @@ class AttendanceManager extends Component
         $user = Auth::user();
         $today = today();
         
-        \Log::info('CheckIn called', [
-            'gpsData' => $gpsData,
-            'gpsData_type' => gettype($gpsData),
-            'has_latitude' => $gpsData && isset($gpsData['latitude']),
-            'has_longitude' => $gpsData && isset($gpsData['longitude']),
-        ]);
-        
         // Check if already checked in today
         $existing = Attendance::forUser($user->id)
             ->whereDate('date', $today)
@@ -87,13 +78,6 @@ class AttendanceManager extends Component
         }
         
         $checkInTime = now();
-        $workStartTime = AttendanceSetting::getValue('work_start_time', '09:00');
-        $lateThreshold = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
-        
-        // Determine status
-        $startTime = Carbon::parse($today->format('Y-m-d') . ' ' . $workStartTime);
-        $minutesLate = $checkInTime->diffInMinutes($startTime, false);
-        $status = $minutesLate > $lateThreshold ? 'late' : 'present';
         
         // Get GPS coordinates from parameter
         $locationData = [];
@@ -109,35 +93,18 @@ class AttendanceManager extends Component
             if ($locationResult['location']) {
                 $locationData['work_location_id'] = $locationResult['location']->id;
             }
-            
-            \Log::info('GPS Check-in', [
-                'latitude' => $latitude,
-                'longitude' => $longitude,
-                'location' => $locationResult['location'] ? $locationResult['location']->name : 'None',
-                'within_geofence' => $locationResult['within_geofence'],
-                'locationData' => $locationData,
-            ]);
-        } else {
-            \Log::warning('GPS data not available for check-in', [
-                'gpsData' => $gpsData
-            ]);
         }
         
         // Create or update attendance
-        $attendanceData = array_merge([
-            'check_in_time' => $checkInTime,
-            'status' => $status,
-            'check_in_ip' => request()->ip(),
-        ], $locationData);
-        
-        \Log::info('Creating attendance with data', $attendanceData);
-        
         Attendance::updateOrCreate(
             [
                 'user_id' => $user->id,
                 'date' => $today,
             ],
-            $attendanceData
+            array_merge([
+                'check_in_time' => $checkInTime,
+                'check_in_ip' => request()->ip(),
+            ], $locationData)
         );
         
         $this->loadAttendance();
@@ -165,15 +132,6 @@ class AttendanceManager extends Component
         }
         
         $checkOutTime = now();
-        
-        // Log the raw times for debugging
-        \Log::info('Check-out - Raw times', [
-            'check_in_time_raw' => $attendance->check_in_time,
-            'check_in_time_type' => get_class($attendance->check_in_time),
-            'check_out_time_raw' => $checkOutTime,
-            'check_out_time_type' => get_class($checkOutTime),
-        ]);
-        
         // Update check out time
         $attendance->check_out_time = $checkOutTime;
         $attendance->check_out_ip = request()->ip();
@@ -182,11 +140,6 @@ class AttendanceManager extends Component
         if ($gpsData && isset($gpsData['latitude']) && isset($gpsData['longitude'])) {
             $attendance->check_out_latitude = (float) $gpsData['latitude'];
             $attendance->check_out_longitude = (float) $gpsData['longitude'];
-            
-            \Log::info('GPS Check-out', [
-                'latitude' => $gpsData['latitude'],
-                'longitude' => $gpsData['longitude']
-            ]);
         }
         
         // Don't manually calculate - let the model's boot method handle it
@@ -198,13 +151,7 @@ class AttendanceManager extends Component
         
         // Reload to get the calculated values
         $attendance->refresh();
-        
-        \Log::info('Check-out calculation', [
-            'check_in' => $attendance->check_in_time->toDateTimeString(),
-            'check_out' => $attendance->check_out_time->toDateTimeString(),
-            'total_hours' => $attendance->total_hours,
-        ]);
-        
+
         $this->loadAttendance();
         
         $totalHours = $attendance->total_hours;
@@ -244,17 +191,6 @@ class AttendanceManager extends Component
         $attendance->check_out_ip = null;
         $attendance->check_out_location = null;
         $attendance->total_hours = null;
-        
-        // Restore status to present or late (not full_day or half_day)
-        if ($attendance->status === 'half_day' || $attendance->status === 'full_day') {
-            $workStartTime = AttendanceSetting::getValue('work_start_time', '09:00');
-            $lateThreshold = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
-            
-            $checkInTime = Carbon::parse($attendance->check_in_time);
-            $startTime = Carbon::parse($today->format('Y-m-d') . ' ' . $workStartTime);
-            $minutesLate = $checkInTime->diffInMinutes($startTime, false);
-            $attendance->status = $minutesLate > $lateThreshold ? 'late' : 'present';
-        }
         
         $attendance->save();
         

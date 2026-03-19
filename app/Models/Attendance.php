@@ -8,6 +8,8 @@ use Carbon\Carbon;
 
 class Attendance extends Model
 {
+    public const ATTENDED_STATUSES = ['present', 'late', 'partial', 'half_day', 'full_day'];
+
     protected $fillable = [
         'user_id',
         'date',
@@ -111,36 +113,22 @@ class Attendance extends Model
         // First, always calculate total hours if both times exist
         $this->calculateTotalHours();
         
-        // Get user's work schedule for this day
         $dayOfWeek = $this->date->dayOfWeek; // 0 = Sunday, 6 = Saturday
-        $schedule = WorkSchedule::where('user_id', $this->user_id)
-            ->where('day_of_week', $dayOfWeek)
-            ->first();
-
-        // If no schedule, just calculate basic metrics and return
-        if (!$schedule) {
-            $this->is_absent = !$this->check_in_time;
-            
-            // Set basic status based on hours worked
-            if ($this->check_out_time && $this->total_hours) {
-                $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
-                if ($this->total_hours >= $fullDayHours) {
-                    $this->status = 'full_day';
-                } else {
-                    $this->status = 'half_day';
-                }
-            }
-            return;
-        }
+        $schedule = $this->resolveScheduleForDate($dayOfWeek);
         
         // If not a working day, mark as absent
         if (!$schedule->is_working_day) {
             $this->is_absent = !$this->check_in_time;
+            if (!$this->check_in_time) {
+                $this->status = 'absent';
+            }
             return;
         }
 
         // Get grace period from settings (default 15 minutes)
         $gracePeriod = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
+        $halfDayHours = (float) AttendanceSetting::getValue('half_day_hours', 4);
+        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
 
         // Parse shift times
         $shiftStart = Carbon::parse($this->date->format('Y-m-d') . ' ' . $schedule->start_time);
@@ -152,7 +140,7 @@ class Attendance extends Model
         }
 
         // Calculate expected shift hours
-        $expectedHours = $shiftEnd->diffInMinutes($shiftStart) / 60;
+        $expectedHours = max(0, $shiftStart->diffInMinutes($shiftEnd, false)) / 60;
 
         // 1. Check for Absence
         if (!$this->check_in_time) {
@@ -177,10 +165,9 @@ class Attendance extends Model
                 }
                 
                 // Set status based on task hours
-                $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
                 if ($taskHours >= $fullDayHours) {
                     $this->status = 'full_day';
-                } elseif ($taskHours >= ($fullDayHours / 2)) {
+                } elseif ($taskHours >= $halfDayHours) {
                     $this->status = 'half_day';
                 } else {
                     $this->status = 'partial';
@@ -198,6 +185,7 @@ class Attendance extends Model
             $this->early_leave_minutes = 0;
             $this->overtime_hours = 0;
             $this->total_hours = 0;
+            $this->status = 'absent';
             return;
         }
 
@@ -208,7 +196,7 @@ class Attendance extends Model
 
         // 2. Calculate Late Minutes
         // Late minutes = (check_in - shift_start - grace)
-        $lateMinutes = $checkIn->diffInMinutes($shiftStart, false);
+        $lateMinutes = max(0, $shiftStart->diffInMinutes($checkIn, false));
         if ($lateMinutes > $gracePeriod) {
             $this->is_late = true;
             $this->late_minutes = $lateMinutes - $gracePeriod;
@@ -224,7 +212,7 @@ class Attendance extends Model
                 : Carbon::parse($this->check_out_time);
             
             // Early leave = (shift_end - check_out)
-            $earlyLeaveMinutes = $shiftEnd->diffInMinutes($checkOut, false);
+            $earlyLeaveMinutes = max(0, $checkOut->diffInMinutes($shiftEnd, false));
             if ($earlyLeaveMinutes > 0) {
                 $this->is_early_leave = true;
                 $this->early_leave_minutes = $earlyLeaveMinutes;
@@ -242,12 +230,15 @@ class Attendance extends Model
                 $this->has_overtime = false;
                 $this->overtime_hours = 0;
             }
+
+            $this->status = $this->resolveWorkedStatus($halfDayHours, $fullDayHours);
         } else {
             // Not checked out yet
             $this->is_early_leave = false;
             $this->early_leave_minutes = 0;
             $this->has_overtime = false;
             $this->overtime_hours = 0;
+            $this->status = $this->is_late ? 'late' : 'present';
         }
     }
 
@@ -278,7 +269,44 @@ class Attendance extends Model
         $checkInTime = Carbon::parse($this->check_in_time);
         $startTime = Carbon::parse($this->date->format('Y-m-d') . ' ' . $workStartTime);
         
-        return $checkInTime->diffInMinutes($startTime, false) > $lateThreshold;
+        return max(0, $startTime->diffInMinutes($checkInTime, false)) > $lateThreshold;
+    }
+
+    /**
+     * Resolve work schedule for the day, falling back to default attendance settings.
+     */
+    private function resolveScheduleForDate(int $dayOfWeek): WorkSchedule
+    {
+        $schedule = WorkSchedule::where('user_id', $this->user_id)
+            ->where('day_of_week', $dayOfWeek)
+            ->first();
+
+        if ($schedule) {
+            return $schedule;
+        }
+
+        return new WorkSchedule([
+            'user_id' => $this->user_id,
+            'day_of_week' => $dayOfWeek,
+            'start_time' => AttendanceSetting::getValue('work_start_time', '09:00'),
+            'end_time' => AttendanceSetting::getValue('work_end_time', '17:00'),
+            'is_working_day' => !in_array($dayOfWeek, [5, 6], true),
+        ]);
+    }
+
+    private function resolveWorkedStatus(float $halfDayHours, float $fullDayHours): string
+    {
+        $totalHours = (float) ($this->total_hours ?? 0);
+
+        if ($totalHours >= $fullDayHours) {
+            return 'full_day';
+        }
+
+        if ($totalHours >= $halfDayHours) {
+            return 'half_day';
+        }
+
+        return 'partial';
     }
 
     /**

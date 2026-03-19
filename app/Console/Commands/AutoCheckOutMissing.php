@@ -22,7 +22,6 @@ class AutoCheckOutMissing extends Command
     {
         $targetDate = $this->option('force') ? Carbon::today() : Carbon::yesterday();
         $workEndTime = AttendanceSetting::getValue('work_end_time', '17:00');
-        $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
         $inactivityThreshold = (int) AttendanceSetting::getValue('inactivity_threshold_minutes', 30);
         
         // Build query
@@ -74,18 +73,6 @@ class AutoCheckOutMissing extends Command
             }
             
             $attendance->check_out_time = $checkOutTime;
-            
-            // Calculate total hours
-            $totalMinutes = $checkOutTime->diffInMinutes($checkIn);
-            $totalHours = $totalMinutes / 60;
-            $attendance->total_hours = $totalHours;
-            
-            // Update status
-            if ($totalHours >= $fullDayHours) {
-                $attendance->status = 'full_day';
-            } else {
-                $attendance->status = 'half_day';
-            }
             
             $note = "Auto check-out applied (method: {$method})";
             $attendance->notes = ($attendance->notes ? $attendance->notes . ' | ' : '') . $note;

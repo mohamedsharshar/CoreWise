@@ -156,6 +156,11 @@
         color: #991b1b;
     }
 
+    .status-partial {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
     .status-half_day {
         background: #dbeafe;
         color: #1e40af;
@@ -312,6 +317,7 @@
                             <option value="">جميع الحالات</option>
                             <option value="present" {{ $status == 'present' ? 'selected' : '' }}>حاضر</option>
                             <option value="late" {{ $status == 'late' ? 'selected' : '' }}>متأخر</option>
+                            <option value="partial" {{ $status == 'partial' ? 'selected' : '' }}>جزئي</option>
                             <option value="half_day" {{ $status == 'half_day' ? 'selected' : '' }}>نصف يوم</option>
                             <option value="full_day" {{ $status == 'full_day' ? 'selected' : '' }}>يوم كامل</option>
                         </select>
@@ -403,6 +409,7 @@
                                         $statusConfig = [
                                             'present' => ['class' => 'status-present', 'icon' => 'fa-check', 'label' => 'حاضر'],
                                             'late' => ['class' => 'status-late', 'icon' => 'fa-clock', 'label' => 'متأخر'],
+                                            'partial' => ['class' => 'status-partial', 'icon' => 'fa-stopwatch-20', 'label' => 'جزئي'],
                                             'half_day' => ['class' => 'status-half_day', 'icon' => 'fa-clock-rotate-left', 'label' => 'نصف يوم'],
                                             'full_day' => ['class' => 'status-full_day', 'icon' => 'fa-circle-check', 'label' => 'يوم كامل'],
                                         ];
@@ -923,6 +930,7 @@ function getStatusLabel(status) {
     const labels = {
         'present': 'حاضر',
         'late': 'متأخر',
+        'partial': 'جزئي',
         'half_day': 'نصف يوم',
         'full_day': 'يوم كامل',
         'absent': 'غائب'

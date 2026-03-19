@@ -76,6 +76,7 @@ return [
     'present' => 'Present',
     'absent' => 'Absent',
     'late' => 'Late',
+    'partial' => 'Partial',
     'half_day' => 'Half Day',
     'full_day' => 'Full Day',
     'on_leave' => 'On Leave',
@@ -142,5 +143,6 @@ return [
     'total_late_time' => 'Total Late Time',
     'total_early_leave' => 'Total Early Leave',
     'total_overtime' => 'Total Overtime',
+    'partial_days' => 'Partial Days',
     'days' => 'days',
 ];
