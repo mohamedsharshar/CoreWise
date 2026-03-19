@@ -1,429 +1,437 @@
 @extends('layouts.dashboard')
 
-@section('title', 'HR Genie (Chatbot)')
-@section('page_title', 'HR Genie (Chatbot)')
+@section('title', __('navbar.chat'))
+@section('page_title', __('navbar.chat'))
 
 @push('styles')
 <style>
-    .genie-shell {
-        --genie-bg-1: #1b8e9c;
-        --genie-bg-2: #166772;
-        --genie-panel: #d9e8eb;
-        --genie-ink: #0f4f59;
-        --genie-muted: #dce3e6;
-        --genie-accent: #f7c600;
-        --genie-highlight: #7fb362;
-        min-height: calc(100vh - 180px);
+    .chat-workspace {
         display: grid;
-        grid-template-columns: 304px minmax(0, 1fr);
-        gap: 22px;
-        position: relative;
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 24px;
+        min-height: calc(100vh - 220px);
     }
 
-    .genie-sidebar {
-        background: #d7e4e7;
-        border-radius: 22px;
-        border: 1px solid rgba(6, 81, 91, 0.18);
-        box-shadow: 0 10px 24px rgba(9, 91, 101, 0.16);
+    .chat-panel {
+        background: #ffffff;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 24px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+    }
+
+    .chat-users-panel {
         display: flex;
         flex-direction: column;
-        overflow: hidden;
-        min-height: 620px;
+        min-height: 0;
     }
 
-    .genie-sidebar-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 24px 24px 16px;
-        color: var(--genie-ink);
-        font-weight: 800;
-        font-size: 1.2rem;
-    }
-
-    .genie-sidebar-header .title {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        font-size: 2rem;
-        line-height: 1;
-    }
-
-    .genie-history {
-        padding: 0 18px 16px;
-        overflow-y: auto;
-        flex: 1;
-    }
-
-    .genie-history h4 {
-        color: #0d5e69;
-        font-size: 1.95rem;
-        font-weight: 800;
-        margin: 14px 6px 12px;
-    }
-
-    .genie-history ul {
-        list-style: none;
-        margin: 0;
-        padding: 0 6px;
-        display: grid;
-        gap: 8px;
-    }
-
-    .genie-history li {
-        color: #0f6673;
-        font-size: 1.05rem;
-        line-height: 1.38;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .genie-history hr {
-        border: 0;
-        border-top: 1px solid rgba(10, 85, 94, 0.26);
-        margin: 16px 6px 10px;
-    }
-
-    .genie-new-chat {
-        background: linear-gradient(180deg, #0d90a3 0%, #0b7f95 100%);
-        color: #ffffff;
-        padding: 18px 20px 14px;
-    }
-
-    .genie-new-chat p {
-        margin: 0 0 10px;
-        font-size: 1.3rem;
-        font-weight: 700;
-    }
-
-    .genie-new-chat button {
-        width: 100%;
-        border: 0;
-        border-radius: 12px;
-        background: #f2f4f5;
-        color: #0f6e7b;
-        font-weight: 700;
-        font-size: 1.2rem;
-        padding: 10px 14px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .genie-new-chat button:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 8px 16px rgba(6, 62, 70, 0.24);
-    }
-
-    .genie-main {
-        border-radius: 22px;
-        border: 1px solid rgba(8, 77, 86, 0.3);
-        box-shadow: 0 12px 28px rgba(12, 82, 92, 0.26);
-        background: linear-gradient(180deg, var(--genie-bg-1) 0%, var(--genie-bg-2) 88%);
-        position: relative;
-        overflow: hidden;
-    }
-
-    .genie-main::after {
-        content: "";
-        position: absolute;
-        inset: 0;
+    .chat-users-head {
+        padding: 24px 24px 18px;
+        border-bottom: 1px solid #e2e8f0;
         background:
-            radial-gradient(circle at 20% 8%, rgba(255, 255, 255, 0.1), transparent 45%),
-            radial-gradient(circle at 90% 120%, rgba(255, 255, 255, 0.08), transparent 50%);
-        pointer-events: none;
+            radial-gradient(circle at top, rgba(8, 131, 143, 0.12), transparent 58%),
+            linear-gradient(180deg, #f9fcfd 0%, #ffffff 100%);
     }
 
-    .genie-main-content {
-        position: relative;
-        z-index: 2;
-        min-height: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 86px 64px 56px;
-        color: #fff;
-    }
-
-    .genie-toggle {
-        position: absolute;
-        top: 20px;
-        left: 22px;
-        width: 36px;
-        height: 36px;
-        border: 1px solid rgba(255, 255, 255, 0.46);
-        border-radius: 9px;
-        background: transparent;
-        color: #fff;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        z-index: 3;
-    }
-
-    .genie-main h1 {
+    .chat-users-head h2 {
         margin: 0;
-        font-size: clamp(2.7rem, 3.9vw, 6rem);
-        line-height: 1.15;
-        text-align: center;
+        color: #0f172a;
+        font-size: 1.2rem;
         font-weight: 800;
     }
 
-    .genie-main h1 .badge {
-        display: inline-block;
-        margin-inline-start: 12px;
-        padding: 5px 18px 10px;
-        background: linear-gradient(90deg, var(--genie-highlight), rgba(86, 166, 148, 0.55));
-        border-inline-start: 7px solid #ffd700;
+    .chat-users-head p {
+        margin: 6px 0 0;
+        color: #64748b;
+        font-size: 0.92rem;
     }
 
-    .genie-main .subtitle {
-        margin: 16px 0 58px;
-        font-size: clamp(1.15rem, 1.6vw, 1.75rem);
-        color: var(--genie-muted);
+    .chat-search-wrap {
+        padding: 16px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #fff;
+    }
+
+    .chat-search-input {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 16px;
+        background: #f8fafc;
+        color: #0f172a;
+        padding: 12px 14px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chat-search-input:focus {
+        border-color: #0f8b96;
+        box-shadow: 0 0 0 4px rgba(15, 139, 150, 0.12);
+    }
+
+    #users-list {
+        flex: 1;
+        overflow-y: auto;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .chat-main-panel {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #empty-state {
+        flex: 1;
+        padding: 32px;
+        background:
+            radial-gradient(circle at top, rgba(8, 131, 143, 0.1), transparent 52%),
+            linear-gradient(180deg, #f8fbfc 0%, #eef6f8 100%);
+    }
+
+    #empty-state:not(.hidden) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chat-empty-card {
+        width: min(520px, 100%);
         text-align: center;
     }
 
-    .genie-input-wrap {
-        width: min(920px, 100%);
-        background: #b8ced4;
-        border-radius: 34px;
-        padding: 20px 26px 16px;
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-        margin-bottom: 96px;
-    }
-
-    .genie-input {
-        width: 100%;
-        border: 0;
-        background: transparent;
-        resize: none;
-        min-height: 56px;
-        max-height: 140px;
-        color: #15464e;
-        font-size: 1.55rem;
-        line-height: 1.4;
-        outline: none;
-    }
-
-    .genie-input::placeholder {
-        color: rgba(21, 70, 78, 0.54);
-    }
-
-    .genie-actions {
-        margin-top: 6px;
+    .chat-empty-card .icon {
+        width: 84px;
+        height: 84px;
+        margin: 0 auto 20px;
+        border-radius: 24px;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 14px;
+        justify-content: center;
+        background: linear-gradient(135deg, #0f8b96 0%, #0b6470 100%);
+        color: #fff;
+        font-size: 2rem;
+        box-shadow: 0 18px 32px rgba(15, 139, 150, 0.2);
     }
 
-    .genie-attach {
+    .chat-empty-card h3 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 1.7rem;
+        font-weight: 800;
+    }
+
+    .chat-empty-card p {
+        margin: 12px auto 0;
+        color: #64748b;
+        font-size: 1rem;
+        line-height: 1.7;
+        max-width: 420px;
+    }
+
+    #chat-area {
+        flex: 1;
+        min-height: 0;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    #chat-area:not(.hidden) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #chat-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #e2e8f0;
+        background:
+            radial-gradient(circle at top, rgba(8, 131, 143, 0.08), transparent 58%),
+            #ffffff;
+    }
+
+    #messages-container {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 22px;
+        background:
+            radial-gradient(circle at top left, rgba(8, 131, 143, 0.06), transparent 34%),
+            linear-gradient(180deg, #f8fbfc 0%, #f1f6f8 100%);
+    }
+
+    .chat-composer-wrap {
+        padding: 18px 20px 20px;
+        border-top: 1px solid #e2e8f0;
+        background: #fff;
+    }
+
+    .chat-composer {
+        border: 1px solid #cbd5e1;
+        border-radius: 22px;
+        background: #f8fafc;
+        padding: 12px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chat-composer:focus-within {
+        border-color: #0f8b96;
+        box-shadow: 0 0 0 4px rgba(15, 139, 150, 0.12);
+    }
+
+    #message-input {
+        width: 100%;
+        min-height: 52px;
+        max-height: 120px;
+        resize: none;
         border: 0;
         background: transparent;
-        color: #0f7383;
-        font-size: 1.5rem;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
+        color: #0f172a;
+        font-size: 0.96rem;
+        line-height: 1.6;
+        outline: none;
+        box-shadow: none;
     }
 
-    .genie-send {
-        width: 46px;
-        height: 46px;
-        border-radius: 50%;
+    #message-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .chat-composer-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .chat-tool-btn {
+        width: 44px;
+        height: 44px;
         border: 0;
-        background: var(--genie-accent);
-        color: #fff;
+        border-radius: 14px;
+        background: #e2e8f0;
+        color: #475569;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 8px 16px rgba(247, 198, 0, 0.38);
-        transition: transform 0.2s ease;
+        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
     }
 
-    .genie-send:hover {
-        transform: translateY(-1px) scale(1.04);
+    .chat-tool-btn:hover {
+        background: #cbd5e1;
+        color: #0f172a;
+        transform: translateY(-1px);
     }
 
-    .genie-features {
-        width: min(980px, 100%);
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 30px;
+    .chat-send-btn {
+        min-width: 132px;
+        height: 46px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0f8b96 0%, #0b6470 100%);
+        color: #fff;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 0 18px;
+        box-shadow: 0 14px 28px rgba(15, 139, 150, 0.22);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
 
-    .genie-feature {
-        text-align: center;
-        color: #deecef;
+    .chat-send-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 32px rgba(15, 139, 150, 0.28);
     }
 
-    .genie-feature i {
-        color: #f0f4f5;
-        font-size: 2.15rem;
+    .chat-send-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    .chat-recording-status {
+        gap: 8px;
+        padding: 8px 12px;
         margin-bottom: 12px;
-    }
-
-    .genie-feature h3 {
-        font-size: 1.8rem;
+        border-radius: 999px;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: 0.85rem;
         font-weight: 700;
-        margin: 0 0 8px;
     }
 
-    .genie-feature p {
-        margin: 0;
-        font-size: 1.2rem;
-        line-height: 1.45;
-        color: #d5e7ea;
+    .chat-recording-status:not(.hidden) {
+        display: inline-flex;
+        align-items: center;
     }
 
-    @media (max-width: 1260px) {
-        .genie-shell {
-            grid-template-columns: 270px minmax(0, 1fr);
-        }
-
-        .genie-main-content {
-            padding-inline: 40px;
-        }
+    .chat-pulse-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #ef4444;
+        box-shadow: 0 0 0 rgba(239, 68, 68, 0.45);
+        animation: chatPulse 1.4s infinite;
     }
 
-    @media (max-width: 1040px) {
-        .genie-shell {
-            grid-template-columns: minmax(0, 1fr);
+    @keyframes chatPulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45);
         }
 
-        .genie-sidebar {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: min(320px, calc(100% - 22px));
-            height: 100%;
-            z-index: 15;
-            transform: translateX(-110%);
-            transition: transform 0.24s ease;
+        70% {
+            box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
         }
 
-        .genie-shell.sidebar-open .genie-sidebar {
-            transform: translateX(0);
-        }
-
-        .genie-toggle {
-            display: inline-flex;
-        }
-
-        [dir="rtl"] .genie-sidebar {
-            left: auto;
-            right: 0;
-            transform: translateX(110%);
-        }
-
-        [dir="rtl"] .genie-shell.sidebar-open .genie-sidebar {
-            transform: translateX(0);
+        100% {
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
         }
     }
 
-    @media (max-width: 860px) {
-        .genie-main-content {
-            padding: 82px 20px 40px;
-        }
-
-        .genie-input-wrap {
-            margin-bottom: 58px;
-        }
-
-        .genie-features {
+    @media (max-width: 1024px) {
+        .chat-workspace {
             grid-template-columns: 1fr;
-            gap: 22px;
         }
 
-        .genie-main h1 .badge {
-            display: block;
-            margin: 10px auto 0;
-            width: fit-content;
+        .chat-users-panel {
+            min-height: 360px;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .chat-workspace {
+            gap: 18px;
+        }
+
+        .chat-panel {
+            border-radius: 20px;
+        }
+
+        .chat-composer-actions {
+            flex-wrap: wrap;
+        }
+
+        .chat-send-btn {
+            width: 100%;
         }
     }
 </style>
 @endpush
 
 @section('content')
-<div class="genie-shell" id="genie-shell">
-    <aside class="genie-sidebar" id="genie-sidebar">
-        <div class="genie-sidebar-header">
-            <div class="title">
-                <i class="fa-regular fa-user text-[#0b8a9b] text-2xl"></i>
-                <span>HR Genie</span>
+@php
+    $recordingTranslations = match (app()->getLocale()) {
+        'ar' => [
+            'recording_not_supported' => 'تسجيل الصوت غير مدعوم في هذا المتصفح',
+            'recording_started' => 'بدأ تسجيل الرسالة الصوتية',
+            'recording_permission_denied' => 'تم رفض الوصول إلى الميكروفون',
+            'recording_saved' => 'تمت إضافة الرسالة الصوتية',
+        ],
+        'fr' => [
+            'recording_not_supported' => 'L’enregistrement vocal n’est pas pris en charge dans ce navigateur',
+            'recording_started' => 'L’enregistrement vocal a commencé',
+            'recording_permission_denied' => 'L’accès au microphone a été refusé',
+            'recording_saved' => 'La note vocale a été ajoutée',
+        ],
+        default => [
+            'recording_not_supported' => 'Voice recording is not supported in this browser',
+            'recording_started' => 'Recording started',
+            'recording_permission_denied' => 'Microphone access was denied',
+            'recording_saved' => 'Voice note added',
+        ],
+    };
+
+    $chatTranslations = array_merge([
+        'no_users' => __('messages.no_users'),
+        'no_messages' => __('messages.no_messages'),
+        'start_conversation' => __('messages.start_conversation'),
+    ], $recordingTranslations);
+
+    $contactsLabel = match (app()->getLocale()) {
+        'ar' => $users->count() === 0 ? 'لا توجد جهات اتصال حالياً' : 'جهات اتصال متاحة: ' . $users->count(),
+        'fr' => $users->count() === 0 ? 'Aucun contact disponible' : 'Contacts disponibles : ' . $users->count(),
+        default => $users->count() === 0 ? 'No contacts available' : 'Available contacts: ' . $users->count(),
+    };
+@endphp
+
+<div class="chat-workspace">
+    <aside class="chat-panel chat-users-panel">
+        <div class="chat-users-head">
+            <h2>{{ __('navbar.chat') }}</h2>
+            <p>{{ $contactsLabel }}</p>
+        </div>
+
+        <div class="chat-search-wrap">
+            <input
+                type="search"
+                id="search-users"
+                class="chat-search-input"
+                placeholder="{{ __('messages.search_users') }}">
+        </div>
+
+        <div id="users-list">
+            <div class="flex items-center justify-center py-10 text-sm text-slate-500">
+                <i class="fa-solid fa-spinner fa-spin {{ app()->getLocale() === 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                <span>{{ __('messages.loading') }}</span>
             </div>
-            <button type="button" id="genie-close-sidebar" class="text-[#0b8a9b] text-2xl" aria-label="Close history panel">
-                <i class="fa-solid fa-bars-staggered"></i>
-            </button>
-        </div>
-
-        <div class="genie-history">
-            <h4>Today</h4>
-            <ul id="genie-history-today">
-                <li>What does the policy say about leaves?</li>
-                <li>How many vacation days does Sarah have?</li>
-                <li>A summary of the latest HR policies?</li>
-                <li>Help me with web development tasks?</li>
-                <li>What are the company holidays for 2026?</li>
-            </ul>
-
-            <hr>
-
-            <h4>Previous 7 Days</h4>
-            <ul>
-                <li>Provide a list of active employees in IT.</li>
-                <li>Provide attendance stats for the Sales team.</li>
-            </ul>
-        </div>
-
-        <div class="genie-new-chat">
-            <p>Ready to start a new conversation?</p>
-            <button type="button" id="genie-new-chat-btn">New Chat</button>
         </div>
     </aside>
 
-    <section class="genie-main">
-        <button type="button" class="genie-toggle" id="genie-open-sidebar" aria-label="Open history panel">
-            <i class="fa-solid fa-bars"></i>
-        </button>
-
-        <div class="genie-main-content">
-            <h1>
-                Welcome to
-                <span class="badge">HR Genie</span>
-            </h1>
-            <p class="subtitle">The AI Assistant for Your HR - Knowledge at Your Fingertips.</p>
-
-            <form class="genie-input-wrap" id="rag-chat-form">
-                <textarea id="rag-chat-input" class="genie-input" rows="2" placeholder="Ask anything"></textarea>
-                <div class="genie-actions">
-                    <button type="button" class="genie-attach">
-                        <i class="fa-solid fa-paperclip"></i>
-                        <span>Attach</span>
-                    </button>
-                    <button type="submit" id="rag-send-btn" class="genie-send" aria-label="Send message">
-                        <i class="fa-solid fa-arrow-up"></i>
-                    </button>
+    <section class="chat-panel chat-main-panel">
+        <div id="empty-state">
+            <div class="chat-empty-card">
+                <div class="icon">
+                    <i class="fa-solid fa-comments"></i>
                 </div>
-            </form>
+                <h3>{{ __('messages.select_user_to_chat') }}</h3>
+                <p>{{ __('messages.select_user_hint') }}</p>
+            </div>
+        </div>
 
-            <div class="genie-features">
-                <article class="genie-feature">
-                    <i class="fa-regular fa-star"></i>
-                    <h3>Real-Time Updates</h3>
-                    <p>Employee and company files are continuously synchronized.</p>
-                </article>
-                <article class="genie-feature">
-                    <i class="fa-solid fa-crosshairs"></i>
-                    <h3>Document-Specific Guidance</h3>
-                    <p>Extract key points from contracts and policies instantly.</p>
-                </article>
-                <article class="genie-feature">
-                    <i class="fa-solid fa-chart-line"></i>
-                    <h3>Improved Efficiency</h3>
-                    <p>Automate repetitive tasks and save time.</p>
-                </article>
+        <div id="chat-area" class="hidden">
+            <header id="chat-header"></header>
+
+            <div id="messages-container"></div>
+
+            <div class="chat-composer-wrap">
+                <div id="recording-status" class="chat-recording-status hidden">
+                    <span class="chat-pulse-dot"></span>
+                    <span>{{ app()->getLocale() === 'ar' ? 'جاري تسجيل الرسالة الصوتية' : (app()->getLocale() === 'fr' ? 'Enregistrement vocal en cours' : 'Recording voice note') }}</span>
+                </div>
+
+                <div id="files-preview" class="hidden mb-3"></div>
+
+                <form id="message-form" class="chat-composer">
+                    <input type="file" id="file-input" class="hidden">
+
+                    <textarea
+                        id="message-input"
+                        rows="1"
+                        placeholder="{{ __('messages.type_message') }}"></textarea>
+
+                    <div class="chat-composer-actions">
+                        <button
+                            type="button"
+                            class="chat-tool-btn"
+                            onclick="document.getElementById('file-input').click()"
+                            title="{{ __('messages.attach_file') }}">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+
+                        <button
+                            type="button"
+                            id="record-btn"
+                            class="chat-tool-btn"
+                            title="{{ app()->getLocale() === 'ar' ? 'تسجيل رسالة صوتية' : (app()->getLocale() === 'fr' ? 'Enregistrer une note vocale' : 'Record voice note') }}">
+                            <i id="record-icon" class="fa-solid fa-microphone"></i>
+                        </button>
+
+                        <button type="submit" id="send-btn" class="chat-send-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>{{ __('messages.send') }}</span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </section>
@@ -432,48 +440,17 @@
 
 @push('scripts')
 <script>
-    (() => {
-        const shell = document.getElementById('genie-shell');
-        const openSidebarBtn = document.getElementById('genie-open-sidebar');
-        const closeSidebarBtn = document.getElementById('genie-close-sidebar');
-        const newChatBtn = document.getElementById('genie-new-chat-btn');
-        const form = document.getElementById('rag-chat-form');
-        const input = document.getElementById('rag-chat-input');
-        const historyToday = document.getElementById('genie-history-today');
-
-        const closeSidebar = () => shell?.classList.remove('sidebar-open');
-        const openSidebar = () => shell?.classList.add('sidebar-open');
-
-        openSidebarBtn?.addEventListener('click', openSidebar);
-        closeSidebarBtn?.addEventListener('click', closeSidebar);
-
-        newChatBtn?.addEventListener('click', () => {
-            if (input) {
-                input.value = '';
-                input.focus();
-            }
-        });
-
-        input?.addEventListener('input', () => {
-            input.style.height = 'auto';
-            input.style.height = Math.min(input.scrollHeight, 140) + 'px';
-        });
-
-        form?.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const value = input?.value.trim();
-            if (!value || !historyToday) {
-                return;
-            }
-
-            const item = document.createElement('li');
-            item.textContent = value;
-            historyToday.prepend(item);
-
-            input.value = '';
-            input.style.height = '';
-            input.focus();
-        });
-    })();
+    window.CHAT_DEBUG = {{ app()->isLocal() ? 'true' : 'false' }};
+    window.currentUserId = {{ (int) auth()->id() }};
+    window.csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    window.routes = {
+        chatUsers: @json(route('dashboard.chat.users')),
+        chatMessages: @json(route('dashboard.chat.messages', ['user' => ':user'])),
+        chatSend: @json(route('dashboard.chat.send')),
+        chatMarkRead: @json(route('dashboard.chat.mark-read', ['message' => ':message'])),
+        chatUnreadCount: @json(route('dashboard.chat.unread-count')),
+    };
+    window.translations = @json($chatTranslations);
 </script>
+<script src="{{ asset('js/chat.js') }}"></script>
 @endpush

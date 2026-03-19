@@ -481,7 +481,7 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
                     <i class="fa-solid fa-calendar-days"></i>
                 </div>
                 <div class="qa-info flex-1">
-                    <h4>التقويم</h4>
+                    <h4>الاجتماعات</h4>
                     <p class="qa-num text-pink-600 num-font"><?php echo e(\Carbon\Carbon::now()->format('d')); ?></p>
                     <p class="qa-sub"><?php echo e(\Carbon\Carbon::now()->locale('ar')->translatedFormat('F Y')); ?></p>
                 </div>
@@ -807,4 +807,5 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
 
 </div>
 <?php $__env->stopSection(); ?>
+
 <?php echo $__env->make('layouts.dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\hr\dashboard.blade.php ENDPATH**/ ?>

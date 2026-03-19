@@ -164,7 +164,7 @@ class RegisteredUserController extends Controller
         // Clear session
         session()->forget(['registration_email', 'registration_company_id', 'registration_join_code']);
 
-        return redirect(route('dashboard'))->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في ' . $company->name);
+        return redirect(route('home'))->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في ' . $company->name);
     }
 
     /**

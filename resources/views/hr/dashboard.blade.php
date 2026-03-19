@@ -481,7 +481,7 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
                     <i class="fa-solid fa-calendar-days"></i>
                 </div>
                 <div class="qa-info flex-1">
-                    <h4>التقويم</h4>
+                    <h4>الاجتماعات</h4>
                     <p class="qa-num text-pink-600 num-font">{{ \Carbon\Carbon::now()->format('d') }}</p>
                     <p class="qa-sub">{{ \Carbon\Carbon::now()->locale('ar')->translatedFormat('F Y') }}</p>
                 </div>

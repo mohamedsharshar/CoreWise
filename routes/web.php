@@ -11,10 +11,6 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\HrDashboardController;
 use App\Http\Controllers\SitemapController;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
-
 // Sitemap
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
@@ -67,18 +63,24 @@ Route::post('/webhook-test/ats/apply', [\App\Http\Controllers\AtsController::cla
 Route::post('/webhook/ats/apply', [\App\Http\Controllers\AtsController::class, 'webhookApply'])->name('ats.webhook.n8n');
 Route::post('/webhook/ats/update-scores', [\App\Http\Controllers\AtsController::class, 'updateScores'])->name('ats.webhook.scores');
 
-// Public Careers & Jobs
-Route::get('/careers', [\App\Http\Controllers\PublicJobApplicationController::class, 'listJobs'])->name('careers.index');
-Route::get('/careers/job/{id}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showJob'])->name('careers.job');
-Route::get('/careers/apply/{jobId}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showApplicationForm'])->name('public.apply');
-Route::post('/careers/apply', [\App\Http\Controllers\PublicJobApplicationController::class, 'submitApplication'])->name('public.apply.submit');
-Route::post('/careers/check-application', [\App\Http\Controllers\PublicJobApplicationController::class, 'checkExistingApplication'])->name('public.apply.check');
-Route::get('/careers/thank-you', [\App\Http\Controllers\PublicJobApplicationController::class, 'thankYou'])->name('public.apply.thanks');
+Route::middleware('auth')->group(function () {
+    Route::get('/', function () {
+        return view('welcome');
+    })->name('home');
 
-// Pricing Page
-Route::get('/pricing', function () {
-    return view('public.pricing');
-})->name('pricing');
+    // Careers & Jobs
+    Route::get('/careers', [\App\Http\Controllers\PublicJobApplicationController::class, 'listJobs'])->name('careers.index');
+    Route::get('/careers/job/{id}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showJob'])->name('careers.job');
+    Route::get('/careers/apply/{jobId}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showApplicationForm'])->name('public.apply');
+    Route::post('/careers/apply', [\App\Http\Controllers\PublicJobApplicationController::class, 'submitApplication'])->name('public.apply.submit');
+    Route::post('/careers/check-application', [\App\Http\Controllers\PublicJobApplicationController::class, 'checkExistingApplication'])->name('public.apply.check');
+    Route::get('/careers/thank-you', [\App\Http\Controllers\PublicJobApplicationController::class, 'thankYou'])->name('public.apply.thanks');
+
+    // Pricing Page
+    Route::get('/pricing', function () {
+        return view('public.pricing');
+    })->name('pricing');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
@@ -231,7 +233,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
 
         // Chat
-        Route::view('/chat', 'chat.index')->name('dashboard.chat');
+        Route::get('/chat', [\App\Http\Controllers\ChatController::class, 'index'])->name('dashboard.chat');
         Route::get('/chat/users', [\App\Http\Controllers\ChatController::class, 'getUsers'])->name('dashboard.chat.users');
         Route::get('/chat/messages/{user}', [\App\Http\Controllers\ChatController::class, 'getMessages'])->name('dashboard.chat.messages');
         Route::post('/chat/send', [\App\Http\Controllers\ChatController::class, 'sendMessage'])->name('dashboard.chat.send');

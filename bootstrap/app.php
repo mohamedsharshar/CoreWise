@@ -28,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'webhook-test/*',
         ]);
 
+        $middleware->redirectUsersTo(fn () => route('home'));
+
         $middleware->alias([
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,

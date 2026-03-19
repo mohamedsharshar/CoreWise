@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'التقويم',
+    'title' => 'الاجتماعات',
     'time_management' => 'إدارة الوقت',
     'today' => 'اليوم',
     'upcoming' => 'القادمة',

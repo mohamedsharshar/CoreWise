@@ -43,8 +43,8 @@ class AuthenticatedSessionController extends Controller
         // Mark this as employee session
         $request->session()->put('is_employee_session', true);
 
-        // Redirect to dashboard (home page for employees)
-        return redirect()->route('dashboard')->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
+        // Redirect to the authenticated home page by default.
+        return redirect()->intended(route('home'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
     }
 
     /**

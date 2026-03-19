@@ -66,7 +66,7 @@ return [
     'this_week' => 'هذا الأسبوع',
 
     // Calendar & Events
-    'calendar' => 'التقويم',
+    'calendar' => 'الاجتماعات',
     'meeting_1' => 'اجتماع مع ياسمين علي',
     'meeting_2' => 'تقرير الحالة الشهري',
     'meeting_3' => 'جلسة مشاركة مع نورة فهد',
@@ -87,7 +87,7 @@ return [
         'file_manager' => 'مدير الملفات',
         'documents' => 'مستندات الموظفين',
         'chat' => 'المحادثة',
-        'calendar' => 'التقويم',
+        'calendar' => 'الاجتماعات',
         'profile' => 'الملف الشخصي',
         'settings' => 'الإعدادات',
         'logout' => 'تسجيل الخروج',

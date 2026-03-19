@@ -27,7 +27,14 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('home', absolute: false));
+    }
+
+    public function test_guests_are_redirected_from_homepage_to_login(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertRedirect(route('login', absolute: false));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
