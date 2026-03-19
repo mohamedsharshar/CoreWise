@@ -173,7 +173,7 @@
             </div>
 
             @if(!$todayAttendance->check_out_time)
-                <button wire:click="checkOut" wire:loading.attr="disabled" class="w-full bg-red-500 text-white py-3.5 rounded-2xl font-bold text-base lg:text-lg hover:bg-red-600 transition shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                <button type="button" onclick="window.handleAttendanceAction(this, 'checkOut')" wire:loading.attr="disabled" class="w-full bg-red-500 text-white py-3.5 rounded-2xl font-bold text-base lg:text-lg hover:bg-red-600 transition shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
                     <span wire:loading.remove wire:target="checkOut">
                         <i class="fa-solid fa-right-from-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('attendance.check_out') }}
@@ -197,14 +197,9 @@
                         </div>
                     </div>
 
-                    <button wire:click="openCancelModal" wire:loading.attr="disabled" class="lg:min-w-[220px] bg-amber-500 text-black py-3 rounded-2xl font-bold hover:bg-amber-600 transition disabled:opacity-50 shadow-md">
-                        <span wire:loading.remove wire:target="openCancelModal">
-                            <i class="fa-solid fa-rotate-left {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                            {{ __('attendance.cancel_checkout') }}
-                        </span>
-                        <span wire:loading wire:target="openCancelModal">
-                            <i class="fa-solid fa-spinner fa-spin"></i>
-                        </span>
+                    <button type="button" onclick="window.openAttendanceCancelModal()" class="lg:min-w-[220px] bg-amber-500 text-black py-3 rounded-2xl font-bold hover:bg-amber-600 transition shadow-md">
+                        <i class="fa-solid fa-rotate-left {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                        {{ __('attendance.cancel_checkout') }}
                     </button>
                 </div>
             @endif
@@ -234,7 +229,7 @@
                 </div>
             </div>
 
-            <button wire:click="checkIn" wire:loading.attr="disabled" class="w-full px-6 py-4 bg-[#00838f] text-white rounded-2xl font-bold text-lg hover:bg-[#006064] transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="button" onclick="window.handleAttendanceAction(this, 'checkIn')" wire:loading.attr="disabled" class="w-full px-6 py-4 bg-[#00838f] text-white rounded-2xl font-bold text-lg hover:bg-[#006064] transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
                 <span wire:loading.remove wire:target="checkIn">
                     <i class="fa-solid fa-right-to-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                     {{ __('attendance.check_in') }}
@@ -247,271 +242,6 @@
         </div>
     @endif
 
-    {{-- Cancel Checkout Modal --}}
-    @if($showCancelModal)
-        <div class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-fadeIn"
-             wire:click.self="closeCancelModal"
-             id="cancel-modal-overlay">
-            <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full transform transition-all animate-scaleIn"
-                 onclick="event.stopPropagation()">
-                {{-- Modal Header --}}
-                <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-black p-6 rounded-t-3xl">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
-                                <i class="fa-solid fa-exclamation-triangle text-2xl"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-2xl font-bold">{{ __('attendance.cancel_checkout') }}</h3>
-                                <p class="text-sm text-black text-opacity-80">{{ __('attendance.cancel_checkout_confirm') }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Modal Body --}}
-                <div class="p-6">
-                    <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-6">
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-info-circle text-2xl text-amber-600 mt-1"></i>
-                            <div class="flex-1">
-                                <p class="text-amber-800 font-semibold mb-2">{{ __('attendance.cancel_checkout_info_title') }}</p>
-                                <ul class="text-sm text-amber-700 space-y-1">
-                                    <li><i class="fa-solid fa-circle text-[6px] me-2"></i>{{ __('attendance.cancel_checkout_info_1') }}</li>
-                                    <li><i class="fa-solid fa-circle text-[6px] me-2"></i>{{ __('attendance.cancel_checkout_info_2') }}</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Action Buttons --}}
-                    <div class="flex gap-3">
-                        <button wire:click="closeCancelModal" class="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition">
-                            <i class="fa-solid fa-times {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                            {{ __('attendance.cancel') }}
-                        </button>
-                        <button wire:click="confirmCancelCheckout" wire:loading.attr="disabled" class="flex-1 px-6 py-3 bg-amber-500 text-black rounded-xl font-semibold hover:bg-amber-600 transition shadow-lg hover:shadow-xl disabled:opacity-50">
-                            <span wire:loading.remove wire:target="confirmCancelCheckout">
-                                <i class="fa-solid fa-check {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                                {{ __('attendance.confirm') }}
-                            </span>
-                            <span wire:loading wire:target="confirmCancelCheckout">
-                                <i class="fa-solid fa-spinner fa-spin"></i>
-                            </span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
-
-    {{-- Live Hours Counter Script --}}
-    <script>
-        (function() {
-            let liveHoursInterval = null;
-            let loggedTimeSyncInterval = null;
-            
-            function initializeLiveCounter() {
-                // Clear any existing interval
-                if (liveHoursInterval) {
-                    clearInterval(liveHoursInterval);
-                    liveHoursInterval = null;
-                }
-
-                if (loggedTimeSyncInterval) {
-                    clearInterval(loggedTimeSyncInterval);
-                    loggedTimeSyncInterval = null;
-                }
-                
-                const checkInTimeElement = document.querySelector('[data-check-in-time]');
-                if (!checkInTimeElement) return;
-                
-                const checkInTime = checkInTimeElement.dataset.checkInTime;
-                if (!checkInTime) return;
-                
-                const loggedTimeElement = document.querySelector('[data-logged-time]');
-                let initialLoggedTime = loggedTimeElement ? parseInt(loggedTimeElement.dataset.loggedTime) : 0;
-
-                function updateLiveHours() {
-                    const checkIn = new Date(checkInTime);
-                    const now = new Date();
-
-                    const diffInMs = now.getTime() - checkIn.getTime();
-                    const totalSeconds = Math.floor(diffInMs / 1000);
-
-                    const hours = Math.floor(totalSeconds / 3600);
-                    const minutes = Math.floor((totalSeconds % 3600) / 60);
-                    const seconds = totalSeconds % 60;
-
-                    const hoursDisplay = document.getElementById('hours-display');
-                    const minutesDisplay = document.getElementById('minutes-display');
-                    const secondsDisplay = document.getElementById('seconds-display');
-
-                    if (hoursDisplay) hoursDisplay.textContent = hours;
-                    if (minutesDisplay) minutesDisplay.textContent = minutes;
-                    if (secondsDisplay) secondsDisplay.textContent = seconds;
-                }
-
-                function updateLoggedTimeDisplay() {
-                    const loggedTimeDisplay = document.getElementById('logged-time-display');
-                    if (loggedTimeDisplay && initialLoggedTime !== undefined) {
-                        const loggedHours = Math.floor(initialLoggedTime / 3600);
-                        const loggedMinutes = Math.floor((initialLoggedTime % 3600) / 60);
-                        loggedTimeDisplay.textContent = loggedHours + 'h ' + loggedMinutes + 'm';
-                    }
-                }
-
-                // Update immediately
-                updateLiveHours();
-                updateLoggedTimeDisplay();
-
-                // Update live hours every second
-                liveHoursInterval = setInterval(updateLiveHours, 1000);
-
-                // Update logged time from server every 30 seconds
-                loggedTimeSyncInterval = setInterval(function() {
-                    fetch(window.location.href, {
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    }).then(response => response.text()).then(html => {
-                        const parser = new DOMParser();
-                        const doc = parser.parseFromString(html, 'text/html');
-                        const newLoggedTimeElement = doc.getElementById('logged-time-display');
-                        if (newLoggedTimeElement) {
-                            const loggedTimeDisplay = document.getElementById('logged-time-display');
-                            if (loggedTimeDisplay) {
-                                loggedTimeDisplay.textContent = newLoggedTimeElement.textContent;
-                            }
-                        }
-                    }).catch(err => {
-                        attendanceDebug('Could not update logged time');
-                    });
-                }, 30000);
-            }
-            
-            // Initialize on page load
-            initializeLiveCounter();
-            
-            // Re-initialize after Livewire updates
-            document.addEventListener('livewire:init', () => {
-                Livewire.hook('morph.updated', (params) => {
-                    // Small delay to ensure DOM is updated
-                    setTimeout(initializeLiveCounter, 100);
-                });
-            });
-        })();
-    </script>
-
-    {{-- GPS Geolocation Script --}}
-    <script>
-        // GPS Geolocation support for check-in and check-out
-        let userLocation = null;
-        let gpsRetryCount = 0;
-        const GPS_MAX_RETRIES = 2;
-        const ATTENDANCE_DEBUG = window.ATTENDANCE_DEBUG === true;
-
-        function attendanceDebug(...args) {
-            if (ATTENDANCE_DEBUG) {
-                console.debug(...args);
-            }
-        }
-
-        // Request location - tries cached first, then high accuracy
-        function requestLocation(highAccuracy = false) {
-            if (!navigator.geolocation) {
-                attendanceDebug('Geolocation API not supported');
-                return Promise.resolve(null);
-            }
-
-            return new Promise((resolve) => {
-                navigator.geolocation.getCurrentPosition(
-                    function(position) {
-                        userLocation = {
-                            latitude: position.coords.latitude,
-                            longitude: position.coords.longitude,
-                            accuracy: position.coords.accuracy
-                        };
-                        gpsRetryCount = 0;
-                        attendanceDebug('GPS location obtained (accuracy: ' + Math.round(position.coords.accuracy) + 'm):', userLocation);
-                        resolve(userLocation);
-                    },
-                    function(error) {
-                        attendanceDebug('GPS attempt failed:', error.message, '(code: ' + error.code + ')');
-
-                        // Retry with different settings
-                        if (gpsRetryCount < GPS_MAX_RETRIES) {
-                            gpsRetryCount++;
-                            attendanceDebug('Retrying GPS... (attempt ' + (gpsRetryCount + 1) + ')');
-                            // Toggle accuracy mode on retry
-                            requestLocation(!highAccuracy).then(resolve);
-                            return;
-                        }
-
-                        attendanceDebug('GPS not available after retries');
-                        resolve(null);
-                    },
-                    {
-                        enableHighAccuracy: highAccuracy,
-                        timeout: highAccuracy ? 30000 : 15000,
-                        maximumAge: highAccuracy ? 0 : 60000
-                    }
-                );
-            });
-        }
-
-        // Request location on page load (use cached for speed)
-        requestLocation(false);
-
-        // Intercept Livewire calls to add GPS data
-        document.addEventListener('livewire:init', () => {
-            // Listen for wire:click events
-            document.addEventListener('click', async function(e) {
-                const wireClick = e.target.closest('[wire\\:click]');
-                if (!wireClick) return;
-                
-                const action = wireClick.getAttribute('wire:click');
-                
-                if (action === 'checkIn') {
-                    attendanceDebug('Intercepting checkIn call');
-                    e.preventDefault();
-                    e.stopPropagation();
-                    
-                    // Get fresh GPS if not available
-                    if (!userLocation) {
-                        attendanceDebug('Requesting GPS for check-in...');
-                        await requestLocation(true);
-                    }
-                    
-                    if (userLocation) {
-                        attendanceDebug('Calling checkIn with GPS:', userLocation);
-                        @this.call('checkIn', userLocation);
-                    } else {
-                        attendanceDebug('No GPS data available for checkIn');
-                        @this.call('checkIn', null);
-                    }
-                } else if (action === 'checkOut') {
-                    attendanceDebug('Intercepting checkOut call');
-                    e.preventDefault();
-                    e.stopPropagation();
-                    
-                    // Get fresh GPS if not available
-                    if (!userLocation) {
-                        attendanceDebug('Requesting GPS for check-out...');
-                        await requestLocation(true);
-                    }
-                    
-                    if (userLocation) {
-                        attendanceDebug('Calling checkOut with GPS:', userLocation);
-                        @this.call('checkOut', userLocation);
-                    } else {
-                        attendanceDebug('No GPS data available for checkOut');
-                        @this.call('checkOut', null);
-                    }
-                }
-            }, true); // Use capture phase
-        });
-    </script>
 </div>
 
 

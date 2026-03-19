@@ -10,13 +10,11 @@ use Illuminate\Support\Facades\Auth;
 class AttendanceManager extends Component
 {
     public $todayAttendance;
-    public $showCancelModal = false;
     public $todayLoggedTime = 0; // Total seconds logged on tasks today
     public $completedTasksCount = 0; // Number of completed task logs today
     public $activeTasksCount = 0; // Number of active task timers
     
     protected $listeners = [
-        'refreshAttendance' => '$refresh',
         'timerStarted' => 'loadAttendance',
         'refreshTasks' => 'loadAttendance',
     ];
@@ -109,7 +107,6 @@ class AttendanceManager extends Component
         
         $this->loadAttendance();
         session()->flash('success', __('attendance.check_in_success'));
-        $this->dispatch('refreshAttendance');
     }
 
     public function checkOut($gpsData = null)
@@ -158,46 +155,6 @@ class AttendanceManager extends Component
         $hours = floor($totalHours);
         $minutes = round(($totalHours - $hours) * 60);
         session()->flash('success', __('attendance.check_out_success') . " - {$hours}h {$minutes}m");
-        $this->dispatch('refreshAttendance');
-    }
-
-    public function openCancelModal()
-    {
-        $this->showCancelModal = true;
-    }
-
-    public function closeCancelModal()
-    {
-        $this->showCancelModal = false;
-    }
-
-    public function confirmCancelCheckout()
-    {
-        $user = Auth::user();
-        $today = today();
-        
-        $attendance = Attendance::forUser($user->id)
-            ->whereDate('date', $today)
-            ->first();
-        
-        if (!$attendance || !$attendance->check_out_time) {
-            session()->flash('error', __('attendance.no_checkout_to_cancel'));
-            $this->closeCancelModal();
-            return;
-        }
-        
-        // Cancel check out
-        $attendance->check_out_time = null;
-        $attendance->check_out_ip = null;
-        $attendance->check_out_location = null;
-        $attendance->total_hours = null;
-        
-        $attendance->save();
-        
-        $this->loadAttendance();
-        $this->closeCancelModal();
-        session()->flash('success', __('attendance.checkout_cancelled'));
-        $this->dispatch('refreshAttendance');
     }
 
     public function render()

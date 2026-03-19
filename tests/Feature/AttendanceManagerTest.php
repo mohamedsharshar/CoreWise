@@ -12,6 +12,26 @@ use Tests\TestCase;
 
 class AttendanceManagerTest extends TestCase
 {
+    public function test_livewire_renders_checked_out_state_with_cancel_action(): void
+    {
+        $this->configureAttendanceSettings();
+        $user = User::factory()->create();
+        $this->travelTo(now()->setDate(2026, 3, 19)->setTime(17, 15));
+
+        Attendance::create([
+            'user_id' => $user->id,
+            'date' => now()->toDateString(),
+            'check_in_time' => now()->copy()->setTime(9, 20),
+            'check_out_time' => now()->copy()->setTime(17, 5),
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(AttendanceManager::class)
+            ->assertSee(__('attendance.checked_out'))
+            ->assertSee(__('attendance.cancel_checkout'));
+    }
+
     public function test_livewire_check_in_uses_model_derived_schedule_status(): void
     {
         $this->configureAttendanceSettings();
@@ -30,41 +50,12 @@ class AttendanceManagerTest extends TestCase
         $this->actingAs($user);
 
         Livewire::test(AttendanceManager::class)
-            ->call('checkIn')
-            ->assertDispatched('refreshAttendance');
+            ->call('checkIn');
 
         $attendance = Attendance::where('user_id', $user->id)->firstOrFail();
 
         $this->assertSame('present', $attendance->status);
         $this->assertFalse($attendance->is_late);
-    }
-
-    public function test_livewire_cancel_checkout_restores_late_status(): void
-    {
-        $this->configureAttendanceSettings();
-        $user = User::factory()->create();
-
-        $this->travelTo(now()->setDate(2026, 3, 19)->setTime(17, 15));
-
-        Attendance::create([
-            'user_id' => $user->id,
-            'date' => now()->toDateString(),
-            'check_in_time' => now()->copy()->setTime(9, 20),
-            'check_out_time' => now()->copy()->setTime(17, 5),
-        ]);
-
-        $this->actingAs($user);
-
-        Livewire::test(AttendanceManager::class)
-            ->call('confirmCancelCheckout')
-            ->assertDispatched('refreshAttendance');
-
-        $attendance = Attendance::where('user_id', $user->id)->firstOrFail();
-
-        $this->assertNull($attendance->check_out_time);
-        $this->assertNull($attendance->total_hours);
-        $this->assertSame('late', $attendance->status);
-        $this->assertTrue($attendance->is_late);
     }
 
     private function configureAttendanceSettings(array $overrides = []): void

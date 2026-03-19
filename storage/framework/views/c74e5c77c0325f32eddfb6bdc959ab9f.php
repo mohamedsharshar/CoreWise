@@ -9,6 +9,25 @@
         display: flex;
         flex-direction: column;
         gap: 1.25rem;
+        width: 100%;
+    }
+
+    .attendance-hero-grid {
+        display: grid;
+        gap: 1.25rem;
+        align-items: start;
+    }
+
+    @media (min-width: 1280px) {
+        .attendance-hero-grid {
+            grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.95fr);
+            direction: ltr;
+        }
+
+        .attendance-hero-grid > * {
+            min-width: 0;
+            direction: rtl;
+        }
     }
 
     .clock-display {
@@ -131,9 +150,9 @@
 <?php $__env->startSection('content'); ?>
 <div class="attendance-page max-w-[1500px] mx-auto">
 
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+    <div class="attendance-hero-grid">
 
-        <div class="xl:col-span-5 compact-card compact-card--dense">
+        <div class="compact-card compact-card--dense min-w-0">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-5">
                 <div>
                     <h2 class="text-2xl font-bold text-gray-800"><?php echo e(__('attendance.todays_status')); ?></h2>
@@ -173,95 +192,145 @@ if (isset($__slots)) unset($__slots);
 ?>
         </div>
 
-        <div class="xl:col-span-3 compact-card compact-card--dense bg-gradient-to-br from-white to-slate-50">
-            <div class="h-full grid grid-cols-1 gap-4 content-start">
-                <div class="min-w-0">
-                    <p class="text-sm text-gray-500 mb-3"><?php echo e(__('attendance.current_time')); ?></p>
-                    <div class="clock-display num-font" id="current-time">--:--:--</div>
-                    <p class="text-xs text-gray-400 mt-2" id="current-date"></p>
+        <div class="grid grid-cols-1 gap-5 min-w-0">
+            <div class="compact-card compact-card--dense bg-gradient-to-br from-white to-slate-50">
+                <div class="h-full grid grid-cols-1 gap-4 content-start">
+                    <div class="min-w-0">
+                        <p class="text-sm text-gray-500 mb-3"><?php echo e(__('attendance.current_time')); ?></p>
+                        <div class="clock-display num-font" id="current-time">--:--:--</div>
+                        <p class="text-xs text-gray-400 mt-2" id="current-date"></p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 min-w-0">
+                        <div class="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3">
+                            <p class="text-xs text-gray-500 mb-1"><?php echo e(__('attendance.start_time')); ?></p>
+                            <p class="text-lg font-bold text-slate-800 num-font"><?php echo e($workStartTime); ?></p>
+                        </div>
+                        <div class="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3">
+                            <p class="text-xs text-gray-500 mb-1"><?php echo e(__('attendance.end_time')); ?></p>
+                            <p class="text-lg font-bold text-slate-800 num-font"><?php echo e($workEndTime); ?></p>
+                        </div>
+                        <div class="col-span-2 rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3 text-sm text-teal-800">
+                            <div class="flex items-center gap-2 font-semibold">
+                                <i class="fa-solid fa-calendar-day"></i>
+                                <?php echo e(__('attendance.today')); ?>
+
+                            </div>
+                            <p class="mt-1 text-xs text-teal-700"><?php echo e(now()->translatedFormat('l d F Y')); ?></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="compact-card compact-card--dense">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">
+                        <i class="fa-solid fa-umbrella-beach text-[#00838f] <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
+                        <?php echo e(__('dashboard.leave_balance')); ?>
+
+                    </h3>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 min-w-0">
-                    <div class="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3">
-                        <p class="text-xs text-gray-500 mb-1"><?php echo e(__('attendance.start_time')); ?></p>
-                        <p class="text-lg font-bold text-slate-800 num-font"><?php echo e($workStartTime); ?></p>
-                    </div>
-                    <div class="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3">
-                        <p class="text-xs text-gray-500 mb-1"><?php echo e(__('attendance.end_time')); ?></p>
-                        <p class="text-lg font-bold text-slate-800 num-font"><?php echo e($workEndTime); ?></p>
-                    </div>
-                    <div class="col-span-2 rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3 text-sm text-teal-800">
-                        <div class="flex items-center gap-2 font-semibold">
-                            <i class="fa-solid fa-calendar-day"></i>
-                            <?php echo e(__('attendance.today')); ?>
-
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="leave-mini-card bg-green-50 border-green-200">
+                        <div class="w-11 h-11 rounded-2xl bg-white text-green-600 flex items-center justify-center text-lg shadow-sm">
+                            <i class="fa-solid fa-umbrella-beach"></i>
                         </div>
-                        <p class="mt-1 text-xs text-teal-700"><?php echo e(now()->translatedFormat('l d F Y')); ?></p>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-gray-600 font-semibold"><?php echo e(__('dashboard.annual_leave')); ?></p>
+                            <div class="flex items-end justify-between gap-3 mt-1">
+                                <p class="text-2xl font-bold text-green-700 num-font"><?php echo e(number_format($leaveBalance->getRemaining('annual'), 1)); ?></p>
+                                <p class="text-xs text-gray-500">/<?php echo e(number_format($leaveBalance->annual_leave, 1)); ?> <?php echo e(__('dashboard.day')); ?></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="leave-mini-card bg-red-50 border-red-200">
+                        <div class="w-11 h-11 rounded-2xl bg-white text-red-600 flex items-center justify-center text-lg shadow-sm">
+                            <i class="fa-solid fa-notes-medical"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-gray-600 font-semibold"><?php echo e(__('dashboard.sick_leave')); ?></p>
+                            <div class="flex items-end justify-between gap-3 mt-1">
+                                <p class="text-2xl font-bold text-red-700 num-font"><?php echo e(number_format($leaveBalance->getRemaining('sick'), 1)); ?></p>
+                                <p class="text-xs text-gray-500">/<?php echo e(number_format($leaveBalance->sick_leave, 1)); ?> <?php echo e(__('dashboard.day')); ?></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="leave-mini-card bg-blue-50 border-blue-200">
+                        <div class="w-11 h-11 rounded-2xl bg-white text-blue-600 flex items-center justify-center text-lg shadow-sm">
+                            <i class="fa-solid fa-house"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-gray-600 font-semibold"><?php echo e(__('dashboard.personal_leave')); ?></p>
+                            <div class="flex items-end justify-between gap-3 mt-1">
+                                <p class="text-2xl font-bold text-blue-700 num-font"><?php echo e(number_format($leaveBalance->getRemaining('personal'), 1)); ?></p>
+                                <p class="text-xs text-gray-500">/<?php echo e(number_format($leaveBalance->personal_leave, 1)); ?> <?php echo e(__('dashboard.day')); ?></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="leave-mini-card bg-purple-50 border-purple-200">
+                        <div class="w-11 h-11 rounded-2xl bg-white text-purple-600 flex items-center justify-center text-lg shadow-sm">
+                            <i class="fa-solid fa-plane-departure"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-gray-600 font-semibold"><?php echo e(__('dashboard.travel_hours')); ?></p>
+                            <div class="flex items-end justify-between gap-3 mt-1">
+                                <p class="text-2xl font-bold text-purple-700 num-font"><?php echo e(number_format($leaveBalance->getRemaining('travel'), 1)); ?></p>
+                                <p class="text-xs text-gray-500">/<?php echo e(number_format($leaveBalance->travel_allowance, 1)); ?> <?php echo e(__('dashboard.day')); ?></p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <div class="xl:col-span-4 compact-card compact-card--dense">
-            <div class="flex items-center justify-between gap-3 mb-4">
-                <h3 class="text-lg font-bold text-gray-800">
-                    <i class="fa-solid fa-umbrella-beach text-[#00838f] <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
-                    <?php echo e(__('dashboard.leave_balance')); ?>
-
-                </h3>
+    <div id="attendance-cancel-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-fadeIn" onclick="if (event.target === this) closeAttendanceCancelModal()">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full transform transition-all animate-scaleIn" onclick="event.stopPropagation()">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-black p-6 rounded-t-3xl">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
+                            <i class="fa-solid fa-exclamation-triangle text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold"><?php echo e(__('attendance.cancel_checkout')); ?></h3>
+                            <p class="text-sm text-black text-opacity-80"><?php echo e(__('attendance.cancel_checkout_confirm')); ?></p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="leave-mini-card bg-green-50 border-green-200">
-                    <div class="w-11 h-11 rounded-2xl bg-white text-green-600 flex items-center justify-center text-lg shadow-sm">
-                        <i class="fa-solid fa-umbrella-beach"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs text-gray-600 font-semibold"><?php echo e(__('dashboard.annual_leave')); ?></p>
-                        <div class="flex items-end justify-between gap-3 mt-1">
-                            <p class="text-2xl font-bold text-green-700 num-font"><?php echo e(number_format($leaveBalance->getRemaining('annual'), 1)); ?></p>
-                            <p class="text-xs text-gray-500">/<?php echo e(number_format($leaveBalance->annual_leave, 1)); ?> <?php echo e(__('dashboard.day')); ?></p>
+            <div class="p-6">
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-6">
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-info-circle text-2xl text-amber-600 mt-1"></i>
+                        <div class="flex-1">
+                            <p class="text-amber-800 font-semibold mb-2"><?php echo e(__('attendance.cancel_checkout_info_title')); ?></p>
+                            <ul class="text-sm text-amber-700 space-y-1">
+                                <li><i class="fa-solid fa-circle text-[6px] me-2"></i><?php echo e(__('attendance.cancel_checkout_info_1')); ?></li>
+                                <li><i class="fa-solid fa-circle text-[6px] me-2"></i><?php echo e(__('attendance.cancel_checkout_info_2')); ?></li>
+                            </ul>
                         </div>
                     </div>
                 </div>
 
-                <div class="leave-mini-card bg-red-50 border-red-200">
-                    <div class="w-11 h-11 rounded-2xl bg-white text-red-600 flex items-center justify-center text-lg shadow-sm">
-                        <i class="fa-solid fa-notes-medical"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs text-gray-600 font-semibold"><?php echo e(__('dashboard.sick_leave')); ?></p>
-                        <div class="flex items-end justify-between gap-3 mt-1">
-                            <p class="text-2xl font-bold text-red-700 num-font"><?php echo e(number_format($leaveBalance->getRemaining('sick'), 1)); ?></p>
-                            <p class="text-xs text-gray-500">/<?php echo e(number_format($leaveBalance->sick_leave, 1)); ?> <?php echo e(__('dashboard.day')); ?></p>
-                        </div>
-                    </div>
-                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeAttendanceCancelModal()" class="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition">
+                        <i class="fa-solid fa-times <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
+                        <?php echo e(__('attendance.cancel')); ?>
 
-                <div class="leave-mini-card bg-blue-50 border-blue-200">
-                    <div class="w-11 h-11 rounded-2xl bg-white text-blue-600 flex items-center justify-center text-lg shadow-sm">
-                        <i class="fa-solid fa-house"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs text-gray-600 font-semibold"><?php echo e(__('dashboard.personal_leave')); ?></p>
-                        <div class="flex items-end justify-between gap-3 mt-1">
-                            <p class="text-2xl font-bold text-blue-700 num-font"><?php echo e(number_format($leaveBalance->getRemaining('personal'), 1)); ?></p>
-                            <p class="text-xs text-gray-500">/<?php echo e(number_format($leaveBalance->personal_leave, 1)); ?> <?php echo e(__('dashboard.day')); ?></p>
-                        </div>
-                    </div>
-                </div>
+                    </button>
+                    <button type="button" id="attendance-cancel-confirm-btn" onclick="submitAttendanceCancelCheckout()" class="flex-1 px-6 py-3 bg-amber-500 text-black rounded-xl font-semibold hover:bg-amber-600 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span id="attendance-cancel-confirm-text">
+                            <i class="fa-solid fa-check <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
+                            <?php echo e(__('attendance.confirm')); ?>
 
-                <div class="leave-mini-card bg-purple-50 border-purple-200">
-                    <div class="w-11 h-11 rounded-2xl bg-white text-purple-600 flex items-center justify-center text-lg shadow-sm">
-                        <i class="fa-solid fa-plane-departure"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs text-gray-600 font-semibold"><?php echo e(__('dashboard.travel_hours')); ?></p>
-                        <div class="flex items-end justify-between gap-3 mt-1">
-                            <p class="text-2xl font-bold text-purple-700 num-font"><?php echo e(number_format($leaveBalance->getRemaining('travel'), 1)); ?></p>
-                            <p class="text-xs text-gray-500">/<?php echo e(number_format($leaveBalance->travel_allowance, 1)); ?> <?php echo e(__('dashboard.day')); ?></p>
-                        </div>
-                    </div>
+                        </span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -762,6 +831,75 @@ function closeLeaveRequestModal() {
     document.getElementById('file-name').classList.add('hidden');
 }
 
+function openAttendanceCancelModal() {
+    const modal = document.getElementById('attendance-cancel-modal');
+    if (!modal) {
+        return;
+    }
+
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeAttendanceCancelModal() {
+    const modal = document.getElementById('attendance-cancel-modal');
+    const confirmButton = document.getElementById('attendance-cancel-confirm-btn');
+    const confirmText = document.getElementById('attendance-cancel-confirm-text');
+
+    if (modal) {
+        modal.classList.add('hidden');
+    }
+
+    if (confirmButton) {
+        confirmButton.disabled = false;
+    }
+
+    if (confirmText) {
+        confirmText.innerHTML = '<i class="fa-solid fa-check <?php echo e(app()->getLocale() == "ar" ? "ml-2" : "mr-2"); ?>"></i> <?php echo e(__("attendance.confirm")); ?>';
+    }
+
+    document.body.style.overflow = 'auto';
+}
+
+async function submitAttendanceCancelCheckout() {
+    const confirmButton = document.getElementById('attendance-cancel-confirm-btn');
+    const confirmText = document.getElementById('attendance-cancel-confirm-text');
+
+    if (!confirmButton || !confirmText || confirmButton.disabled) {
+        return;
+    }
+
+    confirmButton.disabled = true;
+    confirmText.innerHTML = '<i class="fa-solid fa-spinner fa-spin <?php echo e(app()->getLocale() == "ar" ? "ml-2" : "mr-2"); ?>"></i> <?php echo e(__("attendance.processing")); ?>...';
+
+    try {
+        const response = await fetch('<?php echo e(route("dashboard.attendance.cancel.checkout")); ?>', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+            },
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+            closeAttendanceCancelModal();
+            showToast('success', '<?php echo e(__("attendance.cancel_checkout")); ?>', data.message);
+            setTimeout(() => window.location.reload(), 700);
+            return;
+        }
+
+        closeAttendanceCancelModal();
+        showToast('error', '<?php echo e(__("attendance.error_occurred")); ?>', data.message || '<?php echo e(__("attendance.error_occurred")); ?>');
+    } catch (error) {
+        console.error('Error cancelling check-out:', error);
+        closeAttendanceCancelModal();
+        showToast('error', '<?php echo e(__("attendance.error_occurred")); ?>', '<?php echo e(__("attendance.error_occurred")); ?>');
+    }
+}
+
 // Calculate duration when dates change
 document.addEventListener('DOMContentLoaded', function() {
     const startDateInput = document.getElementById('start_date');
@@ -890,9 +1028,242 @@ document.getElementById('leave-request-modal').addEventListener('click', functio
 // Close modal on ESC key
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
+        closeAttendanceCancelModal();
         closeLeaveRequestModal();
     }
 });
+
+(function() {
+    if (window.__attendanceManagerScriptsInitialized) {
+        return;
+    }
+
+    window.__attendanceManagerScriptsInitialized = true;
+
+    let liveHoursInterval = null;
+    let loggedTimeSyncInterval = null;
+    let userLocation = null;
+    let gpsRetryCount = 0;
+    const GPS_MAX_RETRIES = 2;
+    const ATTENDANCE_DEBUG = window.ATTENDANCE_DEBUG === true;
+
+    window.attendanceDebug = function(...args) {
+        if (ATTENDANCE_DEBUG) {
+            console.debug(...args);
+        }
+    };
+
+    function getAttendanceRoot(element = null) {
+        if (element) {
+            return element.closest('[wire\\:id]');
+        }
+
+        const selectors = [
+            '[data-check-in-time]',
+            '#live-hours',
+            '#logged-time-display',
+            '#cancel-modal-overlay',
+            'button[onclick*="handleAttendanceAction"]'
+        ];
+
+        for (const selector of selectors) {
+            const candidate = document.querySelector(selector);
+            const root = candidate?.closest('[wire\\:id]');
+
+            if (root) {
+                return root;
+            }
+        }
+
+        return null;
+    }
+
+    function getAttendanceComponent(element = null) {
+        const root = getAttendanceRoot(element);
+
+        if (!root || !window.Livewire) {
+            return null;
+        }
+
+        const componentId = root.getAttribute('wire:id');
+
+        return componentId ? window.Livewire.find(componentId) : null;
+    }
+
+    function initializeLiveCounter() {
+        if (liveHoursInterval) {
+            clearInterval(liveHoursInterval);
+            liveHoursInterval = null;
+        }
+
+        if (loggedTimeSyncInterval) {
+            clearInterval(loggedTimeSyncInterval);
+            loggedTimeSyncInterval = null;
+        }
+
+        const root = getAttendanceRoot();
+        const checkInTimeElement = root?.querySelector('[data-check-in-time]');
+
+        if (!checkInTimeElement) {
+            return;
+        }
+
+        const checkInTime = checkInTimeElement.dataset.checkInTime;
+
+        if (!checkInTime) {
+            return;
+        }
+
+        const loggedTimeElement = root.querySelector('[data-logged-time]');
+        const initialLoggedTime = loggedTimeElement ? parseInt(loggedTimeElement.dataset.loggedTime, 10) : 0;
+
+        function updateLiveHours() {
+            const liveRoot = getAttendanceRoot();
+
+            if (!liveRoot) {
+                return;
+            }
+
+            const checkIn = new Date(checkInTime);
+            const now = new Date();
+            const diffInMs = now.getTime() - checkIn.getTime();
+            const totalSeconds = Math.floor(diffInMs / 1000);
+
+            const hoursDisplay = liveRoot.querySelector('#hours-display');
+            const minutesDisplay = liveRoot.querySelector('#minutes-display');
+            const secondsDisplay = liveRoot.querySelector('#seconds-display');
+
+            if (hoursDisplay) hoursDisplay.textContent = Math.floor(totalSeconds / 3600);
+            if (minutesDisplay) minutesDisplay.textContent = Math.floor((totalSeconds % 3600) / 60);
+            if (secondsDisplay) secondsDisplay.textContent = totalSeconds % 60;
+        }
+
+        function updateLoggedTimeDisplay() {
+            const liveRoot = getAttendanceRoot();
+            const loggedTimeDisplay = liveRoot?.querySelector('#logged-time-display');
+
+            if (!loggedTimeDisplay || Number.isNaN(initialLoggedTime)) {
+                return;
+            }
+
+            const loggedHours = Math.floor(initialLoggedTime / 3600);
+            const loggedMinutes = Math.floor((initialLoggedTime % 3600) / 60);
+            loggedTimeDisplay.textContent = loggedHours + 'h ' + loggedMinutes + 'm';
+        }
+
+        updateLiveHours();
+        updateLoggedTimeDisplay();
+
+        liveHoursInterval = setInterval(updateLiveHours, 1000);
+
+        loggedTimeSyncInterval = setInterval(function() {
+            fetch(window.location.href, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            }).then(response => response.text()).then(html => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newLoggedTimeElement = doc.getElementById('logged-time-display');
+                const liveRoot = getAttendanceRoot();
+                const loggedTimeDisplay = liveRoot?.querySelector('#logged-time-display');
+
+                if (newLoggedTimeElement && loggedTimeDisplay) {
+                    loggedTimeDisplay.textContent = newLoggedTimeElement.textContent;
+                }
+            }).catch(() => {
+                window.attendanceDebug('Could not update logged time');
+            });
+        }, 30000);
+    }
+
+    function requestLocation(highAccuracy = false) {
+        if (!navigator.geolocation) {
+            window.attendanceDebug('Geolocation API not supported');
+            return Promise.resolve(null);
+        }
+
+        return new Promise((resolve) => {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    userLocation = {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                        accuracy: position.coords.accuracy
+                    };
+                    gpsRetryCount = 0;
+                    window.attendanceDebug('GPS location obtained (accuracy: ' + Math.round(position.coords.accuracy) + 'm):', userLocation);
+                    resolve(userLocation);
+                },
+                function(error) {
+                    window.attendanceDebug('GPS attempt failed:', error.message, '(code: ' + error.code + ')');
+
+                    if (gpsRetryCount < GPS_MAX_RETRIES) {
+                        gpsRetryCount++;
+                        requestLocation(!highAccuracy).then(resolve);
+                        return;
+                    }
+
+                    resolve(null);
+                },
+                {
+                    enableHighAccuracy: highAccuracy,
+                    timeout: highAccuracy ? 30000 : 15000,
+                    maximumAge: highAccuracy ? 0 : 60000
+                }
+            );
+        });
+    }
+
+    window.callAttendanceComponentAction = async function(button, action, options = {}) {
+        const component = getAttendanceComponent(button);
+        const needsLocation = options.needsLocation === true;
+
+        if (!component) {
+            console.error('Attendance component not found for action:', action);
+            return;
+        }
+
+        if (needsLocation && !userLocation) {
+            await requestLocation(true);
+        }
+
+        try {
+            if (needsLocation) {
+                await component.call(action, userLocation ?? null);
+            } else {
+                await component.call(action);
+            }
+        } catch (error) {
+            console.error('Attendance action failed:', action, error);
+        }
+    };
+
+    window.handleAttendanceAction = function(button, action) {
+        return window.callAttendanceComponentAction(button, action, { needsLocation: true });
+    };
+
+    function registerAttendanceMorphHook() {
+        if (window.__attendanceMorphHookRegistered || !window.Livewire) {
+            return;
+        }
+
+        window.__attendanceMorphHookRegistered = true;
+
+        Livewire.hook('morph.updated', () => {
+            setTimeout(initializeLiveCounter, 100);
+        });
+    }
+
+    requestLocation(false);
+    initializeLiveCounter();
+
+    if (window.Livewire) {
+        registerAttendanceMorphHook();
+    } else {
+        document.addEventListener('livewire:init', registerAttendanceMorphHook, { once: true });
+    }
+})();
 </script>
 <?php $__env->stopPush(); ?>
 
