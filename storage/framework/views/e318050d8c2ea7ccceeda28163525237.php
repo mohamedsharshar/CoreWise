@@ -46,4 +46,4 @@
     </div>
 </body>
 </html>
-<?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/errors/403.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\errors\403.blade.php ENDPATH**/ ?>

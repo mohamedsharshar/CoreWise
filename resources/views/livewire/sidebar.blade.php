@@ -43,15 +43,15 @@
             <i class="fa-solid fa-house text-lg"></i>
             @if($isOpen)<span>{{ __('navbar.home') }}</span>@endif
         </a>
-        
+
         {{-- Dashboard - Show Admin Dashboard for Admin, HR Dashboard for HR users, regular Dashboard for others --}}
         @can('access-admin-dashboard')
-            <a href="{{ route('dashboard.admin') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.admin') || request()->routeIs('admin.*') ? 'active' : '' }}" title="لوحة تحكم المدير">
+            <a href="{{ route('dashboard.admin') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.admin') || request()->routeIs('admin.*') ? 'active' : '' }}" title="ظ„ظˆط­ط© طھط­ظƒظ… ط§ظ„ظ…ط¯ظٹط±">
                 <i class="fa-solid fa-shield-halved text-lg"></i>
-                @if($isOpen)<span>لوحة تحكم المدير</span>@endif
+                @if($isOpen)<span>ظ„ظˆط­ط© طھط­ظƒظ… ط§ظ„ظ…ط¯ظٹط±</span>@endif
             </a>
         @endcan
-        
+
         @can('access-hr-dashboard')
             <a href="{{ route('dashboard.hr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.hr') || (request()->routeIs('dashboard') && !request()->routeIs('dashboard.admin')) ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
                 <i class="fa-solid fa-table-columns text-lg"></i>
@@ -65,25 +65,25 @@
             </a>
             @endcannot
         @endcan
-        
-        <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
-            <i class="fa-solid fa-list-check text-lg"></i>
-            @if($isOpen)<span>{{ __('dashboard.nav.jobs') }}</span>@endif
-        </a>
-        
+
         <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.attendance*') && !request()->routeIs('hr.attendance.*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
             <i class="fa-regular fa-clock text-lg"></i>
             @if($isOpen)<span>{{ __('dashboard.attendance') }}</span>@endif
         </a>
-        
+
         {{-- Attendance Management - Only for Admin --}}
         @can('access-admin-dashboard')
-        <a href="{{ route('admin.attendance.management') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}" title="إدارة حضور الموظفين">
+        <a href="{{ route('admin.attendance.management') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}" title="ط¥ط¯ط§ط±ط© ط­ط¶ظˆط± ط§ظ„ظ…ظˆط¸ظپظٹظ†">
             <i class="fa-solid fa-clipboard-user text-lg"></i>
-            @if($isOpen)<span>إدارة حضور الموظفين</span>@endif
+            @if($isOpen)<span>ط¥ط¯ط§ط±ط© ط­ط¶ظˆط± ط§ظ„ظ…ظˆط¸ظپظٹظ†</span>@endif
         </a>
         @endcan
-        
+
+        <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
+            <i class="fa-solid fa-list-check text-lg"></i>
+            @if($isOpen)<span>{{ __('dashboard.nav.jobs') }}</span>@endif
+        </a>
+
         {{-- Candidates - Only for HR --}}
         @can('manage-candidates')
         <a href="{{ route('dashboard.candidates') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
@@ -91,15 +91,15 @@
             @if($isOpen)<span>{{ __('dashboard.nav.candidates') }}</span>@endif
         </a>
         @endcan
-        
+
         {{-- ATS - Only for HR --}}
         @can('manage-candidates')
-        <a href="{{ route('hr.ats.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('hr.ats.*') ? 'active' : '' }}" title="نظام تتبع المتقدمين">
+        <a href="{{ route('hr.ats.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('hr.ats.*') ? 'active' : '' }}" title="ظ†ط¸ط§ظ… طھطھط¨ط¹ ط§ظ„ظ…طھظ‚ط¯ظ…ظٹظ†">
             <i class="fa-solid fa-user-check text-lg"></i>
-            @if($isOpen)<span>نظام تتبع المتقدمين (ATS)</span>@endif
+            @if($isOpen)<span>ظ†ط¸ط§ظ… طھطھط¨ط¹ ط§ظ„ظ…طھظ‚ط¯ظ…ظٹظ† (ATS)</span>@endif
         </a>
         @endcan
-        
+
         <a href="{{ route('dashboard.chat') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }} relative" title="{{ __('navbar.chat') }}">
             <i class="fa-solid fa-comments text-lg"></i>
             @if($isOpen)
@@ -109,41 +109,23 @@
                 <span id="sidebar-chat-badge-icon" class="hidden absolute -top-1 -{{ app()->getLocale() == 'ar' ? 'left' : 'right' }}-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold"></span>
             @endif
         </a>
-        <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}" title="OCR">
-            <i class="fa-solid fa-file-image text-lg"></i>
-            @if($isOpen)<span>OCR</span>@endif
-        </a>
-        
+
         <a href="{{ route('dashboard.calendar') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.calendar*') ? 'active' : '' }}" title="{{ __('calendar.title') }}">
             <i class="fa-regular fa-calendar text-lg"></i>
             @if($isOpen)<span>{{ __('calendar.title') }}</span>@endif
         </a>
-        
-        {{-- Payroll - For all employees --}}
-        <a href="{{ route('payroll.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('payroll.*') && !request()->routeIs('hr.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.my_salary') }}">
-            <i class="fa-solid fa-money-bill-wave text-lg"></i>
-            @if($isOpen)<span>{{ __('payroll.my_salary') }}</span>@endif
-        </a>
-        
-        {{-- Payroll Management - Only for Admin --}}
-        @can('access-admin-dashboard')
-        <a href="{{ route('admin.payroll.transactions') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="إدارة الرواتب">
-            <i class="fa-solid fa-money-check-dollar text-lg"></i>
-            @if($isOpen)<span>إدارة الرواتب</span>@endif
-        </a>
-        @endcan
-        
+
         <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
             <i class="fa-regular fa-folder text-lg"></i>
             @if($isOpen)<span>{{ __('dashboard.file_manager') }}</span>@endif
         </a>
-        
+
         {{-- My Documents - For all users --}}
         <a href="{{ route('documents.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
             <i class="fa-solid fa-file-lines text-lg"></i>
             @if($isOpen)<span>{{ __('dashboard.my_documents') }}</span>@endif
         </a>
-        
+
         {{-- Employee Documents - Only for HR --}}
         @can('manage-employees')
         <a href="{{ route('hr.documents.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
@@ -151,7 +133,26 @@
             @if($isOpen)<span>{{ __('dashboard.employee_documents') }}</span>@endif
         </a>
         @endcan
-        
+
+        {{-- Payroll - For all employees --}}
+        <a href="{{ route('payroll.index') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('payroll.*') && !request()->routeIs('hr.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.my_salary') }}">
+            <i class="fa-solid fa-money-bill-wave text-lg"></i>
+            @if($isOpen)<span>{{ __('payroll.my_salary') }}</span>@endif
+        </a>
+
+        {{-- Payroll Management - Only for Admin --}}
+        @can('access-admin-dashboard')
+        <a href="{{ route('admin.payroll.transactions') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="ط¥ط¯ط§ط±ط© ط§ظ„ط±ظˆط§طھط¨">
+            <i class="fa-solid fa-money-check-dollar text-lg"></i>
+            @if($isOpen)<span>ط¥ط¯ط§ط±ط© ط§ظ„ط±ظˆط§طھط¨</span>@endif
+        </a>
+        @endcan
+
+        <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }} {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}" title="OCR">
+            <i class="fa-solid fa-file-image text-lg"></i>
+            @if($isOpen)<span>OCR</span>@endif
+        </a>
+
         {{-- Reports - Only for HR --}}
         @can('view-reports')
         <a href="#" class="sidebar-item-{{ $isOpen ? 'text' : 'icon' }}" title="{{ __('dashboard.reports') }}">
