@@ -8,7 +8,9 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ChatController extends Controller
 {
@@ -17,7 +19,9 @@ class ChatController extends Controller
      */
     public function index()
     {
-        $users = User::where('id', '!=', Auth::id())
+        $currentUser = Auth::user();
+
+        $users = $this->chatableUsersQuery($currentUser)
             ->select('id', 'name', 'email', 'avatar')
             ->orderBy('name')
             ->get();
@@ -30,9 +34,10 @@ class ChatController extends Controller
      */
     public function getUsers(): JsonResponse
     {
-        $currentUserId = Auth::id();
+        $currentUser = Auth::user();
+        $currentUserId = $currentUser->id;
 
-        $users = User::where('id', '!=', $currentUserId)
+        $users = $this->chatableUsersQuery($currentUser)
             ->select('id', 'name', 'email', 'avatar')
             ->get()
             ->map(function ($user) use ($currentUserId) {
@@ -75,6 +80,13 @@ class ChatController extends Controller
      */
     public function getMessages(User $user): JsonResponse
     {
+        if (!$this->canChatWith($user)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
         $currentUserId = Auth::id();
 
         $messages = ChatMessage::where(function ($q) use ($currentUserId, $user) {
@@ -142,6 +154,17 @@ class ChatController extends Controller
             ], 422);
         }
 
+        $receiver = $this->chatableUsersQuery(Auth::user())
+            ->whereKey($request->receiver_id)
+            ->first();
+
+        if (!$receiver) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
         $messageText = trim((string) $request->input('message', ''));
 
         // Validate that either message or attachment is provided
@@ -169,8 +192,8 @@ class ChatController extends Controller
                 $attachmentType = 'audio/webm';
             }
 
-            // Store file
-            $attachmentPath = $file->store('chat_attachments', 'public');
+            // Store attachments outside public storage and serve them through an authorized route.
+            $attachmentPath = $file->store('chat_attachments', 'local');
         }
 
         $message = ChatMessage::create([
@@ -261,6 +284,13 @@ class ChatController extends Controller
             ], 403);
         }
 
+        if (!$this->canAccessMessage($message)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
         $message->markAsRead();
 
         return response()->json([
@@ -274,6 +304,9 @@ class ChatController extends Controller
     public function getUnreadCount(): JsonResponse
     {
         $count = ChatMessage::where('receiver_id', Auth::id())
+            ->whereHas('user', function ($query) {
+                $query->where('company_id', Auth::user()->company_id);
+            })
             ->where('is_read', false)
             ->count();
 
@@ -281,6 +314,33 @@ class ChatController extends Controller
             'success' => true,
             'count' => $count,
         ]);
+    }
+
+    public function showAttachment(ChatMessage $message): StreamedResponse
+    {
+        if (!$this->canAccessMessage($message)) {
+            abort(403);
+        }
+
+        if (!$message->attachment_path) {
+            abort(404);
+        }
+
+        $disk = $this->resolveAttachmentDisk($message);
+
+        if (!$disk) {
+            abort(404);
+        }
+
+        return Storage::disk($disk)->response(
+            $message->attachment_path,
+            $message->attachment_name,
+            array_filter([
+                'Content-Type' => $message->attachment_type,
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'private, max-age=300',
+            ])
+        );
     }
 
     private function buildMessagePreview(ChatMessage $message): string
@@ -314,5 +374,46 @@ class ChatController extends Controller
         }
 
         return $attachmentType === null || $attachmentType === '' || $attachmentType === 'video/webm' || str_starts_with($attachmentType, 'audio/');
+    }
+
+    private function chatableUsersQuery(User $user)
+    {
+        return User::query()
+            ->whereKeyNot($user->id)
+            ->where('company_id', $user->company_id);
+    }
+
+    private function canChatWith(User $user): bool
+    {
+        return $this->chatableUsersQuery(Auth::user())
+            ->whereKey($user->id)
+            ->exists();
+    }
+
+    private function canAccessMessage(ChatMessage $message): bool
+    {
+        $currentUser = Auth::user();
+
+        if (!in_array($currentUser->id, [$message->user_id, $message->receiver_id], true)) {
+            return false;
+        }
+
+        $message->loadMissing(['user:id,company_id', 'receiver:id,company_id']);
+
+        return $message->user !== null
+            && $message->receiver !== null
+            && $message->user->company_id === $currentUser->company_id
+            && $message->receiver->company_id === $currentUser->company_id;
+    }
+
+    private function resolveAttachmentDisk(ChatMessage $message): ?string
+    {
+        foreach (['local', 'public'] as $disk) {
+            if (Storage::disk($disk)->exists($message->attachment_path)) {
+                return $disk;
+            }
+        }
+
+        return null;
     }
 }

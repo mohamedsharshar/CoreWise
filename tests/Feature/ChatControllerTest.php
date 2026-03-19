@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Company;
 use App\Models\User;
 use App\Models\ChatMessage;
 use Illuminate\Broadcasting\PrivateChannel;
@@ -30,13 +31,21 @@ class ChatControllerTest extends TestCase
 
     public function test_user_can_get_chat_users(): void
     {
-        $user = User::factory()->create();
-        User::factory()->count(3)->create();
+        $company = $this->createCompany();
+        $otherCompany = $this->createCompany();
+
+        $user = User::factory()->create(['company_id' => $company->id]);
+        $allowedUsers = User::factory()->count(3)->create(['company_id' => $company->id]);
+        $blockedUser = User::factory()->create(['company_id' => $otherCompany->id]);
 
         $response = $this->actingAs($user)->getJson('/dashboard/chat/users');
         $response->assertOk()
             ->assertJson(['success' => true])
             ->assertJsonCount(3, 'users');
+
+        $userIds = collect($response->json('users'))->pluck('id');
+        $this->assertEqualsCanonicalizing($allowedUsers->pluck('id')->all(), $userIds->all());
+        $this->assertFalse($userIds->contains($blockedUser->id));
     }
 
     public function test_user_can_send_message(): void
@@ -137,6 +146,23 @@ class ChatControllerTest extends TestCase
         $response->assertOk()->assertJson(['success' => true]);
     }
 
+    public function test_user_cannot_get_messages_with_user_from_another_company(): void
+    {
+        $company = $this->createCompany();
+        $otherCompany = $this->createCompany();
+
+        $user = User::factory()->create(['company_id' => $company->id]);
+        $otherUser = User::factory()->create(['company_id' => $otherCompany->id]);
+
+        $this->actingAs($user)
+            ->getJson("/dashboard/chat/messages/{$otherUser->id}")
+            ->assertForbidden()
+            ->assertJson([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ]);
+    }
+
     public function test_get_messages_marks_received_messages_as_read(): void
     {
         $user1 = User::factory()->create();
@@ -172,6 +198,38 @@ class ChatControllerTest extends TestCase
 
         $response = $this->actingAs($user1)->getJson('/dashboard/chat/unread-count');
         $response->assertOk()->assertJson(['success' => true, 'count' => 1]);
+    }
+
+    public function test_unread_count_ignores_messages_from_other_companies(): void
+    {
+        $company = $this->createCompany();
+        $otherCompany = $this->createCompany();
+
+        $receiver = User::factory()->create(['company_id' => $company->id]);
+        $allowedSender = User::factory()->create(['company_id' => $company->id]);
+        $blockedSender = User::factory()->create(['company_id' => $otherCompany->id]);
+
+        ChatMessage::create([
+            'user_id' => $allowedSender->id,
+            'receiver_id' => $receiver->id,
+            'message' => 'Allowed unread',
+            'is_read' => false,
+        ]);
+
+        ChatMessage::create([
+            'user_id' => $blockedSender->id,
+            'receiver_id' => $receiver->id,
+            'message' => 'Blocked unread',
+            'is_read' => false,
+        ]);
+
+        $this->actingAs($receiver)
+            ->getJson('/dashboard/chat/unread-count')
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'count' => 1,
+            ]);
     }
 
     public function test_user_can_mark_message_as_read(): void
@@ -210,7 +268,7 @@ class ChatControllerTest extends TestCase
 
     public function test_user_can_send_voice_note_attachment(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $sender = User::factory()->create();
         $receiver = User::factory()->create();
@@ -233,7 +291,65 @@ class ChatControllerTest extends TestCase
         $chatMessage = ChatMessage::latest()->first();
         $this->assertNotNull($chatMessage);
         $this->assertSame('audio/webm', $chatMessage->attachment_type);
-        Storage::disk('public')->assertExists($chatMessage->attachment_path);
+        Storage::disk('local')->assertExists($chatMessage->attachment_path);
+    }
+
+    public function test_user_cannot_send_message_to_user_from_another_company(): void
+    {
+        $company = $this->createCompany();
+        $otherCompany = $this->createCompany();
+
+        $sender = User::factory()->create(['company_id' => $company->id]);
+        $receiver = User::factory()->create(['company_id' => $otherCompany->id]);
+
+        $this->actingAs($sender)
+            ->postJson('/dashboard/chat/send', [
+                'receiver_id' => $receiver->id,
+                'message' => 'Cross-company ping',
+            ])
+            ->assertForbidden()
+            ->assertJson([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ]);
+    }
+
+    public function test_only_chat_participants_can_access_private_attachment(): void
+    {
+        Storage::fake('local');
+
+        $company = $this->createCompany();
+        $otherCompany = $this->createCompany();
+
+        $sender = User::factory()->create(['company_id' => $company->id]);
+        $receiver = User::factory()->create(['company_id' => $company->id]);
+        $outsider = User::factory()->create(['company_id' => $otherCompany->id]);
+
+        $path = 'chat_attachments/secure-note.txt';
+        Storage::disk('local')->put($path, 'top secret');
+
+        $message = ChatMessage::create([
+            'user_id' => $sender->id,
+            'receiver_id' => $receiver->id,
+            'message' => '',
+            'attachment_path' => $path,
+            'attachment_type' => 'text/plain',
+            'attachment_name' => 'secure-note.txt',
+            'attachment_size' => strlen('top secret'),
+        ]);
+
+        $this->actingAs($sender)
+            ->get($message->attachment_url)
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $this->actingAs($receiver)
+            ->get($message->attachment_url)
+            ->assertOk();
+
+        $this->actingAs($outsider)
+            ->get($message->attachment_url)
+            ->assertForbidden();
     }
 
     public function test_message_sent_event_broadcast_contract_and_channels_are_correct(): void
@@ -256,5 +372,14 @@ class ChatControllerTest extends TestCase
         $this->assertSame('private-chat.' . $receiver->id, $channels[0]->name);
         $this->assertSame('message.sent', $event->broadcastAs());
         $this->assertSame('Realtime payload', $event->broadcastWith()['message']);
+    }
+
+    private function createCompany(): Company
+    {
+        return Company::create([
+            'name' => 'Test Company ' . fake()->unique()->company(),
+            'join_code' => Company::generateJoinCode(),
+            'is_active' => true,
+        ]);
     }
 }

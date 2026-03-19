@@ -53,8 +53,9 @@ class ChatMessage extends Model
     public function getAttachmentUrlAttribute(): ?string
     {
         if ($this->attachment_path) {
-            return asset('storage/' . $this->attachment_path);
+            return route('dashboard.chat.attachments.show', $this);
         }
+
         return null;
     }
 

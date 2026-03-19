@@ -236,7 +236,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/chat', [\App\Http\Controllers\ChatController::class, 'index'])->name('dashboard.chat');
         Route::get('/chat/users', [\App\Http\Controllers\ChatController::class, 'getUsers'])->name('dashboard.chat.users');
         Route::get('/chat/messages/{user}', [\App\Http\Controllers\ChatController::class, 'getMessages'])->name('dashboard.chat.messages');
-        Route::post('/chat/send', [\App\Http\Controllers\ChatController::class, 'sendMessage'])->name('dashboard.chat.send');
+        Route::get('/chat/attachments/{message}', [\App\Http\Controllers\ChatController::class, 'showAttachment'])
+            ->middleware('throttle:120,1')
+            ->name('dashboard.chat.attachments.show');
+        Route::post('/chat/send', [\App\Http\Controllers\ChatController::class, 'sendMessage'])
+            ->middleware(['monitor.uploads', 'throttle:60,1'])
+            ->name('dashboard.chat.send');
         Route::post('/chat/mark-read/{message}', [\App\Http\Controllers\ChatController::class, 'markAsRead'])->name('dashboard.chat.mark-read');
         Route::get('/chat/unread-count', [\App\Http\Controllers\ChatController::class, 'getUnreadCount'])->name('dashboard.chat.unread-count');
 
