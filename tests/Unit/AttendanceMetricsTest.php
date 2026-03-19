@@ -59,6 +59,13 @@ class AttendanceMetricsTest extends TestCase
         $this->assertEquals(1.5, round((float) $attendance->overtime_hours, 2));
     }
 
+    public function test_format_minutes_as_short_duration_prefers_hours_when_applicable(): void
+    {
+        $this->assertSame('45m', Attendance::formatMinutesAsShortDuration(45));
+        $this->assertSame('6h 15m', Attendance::formatMinutesAsShortDuration(375));
+        $this->assertSame('2h', Attendance::formatMinutesAsShortDuration(120));
+    }
+
     private function configureAttendanceSettings(array $overrides = []): void
     {
         $settings = array_merge([

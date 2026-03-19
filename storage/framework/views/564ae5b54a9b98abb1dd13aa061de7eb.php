@@ -35,7 +35,7 @@
                             <?php echo e(__('attendance.you_are_late')); ?>
 
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($todayAttendance->late_minutes > 0): ?>
-                                <span class="num-font">(<?php echo e($todayAttendance->late_minutes); ?><?php echo e(__('attendance.min')); ?>)</span>
+                                <span class="num-font">(<?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($todayAttendance->late_minutes)); ?>)</span>
                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                         </span>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -61,7 +61,7 @@
                             <i class="fa-solid fa-door-open"></i>
                             <?php echo e(__('attendance.early_leave_by')); ?>
 
-                            <span class="num-font"><?php echo e($todayAttendance->early_leave_minutes); ?><?php echo e(__('attendance.min')); ?></span>
+                            <span class="num-font"><?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($todayAttendance->early_leave_minutes)); ?></span>
                         </span>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 

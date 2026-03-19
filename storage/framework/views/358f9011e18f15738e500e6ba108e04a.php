@@ -1,5 +1,75 @@
-<aside class="bg-[#f3f6fc] flex flex-col py-6 shrink-0 z-20 transition-all duration-300 relative <?php echo e($isOpen ? 'w-64 px-4' : 'w-20 px-2'); ?> h-screen overflow-hidden" dir="<?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>">
+<aside class="dashboard-sidebar-shell flex flex-col py-6 shrink-0 z-20 transition-all duration-300 relative <?php echo e($isOpen ? 'w-64 px-4' : 'w-20 px-2'); ?> h-screen overflow-visible" dir="<?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>">
     <style>
+        .dashboard-sidebar-shell {
+            background:
+                radial-gradient(circle at top, rgba(13, 141, 152, 0.08), transparent 26%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(244, 248, 252, 0.9) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .dashboard-sidebar-shell::before {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .dashboard-sidebar-toggle {
+            position: absolute;
+            top: 1.5rem;
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            transition: transform 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            z-index: 35;
+        }
+
+        [dir="rtl"] .dashboard-sidebar-toggle {
+            left: -16px;
+        }
+
+        [dir="ltr"] .dashboard-sidebar-toggle {
+            right: -16px;
+        }
+
+        .dashboard-sidebar-toggle:hover {
+            transform: translateY(-1px);
+            color: #0b7d88;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 16px 32px rgba(15, 23, 42, 0.16);
+        }
+
+        .dashboard-sidebar-brand {
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-sidebar-menu {
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-sidebar-footer {
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid rgba(203, 213, 225, 0.7);
+        }
+
         /* Custom Scrollbar */
         .sidebar-scroll::-webkit-scrollbar {
             width: 6px;
@@ -17,7 +87,7 @@
         }
     </style>
     <!-- Brand -->
-    <div class="mb-8 <?php echo e($isOpen ? 'px-2' : 'px-0'); ?>">
+    <div class="dashboard-sidebar-brand mb-8 <?php echo e($isOpen ? 'px-2' : 'px-0'); ?>">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?>
             <a href="<?php echo e(route('home')); ?>" class="flex items-center gap-3">
                 <img src="<?php echo e(asset('images/logo.svg')); ?>" alt="HR Genie Logo" class="w-10 h-10">
@@ -33,12 +103,12 @@
     </div>
 
     <!-- Toggle Button -->
-    <button wire:click="toggle" class="absolute top-6 <?php echo e(app()->getLocale() == 'ar' ? 'left-2' : 'right-2'); ?> w-8 h-8 rounded-lg bg-white shadow-md flex items-center justify-center text-gray-600 hover:text-teal-600 hover:scale-105 transition-all z-30">
+    <button wire:click="toggle" class="dashboard-sidebar-toggle" aria-label="Toggle sidebar">
         <i class="text-sm <?php echo e($isOpen ? 'fa-solid fa-angles-' . (app()->getLocale() == 'ar' ? 'right' : 'left') : 'fa-solid fa-bars'); ?>"></i>
     </button>
 
     <!-- Menu -->
-    <nav class="flex-1 flex flex-col gap-2 overflow-y-auto sidebar-scroll <?php echo e(app()->getLocale() == 'ar' ? 'pl-2' : 'pr-2'); ?> pb-4">
+    <nav class="dashboard-sidebar-menu flex-1 flex flex-col gap-2 overflow-y-auto sidebar-scroll <?php echo e(app()->getLocale() == 'ar' ? 'pl-2' : 'pr-2'); ?> pb-4">
         <a href="<?php echo e(route('home')); ?>" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?> <?php echo e(request()->routeIs('home') ? 'active' : ''); ?>" title="<?php echo e(__('navbar.home')); ?>">
             <i class="fa-solid fa-house text-lg"></i>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span><?php echo e(__('navbar.home')); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -163,7 +233,7 @@
     </nav>
 
     <!-- Bottom Actions -->
-    <div class="mt-auto flex flex-col gap-2 pt-4 border-t border-gray-200">
+    <div class="dashboard-sidebar-footer mt-auto flex flex-col gap-2 pt-4">
         <a href="#" class="sidebar-item-<?php echo e($isOpen ? 'text' : 'icon'); ?>" title="<?php echo e(__('dashboard.help')); ?>">
             <i class="fa-regular fa-circle-question text-lg"></i>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?><span><?php echo e(__('dashboard.help')); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>

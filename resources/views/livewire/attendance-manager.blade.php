@@ -33,7 +33,7 @@
                             <i class="fa-solid fa-clock"></i>
                             {{ __('attendance.you_are_late') }}
                             @if($todayAttendance->late_minutes > 0)
-                                <span class="num-font">({{ $todayAttendance->late_minutes }}{{ __('attendance.min') }})</span>
+                                <span class="num-font">({{ \App\Models\Attendance::formatMinutesAsShortDuration($todayAttendance->late_minutes) }})</span>
                             @endif
                         </span>
                     @endif
@@ -56,7 +56,7 @@
                         <span class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-yellow-100 text-yellow-700 text-sm font-semibold">
                             <i class="fa-solid fa-door-open"></i>
                             {{ __('attendance.early_leave_by') }}
-                            <span class="num-font">{{ $todayAttendance->early_leave_minutes }}{{ __('attendance.min') }}</span>
+                            <span class="num-font">{{ \App\Models\Attendance::formatMinutesAsShortDuration($todayAttendance->early_leave_minutes) }}</span>
                         </span>
                     @endif
 

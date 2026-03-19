@@ -114,6 +114,155 @@
         overflow: auto;
     }
 
+    .leave-modal-panel {
+        width: min(100%, 760px);
+        border-radius: 28px;
+        overflow: hidden;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 28px 70px rgba(15, 23, 42, 0.28);
+    }
+
+    .leave-modal-header {
+        position: relative;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at top left, rgba(255, 255, 255, 0.18), transparent 36%),
+            linear-gradient(135deg, #0d8d98 0%, #0b7285 55%, #095d72 100%);
+    }
+
+    .leave-modal-header::after {
+        content: '';
+        position: absolute;
+        inset-inline-end: -70px;
+        inset-block-end: -70px;
+        width: 190px;
+        height: 190px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .leave-modal-body {
+        padding: 1.1rem;
+        background: linear-gradient(180deg, #f8fbfd 0%, #ffffff 26%);
+    }
+
+    .leave-modal-section {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        border-radius: 22px;
+        padding: 0.95rem;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    .leave-modal-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.8rem;
+        color: #334155;
+        font-size: 0.94rem;
+        font-weight: 700;
+    }
+
+    .leave-modal-label i {
+        color: #0a7f8a;
+    }
+
+    .leave-modal-field,
+    .leave-modal-textarea,
+    .leave-modal-select {
+        width: 100%;
+        border: 1.5px solid #d9e2ec;
+        border-radius: 18px;
+        background: #ffffff;
+        padding: 0.95rem 1rem;
+        color: #0f172a;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .leave-modal-field:focus,
+    .leave-modal-textarea:focus,
+    .leave-modal-select:focus {
+        outline: none;
+        border-color: #0d8d98;
+        box-shadow: 0 0 0 4px rgba(13, 141, 152, 0.12);
+    }
+
+    .leave-modal-textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .leave-balance-chip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        border-radius: 18px;
+        padding: 0.9rem 1rem;
+        border: 1px solid transparent;
+    }
+
+    .leave-upload-card {
+        border: 2px dashed #cbd5e1;
+        border-radius: 24px;
+        padding: 1.5rem;
+        background:
+            linear-gradient(180deg, rgba(245, 251, 252, 0.9) 0%, rgba(255, 255, 255, 0.95) 100%);
+        text-align: center;
+        transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+    }
+
+    .leave-upload-card:hover {
+        border-color: #0d8d98;
+        transform: translateY(-1px);
+        box-shadow: 0 12px 30px rgba(13, 141, 152, 0.08);
+    }
+
+    .leave-modal-footer {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
+        margin-top: 0.9rem;
+    }
+
+    .leave-submit-button {
+        background: #0b7d88 !important;
+        color: #ffffff !important;
+        border: 1px solid #0b7d88 !important;
+        background-image: none !important;
+    }
+
+    .leave-submit-button:hover {
+        background: #096973 !important;
+        color: #ffffff !important;
+    }
+
+    .leave-submit-button:focus,
+    .leave-submit-button:active {
+        color: #ffffff !important;
+        background: #096973 !important;
+    }
+
+    @media (max-width: 768px) {
+        .leave-modal-body {
+            padding: 0.9rem;
+        }
+
+        .leave-modal-section {
+            padding: 0.85rem;
+            border-radius: 18px;
+        }
+
+        .leave-modal-footer {
+            grid-template-columns: 1fr;
+        }
+    }
+
     @media (max-width: 1280px) {
         .attendance-table-wrap {
             max-height: none;
@@ -436,7 +585,7 @@ if (isset($__slots)) unset($__slots);
                     <div class="flex items-center justify-between gap-3">
                         <div>
                             <p class="text-xs text-gray-600 mb-1"><?php echo e(__('attendance.total_late_time')); ?></p>
-                            <p class="text-xl font-bold text-red-600 num-font"><?php echo e(floor($monthStats['total_late_minutes'] / 60)); ?>h <?php echo e($monthStats['total_late_minutes'] % 60); ?>m</p>
+                            <p class="text-xl font-bold text-red-600 num-font"><?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($monthStats['total_late_minutes'])); ?></p>
                             <p class="text-[10px] text-gray-500 mt-1"><?php echo e($monthStats['late_days_count']); ?> <?php echo e(__('attendance.days')); ?></p>
                         </div>
                         <i class="fa-solid fa-hourglass-half text-3xl text-red-500 opacity-20"></i>
@@ -447,7 +596,7 @@ if (isset($__slots)) unset($__slots);
                     <div class="flex items-center justify-between gap-3">
                         <div>
                             <p class="text-xs text-gray-600 mb-1"><?php echo e(__('attendance.total_early_leave')); ?></p>
-                            <p class="text-xl font-bold text-yellow-600 num-font"><?php echo e(floor($monthStats['total_early_leave_minutes'] / 60)); ?>h <?php echo e($monthStats['total_early_leave_minutes'] % 60); ?>m</p>
+                            <p class="text-xl font-bold text-yellow-600 num-font"><?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($monthStats['total_early_leave_minutes'])); ?></p>
                             <p class="text-[10px] text-gray-500 mt-1"><?php echo e($monthStats['early_leave_days_count']); ?> <?php echo e(__('attendance.days')); ?></p>
                         </div>
                         <i class="fa-solid fa-door-open text-3xl text-yellow-500 opacity-20"></i>
@@ -547,16 +696,16 @@ if (isset($__slots)) unset($__slots);
                                         </span>
                                     <?php else: ?>
                                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($record->is_late): ?>
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold" title="<?php echo e(__('attendance.late_by')); ?> <?php echo e($record->late_minutes); ?> <?php echo e(__('attendance.minutes')); ?>">
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold" title="<?php echo e(__('attendance.late_by')); ?> <?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($record->late_minutes)); ?>">
                                                 <i class="fa-solid fa-clock"></i>
-                                                <?php echo e(__('attendance.late')); ?> (<?php echo e($record->late_minutes); ?><?php echo e(__('attendance.min')); ?>)
+                                                <?php echo e(__('attendance.late')); ?> (<?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($record->late_minutes)); ?>)
                                             </span>
                                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                         
                                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($record->is_early_leave): ?>
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-semibold" title="<?php echo e(__('attendance.early_leave_by')); ?> <?php echo e($record->early_leave_minutes); ?> <?php echo e(__('attendance.minutes')); ?>">
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-semibold" title="<?php echo e(__('attendance.early_leave_by')); ?> <?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($record->early_leave_minutes)); ?>">
                                                 <i class="fa-solid fa-door-open"></i>
-                                                <?php echo e(__('attendance.early')); ?> (<?php echo e($record->early_leave_minutes); ?><?php echo e(__('attendance.min')); ?>)
+                                                <?php echo e(__('attendance.early')); ?> (<?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($record->early_leave_minutes)); ?>)
                                             </span>
                                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                         
@@ -631,38 +780,97 @@ if (isset($__slots)) unset($__slots);
         </div>
     </div>
 
-    <div id="leave-request-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div id="leave-request-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/55 backdrop-blur-sm px-4 py-6 md:px-6 md:py-10">
+        <div class="leave-modal-panel mx-auto my-auto max-h-[calc(100vh-3rem)] overflow-y-auto">
             
-            <div class="bg-gradient-to-r from-[#00838f] to-[#006064] text-white p-6 rounded-t-3xl">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
-                            <i class="fa-solid fa-calendar-days text-2xl"></i>
+            <div class="leave-modal-header px-5 py-5 text-white md:px-7 md:py-6">
+                <div class="relative z-10 flex items-start justify-between gap-4">
+                    <button type="button" onclick="closeLeaveRequestModal()" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/18 text-white transition hover:bg-white/28">
+                        <i class="fa-solid fa-times text-lg"></i>
+                    </button>
+
+                    <div class="flex-1 text-right">
+                        <div class="mb-3 flex items-center justify-end gap-3">
+                            <div class="rounded-2xl bg-white/18 p-3 shadow-lg shadow-slate-900/10">
+                                <i class="fa-solid fa-calendar-days text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-black tracking-tight md:text-3xl"><?php echo e(__('dashboard.request_leave')); ?></h3>
+                                <p class="mt-1 text-sm text-white/80"><?php echo e(__('attendance.fill_leave_details')); ?></p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="text-2xl font-bold"><?php echo e(__('dashboard.request_leave')); ?></h3>
-                            <p class="text-sm text-white text-opacity-80"><?php echo e(__('attendance.fill_leave_details')); ?></p>
+
+                        <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span><?php echo e(__('attendance.min_10_chars')); ?></span>
                         </div>
                     </div>
-                    <button onclick="closeLeaveRequestModal()" class="w-10 h-10 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-xl transition">
-                        <i class="fa-solid fa-times text-xl"></i>
-                    </button>
                 </div>
             </div>
 
             
-            <form id="leave-request-form" class="p-6 space-y-6">
+            <form id="leave-request-form" class="leave-modal-body space-y-5">
                 <?php echo csrf_field(); ?>
                 
                 
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        <i class="fa-solid fa-list <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>" style="color: #0A6270;"></i>
-                        <?php echo e(__('attendance.leave_type')); ?>
+                <div class="leave-modal-section">
+                    <div class="mb-4 flex items-start justify-between gap-3">
+                        <div class="text-right">
+                            <h4 class="text-lg font-extrabold text-slate-900"><?php echo e(__('attendance.leave_type')); ?></h4>
+                            <p class="mt-1 text-sm text-slate-500"><?php echo e(__('attendance.select_leave_type')); ?></p>
+                        </div>
+                        <div class="rounded-2xl bg-cyan-50 px-3 py-2 text-cyan-700">
+                            <i class="fa-solid fa-layer-group text-lg"></i>
+                        </div>
+                    </div>
 
+                    <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <div class="leave-balance-chip bg-emerald-50 text-emerald-700 border-emerald-100">
+                            <div class="text-right">
+                                <p class="text-xs font-semibold text-emerald-600"><?php echo e(__('dashboard.annual_leave')); ?></p>
+                                <p class="mt-1 text-lg font-black"><?php echo e(number_format($leaveBalance->getRemaining('annual'), 1)); ?> <span class="text-sm font-semibold"><?php echo e(__('dashboard.day')); ?></span></p>
+                            </div>
+                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm">
+                                <i class="fa-solid fa-umbrella-beach"></i>
+                            </span>
+                        </div>
+
+                        <div class="leave-balance-chip bg-rose-50 text-rose-700 border-rose-100">
+                            <div class="text-right">
+                                <p class="text-xs font-semibold text-rose-600"><?php echo e(__('dashboard.sick_leave')); ?></p>
+                                <p class="mt-1 text-lg font-black"><?php echo e(number_format($leaveBalance->getRemaining('sick'), 1)); ?> <span class="text-sm font-semibold"><?php echo e(__('dashboard.day')); ?></span></p>
+                            </div>
+                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-rose-600 shadow-sm">
+                                <i class="fa-solid fa-briefcase-medical"></i>
+                            </span>
+                        </div>
+
+                        <div class="leave-balance-chip bg-blue-50 text-blue-700 border-blue-100">
+                            <div class="text-right">
+                                <p class="text-xs font-semibold text-blue-600"><?php echo e(__('dashboard.personal_leave')); ?></p>
+                                <p class="mt-1 text-lg font-black"><?php echo e(number_format($leaveBalance->getRemaining('personal'), 1)); ?> <span class="text-sm font-semibold"><?php echo e(__('dashboard.day')); ?></span></p>
+                            </div>
+                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
+                                <i class="fa-solid fa-house"></i>
+                            </span>
+                        </div>
+
+                        <div class="leave-balance-chip bg-violet-50 text-violet-700 border-violet-100">
+                            <div class="text-right">
+                                <p class="text-xs font-semibold text-violet-600"><?php echo e(__('dashboard.travel_hours')); ?></p>
+                                <p class="mt-1 text-lg font-black"><?php echo e(number_format($leaveBalance->getRemaining('travel'), 1)); ?> <span class="text-sm font-semibold"><?php echo e(__('dashboard.day')); ?></span></p>
+                            </div>
+                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-violet-600 shadow-sm">
+                                <i class="fa-solid fa-plane-departure"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <label for="leave_type" class="leave-modal-label">
+                        <span><?php echo e(__('attendance.leave_type')); ?></span>
+                        <i class="fa-solid fa-list"></i>
                     </label>
-                    <select name="leave_type" id="leave_type" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
+                    <select name="leave_type" id="leave_type" required class="leave-modal-select">
                         <option value=""><?php echo e(__('attendance.select_leave_type')); ?></option>
                         <option value="annual"><?php echo e(__('dashboard.annual_leave')); ?> (<?php echo e(number_format($leaveBalance->getRemaining('annual'), 1)); ?> <?php echo e(__('dashboard.day')); ?>)</option>
                         <option value="sick"><?php echo e(__('dashboard.sick_leave')); ?> (<?php echo e(number_format($leaveBalance->getRemaining('sick'), 1)); ?> <?php echo e(__('dashboard.day')); ?>)</option>
@@ -672,75 +880,83 @@ if (isset($__slots)) unset($__slots);
                 </div>
 
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="leave-modal-section space-y-5">
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">
-                            <i class="fa-solid fa-calendar-day <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>" style="color: #0A6270;"></i>
-                            <?php echo e(__('attendance.start_date')); ?>
-
+                        <label for="start_date" class="leave-modal-label">
+                            <span><?php echo e(__('attendance.start_date')); ?></span>
+                            <i class="fa-solid fa-calendar-day"></i>
                         </label>
-                        <input type="date" name="start_date" id="start_date" required min="<?php echo e(date('Y-m-d')); ?>" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
+                        <input type="date" name="start_date" id="start_date" required min="<?php echo e(date('Y-m-d')); ?>" class="leave-modal-field">
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">
-                            <i class="fa-solid fa-calendar-check <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>" style="color: #0A6270;"></i>
-                            <?php echo e(__('attendance.end_date')); ?>
-
+                        <label for="end_date" class="leave-modal-label">
+                            <span><?php echo e(__('attendance.end_date')); ?></span>
+                            <i class="fa-solid fa-calendar-check"></i>
                         </label>
-                        <input type="date" name="end_date" id="end_date" required min="<?php echo e(date('Y-m-d')); ?>" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition">
+                        <input type="date" name="end_date" id="end_date" required min="<?php echo e(date('Y-m-d')); ?>" class="leave-modal-field">
                     </div>
-                </div>
+                        </div>
 
                 
-                <div id="duration-display" class="hidden p-5 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border-2 border-blue-300 shadow-sm">
-                    <div class="flex items-center gap-4">
-                        <div class="w-14 h-14 bg-blue-500 rounded-xl flex items-center justify-center shadow-md">
-                            <i class="fa-solid fa-calendar-days text-2xl text-white"></i>
+                <div id="duration-display" class="hidden rounded-[24px] border border-blue-100 bg-gradient-to-br from-blue-50 via-cyan-50 to-white p-5 shadow-sm">
+                    <div class="mb-4 flex items-center justify-between gap-3">
+                        <div class="text-right">
+                            <p class="text-xs font-bold uppercase tracking-[0.18em] text-blue-500"><?php echo e(__('attendance.total_days')); ?></p>
+                            <p class="mt-1 text-sm text-slate-500"><?php echo e(__('attendance.start_date')); ?> / <?php echo e(__('attendance.end_date')); ?></p>
                         </div>
-                        <div>
-                            <p class="text-sm text-gray-600 font-medium mb-1"><?php echo e(__('attendance.total_days')); ?></p>
-                            <p class="text-3xl font-bold text-blue-600">
-                                <span id="total-days">0</span> 
-                                <span class="text-lg"><?php echo e(__('dashboard.day')); ?></span>
-                            </p>
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500 text-white shadow-lg shadow-blue-200">
+                            <i class="fa-solid fa-calendar-days text-xl"></i>
                         </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-4xl font-black leading-none text-blue-700">
+                            <span id="total-days">0</span>
+                        </p>
+                        <p class="mt-2 text-sm font-semibold text-blue-600"><?php echo e(__('dashboard.day')); ?></p>
                     </div>
                 </div>
 
                 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        <i class="fa-solid fa-message <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>" style="color: #0A6270;"></i>
-                        <?php echo e(__('attendance.reason')); ?>
-
+                    <label for="reason" class="leave-modal-label">
+                        <span><?php echo e(__('attendance.reason')); ?></span>
+                        <i class="fa-solid fa-message"></i>
                     </label>
-                    <textarea name="reason" id="reason" rows="4" required minlength="10" maxlength="500" placeholder="<?php echo e(__('attendance.reason_placeholder')); ?>" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f] focus:ring-opacity-20 transition resize-none"></textarea>
-                    <p class="text-xs text-gray-500 mt-1"><?php echo e(__('attendance.min_10_chars')); ?></p>
+                    <textarea name="reason" id="reason" rows="5" required minlength="10" maxlength="500" placeholder="<?php echo e(__('attendance.reason_placeholder')); ?>" class="leave-modal-textarea"></textarea>
+                    <div class="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
+                        <span><?php echo e(__('attendance.min_10_chars')); ?></span>
+                        <span>500 / 10</span>
+                    </div>
+                </div>
                 </div>
 
                 
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        <i class="fa-solid fa-paperclip <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>" style="color: #0A6270;"></i>
-                        <?php echo e(__('attendance.attachment')); ?> <span class="text-gray-400 font-normal">(<?php echo e(__('attendance.optional')); ?>)</span>
+                <div class="leave-modal-section">
+                    <label class="leave-modal-label">
+                        <span><?php echo e(__('attendance.attachment')); ?> <span class="font-medium text-slate-400">(<?php echo e(__('attendance.optional')); ?>)</span></span>
+                        <i class="fa-solid fa-paperclip"></i>
                     </label>
-                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-[#00838f] transition cursor-pointer" onclick="document.getElementById('attachment').click()">
-                        <i class="fa-solid fa-cloud-arrow-up text-4xl mb-2" style="color: #0A6270;"></i>
-                        <p class="text-sm text-gray-600"><?php echo e(__('attendance.click_to_upload')); ?></p>
-                        <p class="text-xs text-gray-400 mt-1">PDF, JPG, PNG (<?php echo e(__('attendance.max_5mb')); ?>)</p>
+                    <div class="leave-upload-card" onclick="document.getElementById('attachment').click()">
+                        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-[22px] bg-cyan-50 text-cyan-700 shadow-sm">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                        </div>
+                        <p class="text-base font-bold text-slate-800"><?php echo e(__('attendance.click_to_upload')); ?></p>
+                        <p class="mt-2 text-sm text-slate-500">PDF, JPG, PNG</p>
+                        <p class="mt-1 text-xs text-slate-400"><?php echo e(__('attendance.max_5mb')); ?></p>
                         <input type="file" name="attachment" id="attachment" accept=".pdf,.jpg,.jpeg,.png" class="hidden">
                     </div>
-                    <p id="file-name" class="text-sm text-gray-600 mt-2 hidden"></p>
+                    <p id="file-name" class="mt-3 hidden rounded-2xl bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-600"></p>
                 </div>
 
                 
-                <div class="flex gap-3 pt-4">
-                    <button type="button" onclick="closeLeaveRequestModal()" class="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition">
+                <div class="leave-modal-footer flex-col-reverse gap-3 border-t border-slate-200/80 pt-2 sm:flex-row">
+                    <button type="button" onclick="closeLeaveRequestModal()" class="w-full rounded-2xl bg-slate-100 px-6 py-3.5 text-sm font-bold text-slate-700 transition hover:bg-slate-200 sm:w-auto sm:min-w-[170px]">
                         <i class="fa-solid fa-times <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
                         <?php echo e(__('attendance.cancel')); ?>
 
                     </button>
-                    <button type="submit" class="flex-1 px-6 py-3 bg-[#00838f] text-white rounded-xl font-semibold hover:bg-[#006064] transition shadow-lg hover:shadow-xl">
+                    <button type="submit" class="leave-submit-button w-full rounded-2xl px-6 py-3.5 text-sm font-bold shadow-lg shadow-cyan-900/15 transition sm:w-auto sm:min-w-[220px]">
                         <i class="fa-solid fa-paper-plane <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
                         <?php echo e(__('attendance.submit_request')); ?>
 

@@ -181,6 +181,7 @@
             text-decoration: none;
             font-size: 0.95rem;
             font-weight: 500;
+            border: 1px solid transparent;
         }
 
         .sidebar-item-text i {
@@ -196,7 +197,8 @@
 
         .sidebar-item-text:hover {
             color: var(--color-active);
-            background: #e2e8f0;
+            background: rgba(255, 255, 255, 0.6);
+            border-color: rgba(226, 232, 240, 0.85);
         }
 
         .sidebar-item-text:active {
@@ -204,9 +206,10 @@
         }
 
         .sidebar-item-text.active {
-            background-color: var(--color-active);
+            background: linear-gradient(135deg, #132338 0%, #0f2f46 100%);
             color: white;
-            box-shadow: 0 4px 12px rgba(30, 41, 59, 0.15);
+            border-color: rgba(15, 23, 42, 0.08);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
         }
 
         /* Sidebar Item Icon Only */
@@ -223,11 +226,13 @@
             text-decoration: none;
             font-size: 1.2rem;
             margin: 0 auto;
+            border: 1px solid transparent;
         }
 
         .sidebar-item-icon:hover {
             color: var(--color-active);
-            background: #e2e8f0;
+            background: rgba(255, 255, 255, 0.62);
+            border-color: rgba(226, 232, 240, 0.85);
         }
 
         .sidebar-item-icon:active {
@@ -235,9 +240,10 @@
         }
 
         .sidebar-item-icon.active {
-            background-color: var(--color-active);
+            background: linear-gradient(135deg, #132338 0%, #0f2f46 100%);
             color: white;
-            box-shadow: 0 4px 12px rgba(30, 41, 59, 0.15);
+            border-color: rgba(15, 23, 42, 0.08);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
         }
 
         /* Dashboard Cards */

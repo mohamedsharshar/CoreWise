@@ -309,6 +309,23 @@ class Attendance extends Model
         return 'partial';
     }
 
+    public static function formatMinutesAsShortDuration($minutes): string
+    {
+        $minutes = max(0, (int) round((float) $minutes));
+        $hours = intdiv($minutes, 60);
+        $remainingMinutes = $minutes % 60;
+
+        if ($hours === 0) {
+            return "{$remainingMinutes}m";
+        }
+
+        if ($remainingMinutes === 0) {
+            return "{$hours}h";
+        }
+
+        return "{$hours}h {$remainingMinutes}m";
+    }
+
     /**
      * Scope for today's attendance
      */
