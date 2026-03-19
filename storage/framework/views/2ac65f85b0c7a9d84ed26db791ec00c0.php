@@ -527,10 +527,27 @@ if (isset($__slots)) unset($__slots);
             }
         }
 
+        function hasRealtimeEchoConnection() {
+            return !!(
+                window.Echo &&
+                typeof window.Echo.private === 'function' &&
+                window.Echo.connector &&
+                window.Echo.connector.pusher
+            );
+        }
+
         // Setup global chat notifications (for all pages)
         function setupGlobalChatNotifications() {
-            // Check if we're on chat page - if yes, don't show notifications
-            if (window.location.pathname.includes('/chat')) {
+            const isChatPage = window.location.pathname.includes('/chat');
+
+            if (hasRealtimeEchoConnection()) {
+                if (!isChatPage) {
+                    listenForMessages();
+                }
+                return;
+            }
+
+            if (isChatPage) {
                 return;
             }
 
@@ -556,6 +573,11 @@ if (isset($__slots)) unset($__slots);
         }
 
         function initializeEcho() {
+            if (hasRealtimeEchoConnection()) {
+                listenForMessages();
+                return;
+            }
+
             // Check if Pusher is actually loaded
             if (typeof Pusher === 'undefined') {
                 return;
@@ -611,19 +633,33 @@ if (isset($__slots)) unset($__slots);
             var userId = <?php echo json_encode(Auth::id(), 15, 512) ?>;
             if (!userId) return;
 
+            if (window.__chatNotificationsBound) {
+                return;
+            }
+
+            if (!hasRealtimeEchoConnection()) {
+                return;
+            }
+
+            window.__chatNotificationsBound = true;
+
             window.Echo.private('chat.' + userId)
                 .listen('.message.sent', function(data) {
                     loadChatUnreadCount();
 
                     if (window.toast) {
-                        var messagePreview = data.message.length > 50 ?
-                            data.message.substring(0, 50) + '...' :
-                            data.message;
+                        var basePreview = data.message && data.message.length ?
+                            data.message :
+                            (data.is_audio ? 'Voice note' : (data.attachment_name ? 'Attachment: ' + data.attachment_name : 'New message'));
+
+                        var messagePreview = basePreview.length > 50 ?
+                            basePreview.substring(0, 50) + '...' :
+                            basePreview;
 
                         window.toast.chat(
                             data.user.name,
                             messagePreview, {
-                                avatar: data.user.avatar_url,
+                                avatar: data.user.avatar,
                                 onClick: function() {
                                     window.location.href = '<?php echo e(route("dashboard.chat")); ?>';
                                 }

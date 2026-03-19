@@ -1,17 +1,29 @@
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 
-// Only initialize if key is available
-const key = import.meta.env.VITE_PUSHER_APP_KEY;
+const key = import.meta.env.VITE_REVERB_APP_KEY;
+const host = import.meta.env.VITE_REVERB_HOST ?? '127.0.0.1';
+const port = Number(import.meta.env.VITE_REVERB_PORT ?? 8080);
+const scheme = import.meta.env.VITE_REVERB_SCHEME ?? 'http';
+const csrfToken = document.head.querySelector('meta[name="csrf-token"]')?.content;
 
 if (key) {
     window.Pusher = Pusher;
 
     window.Echo = new Echo({
-        broadcaster: 'pusher',
+        broadcaster: 'reverb',
         key: key,
-        cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER ?? 'eu',
-        forceTLS: true,
-        encrypted: true,
+        wsHost: host,
+        wsPort: port,
+        wssPort: port,
+        forceTLS: scheme === 'https',
+        enabledTransports: ['ws', 'wss'],
+        authEndpoint: '/broadcasting/auth',
+        auth: {
+            headers: {
+                'X-CSRF-TOKEN': csrfToken ?? '',
+                'Accept': 'application/json',
+            },
+        },
     });
 }

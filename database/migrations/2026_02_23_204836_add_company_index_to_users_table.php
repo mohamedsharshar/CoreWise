@@ -11,12 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            // Add index on company_id if it doesn't exist
-            if (!$this->hasIndex('users', 'users_company_id_index')) {
+        if (!Schema::hasIndex('users', 'users_company_id_index')) {
+            Schema::table('users', function (Blueprint $table) {
                 $table->index('company_id');
-            }
-        });
+            });
+        }
     }
 
     /**
@@ -24,23 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            // Drop index if it exists
-            if ($this->hasIndex('users', 'users_company_id_index')) {
+        if (Schema::hasIndex('users', 'users_company_id_index')) {
+            Schema::table('users', function (Blueprint $table) {
                 $table->dropIndex('users_company_id_index');
-            }
-        });
-    }
-
-    /**
-     * Check if an index exists on a table
-     */
-    private function hasIndex(string $table, string $index): bool
-    {
-        $indexes = Schema::getConnection()
-            ->getDoctrineSchemaManager()
-            ->listTableIndexes($table);
-        
-        return array_key_exists($index, $indexes);
+            });
+        }
     }
 };

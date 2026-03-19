@@ -7,6 +7,7 @@ let mediaRecorder = null;
 let recordingChunks = [];
 let recordingStream = null;
 let isRecording = false;
+let echoListenersBound = false;
 const CHAT_DEBUG = window.CHAT_DEBUG === true;
 
 function debugLog(...args) {
@@ -26,13 +27,28 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Setup Echo listeners for real-time updates
+function hasRealtimeEcho() {
+    return !!(
+        window.Echo &&
+        typeof window.Echo.join === 'function' &&
+        typeof window.Echo.private === 'function' &&
+        window.Echo.connector &&
+        window.Echo.connector.pusher
+    );
+}
+
 function setupEchoListeners() {
-    if (!window.Echo) {
-        console.error('Echo not initialized');
-        setTimeout(setupEchoListeners, 1000); // Retry after 1 second
+    if (echoListenersBound) {
         return;
     }
 
+    if (!hasRealtimeEcho()) {
+        debugLog('Echo is not connected yet, retrying...');
+        setTimeout(setupEchoListeners, 1000);
+        return;
+    }
+
+    echoListenersBound = true;
     debugLog('Setting up Echo listeners...');
 
     // Join presence channel
@@ -435,6 +451,7 @@ async function sendMessage() {
             messages.push(data.message);
             renderMessages(messages);
             scrollToBottom();
+            loadUsers();
             
             // Clear input and file
             input.value = '';

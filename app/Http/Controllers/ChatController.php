@@ -135,8 +135,17 @@ class ChatController extends Controller
             'attachment' => 'nullable|file|max:10240|mimes:jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,zip,rar,mp3,wav,m4a,ogg,webm,aac',
         ]);
 
+        if ((int) $request->receiver_id === (int) Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You cannot send a message to yourself',
+            ], 422);
+        }
+
+        $messageText = trim((string) $request->input('message', ''));
+
         // Validate that either message or attachment is provided
-        if (!$request->message && !$request->hasFile('attachment')) {
+        if ($messageText === '' && !$request->hasFile('attachment')) {
             return response()->json([
                 'success' => false,
                 'message' => 'Message or attachment is required',
@@ -167,7 +176,7 @@ class ChatController extends Controller
         $message = ChatMessage::create([
             'user_id' => Auth::id(),
             'receiver_id' => $request->receiver_id,
-            'message' => $request->message ?? '',
+            'message' => $messageText,
             'attachment_path' => $attachmentPath,
             'attachment_type' => $attachmentType,
             'attachment_name' => $attachmentName,
@@ -181,10 +190,10 @@ class ChatController extends Controller
         $attachmentPreview = $isAudioAttachment ? '[Voice note]' : '[Attachment]';
 
         $notificationMessage = $attachmentPath
-            ? Auth::user()->name . ': ' . ($request->message
-                ? Str::limit($request->message, 30) . ' ' . $attachmentPreview
+            ? Auth::user()->name . ': ' . ($messageText !== ''
+                ? Str::limit($messageText, 30) . ' ' . $attachmentPreview
                 : $attachmentPreview . ' ' . $attachmentName)
-            : Auth::user()->name . ': ' . Str::limit($request->message, 50);
+            : Auth::user()->name . ': ' . Str::limit($messageText, 50);
 
         \App\Helpers\NotificationHelper::create(
             $request->receiver_id,
