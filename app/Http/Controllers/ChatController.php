@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Events\MessageSent;
 use App\Models\ChatMessage;
 use App\Models\User;
+use App\Services\FileSecurityService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -139,12 +140,12 @@ class ChatController extends Controller
     /**
      * Send a message
      */
-    public function sendMessage(Request $request): JsonResponse
+    public function sendMessage(Request $request, FileSecurityService $securityService): JsonResponse
     {
         $request->validate([
             'receiver_id' => 'required|exists:users,id',
             'message' => 'nullable|string|max:5000',
-            'attachment' => 'nullable|file|max:10240|mimes:jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,zip,rar,mp3,wav,m4a,ogg,webm,aac',
+            'attachment' => 'nullable|file|max:10240|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,zip,rar,mp3,wav,m4a,ogg,webm,aac,json,ipynb,py,txt,md,csv,yml,yaml,xml,log,js,ts,jsx,tsx,java,c,cpp,h,hpp,cs,go,rs,rb,kt,swift,dart,sql',
         ]);
 
         if ((int) $request->receiver_id === (int) Auth::id()) {
@@ -183,17 +184,46 @@ class ChatController extends Controller
         // Handle file upload
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $attachmentName = $file->getClientOriginalName();
-            $attachmentType = $file->getMimeType() ?: $file->getClientMimeType();
-            $attachmentSize = $file->getSize();
+            $validation = $securityService->validateFile($file, 'chat_attachment');
+
+            if (!$validation['valid']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $validation['error'],
+                ], 422);
+            }
+
+            if (str_starts_with((string) $file->getMimeType(), 'image/')) {
+                $imageValidation = $securityService->validateImage($file);
+
+                if (!$imageValidation['valid']) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $imageValidation['error'],
+                    ], 422);
+                }
+            }
+
+            $metadata = $securityService->getFileMetadata($file);
+            $attachmentName = $securityService->sanitizeFilename($metadata['original_name']);
+            $attachmentType = $metadata['mime_type'];
+            $attachmentSize = $metadata['size'];
 
             // Some browsers send voice notes as video/webm even for audio-only recordings.
             if ($this->isVoiceNoteUpload($attachmentName, $attachmentType)) {
                 $attachmentType = 'audio/webm';
             }
 
-            // Store attachments outside public storage and serve them through an authorized route.
-            $attachmentPath = $file->store('chat_attachments', 'local');
+            $storeResult = $securityService->secureStore($file, 'chat_attachments', 'private');
+
+            if (!$storeResult['success']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $storeResult['error'],
+                ], 500);
+            }
+
+            $attachmentPath = $storeResult['path'];
         }
 
         $message = ChatMessage::create([
@@ -332,15 +362,21 @@ class ChatController extends Controller
             abort(404);
         }
 
-        return Storage::disk($disk)->response(
-            $message->attachment_path,
-            $message->attachment_name,
-            array_filter([
-                'Content-Type' => $message->attachment_type,
-                'X-Content-Type-Options' => 'nosniff',
-                'Cache-Control' => 'private, max-age=300',
-            ])
-        );
+        $headers = array_filter([
+            'Content-Type' => $message->attachment_type,
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=300',
+        ]);
+
+        if ($this->shouldForceAttachmentDownload($message)) {
+            return Storage::disk($disk)->download(
+                $message->attachment_path,
+                $message->attachment_name,
+                $headers
+            );
+        }
+
+        return Storage::disk($disk)->response($message->attachment_path, $message->attachment_name, $headers);
     }
 
     private function buildMessagePreview(ChatMessage $message): string
@@ -408,12 +444,17 @@ class ChatController extends Controller
 
     private function resolveAttachmentDisk(ChatMessage $message): ?string
     {
-        foreach (['local', 'public'] as $disk) {
+        foreach (['private', 'local', 'public'] as $disk) {
             if (Storage::disk($disk)->exists($message->attachment_path)) {
                 return $disk;
             }
         }
 
         return null;
+    }
+
+    private function shouldForceAttachmentDownload(ChatMessage $message): bool
+    {
+        return !$message->isImage() && !$message->isAudio();
     }
 }

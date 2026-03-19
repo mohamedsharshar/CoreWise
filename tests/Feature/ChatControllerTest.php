@@ -8,6 +8,8 @@ use App\Models\ChatMessage;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -268,7 +270,7 @@ class ChatControllerTest extends TestCase
 
     public function test_user_can_send_voice_note_attachment(): void
     {
-        Storage::fake('local');
+        Storage::fake('private');
 
         $sender = User::factory()->create();
         $receiver = User::factory()->create();
@@ -291,7 +293,74 @@ class ChatControllerTest extends TestCase
         $chatMessage = ChatMessage::latest()->first();
         $this->assertNotNull($chatMessage);
         $this->assertSame('audio/webm', $chatMessage->attachment_type);
-        Storage::disk('local')->assertExists($chatMessage->attachment_path);
+        Storage::disk('private')->assertExists($chatMessage->attachment_path);
+    }
+
+    public function test_user_can_send_json_code_attachment(): void
+    {
+        Storage::fake('private');
+
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+        $jsonFile = UploadedFile::fake()->createWithContent('payload.json', '{"ok":true}');
+
+        $response = $this->actingAs($sender)->post('/dashboard/chat/send', [
+            'receiver_id' => $receiver->id,
+            'attachment' => $jsonFile,
+        ]);
+
+        $response->assertOk()->assertJson(['success' => true]);
+
+        $message = ChatMessage::latest()->first();
+        $this->assertNotNull($message);
+        $this->assertSame('payload.json', $message->attachment_name);
+        Storage::disk('private')->assertExists($message->attachment_path);
+    }
+
+    public function test_user_can_send_notebook_attachment(): void
+    {
+        Storage::fake('private');
+
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+        $notebook = UploadedFile::fake()->createWithContent('analysis.ipynb', '{"cells":[],"metadata":{},"nbformat":4,"nbformat_minor":5}');
+
+        $this->actingAs($sender)
+            ->post('/dashboard/chat/send', [
+                'receiver_id' => $receiver->id,
+                'attachment' => $notebook,
+            ])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('chat_messages', [
+            'user_id' => $sender->id,
+            'receiver_id' => $receiver->id,
+            'attachment_name' => 'analysis.ipynb',
+        ]);
+    }
+
+    public function test_user_can_send_python_code_attachment(): void
+    {
+        Storage::fake('private');
+
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+        $pythonFile = UploadedFile::fake()->createWithContent('script.py', "print('hello')");
+
+        $this->actingAs($sender)
+            ->post('/dashboard/chat/send', [
+                'receiver_id' => $receiver->id,
+                'attachment' => $pythonFile,
+            ])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('chat_messages', [
+            'user_id' => $sender->id,
+            'receiver_id' => $receiver->id,
+            'attachment_name' => 'script.py',
+        ]);
     }
 
     public function test_user_cannot_send_message_to_user_from_another_company(): void
@@ -316,7 +385,7 @@ class ChatControllerTest extends TestCase
 
     public function test_only_chat_participants_can_access_private_attachment(): void
     {
-        Storage::fake('local');
+        Storage::fake('private');
 
         $company = $this->createCompany();
         $otherCompany = $this->createCompany();
@@ -326,7 +395,7 @@ class ChatControllerTest extends TestCase
         $outsider = User::factory()->create(['company_id' => $otherCompany->id]);
 
         $path = 'chat_attachments/secure-note.txt';
-        Storage::disk('local')->put($path, 'top secret');
+        Storage::disk('private')->put($path, 'top secret');
 
         $message = ChatMessage::create([
             'user_id' => $sender->id,
@@ -350,6 +419,103 @@ class ChatControllerTest extends TestCase
         $this->actingAs($outsider)
             ->get($message->attachment_url)
             ->assertForbidden();
+    }
+
+    public function test_code_attachment_is_served_as_download(): void
+    {
+        Storage::fake('private');
+
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+
+        $path = 'chat_attachments/snippet.json';
+        Storage::disk('private')->put($path, '{"safe":true}');
+
+        $message = ChatMessage::create([
+            'user_id' => $sender->id,
+            'receiver_id' => $receiver->id,
+            'message' => '',
+            'attachment_path' => $path,
+            'attachment_type' => 'application/json',
+            'attachment_name' => 'snippet.json',
+            'attachment_size' => strlen('{"safe":true}'),
+        ]);
+
+        $this->actingAs($receiver)
+            ->get($message->attachment_url)
+            ->assertOk()
+            ->assertDownload('snippet.json');
+    }
+
+    public function test_chat_attachment_upload_is_blocked_when_antivirus_detects_threat(): void
+    {
+        Storage::fake('private');
+
+        Config::set('file_security.antivirus.enabled', true);
+        Config::set('file_security.antivirus.driver', 'windows_defender');
+        Config::set('file_security.antivirus.binary', 'C:\\Program Files\\Windows Defender\\MpCmdRun.exe');
+        Config::set('file_security.antivirus.fail_closed', true);
+
+        Process::fake(function () {
+            return Process::result('Threat detected in file', '', 2);
+        });
+
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+        $voiceFile = UploadedFile::fake()->create('voice-note-123.webm', 256, 'video/webm');
+
+        $this->actingAs($sender)
+            ->withHeader('Accept', 'application/json')
+            ->post('/dashboard/chat/send', [
+                'receiver_id' => $receiver->id,
+                'attachment' => $voiceFile,
+            ])
+            ->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Malware detected in attachment.',
+            ]);
+
+        Process::assertRan(function ($process) {
+            $command = is_array($process->command)
+                ? implode(' ', $process->command)
+                : (string) $process->command;
+
+            return str_contains($command, 'MpCmdRun.exe');
+        });
+    }
+
+    public function test_chat_attachment_upload_is_allowed_when_windows_defender_initialization_fails_and_fail_closed_is_disabled(): void
+    {
+        Storage::fake('private');
+
+        Config::set('file_security.antivirus.enabled', true);
+        Config::set('file_security.antivirus.driver', 'windows_defender');
+        Config::set('file_security.antivirus.binary', 'C:\\Program Files\\Windows Defender\\MpCmdRun.exe');
+        Config::set('file_security.antivirus.fail_closed', false);
+
+        Process::fake(function () {
+            return Process::result('autoInitMpCmdRun.Initialize failed with 0x800700a1', '', 2);
+        });
+
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+        $pdfFile = UploadedFile::fake()->create('payment-req.pdf', 200, 'application/pdf');
+
+        $this->actingAs($sender)
+            ->withHeader('Accept', 'application/json')
+            ->post('/dashboard/chat/send', [
+                'receiver_id' => $receiver->id,
+                'attachment' => $pdfFile,
+            ])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('chat_messages', [
+            'user_id' => $sender->id,
+            'receiver_id' => $receiver->id,
+            'attachment_name' => 'payment-req.pdf',
+        ]);
     }
 
     public function test_message_sent_event_broadcast_contract_and_channels_are_correct(): void

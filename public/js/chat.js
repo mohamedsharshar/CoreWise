@@ -353,7 +353,7 @@ function renderMessages(messages) {
                     </div>
                 `;
             } else {
-                const fileIcon = getFileIcon(msg.attachment_type);
+                const fileIcon = getFileIcon(msg.attachment_type, msg.attachment_name);
                 attachmentHtml = `
                     <a href="${msg.attachment_url}" 
                        download="${escapeHtml(msg.attachment_name || 'file')}"
@@ -390,8 +390,10 @@ function renderMessages(messages) {
 }
 
 // Get file icon based on type
-function getFileIcon(mimeType) {
-    if (!mimeType) return 'fa-file';
+function getFileIcon(mimeType, fileName = '') {
+    const extension = (fileName.split('.').pop() || '').toLowerCase();
+    const codeExtensions = ['json', 'ipynb', 'py', 'txt', 'md', 'csv', 'yml', 'yaml', 'xml', 'log', 'js', 'ts', 'jsx', 'tsx', 'java', 'c', 'cpp', 'h', 'hpp', 'cs', 'go', 'rs', 'rb', 'kt', 'swift', 'dart', 'sql'];
+    if (!mimeType) return codeExtensions.includes(extension) ? 'fa-file-code' : 'fa-file';
     
     if (mimeType.includes('pdf')) return 'fa-file-pdf';
     if (mimeType.includes('word') || mimeType.includes('document')) return 'fa-file-word';
@@ -399,6 +401,7 @@ function getFileIcon(mimeType) {
     if (mimeType.includes('zip') || mimeType.includes('rar') || mimeType.includes('compressed')) return 'fa-file-zipper';
     if (mimeType.includes('image')) return 'fa-file-image';
     if (mimeType.includes('audio')) return 'fa-file-audio';
+    if (mimeType.includes('json') || mimeType.includes('javascript') || mimeType.includes('xml') || mimeType.includes('yaml') || mimeType.includes('markdown') || mimeType.includes('text/') || codeExtensions.includes(extension)) return 'fa-file-code';
     
     return 'fa-file';
 }
@@ -507,7 +510,7 @@ function handleFileSelect(files) {
         const isImage = file.type.startsWith('image/');
         const isVoiceNoteFile = (file.name || '').toLowerCase().startsWith('voice-note-');
         const isAudio = file.type.startsWith('audio/') || (isVoiceNoteFile && file.type === 'video/webm');
-        const icon = isImage ? 'fa-image' : getFileIcon(file.type);
+        const icon = isImage ? 'fa-image' : getFileIcon(file.type, file.name);
         const size = formatFileSize(file.size);
         
         preview.classList.remove('hidden');

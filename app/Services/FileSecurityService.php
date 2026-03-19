@@ -3,9 +3,10 @@
 namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class FileSecurityService
 {
@@ -36,6 +37,78 @@ class FileSecurityService
             'application/x-7z-compressed',
             'application/gzip',
         ],
+        'audio' => [
+            'audio/mpeg',
+            'audio/mp3',
+            'audio/wav',
+            'audio/x-wav',
+            'audio/mp4',
+            'audio/x-m4a',
+            'audio/aac',
+            'audio/ogg',
+            'audio/webm',
+            'video/webm',
+        ],
+        'code' => [
+            'application/json',
+            'application/x-ipynb+json',
+            'application/xml',
+            'text/xml',
+            'application/x-yaml',
+            'text/yaml',
+            'text/x-yaml',
+            'text/plain',
+            'text/markdown',
+            'text/csv',
+            'text/x-python',
+            'application/javascript',
+            'text/javascript',
+            'text/x-typescript',
+            'text/x-java-source',
+            'text/x-c',
+            'text/x-c++src',
+            'text/x-csharp',
+            'text/x-go',
+            'text/x-ruby',
+            'text/x-kotlin',
+            'text/x-swift',
+            'application/sql',
+            'text/x-sql',
+            'application/octet-stream',
+        ],
+    ];
+
+    /**
+     * Code / data files allowed only for private chat attachments.
+     */
+    private const CHAT_CODE_EXTENSIONS = [
+        'json',
+        'ipynb',
+        'py',
+        'txt',
+        'md',
+        'csv',
+        'yml',
+        'yaml',
+        'xml',
+        'log',
+        'js',
+        'ts',
+        'jsx',
+        'tsx',
+        'java',
+        'c',
+        'cpp',
+        'h',
+        'hpp',
+        'cs',
+        'go',
+        'rs',
+        'rb',
+        'kt',
+        'swift',
+        'dart',
+        'sql',
     ];
 
     /**
@@ -110,7 +183,7 @@ class FileSecurityService
 
         // 2. Check file extension
         $extension = strtolower($file->getClientOriginalExtension());
-        if ($this->isDangerousExtension($extension)) {
+        if ($this->isDangerousExtension($extension) && !$this->isAllowedChatCodeExtension($extension, $category)) {
             Log::warning('Dangerous file upload attempt', [
                 'extension' => $extension,
                 'original_name' => $file->getClientOriginalName(),
@@ -165,15 +238,26 @@ class FileSecurityService
         }
 
         // 6. Scan file content for malicious patterns
-        $contentCheck = $this->scanFileContent($file);
-        if (!$contentCheck['safe']) {
+        if (!$this->shouldBypassContentPatternScan($category, $extension)) {
+            $contentCheck = $this->scanFileContent($file);
+            if (!$contentCheck['safe']) {
+                return [
+                    'valid' => false,
+                    'error' => $contentCheck['error'],
+                ];
+            }
+        }
+
+        // 7. Scan with external antivirus if configured / available
+        $antivirusCheck = $this->scanWithAntivirus($file);
+        if (!$antivirusCheck['safe']) {
             return [
                 'valid' => false,
-                'error' => $contentCheck['error'],
+                'error' => $antivirusCheck['error'],
             ];
         }
 
-        // 7. Check filename for malicious characters
+        // 8. Check filename for malicious characters
         if (!$this->isValidFilename($file->getClientOriginalName())) {
             return [
                 'valid' => false,
@@ -261,19 +345,27 @@ class FileSecurityService
      */
     private function isAllowedMimeType(string $mimeType, string $category): bool
     {
-        $allowedTypes = self::ALLOWED_MIME_TYPES[$category] ?? [];
+        $allowedTypes = $category === 'chat_attachment'
+            ? array_merge(
+                self::ALLOWED_MIME_TYPES['document'],
+                array_diff(self::ALLOWED_MIME_TYPES['image'], ['image/svg+xml']),
+                self::ALLOWED_MIME_TYPES['archive'],
+                self::ALLOWED_MIME_TYPES['audio'],
+                self::ALLOWED_MIME_TYPES['code'],
+            )
+            : (self::ALLOWED_MIME_TYPES[$category] ?? []);
 
         // If category not found, check all categories
         if (empty($allowedTypes)) {
             foreach (self::ALLOWED_MIME_TYPES as $types) {
-                if (in_array($mimeType, $types)) {
+                if (in_array($mimeType, $types, true)) {
                     return true;
                 }
             }
             return false;
         }
 
-        return in_array($mimeType, $allowedTypes);
+        return in_array($mimeType, $allowedTypes, true);
     }
 
     /**
@@ -516,5 +608,244 @@ class FileSecurityService
         $filename = preg_replace('/[\x00-\x1F\x7F]/', '', $filename);
 
         return $filename;
+    }
+
+    private function isAllowedChatCodeExtension(string $extension, string $category): bool
+    {
+        return $category === 'chat_attachment'
+            && in_array($extension, self::CHAT_CODE_EXTENSIONS, true);
+    }
+
+    private function shouldBypassContentPatternScan(string $category, string $extension): bool
+    {
+        return $this->isAllowedChatCodeExtension($extension, $category);
+    }
+
+    /**
+     * Scan file with an external antivirus engine when available.
+     */
+    private function scanWithAntivirus(UploadedFile $file): array
+    {
+        if (!config('file_security.antivirus.enabled', true)) {
+            return ['safe' => true];
+        }
+
+        $scanner = $this->resolveAntivirusScanner();
+
+        if (!$scanner) {
+            Log::warning('Antivirus scan skipped because no scanner was detected', [
+                'file' => $file->getClientOriginalName(),
+                'user_id' => auth()->id(),
+            ]);
+
+            if (config('file_security.antivirus.fail_closed', false)) {
+                return [
+                    'safe' => false,
+                    'error' => 'Attachment security scan is currently unavailable.',
+                ];
+            }
+
+            return ['safe' => true];
+        }
+
+        try {
+            $result = Process::timeout((int) config('file_security.antivirus.timeout', 90))
+                ->run($this->buildAntivirusCommand($scanner, $file));
+
+            return $this->interpretAntivirusResult(
+                $scanner['driver'],
+                $result->exitCode(),
+                trim($result->output().PHP_EOL.$result->errorOutput())
+            );
+        } catch (\Throwable $e) {
+            Log::error('Antivirus scan failed', [
+                'driver' => $scanner['driver'],
+                'file' => $file->getClientOriginalName(),
+                'error' => $e->getMessage(),
+                'user_id' => auth()->id(),
+            ]);
+
+            if (config('file_security.antivirus.fail_closed', false)) {
+                return [
+                    'safe' => false,
+                    'error' => 'Attachment security scan failed.',
+                ];
+            }
+
+            return ['safe' => true];
+        }
+    }
+
+    private function resolveAntivirusScanner(): ?array
+    {
+        $driver = (string) config('file_security.antivirus.driver', 'auto');
+        $configuredBinary = config('file_security.antivirus.binary');
+
+        if ($configuredBinary) {
+            $resolvedDriver = $driver === 'auto'
+                ? (str_contains(strtolower((string) $configuredBinary), 'mpcmdrun') ? 'windows_defender' : 'clamav')
+                : $driver;
+
+            return [
+                'driver' => $resolvedDriver,
+                'binary' => (string) $configuredBinary,
+            ];
+        }
+
+        if ($driver === 'auto' || $driver === 'windows_defender') {
+            $binary = $this->detectWindowsDefenderBinary();
+
+            if ($binary) {
+                return [
+                    'driver' => 'windows_defender',
+                    'binary' => $binary,
+                ];
+            }
+        }
+
+        if ($driver === 'auto' || $driver === 'clamav') {
+            foreach (['/usr/bin/clamscan', '/usr/local/bin/clamscan'] as $candidate) {
+                if (is_file($candidate)) {
+                    return [
+                        'driver' => 'clamav',
+                        'binary' => $candidate,
+                    ];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function detectWindowsDefenderBinary(): ?string
+    {
+        $candidates = [
+            'C:\\Program Files\\Windows Defender\\MpCmdRun.exe',
+        ];
+
+        $platformDir = 'C:\\ProgramData\\Microsoft\\Windows Defender\\Platform';
+
+        if (is_dir($platformDir)) {
+            $directories = glob($platformDir.'\\*', GLOB_ONLYDIR) ?: [];
+            rsort($directories);
+
+            foreach ($directories as $directory) {
+                $candidates[] = $directory.'\\MpCmdRun.exe';
+            }
+        }
+
+        foreach ($candidates as $candidate) {
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    private function buildAntivirusCommand(array $scanner, UploadedFile $file): array
+    {
+        return match ($scanner['driver']) {
+            'windows_defender' => [
+                $scanner['binary'],
+                '-Scan',
+                '-ScanType',
+                '3',
+                '-File',
+                $file->getRealPath(),
+                '-DisableRemediation',
+            ],
+            default => [
+                $scanner['binary'],
+                '--no-summary',
+                $file->getRealPath(),
+            ],
+        };
+    }
+
+    private function interpretAntivirusResult(string $driver, int $exitCode, string $output): array
+    {
+        if ($driver === 'windows_defender') {
+            if ($this->isAntivirusInfrastructureError($output)) {
+                Log::warning('Windows Defender scan infrastructure failed', [
+                    'exit_code' => $exitCode,
+                    'output' => $output,
+                    'user_id' => auth()->id(),
+                ]);
+
+                if (config('file_security.antivirus.fail_closed', false)) {
+                    return [
+                        'safe' => false,
+                        'error' => 'Attachment security scan failed.',
+                    ];
+                }
+
+                return ['safe' => true];
+            }
+
+            if ($exitCode === 0 && preg_match('/found no threats/i', $output)) {
+                return ['safe' => true];
+            }
+
+            if ($this->windowsDefenderOutputIndicatesThreat($output)) {
+                Log::warning('Windows Defender detected a threat in uploaded file', [
+                    'exit_code' => $exitCode,
+                    'output' => $output,
+                    'user_id' => auth()->id(),
+                ]);
+
+                return [
+                    'safe' => false,
+                    'error' => 'Malware detected in attachment.',
+                ];
+            }
+
+            if ($exitCode === 0) {
+                return ['safe' => true];
+            }
+        } else {
+            if ($exitCode === 0) {
+                return ['safe' => true];
+            }
+
+            if ($exitCode === 1) {
+                Log::warning('ClamAV detected a threat in uploaded file', [
+                    'output' => $output,
+                    'user_id' => auth()->id(),
+                ]);
+
+                return [
+                    'safe' => false,
+                    'error' => 'Malware detected in attachment.',
+                ];
+            }
+        }
+
+        Log::warning('Antivirus scanner returned an unexpected result', [
+            'driver' => $driver,
+            'exit_code' => $exitCode,
+            'output' => $output,
+            'user_id' => auth()->id(),
+        ]);
+
+        if (config('file_security.antivirus.fail_closed', false)) {
+            return [
+                'safe' => false,
+                'error' => 'Attachment security scan failed.',
+            ];
+        }
+
+        return ['safe' => true];
+    }
+
+    private function windowsDefenderOutputIndicatesThreat(string $output): bool
+    {
+        return preg_match('/threat|infected|malware/i', $output) === 1
+            && preg_match('/no threats/i', $output) !== 1;
+    }
+
+    private function isAntivirusInfrastructureError(string $output): bool
+    {
+        return preg_match('/initialize failed|failed to start mpengine|0x8007|0x8050|cmdtool: failed|error code/i', $output) === 1;
     }
 }
