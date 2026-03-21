@@ -381,7 +381,7 @@
         </div>
 
         
-        <div class="w-full lg:w-80 space-y-6">
+        <div class="w-full lg:w-[21rem] xl:w-[22rem] space-y-6">
             
             <?php
             $activeTask = $tasks->firstWhere('timer_running', true);
@@ -448,115 +448,127 @@
             </div>
 
             
-            <div class="t-card overflow-hidden">
-                
-                <div class="bg-gradient-to-r from-[#00838f] to-[#006064] px-6 py-5">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                                <i class="fa-solid fa-calendar-check text-white text-xl"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-white text-xl"><?php echo e(__('tasks.upcoming_deadlines_title')); ?></h3>
-                                <p class="text-white text-sm font-semibold"><?php echo e(__('tasks.tasks_due_soon')); ?></p>
-                            </div>
-                        </div>
-                        <span class="bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-full">
-                            <?php echo e($tasks->whereNotIn('status', ['done'])->where('due_date', '!=', null)->count()); ?>
-
-                        </span>
-                    </div>
-                </div>
-
-                <?php
-                $upcoming = \App\Models\Task::where('assigned_to', auth()->id())
+            <?php
+            $upcoming = \App\Models\Task::where('assigned_to', auth()->id())
                 ->whereNotIn('status', ['done'])
                 ->whereNotNull('due_date')
                 ->orderBy('due_date')
                 ->take(5)
                 ->get();
-                ?>
+            ?>
 
-                <div class="p-5 space-y-3">
+            <div class="t-card deadline-shell overflow-hidden">
+                <div class="deadline-header">
+                    <div class="relative flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 bg-white/15 rounded-2xl flex items-center justify-center shadow-lg shadow-black/10">
+                                <i class="fa-solid fa-calendar-check text-white text-xl"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-white text-xl leading-tight"><?php echo e(__('tasks.upcoming_deadlines_title')); ?></h3>
+                                <p class="text-white text-sm font-semibold"><?php echo e(__('tasks.tasks_due_soon')); ?></p>
+                            </div>
+                        </div>
+                        <span class="deadline-count num-font"><?php echo e($upcoming->count()); ?></span>
+                    </div>
+                </div>
+
+                <div class="deadline-list">
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $upcoming; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $task): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
                     <?php
-                    $daysRemaining = (int) now()->diffInDays($task->due_date, false);
-                    $isOverdue = $task->due_date < now()->startOfDay();
+                        $daysRemaining = (int) now()->diffInDays($task->due_date, false);
+                        $dayCount = max(1, abs($daysRemaining));
+                        $dayLabel = $dayCount === 1 ? __('tasks.day') : __('tasks.days');
+                        $isOverdue = $task->due_date < now()->startOfDay();
                         $isToday = $task->due_date->isToday();
                         $isTomorrow = $task->due_date->isTomorrow();
 
-                        // Same teal color for all tasks
-                        $bgColor = 'bg-gradient-to-r from-[#00838f] to-[#006064]';
-                        $dateBoxBg = 'bg-[#004d40]';
-                        $dateTextColor = 'text-white';
-                        $titleColor = 'text-white';
-                        $statusBg = 'bg-[#004d40]';
-                        $statusTextColor = 'text-white';
-                        $arrowColor = 'text-white';
-                        $priorityBg = 'bg-white/30';
-                        $priorityText = 'text-white';
-
-                        // Different labels/icons based on timing
                         if ($isOverdue) {
-                        $statusIcon = 'fa-exclamation-triangle';
-                        $statusLabel = __('tasks.overdue_by') . ' ' . abs($daysRemaining) . ' ' . __('tasks.day');
+                            $deadlineTone = 'deadline-overdue';
+                            $statusIcon = 'fa-triangle-exclamation';
+                            $statusClass = 'deadline-pill-overdue';
+                            $statusLabel = __('tasks.overdue_by') . ' ' . $dayCount . ' ' . $dayLabel;
                         } elseif ($isToday) {
-                        $statusIcon = 'fa-clock';
-                        $statusLabel = __('tasks.today');
+                            $deadlineTone = 'deadline-today';
+                            $statusIcon = 'fa-clock';
+                            $statusClass = 'deadline-pill-today';
+                            $statusLabel = __('tasks.today');
                         } elseif ($isTomorrow) {
-                        $statusIcon = 'fa-hourglass-half';
-                        $statusLabel = __('tasks.tomorrow');
+                            $deadlineTone = 'deadline-tomorrow';
+                            $statusIcon = 'fa-hourglass-half';
+                            $statusClass = 'deadline-pill-tomorrow';
+                            $statusLabel = __('tasks.tomorrow');
                         } else {
-                        $statusIcon = 'fa-calendar';
-                        $statusLabel = __('tasks.remaining') . ' ' . $daysRemaining . ' ' . __('tasks.day');
+                            $deadlineTone = 'deadline-upcoming';
+                            $statusIcon = 'fa-calendar-days';
+                            $statusClass = 'deadline-pill-upcoming';
+                            $statusLabel = __('tasks.remaining') . ' ' . $dayCount . ' ' . $dayLabel;
                         }
-                        ?>
 
-                        <div class="<?php echo e($bgColor); ?> rounded-xl p-4 hover:shadow-xl transition-all duration-200 cursor-pointer transform hover:scale-[1.02]"
-                            wire:click="openTask(<?php echo e($task->id); ?>)">
-                            <div class="flex items-center gap-4">
-                                
-                                <div class="<?php echo e($dateBoxBg); ?> <?php echo e($dateTextColor); ?> w-16 h-16 rounded-xl flex flex-col items-center justify-center shadow-lg">
-                                    <span class="text-xs font-bold uppercase"><?php echo e($task->due_date->translatedFormat('M')); ?></span>
-                                    <span class="text-2xl font-black leading-none"><?php echo e($task->due_date->format('d')); ?></span>
-                                </div>
+                        $priorityClass = match($task->priority) {
+                            'urgent' => 'deadline-pill deadline-priority-urgent',
+                            'high' => 'deadline-pill deadline-priority-high',
+                            'medium' => 'deadline-pill deadline-priority-medium',
+                            default => 'deadline-pill deadline-priority-low',
+                        };
 
-                                
-                                <div class="flex-1 min-w-0">
-                                    <h4 class="font-bold <?php echo e($titleColor); ?> text-base mb-2"><?php echo e($task->title); ?></h4>
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        
-                                        <span class="<?php echo e($statusBg); ?> <?php echo e($statusTextColor); ?> text-sm font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
-                                            <i class="fa-solid <?php echo e($statusIcon); ?>"></i>
-                                            <?php echo e($statusLabel); ?>
+                        $priorityIcon = match($task->priority) {
+                            'urgent' => 'fa-bolt',
+                            'high' => 'fa-fire',
+                            'medium' => 'fa-equals',
+                            default => 'fa-feather',
+                        };
+                    ?>
 
-                                        </span>
+                    <div class="deadline-item <?php echo e($deadlineTone); ?>" wire:click="openTask(<?php echo e($task->id); ?>)" <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processElementKey('upcoming-task-{{ $task->id }}', get_defined_vars()); ?>wire:key="upcoming-task-<?php echo e($task->id); ?>">
+                        <div class="deadline-date-box">
+                            <span class="deadline-date-month <?php echo e(app()->getLocale() === 'ar' ? '' : 'uppercase'); ?>"><?php echo e($task->due_date->translatedFormat('M')); ?></span>
+                            <span class="deadline-date-day num-font"><?php echo e($task->due_date->format('d')); ?></span>
+                        </div>
 
-                                        
-                                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($task->priority == 'high' || $task->priority == 'urgent'): ?>
-                                        <span class="<?php echo e($priorityBg); ?> <?php echo e($priorityText); ?> text-sm font-bold px-3 py-1 rounded-full">
-                                            <i class="fa-solid fa-fire"></i> <?php echo e(__('tasks.urgent_label')); ?>
+                        <div class="deadline-body">
+                            <div class="deadline-top">
+                                <h4 class="deadline-title"><?php echo e($task->title); ?></h4>
+                                <span class="<?php echo e($priorityClass); ?>">
+                                    <i class="fa-solid <?php echo e($priorityIcon); ?>"></i>
+                                    <?php echo e(__('tasks.' . $task->priority)); ?>
 
-                                        </span>
-                                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                                    </div>
-                                </div>
+                                </span>
+                            </div>
 
-                                
-                                <div class="<?php echo e($arrowColor); ?>">
-                                    <i class="fa-solid fa-chevron-left text-xl"></i>
-                                </div>
+                            <p class="deadline-subtitle">
+                                <i class="fa-regular fa-calendar text-[#0f766e]"></i>
+                                <?php echo e($task->due_date->translatedFormat('l, d F Y')); ?>
+
+                            </p>
+
+                            <div class="deadline-meta">
+                                <span class="deadline-pill <?php echo e($statusClass); ?>">
+                                    <i class="fa-solid <?php echo e($statusIcon); ?>"></i>
+                                    <?php echo e($statusLabel); ?>
+
+                                </span>
+
+                                <span class="deadline-pill deadline-pill-muted">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                    <?php echo e(__('tasks.progress')); ?> <?php echo e($task->progress); ?>%
+                                </span>
                             </div>
                         </div>
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
-                        <div class="text-center py-12">
-                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <i class="fa-solid fa-calendar-check text-gray-400 text-3xl"></i>
-                            </div>
-                            <p class="text-gray-600 font-bold text-lg"><?php echo e(__('tasks.no_upcoming_deadlines_title')); ?></p>
-                            <p class="text-gray-400 text-sm mt-1"><?php echo e(__('tasks.all_tasks_no_deadline')); ?></p>
+
+                        <div class="deadline-arrow">
+                            <i class="fa-solid fa-chevron-<?php echo e(app()->getLocale() === 'ar' ? 'left' : 'right'); ?>"></i>
                         </div>
-                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    </div>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                    <div class="deadline-empty">
+                        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-calendar-check text-gray-400 text-3xl"></i>
+                        </div>
+                        <p class="text-gray-600 font-bold text-lg"><?php echo e(__('tasks.no_upcoming_deadlines_title')); ?></p>
+                        <p class="text-gray-400 text-sm mt-1"><?php echo e(__('tasks.all_tasks_no_deadline')); ?></p>
+                    </div>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
             </div>
         </div>
@@ -564,22 +576,484 @@
 
     
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($showTaskModal && $selectedTask): ?>
-    <div class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" wire:click.self="closeTaskModal">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div class="bg-gradient-to-r from-[#00838f] to-[#006064] text-white p-6 rounded-t-3xl">
-                <div class="flex justify-between items-start">
-                    <h3 class="text-2xl font-bold"><?php echo e($selectedTask->title); ?></h3>
-                    <button wire:click="closeTaskModal" class="text-white">
-                        <i class="fa-solid fa-times text-xl"></i>
-                    </button>
+    <?php
+        $modalStatusIcon = match($selectedTask->status) {
+            'todo' => 'fa-circle',
+            'in_progress' => 'fa-spinner',
+            'review' => 'fa-eye',
+            'done' => 'fa-check',
+            default => 'fa-circle-info',
+        };
+
+        $modalPriorityIcon = match($selectedTask->priority) {
+            'urgent' => 'fa-bolt',
+            'high' => 'fa-fire',
+            'medium' => 'fa-equals',
+            default => 'fa-feather',
+        };
+
+        $displayHours = floor($taskEstimatedHours ?? 0);
+        $displayMinutes = (int) round((($taskEstimatedHours ?? 0) - $displayHours) * 60);
+        if ($displayMinutes >= 60) {
+            $displayHours++;
+            $displayMinutes = 0;
+        }
+
+        $estimatedHoursValue = (float) ($selectedTask->estimated_hours ?? 0);
+        $estimatedHours = floor($estimatedHoursValue);
+        $estimatedMinutes = (int) round(($estimatedHoursValue - $estimatedHours) * 60);
+        if ($estimatedMinutes >= 60) {
+            $estimatedHours++;
+            $estimatedMinutes = 0;
+        }
+
+        $estimatedSeconds = (int) (($estimatedHours * 3600) + ($estimatedMinutes * 60));
+        $spentSeconds = max(0, (int) ($selectedTask->total_time_seconds ?? 0));
+        $currentSessionSeconds = 0;
+
+        if ($timerRunning && $selectedTask->timer_started_at) {
+            $startTime = \Carbon\Carbon::parse($selectedTask->timer_started_at);
+            $currentSessionSeconds = abs((int) now()->diffInSeconds($startTime));
+        }
+
+        $totalSpentSeconds = $spentSeconds + $currentSessionSeconds;
+        $remainingSeconds = max(0, $estimatedSeconds - $totalSpentSeconds);
+        $timeExceeded = $totalSpentSeconds >= $estimatedSeconds && $estimatedSeconds > 0;
+        $exceededSeconds = max(0, $totalSpentSeconds - $estimatedSeconds);
+        $pausedRemaining = max(0, $estimatedSeconds - $spentSeconds);
+        $hasSpentTime = ($selectedTask->total_time_seconds ?? 0) > 0;
+        $subtaskCompletedCount = count(array_filter($subtasks, fn ($subtask) => $subtask['is_completed']));
+        $subtaskCount = count($subtasks);
+    ?>
+    <div class="task-modal-overlay fixed inset-0 z-50 p-3 sm:p-4 lg:p-6" wire:click.self="closeTaskModal">
+        <div class="flex min-h-full items-start justify-center py-2 sm:items-center sm:py-6">
+            <div class="task-modal-dialog" <?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processElementKey('task-modal-redesign-{{ $selectedTask->id }}', get_defined_vars()); ?>wire:key="task-modal-redesign-<?php echo e($selectedTask->id); ?>">
+                <div class="task-modal-header shrink-0">
+                    <div class="relative flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <p class="mb-2 text-sm font-semibold text-white/75"><?php echo e(__('tasks.task_details')); ?></p>
+                            <h3 class="break-words text-2xl font-bold leading-tight text-white sm:text-3xl"><?php echo e($selectedTask->title); ?></h3>
+                        </div>
+                        <button wire:click="closeTaskModal" class="task-modal-close" type="button" aria-label="<?php echo e(__('tasks.close')); ?>">
+                            <i class="fa-solid fa-times text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="relative mt-4 flex flex-wrap gap-2">
+                        <span class="task-modal-chip">
+                            <i class="fa-solid <?php echo e($modalStatusIcon); ?>"></i>
+                            <?php echo e(__('tasks.' . $selectedTask->status)); ?>
+
+                        </span>
+                        <span class="task-modal-chip">
+                            <i class="fa-solid <?php echo e($modalPriorityIcon); ?>"></i>
+                            <?php echo e(__('tasks.' . $selectedTask->priority)); ?>
+
+                        </span>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedTask->due_date): ?>
+                        <span class="task-modal-chip">
+                            <i class="fa-regular fa-calendar"></i>
+                            <?php echo e(__('tasks.due_date')); ?>: <?php echo e($selectedTask->due_date->format('M d, Y')); ?>
+
+                        </span>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedTask->assignedBy): ?>
+                        <span class="task-modal-chip">
+                            <i class="fa-solid fa-user-tag"></i>
+                            <?php echo e(__('tasks.assigned_by')); ?>: <?php echo e($selectedTask->assignedBy->name); ?>
+
+                        </span>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="task-modal-body nice-scroll">
+                    <div class="task-modal-grid">
+                        <div class="space-y-5">
+                            <div class="task-modal-panel task-modal-panel-soft">
+                                <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+                                    <div>
+                                        <h4 class="task-modal-section-title">
+                                            <i class="fa-regular fa-clock text-[#00838f]"></i>
+                                            <?php echo e(__('tasks.time_tracking')); ?>
+
+                                        </h4>
+                                        <p class="mt-1 text-sm text-slate-500"><?php echo e(__('tasks.time_spent')); ?> / <?php echo e(__('tasks.time_remaining')); ?></p>
+                                    </div>
+
+                                    <div class="rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3 text-center shadow-sm">
+                                        <p class="text-xs font-semibold text-slate-500"><?php echo e(__('tasks.estimated_hours')); ?></p>
+                                        <p class="num-font text-xl font-black text-[#00838f]"><?php echo e(str_pad($displayHours, 2, '0', STR_PAD_LEFT)); ?>:<?php echo e(str_pad($displayMinutes, 2, '0', STR_PAD_LEFT)); ?></p>
+                                    </div>
+                                </div>
+
+                                <div class="time-adjust-grid mb-5">
+                                    <div class="time-adjust-card">
+                                        <div class="flex items-center justify-between gap-3">
+                                            <span class="text-sm font-semibold text-slate-500"><?php echo e(__('tasks.hour')); ?></span>
+                                            <i class="fa-regular fa-clock text-[#00838f]"></i>
+                                        </div>
+                                        <div class="mt-4 text-center">
+                                            <span class="time-adjust-value num-font"><?php echo e(str_pad($displayHours, 2, '0', STR_PAD_LEFT)); ?></span>
+                                        </div>
+                                        <div class="time-adjust-actions">
+                                            <button wire:click="incrementHours" class="time-adjust-btn" <?php if($timerRunning): ?> disabled <?php endif; ?> type="button" aria-label="<?php echo e(__('tasks.hour')); ?>">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </button>
+                                            <button wire:click="decrementHours" class="time-adjust-btn time-adjust-btn-muted" <?php if($timerRunning): ?> disabled <?php endif; ?> type="button" aria-label="<?php echo e(__('tasks.hour')); ?>">
+                                                <i class="fa-solid fa-minus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="time-adjust-card">
+                                        <div class="flex items-center justify-between gap-3">
+                                            <span class="text-sm font-semibold text-slate-500"><?php echo e(__('tasks.minute')); ?></span>
+                                            <i class="fa-regular fa-hourglass-half text-[#00838f]"></i>
+                                        </div>
+                                        <div class="mt-4 text-center">
+                                            <span class="time-adjust-value num-font"><?php echo e(str_pad($displayMinutes, 2, '0', STR_PAD_LEFT)); ?></span>
+                                        </div>
+                                        <div class="time-adjust-actions">
+                                            <button wire:click="incrementMinutes" class="time-adjust-btn" <?php if($timerRunning): ?> disabled <?php endif; ?> type="button" aria-label="<?php echo e(__('tasks.minute')); ?>">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </button>
+                                            <button wire:click="decrementMinutes" class="time-adjust-btn time-adjust-btn-muted" <?php if($timerRunning): ?> disabled <?php endif; ?> type="button" aria-label="<?php echo e(__('tasks.minute')); ?>">
+                                                <i class="fa-solid fa-minus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="task-modal-stat-grid mb-5">
+                                    <div class="task-modal-stat">
+                                        <span class="task-modal-stat-label"><?php echo e(__('tasks.estimated_hours')); ?></span>
+                                        <span class="task-modal-stat-value num-font"><?php echo e(sprintf('%02d:%02d:%02d', floor($estimatedSeconds / 3600), floor(($estimatedSeconds % 3600) / 60), $estimatedSeconds % 60)); ?></span>
+                                    </div>
+                                    <div class="task-modal-stat">
+                                        <span class="task-modal-stat-label"><?php echo e(__('tasks.time_spent')); ?></span>
+                                        <span class="task-modal-stat-value num-font"><?php echo e(sprintf('%02d:%02d:%02d', floor($totalSpentSeconds / 3600), floor(($totalSpentSeconds % 3600) / 60), $totalSpentSeconds % 60)); ?></span>
+                                    </div>
+                                    <div class="task-modal-stat">
+                                        <span class="task-modal-stat-label"><?php echo e($timeExceeded ? __('tasks.overdue') : __('tasks.time_remaining')); ?></span>
+                                        <span class="task-modal-stat-value num-font <?php echo e($timeExceeded ? 'text-red-600' : 'text-[#00838f]'); ?>">
+                                            <?php echo e(sprintf('%02d:%02d:%02d', floor(($timeExceeded ? $exceededSeconds : $remainingSeconds) / 3600), floor((($timeExceeded ? $exceededSeconds : $remainingSeconds) % 3600) / 60), ($timeExceeded ? $exceededSeconds : $remainingSeconds) % 60)); ?>
+
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($timerRunning): ?>
+                                <div wire:poll.1s="updateTimerDisplay" class="mb-5">
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($timeExceeded): ?>
+                                    <div class="task-modal-subcard border border-red-200 bg-red-50/95">
+                                        <div class="mb-3 flex items-center justify-between gap-3">
+                                            <div class="flex items-center gap-2 text-red-700">
+                                                <i class="fa-solid fa-triangle-exclamation animate-pulse"></i>
+                                                <span class="font-bold"><?php echo e(__('tasks.overdue')); ?></span>
+                                            </div>
+                                            <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700 num-font">
+                                                +<?php echo e(sprintf('%02d:%02d:%02d', floor($exceededSeconds / 3600), floor(($exceededSeconds % 3600) / 60), $exceededSeconds % 60)); ?>
+
+                                            </span>
+                                        </div>
+                                        <p class="text-sm leading-7 text-red-700"><?php echo e(__('tasks.time_spent')); ?>: <span class="font-bold num-font"><?php echo e(sprintf('%02d:%02d:%02d', floor($totalSpentSeconds / 3600), floor(($totalSpentSeconds % 3600) / 60), $totalSpentSeconds % 60)); ?></span></p>
+
+                                        <div class="mt-4">
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedTask->hasPendingExtensionRequest()): ?>
+                                            <div class="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm font-semibold text-yellow-700">
+                                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                                <?php echo e(__('tasks.pending_review')); ?>
+
+                                            </div>
+                                            <?php else: ?>
+                                            <button wire:click="openExtensionModal" class="w-full rounded-2xl border border-[#00828E] bg-cyan-50 px-4 py-3 font-bold text-[#00828E] transition hover:bg-cyan-100" type="button">
+                                                <i class="fa-solid fa-plus-circle"></i>
+                                                طلب تمديد الوقت
+                                            </button>
+                                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                        </div>
+                                    </div>
+                                    <?php else: ?>
+                                    <div class="task-modal-subcard border border-green-200 bg-green-50/90">
+                                        <div class="mb-3 flex items-center justify-between gap-3">
+                                            <div class="flex items-center gap-2 text-green-700">
+                                                <span class="inline-flex h-3 w-3 rounded-full bg-green-500 animate-pulse"></span>
+                                                <span class="font-bold"><?php echo e(__('tasks.timer_running')); ?></span>
+                                            </div>
+                                            <span class="rounded-full bg-white px-3 py-1 text-xs font-bold text-green-700"><?php echo e(__('tasks.time_remaining')); ?></span>
+                                        </div>
+                                        <div class="text-center">
+                                            <p class="mb-2 text-xs font-semibold text-slate-500"><?php echo e(__('tasks.time_remaining')); ?></p>
+                                            <div class="num-font text-4xl font-black <?php echo e($remainingSeconds < 600 ? 'text-red-500 animate-pulse' : 'text-[#00838f]'); ?>">
+                                                <?php echo e(sprintf('%02d:%02d:%02d', floor($remainingSeconds / 3600), floor(($remainingSeconds % 3600) / 60), $remainingSeconds % 60)); ?>
+
+                                            </div>
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($remainingSeconds < 600 && $remainingSeconds > 0): ?>
+                                            <p class="mt-2 text-xs font-semibold text-red-500">
+                                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                                تبقى أقل من 10 دقائق
+                                            </p>
+                                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                        </div>
+                                    </div>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                </div>
+                                <?php elseif($spentSeconds > 0 && $estimatedSeconds > 0): ?>
+                                <div class="task-modal-subcard mb-5 border border-yellow-200 bg-yellow-50/90">
+                                    <div class="mb-3 flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-2 text-yellow-700">
+                                            <i class="fa-solid fa-circle-pause"></i>
+                                            <span class="font-bold"><?php echo e(__('tasks.timer_paused')); ?></span>
+                                        </div>
+                                        <span class="rounded-full bg-white px-3 py-1 text-xs font-bold text-yellow-700"><?php echo e(__('tasks.paused')); ?></span>
+                                    </div>
+                                    <div class="grid gap-3 sm:grid-cols-2">
+                                        <div class="rounded-2xl bg-white/80 px-4 py-3">
+                                            <p class="mb-1 text-xs font-semibold text-slate-500"><?php echo e(__('tasks.time_remaining')); ?></p>
+                                            <p class="num-font text-2xl font-black text-yellow-700"><?php echo e(sprintf('%02d:%02d:%02d', floor($pausedRemaining / 3600), floor(($pausedRemaining % 3600) / 60), $pausedRemaining % 60)); ?></p>
+                                        </div>
+                                        <div class="rounded-2xl bg-white/80 px-4 py-3">
+                                            <p class="mb-1 text-xs font-semibold text-slate-500"><?php echo e(__('tasks.time_spent')); ?></p>
+                                            <p class="num-font text-2xl font-black text-slate-800"><?php echo e(sprintf('%02d:%02d:%02d', floor($spentSeconds / 3600), floor(($spentSeconds % 3600) / 60), $spentSeconds % 60)); ?></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <?php else: ?>
+                                <div class="task-modal-subcard mb-5 text-center">
+                                    <p class="text-sm font-semibold text-slate-600">
+                                        <i class="fa-solid fa-circle-info text-blue-500"></i>
+                                        <?php echo e(__('tasks.estimation_required')); ?>
+
+                                    </p>
+                                </div>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+                                <div class="space-y-3">
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($timerRunning): ?>
+                                    <button wire:click="pauseTimer" class="w-full rounded-2xl bg-yellow-500 px-4 py-3 font-semibold text-white transition shadow-lg hover:bg-yellow-600" type="button">
+                                        <i class="fa-solid fa-pause"></i>
+                                        <?php echo e(__('tasks.pause_timer')); ?>
+
+                                    </button>
+                                    <?php else: ?>
+                                    <button wire:click="startTimer" class="w-full rounded-2xl <?php echo e($hasSpentTime ? 'bg-blue-500 hover:bg-blue-600' : 'bg-green-500 hover:bg-green-600'); ?> px-4 py-3 font-semibold text-white transition shadow-lg" type="button"
+                                        <?php if(!$taskEstimatedHours || $taskEstimatedHours <= 0): ?> disabled style="opacity: 0.5; cursor: not-allowed;" <?php endif; ?>>
+                                        <i class="fa-solid fa-play"></i>
+                                        <?php echo e($hasSpentTime ? __('tasks.resume_timer') : __('tasks.start_timer')); ?>
+
+                                    </button>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$timerRunning && (!$taskEstimatedHours || $taskEstimatedHours <= 0)): ?>
+                                    <p class="text-center text-xs font-semibold text-orange-600">
+                                        <i class="fa-solid fa-triangle-exclamation"></i>
+                                        <?php echo e(__('tasks.estimation_required')); ?>
+
+                                    </p>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-5">
+                            <div class="task-modal-panel">
+                                <div class="mb-4 flex items-center justify-between gap-3">
+                                    <h4 class="task-modal-section-title">
+                                        <i class="fa-regular fa-file-lines text-[#00838f]"></i>
+                                        <?php echo e(__('tasks.description')); ?>
+
+                                    </h4>
+                                </div>
+                                <div class="task-modal-subcard">
+                                    <p class="break-words text-sm leading-8 text-slate-600"><?php echo e($selectedTask->description ?: '-'); ?></p>
+                                </div>
+                            </div>
+
+                            <div class="task-modal-panel">
+                                <div class="mb-4 flex items-center justify-between gap-3">
+                                    <h4 class="task-modal-section-title">
+                                        <i class="fa-solid fa-list-check text-[#00838f]"></i>
+                                        <?php echo e(__('tasks.subtasks')); ?>
+
+                                    </h4>
+                                    <span class="rounded-full bg-[#00838f] px-3 py-1 text-xs font-bold text-white num-font">
+                                        <?php echo e($subtaskCompletedCount); ?>/<?php echo e($subtaskCount); ?>
+
+                                    </span>
+                                </div>
+
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($subtaskCount > 0): ?>
+                                <div class="mb-4 h-2.5 w-full rounded-full bg-slate-200">
+                                    <div class="h-2.5 rounded-full bg-[#00838f] transition-all duration-300" style="width: <?php echo e($taskProgress); ?>%"></div>
+                                </div>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+                                <div class="modal-subtask-list nice-scroll space-y-2.5 mb-4">
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $subtasks; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $subtask): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
+                                    <div class="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-teal-200 hover:shadow-sm">
+                                        <button wire:click="toggleSubtask(<?php echo e($subtask['id']); ?>)" type="button"
+                                            class="flex h-5 w-5 items-center justify-center rounded border-2 transition <?php echo e($subtask['is_completed'] ? 'border-green-500 bg-green-500 text-white' : 'border-gray-300 hover:border-[#00838f]'); ?>">
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($subtask['is_completed']): ?>
+                                            <i class="fa-solid fa-check text-xs"></i>
+                                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                        </button>
+                                        <span class="flex-1 text-sm <?php echo e($subtask['is_completed'] ? 'text-gray-400 line-through' : 'text-gray-700'); ?>">
+                                            <?php echo e($subtask['title']); ?>
+
+                                        </span>
+                                        <button wire:click="deleteSubtask(<?php echo e($subtask['id']); ?>)" type="button"
+                                            class="text-red-400 opacity-0 transition hover:text-red-600 group-hover:opacity-100">
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    </div>
+                                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                                    <div class="task-modal-subcard text-center text-sm text-slate-400">
+                                        <i class="fa-solid fa-clipboard-list mb-2 block text-2xl"></i>
+                                        <?php echo e(__('tasks.no_subtasks')); ?>
+
+                                    </div>
+                                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                                </div>
+
+                                <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+                                    <input type="text"
+                                        wire:model="newSubtaskTitle"
+                                        wire:keydown.enter="addSubtask"
+                                        placeholder="<?php echo e(__('tasks.subtask_title')); ?>"
+                                        class="h-12 rounded-2xl border border-slate-300 px-4 text-sm focus:border-[#00838f] focus:ring focus:ring-teal-200">
+                                    <button wire:click="addSubtask" type="button"
+                                        class="inline-flex h-12 items-center justify-center rounded-2xl bg-[#00838f] px-4 text-sm font-bold text-white transition hover:bg-[#006064]">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="task-modal-panel">
+                                <div class="mb-4 flex items-center justify-between gap-3">
+                                    <h4 class="task-modal-section-title">
+                                        <i class="fa-solid fa-pen-to-square text-[#00838f]"></i>
+                                        <?php echo e(__('tasks.update_status')); ?>
+
+                                    </h4>
+                                    <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500"><?php echo e($taskProgress); ?>%</span>
+                                </div>
+
+                                <label class="mb-2 block text-sm font-bold text-gray-700">
+                                    <?php echo e(__('tasks.status')); ?> <span class="text-red-500">*</span>
+                                </label>
+                                <select wire:model="taskStatus" class="mb-3 h-12 w-full rounded-2xl border-2 border-slate-200 px-4 text-sm font-semibold text-slate-700 focus:border-[#00838f] focus:ring focus:ring-teal-200" required>
+                                    <option value="">-- <?php echo e(__('tasks.choose_task_status')); ?> --</option>
+                                    <option value="todo"><?php echo e(__('tasks.todo')); ?></option>
+                                    <option value="in_progress"><?php echo e(__('tasks.in_progress')); ?></option>
+                                    <option value="review"><?php echo e(__('tasks.review')); ?></option>
+                                    <option value="done"><?php echo e(__('tasks.done')); ?></option>
+                                </select>
+
+                                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$taskStatus): ?>
+                                <p class="mb-3 text-xs text-red-500">
+                                    <i class="fa-solid fa-exclamation-circle"></i>
+                                    <?php echo e(__('tasks.choose_task_status')); ?>
+
+                                </p>
+                                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+                                <div class="mb-3 flex items-center justify-between text-sm text-slate-600">
+                                    <span><?php echo e(__('tasks.progress')); ?></span>
+                                    <span class="num-font font-bold text-[#00838f]"><?php echo e($taskProgress); ?>%</span>
+                                </div>
+                                <div class="mb-4 h-2.5 w-full rounded-full bg-slate-200">
+                                    <div class="h-2.5 rounded-full bg-[#00838f] transition-all duration-300" style="width: <?php echo e($taskProgress); ?>%"></div>
+                                </div>
+                                <p class="mb-4 text-xs text-slate-400">
+                                    <i class="fa-solid fa-info-circle"></i>
+                                    <?php echo e(__('tasks.progress_auto_calculated')); ?>
+
+                                </p>
+
+                                <button wire:click="updateTaskStatus" type="button"
+                                    class="w-full rounded-2xl bg-[#00838f] px-4 py-3 font-bold text-white transition hover:bg-[#006064]"
+                                    <?php if(!$taskStatus): ?> disabled style="opacity: 0.5; cursor: not-allowed;" <?php endif; ?>>
+                                    <i class="fa-solid fa-save"></i>
+                                    <?php echo e(__('tasks.update_status')); ?>
+
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+        </div>
+    </div>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-            <div class="p-6 space-y-6">
+    
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(false): ?>
+    <?php
+        $modalStatusIcon = match($selectedTask->status) {
+            'todo' => 'fa-circle',
+            'in_progress' => 'fa-spinner',
+            'review' => 'fa-eye',
+            'done' => 'fa-check',
+            default => 'fa-circle-info',
+        };
+
+        $modalPriorityIcon = match($selectedTask->priority) {
+            'urgent' => 'fa-bolt',
+            'high' => 'fa-fire',
+            'medium' => 'fa-equals',
+            default => 'fa-feather',
+        };
+    ?>
+    <div class="task-modal-overlay fixed inset-0 z-50 p-3 sm:p-4 lg:p-6" wire:click.self="closeTaskModal">
+        <div class="flex min-h-full items-start justify-center sm:items-center">
+            <div class="task-modal-dialog">
+                <div class="task-modal-header shrink-0">
+                    <div class="relative flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <p class="mb-2 text-sm font-semibold text-white/75"><?php echo e(__('tasks.task_details')); ?></p>
+                            <h3 class="break-words text-2xl font-bold leading-tight text-white sm:text-3xl"><?php echo e($selectedTask->title); ?></h3>
+                        </div>
+                        <button wire:click="closeTaskModal" class="task-modal-close" type="button" aria-label="<?php echo e(__('tasks.close')); ?>">
+                            <i class="fa-solid fa-times text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="relative mt-4 flex flex-wrap gap-2">
+                        <span class="task-modal-chip">
+                            <i class="fa-solid <?php echo e($modalStatusIcon); ?>"></i>
+                            <?php echo e(__('tasks.' . $selectedTask->status)); ?>
+
+                        </span>
+                        <span class="task-modal-chip">
+                            <i class="fa-solid <?php echo e($modalPriorityIcon); ?>"></i>
+                            <?php echo e(__('tasks.' . $selectedTask->priority)); ?>
+
+                        </span>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedTask->due_date): ?>
+                        <span class="task-modal-chip">
+                            <i class="fa-regular fa-calendar"></i>
+                            <?php echo e(__('tasks.due_date')); ?>: <?php echo e($selectedTask->due_date->format('M d, Y')); ?>
+
+                        </span>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedTask->assignedBy): ?>
+                        <span class="task-modal-chip">
+                            <i class="fa-solid fa-user-tag"></i>
+                            <?php echo e(__('tasks.assigned_by')); ?>: <?php echo e($selectedTask->assignedBy->name); ?>
+
+                        </span>
+                        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="task-modal-body nice-scroll">
+                    <div class="task-modal-grid">
+                        <div class="space-y-5">
                 
-                <div class="bg-gradient-to-br from-slate-50 to-gray-100 rounded-2xl p-6">
-                    <div class="flex flex-col items-center">
-                        <label class="block text-sm font-semibold text-gray-700 mb-4 text-center">
+                <div class="task-modal-panel task-modal-panel-soft">
+                    <div class="flex flex-col items-stretch">
+                        <label class="mb-4 block text-sm font-semibold text-slate-700 text-center sm:text-start">
                             <?php echo e(__('tasks.estimated_hours')); ?>
 
                         </label>
@@ -661,7 +1135,7 @@
                         <div wire:poll.1s="updateTimerDisplay" class="w-full">
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($timeExceeded): ?>
                             
-                            <div class="w-full bg-red-50 border-2 border-red-300 rounded-xl p-4 mb-4">
+                            <div class="task-modal-subcard mb-4 border-2 border-red-300 bg-red-50/90">
                                 <div class="flex items-center justify-center gap-2 mb-2">
                                     <i class="fa-solid fa-exclamation-triangle text-red-500 text-xl animate-pulse"></i>
                                     <span class="text-red-700 font-bold">انتهى الوقت المحدد!</span>
@@ -687,7 +1161,7 @@
                             </div>
                             <?php else: ?>
                             
-                            <div class="w-full bg-green-50 border border-green-200 rounded-xl p-4 mb-4">
+                            <div class="task-modal-subcard mb-4 border border-green-200 bg-green-50/85">
                                 <div class="flex items-center justify-center gap-2 mb-2">
                                     <span class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
                                     <span class="text-green-700 font-bold">المؤقت يعمل</span>
@@ -718,7 +1192,7 @@
                         <?php
                         $pausedRemaining = max(0, $estimatedSeconds - $spentSeconds);
                         ?>
-                        <div class="w-full bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-4">
+                        <div class="task-modal-subcard mb-4 border border-yellow-200 bg-yellow-50/90">
                             <div class="flex items-center justify-center gap-2 mb-2">
                                 <i class="fa-solid fa-pause-circle text-yellow-500 text-xl"></i>
                                 <span class="text-yellow-700 font-bold">المؤقت متوقف مؤقتاً</span>
@@ -740,23 +1214,25 @@
                             </p>
                         </div>
                         <?php else: ?>
-                        <p class="text-xs text-gray-500 text-center mb-4">
+                        <div class="task-modal-subcard mb-4 text-center">
+                        <p class="text-sm font-semibold text-slate-600">
                             <i class="fa-solid fa-info-circle text-blue-500"></i>
                             حدد الوقت المتوقع لإنجاز المهمة
                         </p>
+                        </div>
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                         
-                        <div class="flex gap-3 w-full max-w-xs">
+                        <div class="mt-4 w-full">
                             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($timerRunning): ?>
-                            <button wire:click="pauseTimer" class="flex-1 bg-yellow-500 text-white py-3 rounded-xl font-semibold hover:bg-yellow-600 transition shadow-lg">
+                            <button wire:click="pauseTimer" class="w-full rounded-2xl bg-yellow-500 py-3 font-semibold text-white transition shadow-lg hover:bg-yellow-600">
                                 <i class="fa-solid fa-pause"></i> إيقاف مؤقت
                             </button>
                             <?php else: ?>
                             <?php
                             $hasSpentTime = ($selectedTask->total_time_seconds ?? 0) > 0;
                             ?>
-                            <button wire:click="startTimer" class="flex-1 <?php echo e($hasSpentTime ? 'bg-blue-500 hover:bg-blue-600' : 'bg-green-500 hover:bg-green-600'); ?> text-white py-3 rounded-xl font-semibold transition shadow-lg"
+                            <button wire:click="startTimer" class="w-full rounded-2xl <?php echo e($hasSpentTime ? 'bg-blue-500 hover:bg-blue-600' : 'bg-green-500 hover:bg-green-600'); ?> py-3 font-semibold text-white transition shadow-lg"
                                 <?php if(!$taskEstimatedHours || $taskEstimatedHours <=0): ?> disabled style="opacity: 0.5; cursor: not-allowed;" <?php endif; ?>>
                                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($hasSpentTime): ?>
                                 <i class="fa-solid fa-play"></i> استئناف المؤقت
@@ -775,21 +1251,25 @@
                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </div>
                 </div>
+                        </div>
 
+                        <div class="space-y-5">
                 
-                <div>
+                <div class="task-modal-panel">
                     <h4 class="font-bold mb-2">الوصف</h4>
-                    <p class="text-gray-600"><?php echo e($selectedTask->description); ?></p>
+                    <div class="task-modal-subcard">
+                        <p class="break-words text-sm leading-8 text-slate-600"><?php echo e($selectedTask->description ?: '-'); ?></p>
+                    </div>
                 </div>
 
                 
-                <div class="bg-gray-50 rounded-xl p-4">
+                <div class="task-modal-panel">
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="font-bold text-gray-700">
                             <i class="fa-solid fa-list-check text-[#00838f]"></i>
                             المهام الفرعية
                         </h4>
-                        <span class="text-xs bg-[#00838f] text-white px-2 py-1 rounded-full">
+                        <span class="rounded-full bg-[#00838f] px-3 py-1 text-xs font-bold text-white num-font">
                             <?php echo e(count(array_filter($subtasks, fn($s) => $s['is_completed']))); ?>/<?php echo e(count($subtasks)); ?>
 
                         </span>
@@ -804,9 +1284,9 @@
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                     
-                    <div class="space-y-2 mb-4 max-h-48 overflow-y-auto">
+                    <div class="modal-subtask-list nice-scroll space-y-2.5 mb-4">
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $subtasks; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $subtask): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
-                        <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-gray-200 group">
+                        <div class="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-teal-200 hover:shadow-sm">
                             <button wire:click="toggleSubtask(<?php echo e($subtask['id']); ?>)"
                                 class="w-5 h-5 rounded border-2 flex items-center justify-center transition
                                                    <?php echo e($subtask['is_completed'] ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300 hover:border-[#00838f]'); ?>">
@@ -833,25 +1313,25 @@
                     </div>
 
                     
-                    <div class="flex gap-2">
+                    <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                         <input type="text"
                             wire:model="newSubtaskTitle"
                             wire:keydown.enter="addSubtask"
                             placeholder="أضف مهمة فرعية جديدة..."
-                            class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-[#00838f] focus:ring focus:ring-teal-200">
+                            class="h-12 rounded-2xl border border-slate-300 px-4 text-sm focus:border-[#00838f] focus:ring focus:ring-teal-200">
                         <button wire:click="addSubtask"
-                            class="bg-[#00838f] text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-[#006064] transition">
+                            class="h-12 rounded-2xl bg-[#00838f] px-4 text-sm font-bold text-white transition hover:bg-[#006064]">
                             <i class="fa-solid fa-plus"></i>
                         </button>
                     </div>
                 </div>
 
                 
-                <div class="bg-gray-50 rounded-xl p-4">
+                <div class="task-modal-panel">
                     <label class="block text-sm font-bold text-gray-700 mb-2">
                         حالة المهمة <span class="text-red-500">*</span>
                     </label>
-                    <select wire:model="taskStatus" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg mb-3 focus:border-[#00838f] focus:ring focus:ring-teal-200" required>
+                    <select wire:model="taskStatus" class="mb-3 h-12 w-full rounded-2xl border-2 border-slate-200 px-4 text-sm font-semibold text-slate-700 focus:border-[#00838f] focus:ring focus:ring-teal-200" required>
                         <option value="">-- <?php echo e(__('tasks.choose_task_status')); ?> --</option>
                         <option value="todo"><?php echo e(__('tasks.todo')); ?></option>
                         <option value="in_progress"><?php echo e(__('tasks.in_progress')); ?></option>
@@ -867,25 +1347,27 @@
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                     
-                    <div class="flex items-center justify-between text-sm text-gray-600 mb-3">
+                    <div class="mb-3 flex items-center justify-between text-sm text-slate-600">
                         <span>نسبة الإنجاز:</span>
-                        <span class="font-bold text-[#00838f]"><?php echo e($taskProgress); ?>%</span>
+                        <span class="font-bold text-[#00838f] num-font"><?php echo e($taskProgress); ?>%</span>
                     </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
-                        <div class="bg-[#00838f] h-2 rounded-full transition-all duration-300"
+                    <div class="mb-4 h-2.5 w-full rounded-full bg-slate-200">
+                        <div class="h-2.5 rounded-full bg-[#00838f] transition-all duration-300"
                             style="width: <?php echo e($taskProgress); ?>%"></div>
                     </div>
-                    <p class="text-xs text-gray-400 mb-3">
+                    <p class="mb-4 text-xs text-slate-400">
                         <i class="fa-solid fa-info-circle"></i>
                         <?php echo e(__('tasks.progress_auto_calculated')); ?>
 
                     </p>
 
                     <button wire:click="updateTaskStatus"
-                        class="w-full bg-[#00838f] hover:bg-[#006064] text-white py-2 rounded-lg font-bold transition"
+                        class="w-full rounded-2xl bg-[#00838f] px-4 py-3 font-bold text-white transition hover:bg-[#006064]"
                         <?php if(!$taskStatus): ?> disabled style="opacity: 0.5; cursor: not-allowed;" <?php endif; ?>>
                         <i class="fa-solid fa-save"></i> تحديث الحالة
                     </button>
+                </div>
+                    </div>
                 </div>
             </div>
         </div>

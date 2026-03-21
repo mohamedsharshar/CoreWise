@@ -359,7 +359,7 @@
         </div>
 
         {{-- Right Panel --}}
-        <div class="w-full lg:w-80 space-y-6">
+        <div class="w-full lg:w-[21rem] xl:w-[22rem] space-y-6">
             {{-- Timer Widget - Total Time Worked Today --}}
             @php
             $activeTask = $tasks->firstWhere('timer_running', true);
@@ -423,112 +423,124 @@
             </div>
 
             {{-- Upcoming Deadlines --}}
-            <div class="t-card overflow-hidden">
-                {{-- Header --}}
-                <div class="bg-gradient-to-r from-[#00838f] to-[#006064] px-6 py-5">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                                <i class="fa-solid fa-calendar-check text-white text-xl"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-white text-xl">{{ __('tasks.upcoming_deadlines_title') }}</h3>
-                                <p class="text-white text-sm font-semibold">{{ __('tasks.tasks_due_soon') }}</p>
-                            </div>
-                        </div>
-                        <span class="bg-white/30 text-white text-sm font-bold px-4 py-2 rounded-full">
-                            {{ $tasks->whereNotIn('status', ['done'])->where('due_date', '!=', null)->count() }}
-                        </span>
-                    </div>
-                </div>
-
-                @php
-                $upcoming = \App\Models\Task::where('assigned_to', auth()->id())
+            @php
+            $upcoming = \App\Models\Task::where('assigned_to', auth()->id())
                 ->whereNotIn('status', ['done'])
                 ->whereNotNull('due_date')
                 ->orderBy('due_date')
                 ->take(5)
                 ->get();
-                @endphp
+            @endphp
 
-                <div class="p-5 space-y-3">
+            <div class="t-card deadline-shell overflow-hidden">
+                <div class="deadline-header">
+                    <div class="relative flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 bg-white/15 rounded-2xl flex items-center justify-center shadow-lg shadow-black/10">
+                                <i class="fa-solid fa-calendar-check text-white text-xl"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-white text-xl leading-tight">{{ __('tasks.upcoming_deadlines_title') }}</h3>
+                                <p class="text-white text-sm font-semibold">{{ __('tasks.tasks_due_soon') }}</p>
+                            </div>
+                        </div>
+                        <span class="deadline-count num-font">{{ $upcoming->count() }}</span>
+                    </div>
+                </div>
+
+                <div class="deadline-list">
                     @forelse($upcoming as $task)
                     @php
-                    $daysRemaining = (int) now()->diffInDays($task->due_date, false);
-                    $isOverdue = $task->due_date < now()->startOfDay();
+                        $daysRemaining = (int) now()->diffInDays($task->due_date, false);
+                        $dayCount = max(1, abs($daysRemaining));
+                        $dayLabel = $dayCount === 1 ? __('tasks.day') : __('tasks.days');
+                        $isOverdue = $task->due_date < now()->startOfDay();
                         $isToday = $task->due_date->isToday();
                         $isTomorrow = $task->due_date->isTomorrow();
 
-                        // Same teal color for all tasks
-                        $bgColor = 'bg-gradient-to-r from-[#00838f] to-[#006064]';
-                        $dateBoxBg = 'bg-[#004d40]';
-                        $dateTextColor = 'text-white';
-                        $titleColor = 'text-white';
-                        $statusBg = 'bg-[#004d40]';
-                        $statusTextColor = 'text-white';
-                        $arrowColor = 'text-white';
-                        $priorityBg = 'bg-white/30';
-                        $priorityText = 'text-white';
-
-                        // Different labels/icons based on timing
                         if ($isOverdue) {
-                        $statusIcon = 'fa-exclamation-triangle';
-                        $statusLabel = __('tasks.overdue_by') . ' ' . abs($daysRemaining) . ' ' . __('tasks.day');
+                            $deadlineTone = 'deadline-overdue';
+                            $statusIcon = 'fa-triangle-exclamation';
+                            $statusClass = 'deadline-pill-overdue';
+                            $statusLabel = __('tasks.overdue_by') . ' ' . $dayCount . ' ' . $dayLabel;
                         } elseif ($isToday) {
-                        $statusIcon = 'fa-clock';
-                        $statusLabel = __('tasks.today');
+                            $deadlineTone = 'deadline-today';
+                            $statusIcon = 'fa-clock';
+                            $statusClass = 'deadline-pill-today';
+                            $statusLabel = __('tasks.today');
                         } elseif ($isTomorrow) {
-                        $statusIcon = 'fa-hourglass-half';
-                        $statusLabel = __('tasks.tomorrow');
+                            $deadlineTone = 'deadline-tomorrow';
+                            $statusIcon = 'fa-hourglass-half';
+                            $statusClass = 'deadline-pill-tomorrow';
+                            $statusLabel = __('tasks.tomorrow');
                         } else {
-                        $statusIcon = 'fa-calendar';
-                        $statusLabel = __('tasks.remaining') . ' ' . $daysRemaining . ' ' . __('tasks.day');
+                            $deadlineTone = 'deadline-upcoming';
+                            $statusIcon = 'fa-calendar-days';
+                            $statusClass = 'deadline-pill-upcoming';
+                            $statusLabel = __('tasks.remaining') . ' ' . $dayCount . ' ' . $dayLabel;
                         }
-                        @endphp
 
-                        <div class="{{ $bgColor }} rounded-xl p-4 hover:shadow-xl transition-all duration-200 cursor-pointer transform hover:scale-[1.02]"
-                            wire:click="openTask({{ $task->id }})">
-                            <div class="flex items-center gap-4">
-                                {{-- Date Box --}}
-                                <div class="{{ $dateBoxBg }} {{ $dateTextColor }} w-16 h-16 rounded-xl flex flex-col items-center justify-center shadow-lg">
-                                    <span class="text-xs font-bold uppercase">{{ $task->due_date->translatedFormat('M') }}</span>
-                                    <span class="text-2xl font-black leading-none">{{ $task->due_date->format('d') }}</span>
-                                </div>
+                        $priorityClass = match($task->priority) {
+                            'urgent' => 'deadline-pill deadline-priority-urgent',
+                            'high' => 'deadline-pill deadline-priority-high',
+                            'medium' => 'deadline-pill deadline-priority-medium',
+                            default => 'deadline-pill deadline-priority-low',
+                        };
 
-                                {{-- Task Info --}}
-                                <div class="flex-1 min-w-0">
-                                    <h4 class="font-bold {{ $titleColor }} text-base mb-2">{{ $task->title }}</h4>
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        {{-- Status Badge --}}
-                                        <span class="{{ $statusBg }} {{ $statusTextColor }} text-sm font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
-                                            <i class="fa-solid {{ $statusIcon }}"></i>
-                                            {{ $statusLabel }}
-                                        </span>
+                        $priorityIcon = match($task->priority) {
+                            'urgent' => 'fa-bolt',
+                            'high' => 'fa-fire',
+                            'medium' => 'fa-equals',
+                            default => 'fa-feather',
+                        };
+                    @endphp
 
-                                        {{-- Priority Badge --}}
-                                        @if($task->priority == 'high' || $task->priority == 'urgent')
-                                        <span class="{{ $priorityBg }} {{ $priorityText }} text-sm font-bold px-3 py-1 rounded-full">
-                                            <i class="fa-solid fa-fire"></i> {{ __('tasks.urgent_label') }}
-                                        </span>
-                                        @endif
-                                    </div>
-                                </div>
+                    <div class="deadline-item {{ $deadlineTone }}" wire:click="openTask({{ $task->id }})" wire:key="upcoming-task-{{ $task->id }}">
+                        <div class="deadline-date-box">
+                            <span class="deadline-date-month {{ app()->getLocale() === 'ar' ? '' : 'uppercase' }}">{{ $task->due_date->translatedFormat('M') }}</span>
+                            <span class="deadline-date-day num-font">{{ $task->due_date->format('d') }}</span>
+                        </div>
 
-                                {{-- Arrow --}}
-                                <div class="{{ $arrowColor }}">
-                                    <i class="fa-solid fa-chevron-left text-xl"></i>
-                                </div>
+                        <div class="deadline-body">
+                            <div class="deadline-top">
+                                <h4 class="deadline-title">{{ $task->title }}</h4>
+                                <span class="{{ $priorityClass }}">
+                                    <i class="fa-solid {{ $priorityIcon }}"></i>
+                                    {{ __('tasks.' . $task->priority) }}
+                                </span>
+                            </div>
+
+                            <p class="deadline-subtitle">
+                                <i class="fa-regular fa-calendar text-[#0f766e]"></i>
+                                {{ $task->due_date->translatedFormat('l, d F Y') }}
+                            </p>
+
+                            <div class="deadline-meta">
+                                <span class="deadline-pill {{ $statusClass }}">
+                                    <i class="fa-solid {{ $statusIcon }}"></i>
+                                    {{ $statusLabel }}
+                                </span>
+
+                                <span class="deadline-pill deadline-pill-muted">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                    {{ __('tasks.progress') }} {{ $task->progress }}%
+                                </span>
                             </div>
                         </div>
-                        @empty
-                        <div class="text-center py-12">
-                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <i class="fa-solid fa-calendar-check text-gray-400 text-3xl"></i>
-                            </div>
-                            <p class="text-gray-600 font-bold text-lg">{{ __('tasks.no_upcoming_deadlines_title') }}</p>
-                            <p class="text-gray-400 text-sm mt-1">{{ __('tasks.all_tasks_no_deadline') }}</p>
+
+                        <div class="deadline-arrow">
+                            <i class="fa-solid fa-chevron-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}"></i>
                         </div>
-                        @endforelse
+                    </div>
+                    @empty
+                    <div class="deadline-empty">
+                        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-calendar-check text-gray-400 text-3xl"></i>
+                        </div>
+                        <p class="text-gray-600 font-bold text-lg">{{ __('tasks.no_upcoming_deadlines_title') }}</p>
+                        <p class="text-gray-400 text-sm mt-1">{{ __('tasks.all_tasks_no_deadline') }}</p>
+                    </div>
+                    @endforelse
                 </div>
             </div>
         </div>
@@ -536,22 +548,458 @@
 
     {{-- Task Modal --}}
     @if($showTaskModal && $selectedTask)
-    <div class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" wire:click.self="closeTaskModal">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div class="bg-gradient-to-r from-[#00838f] to-[#006064] text-white p-6 rounded-t-3xl">
-                <div class="flex justify-between items-start">
-                    <h3 class="text-2xl font-bold">{{ $selectedTask->title }}</h3>
-                    <button wire:click="closeTaskModal" class="text-white">
-                        <i class="fa-solid fa-times text-xl"></i>
-                    </button>
+    @php
+        $modalStatusIcon = match($selectedTask->status) {
+            'todo' => 'fa-circle',
+            'in_progress' => 'fa-spinner',
+            'review' => 'fa-eye',
+            'done' => 'fa-check',
+            default => 'fa-circle-info',
+        };
+
+        $modalPriorityIcon = match($selectedTask->priority) {
+            'urgent' => 'fa-bolt',
+            'high' => 'fa-fire',
+            'medium' => 'fa-equals',
+            default => 'fa-feather',
+        };
+
+        $displayHours = floor($taskEstimatedHours ?? 0);
+        $displayMinutes = (int) round((($taskEstimatedHours ?? 0) - $displayHours) * 60);
+        if ($displayMinutes >= 60) {
+            $displayHours++;
+            $displayMinutes = 0;
+        }
+
+        $estimatedHoursValue = (float) ($selectedTask->estimated_hours ?? 0);
+        $estimatedHours = floor($estimatedHoursValue);
+        $estimatedMinutes = (int) round(($estimatedHoursValue - $estimatedHours) * 60);
+        if ($estimatedMinutes >= 60) {
+            $estimatedHours++;
+            $estimatedMinutes = 0;
+        }
+
+        $estimatedSeconds = (int) (($estimatedHours * 3600) + ($estimatedMinutes * 60));
+        $spentSeconds = max(0, (int) ($selectedTask->total_time_seconds ?? 0));
+        $currentSessionSeconds = 0;
+
+        if ($timerRunning && $selectedTask->timer_started_at) {
+            $startTime = \Carbon\Carbon::parse($selectedTask->timer_started_at);
+            $currentSessionSeconds = abs((int) now()->diffInSeconds($startTime));
+        }
+
+        $totalSpentSeconds = $spentSeconds + $currentSessionSeconds;
+        $remainingSeconds = max(0, $estimatedSeconds - $totalSpentSeconds);
+        $timeExceeded = $totalSpentSeconds >= $estimatedSeconds && $estimatedSeconds > 0;
+        $exceededSeconds = max(0, $totalSpentSeconds - $estimatedSeconds);
+        $pausedRemaining = max(0, $estimatedSeconds - $spentSeconds);
+        $hasSpentTime = ($selectedTask->total_time_seconds ?? 0) > 0;
+        $subtaskCompletedCount = count(array_filter($subtasks, fn ($subtask) => $subtask['is_completed']));
+        $subtaskCount = count($subtasks);
+    @endphp
+    <div class="task-modal-overlay fixed inset-0 z-50 p-3 sm:p-4 lg:p-6" wire:click.self="closeTaskModal">
+        <div class="flex min-h-full items-start justify-center py-2 sm:items-center sm:py-6">
+            <div class="task-modal-dialog" wire:key="task-modal-redesign-{{ $selectedTask->id }}">
+                <div class="task-modal-header shrink-0">
+                    <div class="relative flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <p class="mb-2 text-sm font-semibold text-white/75">{{ __('tasks.task_details') }}</p>
+                            <h3 class="break-words text-2xl font-bold leading-tight text-white sm:text-3xl">{{ $selectedTask->title }}</h3>
+                        </div>
+                        <button wire:click="closeTaskModal" class="task-modal-close" type="button" aria-label="{{ __('tasks.close') }}">
+                            <i class="fa-solid fa-times text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="relative mt-4 flex flex-wrap gap-2">
+                        <span class="task-modal-chip">
+                            <i class="fa-solid {{ $modalStatusIcon }}"></i>
+                            {{ __('tasks.' . $selectedTask->status) }}
+                        </span>
+                        <span class="task-modal-chip">
+                            <i class="fa-solid {{ $modalPriorityIcon }}"></i>
+                            {{ __('tasks.' . $selectedTask->priority) }}
+                        </span>
+                        @if($selectedTask->due_date)
+                        <span class="task-modal-chip">
+                            <i class="fa-regular fa-calendar"></i>
+                            {{ __('tasks.due_date') }}: {{ $selectedTask->due_date->format('M d, Y') }}
+                        </span>
+                        @endif
+                        @if($selectedTask->assignedBy)
+                        <span class="task-modal-chip">
+                            <i class="fa-solid fa-user-tag"></i>
+                            {{ __('tasks.assigned_by') }}: {{ $selectedTask->assignedBy->name }}
+                        </span>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="task-modal-body nice-scroll">
+                    <div class="task-modal-grid">
+                        <div class="space-y-5">
+                            <div class="task-modal-panel task-modal-panel-soft">
+                                <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+                                    <div>
+                                        <h4 class="task-modal-section-title">
+                                            <i class="fa-regular fa-clock text-[#00838f]"></i>
+                                            {{ __('tasks.time_tracking') }}
+                                        </h4>
+                                        <p class="mt-1 text-sm text-slate-500">{{ __('tasks.time_spent') }} / {{ __('tasks.time_remaining') }}</p>
+                                    </div>
+
+                                    <div class="rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3 text-center shadow-sm">
+                                        <p class="text-xs font-semibold text-slate-500">{{ __('tasks.estimated_hours') }}</p>
+                                        <p class="num-font text-xl font-black text-[#00838f]">{{ str_pad($displayHours, 2, '0', STR_PAD_LEFT) }}:{{ str_pad($displayMinutes, 2, '0', STR_PAD_LEFT) }}</p>
+                                    </div>
+                                </div>
+
+                                <div class="time-adjust-grid mb-5">
+                                    <div class="time-adjust-card">
+                                        <div class="flex items-center justify-between gap-3">
+                                            <span class="text-sm font-semibold text-slate-500">{{ __('tasks.hour') }}</span>
+                                            <i class="fa-regular fa-clock text-[#00838f]"></i>
+                                        </div>
+                                        <div class="mt-4 text-center">
+                                            <span class="time-adjust-value num-font">{{ str_pad($displayHours, 2, '0', STR_PAD_LEFT) }}</span>
+                                        </div>
+                                        <div class="time-adjust-actions">
+                                            <button wire:click="incrementHours" class="time-adjust-btn" @if($timerRunning) disabled @endif type="button" aria-label="{{ __('tasks.hour') }}">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </button>
+                                            <button wire:click="decrementHours" class="time-adjust-btn time-adjust-btn-muted" @if($timerRunning) disabled @endif type="button" aria-label="{{ __('tasks.hour') }}">
+                                                <i class="fa-solid fa-minus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="time-adjust-card">
+                                        <div class="flex items-center justify-between gap-3">
+                                            <span class="text-sm font-semibold text-slate-500">{{ __('tasks.minute') }}</span>
+                                            <i class="fa-regular fa-hourglass-half text-[#00838f]"></i>
+                                        </div>
+                                        <div class="mt-4 text-center">
+                                            <span class="time-adjust-value num-font">{{ str_pad($displayMinutes, 2, '0', STR_PAD_LEFT) }}</span>
+                                        </div>
+                                        <div class="time-adjust-actions">
+                                            <button wire:click="incrementMinutes" class="time-adjust-btn" @if($timerRunning) disabled @endif type="button" aria-label="{{ __('tasks.minute') }}">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </button>
+                                            <button wire:click="decrementMinutes" class="time-adjust-btn time-adjust-btn-muted" @if($timerRunning) disabled @endif type="button" aria-label="{{ __('tasks.minute') }}">
+                                                <i class="fa-solid fa-minus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="task-modal-stat-grid mb-5">
+                                    <div class="task-modal-stat">
+                                        <span class="task-modal-stat-label">{{ __('tasks.estimated_hours') }}</span>
+                                        <span class="task-modal-stat-value num-font">{{ sprintf('%02d:%02d:%02d', floor($estimatedSeconds / 3600), floor(($estimatedSeconds % 3600) / 60), $estimatedSeconds % 60) }}</span>
+                                    </div>
+                                    <div class="task-modal-stat">
+                                        <span class="task-modal-stat-label">{{ __('tasks.time_spent') }}</span>
+                                        <span class="task-modal-stat-value num-font">{{ sprintf('%02d:%02d:%02d', floor($totalSpentSeconds / 3600), floor(($totalSpentSeconds % 3600) / 60), $totalSpentSeconds % 60) }}</span>
+                                    </div>
+                                    <div class="task-modal-stat">
+                                        <span class="task-modal-stat-label">{{ $timeExceeded ? __('tasks.overdue') : __('tasks.time_remaining') }}</span>
+                                        <span class="task-modal-stat-value num-font {{ $timeExceeded ? 'text-red-600' : 'text-[#00838f]' }}">
+                                            {{ sprintf('%02d:%02d:%02d', floor(($timeExceeded ? $exceededSeconds : $remainingSeconds) / 3600), floor((($timeExceeded ? $exceededSeconds : $remainingSeconds) % 3600) / 60), ($timeExceeded ? $exceededSeconds : $remainingSeconds) % 60) }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                @if($timerRunning)
+                                <div wire:poll.1s="updateTimerDisplay" class="mb-5">
+                                    @if($timeExceeded)
+                                    <div class="task-modal-subcard border border-red-200 bg-red-50/95">
+                                        <div class="mb-3 flex items-center justify-between gap-3">
+                                            <div class="flex items-center gap-2 text-red-700">
+                                                <i class="fa-solid fa-triangle-exclamation animate-pulse"></i>
+                                                <span class="font-bold">{{ __('tasks.overdue') }}</span>
+                                            </div>
+                                            <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700 num-font">
+                                                +{{ sprintf('%02d:%02d:%02d', floor($exceededSeconds / 3600), floor(($exceededSeconds % 3600) / 60), $exceededSeconds % 60) }}
+                                            </span>
+                                        </div>
+                                        <p class="text-sm leading-7 text-red-700">{{ __('tasks.time_spent') }}: <span class="font-bold num-font">{{ sprintf('%02d:%02d:%02d', floor($totalSpentSeconds / 3600), floor(($totalSpentSeconds % 3600) / 60), $totalSpentSeconds % 60) }}</span></p>
+
+                                        <div class="mt-4">
+                                            @if($selectedTask->hasPendingExtensionRequest())
+                                            <div class="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm font-semibold text-yellow-700">
+                                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                                {{ __('tasks.pending_review') }}
+                                            </div>
+                                            @else
+                                            <button wire:click="openExtensionModal" class="w-full rounded-2xl border border-[#00828E] bg-cyan-50 px-4 py-3 font-bold text-[#00828E] transition hover:bg-cyan-100" type="button">
+                                                <i class="fa-solid fa-plus-circle"></i>
+                                                طلب تمديد الوقت
+                                            </button>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    @else
+                                    <div class="task-modal-subcard border border-green-200 bg-green-50/90">
+                                        <div class="mb-3 flex items-center justify-between gap-3">
+                                            <div class="flex items-center gap-2 text-green-700">
+                                                <span class="inline-flex h-3 w-3 rounded-full bg-green-500 animate-pulse"></span>
+                                                <span class="font-bold">{{ __('tasks.timer_running') }}</span>
+                                            </div>
+                                            <span class="rounded-full bg-white px-3 py-1 text-xs font-bold text-green-700">{{ __('tasks.time_remaining') }}</span>
+                                        </div>
+                                        <div class="text-center">
+                                            <p class="mb-2 text-xs font-semibold text-slate-500">{{ __('tasks.time_remaining') }}</p>
+                                            <div class="num-font text-4xl font-black {{ $remainingSeconds < 600 ? 'text-red-500 animate-pulse' : 'text-[#00838f]' }}">
+                                                {{ sprintf('%02d:%02d:%02d', floor($remainingSeconds / 3600), floor(($remainingSeconds % 3600) / 60), $remainingSeconds % 60) }}
+                                            </div>
+                                            @if($remainingSeconds < 600 && $remainingSeconds > 0)
+                                            <p class="mt-2 text-xs font-semibold text-red-500">
+                                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                                تبقى أقل من 10 دقائق
+                                            </p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    @endif
+                                </div>
+                                @elseif($spentSeconds > 0 && $estimatedSeconds > 0)
+                                <div class="task-modal-subcard mb-5 border border-yellow-200 bg-yellow-50/90">
+                                    <div class="mb-3 flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-2 text-yellow-700">
+                                            <i class="fa-solid fa-circle-pause"></i>
+                                            <span class="font-bold">{{ __('tasks.timer_paused') }}</span>
+                                        </div>
+                                        <span class="rounded-full bg-white px-3 py-1 text-xs font-bold text-yellow-700">{{ __('tasks.paused') }}</span>
+                                    </div>
+                                    <div class="grid gap-3 sm:grid-cols-2">
+                                        <div class="rounded-2xl bg-white/80 px-4 py-3">
+                                            <p class="mb-1 text-xs font-semibold text-slate-500">{{ __('tasks.time_remaining') }}</p>
+                                            <p class="num-font text-2xl font-black text-yellow-700">{{ sprintf('%02d:%02d:%02d', floor($pausedRemaining / 3600), floor(($pausedRemaining % 3600) / 60), $pausedRemaining % 60) }}</p>
+                                        </div>
+                                        <div class="rounded-2xl bg-white/80 px-4 py-3">
+                                            <p class="mb-1 text-xs font-semibold text-slate-500">{{ __('tasks.time_spent') }}</p>
+                                            <p class="num-font text-2xl font-black text-slate-800">{{ sprintf('%02d:%02d:%02d', floor($spentSeconds / 3600), floor(($spentSeconds % 3600) / 60), $spentSeconds % 60) }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                @else
+                                <div class="task-modal-subcard mb-5 text-center">
+                                    <p class="text-sm font-semibold text-slate-600">
+                                        <i class="fa-solid fa-circle-info text-blue-500"></i>
+                                        {{ __('tasks.estimation_required') }}
+                                    </p>
+                                </div>
+                                @endif
+
+                                <div class="space-y-3">
+                                    @if($timerRunning)
+                                    <button wire:click="pauseTimer" class="w-full rounded-2xl bg-yellow-500 px-4 py-3 font-semibold text-white transition shadow-lg hover:bg-yellow-600" type="button">
+                                        <i class="fa-solid fa-pause"></i>
+                                        {{ __('tasks.pause_timer') }}
+                                    </button>
+                                    @else
+                                    <button wire:click="startTimer" class="w-full rounded-2xl {{ $hasSpentTime ? 'bg-blue-500 hover:bg-blue-600' : 'bg-green-500 hover:bg-green-600' }} px-4 py-3 font-semibold text-white transition shadow-lg" type="button"
+                                        @if(!$taskEstimatedHours || $taskEstimatedHours <= 0) disabled style="opacity: 0.5; cursor: not-allowed;" @endif>
+                                        <i class="fa-solid fa-play"></i>
+                                        {{ $hasSpentTime ? __('tasks.resume_timer') : __('tasks.start_timer') }}
+                                    </button>
+                                    @endif
+
+                                    @if(!$timerRunning && (!$taskEstimatedHours || $taskEstimatedHours <= 0))
+                                    <p class="text-center text-xs font-semibold text-orange-600">
+                                        <i class="fa-solid fa-triangle-exclamation"></i>
+                                        {{ __('tasks.estimation_required') }}
+                                    </p>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-5">
+                            <div class="task-modal-panel">
+                                <div class="mb-4 flex items-center justify-between gap-3">
+                                    <h4 class="task-modal-section-title">
+                                        <i class="fa-regular fa-file-lines text-[#00838f]"></i>
+                                        {{ __('tasks.description') }}
+                                    </h4>
+                                </div>
+                                <div class="task-modal-subcard">
+                                    <p class="break-words text-sm leading-8 text-slate-600">{{ $selectedTask->description ?: '-' }}</p>
+                                </div>
+                            </div>
+
+                            <div class="task-modal-panel">
+                                <div class="mb-4 flex items-center justify-between gap-3">
+                                    <h4 class="task-modal-section-title">
+                                        <i class="fa-solid fa-list-check text-[#00838f]"></i>
+                                        {{ __('tasks.subtasks') }}
+                                    </h4>
+                                    <span class="rounded-full bg-[#00838f] px-3 py-1 text-xs font-bold text-white num-font">
+                                        {{ $subtaskCompletedCount }}/{{ $subtaskCount }}
+                                    </span>
+                                </div>
+
+                                @if($subtaskCount > 0)
+                                <div class="mb-4 h-2.5 w-full rounded-full bg-slate-200">
+                                    <div class="h-2.5 rounded-full bg-[#00838f] transition-all duration-300" style="width: {{ $taskProgress }}%"></div>
+                                </div>
+                                @endif
+
+                                <div class="modal-subtask-list nice-scroll space-y-2.5 mb-4">
+                                    @forelse($subtasks as $subtask)
+                                    <div class="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-teal-200 hover:shadow-sm">
+                                        <button wire:click="toggleSubtask({{ $subtask['id'] }})" type="button"
+                                            class="flex h-5 w-5 items-center justify-center rounded border-2 transition {{ $subtask['is_completed'] ? 'border-green-500 bg-green-500 text-white' : 'border-gray-300 hover:border-[#00838f]' }}">
+                                            @if($subtask['is_completed'])
+                                            <i class="fa-solid fa-check text-xs"></i>
+                                            @endif
+                                        </button>
+                                        <span class="flex-1 text-sm {{ $subtask['is_completed'] ? 'text-gray-400 line-through' : 'text-gray-700' }}">
+                                            {{ $subtask['title'] }}
+                                        </span>
+                                        <button wire:click="deleteSubtask({{ $subtask['id'] }})" type="button"
+                                            class="text-red-400 opacity-0 transition hover:text-red-600 group-hover:opacity-100">
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    </div>
+                                    @empty
+                                    <div class="task-modal-subcard text-center text-sm text-slate-400">
+                                        <i class="fa-solid fa-clipboard-list mb-2 block text-2xl"></i>
+                                        {{ __('tasks.no_subtasks') }}
+                                    </div>
+                                    @endforelse
+                                </div>
+
+                                <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+                                    <input type="text"
+                                        wire:model="newSubtaskTitle"
+                                        wire:keydown.enter="addSubtask"
+                                        placeholder="{{ __('tasks.subtask_title') }}"
+                                        class="h-12 rounded-2xl border border-slate-300 px-4 text-sm focus:border-[#00838f] focus:ring focus:ring-teal-200">
+                                    <button wire:click="addSubtask" type="button"
+                                        class="inline-flex h-12 items-center justify-center rounded-2xl bg-[#00838f] px-4 text-sm font-bold text-white transition hover:bg-[#006064]">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="task-modal-panel">
+                                <div class="mb-4 flex items-center justify-between gap-3">
+                                    <h4 class="task-modal-section-title">
+                                        <i class="fa-solid fa-pen-to-square text-[#00838f]"></i>
+                                        {{ __('tasks.update_status') }}
+                                    </h4>
+                                    <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500">{{ $taskProgress }}%</span>
+                                </div>
+
+                                <label class="mb-2 block text-sm font-bold text-gray-700">
+                                    {{ __('tasks.status') }} <span class="text-red-500">*</span>
+                                </label>
+                                <select wire:model="taskStatus" class="mb-3 h-12 w-full rounded-2xl border-2 border-slate-200 px-4 text-sm font-semibold text-slate-700 focus:border-[#00838f] focus:ring focus:ring-teal-200" required>
+                                    <option value="">-- {{ __('tasks.choose_task_status') }} --</option>
+                                    <option value="todo">{{ __('tasks.todo') }}</option>
+                                    <option value="in_progress">{{ __('tasks.in_progress') }}</option>
+                                    <option value="review">{{ __('tasks.review') }}</option>
+                                    <option value="done">{{ __('tasks.done') }}</option>
+                                </select>
+
+                                @if(!$taskStatus)
+                                <p class="mb-3 text-xs text-red-500">
+                                    <i class="fa-solid fa-exclamation-circle"></i>
+                                    {{ __('tasks.choose_task_status') }}
+                                </p>
+                                @endif
+
+                                <div class="mb-3 flex items-center justify-between text-sm text-slate-600">
+                                    <span>{{ __('tasks.progress') }}</span>
+                                    <span class="num-font font-bold text-[#00838f]">{{ $taskProgress }}%</span>
+                                </div>
+                                <div class="mb-4 h-2.5 w-full rounded-full bg-slate-200">
+                                    <div class="h-2.5 rounded-full bg-[#00838f] transition-all duration-300" style="width: {{ $taskProgress }}%"></div>
+                                </div>
+                                <p class="mb-4 text-xs text-slate-400">
+                                    <i class="fa-solid fa-info-circle"></i>
+                                    {{ __('tasks.progress_auto_calculated') }}
+                                </p>
+
+                                <button wire:click="updateTaskStatus" type="button"
+                                    class="w-full rounded-2xl bg-[#00838f] px-4 py-3 font-bold text-white transition hover:bg-[#006064]"
+                                    @if(!$taskStatus) disabled style="opacity: 0.5; cursor: not-allowed;" @endif>
+                                    <i class="fa-solid fa-save"></i>
+                                    {{ __('tasks.update_status') }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+        </div>
+    </div>
+    @endif
 
-            <div class="p-6 space-y-6">
+    {{-- Legacy Task Modal --}}
+    @if(false)
+    @php
+        $modalStatusIcon = match($selectedTask->status) {
+            'todo' => 'fa-circle',
+            'in_progress' => 'fa-spinner',
+            'review' => 'fa-eye',
+            'done' => 'fa-check',
+            default => 'fa-circle-info',
+        };
+
+        $modalPriorityIcon = match($selectedTask->priority) {
+            'urgent' => 'fa-bolt',
+            'high' => 'fa-fire',
+            'medium' => 'fa-equals',
+            default => 'fa-feather',
+        };
+    @endphp
+    <div class="task-modal-overlay fixed inset-0 z-50 p-3 sm:p-4 lg:p-6" wire:click.self="closeTaskModal">
+        <div class="flex min-h-full items-start justify-center sm:items-center">
+            <div class="task-modal-dialog">
+                <div class="task-modal-header shrink-0">
+                    <div class="relative flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <p class="mb-2 text-sm font-semibold text-white/75">{{ __('tasks.task_details') }}</p>
+                            <h3 class="break-words text-2xl font-bold leading-tight text-white sm:text-3xl">{{ $selectedTask->title }}</h3>
+                        </div>
+                        <button wire:click="closeTaskModal" class="task-modal-close" type="button" aria-label="{{ __('tasks.close') }}">
+                            <i class="fa-solid fa-times text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="relative mt-4 flex flex-wrap gap-2">
+                        <span class="task-modal-chip">
+                            <i class="fa-solid {{ $modalStatusIcon }}"></i>
+                            {{ __('tasks.' . $selectedTask->status) }}
+                        </span>
+                        <span class="task-modal-chip">
+                            <i class="fa-solid {{ $modalPriorityIcon }}"></i>
+                            {{ __('tasks.' . $selectedTask->priority) }}
+                        </span>
+                        @if($selectedTask->due_date)
+                        <span class="task-modal-chip">
+                            <i class="fa-regular fa-calendar"></i>
+                            {{ __('tasks.due_date') }}: {{ $selectedTask->due_date->format('M d, Y') }}
+                        </span>
+                        @endif
+                        @if($selectedTask->assignedBy)
+                        <span class="task-modal-chip">
+                            <i class="fa-solid fa-user-tag"></i>
+                            {{ __('tasks.assigned_by') }}: {{ $selectedTask->assignedBy->name }}
+                        </span>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="task-modal-body nice-scroll">
+                    <div class="task-modal-grid">
+                        <div class="space-y-5">
                 {{-- Time Estimation Section --}}
-                <div class="bg-gradient-to-br from-slate-50 to-gray-100 rounded-2xl p-6">
-                    <div class="flex flex-col items-center">
-                        <label class="block text-sm font-semibold text-gray-700 mb-4 text-center">
+                <div class="task-modal-panel task-modal-panel-soft">
+                    <div class="flex flex-col items-stretch">
+                        <label class="mb-4 block text-sm font-semibold text-slate-700 text-center sm:text-start">
                             {{ __('tasks.estimated_hours') }}
                         </label>
 
@@ -632,7 +1080,7 @@
                         <div wire:poll.1s="updateTimerDisplay" class="w-full">
                             @if($timeExceeded)
                             {{-- Time Exceeded Warning --}}
-                            <div class="w-full bg-red-50 border-2 border-red-300 rounded-xl p-4 mb-4">
+                            <div class="task-modal-subcard mb-4 border-2 border-red-300 bg-red-50/90">
                                 <div class="flex items-center justify-center gap-2 mb-2">
                                     <i class="fa-solid fa-exclamation-triangle text-red-500 text-xl animate-pulse"></i>
                                     <span class="text-red-700 font-bold">انتهى الوقت المحدد!</span>
@@ -658,7 +1106,7 @@
                             </div>
                             @else
                             {{-- Countdown Timer --}}
-                            <div class="w-full bg-green-50 border border-green-200 rounded-xl p-4 mb-4">
+                            <div class="task-modal-subcard mb-4 border border-green-200 bg-green-50/85">
                                 <div class="flex items-center justify-center gap-2 mb-2">
                                     <span class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
                                     <span class="text-green-700 font-bold">المؤقت يعمل</span>
@@ -688,7 +1136,7 @@
                         @php
                         $pausedRemaining = max(0, $estimatedSeconds - $spentSeconds);
                         @endphp
-                        <div class="w-full bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-4">
+                        <div class="task-modal-subcard mb-4 border border-yellow-200 bg-yellow-50/90">
                             <div class="flex items-center justify-center gap-2 mb-2">
                                 <i class="fa-solid fa-pause-circle text-yellow-500 text-xl"></i>
                                 <span class="text-yellow-700 font-bold">المؤقت متوقف مؤقتاً</span>
@@ -708,23 +1156,25 @@
                             </p>
                         </div>
                         @else
-                        <p class="text-xs text-gray-500 text-center mb-4">
+                        <div class="task-modal-subcard mb-4 text-center">
+                        <p class="text-sm font-semibold text-slate-600">
                             <i class="fa-solid fa-info-circle text-blue-500"></i>
                             حدد الوقت المتوقع لإنجاز المهمة
                         </p>
+                        </div>
                         @endif
 
                         {{-- Timer Controls --}}
-                        <div class="flex gap-3 w-full max-w-xs">
+                        <div class="mt-4 w-full">
                             @if($timerRunning)
-                            <button wire:click="pauseTimer" class="flex-1 bg-yellow-500 text-white py-3 rounded-xl font-semibold hover:bg-yellow-600 transition shadow-lg">
+                            <button wire:click="pauseTimer" class="w-full rounded-2xl bg-yellow-500 py-3 font-semibold text-white transition shadow-lg hover:bg-yellow-600">
                                 <i class="fa-solid fa-pause"></i> إيقاف مؤقت
                             </button>
                             @else
                             @php
                             $hasSpentTime = ($selectedTask->total_time_seconds ?? 0) > 0;
                             @endphp
-                            <button wire:click="startTimer" class="flex-1 {{ $hasSpentTime ? 'bg-blue-500 hover:bg-blue-600' : 'bg-green-500 hover:bg-green-600' }} text-white py-3 rounded-xl font-semibold transition shadow-lg"
+                            <button wire:click="startTimer" class="w-full rounded-2xl {{ $hasSpentTime ? 'bg-blue-500 hover:bg-blue-600' : 'bg-green-500 hover:bg-green-600' }} py-3 font-semibold text-white transition shadow-lg"
                                 @if(!$taskEstimatedHours || $taskEstimatedHours <=0) disabled style="opacity: 0.5; cursor: not-allowed;" @endif>
                                 @if($hasSpentTime)
                                 <i class="fa-solid fa-play"></i> استئناف المؤقت
@@ -743,21 +1193,25 @@
                             @endif
                     </div>
                 </div>
+                        </div>
 
+                        <div class="space-y-5">
                 {{-- Description --}}
-                <div>
+                <div class="task-modal-panel">
                     <h4 class="font-bold mb-2">الوصف</h4>
-                    <p class="text-gray-600">{{ $selectedTask->description }}</p>
+                    <div class="task-modal-subcard">
+                        <p class="break-words text-sm leading-8 text-slate-600">{{ $selectedTask->description ?: '-' }}</p>
+                    </div>
                 </div>
 
                 {{-- Subtasks Section --}}
-                <div class="bg-gray-50 rounded-xl p-4">
+                <div class="task-modal-panel">
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="font-bold text-gray-700">
                             <i class="fa-solid fa-list-check text-[#00838f]"></i>
                             المهام الفرعية
                         </h4>
-                        <span class="text-xs bg-[#00838f] text-white px-2 py-1 rounded-full">
+                        <span class="rounded-full bg-[#00838f] px-3 py-1 text-xs font-bold text-white num-font">
                             {{ count(array_filter($subtasks, fn($s) => $s['is_completed'])) }}/{{ count($subtasks) }}
                         </span>
                     </div>
@@ -771,9 +1225,9 @@
                     @endif
 
                     {{-- Subtask List --}}
-                    <div class="space-y-2 mb-4 max-h-48 overflow-y-auto">
+                    <div class="modal-subtask-list nice-scroll space-y-2.5 mb-4">
                         @forelse($subtasks as $subtask)
-                        <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-gray-200 group">
+                        <div class="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-teal-200 hover:shadow-sm">
                             <button wire:click="toggleSubtask({{ $subtask['id'] }})"
                                 class="w-5 h-5 rounded border-2 flex items-center justify-center transition
                                                    {{ $subtask['is_completed'] ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300 hover:border-[#00838f]' }}">
@@ -798,25 +1252,25 @@
                     </div>
 
                     {{-- Add Subtask --}}
-                    <div class="flex gap-2">
+                    <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                         <input type="text"
                             wire:model="newSubtaskTitle"
                             wire:keydown.enter="addSubtask"
                             placeholder="أضف مهمة فرعية جديدة..."
-                            class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-[#00838f] focus:ring focus:ring-teal-200">
+                            class="h-12 rounded-2xl border border-slate-300 px-4 text-sm focus:border-[#00838f] focus:ring focus:ring-teal-200">
                         <button wire:click="addSubtask"
-                            class="bg-[#00838f] text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-[#006064] transition">
+                            class="h-12 rounded-2xl bg-[#00838f] px-4 text-sm font-bold text-white transition hover:bg-[#006064]">
                             <i class="fa-solid fa-plus"></i>
                         </button>
                     </div>
                 </div>
 
                 {{-- Update Status - REQUIRED --}}
-                <div class="bg-gray-50 rounded-xl p-4">
+                <div class="task-modal-panel">
                     <label class="block text-sm font-bold text-gray-700 mb-2">
                         حالة المهمة <span class="text-red-500">*</span>
                     </label>
-                    <select wire:model="taskStatus" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg mb-3 focus:border-[#00838f] focus:ring focus:ring-teal-200" required>
+                    <select wire:model="taskStatus" class="mb-3 h-12 w-full rounded-2xl border-2 border-slate-200 px-4 text-sm font-semibold text-slate-700 focus:border-[#00838f] focus:ring focus:ring-teal-200" required>
                         <option value="">-- {{ __('tasks.choose_task_status') }} --</option>
                         <option value="todo">{{ __('tasks.todo') }}</option>
                         <option value="in_progress">{{ __('tasks.in_progress') }}</option>
@@ -832,24 +1286,26 @@
                     @endif
 
                     {{-- Progress is now auto-calculated from subtasks --}}
-                    <div class="flex items-center justify-between text-sm text-gray-600 mb-3">
+                    <div class="mb-3 flex items-center justify-between text-sm text-slate-600">
                         <span>نسبة الإنجاز:</span>
-                        <span class="font-bold text-[#00838f]">{{ $taskProgress }}%</span>
+                        <span class="font-bold text-[#00838f] num-font">{{ $taskProgress }}%</span>
                     </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
-                        <div class="bg-[#00838f] h-2 rounded-full transition-all duration-300"
+                    <div class="mb-4 h-2.5 w-full rounded-full bg-slate-200">
+                        <div class="h-2.5 rounded-full bg-[#00838f] transition-all duration-300"
                             style="width: {{ $taskProgress }}%"></div>
                     </div>
-                    <p class="text-xs text-gray-400 mb-3">
+                    <p class="mb-4 text-xs text-slate-400">
                         <i class="fa-solid fa-info-circle"></i>
                         {{ __('tasks.progress_auto_calculated') }}
                     </p>
 
                     <button wire:click="updateTaskStatus"
-                        class="w-full bg-[#00838f] hover:bg-[#006064] text-white py-2 rounded-lg font-bold transition"
+                        class="w-full rounded-2xl bg-[#00838f] px-4 py-3 font-bold text-white transition hover:bg-[#006064]"
                         @if(!$taskStatus) disabled style="opacity: 0.5; cursor: not-allowed;" @endif>
                         <i class="fa-solid fa-save"></i> تحديث الحالة
                     </button>
+                </div>
+                    </div>
                 </div>
             </div>
         </div>
