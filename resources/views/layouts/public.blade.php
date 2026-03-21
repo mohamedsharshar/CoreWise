@@ -215,6 +215,8 @@
     <main class="min-h-screen">
         @yield('content')
     </main>
+
+    <x-public-footer />
     
     <!-- Toast Notification Script -->
     <script>

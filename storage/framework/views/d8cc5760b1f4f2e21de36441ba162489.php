@@ -236,6 +236,29 @@
     <main class="min-h-screen">
         <?php echo $__env->yieldContent('content'); ?>
     </main>
+
+    <?php if (isset($component)) { $__componentOriginal2702f386a0a6c0cb365c22db0bdb7e06 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal2702f386a0a6c0cb365c22db0bdb7e06 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.public-footer','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('public-footer'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal2702f386a0a6c0cb365c22db0bdb7e06)): ?>
+<?php $attributes = $__attributesOriginal2702f386a0a6c0cb365c22db0bdb7e06; ?>
+<?php unset($__attributesOriginal2702f386a0a6c0cb365c22db0bdb7e06); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal2702f386a0a6c0cb365c22db0bdb7e06)): ?>
+<?php $component = $__componentOriginal2702f386a0a6c0cb365c22db0bdb7e06; ?>
+<?php unset($__componentOriginal2702f386a0a6c0cb365c22db0bdb7e06); ?>
+<?php endif; ?>
     
     <!-- Toast Notification Script -->
     <script>
