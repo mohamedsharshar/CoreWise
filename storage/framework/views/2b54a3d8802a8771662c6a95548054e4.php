@@ -381,7 +381,7 @@
         </div>
 
         
-        <div class="w-full lg:w-[21rem] xl:w-[22rem] space-y-6">
+        <div class="w-full lg:w-[28rem] xl:w-[30rem] space-y-6">
             
             <?php
             $activeTask = $tasks->firstWhere('timer_running', true);
@@ -402,8 +402,8 @@
 
 
             <div class="timer-widget" wire:poll.1s>
-                <div class="p-5">
-                    <h3 class="font-bold text-base mb-4 text-center text-gray-800 flex items-center justify-center gap-2">
+                <div class="p-6">
+                    <h3 class="font-bold text-lg mb-5 text-center text-gray-800 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-clock text-[#00838f]"></i>
                         <?php echo e(__('tasks.time_today')); ?>
 
@@ -416,10 +416,10 @@
                         $m = floor(($displaySeconds % 3600) / 60);
                         $s = $displaySeconds % 60;
                         ?>
-                        <span class="block text-5xl font-black text-white tracking-wider text-center num-font" style="font-family: 'Courier New', monospace;"><?php echo e(sprintf('%02d:%02d:%02d', $h, $m, $s)); ?></span>
+                        <span class="block text-6xl font-black text-white tracking-wider text-center num-font" style="font-family: 'Courier New', monospace;"><?php echo e(sprintf('%02d:%02d:%02d', $h, $m, $s)); ?></span>
                     </div>
 
-                    <p class="text-center text-sm text-gray-500 mb-4">
+                    <p class="text-center text-base text-gray-500 mb-5">
                         <i class="fa-regular fa-clock text-[#00838f]"></i>
                         <span class="font-bold"><?php echo e($h); ?></span> <?php echo e(__('tasks.hours_and')); ?> <span class="font-bold"><?php echo e($m); ?></span> <?php echo e(__('tasks.minutes')); ?>
 

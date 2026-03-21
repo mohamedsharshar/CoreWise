@@ -148,7 +148,7 @@
     .timer-display {
         background: linear-gradient(135deg, #00838f 0%, #006064 100%);
         border-radius: 14px;
-        padding: 20px;
+        padding: 24px;
         margin: 20px;
     }
 
@@ -216,8 +216,8 @@
         display: flex;
         align-items: center;
         gap: 14px;
-        min-height: 108px;
-        padding: 16px 14px 16px 18px;
+        min-height: 120px;
+        padding: 18px 16px 18px 20px;
         border-radius: 18px;
         border: 1px solid #dcebed;
         background: #fff;
@@ -227,7 +227,7 @@
     }
 
     [dir="rtl"] .deadline-item {
-        padding: 16px 18px 16px 14px;
+        padding: 18px 20px 18px 16px;
     }
 
     .deadline-item::before {
@@ -277,9 +277,9 @@
     }
 
     .deadline-date-box {
-        width: 72px;
-        min-width: 72px;
-        height: 72px;
+        width: 80px;
+        min-width: 80px;
+        height: 80px;
         border-radius: 20px;
         display: flex;
         flex-direction: column;
@@ -307,13 +307,13 @@
     }
 
     .deadline-date-month {
-        font-size: 0.72rem;
+        font-size: 0.78rem;
         font-weight: 800;
         letter-spacing: 0.08em;
     }
 
     .deadline-date-day {
-        font-size: 1.8rem;
+        font-size: 2rem;
         line-height: 1;
         font-weight: 900;
     }
@@ -333,7 +333,7 @@
 
     .deadline-title {
         color: #0f172a;
-        font-size: 1rem;
+        font-size: 1.05rem;
         font-weight: 800;
         line-height: 1.4;
         display: -webkit-box;
@@ -348,7 +348,7 @@
         align-items: center;
         gap: 8px;
         color: #64748b;
-        font-size: 0.78rem;
+        font-size: 0.82rem;
         font-weight: 600;
         margin-bottom: 10px;
     }
