@@ -135,11 +135,11 @@
         <div class="bg-[#e0f2f1] border-t border-gray-200 px-6 py-3 flex flex-wrap justify-between items-center text-xs text-gray-500">
             <!-- Left Links -->
             <div class="flex gap-3 mb-2 sm:mb-0">
-                <a href="#" class="hover:text-[#0d7e8c]">{{ __('auth.terms') }}</a>
+                <a href="{{ route('terms') }}" class="hover:text-[#0d7e8c]">{{ __('auth.terms') }}</a>
                 <span>•</span>
-                <a href="#" class="hover:text-[#0d7e8c]">{{ __('auth.privacy') }}</a>
+                <a href="{{ route('privacy') }}" class="hover:text-[#0d7e8c]">{{ __('auth.privacy') }}</a>
                 <span>•</span>
-                <a href="#" class="hover:text-[#0d7e8c]">{{ __('auth.help') }}</a>
+                <a href="{{ route('help') }}" class="hover:text-[#0d7e8c]">{{ __('auth.help') }}</a>
             </div>
 
             <!-- Right Controls -->

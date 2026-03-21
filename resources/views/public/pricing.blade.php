@@ -335,10 +335,10 @@
         <h2 class="text-3xl md:text-5xl font-black mb-6" style="color: #ffffff;">{{ __('home.pricing.cta_title') }}</h2>
         <p class="text-base md:text-lg mb-10 max-w-2xl mx-auto" style="color: #b2f5ea;">{{ __('home.pricing.cta_subtitle') }}</p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="#" class="font-bold px-8 md:px-10 py-4 rounded-full transition-all text-base md:text-lg" style="background: #ffffff; color: #00838f; box-shadow: 0 10px 25px rgba(0,0,0,0.2);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 15px 35px rgba(0,0,0,0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.2)';">
+            <a href="{{ route('help') . '#contact-support' }}" class="font-bold px-8 md:px-10 py-4 rounded-full transition-all text-base md:text-lg" style="background: #ffffff; color: #00838f; box-shadow: 0 10px 25px rgba(0,0,0,0.2);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 15px 35px rgba(0,0,0,0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.2)';">
                 {{ __('home.pricing.cta_demo') }}
             </a>
-            <a href="#" class="font-bold px-8 md:px-10 py-4 rounded-full transition-all text-base md:text-lg" style="border: 2px solid rgba(255,255,255,0.8); color: #ffffff; background: rgba(255,255,255,0.1);" onmouseover="this.style.background='rgba(255,255,255,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.1)';">
+            <a href="{{ route('help') . '#contact-support' }}" class="font-bold px-8 md:px-10 py-4 rounded-full transition-all text-base md:text-lg" style="border: 2px solid rgba(255,255,255,0.8); color: #ffffff; background: rgba(255,255,255,0.1);" onmouseover="this.style.background='rgba(255,255,255,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.1)';">
                 {{ __('home.pricing.cta_contact') }}
             </a>
         </div>
@@ -379,11 +379,11 @@
             <div>
                 <h4 class="text-white font-bold mb-6 text-lg">{{ __('home.footer.product') }}</h4>
                 <ul class="space-y-4 text-sm font-medium">
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.payroll') }}</a></li>
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.attendance') }}</a></li>
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.ats') }}</a></li>
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.mobile_app') }}</a></li>
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.performance') }}</a></li>
+                    <li><a href="{{ route('help') . '#payroll-guide' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.payroll') }}</a></li>
+                    <li><a href="{{ route('help') . '#attendance-guide' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.attendance') }}</a></li>
+                    <li><a href="{{ route('help') . '#ats-guide' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.ats') }}</a></li>
+                    <li><a href="{{ route('help') . '#mobile-guide' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.mobile_app') }}</a></li>
+                    <li><a href="{{ route('help') . '#performance-guide' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.performance') }}</a></li>
                 </ul>
             </div>
 
@@ -391,10 +391,10 @@
             <div>
                 <h4 class="text-white font-bold mb-6 text-lg">{{ __('home.footer.resources') }}</h4>
                 <ul class="space-y-4 text-sm font-medium">
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.blog') }}</a></li>
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.help_center') }}</a></li>
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.regulations') }}</a></li>
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.user_guide') }}</a></li>
+                    <li><a href="{{ route('help') . '#updates' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.blog') }}</a></li>
+                    <li><a href="{{ route('help') }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.help_center') }}</a></li>
+                    <li><a href="{{ route('help') . '#compliance' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.regulations') }}</a></li>
+                    <li><a href="{{ route('help') . '#guides' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.user_guide') }}</a></li>
                 </ul>
             </div>
 
@@ -402,10 +402,10 @@
             <div>
                 <h4 class="text-white font-bold mb-6 text-lg">{{ __('home.footer.company') }}</h4>
                 <ul class="space-y-4 text-sm font-medium">
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.about') }}</a></li>
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.contact') }}</a></li>
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.careers') }}</a></li>
-                    <li><a href="#" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.partners') }}</a></li>
+                    <li><a href="{{ route('help') . '#about' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.about') }}</a></li>
+                    <li><a href="{{ route('help') . '#contact-support' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.contact') }}</a></li>
+                    <li><a href="{{ route('careers.index') }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.careers') }}</a></li>
+                    <li><a href="{{ route('help') . '#partners' }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.partners') }}</a></li>
                 </ul>
             </div>
         </div>
@@ -414,9 +414,9 @@
         <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <p class="text-slate-500 text-sm font-medium">© {{ date('Y') }} HR Genie. {{ __('home.footer.rights') }}</p>
             <div class="flex gap-6 text-sm font-medium">
-                <a href="#" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.terms') }}</a>
-                <a href="#" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.privacy') }}</a>
-                <a href="#" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.security') }}</a>
+                <a href="{{ route('terms') }}" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.terms') }}</a>
+                <a href="{{ route('privacy') }}" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.privacy') }}</a>
+                <a href="{{ route('security') }}" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.security') }}</a>
             </div>
         </div>
     </div>

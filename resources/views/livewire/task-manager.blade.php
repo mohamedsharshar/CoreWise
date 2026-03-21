@@ -61,16 +61,16 @@
     </div>
 
     {{-- Tasks List & Filters --}}
-    <div class="flex flex-col lg:flex-row gap-6 items-start">
+    <div class="task-dashboard-layout">
         {{-- Main Tasks List --}}
-        <div class="flex-1 w-full space-y-4">
+        <div class="task-main-column space-y-4">
             {{-- Enhanced Filters --}}
             <div class="t-card mb-4">
                 <div class="flex flex-wrap items-center justify-between gap-4 p-5">
                     <h3 class="font-bold text-gray-700 flex items-center gap-2">
                         <span class="w-1 h-5 rounded-full bg-gradient-to-b from-teal-500 to-cyan-500 inline-block"></span>
                         {{ __('tasks.task_list') }}
-                        <span class="text-xs bg-teal-50 text-teal-600 px-3 py-1 rounded-full font-bold">{{ $tasks->count() }} {{ __('tasks.task') }}</span>
+                        <span class="text-xs bg-teal-50 text-teal-600 px-3 py-1 rounded-full font-bold">{{ $tasks->total() }} {{ __('tasks.task') }}</span>
                     </h3>
 
                     <div class="flex flex-wrap items-center gap-3">
@@ -161,6 +161,45 @@
                     </button>
                 </div>
                 @endif
+
+                <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-gray-100">
+                    <div class="text-xs text-gray-500">
+                        <span class="font-bold text-gray-700">{{ $tasks->firstItem() ?? 0 }} - {{ $tasks->lastItem() ?? 0 }}</span>
+                        {{ __('tasks.of') }}
+                        <span class="font-bold text-gray-700">{{ $tasks->total() }}</span>
+                        {{ __('tasks.tasks') }}
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-gray-500 font-medium">{{ __('tasks.show') }}:</span>
+                        <select wire:model.live="perPage"
+                            class="h-9 rounded-lg border border-gray-200 bg-white px-3 text-xs font-bold text-gray-700 focus:border-[#00838f] focus:outline-none">
+                            <option value="3">3</option>
+                            <option value="5">5</option>
+                            <option value="10">10</option>
+                        </select>
+
+                        @if($tasks->hasPages())
+                        <div class="flex items-center gap-2">
+                            <button wire:click="previousPage" type="button"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:border-[#00838f] hover:text-[#00838f] disabled:cursor-not-allowed disabled:opacity-40"
+                                @disabled($tasks->onFirstPage())>
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+
+                            <span class="inline-flex h-9 min-w-[4.5rem] items-center justify-center rounded-lg bg-gray-100 px-3 text-xs font-bold text-gray-700 num-font">
+                                {{ $tasks->currentPage() }} / {{ $tasks->lastPage() }}
+                            </span>
+
+                            <button wire:click="nextPage" type="button"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:border-[#00838f] hover:text-[#00838f] disabled:cursor-not-allowed disabled:opacity-40"
+                                @disabled(!$tasks->hasMorePages())>
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                        </div>
+                        @endif
+                    </div>
+                </div>
             </div>
 
             {{-- Task Cards --}}
@@ -326,60 +365,24 @@
 
             {{-- Pagination --}}
             @if($tasks->hasPages())
-            <div class="mt-6">
-                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-                    <div class="flex items-center justify-between flex-wrap gap-4">
-                        <!-- Pagination Info -->
-                        <div class="text-sm text-gray-600">
-                            <span class="font-bold text-gray-800">{{ __('tasks.showing') }} {{ $tasks->firstItem() ?? 0 }} - {{ $tasks->lastItem() ?? 0 }}</span>
-                            {{ __('tasks.of') }}
-                            <span class="font-bold text-gray-800">{{ $tasks->total() }}</span>
-                            {{ __('tasks.tasks') }}
-                        </div>
-
-                        <!-- Pagination Links -->
-                        <div class="flex items-center gap-2">
-                            {{ $tasks->links() }}
-                        </div>
-
-                        <!-- Per Page Selector -->
-                        <div class="flex items-center gap-2">
-                            <label class="text-sm text-gray-600 font-bold">{{ __('tasks.show') }}:</label>
-                            <select wire:model.live="perPage" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-bold focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
-                                <option value="5">5</option>
-                                <option value="10">10</option>
-                                <option value="20">20</option>
-                                <option value="50">50</option>
-                            </select>
-                        </div>
-                    </div>
+            <div class="mt-6 flex justify-center">
+                <div class="rounded-xl border border-gray-100 bg-white px-4 py-3 shadow-sm">
+                    {{ $tasks->onEachSide(1)->links() }}
                 </div>
             </div>
             @endif
         </div>
 
         {{-- Right Panel --}}
-        <div class="w-full lg:w-[28rem] xl:w-[30rem] space-y-6">
+        <div class="task-side-column">
             {{-- Timer Widget - Total Time Worked Today --}}
             @php
-            $activeTask = $tasks->firstWhere('timer_running', true);
-
-            // Sum all saved time from all tasks (total_time_seconds)
-            $todayTotal = intval($tasks->sum('total_time_seconds'));
-
-            // Add current running session time if there's an active timer
-            if ($activeTask && $activeTask->timer_started_at) {
-            $startTime = \Carbon\Carbon::parse($activeTask->timer_started_at);
-            $currentSessionSeconds = abs(intval(now()->diffInSeconds($startTime)));
-            $todayTotal += $currentSessionSeconds;
-            }
-
-            // Ensure always positive
-            $todayTotal = max(0, $todayTotal);
+            $activeTask = $activeSummaryTask ?? null;
+            $todayTotal = max(0, (int) ($recordedTotalSeconds ?? 0));
             @endphp
 
 
-            <div class="timer-widget" wire:poll.1s>
+            <div class="timer-widget task-widget-compact" wire:poll.1s>
                 <div class="p-6">
                     <h3 class="font-bold text-lg mb-5 text-center text-gray-800 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-clock text-[#00838f]"></i>
@@ -393,7 +396,7 @@
                         $m = floor(($displaySeconds % 3600) / 60);
                         $s = $displaySeconds % 60;
                         @endphp
-                        <span class="block text-6xl font-black text-white tracking-wider text-center num-font" style="font-family: 'Courier New', monospace;">{{ sprintf('%02d:%02d:%02d', $h, $m, $s) }}</span>
+                        <span class="timer-total block text-6xl font-black text-white tracking-wider text-center num-font" style="font-family: 'Courier New', monospace;">{{ sprintf('%02d:%02d:%02d', $h, $m, $s) }}</span>
                     </div>
 
                     <p class="text-center text-base text-gray-500 mb-5">
@@ -406,7 +409,7 @@
                         <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
                         <span class="text-sm text-emerald-700 font-bold">{{ __('tasks.timer_running') }}</span>
                     </div>
-                    <button wire:click="pauseTimer" class="w-full py-3 bg-red-500 hover:bg-red-600 rounded-xl font-bold text-white text-sm shadow-lg transition">
+                    <button wire:click="pauseTaskById({{ $activeTask->id }})" class="w-full py-3 bg-red-500 hover:bg-red-600 rounded-xl font-bold text-white text-sm shadow-lg transition">
                         <i class="fa-solid fa-stop"></i> {{ __('tasks.stop_work') }}
                     </button>
                     <p class="text-center text-xs text-gray-500 mt-3 bg-gray-50 py-2.5 rounded-xl border border-gray-100">
@@ -432,7 +435,7 @@
                 ->get();
             @endphp
 
-            <div class="t-card deadline-shell overflow-hidden">
+            <div class="t-card deadline-shell deadline-widget-compact overflow-hidden">
                 <div class="deadline-header">
                     <div class="relative flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3 min-w-0">
@@ -597,21 +600,21 @@
         $subtaskCompletedCount = count(array_filter($subtasks, fn ($subtask) => $subtask['is_completed']));
         $subtaskCount = count($subtasks);
     @endphp
-    <div class="task-modal-overlay fixed inset-0 z-50 p-3 sm:p-4 lg:p-6" wire:click.self="closeTaskModal">
-        <div class="flex min-h-full items-start justify-center py-2 sm:items-center sm:py-6">
+    <div class="task-modal-overlay fixed inset-0 z-50 p-2 sm:p-3 lg:p-4" wire:click.self="closeTaskModal">
+        <div class="flex min-h-full items-start justify-center py-1 sm:items-center sm:py-3">
             <div class="task-modal-dialog" wire:key="task-modal-redesign-{{ $selectedTask->id }}">
                 <div class="task-modal-header shrink-0">
                     <div class="relative flex items-start justify-between gap-4">
                         <div class="min-w-0">
                             <p class="mb-2 text-sm font-semibold text-white/75">{{ __('tasks.task_details') }}</p>
-                            <h3 class="break-words text-2xl font-bold leading-tight text-white sm:text-3xl">{{ $selectedTask->title }}</h3>
+                            <h3 class="break-words text-xl font-bold leading-tight text-white sm:text-2xl">{{ $selectedTask->title }}</h3>
                         </div>
                         <button wire:click="closeTaskModal" class="task-modal-close" type="button" aria-label="{{ __('tasks.close') }}">
                             <i class="fa-solid fa-times text-lg"></i>
                         </button>
                     </div>
 
-                    <div class="relative mt-4 flex flex-wrap gap-2">
+                    <div class="relative mt-3 flex flex-wrap gap-2">
                         <span class="task-modal-chip">
                             <i class="fa-solid {{ $modalStatusIcon }}"></i>
                             {{ __('tasks.' . $selectedTask->status) }}
@@ -637,9 +640,9 @@
 
                 <div class="task-modal-body nice-scroll">
                     <div class="task-modal-grid">
-                        <div class="space-y-5">
+                        <div class="space-y-4">
                             <div class="task-modal-panel task-modal-panel-soft">
-                                <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+                                <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
                                     <div>
                                         <h4 class="task-modal-section-title">
                                             <i class="fa-regular fa-clock text-[#00838f]"></i>
@@ -648,37 +651,19 @@
                                         <p class="mt-1 text-sm text-slate-500">{{ __('tasks.time_spent') }} / {{ __('tasks.time_remaining') }}</p>
                                     </div>
 
-                                    <div class="rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3 text-center shadow-sm">
+                                    <div class="rounded-2xl border border-teal-100 bg-teal-50 px-3.5 py-2.5 text-center shadow-sm">
                                         <p class="text-xs font-semibold text-slate-500">{{ __('tasks.estimated_hours') }}</p>
-                                        <p class="num-font text-xl font-black text-[#00838f]">{{ str_pad($displayHours, 2, '0', STR_PAD_LEFT) }}:{{ str_pad($displayMinutes, 2, '0', STR_PAD_LEFT) }}</p>
+                                        <p class="num-font text-lg font-black text-[#00838f]">{{ str_pad($displayHours, 2, '0', STR_PAD_LEFT) }}:{{ str_pad($displayMinutes, 2, '0', STR_PAD_LEFT) }}</p>
                                     </div>
                                 </div>
 
-                                <div class="time-adjust-grid mb-5">
-                                    <div class="time-adjust-card">
-                                        <div class="flex items-center justify-between gap-3">
-                                            <span class="text-sm font-semibold text-slate-500">{{ __('tasks.hour') }}</span>
-                                            <i class="fa-regular fa-clock text-[#00838f]"></i>
-                                        </div>
-                                        <div class="mt-4 text-center">
-                                            <span class="time-adjust-value num-font">{{ str_pad($displayHours, 2, '0', STR_PAD_LEFT) }}</span>
-                                        </div>
-                                        <div class="time-adjust-actions">
-                                            <button wire:click="incrementHours" class="time-adjust-btn" @if($timerRunning) disabled @endif type="button" aria-label="{{ __('tasks.hour') }}">
-                                                <i class="fa-solid fa-plus"></i>
-                                            </button>
-                                            <button wire:click="decrementHours" class="time-adjust-btn time-adjust-btn-muted" @if($timerRunning) disabled @endif type="button" aria-label="{{ __('tasks.hour') }}">
-                                                <i class="fa-solid fa-minus"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-
+                                <div class="time-adjust-grid mb-4">
                                     <div class="time-adjust-card">
                                         <div class="flex items-center justify-between gap-3">
                                             <span class="text-sm font-semibold text-slate-500">{{ __('tasks.minute') }}</span>
                                             <i class="fa-regular fa-hourglass-half text-[#00838f]"></i>
                                         </div>
-                                        <div class="mt-4 text-center">
+                                        <div class="mt-3 text-center">
                                             <span class="time-adjust-value num-font">{{ str_pad($displayMinutes, 2, '0', STR_PAD_LEFT) }}</span>
                                         </div>
                                         <div class="time-adjust-actions">
@@ -690,9 +675,27 @@
                                             </button>
                                         </div>
                                     </div>
+
+                                    <div class="time-adjust-card">
+                                        <div class="flex items-center justify-between gap-3">
+                                            <span class="text-sm font-semibold text-slate-500">{{ __('tasks.hour') }}</span>
+                                            <i class="fa-regular fa-clock text-[#00838f]"></i>
+                                        </div>
+                                        <div class="mt-3 text-center">
+                                            <span class="time-adjust-value num-font">{{ str_pad($displayHours, 2, '0', STR_PAD_LEFT) }}</span>
+                                        </div>
+                                        <div class="time-adjust-actions">
+                                            <button wire:click="incrementHours" class="time-adjust-btn" @if($timerRunning) disabled @endif type="button" aria-label="{{ __('tasks.hour') }}">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </button>
+                                            <button wire:click="decrementHours" class="time-adjust-btn time-adjust-btn-muted" @if($timerRunning) disabled @endif type="button" aria-label="{{ __('tasks.hour') }}">
+                                                <i class="fa-solid fa-minus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="task-modal-stat-grid mb-5">
+                                <div class="task-modal-stat-grid mb-4">
                                     <div class="task-modal-stat">
                                         <span class="task-modal-stat-label">{{ __('tasks.estimated_hours') }}</span>
                                         <span class="task-modal-stat-value num-font">{{ sprintf('%02d:%02d:%02d', floor($estimatedSeconds / 3600), floor(($estimatedSeconds % 3600) / 60), $estimatedSeconds % 60) }}</span>
@@ -710,7 +713,7 @@
                                 </div>
 
                                 @if($timerRunning)
-                                <div wire:poll.1s="updateTimerDisplay" class="mb-5">
+                                <div wire:poll.1s="updateTimerDisplay" class="mb-4">
                                     @if($timeExceeded)
                                     <div class="task-modal-subcard border border-red-200 bg-red-50/95">
                                         <div class="mb-3 flex items-center justify-between gap-3">
@@ -749,7 +752,7 @@
                                         </div>
                                         <div class="text-center">
                                             <p class="mb-2 text-xs font-semibold text-slate-500">{{ __('tasks.time_remaining') }}</p>
-                                            <div class="num-font text-4xl font-black {{ $remainingSeconds < 600 ? 'text-red-500 animate-pulse' : 'text-[#00838f]' }}">
+                                            <div class="num-font text-3xl font-black sm:text-[2.5rem] {{ $remainingSeconds < 600 ? 'text-red-500 animate-pulse' : 'text-[#00838f]' }}">
                                                 {{ sprintf('%02d:%02d:%02d', floor($remainingSeconds / 3600), floor(($remainingSeconds % 3600) / 60), $remainingSeconds % 60) }}
                                             </div>
                                             @if($remainingSeconds < 600 && $remainingSeconds > 0)
@@ -763,7 +766,7 @@
                                     @endif
                                 </div>
                                 @elseif($spentSeconds > 0 && $estimatedSeconds > 0)
-                                <div class="task-modal-subcard mb-5 border border-yellow-200 bg-yellow-50/90">
+                                <div class="task-modal-subcard mb-4 border border-yellow-200 bg-yellow-50/90">
                                     <div class="mb-3 flex items-center justify-between gap-3">
                                         <div class="flex items-center gap-2 text-yellow-700">
                                             <i class="fa-solid fa-circle-pause"></i>
@@ -783,7 +786,7 @@
                                     </div>
                                 </div>
                                 @else
-                                <div class="task-modal-subcard mb-5 text-center">
+                                <div class="task-modal-subcard mb-4 text-center">
                                     <p class="text-sm font-semibold text-slate-600">
                                         <i class="fa-solid fa-circle-info text-blue-500"></i>
                                         {{ __('tasks.estimation_required') }}
@@ -791,14 +794,14 @@
                                 </div>
                                 @endif
 
-                                <div class="space-y-3">
+                                <div class="space-y-2.5">
                                     @if($timerRunning)
-                                    <button wire:click="pauseTimer" class="w-full rounded-2xl bg-yellow-500 px-4 py-3 font-semibold text-white transition shadow-lg hover:bg-yellow-600" type="button">
+                                    <button wire:click="pauseTimer" class="w-full rounded-2xl bg-yellow-500 px-4 py-2.5 font-semibold text-white transition shadow-lg hover:bg-yellow-600" type="button">
                                         <i class="fa-solid fa-pause"></i>
                                         {{ __('tasks.pause_timer') }}
                                     </button>
                                     @else
-                                    <button wire:click="startTimer" class="w-full rounded-2xl {{ $hasSpentTime ? 'bg-blue-500 hover:bg-blue-600' : 'bg-green-500 hover:bg-green-600' }} px-4 py-3 font-semibold text-white transition shadow-lg" type="button"
+                                    <button wire:click="startTimer" class="w-full rounded-2xl {{ $hasSpentTime ? 'bg-blue-500 hover:bg-blue-600' : 'bg-green-500 hover:bg-green-600' }} px-4 py-2.5 font-semibold text-white transition shadow-lg" type="button"
                                         @if(!$taskEstimatedHours || $taskEstimatedHours <= 0) disabled style="opacity: 0.5; cursor: not-allowed;" @endif>
                                         <i class="fa-solid fa-play"></i>
                                         {{ $hasSpentTime ? __('tasks.resume_timer') : __('tasks.start_timer') }}
@@ -815,21 +818,21 @@
                             </div>
                         </div>
 
-                        <div class="space-y-5">
+                        <div class="space-y-4">
                             <div class="task-modal-panel">
-                                <div class="mb-4 flex items-center justify-between gap-3">
+                                <div class="mb-3 flex items-center justify-between gap-3">
                                     <h4 class="task-modal-section-title">
                                         <i class="fa-regular fa-file-lines text-[#00838f]"></i>
                                         {{ __('tasks.description') }}
                                     </h4>
                                 </div>
                                 <div class="task-modal-subcard">
-                                    <p class="break-words text-sm leading-8 text-slate-600">{{ $selectedTask->description ?: '-' }}</p>
+                                    <p class="break-words text-sm leading-7 text-slate-600">{{ $selectedTask->description ?: '-' }}</p>
                                 </div>
                             </div>
 
                             <div class="task-modal-panel">
-                                <div class="mb-4 flex items-center justify-between gap-3">
+                                <div class="mb-3 flex items-center justify-between gap-3">
                                     <h4 class="task-modal-section-title">
                                         <i class="fa-solid fa-list-check text-[#00838f]"></i>
                                         {{ __('tasks.subtasks') }}
@@ -840,14 +843,14 @@
                                 </div>
 
                                 @if($subtaskCount > 0)
-                                <div class="mb-4 h-2.5 w-full rounded-full bg-slate-200">
+                                <div class="mb-3 h-2.5 w-full rounded-full bg-slate-200">
                                     <div class="h-2.5 rounded-full bg-[#00838f] transition-all duration-300" style="width: {{ $taskProgress }}%"></div>
                                 </div>
                                 @endif
 
-                                <div class="modal-subtask-list nice-scroll space-y-2.5 mb-4">
+                                <div class="modal-subtask-list nice-scroll space-y-2 mb-3">
                                     @forelse($subtasks as $subtask)
-                                    <div class="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-teal-200 hover:shadow-sm">
+                                    <div class="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-teal-200 hover:shadow-sm">
                                         <button wire:click="toggleSubtask({{ $subtask['id'] }})" type="button"
                                             class="flex h-5 w-5 items-center justify-center rounded border-2 transition {{ $subtask['is_completed'] ? 'border-green-500 bg-green-500 text-white' : 'border-gray-300 hover:border-[#00838f]' }}">
                                             @if($subtask['is_completed'])
@@ -871,20 +874,20 @@
                                 </div>
 
                                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-                                    <input type="text"
-                                        wire:model="newSubtaskTitle"
-                                        wire:keydown.enter="addSubtask"
-                                        placeholder="{{ __('tasks.subtask_title') }}"
-                                        class="h-12 rounded-2xl border border-slate-300 px-4 text-sm focus:border-[#00838f] focus:ring focus:ring-teal-200">
+                                        <input type="text"
+                                            wire:model="newSubtaskTitle"
+                                            wire:keydown.enter="addSubtask"
+                                            placeholder="{{ __('tasks.subtask_title') }}"
+                                            class="h-10 rounded-2xl border border-slate-300 px-4 text-sm focus:border-[#00838f] focus:ring focus:ring-teal-200">
                                     <button wire:click="addSubtask" type="button"
-                                        class="inline-flex h-12 items-center justify-center rounded-2xl bg-[#00838f] px-4 text-sm font-bold text-white transition hover:bg-[#006064]">
+                                        class="inline-flex h-10 items-center justify-center rounded-2xl bg-[#00838f] px-4 text-sm font-bold text-white transition hover:bg-[#006064]">
                                         <i class="fa-solid fa-plus"></i>
                                     </button>
                                 </div>
                             </div>
 
                             <div class="task-modal-panel">
-                                <div class="mb-4 flex items-center justify-between gap-3">
+                                <div class="mb-3 flex items-center justify-between gap-3">
                                     <h4 class="task-modal-section-title">
                                         <i class="fa-solid fa-pen-to-square text-[#00838f]"></i>
                                         {{ __('tasks.update_status') }}
@@ -895,7 +898,7 @@
                                 <label class="mb-2 block text-sm font-bold text-gray-700">
                                     {{ __('tasks.status') }} <span class="text-red-500">*</span>
                                 </label>
-                                <select wire:model="taskStatus" class="mb-3 h-12 w-full rounded-2xl border-2 border-slate-200 px-4 text-sm font-semibold text-slate-700 focus:border-[#00838f] focus:ring focus:ring-teal-200" required>
+                                <select wire:model="taskStatus" class="mb-3 h-10 w-full rounded-2xl border-2 border-slate-200 px-4 text-sm font-semibold text-slate-700 focus:border-[#00838f] focus:ring focus:ring-teal-200" required>
                                     <option value="">-- {{ __('tasks.choose_task_status') }} --</option>
                                     <option value="todo">{{ __('tasks.todo') }}</option>
                                     <option value="in_progress">{{ __('tasks.in_progress') }}</option>
@@ -914,16 +917,16 @@
                                     <span>{{ __('tasks.progress') }}</span>
                                     <span class="num-font font-bold text-[#00838f]">{{ $taskProgress }}%</span>
                                 </div>
-                                <div class="mb-4 h-2.5 w-full rounded-full bg-slate-200">
+                                <div class="mb-3 h-2.5 w-full rounded-full bg-slate-200">
                                     <div class="h-2.5 rounded-full bg-[#00838f] transition-all duration-300" style="width: {{ $taskProgress }}%"></div>
                                 </div>
-                                <p class="mb-4 text-xs text-slate-400">
+                                <p class="mb-3 text-xs text-slate-400">
                                     <i class="fa-solid fa-info-circle"></i>
                                     {{ __('tasks.progress_auto_calculated') }}
                                 </p>
 
                                 <button wire:click="updateTaskStatus" type="button"
-                                    class="w-full rounded-2xl bg-[#00838f] px-4 py-3 font-bold text-white transition hover:bg-[#006064]"
+                                    class="w-full rounded-2xl bg-[#00838f] px-4 py-2.5 font-bold text-white transition hover:bg-[#006064]"
                                     @if(!$taskStatus) disabled style="opacity: 0.5; cursor: not-allowed;" @endif>
                                     <i class="fa-solid fa-save"></i>
                                     {{ __('tasks.update_status') }}

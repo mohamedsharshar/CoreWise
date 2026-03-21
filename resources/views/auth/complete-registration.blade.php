@@ -174,7 +174,7 @@
                 <!-- Terms Text -->
                 <div class="text-center text-xs text-gray-500 mb-2">
                     {{ __('auth.terms_agreement') }}
-                    <a href="#" class="text-[#0d7e8c] font-bold underline decoration-dotted">{{ __('auth.terms_of_service') }}</a>
+                    <a href="{{ route('terms') }}" class="text-[#0d7e8c] font-bold underline decoration-dotted">{{ __('auth.terms_of_service') }}</a>
                 </div>
             </form>
         </div>

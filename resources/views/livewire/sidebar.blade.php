@@ -234,7 +234,7 @@
 
             {{-- Reports - Only for HR --}}
             @can('view-reports')
-            <a href="#" class="sidebar-item-text" title="{{ __('dashboard.reports') }}">
+            <a href="{{ route('dashboard.reports') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.reports') ? 'active' : '' }}" title="{{ __('dashboard.reports') }}">
                 <i class="fa-solid fa-chart-pie text-lg"></i>
                 <span>{{ __('dashboard.reports') }}</span>
             </a>
@@ -243,7 +243,7 @@
 
         <!-- Bottom Actions -->
         <div class="dashboard-sidebar-footer mt-auto flex flex-col gap-2 pt-4">
-            <a href="#" class="sidebar-item-text" title="{{ __('dashboard.help') }}">
+            <a href="{{ route('help') }}" class="sidebar-item-text {{ request()->routeIs('help') ? 'active' : '' }}" title="{{ __('dashboard.help') }}">
                 <i class="fa-regular fa-circle-question text-lg"></i>
                 <span>{{ __('dashboard.help') }}</span>
             </a>

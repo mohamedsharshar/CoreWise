@@ -9,6 +9,7 @@ use App\Http\Controllers\DocumentFolderController;
 use App\Http\Controllers\OcrController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\HrDashboardController;
+use App\Http\Controllers\PortalPageController;
 use App\Http\Controllers\SitemapController;
 
 // Sitemap
@@ -79,6 +80,12 @@ Route::get('/careers/thank-you', [\App\Http\Controllers\PublicJobApplicationCont
 Route::get('/pricing', function () {
     return view('public.pricing');
 })->name('pricing');
+
+// Shared pages
+Route::get('/help', [PortalPageController::class, 'help'])->name('help');
+Route::get('/terms', [PortalPageController::class, 'terms'])->name('terms');
+Route::get('/privacy', [PortalPageController::class, 'privacy'])->name('privacy');
+Route::get('/security', [PortalPageController::class, 'security'])->name('security');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
@@ -283,6 +290,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Settings
         Route::view('/settings', 'settings.index')->name('dashboard.settings');
+
+        // Reports
+        Route::get('/reports', [PortalPageController::class, 'reports'])
+            ->middleware('can:view-reports')
+            ->name('dashboard.reports');
 
         // File Manager
         Route::get('/file-manager', [DocumentFolderController::class, 'index'])->name('dashboard.file-manager');

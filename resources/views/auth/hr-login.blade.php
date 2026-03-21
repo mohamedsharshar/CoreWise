@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
@@ -123,7 +123,7 @@
 
             <!-- Title -->
             <div class="text-center mb-6">
-                <h1 class="text-2xl font-bold text-[#006064] mb-1">تسجيل دخول الإدارة</h1>
+                <h1 class="text-2xl font-bold text-[#006064] mb-1">طھط³ط¬ظٹظ„ ط¯ط®ظˆظ„ ط§ظ„ط¥ط¯ط§ط±ط©</h1>
                 <p class="text-sm text-[#00838f] font-medium">HR & Admin Portal</p>
             </div>
 
@@ -132,8 +132,8 @@
                 <div class="flex items-start gap-2">
                     <i class="fa-solid fa-triangle-exclamation text-[#00838f] mt-1"></i>
                     <div class="text-xs text-[#006064]">
-                        <p class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation ml-1"></i> ����� ����</p>
-                        <p>جميع محاولات الدخول يتم تسجيلها ومراقبتها. الوصول غير المصرح به يعتبر انتهاكاً أمنياً.</p>
+                        <p class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation ml-1"></i> تحذير أمني</p>
+                        <p>ط¬ظ…ظٹط¹ ظ…ط­ط§ظˆظ„ط§طھ ط§ظ„ط¯ط®ظˆظ„ ظٹطھظ… طھط³ط¬ظٹظ„ظ‡ط§ ظˆظ…ط±ط§ظ‚ط¨طھظ‡ط§. ط§ظ„ظˆطµظˆظ„ ط؛ظٹط± ط§ظ„ظ…طµط±ط­ ط¨ظ‡ ظٹط¹طھط¨ط± ط§ظ†طھظ‡ط§ظƒط§ظ‹ ط£ظ…ظ†ظٹط§ظ‹.</p>
                     </div>
                 </div>
             </div>
@@ -168,7 +168,7 @@
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-semibold text-[#00695c] mb-1">
                         <i class="fa-regular fa-envelope {{ app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1' }}"></i>
-                        البريد الإلكتروني
+                        ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ
                     </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3' }} flex items-center pointer-events-none">
@@ -193,7 +193,7 @@
                 <div class="mb-2">
                     <label for="password" class="block text-sm font-semibold text-[#00695c] mb-1">
                         <i class="fa-solid fa-lock {{ app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1' }}"></i>
-                        كلمة المرور
+                        ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط±
                     </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3' }} flex items-center pointer-events-none">
@@ -204,7 +204,7 @@
                             id="password"
                             name="password"
                             class="input-field block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-10' : 'pl-10 pr-10' }} py-2.5 rounded-lg focus:outline-none transition text-sm"
-                            placeholder="••••••••"
+                            placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                             required>
                         <!-- Eye Toggle -->
                         <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'left-0 pl-3' : 'right-0 pr-3' }} flex items-center cursor-pointer" onclick="togglePassword()">
@@ -219,7 +219,7 @@
                 <!-- Remember Me -->
                 <div class="flex items-center mb-6">
                     <input type="checkbox" name="remember" id="remember" class="rounded border-gray-300 text-[#0d7e8c] focus:ring-[#0d7e8c]">
-                    <label for="remember" class="{{ app()->getLocale() == 'ar' ? 'mr-2' : 'ml-2' }} text-sm text-gray-600">تذكرني</label>
+                    <label for="remember" class="{{ app()->getLocale() == 'ar' ? 'mr-2' : 'ml-2' }} text-sm text-gray-600">طھط°ظƒط±ظ†ظٹ</label>
                 </div>
 
                 <!-- Submit Button -->
@@ -227,7 +227,7 @@
                     type="submit"
                     class="btn-hr w-full text-white font-bold py-3 px-4 rounded-lg transition duration-200 ease-in-out mb-4">
                     <i class="fa-solid fa-right-to-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                    تسجيل الدخول
+                    طھط³ط¬ظٹظ„ ط§ظ„ط¯ط®ظˆظ„
                 </button>
             </form>
 
@@ -251,11 +251,11 @@
         <div class="bg-[#e0f2f1] border-t border-gray-200 px-6 py-3 rounded-b-[30px] flex flex-wrap justify-between items-center text-xs text-gray-500">
             <!-- Left Links -->
             <div class="flex gap-3 mb-2 sm:mb-0">
-                <a href="#" class="hover:text-[#0d7e8c]">الشروط</a>
-                <span>•</span>
-                <a href="#" class="hover:text-[#0d7e8c]">الخصوصية</a>
-                <span>•</span>
-                <a href="#" class="hover:text-[#0d7e8c]">المساعدة</a>
+                <a href="{{ route('terms') }}" class="hover:text-[#0d7e8c]">ط§ظ„ط´ط±ظˆط·</a>
+                <span>â€¢</span>
+                <a href="{{ route('privacy') }}" class="hover:text-[#0d7e8c]">ط§ظ„ط®طµظˆطµظٹط©</a>
+                <span>â€¢</span>
+                <a href="{{ route('help') }}" class="hover:text-[#0d7e8c]">ط§ظ„ظ…ط³ط§ط¹ط¯ط©</a>
             </div>
 
             <!-- Right Controls -->
@@ -264,9 +264,9 @@
                 <div class="flex items-center gap-1 cursor-pointer hover:text-[#0d7e8c]">
                     <i class="fa-solid fa-globe"></i>
                     <select onchange="window.location.href='/locale/' + this.value" class="bg-transparent border-none text-xs cursor-pointer focus:outline-none">
-                        <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>العربية</option>
+                        <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>ط§ظ„ط¹ط±ط¨ظٹط©</option>
                         <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
-                        <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
+                        <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Franأ§ais</option>
                     </select>
                 </div>
             </div>
@@ -274,7 +274,7 @@
 
         <!-- Copyright Footer -->
         <div class="bg-[#e0f2f1] text-[9px] text-center text-gray-400 pb-2 rounded-b-[30px]">
-            © 2026 HR Genie. All rights reserved.
+            آ© 2026 HR Genie. All rights reserved.
         </div>
     </div>
 
@@ -297,4 +297,5 @@
 
 </body>
 </html>
+
 

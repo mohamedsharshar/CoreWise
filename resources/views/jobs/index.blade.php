@@ -10,6 +10,40 @@
         width: 100%;
     }
 
+    .task-dashboard-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        align-items: stretch;
+    }
+
+    .task-main-column,
+    .task-side-column {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .task-side-column {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    @media (min-width: 1280px) {
+        .task-side-column {
+            display: grid;
+            grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+    }
+
+    @media (min-width: 1536px) {
+        .task-side-column {
+            grid-template-columns: minmax(0, 23.5rem) minmax(0, 1fr);
+        }
+    }
+
     /* ===== Stat Cards ===== */
     .t-stat {
         background: #fff;
@@ -145,11 +179,34 @@
         overflow: hidden;
     }
 
+    .task-widget-compact>div {
+        padding: 18px;
+    }
+
+    .task-widget-compact h3 {
+        margin-bottom: 14px;
+        font-size: 1rem;
+    }
+
     .timer-display {
         background: linear-gradient(135deg, #00838f 0%, #006064 100%);
         border-radius: 14px;
         padding: 24px;
         margin: 20px;
+    }
+
+    .task-widget-compact .timer-display {
+        margin: 0 0 12px;
+        padding: 18px 16px;
+        border-radius: 16px;
+    }
+
+    .timer-total {
+        font-size: clamp(2.6rem, 4vw, 4.2rem);
+    }
+
+    .task-widget-compact .timer-total {
+        font-size: clamp(2.2rem, 2.8vw, 3.1rem);
     }
 
     /* ===== Deadline Card ===== */
@@ -211,6 +268,32 @@
         gap: 14px;
     }
 
+    .deadline-widget-compact .deadline-header {
+        padding: 18px;
+    }
+
+    .deadline-widget-compact .deadline-header h3 {
+        font-size: 1rem;
+    }
+
+    .deadline-widget-compact .deadline-header p {
+        font-size: 0.78rem;
+    }
+
+    .deadline-widget-compact .deadline-count {
+        min-width: 38px;
+        height: 38px;
+        padding: 0 10px;
+        border-radius: 12px;
+    }
+
+    .deadline-widget-compact .deadline-list {
+        padding: 14px;
+        gap: 12px;
+        max-height: 36rem;
+        overflow-y: auto;
+    }
+
     .deadline-item {
         position: relative;
         display: flex;
@@ -226,8 +309,18 @@
         transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
+    .deadline-widget-compact .deadline-item {
+        min-height: 98px;
+        padding: 14px 12px 14px 16px;
+        gap: 12px;
+    }
+
     [dir="rtl"] .deadline-item {
         padding: 18px 20px 18px 16px;
+    }
+
+    [dir="rtl"] .deadline-widget-compact .deadline-item {
+        padding: 14px 16px 14px 12px;
     }
 
     .deadline-item::before {
@@ -291,6 +384,13 @@
         box-shadow: 0 14px 28px rgba(15, 118, 110, 0.22);
     }
 
+    .deadline-widget-compact .deadline-date-box {
+        width: 66px;
+        min-width: 66px;
+        height: 66px;
+        border-radius: 18px;
+    }
+
     .deadline-overdue .deadline-date-box {
         background: linear-gradient(135deg, #ef4444, #dc2626);
         box-shadow: 0 14px 28px rgba(239, 68, 68, 0.22);
@@ -318,6 +418,14 @@
         font-weight: 900;
     }
 
+    .deadline-widget-compact .deadline-date-month {
+        font-size: 0.7rem;
+    }
+
+    .deadline-widget-compact .deadline-date-day {
+        font-size: 1.55rem;
+    }
+
     .deadline-body {
         flex: 1;
         min-width: 0;
@@ -343,6 +451,10 @@
         -webkit-line-clamp: 2;
     }
 
+    .deadline-widget-compact .deadline-title {
+        font-size: 0.95rem;
+    }
+
     .deadline-subtitle {
         display: flex;
         align-items: center;
@@ -351,6 +463,11 @@
         font-size: 0.82rem;
         font-weight: 600;
         margin-bottom: 10px;
+    }
+
+    .deadline-widget-compact .deadline-subtitle {
+        font-size: 0.76rem;
+        margin-bottom: 8px;
     }
 
     .deadline-meta {
@@ -369,6 +486,11 @@
         font-weight: 800;
         line-height: 1;
         white-space: nowrap;
+    }
+
+    .deadline-widget-compact .deadline-pill {
+        padding: 6px 9px;
+        font-size: 0.67rem;
     }
 
     .deadline-pill-overdue {
@@ -434,6 +556,11 @@
         transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
     }
 
+    .deadline-widget-compact .deadline-arrow {
+        width: 34px;
+        height: 34px;
+    }
+
     .deadline-item:hover .deadline-arrow {
         background: #0f766e;
         color: #fff;
@@ -459,6 +586,10 @@
 
         .deadline-item {
             min-height: 100px;
+        }
+
+        .deadline-widget-compact .deadline-list {
+            max-height: none;
         }
     }
 
@@ -506,13 +637,13 @@
     }
 
     .task-modal-dialog {
-        width: min(100%, 1120px);
-        max-height: calc(100dvh - 1rem);
+        width: min(100%, 1060px);
+        max-height: calc(100dvh - 0.5rem);
         min-height: 0;
         margin: auto;
         background: #fff;
         border: 1px solid rgba(226, 232, 240, 0.95);
-        border-radius: 28px;
+        border-radius: 24px;
         box-shadow: 0 30px 70px rgba(15, 23, 42, 0.22);
         overflow: hidden;
         display: flex;
@@ -521,7 +652,7 @@
 
     .task-modal-header {
         background: linear-gradient(135deg, #0d8ea0 0%, #0a6b78 55%, #085662 100%);
-        padding: 22px 24px 20px;
+        padding: 18px 20px 16px;
         position: relative;
         overflow: hidden;
     }
@@ -536,23 +667,23 @@
     }
 
     .task-modal-header::before {
-        width: 180px;
-        height: 180px;
-        top: -90px;
-        right: -44px;
+        width: 150px;
+        height: 150px;
+        top: -78px;
+        right: -36px;
     }
 
     .task-modal-header::after {
-        width: 120px;
-        height: 120px;
-        bottom: -56px;
-        left: 28px;
+        width: 96px;
+        height: 96px;
+        bottom: -46px;
+        left: 22px;
     }
 
     .task-modal-close {
-        width: 44px;
-        height: 44px;
-        border-radius: 16px;
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
         background: rgba(255, 255, 255, 0.14);
         border: 1px solid rgba(255, 255, 255, 0.2);
         display: inline-flex;
@@ -572,12 +703,12 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        padding: 8px 12px;
+        padding: 7px 11px;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.14);
         border: 1px solid rgba(255, 255, 255, 0.18);
         color: #fff;
-        font-size: 0.78rem;
+        font-size: 0.74rem;
         font-weight: 700;
         line-height: 1;
         white-space: nowrap;
@@ -590,20 +721,20 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         background: linear-gradient(180deg, #f8fbfc 0%, #ffffff 16%);
-        padding: 20px;
+        padding: 16px;
     }
 
     .task-modal-grid {
         display: grid;
-        gap: 20px;
+        gap: 16px;
         align-items: start;
     }
 
     .task-modal-panel {
         background: #fff;
         border: 1px solid #e6eef2;
-        border-radius: 24px;
-        padding: 20px;
+        border-radius: 20px;
+        padding: 16px;
         box-shadow: 0 14px 28px rgba(15, 23, 42, 0.04);
     }
 
@@ -614,8 +745,8 @@
     .task-modal-subcard {
         background: #f8fbfc;
         border: 1px solid #e7eff2;
-        border-radius: 20px;
-        padding: 16px;
+        border-radius: 18px;
+        padding: 14px;
     }
 
     .task-modal-section-title {
@@ -623,7 +754,7 @@
         align-items: center;
         gap: 10px;
         color: #0f172a;
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-weight: 800;
         line-height: 1.4;
     }
@@ -631,14 +762,14 @@
     .task-modal-stat-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
+        gap: 10px;
     }
 
     .task-modal-stat {
         border: 1px solid #e7eff2;
-        border-radius: 18px;
+        border-radius: 16px;
         background: #fff;
-        padding: 14px;
+        padding: 12px;
     }
 
     .task-modal-stat-label {
@@ -651,7 +782,7 @@
 
     .task-modal-stat-value {
         color: #0f172a;
-        font-size: 1.05rem;
+        font-size: 1rem;
         font-weight: 900;
         line-height: 1.25;
     }
@@ -659,14 +790,14 @@
     .time-adjust-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
+        gap: 12px;
     }
 
     .time-adjust-card {
         background: #f8fbfc;
         border: 1px solid #e7eff2;
-        border-radius: 22px;
-        padding: 16px 14px;
+        border-radius: 18px;
+        padding: 12px;
     }
 
     .time-adjust-actions {
@@ -674,20 +805,20 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        margin-top: 14px;
+        margin-top: 10px;
     }
 
     .time-adjust-btn {
-        width: 44px;
-        height: 44px;
-        border-radius: 16px;
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         border: 0;
         background: linear-gradient(135deg, #0d8ea0 0%, #0a6b78 100%);
         color: #fff;
-        font-size: 1.25rem;
+        font-size: 1.1rem;
         font-weight: 800;
         line-height: 1;
         box-shadow: 0 10px 18px rgba(13, 142, 160, 0.18);
@@ -715,14 +846,14 @@
 
     .time-adjust-value {
         color: #0d8ea0;
-        font-size: 2.45rem;
+        font-size: 2rem;
         font-weight: 900;
         line-height: 1;
         letter-spacing: -0.04em;
     }
 
     .modal-subtask-list {
-        max-height: 18rem;
+        max-height: 12rem;
         overflow-y: auto;
     }
 
@@ -734,25 +865,25 @@
 
     @media (max-width: 767px) {
         .task-modal-dialog {
-            max-height: calc(100dvh - 0.5rem);
+            max-height: calc(100dvh - 0.35rem);
             border-radius: 22px;
         }
 
         .task-modal-header {
-            padding: 18px 18px 16px;
+            padding: 16px 16px 14px;
         }
 
         .task-modal-body {
-            padding: 14px;
+            padding: 12px;
         }
 
         .task-modal-panel {
-            padding: 16px;
+            padding: 14px;
             border-radius: 20px;
         }
 
         .task-modal-subcard {
-            padding: 14px;
+            padding: 12px;
             border-radius: 18px;
         }
 
@@ -762,15 +893,15 @@
         }
 
         .time-adjust-card {
-            padding: 14px 12px;
+            padding: 12px;
         }
 
         .time-adjust-value {
-            font-size: 2rem;
+            font-size: 1.8rem;
         }
 
         .modal-subtask-list {
-            max-height: 13rem;
+            max-height: 10rem;
         }
     }
 

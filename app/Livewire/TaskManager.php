@@ -241,6 +241,33 @@ class TaskManager extends Component
         $this->dispatch('refreshTasks');
     }
 
+    public function pauseTaskById($taskId)
+    {
+        $task = Task::findOrFail($taskId);
+        $user = Auth::user();
+
+        if (!$user->hasRole('hr') && $task->assigned_to !== $user->id) {
+            return;
+        }
+
+        if (!$task->timer_running) {
+            return;
+        }
+
+        $task->pauseTimer();
+        $task->refresh();
+
+        if ($this->selectedTask && $this->selectedTask->id === $task->id) {
+            $this->selectedTask = $task;
+            $this->timerRunning = false;
+            $this->timerSeconds = intval($task->total_time_seconds);
+            $this->actualHours = $task->actual_hours;
+        }
+
+        session()->flash('success', __('tasks.timer_paused'));
+        $this->dispatch('refreshTasks');
+    }
+
     public function updateTimerDisplay()
     {
         if ($this->selectedTask) {
@@ -795,6 +822,52 @@ class TaskManager extends Component
         $this->resetPage();
     }
 
+    public function updatingFilterStatus()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingFilterPriority()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSearchTerm()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedPerPage($value)
+    {
+        $this->perPage = max(1, (int) $value);
+        $this->resetPage();
+    }
+
+    private function makeTaskScope(bool $isHR, int $userId)
+    {
+        return $isHR
+            ? Task::query()
+            : Task::query()->assignedToUser($userId);
+    }
+
+    private function calculateRecordedSummarySeconds($tasks): int
+    {
+        return (int) $tasks->sum(function ($task) {
+            $recordedSeconds = max(0, (int) ($task->total_time_seconds ?? 0));
+            $estimatedSeconds = max(0, (int) round(((float) ($task->estimated_hours ?? 0)) * 3600));
+
+            if ($task->status === 'done') {
+                $recordedSeconds = max($recordedSeconds, $estimatedSeconds);
+            }
+
+            if ($task->timer_running && $task->timer_started_at) {
+                $recordedSeconds += abs((int) now()->diffInSeconds($task->timer_started_at));
+            }
+
+            return $recordedSeconds;
+        });
+    }
+
     public function render()
     {
         $user = Auth::user();
@@ -803,12 +876,8 @@ class TaskManager extends Component
         $isHR = $user->hasRole('hr');
 
         // Build base query - HR sees all tasks, others see only their assigned tasks
-        if ($isHR) {
-            $baseQuery = Task::with(['assignedBy', 'assignedTo', 'subtasks']);
-        } else {
-            $baseQuery = Task::with(['assignedBy', 'subtasks'])
-                ->assignedToUser($user->id);
-        }
+        $baseQuery = $this->makeTaskScope($isHR, $user->id)
+            ->with($isHR ? ['assignedBy', 'assignedTo', 'subtasks'] : ['assignedBy', 'subtasks']);
 
         // Apply priority filter
         if ($this->filterPriority !== 'all') {
@@ -843,6 +912,13 @@ class TaskManager extends Component
             $task->autoStopTimerIfNeeded();
         }
 
+        $summaryTasks = $this->makeTaskScope($isHR, $user->id)
+            ->select(['id', 'title', 'status', 'assigned_to', 'estimated_hours', 'total_time_seconds', 'timer_running', 'timer_started_at'])
+            ->get();
+
+        $activeSummaryTask = $summaryTasks->firstWhere('timer_running', true);
+        $recordedTotalSeconds = $this->calculateRecordedSummarySeconds($summaryTasks);
+
         // Get stats - HR sees all tasks stats, others see only their tasks
         if ($isHR) {
             $stats = [
@@ -868,6 +944,8 @@ class TaskManager extends Component
             'tasks' => $tasks,
             'stats' => $stats,
             'isHR' => $isHR,
+            'activeSummaryTask' => $activeSummaryTask,
+            'recordedTotalSeconds' => $recordedTotalSeconds,
         ]);
     }
 }

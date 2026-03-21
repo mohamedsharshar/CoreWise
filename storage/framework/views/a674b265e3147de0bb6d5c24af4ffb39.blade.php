@@ -1,1 +1,0 @@
-task-modal-redesign-{{ $selectedTask->id }}

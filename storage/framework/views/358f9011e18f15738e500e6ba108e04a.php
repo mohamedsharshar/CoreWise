@@ -234,7 +234,7 @@
 
             
             <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('view-reports')): ?>
-            <a href="#" class="sidebar-item-text" title="<?php echo e(__('dashboard.reports')); ?>">
+            <a href="<?php echo e(route('dashboard.reports')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.reports') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.reports')); ?>">
                 <i class="fa-solid fa-chart-pie text-lg"></i>
                 <span><?php echo e(__('dashboard.reports')); ?></span>
             </a>
@@ -243,7 +243,7 @@
 
         <!-- Bottom Actions -->
         <div class="dashboard-sidebar-footer mt-auto flex flex-col gap-2 pt-4">
-            <a href="#" class="sidebar-item-text" title="<?php echo e(__('dashboard.help')); ?>">
+            <a href="<?php echo e(route('help')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('help') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.help')); ?>">
                 <i class="fa-regular fa-circle-question text-lg"></i>
                 <span><?php echo e(__('dashboard.help')); ?></span>
             </a>
