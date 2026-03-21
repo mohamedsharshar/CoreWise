@@ -4,1133 +4,215 @@
 
 @section('content')
 @php
-    $locale = app()->getLocale();
-    $isArabic = $locale === 'ar';
-    $backLabel = $dashboardHomeUrl
-        ? ($isArabic ? 'العودة إلى لوحة التحكم' : 'Back to dashboard')
-        : ($isArabic ? 'العودة إلى الرئيسية' : 'Back to home');
-    $backHref = $dashboardHomeUrl ?: route('home');
+    $isArabic = app()->getLocale() === 'ar';
+    $group = $pageGroup ?? 'solutions';
+    $slug = $pageSlug ?? 'default';
+    $key = $group . ':' . $slug;
 
-    $bullets = collect($page['bullets'] ?? [])->values();
-    $stats = collect($page['stats'] ?? [])->values();
-    $cards = collect($page['cards'] ?? [])->values();
-    $sections = collect($page['sections'] ?? [])->values();
+    $bullets = collect($page['bullets'] ?? [])->filter()->values();
+    $stats = collect($page['stats'] ?? [])->filter()->values();
+    $cards = collect($page['cards'] ?? [])->filter()->values();
+    $sections = collect($page['sections'] ?? [])->filter()->values();
+    $backHref = route('home');
+    $backLabel = $isArabic ? 'العودة إلى الصفحة الرئيسية' : 'Back to home';
 
-    $heroCard = $cards->first();
-    $heroSection = $sections->first();
-
-    $bulletIcons = ['fa-shield-halved', 'fa-bolt', 'fa-chart-line', 'fa-layer-group', 'fa-wand-magic-sparkles'];
+    $bulletIcons = ['fa-shield-halved', 'fa-bolt', 'fa-chart-line', 'fa-layer-group'];
     $cardIcons = ['fa-compass-drafting', 'fa-briefcase', 'fa-chart-column', 'fa-network-wired'];
-    $sectionIcons = ['fa-diagram-project', 'fa-gears', 'fa-road', 'fa-square-poll-vertical'];
+    $stepIcons = ['fa-diagram-project', 'fa-gears', 'fa-road', 'fa-wave-square'];
 
-    $valueTitle = $isArabic ? 'قيمة واضحة وسهلة الالتقاط' : 'Clear value at a glance';
-    $valueBody = $isArabic
-        ? 'صممنا هذه الصفحة لتوضح الفكرة خلال ثوانٍ: ما الذي يقدمه الحل، لماذا هو مهم، وما الخطوة التالية بعد الاطلاع عليه.'
-        : 'This page is structured to explain the offer in seconds: what it does, why it matters, and what comes next.';
-    $sectionsTitle = $isArabic ? 'كيف يظهر هذا الحل داخل العمل اليومي؟' : 'How this solution shows up in daily work';
-    $sectionsBody = $isArabic
-        ? 'بدل الحشو النصي، تم تقسيم الفكرة إلى وحدات قصيرة يمكن قراءتها بسرعة ومشاركتها مع الفريق أو العميل.'
-        : 'Instead of long generic copy, the story is broken into short units that are easy to scan and share.';
-    $ctaEyebrow = $isArabic ? 'الخطوة التالية' : 'Next step';
-    $ctaTitle = $isArabic ? 'جاهزة للمشاركة مع العميل أو الفريق مباشرة' : 'Ready to share with clients or internal teams';
-    $ctaBody = $isArabic
-        ? 'استخدم هذه الصفحة كرابط مباشر في العروض، التعريف بالشركة، أو رسائل المتابعة بدل الإحالة إلى صفحة عامة غير متخصصة.'
-        : 'Use this page as a direct URL in pitches, company overviews, or follow-up messages instead of routing people to a generic page.';
-    $opsLabel = $isArabic ? 'لوحة قيمة تشغيلية' : 'Operational value board';
-    $proofLabel = $isArabic ? 'ما الذي سيفهمه الزائر فورًا؟' : 'What visitors understand instantly';
-    $titleAccent = $isArabic ? 'بشكل أوضح' : 'made clearer';
-    $valueBlocksLabel = $isArabic ? 'محاور القيمة' : 'Value Blocks';
-    $storyLabel = $isArabic ? 'مشهد الاستخدام' : 'Operational Story';
+    $base = [
+        'solutions' => ['layout' => 'solution', 'scene_first' => false, 'p' => '#0891b2', 's' => '#3b82f6', 'a' => '#f59e0b', 'x' => '#1e293b', 'bg' => '#f7fbff', 'img' => asset('images/694146bcb972221e7607484c_ess-desktop-bg.webp'), 'mini' => asset('images/logo.svg'), 'label' => $isArabic ? 'لوحة تشغيل' : 'Operations board', 'accent' => $isArabic ? 'بشكل أوضح' : 'made clearer', 'chips' => $isArabic ? ['منصة موحدة', 'قرار أسرع', 'وضوح يومي'] : ['Unified platform', 'Faster decisions', 'Daily clarity']],
+        'resources' => ['layout' => 'resource', 'scene_first' => true, 'p' => '#2563eb', 's' => '#0891b2', 'a' => '#f59e0b', 'x' => '#102a43', 'bg' => '#f7fbff', 'img' => asset('images/Ai.jpg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'مكتبة مرئية' : 'Visual library', 'accent' => $isArabic ? 'بمسار أوضح' : 'with clearer flow', 'chips' => $isArabic ? ['محتوى', 'أدلة', 'فيديوهات'] : ['Content', 'Guides', 'Videos']],
+        'company' => ['layout' => 'company', 'scene_first' => true, 'p' => '#0f766e', 's' => '#7c3aed', 'a' => '#fb7185', 'x' => '#14213d', 'bg' => '#f8fbff', 'img' => asset('images/Hrgenie.svg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'هوية الشركة' : 'Company identity', 'accent' => $isArabic ? 'بصورة أقرب' : 'in a clearer form', 'chips' => $isArabic ? ['ثقة', 'فريق', 'رسالة'] : ['Trust', 'Team', 'Story']],
+        'markets' => ['layout' => 'market', 'scene_first' => true, 'p' => '#0ea5e9', 's' => '#0f766e', 'a' => '#f97316', 'x' => '#102a43', 'bg' => '#f5fbff', 'img' => asset('images/logo.svg'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'ملف السوق' : 'Market profile', 'accent' => $isArabic ? 'بلغة السوق' : 'for the local market', 'chips' => $isArabic ? ['محلي', 'مرن', 'قابل للمشاركة'] : ['Local', 'Flexible', 'Shareable']],
+        'special' => ['layout' => 'demo', 'scene_first' => false, 'p' => '#0f766e', 's' => '#2563eb', 'a' => '#f59e0b', 'x' => '#0f172a', 'bg' => '#f8fbff', 'img' => asset('images/Ai.jpg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'جلسة توضيحية' : 'Demo session', 'accent' => $isArabic ? 'بجلسة عملية' : 'through a practical session', 'chips' => $isArabic ? ['جلسة', 'سيناريوهات', 'خطوات'] : ['Session', 'Scenarios', 'Next steps']],
+    ];
+
+    $over = [
+        'solutions:payroll' => ['img' => asset('images/logo.png'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'إيقاع الرواتب' : 'Payroll rhythm', 'accent' => $isArabic ? 'بدقة شهرية' : 'with monthly precision', 'chips' => $isArabic ? ['إجمالي', 'صافي', 'اعتماد'] : ['Gross', 'Net', 'Approval']],
+        'solutions:attendance' => ['p' => '#0f766e', 's' => '#0891b2', 'a' => '#f97316', 'img' => asset('images/phone_image.jfif'), 'mini' => asset('images/mobile_img2.png'), 'label' => $isArabic ? 'متابعة الحضور' : 'Attendance tracking', 'accent' => $isArabic ? 'في الوقت الصحيح' : 'at the right moment', 'chips' => $isArabic ? ['ورديات', 'طلبات', 'تنبيهات'] : ['Shifts', 'Requests', 'Alerts']],
+        'solutions:ats' => ['p' => '#2563eb', 's' => '#0f766e', 'a' => '#fb7185', 'x' => '#111827', 'img' => asset('images/Ai.jpg'), 'mini' => asset('images/mobile_img3.png'), 'label' => $isArabic ? 'لوحة التوظيف' : 'Hiring board', 'accent' => $isArabic ? 'من أول فرز' : 'from the first shortlist', 'chips' => $isArabic ? ['مرشحون', 'مقابلات', 'تقييم'] : ['Candidates', 'Interviews', 'Evaluation']],
+        'solutions:mobile' => ['scene_first' => true, 'p' => '#0f766e', 's' => '#14b8a6', 'a' => '#38bdf8', 'img' => asset('images/mobile_img1.png'), 'mini' => asset('images/mobile_img2.png'), 'label' => $isArabic ? 'تجربة الجوال' : 'Mobile experience', 'accent' => $isArabic ? 'من أي مكان' : 'from anywhere', 'chips' => $isArabic ? ['ميدان', 'عن بعد', 'إشعارات'] : ['Field', 'Remote', 'Alerts']],
+        'solutions:performance' => ['p' => '#7c3aed', 's' => '#0f766e', 'a' => '#f59e0b', 'x' => '#1f1147', 'bg' => '#faf7ff', 'img' => asset('images/mobile_img3.png'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'نمو وأداء' : 'Growth and performance', 'accent' => $isArabic ? 'بقراءة أعمق' : 'with deeper insight'],
+        'resources:guides' => ['img' => asset('images/6964fe235af42c01e9c3208f_chat-support.webp'), 'mini' => asset('images/logo.svg'), 'label' => $isArabic ? 'أدلة الاستخدام' : 'Usage guides', 'accent' => $isArabic ? 'بخطوات أوضح' : 'through clearer steps'],
+        'resources:videos' => ['p' => '#1d4ed8', 's' => '#0891b2', 'a' => '#fb7185', 'x' => '#172554', 'img' => asset('images/6964fe2481121e870943486e_average-response.webp'), 'mini' => asset('images/Ai.jpg'), 'label' => $isArabic ? 'شرح مرئي' : 'Visual walkthrough', 'accent' => $isArabic ? 'بشرح أسرع' : 'with faster explanation'],
+        'resources:regulations' => ['img' => asset('images/Barek.svg'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'امتثال محلي' : 'Local compliance', 'accent' => $isArabic ? 'بصياغة محلية' : 'with local framing'],
+        'company:about' => ['img' => asset('images/logo.png'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'عن الشركة' : 'About the company', 'accent' => $isArabic ? 'بهوية أوضح' : 'with a clearer identity'],
+        'company:team' => ['p' => '#7c3aed', 's' => '#0f766e', 'a' => '#38bdf8', 'x' => '#172554', 'img' => asset('images/Hrgenie.svg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'فريق HR Genie' : 'HR Genie team', 'accent' => $isArabic ? 'بفريق حقيقي' : 'through a real team'],
+        'company:contact' => ['img' => asset('images/6964fe235af42c01e9c3208f_chat-support.webp'), 'mini' => asset('images/logo.svg'), 'label' => $isArabic ? 'تواصل مباشر' : 'Direct contact', 'accent' => $isArabic ? 'بدون تعقيد' : 'without friction'],
+        'company:partners' => ['img' => asset('images/Barek.svg'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'شبكة الشركاء' : 'Partner network', 'accent' => $isArabic ? 'بعلاقات تنمو' : 'through growing partnerships'],
+        'markets:mena' => ['img' => asset('images/Hrgenie.svg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'تغطية إقليمية' : 'Regional coverage', 'accent' => $isArabic ? 'للمنطقة كلها' : 'for the whole region'],
+        'markets:egypt' => ['p' => '#c2410c', 's' => '#0f766e', 'a' => '#2563eb', 'x' => '#3f1d0d', 'bg' => '#fffaf5', 'img' => asset('images/menufia.jpg'), 'mini' => asset('images/MNU-removebg-preview.png'), 'label' => $isArabic ? 'السوق المصري' : 'Egypt market', 'accent' => $isArabic ? 'للسوق المصري' : 'for the Egyptian market'],
+        'markets:saudi' => ['p' => '#166534', 's' => '#0f766e', 'a' => '#f59e0b', 'x' => '#0d2b1f', 'bg' => '#f7fcf8', 'accent' => $isArabic ? 'للسوق السعودي' : 'for the Saudi market'],
+        'markets:uae' => ['p' => '#1d4ed8', 's' => '#0f766e', 'a' => '#fb7185', 'x' => '#0e223f', 'accent' => $isArabic ? 'لسوق الإمارات' : 'for the UAE market'],
+        'markets:kuwait' => ['p' => '#0f766e', 's' => '#155e75', 'a' => '#f97316', 'x' => '#11263a', 'accent' => $isArabic ? 'لسوق الكويت' : 'for the Kuwait market'],
+        'markets:iraq' => ['p' => '#9333ea', 's' => '#0f766e', 'a' => '#f59e0b', 'x' => '#2b1452', 'bg' => '#faf7ff', 'accent' => $isArabic ? 'لسوق العراق' : 'for the Iraq market'],
+        'markets:jordan' => ['p' => '#b91c1c', 's' => '#0f766e', 'a' => '#2563eb', 'x' => '#3b1218', 'bg' => '#fff8f8', 'accent' => $isArabic ? 'لسوق الأردن' : 'for the Jordan market'],
+    ];
+
+    $v = array_replace($base[$group] ?? $base['solutions'], $over[$key] ?? []);
+
+    $copy = [
+        'solutions' => [$isArabic ? 'محاور الحل' : 'Solution pillars', $isArabic ? 'كل حل يجب أن يبدو كحل مستقل لا كقالب مكرر' : 'Each solution should feel distinct, not like a repeated shell', $isArabic ? 'هنا تظهر قيمة الحل على شكل بطاقات تشغيلية واضحة بدل إعادة نفس النصوص لكل صفحة.' : 'The value appears here as clear operational cards instead of the same repeated text on every page.', $isArabic ? 'رحلة الاستخدام' : 'Usage journey', $isArabic ? 'كيف يتحول الحل إلى أثر يومي؟' : 'How does the solution become daily impact?', $isArabic ? 'تم ترتيب القصة بخطوات قصيرة ليسهل مسحها بصريًا ومشاركتها مع العميل أو الفريق.' : 'The story is arranged in short steps so it is easier to scan and share with clients or teams.', $isArabic ? 'كل صفحة حل أصبحت أقرب لسياقها الخاص، لا مجرد نسخة أخرى من الصفحة السابقة.' : 'Each solution page now feels closer to its own context, not like a clone of the previous one.'],
+        'resources' => [$isArabic ? 'مكتبة واضحة' : 'Clear library', $isArabic ? 'صفحات الموارد يجب أن تبدو كمكتبة لا كصفحة حلول' : 'Resource pages should feel like a library, not like a solution page', $isArabic ? 'التقسيم هنا أخف وأكثر وضوحًا حتى تصل المعلومة بسرعة ويعرف الزائر أين يذهب بعدها.' : 'This structure is lighter and clearer so people understand the content fast and know where to go next.', $isArabic ? 'كيف تستخدم' : 'How to use it', $isArabic ? 'مناسب للتهيئة والعروض والشرح السريع' : 'Useful for onboarding, demos, and fast explanation', $isArabic ? 'هذه الصفحات مصممة لتكون بوابة معرفة لا مجرد امتداد لنفس شكل الحلول.' : 'These pages are designed as a knowledge gateway, not just an extension of the solution layout.', $isArabic ? 'صفحات الموارد الآن أقرب للمكتبة والمشاركة وأبعد عن التكرار البصري.' : 'Resource pages now feel more like a shareable library and less visually repetitive.'],
+        'company' => [$isArabic ? 'صورة الشركة' : 'Company portrait', $isArabic ? 'صفحات الشركة يجب أن تبني الثقة بطريقتها' : 'Company pages should build trust in their own way', $isArabic ? 'اعتمدنا هنا طابعًا أقرب لهوية الشركة والفريق بدل نفس اللغة البيعية المعتادة.' : 'This layout leans closer to company and team identity instead of the standard sales language.', $isArabic ? 'قصة أوضح' : 'Clearer story', $isArabic ? 'من نحن، وكيف نفكر، ولماذا يهم ذلك؟' : 'Who are we, how do we think, and why does it matter?', $isArabic ? 'هذا التقسيم يجعل صفحات الشركة مختلفة بصريًا عن الحلول والموارد والأسواق.' : 'This structure makes company pages feel visually different from solutions, resources, and markets.', $isArabic ? 'صفحات الشركة صارت تحكي قصة الثقة والهوية بدل إعادة قالب المنتج.' : 'Company pages now tell a story of identity and trust instead of repeating the product shell.'],
+        'markets' => [$isArabic ? 'ملاءمة السوق' : 'Market fit', $isArabic ? 'كل سوق يجب أن يتحدث بلغته الخاصة' : 'Each market should speak in its own tone', $isArabic ? 'ألوان وصور ورسالة الصفحة هنا مرتبطة بالسوق نفسه حتى لا تبدو كل الأسواق نسخة واحدة.' : 'Colors, imagery, and messaging here are tied to the market itself so every market does not look identical.', $isArabic ? 'سياق محلي' : 'Local context', $isArabic ? 'من الرسالة العامة إلى الملاءمة المحلية' : 'From broad positioning to local relevance', $isArabic ? 'هذه الصفحات صارت مناسبة أكثر للعروض المحلية والنقاشات البيعية حسب كل سوق.' : 'These pages are now better suited for local demos and market-specific commercial conversations.', $isArabic ? 'كل سوق الآن أقرب لواجهة تعريف محلية مستقلة لا مجرد نسخة من صفحة أخرى.' : 'Each market now feels closer to a local introduction page, not a duplicate of another one.'],
+        'special' => [$isArabic ? 'أجندة الجلسة' : 'Session agenda', $isArabic ? 'صفحة العرض التوضيحي لها منطق مختلف عن بقية الصفحات' : 'The demo page needs a different logic from the rest', $isArabic ? 'هنا التركيز على الخطوة التالية وما الذي سيحدث في الجلسة بدل تكرار تدفق الصفحات الأخرى.' : 'The focus here is on the next step and what happens in the session instead of repeating the flow of other pages.', $isArabic ? 'ما بعد الديمو' : 'After the demo', $isArabic ? 'ماذا يفهم العميل وماذا بعد ذلك؟' : 'What does the prospect understand and what comes next?', $isArabic ? 'القسم التالي يرتب التوقعات ويجعل اتخاذ القرار أسهل.' : 'The next section sets expectations and makes the next decision easier.', $isArabic ? 'صفحة الديمو الآن تبدو كواجهة قرار مستقلة وليست نسخة من صفحة عامة.' : 'The demo page now feels like its own decision page rather than a copy of a general page.'],
+    ][$group];
+
+    [$tagA, $titleA, $bodyA, $tagB, $titleB, $bodyB, $ctaBody] = $copy;
 @endphp
 
 <style>
-    .mkp-page {
-        position: relative;
-        overflow: hidden;
-        background:
-            radial-gradient(circle at top right, rgba(0, 131, 143, 0.16), transparent 32%),
-            radial-gradient(circle at bottom left, rgba(37, 99, 235, 0.12), transparent 34%),
-            linear-gradient(180deg, #f6fbfd 0%, #ffffff 38%, #f8fbff 100%);
-    }
-
-    .mkp-page::before,
-    .mkp-page::after {
-        content: "";
-        position: absolute;
-        border-radius: 999px;
-        filter: blur(80px);
-        pointer-events: none;
-        opacity: 0.45;
-    }
-
-    .mkp-page::before {
-        top: 80px;
-        right: -90px;
-        width: 320px;
-        height: 320px;
-        background: rgba(0, 131, 143, 0.26);
-    }
-
-    .mkp-page::after {
-        left: -120px;
-        bottom: 140px;
-        width: 360px;
-        height: 360px;
-        background: rgba(59, 130, 246, 0.18);
-    }
-
-    .mkp-shell {
-        position: relative;
-        max-width: 1320px;
-        margin: 0 auto;
-        padding: 2.5rem 1rem 5.5rem;
-    }
-
-    .mkp-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .mkp-link,
-    .mkp-mail,
-    .mkp-secondary,
-    .mkp-primary,
-    .mkp-ghost {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.6rem;
-        border-radius: 999px;
-        font-weight: 800;
-        text-decoration: none;
-        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
-    }
-
-    .mkp-link,
-    .mkp-mail,
-    .mkp-secondary,
-    .mkp-ghost {
-        border: 1px solid rgba(148, 163, 184, 0.24);
-        background: rgba(255, 255, 255, 0.86);
-        color: #1f3347;
-        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.06);
-    }
-
-    .mkp-link,
-    .mkp-mail {
-        padding: 0.88rem 1.25rem;
-        font-size: 0.92rem;
-    }
-
-    .mkp-link:hover,
-    .mkp-mail:hover,
-    .mkp-secondary:hover,
-    .mkp-ghost:hover {
-        transform: translateY(-2px);
-        border-color: rgba(0, 131, 143, 0.35);
-        color: #0b7d88;
-        box-shadow: 0 18px 34px rgba(11, 125, 136, 0.12);
-    }
-
-    .mkp-hero {
-        position: relative;
-        display: grid;
-        grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
-        gap: 1.5rem;
-        align-items: stretch;
-    }
-
-    .mkp-card {
-        position: relative;
-        overflow: hidden;
-        border: 1px solid rgba(207, 226, 236, 0.9);
-        border-radius: 36px;
-        background: rgba(255, 255, 255, 0.92);
-        box-shadow: 0 30px 80px rgba(15, 23, 42, 0.08);
-        backdrop-filter: blur(16px);
-    }
-
-    .mkp-card--hero {
-        padding: 3.2rem;
-    }
-
-    .mkp-card--hero::before {
-        content: "";
-        position: absolute;
-        inset: auto auto -70px -70px;
-        width: 240px;
-        height: 240px;
-        border-radius: 999px;
-        background: radial-gradient(circle, rgba(0, 131, 143, 0.16) 0%, transparent 68%);
-    }
-
-    .mkp-card--hero::after {
-        content: "";
-        position: absolute;
-        top: -120px;
-        left: -80px;
-        width: 280px;
-        height: 280px;
-        border-radius: 999px;
-        background: radial-gradient(circle, rgba(56, 189, 248, 0.13) 0%, transparent 70%);
-    }
-
-    .mkp-eyebrow {
-        position: relative;
-        z-index: 1;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.55rem;
-        padding: 0.65rem 1.05rem;
-        border-radius: 999px;
-        background: linear-gradient(135deg, rgba(0, 131, 143, 0.12), rgba(59, 130, 246, 0.08));
-        color: #0b7d88;
-        font-size: 0.85rem;
-        font-weight: 900;
-        letter-spacing: 0.01em;
-    }
-
-    .mkp-title {
-        position: relative;
-        z-index: 1;
-        margin: 1.35rem 0 0;
-        color: #0f172a;
-        font-size: clamp(2.4rem, 5vw, 4.6rem);
-        line-height: 1.05;
-        font-weight: 900;
-        letter-spacing: -0.04em;
-    }
-
-    .mkp-title-accent {
-        display: inline-block;
-        background: linear-gradient(135deg, #00838f 0%, #3b82f6 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-    }
-
-    .mkp-subtitle {
-        position: relative;
-        z-index: 1;
-        max-width: 760px;
-        margin-top: 1.4rem;
-        color: #526072;
-        font-size: 1.08rem;
-        line-height: 2;
-        font-weight: 500;
-    }
-
-    .mkp-actions {
-        position: relative;
-        z-index: 1;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.9rem;
-        margin-top: 2rem;
-    }
-
-    .mkp-primary {
-        padding: 1rem 1.4rem;
-        background: linear-gradient(135deg, #0f696d 0%, #00838f 56%, #0284c7 100%);
-        color: #ffffff;
-        box-shadow: 0 18px 36px rgba(11, 125, 136, 0.28);
-        font-size: 0.96rem;
-    }
-
-    .mkp-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 24px 40px rgba(11, 125, 136, 0.34);
-    }
-
-    .mkp-secondary,
-    .mkp-ghost {
-        padding: 1rem 1.3rem;
-        font-size: 0.95rem;
-    }
-
-    .mkp-bullet-grid {
-        position: relative;
-        z-index: 1;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.95rem;
-        margin-top: 2rem;
-    }
-
-    .mkp-bullet {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.9rem;
-        padding: 1rem 1rem 1.05rem;
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: 24px;
-        background: rgba(248, 250, 252, 0.84);
-    }
-
-    .mkp-bullet-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        flex-shrink: 0;
-        border-radius: 18px;
-        background: linear-gradient(135deg, #0f696d 0%, #00838f 100%);
-        color: #ffffff;
-        box-shadow: 0 12px 22px rgba(11, 125, 136, 0.2);
-    }
-
-    .mkp-bullet-text {
-        color: #314155;
-        font-size: 0.95rem;
-        line-height: 1.8;
-        font-weight: 700;
-    }
-
-    .mkp-visual {
-        position: relative;
-        min-height: 100%;
-    }
-
-    .mkp-board {
-        position: relative;
-        overflow: hidden;
-        height: 100%;
-        min-height: 620px;
-        padding: 2rem;
-        border-radius: 36px;
-        background:
-            radial-gradient(circle at top right, rgba(255, 255, 255, 0.12), transparent 25%),
-            linear-gradient(160deg, #07191d 0%, #0f696d 58%, #1d4ed8 120%);
-        color: #ffffff;
-        box-shadow: 0 34px 90px rgba(7, 25, 29, 0.28);
-    }
-
-    .mkp-board::before {
-        content: "";
-        position: absolute;
-        top: -90px;
-        left: -80px;
-        width: 260px;
-        height: 260px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.08);
-    }
-
-    .mkp-board::after {
-        content: "";
-        position: absolute;
-        bottom: -110px;
-        right: -70px;
-        width: 280px;
-        height: 280px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.06);
-    }
-
-    .mkp-board-inner {
-        position: relative;
-        z-index: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 1.25rem;
-        height: 100%;
-    }
-
-    .mkp-board-tag {
-        display: inline-flex;
-        width: fit-content;
-        align-items: center;
-        gap: 0.55rem;
-        padding: 0.55rem 0.9rem;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.12);
-        font-size: 0.8rem;
-        font-weight: 800;
-        color: rgba(255, 255, 255, 0.88);
-    }
-
-    .mkp-board-title {
-        margin: 0;
-        font-size: clamp(1.7rem, 3vw, 2.7rem);
-        line-height: 1.16;
-        font-weight: 900;
-        letter-spacing: -0.03em;
-    }
-
-    .mkp-board-copy {
-        max-width: 560px;
-        color: rgba(255, 255, 255, 0.8);
-        font-size: 1rem;
-        line-height: 1.95;
-        font-weight: 500;
-    }
-
-    .mkp-board-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.9rem;
-        margin-top: 0.4rem;
-    }
-
-    .mkp-stat-card {
-        padding: 1rem;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 24px;
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(12px);
-    }
-
-    .mkp-stat-value {
-        font-size: 1.75rem;
-        font-weight: 900;
-        line-height: 1.1;
-        letter-spacing: -0.03em;
-    }
-
-    .mkp-stat-label {
-        margin-top: 0.35rem;
-        color: rgba(255, 255, 255, 0.74);
-        font-size: 0.86rem;
-        line-height: 1.6;
-        font-weight: 700;
-    }
-
-    .mkp-spotlight {
-        margin-top: auto;
-        padding: 1.2rem;
-        border-radius: 28px;
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        backdrop-filter: blur(10px);
-    }
-
-    .mkp-spotlight-title {
-        color: rgba(255, 255, 255, 0.78);
-        font-size: 0.84rem;
-        font-weight: 800;
-    }
-
-    .mkp-spotlight-heading {
-        margin-top: 0.55rem;
-        font-size: 1.12rem;
-        font-weight: 900;
-        line-height: 1.6;
-    }
-
-    .mkp-spotlight-copy {
-        margin-top: 0.45rem;
-        color: rgba(255, 255, 255, 0.78);
-        font-size: 0.92rem;
-        line-height: 1.8;
-    }
-
-    .mkp-float {
-        position: absolute;
-        z-index: 2;
-        width: min(300px, 78%);
-        max-width: 100%;
-        padding: 1rem 1rem 1.05rem;
-        border-radius: 26px;
-        background: rgba(255, 255, 255, 0.92);
-        border: 1px solid rgba(226, 232, 240, 0.94);
-        box-shadow: 0 24px 48px rgba(15, 23, 42, 0.14);
-        backdrop-filter: blur(12px);
-    }
-
-    .mkp-float--top {
-        top: 2.3rem;
-        left: -1.5rem;
-    }
-
-    .mkp-float--bottom {
-        bottom: 2rem;
-        right: -1rem;
-    }
-
-    .mkp-float-label {
-        color: #0b7d88;
-        font-size: 0.75rem;
-        font-weight: 900;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-    }
-
-    .mkp-float-title {
-        margin-top: 0.4rem;
-        color: #111827;
-        font-size: 1rem;
-        line-height: 1.7;
-        font-weight: 900;
-    }
-
-    .mkp-float-copy {
-        margin-top: 0.35rem;
-        color: #526072;
-        font-size: 0.85rem;
-        line-height: 1.7;
-        font-weight: 600;
-    }
-
-    .mkp-float-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-top: 0.8rem;
-    }
-
-    .mkp-float-chip {
-        padding: 0.45rem 0.7rem;
-        border-radius: 999px;
-        background: #eef8f8;
-        color: #0b7d88;
-        font-size: 0.76rem;
-        font-weight: 800;
-    }
-
-    .mkp-content {
-        margin-top: 2rem;
-        display: grid;
-        gap: 1.6rem;
-    }
-
-    .mkp-section-block {
-        position: relative;
-        padding: 2.2rem;
-        border-radius: 34px;
-        border: 1px solid rgba(226, 232, 240, 0.9);
-        background: rgba(255, 255, 255, 0.94);
-        box-shadow: 0 24px 54px rgba(15, 23, 42, 0.06);
-    }
-
-    .mkp-section-head {
-        display: grid;
-        grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
-        gap: 1.4rem;
-        align-items: end;
-    }
-
-    .mkp-section-label {
-        color: #0b7d88;
-        font-size: 0.8rem;
-        font-weight: 900;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-    }
-
-    .mkp-section-title {
-        margin-top: 0.8rem;
-        color: #0f172a;
-        font-size: clamp(1.8rem, 3vw, 3rem);
-        line-height: 1.15;
-        font-weight: 900;
-        letter-spacing: -0.03em;
-    }
-
-    .mkp-section-copy {
-        color: #526072;
-        font-size: 1rem;
-        line-height: 1.95;
-        font-weight: 600;
-    }
-
-    .mkp-card-grid {
-        margin-top: 1.6rem;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1rem;
-    }
-
-    .mkp-info-card {
-        position: relative;
-        overflow: hidden;
-        min-height: 100%;
-        padding: 1.5rem;
-        border-radius: 28px;
-        background: linear-gradient(180deg, rgba(248, 250, 252, 0.92), rgba(255, 255, 255, 0.96));
-        border: 1px solid rgba(226, 232, 240, 0.9);
-        transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
-    }
-
-    .mkp-info-card:hover {
-        transform: translateY(-6px);
-        border-color: rgba(0, 131, 143, 0.24);
-        box-shadow: 0 22px 42px rgba(11, 125, 136, 0.12);
-    }
-
-    .mkp-info-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 3rem;
-        height: 3rem;
-        border-radius: 20px;
-        background: linear-gradient(135deg, rgba(0, 131, 143, 0.14), rgba(59, 130, 246, 0.12));
-        color: #0b7d88;
-        font-size: 1rem;
-    }
-
-    .mkp-info-order {
-        position: absolute;
-        top: 1rem;
-        left: 1rem;
-        color: rgba(148, 163, 184, 0.34);
-        font-size: 3.3rem;
-        font-weight: 900;
-        line-height: 1;
-        letter-spacing: -0.08em;
-    }
-
-    .mkp-info-title {
-        position: relative;
-        z-index: 1;
-        margin-top: 1.3rem;
-        color: #111827;
-        font-size: 1.12rem;
-        line-height: 1.7;
-        font-weight: 900;
-    }
-
-    .mkp-info-copy {
-        position: relative;
-        z-index: 1;
-        margin-top: 0.6rem;
-        color: #5b6b7d;
-        font-size: 0.95rem;
-        line-height: 1.85;
-        font-weight: 600;
-    }
-
-    .mkp-story-grid {
-        margin-top: 1.6rem;
-        display: grid;
-        gap: 1rem;
-    }
-
-    .mkp-story-card {
-        display: grid;
-        grid-template-columns: 96px minmax(0, 1fr);
-        gap: 1.1rem;
-        align-items: start;
-        padding: 1.5rem;
-        border-radius: 28px;
-        background: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(240, 249, 255, 0.92));
-        border: 1px solid rgba(207, 226, 236, 0.9);
-    }
-
-    .mkp-story-card:nth-child(2n) {
-        background: linear-gradient(135deg, rgba(240, 253, 250, 0.95), rgba(248, 250, 252, 0.95));
-    }
-
-    .mkp-story-index {
-        display: grid;
-        gap: 0.6rem;
-        justify-items: center;
-        text-align: center;
-    }
-
-    .mkp-story-number {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 4rem;
-        height: 4rem;
-        border-radius: 24px;
-        background: linear-gradient(135deg, #0f696d 0%, #00838f 100%);
-        color: #ffffff;
-        font-size: 1.15rem;
-        font-weight: 900;
-        box-shadow: 0 16px 30px rgba(11, 125, 136, 0.22);
-    }
-
-    .mkp-story-icon {
-        color: #0b7d88;
-        font-size: 1rem;
-    }
-
-    .mkp-story-title {
-        color: #0f172a;
-        font-size: 1.25rem;
-        line-height: 1.6;
-        font-weight: 900;
-    }
-
-    .mkp-story-copy {
-        margin-top: 0.55rem;
-        color: #526072;
-        font-size: 0.98rem;
-        line-height: 1.95;
-        font-weight: 600;
-    }
-
-    .mkp-cta {
-        position: relative;
-        overflow: hidden;
-        padding: 2.4rem;
-        border-radius: 34px;
-        background:
-            radial-gradient(circle at top left, rgba(255, 255, 255, 0.18), transparent 28%),
-            linear-gradient(135deg, #07191d 0%, #0f696d 44%, #00838f 74%, #2563eb 100%);
-        color: #ffffff;
-        box-shadow: 0 36px 84px rgba(15, 23, 42, 0.16);
-    }
-
-    .mkp-cta::before {
-        content: "";
-        position: absolute;
-        bottom: -110px;
-        left: -60px;
-        width: 260px;
-        height: 260px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.08);
-    }
-
-    .mkp-cta-grid {
-        position: relative;
-        z-index: 1;
-        display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
-        gap: 1.4rem;
-        align-items: center;
-    }
-
-    .mkp-cta-label {
-        color: rgba(255, 255, 255, 0.72);
-        font-size: 0.8rem;
-        font-weight: 900;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-    }
-
-    .mkp-cta-title {
-        margin-top: 0.75rem;
-        font-size: clamp(1.8rem, 3vw, 3rem);
-        line-height: 1.18;
-        font-weight: 900;
-        letter-spacing: -0.03em;
-    }
-
-    .mkp-cta-copy {
-        margin-top: 0.95rem;
-        max-width: 760px;
-        color: rgba(255, 255, 255, 0.84);
-        font-size: 1rem;
-        line-height: 1.95;
-        font-weight: 600;
-    }
-
-    .mkp-cta-actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: 0.8rem;
-    }
-
-    .mkp-cta .mkp-secondary,
-    .mkp-cta .mkp-ghost {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.2);
-        color: #ffffff;
-        box-shadow: none;
-    }
-
-    .mkp-cta .mkp-secondary:hover,
-    .mkp-cta .mkp-ghost:hover {
-        background: rgba(255, 255, 255, 0.14);
-        color: #ffffff;
-        border-color: rgba(255, 255, 255, 0.36);
-        box-shadow: 0 16px 30px rgba(7, 25, 29, 0.18);
-    }
-
-    .mkp-cta .mkp-primary {
-        background: #ffffff;
-        color: #0b7d88;
-        box-shadow: 0 20px 40px rgba(7, 25, 29, 0.16);
-    }
-
-    .mkp-cta .mkp-primary:hover {
-        box-shadow: 0 24px 44px rgba(7, 25, 29, 0.2);
-    }
-
-    @media (max-width: 1199px) {
-        .mkp-hero,
-        .mkp-section-head,
-        .mkp-cta-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .mkp-shell {
-            padding-top: 2rem;
-            padding-bottom: 4.75rem;
-        }
-
-        .mkp-card--hero,
-        .mkp-section-block,
-        .mkp-cta,
-        .mkp-board {
-            padding: 2rem;
-        }
-
-        .mkp-visual {
-            display: grid;
-            gap: 1rem;
-        }
-
-        .mkp-float {
-            position: static;
-            width: 100%;
-        }
-
-        .mkp-float--top,
-        .mkp-float--bottom {
-            top: auto;
-            right: auto;
-            bottom: auto;
-            left: auto;
-        }
-
-        .mkp-card-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .mkp-board {
-            min-height: 560px;
-        }
-
-        .mkp-cta-actions {
-            justify-content: flex-start;
-        }
-    }
-
-    @media (max-width: 991px) {
-        .mkp-topbar {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .mkp-link,
-        .mkp-mail {
-            width: 100%;
-        }
-
-        .mkp-title {
-            font-size: clamp(2.2rem, 7vw, 3.6rem);
-        }
-
-        .mkp-subtitle,
-        .mkp-section-copy,
-        .mkp-cta-copy,
-        .mkp-board-copy {
-            font-size: 0.98rem;
-        }
-
-        .mkp-bullet-grid,
-        .mkp-card-grid,
-        .mkp-board-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .mkp-story-card {
-            grid-template-columns: 84px minmax(0, 1fr);
-        }
-
-        .mkp-actions,
-        .mkp-cta-actions {
-            justify-content: flex-start;
-        }
-    }
-
-    @media (max-width: 767px) {
-        .mkp-shell {
-            padding-top: 1.4rem;
-            padding-bottom: 4rem;
-            padding-inline: 0.85rem;
-        }
-
-        .mkp-title {
-            font-size: clamp(1.9rem, 10vw, 2.9rem);
-            line-height: 1.12;
-        }
-
-        .mkp-card--hero,
-        .mkp-section-block,
-        .mkp-cta,
-        .mkp-board {
-            padding: 1.45rem;
-            border-radius: 28px;
-        }
-
-        .mkp-bullet-grid,
-        .mkp-card-grid,
-        .mkp-board-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .mkp-board {
-            min-height: auto;
-        }
-
-        .mkp-visual {
-            gap: 0.9rem;
-        }
-
-        .mkp-story-card {
-            grid-template-columns: 1fr;
-        }
-
-        .mkp-story-index {
-            justify-items: flex-start;
-            text-align: inherit;
-        }
-
-        .mkp-actions,
-        .mkp-cta-actions {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .mkp-link,
-        .mkp-mail,
-        .mkp-primary,
-        .mkp-secondary,
-        .mkp-ghost {
-            width: 100%;
-        }
-
-        .mkp-info-card,
-        .mkp-story-card,
-        .mkp-bullet,
-        .mkp-stat-card,
-        .mkp-spotlight,
-        .mkp-float {
-            border-radius: 24px;
-        }
-    }
-
-    @media (max-width: 479px) {
-        .mkp-card--hero,
-        .mkp-section-block,
-        .mkp-cta,
-        .mkp-board {
-            padding: 1.2rem;
-            border-radius: 24px;
-        }
-
-        .mkp-bullet,
-        .mkp-info-card,
-        .mkp-story-card,
-        .mkp-stat-card,
-        .mkp-spotlight,
-        .mkp-float {
-            padding: 1rem;
-        }
-
-        .mkp-story-number {
-            width: 3.2rem;
-            height: 3.2rem;
-            border-radius: 20px;
-            font-size: 1rem;
-        }
-
-        .mkp-bullet-text,
-        .mkp-info-copy,
-        .mkp-story-copy,
-        .mkp-float-copy {
-            font-size: 0.9rem;
-        }
-    }
+    .mp{--p:{{ $v['p'] }};--s:{{ $v['s'] }};--a:{{ $v['a'] }};--x:{{ $v['x'] }};position:relative;overflow:hidden;background:radial-gradient(circle at top right,color-mix(in srgb,var(--s) 14%,transparent),transparent 34%),radial-gradient(circle at bottom left,color-mix(in srgb,var(--p) 16%,transparent),transparent 32%),linear-gradient(180deg,{{ $v['bg'] }} 0%,#fff 48%,#f8fbff 100%);font-family:'Tajawal','Cairo',system-ui,sans-serif;color:#475569}
+    .mp:before,.mp:after{content:"";position:absolute;border-radius:999px;filter:blur(90px);opacity:.42;pointer-events:none}.mp:before{top:120px;inset-inline-start:-110px;width:320px;height:320px;background:color-mix(in srgb,var(--p) 24%,transparent)}.mp:after{bottom:120px;inset-inline-end:-110px;width:360px;height:360px;background:color-mix(in srgb,var(--s) 20%,transparent)}
+    .wrap{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:2rem 1rem 5rem}.top{display:flex;justify-content:flex-start;margin-bottom:2rem}
+    .back{display:inline-flex;align-items:center;gap:.7rem;padding:.9rem 1.35rem;border-radius:999px;border:1px solid rgba(203,213,225,.92);background:rgba(255,255,255,.86);backdrop-filter:blur(14px);color:#123047;font-size:.94rem;font-weight:900;text-decoration:none;box-shadow:0 18px 40px rgba(15,23,42,.08);transition:.24s}.back:hover{transform:translateY(-2px);color:var(--p);border-color:color-mix(in srgb,var(--p) 30%,#cbd5e1)}
+    .hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(360px,.98fr);gap:1.6rem;align-items:stretch}.hero.sf{grid-template-columns:minmax(360px,.94fr) minmax(0,1.06fr)}
+    .copy,.visual,.section,.cta{position:relative;overflow:hidden;border-radius:34px;border:1px solid rgba(226,232,240,.92);box-shadow:0 24px 70px rgba(15,23,42,.06);animation:up .75s ease both}.copy{padding:3rem;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(247,251,255,.95))}
+    .copy:before{content:"";position:absolute;inset-inline-start:-80px;bottom:-80px;width:220px;height:220px;border-radius:999px;background:radial-gradient(circle,color-mix(in srgb,var(--p) 16%,transparent),transparent 70%)}
+    .tag{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem 1rem;border-radius:999px;background:color-mix(in srgb,var(--p) 10%,white);border:1px solid color-mix(in srgb,var(--p) 14%,white);color:var(--p);font-size:.85rem;font-weight:900}
+    .ttl{margin:1.25rem 0 0;color:#0f172a;font-size:clamp(2.5rem,5vw,4.8rem);line-height:.98;font-weight:900;letter-spacing:-.05em}.ttl span{display:block;margin-top:.35rem;background:linear-gradient(135deg,var(--p),var(--s));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .sub{margin-top:1.3rem;color:#5f6f82;font-size:1.07rem;line-height:1.9;font-weight:600}.actions,.cta-actions{display:flex;flex-wrap:wrap;gap:.85rem}.actions{margin-top:1.9rem}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.95rem 1.35rem;border-radius:999px;text-decoration:none;font-size:.95rem;font-weight:900;transition:.24s}.btn:hover{transform:translateY(-2px)}.btn.p{background:#0f172a;color:#fff;box-shadow:0 18px 34px rgba(15,23,42,.14)}.btn.s{background:rgba(255,255,255,.96);color:#123047;border:1px solid rgba(203,213,225,.92)}
+    .points{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;margin-top:2rem;padding-top:1.6rem;border-top:1px solid rgba(226,232,240,.9)}.point{display:inline-flex;align-items:center;gap:.55rem;color:#123047;font-size:.94rem;font-weight:800}.point i{color:var(--p)}
+    .visual{padding:1.2rem;background:linear-gradient(145deg,color-mix(in srgb,var(--x) 94%,black),color-mix(in srgb,var(--p) 68%,var(--x)));color:#fff}.visual:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 20%,color-mix(in srgb,var(--a) 20%,transparent),transparent 24%),radial-gradient(circle at 82% 76%,color-mix(in srgb,var(--s) 18%,transparent),transparent 26%);pointer-events:none}
+    .vi{position:relative;min-height:100%;padding:1rem;border-radius:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.vl{position:absolute;top:1rem;inset-inline-start:1rem;padding:.55rem .85rem;border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);font-size:.8rem;font-weight:900;z-index:2}
+    .vchips{position:absolute;top:1rem;inset-inline-end:1rem;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;max-width:58%;z-index:2}.vchips span{padding:.5rem .8rem;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);font-size:.78rem;font-weight:900}
+    .m,.note{position:absolute;overflow:hidden;border-radius:26px;box-shadow:0 24px 40px rgba(8,15,32,.32)}.m.main{inset:4rem 1rem 1rem 24%;border:1px solid rgba(255,255,255,.12)}.m.mini{width:34%;height:36%;inset-inline-start:1rem;bottom:1rem;border:1px solid rgba(255,255,255,.12);animation:f1 6s ease-in-out infinite}
+    .mp.resource .m.main,.mp.company .m.main,.mp.market .m.main{inset:4rem 1rem 4rem 1rem}.mp.resource .m.mini,.mp.company .m.mini,.mp.market .m.mini{width:42%;height:31%}
+    .mp.solutions.mobile .m.main,.mp.solutions.attendance .m.main,.mp.solutions.performance .m.main{inset:3.4rem 2.5rem 1rem auto;width:46%;border-radius:34px}.mp.solutions.mobile .m.mini,.mp.solutions.attendance .m.mini,.mp.solutions.performance .m.mini{width:40%;height:48%}
+    .m img{width:100%;height:100%;object-fit:cover;display:block}.note{max-width:220px;padding:1rem 1rem 1.05rem;background:rgba(255,255,255,.94);color:#10253b;z-index:2}.note.t{top:4.6rem;inset-inline-start:1rem;animation:f1 6.2s ease-in-out infinite}.note.b{inset-inline-end:1rem;bottom:1rem;animation:f2 7s ease-in-out infinite}.note em{display:block;color:var(--p);font-size:.76rem;font-style:normal;font-weight:900}.note strong{display:block;margin-top:.4rem;color:#0f172a;font-size:1rem;font-weight:900;line-height:1.25}.note span{display:block;margin-top:.45rem;color:#607084;font-size:.88rem;line-height:1.7;font-weight:700}
+    .section,.cta{margin-top:1.6rem;padding:2rem;background:rgba(255,255,255,.95)}.head{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:1.4rem;align-items:end;margin-bottom:1.5rem}.head small{color:var(--p);font-size:.8rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.head h2{margin-top:.6rem;color:#0f172a;font-size:clamp(1.7rem,3vw,2.6rem);line-height:1.08;font-weight:900}.head p{color:#65758a;font-size:1rem;line-height:1.9;font-weight:600}
+    .g3,.g2,.split,.stack,.timeline{display:grid;gap:1rem}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(320px,.9fr) minmax(0,1.1fr);align-items:stretch}
+    .card,.spot,.timeline .item,.panel{position:relative;overflow:hidden;padding:1.35rem;border-radius:28px;border:1px solid rgba(226,232,240,.94);background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(246,250,252,.96))}.card:before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:3px;background:linear-gradient(90deg,var(--p),var(--s));transform:scaleX(0);transform-origin:left;transition:.28s}.card:hover:before{transform:scaleX(1)}
+    .ic,.num{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;background:color-mix(in srgb,var(--p) 12%,white);color:var(--p);font-size:1rem;font-weight:900}.num{font-size:.9rem}.ct{margin-top:.95rem;color:#0f172a;font-size:1.1rem;font-weight:900;line-height:1.28}.cb{margin-top:.7rem;color:#607084;font-size:.94rem;line-height:1.82;font-weight:700}
+    .spot{min-height:420px;background:linear-gradient(145deg,color-mix(in srgb,var(--x) 92%,black),color-mix(in srgb,var(--s) 40%,var(--x)));box-shadow:0 24px 46px rgba(15,23,42,.08)}.spot img{position:absolute;inset:1rem;width:calc(100% - 2rem);height:calc(100% - 2rem);object-fit:cover;border-radius:24px;opacity:.95}.spot .ov{position:absolute;inset-inline-start:1rem;inset-inline-end:1rem;bottom:1rem;padding:1rem 1.1rem;border-radius:24px;background:rgba(255,255,255,.92);color:#10253b;box-shadow:0 18px 34px rgba(8,15,32,.22)}.ov strong{display:block;color:#0f172a;font-size:1.02rem;font-weight:900}.ov span{display:block;margin-top:.5rem;color:#607084;font-size:.9rem;line-height:1.7;font-weight:700}
+    .timeline .item{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start}.ti{width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px dashed color-mix(in srgb,var(--p) 30%,white);color:var(--p);font-size:1rem;font-weight:900;background:rgba(255,255,255,.94)}.tt{color:#0f172a;font-size:1.08rem;font-weight:900;line-height:1.3}.tb{margin-top:.45rem;color:#607084;font-size:.94rem;line-height:1.78;font-weight:700}
+    .cta{background:linear-gradient(145deg,color-mix(in srgb,var(--x) 94%,black),color-mix(in srgb,var(--s) 46%,var(--x)));color:#fff}.cta .head h2,.cta .head p,.panel .ct,.panel .cb{color:#fff}.cta .head p,.panel .cb{color:rgba(255,255,255,.84)}.panel{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);backdrop-filter:blur(12px)}.cta .btn.p{background:#fff;color:var(--p)}.cta .btn.s{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
+    @keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}@keyframes f1{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@keyframes f2{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+    @media (max-width:1180px){.hero,.hero.sf,.head,.split,.g2,.g3{grid-template-columns:1fr}}
+    @media (max-width:960px){.copy,.section,.cta{padding:1.6rem}.ttl{font-size:clamp(2.2rem,7vw,3.9rem)}}
+    @media (max-width:720px){.wrap{padding:1.4rem .9rem 4rem}.actions,.cta-actions,.points{flex-direction:column;align-items:stretch}.btn,.back{width:100%;justify-content:center}.visual{min-height:520px}.vchips{max-width:100%}.m.main{inset:8rem .9rem .9rem .9rem!important;width:auto!important}.m.mini{width:42%!important;height:28%!important}.note{width:calc(100% - 1.8rem);max-width:none}.note.t{inset-inline-start:.9rem}.note.b{inset-inline-start:.9rem;inset-inline-end:.9rem}.timeline .item{grid-template-columns:1fr;text-align:center}.ti{margin:0 auto}}
 </style>
 
-<div class="mkp-page">
-    <section class="mkp-shell">
-        <div class="mkp-topbar">
-            <a href="{{ $backHref }}" class="mkp-link">
-                <i class="fa-solid fa-arrow-{{ $isArabic ? 'right' : 'left' }} text-xs"></i>
+<div class="mp {{ $group }} {{ $slug }} {{ $v['layout'] }}" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
+    <section class="wrap">
+        <header class="top">
+            <a href="{{ $backHref }}" class="back" aria-label="{{ $backLabel }}">
+                <i class="fa-solid fa-arrow-{{ $isArabic ? 'right' : 'left' }}" aria-hidden="true"></i>
                 <span>{{ $backLabel }}</span>
             </a>
+        </header>
 
-            <a href="mailto:{{ $supportEmail }}" class="mkp-mail">
-                <i class="fa-solid fa-envelope text-[#0b7d88]"></i>
-                <span>{{ $supportEmail }}</span>
-            </a>
-        </div>
+        <main class="hero {{ $v['scene_first'] ? 'sf' : '' }}">
+            @if ($v['scene_first'])
+                <aside class="visual">
+                    <div class="vi">
+                        <div class="vl">{{ $v['label'] }}</div>
+                        <div class="vchips">@foreach ($v['chips'] as $chip)<span>{{ $chip }}</span>@endforeach</div>
+                        <div class="note t"><em>{{ $isArabic ? 'لقطة سريعة' : 'Quick view' }}</em><strong>{{ $cards->first()['title'] ?? $page['title'] }}</strong><span>{{ $cards->first()['text'] ?? $page['subtitle'] }}</span></div>
+                        <div class="m main"><img src="{{ $v['img'] }}" alt="{{ $page['title'] }}"></div>
+                        <div class="m mini"><img src="{{ $v['mini'] }}" alt="{{ $page['title'] }}"></div>
+                        @if ($sections->first())<div class="note b"><em>{{ $isArabic ? 'مثال عملي' : 'Use case' }}</em><strong>{{ $sections->first()['title'] }}</strong><span>{{ $sections->first()['body'] }}</span></div>@endif
+                    </div>
+                </aside>
+            @endif
 
-        <div class="mkp-hero">
-            <article class="mkp-card mkp-card--hero">
-                <span class="mkp-eyebrow">
-                    <i class="fa-solid fa-sparkles text-xs"></i>
-                    <span>{{ $page['eyebrow'] }}</span>
-                </span>
-
-                <h1 class="mkp-title">
-                    <span>{{ $page['title'] }}</span>
-                    <span class="mkp-title-accent">{{ $titleAccent }}</span>
-                </h1>
-
-                <p class="mkp-subtitle">{{ $page['subtitle'] }}</p>
-
-                <div class="mkp-actions">
-                    @if (!empty($page['primary']['href'] ?? null))
-                        <a href="{{ $page['primary']['href'] }}" class="mkp-primary">
-                            <span>{{ $page['primary']['label'] }}</span>
-                            <i class="fa-solid fa-arrow-{{ $isArabic ? 'left' : 'right' }} text-xs"></i>
-                        </a>
-                    @endif
-
-                    @if (!empty($page['secondary']['href'] ?? null))
-                        <a href="{{ $page['secondary']['href'] }}" class="mkp-secondary">
-                            <span>{{ $page['secondary']['label'] }}</span>
-                        </a>
-                    @endif
-
-                    <a href="mailto:{{ $supportEmail }}" class="mkp-ghost">
-                        <i class="fa-solid fa-paper-plane text-xs"></i>
-                        <span>{{ $isArabic ? 'تواصل سريع مع الفريق' : 'Quick contact with our team' }}</span>
-                    </a>
+            <article class="copy">
+                <span class="tag">{{ $page['eyebrow'] }}</span>
+                <h1 class="ttl">{{ $page['title'] }}<span>{{ $v['accent'] }}</span></h1>
+                <p class="sub">{{ $page['subtitle'] }}</p>
+                <div class="actions">
+                    @if (!empty($page['primary']['href'] ?? null))<a href="{{ $page['primary']['href'] }}" class="btn p"><span>{{ $page['primary']['label'] }}</span><i class="fa-solid fa-arrow-{{ $isArabic ? 'left' : 'right' }}"></i></a>@endif
+                    @if (!empty($page['secondary']['href'] ?? null))<a href="{{ $page['secondary']['href'] }}" class="btn s"><span>{{ $page['secondary']['label'] }}</span></a>@endif
                 </div>
-
-                <div class="mkp-bullet-grid">
-                    @foreach ($bullets as $bullet)
-                        <div class="mkp-bullet">
-                            <span class="mkp-bullet-icon">
-                                <i class="fa-solid {{ $bulletIcons[$loop->index % count($bulletIcons)] }} text-sm"></i>
-                            </span>
-                            <p class="mkp-bullet-text">{{ $bullet }}</p>
-                        </div>
+                <div class="points">
+                    @foreach ($bullets->take(3) as $bullet)
+                        <div class="point"><i class="fa-solid {{ $bulletIcons[$loop->index % count($bulletIcons)] }}"></i><span>{{ $bullet }}</span></div>
                     @endforeach
                 </div>
             </article>
 
-            <aside class="mkp-visual">
-                <div class="mkp-board">
-                    <div class="mkp-board-inner">
-                        <span class="mkp-board-tag">
-                            <i class="fa-solid fa-chart-line text-xs"></i>
-                            <span>{{ $opsLabel }}</span>
-                        </span>
-
-                        <h2 class="mkp-board-title">{{ $valueTitle }}</h2>
-                        <p class="mkp-board-copy">{{ $valueBody }}</p>
-
-                        <div class="mkp-board-grid">
-                            @foreach ($stats as $stat)
-                                <div class="mkp-stat-card">
-                                    <div class="mkp-stat-value">{{ $stat['value'] }}</div>
-                                    <div class="mkp-stat-label">{{ $stat['label'] }}</div>
-                                </div>
-                            @endforeach
-                        </div>
-
-                        <div class="mkp-spotlight">
-                            <div class="mkp-spotlight-title">{{ $proofLabel }}</div>
-                            <div class="mkp-spotlight-heading">{{ $heroCard['title'] ?? $page['title'] }}</div>
-                            <div class="mkp-spotlight-copy">{{ $heroCard['text'] ?? $page['subtitle'] }}</div>
-                        </div>
+            @unless ($v['scene_first'])
+                <aside class="visual">
+                    <div class="vi">
+                        <div class="vl">{{ $v['label'] }}</div>
+                        <div class="vchips">@foreach ($v['chips'] as $chip)<span>{{ $chip }}</span>@endforeach</div>
+                        <div class="note t"><em>{{ $isArabic ? 'لقطة سريعة' : 'Quick view' }}</em><strong>{{ $cards->first()['title'] ?? $page['title'] }}</strong><span>{{ $cards->first()['text'] ?? $page['subtitle'] }}</span></div>
+                        <div class="m main"><img src="{{ $v['img'] }}" alt="{{ $page['title'] }}"></div>
+                        <div class="m mini"><img src="{{ $v['mini'] }}" alt="{{ $page['title'] }}"></div>
+                        @if ($sections->first())<div class="note b"><em>{{ $isArabic ? 'مثال عملي' : 'Use case' }}</em><strong>{{ $sections->first()['title'] }}</strong><span>{{ $sections->first()['body'] }}</span></div>@endif
                     </div>
-                </div>
+                </aside>
+            @endunless
+        </main>
 
-                @if ($heroSection)
-                    <div class="mkp-float mkp-float--top">
-                        <div class="mkp-float-label">{{ $isArabic ? 'مشهد استخدام' : 'Use case' }}</div>
-                        <div class="mkp-float-title">{{ $heroSection['title'] }}</div>
-                        <div class="mkp-float-copy">{{ $heroSection['body'] }}</div>
-                    </div>
-                @endif
+        <section class="section">
+            <div class="head">
+                <div><small>{{ $tagA }}</small><h2>{{ $titleA }}</h2></div>
+                <p>{{ $bodyA }}</p>
+            </div>
 
-                <div class="mkp-float mkp-float--bottom">
-                    <div class="mkp-float-label">{{ $isArabic ? 'نقاط التقاط سريعة' : 'Quick takeaways' }}</div>
-                    <div class="mkp-float-title">{{ $isArabic ? 'يمكن فهم الرسالة بسرعة ثم الانتقال للخطوة التالية' : 'Easy to scan, easy to act on' }}</div>
-                    <div class="mkp-float-chips">
-                        @foreach ($bullets->take(3) as $bullet)
-                            <span class="mkp-float-chip">{{ \Illuminate\Support\Str::limit($bullet, 28) }}</span>
+            @if ($group === 'resources' || $group === 'company' || $group === 'markets' || $group === 'special')
+                <div class="split">
+                    <aside class="spot">
+                        <img src="{{ $v['img'] }}" alt="{{ $page['title'] }}">
+                        <div class="ov"><strong>{{ $cards->first()['title'] ?? $page['title'] }}</strong><span>{{ $cards->first()['text'] ?? $page['subtitle'] }}</span></div>
+                    </aside>
+                    <div class="stack">
+                        @foreach ($bullets as $bullet)
+                            <article class="card"><div class="num">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</div><h3 class="ct">{{ $cards->get($loop->index)['title'] ?? ($isArabic ? 'عنصر أساسي' : 'Core point') }}</h3><p class="cb">{{ $bullet }}</p></article>
                         @endforeach
                     </div>
                 </div>
-            </aside>
-        </div>
-
-        <div class="mkp-content">
-            <section class="mkp-section-block">
-                <div class="mkp-section-head">
-                    <div>
-                        <div class="mkp-section-label">{{ $valueBlocksLabel }}</div>
-                        <h2 class="mkp-section-title">{{ $isArabic ? 'لماذا هذه الصفحة تشد الانتباه؟' : 'Why this page feels stronger' }}</h2>
-                    </div>
-                    <p class="mkp-section-copy">{{ $isArabic ? 'تم تقسيم الفكرة إلى بطاقات قصيرة بعناوين مباشرة حتى يلتقط الزائر الفائدة بسرعة، بدون تكدس نصوص أو أقسام باهتة.' : 'The story is chunked into short cards with direct titles so visitors grasp the benefit quickly, without washed-out generic sections.' }}</p>
-                </div>
-
-                <div class="mkp-card-grid">
+            @else
+                <div class="g3">
                     @foreach ($cards as $card)
-                        <article class="mkp-info-card">
-                            <div class="mkp-info-order">0{{ $loop->iteration }}</div>
-                            <span class="mkp-info-icon">
-                                <i class="fa-solid {{ $cardIcons[$loop->index % count($cardIcons)] }}"></i>
-                            </span>
-                            <h3 class="mkp-info-title">{{ $card['title'] }}</h3>
-                            <p class="mkp-info-copy">{{ $card['text'] }}</p>
-                        </article>
+                        <article class="card"><div class="ic"><i class="fa-solid {{ $cardIcons[$loop->index % count($cardIcons)] }}"></i></div><h3 class="ct">{{ $card['title'] }}</h3><p class="cb">{{ $card['text'] }}</p></article>
                     @endforeach
                 </div>
-            </section>
+            @endif
+        </section>
 
-            <section class="mkp-section-block">
-                <div class="mkp-section-head">
-                    <div>
-                        <div class="mkp-section-label">{{ $storyLabel }}</div>
-                        <h2 class="mkp-section-title">{{ $sectionsTitle }}</h2>
-                    </div>
-                    <p class="mkp-section-copy">{{ $sectionsBody }}</p>
-                </div>
+        <section class="section">
+            <div class="head">
+                <div><small>{{ $tagB }}</small><h2>{{ $titleB }}</h2></div>
+                <p>{{ $bodyB }}</p>
+            </div>
 
-                <div class="mkp-story-grid">
+            @if ($group === 'solutions' || $group === 'special')
+                <div class="timeline">
                     @foreach ($sections as $section)
-                        <article class="mkp-story-card">
-                            <div class="mkp-story-index">
-                                <span class="mkp-story-number">0{{ $loop->iteration }}</span>
-                                <i class="fa-solid {{ $sectionIcons[$loop->index % count($sectionIcons)] }} mkp-story-icon"></i>
-                            </div>
-                            <div>
-                                <h3 class="mkp-story-title">{{ $section['title'] }}</h3>
-                                <p class="mkp-story-copy">{{ $section['body'] }}</p>
-                            </div>
-                        </article>
+                        <article class="item"><div class="ti"><i class="fa-solid {{ $stepIcons[$loop->index % count($stepIcons)] }}"></i></div><div><div class="tt">{{ $section['title'] }}</div><div class="tb">{{ $section['body'] }}</div></div></article>
                     @endforeach
                 </div>
-            </section>
-
-            <section class="mkp-cta">
-                <div class="mkp-cta-grid">
-                    <div>
-                        <div class="mkp-cta-label">{{ $ctaEyebrow }}</div>
-                        <h2 class="mkp-cta-title">{{ $ctaTitle }}</h2>
-                        <p class="mkp-cta-copy">{{ $ctaBody }}</p>
-                    </div>
-
-                    <div class="mkp-cta-actions">
-                        @if (!empty($page['primary']['href'] ?? null))
-                            <a href="{{ $page['primary']['href'] }}" class="mkp-primary">
-                                <span>{{ $page['primary']['label'] }}</span>
-                            </a>
-                        @endif
-
-                        @if (!empty($page['secondary']['href'] ?? null))
-                            <a href="{{ $page['secondary']['href'] }}" class="mkp-secondary">
-                                <span>{{ $page['secondary']['label'] }}</span>
-                            </a>
-                        @endif
-
-                        <a href="mailto:{{ $supportEmail }}" class="mkp-ghost">
-                            <i class="fa-solid fa-envelope text-xs"></i>
-                            <span>{{ $isArabic ? 'راسل الفريق' : 'Email the team' }}</span>
-                        </a>
-                    </div>
+            @else
+                <div class="g2">
+                    @foreach ($cards as $card)
+                        <article class="card"><div class="ic"><i class="fa-solid {{ $cardIcons[$loop->index % count($cardIcons)] }}"></i></div><h3 class="ct">{{ $card['title'] }}</h3><p class="cb">{{ $card['text'] }}</p></article>
+                    @endforeach
+                    @foreach ($sections as $section)
+                        <article class="card"><div class="num">{{ str_pad((string) ($loop->iteration + $cards->count()), 2, '0', STR_PAD_LEFT) }}</div><h3 class="ct">{{ $section['title'] }}</h3><p class="cb">{{ $section['body'] }}</p></article>
+                    @endforeach
                 </div>
-            </section>
-        </div>
+            @endif
+        </section>
+
+        <section class="cta">
+            <div class="head">
+                <div><small>{{ $isArabic ? 'الخطوة التالية' : 'Next step' }}</small><h2>{{ $isArabic ? 'صفحة مخصصة بالفعل وليست نسخة مكررة' : 'A tailored page, not a repeated shell' }}</h2></div>
+                <p>{{ $ctaBody }}</p>
+            </div>
+            <div class="panel">
+                <h3 class="ct">{{ $cards->first()['title'] ?? $page['title'] }}</h3>
+                <p class="cb">{{ $cards->first()['text'] ?? $page['subtitle'] }}</p>
+                <div class="cta-actions" style="margin-top:1.2rem;">
+                    @if (!empty($page['primary']['href'] ?? null))<a href="{{ $page['primary']['href'] }}" class="btn p"><span>{{ $page['primary']['label'] }}</span><i class="fa-solid fa-arrow-{{ $isArabic ? 'left' : 'right' }}"></i></a>@endif
+                    @if (!empty($page['secondary']['href'] ?? null))<a href="{{ $page['secondary']['href'] }}" class="btn s"><span>{{ $page['secondary']['label'] }}</span></a>@endif
+                </div>
+            </div>
+        </section>
     </section>
 </div>
 @endsection

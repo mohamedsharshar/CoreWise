@@ -273,6 +273,8 @@ class PortalPageController extends Controller
 
         return $this->renderPageView('marketing', [
             'page' => $page,
+            'pageGroup' => $group,
+            'pageSlug' => $slug,
             'dashboardHomeUrl' => $this->dashboardHomeUrl(Auth::user()),
             'supportEmail' => config('mail.from.address') ?: 'support@hrgenie.local',
         ]);
