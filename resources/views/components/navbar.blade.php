@@ -28,7 +28,7 @@
                 <div class="absolute {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} top-full mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[100]">
                     <div class="p-4">
                         <div class="grid grid-cols-1 gap-2">
-                            <a href="{{ route('help') . '#guides' }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="{{ route('solutions.show', ['page' => 'hr-system']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-users text-[#0F696D]"></i>
                                 </div>
@@ -38,7 +38,7 @@
                                 </div>
                             </a>
 
-                            <a href="{{ route('help') . '#payroll-guide' }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="{{ route('solutions.show', ['page' => 'payroll']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-money-bill-wave text-[#0F696D]"></i>
                                 </div>
@@ -48,7 +48,7 @@
                                 </div>
                             </a>
 
-                            <a href="{{ route('help') . '#attendance-guide' }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="{{ route('solutions.show', ['page' => 'attendance']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-clock text-[#0F696D]"></i>
                                 </div>
@@ -88,7 +88,7 @@
                 <div class="absolute {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} top-full mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[100]">
                     <div class="p-4">
                         <div class="grid grid-cols-1 gap-2">
-                            <a href="{{ route('help') . '#updates' }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="{{ route('resources.show', ['page' => 'blog']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-blog text-[#0F696D]"></i>
                                 </div>
@@ -98,7 +98,7 @@
                                 </div>
                             </a>
 
-                            <a href="{{ route('help') . '#guides' }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="{{ route('resources.show', ['page' => 'guides']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-book text-[#0F696D]"></i>
                                 </div>
@@ -108,7 +108,7 @@
                                 </div>
                             </a>
 
-                            <a href="{{ route('help') . '#updates' }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="{{ route('resources.show', ['page' => 'videos']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-video text-[#0F696D]"></i>
                                 </div>
@@ -134,7 +134,7 @@
                 <div class="absolute {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} top-full mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[100]">
                     <div class="p-4">
                         <div class="grid grid-cols-1 gap-2">
-                            <a href="{{ route('help') . '#about' }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="{{ route('company.show', ['page' => 'about']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-building text-[#0F696D]"></i>
                                 </div>
@@ -144,7 +144,7 @@
                                 </div>
                             </a>
 
-                            <a href="{{ route('help') . '#about' }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="{{ route('company.show', ['page' => 'team']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-user-group text-[#0F696D]"></i>
                                 </div>
@@ -154,7 +154,7 @@
                                 </div>
                             </a>
 
-                            <a href="{{ route('help') . '#contact-support' }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="{{ route('company.show', ['page' => 'contact']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-envelope text-[#0F696D]"></i>
                                 </div>
@@ -190,13 +190,13 @@
                                 </div>
                             </a>
 
-                            <a href="{{ route('help') . '#contact-support' }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
+                            <a href="{{ route('demo') }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-desktop text-[#0F696D]"></i>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-bold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.market_menu.demo') }}</p>
-                                    <p class="text-xs text-gray-500 mt-0.5">{{ __('navbar.market_menu.demo_desc') }}</p>
+                                    <p class="text-sm font-bold text-gray-800 group-hover/item:text-[#00838f]">{{ app()->getLocale() === 'ar' ? 'احجز عرضاً توضيحياً' : __('navbar.market_menu.demo') }}</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">{{ app()->getLocale() === 'ar' ? 'شاهد كيف يناسب HR Genie طريقة عمل شركتك' : __('navbar.market_menu.demo_desc') }}</p>
                                 </div>
                             </a>
 
@@ -222,7 +222,7 @@
             class="flex items-center gap-2 sm:gap-3 xl:gap-6 shrink-0 {{ app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse' }}">
 
             {{-- Let's Meet Link --}}
-            <a href="#contact"
+            <a href="{{ route('company.show', ['page' => 'contact']) }}"
                 class="hidden 2xl:block text-[#00838f] font-bold text-sm hover:underline decoration-2 underline-offset-4 whitespace-nowrap">
                 {{ __('navbar.lets_meet') }}
             </a>
@@ -245,7 +245,7 @@
 
                         <div class="space-y-1 max-h-72 overflow-y-auto">
                             {{-- UAE --}}
-                            <a href="#"
+                            <a href="{{ route('markets.show', ['page' => 'uae']) }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050ea0f413f2695ebc39_uae-flag-32.webp"
                                     alt="UAE" class="w-6 h-6 rounded-sm object-cover">
@@ -257,7 +257,7 @@
                             </a>
 
                             {{-- Saudi Arabia --}}
-                            <a href="#"
+                            <a href="{{ route('markets.show', ['page' => 'saudi']) }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050da4bd408ef8efa17a_saudi-flag-32.webp"
                                     alt="Saudi" class="w-6 h-6 rounded-sm object-cover">
@@ -269,7 +269,7 @@
                             </a>
 
                             {{-- Egypt --}}
-                            <a href="#"
+                            <a href="{{ route('markets.show', ['page' => 'egypt']) }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d809a3e529cea2377_egypt-flag-32.webp"
                                     alt="Egypt" class="w-6 h-6 rounded-sm object-cover">
@@ -281,7 +281,7 @@
                             </a>
 
                             {{-- Jordan --}}
-                            <a href="#"
+                            <a href="{{ route('markets.show', ['page' => 'jordan']) }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d75eaf45083632b30_jordan-flag-32.webp"
                                     alt="Jordan" class="w-6 h-6 rounded-sm object-cover">
@@ -293,7 +293,7 @@
                             </a>
 
                             {{-- Kuwait --}}
-                            <a href="#"
+                            <a href="{{ route('markets.show', ['page' => 'kuwait']) }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d608741b4a2232cd0_kuwait-flag-32.webp"
                                     alt="Kuwait" class="w-6 h-6 rounded-sm object-cover">
@@ -305,7 +305,7 @@
                             </a>
 
                             {{-- Iraq --}}
-                            <a href="#"
+                            <a href="{{ route('markets.show', ['page' => 'iraq']) }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d1c7325da5123cca9_iraq-flag-32.webp"
                                     alt="Iraq" class="w-6 h-6 rounded-sm object-cover">
@@ -317,7 +317,7 @@
                             </a>
 
                             {{-- Middle East (General) --}}
-                            <a href="#"
+                            <a href="{{ route('markets.show', ['page' => 'mena']) }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item border-t border-gray-100 mt-2 pt-3">
                                 <div
                                     class="w-6 h-6 rounded-sm bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center">
@@ -582,7 +582,7 @@
                     <span
                         class="text-sm font-semibold {{ request()->routeIs('home') ? 'text-[#00838f]' : 'text-gray-800 group-hover:text-[#00838f]' }}">{{ __('navbar.home') }}</span>
                 </a>
-                <a href="{{ url('/#features') }}"
+                <a href="{{ route('solutions.show', ['page' => 'hr-system']) }}"
                     class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
                     <i class="fa-solid fa-layer-group text-[#00838f]"></i>
                     <span

@@ -86,6 +86,19 @@ Route::get('/help', [PortalPageController::class, 'help'])->name('help');
 Route::get('/terms', [PortalPageController::class, 'terms'])->name('terms');
 Route::get('/privacy', [PortalPageController::class, 'privacy'])->name('privacy');
 Route::get('/security', [PortalPageController::class, 'security'])->name('security');
+Route::get('/solutions/{page}', [PortalPageController::class, 'solution'])
+    ->where('page', 'hr-system|payroll|attendance|ats|mobile|performance')
+    ->name('solutions.show');
+Route::get('/resources/{page}', [PortalPageController::class, 'resource'])
+    ->where('page', 'blog|guides|videos|regulations')
+    ->name('resources.show');
+Route::get('/company/{page}', [PortalPageController::class, 'company'])
+    ->where('page', 'about|team|contact|partners')
+    ->name('company.show');
+Route::get('/markets/{page}', [PortalPageController::class, 'market'])
+    ->where('page', 'mena|saudi|egypt|uae|kuwait|iraq|jordan')
+    ->name('markets.show');
+Route::get('/demo', [PortalPageController::class, 'demo'])->name('demo');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
@@ -345,28 +358,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/payroll/{id}', [\App\Http\Controllers\PayrollController::class, 'viewPayslip'])->name('payroll.payslip');
     });
 });
-
-// Sitemap
-Route::get('/sitemap.xml', function () {
-    $urls = [
-        ['loc' => url('/'), 'lastmod' => now()->toAtomString(), 'changefreq' => 'weekly', 'priority' => '1.0'],
-    ];
-
-    $content = '<?xml version="1.0" encoding="UTF-8"?>';
-    $content .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-    foreach ($urls as $url) {
-        $content .= '<url>';
-        $content .= '<loc>' . $url['loc'] . '</loc>';
-        $content .= '<lastmod>' . $url['lastmod'] . '</lastmod>';
-        $content .= '<changefreq>' . $url['changefreq'] . '</changefreq>';
-        $content .= '<priority>' . $url['priority'] . '</priority>';
-        $content .= '</url>';
-    }
-    $content .= '</urlset>';
-
-    return response($content, 200, [
-        'Content-Type' => 'application/xml',
-    ]);
-})->name('sitemap');
 
 require __DIR__ . '/auth.php';

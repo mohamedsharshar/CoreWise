@@ -70,8 +70,8 @@ return [
     'market_menu' => [
         'pricing' => 'Pricing',
         'pricing_desc' => 'Flexible plans and pricing',
-        'demo' => 'Register New Account',
-        'demo_desc' => 'Register your account now for free',
+        'demo' => 'Book a Demo',
+        'demo_desc' => 'See how HR Genie fits your workflow',
         'free_trial' => 'Free Trial',
         'free_trial_desc' => '14 days free trial',
     ],

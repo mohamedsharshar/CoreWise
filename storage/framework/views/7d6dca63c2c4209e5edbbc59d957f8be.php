@@ -408,7 +408,7 @@
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-green-500 mt-1"></i> <span><?php echo e(__('home.compliance.saudi.feature3')); ?></span></li>
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-green-500 mt-1"></i> <span><?php echo e(__('home.compliance.saudi.feature4')); ?></span></li>
                         </ul>
-                        <a href="<?php echo e(route('help') . '#compliance'); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
+                        <a href="<?php echo e(route('markets.show', ['page' => 'saudi'])); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
                     </div>
 
                     
@@ -424,7 +424,7 @@
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-500 mt-1"></i> <span><?php echo e(__('home.compliance.egypt.feature3')); ?></span></li>
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-500 mt-1"></i> <span><?php echo e(__('home.compliance.egypt.feature4')); ?></span></li>
                         </ul>
-                        <a href="<?php echo e(route('help') . '#compliance'); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
+                        <a href="<?php echo e(route('markets.show', ['page' => 'egypt'])); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
                     </div>
 
                     
@@ -440,7 +440,7 @@
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i> <span><?php echo e(__('home.compliance.uae.feature3')); ?></span></li>
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i> <span><?php echo e(__('home.compliance.uae.feature4')); ?></span></li>
                         </ul>
-                        <a href="<?php echo e(route('help') . '#compliance'); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
+                        <a href="<?php echo e(route('markets.show', ['page' => 'uae'])); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
                     </div>
 
                     
@@ -456,7 +456,7 @@
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span><?php echo e(__('home.compliance.kuwait.feature3')); ?></span></li>
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-blue-600 mt-1"></i> <span><?php echo e(__('home.compliance.kuwait.feature4')); ?></span></li>
                         </ul>
-                        <a href="<?php echo e(route('help') . '#compliance'); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
+                        <a href="<?php echo e(route('markets.show', ['page' => 'kuwait'])); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
                     </div>
 
                     
@@ -472,7 +472,7 @@
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span><?php echo e(__('home.compliance.iraq.feature3')); ?></span></li>
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-red-600 mt-1"></i> <span><?php echo e(__('home.compliance.iraq.feature4')); ?></span></li>
                         </ul>
-                        <a href="<?php echo e(route('help') . '#compliance'); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
+                        <a href="<?php echo e(route('markets.show', ['page' => 'iraq'])); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
                     </div>
 
                     
@@ -488,7 +488,7 @@
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span><?php echo e(__('home.compliance.jordan.feature3')); ?></span></li>
                             <li class="flex gap-3 items-start text-slate-600"><i class="fa-solid fa-circle-check text-indigo-600 mt-1"></i> <span><?php echo e(__('home.compliance.jordan.feature4')); ?></span></li>
                         </ul>
-                        <a href="<?php echo e(route('help') . '#compliance'); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
+                        <a href="<?php echo e(route('markets.show', ['page' => 'jordan'])); ?>" class="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all"><?php echo e(__('home.compliance.read_more')); ?> <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-sm"></i></a>
                     </div>
                 </div>
             </div>
@@ -727,11 +727,11 @@
                 <div>
                     <h4 class="text-white font-bold mb-6 text-lg"><?php echo e(__('home.footer.product')); ?></h4>
                     <ul class="space-y-4 text-sm font-medium">
-                        <li><a href="<?php echo e(route('help') . '#payroll-guide'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.payroll')); ?></a></li>
-                        <li><a href="<?php echo e(route('help') . '#attendance-guide'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.attendance')); ?></a></li>
-                        <li><a href="<?php echo e(route('help') . '#ats-guide'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.ats')); ?></a></li>
-                        <li><a href="<?php echo e(route('help') . '#mobile-guide'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.mobile_app')); ?></a></li>
-                        <li><a href="<?php echo e(route('help') . '#performance-guide'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.performance')); ?></a></li>
+                        <li><a href="<?php echo e(route('solutions.show', ['page' => 'payroll'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.payroll')); ?></a></li>
+                        <li><a href="<?php echo e(route('solutions.show', ['page' => 'attendance'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.attendance')); ?></a></li>
+                        <li><a href="<?php echo e(route('solutions.show', ['page' => 'ats'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.ats')); ?></a></li>
+                        <li><a href="<?php echo e(route('solutions.show', ['page' => 'mobile'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.mobile_app')); ?></a></li>
+                        <li><a href="<?php echo e(route('solutions.show', ['page' => 'performance'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.performance')); ?></a></li>
                     </ul>
                 </div>
 
@@ -739,10 +739,10 @@
                 <div>
                     <h4 class="text-white font-bold mb-6 text-lg"><?php echo e(__('home.footer.resources')); ?></h4>
                     <ul class="space-y-4 text-sm font-medium">
-                        <li><a href="<?php echo e(route('help') . '#updates'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.blog')); ?></a></li>
+                        <li><a href="<?php echo e(route('resources.show', ['page' => 'blog'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.blog')); ?></a></li>
                         <li><a href="<?php echo e(route('help')); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.help_center')); ?></a></li>
-                        <li><a href="<?php echo e(route('help') . '#compliance'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.regulations')); ?></a></li>
-                        <li><a href="<?php echo e(route('help') . '#guides'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.user_guide')); ?></a></li>
+                        <li><a href="<?php echo e(route('resources.show', ['page' => 'regulations'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.regulations')); ?></a></li>
+                        <li><a href="<?php echo e(route('resources.show', ['page' => 'guides'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.user_guide')); ?></a></li>
                     </ul>
                 </div>
 
@@ -750,10 +750,10 @@
                 <div>
                     <h4 class="text-white font-bold mb-6 text-lg"><?php echo e(__('home.footer.company')); ?></h4>
                     <ul class="space-y-4 text-sm font-medium">
-                        <li><a href="<?php echo e(route('help') . '#about'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.about')); ?></a></li>
-                        <li><a href="<?php echo e(route('help') . '#contact-support'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.contact')); ?></a></li>
+                        <li><a href="<?php echo e(route('company.show', ['page' => 'about'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.about')); ?></a></li>
+                        <li><a href="<?php echo e(route('company.show', ['page' => 'contact'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.contact')); ?></a></li>
                         <li><a href="<?php echo e(route('careers.index')); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.careers')); ?></a></li>
-                        <li><a href="<?php echo e(route('help') . '#partners'); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.partners')); ?></a></li>
+                        <li><a href="<?php echo e(route('company.show', ['page' => 'partners'])); ?>" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px] text-primary"></i> <?php echo e(__('home.footer.partners')); ?></a></li>
                     </ul>
                 </div>
             </div>

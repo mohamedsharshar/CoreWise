@@ -66,14 +66,14 @@
         <div class="task-main-column space-y-4">
             {{-- Enhanced Filters --}}
             <div class="t-card mb-4">
-                <div class="flex flex-wrap items-center justify-between gap-4 p-5">
-                    <h3 class="font-bold text-gray-700 flex items-center gap-2">
-                        <span class="w-1 h-5 rounded-full bg-gradient-to-b from-teal-500 to-cyan-500 inline-block"></span>
-                        {{ __('tasks.task_list') }}
-                        <span class="text-xs bg-teal-50 text-teal-600 px-3 py-1 rounded-full font-bold">{{ $tasks->total() }} {{ __('tasks.task') }}</span>
-                    </h3>
+                <div class="p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <h3 class="font-bold text-gray-700 flex items-center gap-2">
+                            <span class="w-1 h-5 rounded-full bg-gradient-to-b from-teal-500 to-cyan-500 inline-block"></span>
+                            {{ __('tasks.task_list') }}
+                            <span class="text-xs bg-teal-50 text-teal-600 px-3 py-1 rounded-full font-bold">{{ $tasks->total() }} {{ __('tasks.task') }}</span>
+                        </h3>
 
-                    <div class="flex flex-wrap items-center gap-3">
                         {{-- Add Task Button - HR Only --}}
                         @if($isHR)
                         <button wire:click="openCreateModal" class="bg-[#00838f] hover:bg-[#006064] text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 shadow-sm">
@@ -81,54 +81,66 @@
                             {{ __('tasks.add_task') }}
                         </button>
                         @endif
+                    </div>
 
-                        {{-- Status Filter --}}
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs text-gray-500 font-medium">{{ __('tasks.status') }}:</span>
-                            <div class="flex bg-gray-100 rounded-lg p-1">
-                                <button wire:click="$set('filterStatus', 'all')"
-                                    class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'all' ? 'bg-white text-[#00838f] shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
-                                    {{ __('tasks.all') }}
-                                </button>
-                                <button wire:click="$set('filterStatus', 'todo')"
-                                    class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'todo' ? 'bg-white text-gray-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
-                                    <i class="fa-regular fa-circle"></i> {{ __('tasks.todo') }}
-                                </button>
-                                <button wire:click="$set('filterStatus', 'in_progress')"
-                                    class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'in_progress' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
-                                    <i class="fa-solid fa-spinner"></i> {{ __('tasks.in_progress') }}
-                                </button>
-                                <button wire:click="$set('filterStatus', 'review')"
-                                    class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'review' ? 'bg-white text-yellow-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
-                                    <i class="fa-solid fa-eye"></i> {{ __('tasks.review') }}
-                                </button>
-                                <button wire:click="$set('filterStatus', 'done')"
-                                    class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'done' ? 'bg-white text-green-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
-                                    <i class="fa-solid fa-check"></i> {{ __('tasks.done') }}
-                                </button>
+                    <div class="mt-4 space-y-3">
+                        <div class="flex flex-wrap items-center gap-3">
+                            {{-- Status Filter --}}
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-gray-500 font-medium">{{ __('tasks.status') }}:</span>
+                                <div class="flex bg-gray-100 rounded-lg p-1">
+                                    <button wire:click="$set('filterStatus', 'all')"
+                                        class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'all' ? 'bg-white text-[#00838f] shadow-sm' : 'text-gray-600 hover:text-gray-800' }}">
+                                        {{ __('tasks.all') }}
+                                    </button>
+                                    <button wire:click="$set('filterStatus', 'todo')"
+                                        class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'todo' ? 'bg-white text-gray-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
+                                        <i class="fa-regular fa-circle"></i> {{ __('tasks.todo') }}
+                                    </button>
+                                    <button wire:click="$set('filterStatus', 'in_progress')"
+                                        class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'in_progress' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
+                                        <i class="fa-solid fa-spinner"></i> {{ __('tasks.in_progress') }}
+                                    </button>
+                                    <button wire:click="$set('filterStatus', 'review')"
+                                        class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'review' ? 'bg-white text-yellow-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
+                                        <i class="fa-solid fa-eye"></i> {{ __('tasks.review') }}
+                                    </button>
+                                    <button wire:click="$set('filterStatus', 'done')"
+                                        class="px-3 py-1.5 text-xs font-bold rounded-md transition {{ $filterStatus === 'done' ? 'bg-white text-green-600 shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
+                                        <i class="fa-solid fa-check"></i> {{ __('tasks.done') }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {{-- Priority Filter --}}
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-gray-500 font-medium">{{ __('tasks.priority') }}:</span>
+                                <select wire:model.live="filterPriority"
+                                    class="bg-white border border-gray-200 text-gray-600 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-[#00838f] shadow-sm min-w-[100px]">
+                                    <option value="all">{{ __('tasks.all') }}</option>
+                                    <option value="urgent">{{ __('tasks.urgent') }}</option>
+                                    <option value="high">{{ __('tasks.high') }}</option>
+                                    <option value="medium">{{ __('tasks.medium') }}</option>
+                                    <option value="low">{{ __('tasks.low') }}</option>
+                                </select>
                             </div>
                         </div>
 
-                        {{-- Priority Filter --}}
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs text-gray-500 font-medium">{{ __('tasks.priority') }}:</span>
-                            <select wire:model.live="filterPriority"
-                                class="bg-white border border-gray-200 text-gray-600 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-[#00838f] shadow-sm min-w-[100px]">
-                                <option value="all">{{ __('tasks.all') }}</option>
-                                <option value="urgent">{{ __('tasks.urgent') }}</option>
-                                <option value="high">{{ __('tasks.high') }}</option>
-                                <option value="medium">{{ __('tasks.medium') }}</option>
-                                <option value="low">{{ __('tasks.low') }}</option>
-                            </select>
-                        </div>
-
                         {{-- Search --}}
-                        <div class="relative">
-                            <input type="text"
-                                wire:model.live.debounce.300ms="searchTerm"
-                                placeholder="{{ __('tasks.search_tasks') }}"
-                                class="bg-white border border-gray-200 text-gray-600 text-xs rounded-lg pl-8 pr-3 py-2 focus:outline-none focus:border-[#00838f] shadow-sm w-40">
-                            <i class="fa-solid fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                        <div class="flex justify-start lg:justify-end">
+                            <label class="flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm" style="max-width: 340px;">
+                                <i class="fa-solid fa-search text-sm text-gray-400"></i>
+                                <input type="text"
+                                    wire:model.live.debounce.300ms="searchTerm"
+                                    placeholder="{{ __('tasks.search_tasks') }}"
+                                    class="w-full border-0 bg-transparent p-0 text-sm text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-0 focus:shadow-none focus:border-transparent focus-visible:outline-none focus-visible:ring-0"
+                                    style="border: 0; outline: none; box-shadow: none; appearance: none; -webkit-appearance: none;">
+                                @if($searchTerm)
+                                <button type="button" wire:click="$set('searchTerm', '')" class="text-gray-400 transition hover:text-red-500">
+                                    <i class="fa-solid fa-times"></i>
+                                </button>
+                                @endif
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -162,42 +174,112 @@
                 </div>
                 @endif
 
-                <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-gray-100">
-                    <div class="text-xs text-gray-500">
-                        <span class="font-bold text-gray-700">{{ $tasks->firstItem() ?? 0 }} - {{ $tasks->lastItem() ?? 0 }}</span>
-                        {{ __('tasks.of') }}
-                        <span class="font-bold text-gray-700">{{ $tasks->total() }}</span>
-                        {{ __('tasks.tasks') }}
-                    </div>
+                @php
+                $currentPage = $tasks->currentPage();
+                $lastPage = max(1, $tasks->lastPage());
+                $startPage = max(1, $currentPage - 1);
+                $endPage = min($lastPage, $currentPage + 1);
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs text-gray-500 font-medium">{{ __('tasks.show') }}:</span>
-                        <select wire:model.live="perPage"
-                            class="h-9 rounded-lg border border-gray-200 bg-white px-3 text-xs font-bold text-gray-700 focus:border-[#00838f] focus:outline-none">
-                            <option value="3">3</option>
-                            <option value="5">5</option>
-                            <option value="10">10</option>
-                        </select>
+                if (($endPage - $startPage) < 2) {
+                    if ($startPage === 1) {
+                        $endPage = min($lastPage, 3);
+                    }
 
-                        @if($tasks->hasPages())
-                        <div class="flex items-center gap-2">
-                            <button wire:click="previousPage" type="button"
-                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:border-[#00838f] hover:text-[#00838f] disabled:cursor-not-allowed disabled:opacity-40"
-                                @disabled($tasks->onFirstPage())>
-                                <i class="fa-solid fa-chevron-right"></i>
-                            </button>
+                    if ($endPage === $lastPage) {
+                        $startPage = max(1, $lastPage - 2);
+                    }
+                }
 
-                            <span class="inline-flex h-9 min-w-[4.5rem] items-center justify-center rounded-lg bg-gray-100 px-3 text-xs font-bold text-gray-700 num-font">
-                                {{ $tasks->currentPage() }} / {{ $tasks->lastPage() }}
-                            </span>
+                $visiblePages = range($startPage, $endPage);
+                $isArabic = app()->getLocale() === 'ar';
+                $previousLabel = $isArabic ? 'السابق' : 'Previous';
+                $nextLabel = $isArabic ? 'التالي' : 'Next';
+                $pageLabel = $isArabic ? 'صفحة' : 'Page';
+                $prevIcon = $isArabic ? 'fa-chevron-right' : 'fa-chevron-left';
+                $nextIcon = $isArabic ? 'fa-chevron-left' : 'fa-chevron-right';
+                @endphp
 
-                            <button wire:click="nextPage" type="button"
-                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:border-[#00838f] hover:text-[#00838f] disabled:cursor-not-allowed disabled:opacity-40"
-                                @disabled(!$tasks->hasMorePages())>
-                                <i class="fa-solid fa-chevron-left"></i>
-                            </button>
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                    <div class="rounded-2xl border border-[#d9edf0] bg-gradient-to-r from-[#f4fbfb] via-white to-[#eef7fb] px-4 py-4 shadow-sm">
+                        <div class="flex flex-col gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="inline-flex min-h-[56px] items-center gap-3 rounded-2xl border border-white/80 bg-white px-4 py-3 shadow-sm">
+                                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#00838f]/10 text-[#00838f]">
+                                        <i class="fa-solid fa-list-check"></i>
+                                    </span>
+                                    <div class="text-sm leading-6">
+                                        <div class="font-bold text-slate-800">
+                                            {{ __('tasks.showing') }}
+                                            <span class="num-font text-[#00838f]">{{ $tasks->firstItem() ?? 0 }} - {{ $tasks->lastItem() ?? 0 }}</span>
+                                            {{ __('tasks.of') }}
+                                            <span class="num-font text-slate-900">{{ $tasks->total() }}</span>
+                                            {{ __('tasks.tasks') }}
+                                        </div>
+                                        <div class="text-xs font-medium text-slate-500">
+                                            {{ $pageLabel }} <span class="num-font">{{ $currentPage }}</span> {{ __('tasks.of') }} <span class="num-font">{{ $lastPage }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <label class="inline-flex min-h-[56px] items-center gap-3 rounded-2xl border border-white/80 bg-white px-4 py-3 shadow-sm">
+                                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                                        <i class="fa-solid fa-layer-group"></i>
+                                    </span>
+                                    <span class="text-sm font-bold text-slate-600">{{ __('tasks.show') }}</span>
+                                    <select wire:model.live="perPage"
+                                        class="h-10 rounded-xl border border-[#cfe3e6] bg-[#f7fbfc] px-4 text-sm font-bold text-slate-700 focus:border-[#00838f] focus:outline-none">
+                                        <option value="3">3</option>
+                                        <option value="5">5</option>
+                                        <option value="10">10</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            @if($tasks->hasPages())
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button wire:click="previousPage" type="button"
+                                    class="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold shadow-sm transition {{ $tasks->onFirstPage() ? 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400' : 'bg-slate-900 text-white hover:bg-[#00838f]' }}"
+                                    @disabled($tasks->onFirstPage())>
+                                    <i class="fa-solid {{ $prevIcon }} text-xs"></i>
+                                    <span>{{ $previousLabel }}</span>
+                                </button>
+
+                                @if($startPage > 1)
+                                <button wire:click="gotoPage(1)" type="button"
+                                    class="inline-flex h-11 min-w-[2.75rem] items-center justify-center rounded-xl border border-[#cfe3e6] bg-white px-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-[#00838f] hover:text-[#00838f]">
+                                    1
+                                </button>
+                                @if($startPage > 2)
+                                <span class="inline-flex h-11 items-center justify-center px-1 text-slate-400">...</span>
+                                @endif
+                                @endif
+
+                                @foreach($visiblePages as $page)
+                                <button wire:click="gotoPage({{ $page }})" type="button"
+                                    class="inline-flex h-11 min-w-[2.9rem] items-center justify-center rounded-xl px-3 text-sm font-bold shadow-sm transition {{ $currentPage === $page ? 'bg-[#00838f] text-white ring-4 ring-[#00838f]/15' : 'border border-[#cfe3e6] bg-white text-slate-700 hover:border-[#00838f] hover:text-[#00838f]' }}">
+                                    <span class="num-font">{{ $page }}</span>
+                                </button>
+                                @endforeach
+
+                                @if($endPage < $lastPage)
+                                @if($endPage < ($lastPage - 1))
+                                <span class="inline-flex h-11 items-center justify-center px-1 text-slate-400">...</span>
+                                @endif
+                                <button wire:click="gotoPage({{ $lastPage }})" type="button"
+                                    class="inline-flex h-11 min-w-[2.75rem] items-center justify-center rounded-xl border border-[#cfe3e6] bg-white px-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-[#00838f] hover:text-[#00838f]">
+                                    <span class="num-font">{{ $lastPage }}</span>
+                                </button>
+                                @endif
+
+                                <button wire:click="nextPage" type="button"
+                                    class="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold shadow-sm transition {{ !$tasks->hasMorePages() ? 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400' : 'bg-[#00838f] text-white hover:bg-[#006c75]' }}"
+                                    @disabled(!$tasks->hasMorePages())>
+                                    <span>{{ $nextLabel }}</span>
+                                    <i class="fa-solid {{ $nextIcon }} text-xs"></i>
+                                </button>
+                            </div>
+                            @endif
                         </div>
-                        @endif
                     </div>
                 </div>
             </div>
@@ -365,9 +447,37 @@
 
             {{-- Pagination --}}
             @if($tasks->hasPages())
-            <div class="mt-6 flex justify-center">
-                <div class="rounded-xl border border-gray-100 bg-white px-4 py-3 shadow-sm">
-                    {{ $tasks->onEachSide(1)->links() }}
+            <div class="mt-6">
+                <div class="rounded-2xl border border-[#d9edf0] bg-white px-4 py-4 shadow-sm">
+                    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                        <div class="inline-flex items-center gap-2 rounded-xl bg-[#f4fbfb] px-4 py-2 text-sm font-bold text-slate-700">
+                            <i class="fa-solid fa-book-open text-[#00838f]"></i>
+                            <span>{{ $pageLabel }} <span class="num-font text-[#00838f]">{{ $currentPage }}</span> {{ __('tasks.of') }} <span class="num-font">{{ $lastPage }}</span></span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button wire:click="previousPage" type="button"
+                                class="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-bold shadow-sm transition {{ $tasks->onFirstPage() ? 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400' : 'border border-[#cfe3e6] bg-white text-slate-700 hover:border-[#00838f] hover:text-[#00838f]' }}"
+                                @disabled($tasks->onFirstPage())>
+                                <i class="fa-solid {{ $prevIcon }} text-xs"></i>
+                                <span>{{ $previousLabel }}</span>
+                            </button>
+
+                            @foreach($visiblePages as $page)
+                            <button wire:click="gotoPage({{ $page }})" type="button"
+                                class="inline-flex h-10 min-w-[2.6rem] items-center justify-center rounded-xl px-3 text-sm font-bold shadow-sm transition {{ $currentPage === $page ? 'bg-[#00838f] text-white' : 'border border-[#cfe3e6] bg-white text-slate-700 hover:border-[#00838f] hover:text-[#00838f]' }}">
+                                <span class="num-font">{{ $page }}</span>
+                            </button>
+                            @endforeach
+
+                            <button wire:click="nextPage" type="button"
+                                class="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-bold shadow-sm transition {{ !$tasks->hasMorePages() ? 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400' : 'bg-[#00838f] text-white hover:bg-[#006c75]' }}"
+                                @disabled(!$tasks->hasMorePages())>
+                                <span>{{ $nextLabel }}</span>
+                                <i class="fa-solid {{ $nextIcon }} text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
             @endif

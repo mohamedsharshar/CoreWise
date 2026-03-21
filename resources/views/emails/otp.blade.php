@@ -123,7 +123,7 @@
         <div class="footer">
             <p>
                 © {{ date('Y') }} HR Genie. جميع الحقوق محفوظة.<br>
-                <a href="{{ route('terms') }}">الشروط والأحكام</a> | <a href="{{ route('privacy') }}">سياسة الخصوصية</a> | <a href="{{ route('help') }}">اتصل بنا</a>
+                <a href="{{ route('terms') }}">الشروط والأحكام</a> | <a href="{{ route('privacy') }}">سياسة الخصوصية</a> | <a href="{{ route('company.show', ['page' => 'contact']) }}">اتصل بنا</a>
             </p>
         </div>
     </div>

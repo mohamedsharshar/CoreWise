@@ -123,7 +123,7 @@
         <div class="footer">
             <p>
                 © <?php echo e(date('Y')); ?> HR Genie. جميع الحقوق محفوظة.<br>
-                <a href="<?php echo e(route('terms')); ?>">الشروط والأحكام</a> | <a href="<?php echo e(route('privacy')); ?>">سياسة الخصوصية</a> | <a href="<?php echo e(route('help')); ?>">اتصل بنا</a>
+                <a href="<?php echo e(route('terms')); ?>">الشروط والأحكام</a> | <a href="<?php echo e(route('privacy')); ?>">سياسة الخصوصية</a> | <a href="<?php echo e(route('company.show', ['page' => 'contact'])); ?>">اتصل بنا</a>
             </p>
         </div>
     </div>

@@ -1,194 +1,174 @@
-@php($dashboardLayout = auth()->check() ? 'layouts.dashboard' : 'layouts.public')
+@php
+    $isDashboard = auth()->check();
+    $dashboardLayout = $isDashboard ? 'layouts.dashboard' : 'layouts.public';
+    $locale = app()->getLocale();
+    $supportEmail = config('mail.from.address') ?: 'support@hrgenie.local';
+    $wrapperClass = $isDashboard
+        ? 'space-y-6'
+        : 'mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-28 sm:px-6 lg:px-8';
+    $topGuides = collect($guides)->take(4);
+    $topFaqs = collect($faqs)->take(4);
+    $supportChecklist = collect(trans('pages.help.support_checklist'))->take(3);
+@endphp
 @extends($dashboardLayout)
 
 @section('title', __('pages.help.title'))
 @section('page_title', __('pages.help.title'))
 
 @section('content')
-@php($isDashboard = auth()->check())
-<div class="{{ $isDashboard ? 'space-y-6' : 'mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8' }}">
-    <section class="overflow-hidden rounded-[2rem] bg-slate-950 px-6 py-8 text-white shadow-[0_28px_80px_rgba(15,23,42,0.24)] sm:px-8">
-        <div class="grid gap-6 xl:grid-cols-[1.2fr,0.8fr] xl:items-end">
-            <div>
-                <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-black uppercase tracking-[0.22em] text-slate-200">
-                    <i class="fa-solid fa-circle-question"></i>
+<div class="{{ $wrapperClass }}">
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div class="max-w-3xl">
+                <span class="inline-flex items-center gap-2 rounded-full bg-[#e9f8f7] px-4 py-2 text-xs font-black text-[#0b7d88]">
+                    <i class="fa-solid fa-life-ring"></i>
                     <span>{{ __('pages.help.title') }}</span>
-                </div>
-                <h1 class="mt-5 text-3xl font-black sm:text-4xl">{{ __('pages.help.title') }}</h1>
-                <p class="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
+                </span>
+
+                <h1 class="mt-4 text-3xl font-black text-slate-900 sm:text-4xl">
+                    {{ __('pages.help.title') }}
+                </h1>
+
+                <p class="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
                     {{ __('pages.help.subtitle') }}
                 </p>
-
-                <div class="mt-6 flex flex-wrap gap-3">
-                    @if($dashboardHomeUrl)
-                        <a href="{{ $dashboardHomeUrl }}" class="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-slate-100">
-                            <i class="fa-solid fa-gauge"></i>
-                            <span>{{ __('pages.common.back_dashboard') }}</span>
-                        </a>
-                    @else
-                        <a href="{{ route('home') }}" class="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-slate-100">
-                            <i class="fa-solid fa-house"></i>
-                            <span>{{ __('pages.common.back_home') }}</span>
-                        </a>
-                    @endif
-                    <a href="#contact-support" class="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">
-                        <i class="fa-solid fa-life-ring"></i>
-                        <span>{{ __('pages.help.sections.contact') }}</span>
-                    </a>
-                </div>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2">
-                @foreach($supportChannels as $channel)
-                    <a href="{{ $channel['href'] }}" class="rounded-[1.5rem] border border-white/10 bg-white/5 p-4 transition hover:border-white/20 hover:bg-white/10">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-xl text-white">
-                            <i class="fa-solid {{ $channel['icon'] }}"></i>
-                        </div>
-                        <h2 class="mt-4 text-lg font-black">{{ $channel['title'] }}</h2>
-                        <p class="mt-2 text-sm leading-6 text-slate-300">{{ $channel['description'] }}</p>
+            <div class="flex flex-wrap gap-3">
+                @if($dashboardHomeUrl)
+                    <a href="{{ $dashboardHomeUrl }}" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-[#0b7d88] hover:text-[#0b7d88]">
+                        <i class="fa-solid fa-gauge"></i>
+                        <span>{{ __('pages.common.back_dashboard') }}</span>
                     </a>
-                @endforeach
+                @else
+                    <a href="{{ route('home') }}" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-[#0b7d88] hover:text-[#0b7d88]">
+                        <i class="fa-solid fa-house"></i>
+                        <span>{{ __('pages.common.back_home') }}</span>
+                    </a>
+                @endif
+
+                <a href="#contact-support" class="inline-flex items-center gap-2 rounded-2xl bg-[#0b7d88] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#096973]">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>{{ $locale === 'ar' ? 'التواصل مع الدعم' : 'Contact support' }}</span>
+                </a>
             </div>
         </div>
     </section>
 
     <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        @foreach($quickLinks as $link)
-            <a href="{{ $link['href'] }}" class="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_12px_28px_rgba(15,23,42,0.05)] transition hover:-translate-y-1 hover:shadow-[0_18px_34px_rgba(15,23,42,0.08)]">
+        @foreach($supportChannels as $channel)
+            <a href="{{ $channel['href'] }}" class="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-[#bfe6e5]">
                 <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eef9fb] text-[#0b7d88]">
-                    <i class="fa-solid {{ $link['icon'] }} text-lg"></i>
+                    <i class="fa-solid {{ $channel['icon'] }} text-lg"></i>
                 </div>
-                <h2 class="mt-4 text-lg font-black text-slate-900">{{ $link['title'] }}</h2>
-                <p class="mt-2 text-sm leading-6 text-slate-500">{{ $link['description'] }}</p>
+                <h2 class="mt-4 text-lg font-black text-slate-900">{{ $channel['title'] }}</h2>
+                <p class="mt-2 text-sm leading-6 text-slate-600">{{ $channel['description'] }}</p>
             </a>
         @endforeach
     </section>
 
-    <section class="grid gap-6 xl:grid-cols-[1.25fr,0.95fr]">
-        <div id="guides" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_12px_30px_rgba(15,23,42,0.05)]">
-            <div class="flex items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-2xl font-black text-slate-900">{{ __('pages.help.sections.guides') }}</h2>
-                    <p class="mt-2 text-sm text-slate-500">{{ __('pages.help.intro') }}</p>
-                </div>
-                <i class="fa-solid fa-compass-drafting text-2xl text-[#0b7d88]"></i>
-            </div>
-
-            <div class="mt-6 grid gap-4 lg:grid-cols-2">
-                @foreach($guides as $guide)
-                    <article id="{{ $guide['anchor'] }}" class="rounded-[1.5rem] border border-slate-200 p-5">
-                        <div class="inline-flex items-center gap-2 rounded-full bg-[#eef9fb] px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-[#0b7d88]">
-                            <i class="fa-solid fa-sparkles"></i>
-                            <span>{{ $guide['title'] }}</span>
-                        </div>
-                        <p class="mt-4 text-sm leading-7 text-slate-600">{{ $guide['description'] }}</p>
-                        <ul class="mt-4 space-y-3">
-                            @foreach($guide['bullets'] as $bullet)
-                                <li class="flex gap-3 text-sm text-slate-700">
-                                    <i class="fa-solid fa-circle-check mt-1 text-xs text-emerald-500"></i>
-                                    <span>{{ $bullet }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </article>
-                @endforeach
-            </div>
-        </div>
-
-        <div class="space-y-6">
-            <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_12px_30px_rgba(15,23,42,0.05)]">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-2xl font-black text-slate-900">{{ __('pages.help.support_title') }}</h2>
-                        <p class="mt-2 text-sm text-slate-500">{{ __('pages.help.support_subtitle') }}</p>
-                    </div>
-                    <i class="fa-solid fa-life-ring text-2xl text-[#0b7d88]"></i>
-                </div>
-                <ul class="mt-5 space-y-3">
-                    @foreach(trans('pages.help.support_checklist') as $item)
-                        <li class="flex gap-3 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">
-                            <i class="fa-solid fa-check mt-1 text-xs text-[#0b7d88]"></i>
-                            <span>{{ $item }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
-
-            <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_12px_30px_rgba(15,23,42,0.05)]">
-                <h2 class="text-2xl font-black text-slate-900">{{ __('pages.help.faq_title') }}</h2>
-                <div class="mt-5 space-y-4">
-                    @foreach($faqs as $faq)
-                        <article class="rounded-[1.25rem] border border-slate-200 p-4">
-                            <h3 class="font-black text-slate-900">{{ $faq['question'] }}</h3>
-                            <p class="mt-2 text-sm leading-7 text-slate-600">{{ $faq['answer'] }}</p>
-                        </article>
-                    @endforeach
-                </div>
-            </section>
-        </div>
-    </section>
-
-    <section class="grid gap-6 xl:grid-cols-3">
-        <article class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_12px_30px_rgba(15,23,42,0.05)] xl:col-span-2">
-            <h2 id="updates" class="text-2xl font-black text-slate-900">{{ __('pages.help.sections.updates') }}</h2>
-            <p class="mt-3 text-sm leading-7 text-slate-600">{{ __('pages.help.updates_body') }}</p>
-            <div class="mt-6 grid gap-4 md:grid-cols-2">
-                @foreach(trans('pages.help.resource_cards') as $card)
-                    <div class="rounded-[1.5rem] border border-slate-200 p-5">
-                        <h3 class="text-lg font-black text-slate-900">{{ $card['title'] }}</h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">{{ $card['description'] }}</p>
-                    </div>
-                @endforeach
-            </div>
-        </article>
-
-        <article id="compliance" class="rounded-[2rem] bg-[#0b2239] p-6 text-white shadow-[0_18px_40px_rgba(11,34,57,0.18)]">
-            <h2 class="text-2xl font-black">{{ __('pages.help.sections.compliance') }}</h2>
-            <p class="mt-3 text-sm leading-7 text-slate-300">{{ __('pages.help.compliance_body') }}</p>
-            <ul class="mt-5 space-y-3">
-                @foreach(trans('pages.help.compliance_points') as $point)
-                    <li class="flex gap-3 text-sm text-slate-200">
-                        <i class="fa-solid fa-shield-halved mt-1 text-xs text-emerald-300"></i>
-                        <span>{{ $point }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        </article>
-    </section>
-
-    <section class="grid gap-6 xl:grid-cols-2">
-        <article id="about" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_12px_30px_rgba(15,23,42,0.05)]">
-            <h2 class="text-2xl font-black text-slate-900">{{ __('pages.help.sections.about') }}</h2>
-            <ul class="mt-5 space-y-3">
-                @foreach(trans('pages.help.about_points') as $point)
-                    <li class="flex gap-3 text-sm leading-7 text-slate-700">
-                        <i class="fa-solid fa-circle-check mt-1 text-xs text-[#0b7d88]"></i>
-                        <span>{{ $point }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        </article>
-
-        <article id="partners" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_12px_30px_rgba(15,23,42,0.05)]">
-            <h2 class="text-2xl font-black text-slate-900">{{ __('pages.help.sections.partners') }}</h2>
-            <p class="mt-4 text-sm leading-7 text-slate-600">{{ __('pages.help.partners_body') }}</p>
-            <div class="mt-6 rounded-[1.5rem] bg-[#eef9fb] p-5 text-sm leading-7 text-slate-700">
-                {{ __('pages.help.partners_note') }}
-            </div>
-        </article>
-    </section>
-
-    <section id="contact-support" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_12px_30px_rgba(15,23,42,0.05)]">
-        <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <h2 class="text-2xl font-black text-slate-900">{{ __('pages.help.sections.contact') }}</h2>
-                <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600">{{ __('pages.help.contact_body') }}</p>
+                <h2 class="text-2xl font-black text-slate-900">
+                    {{ $locale === 'ar' ? 'روابط سريعة' : 'Quick links' }}
+                </h2>
+                <p class="mt-2 text-sm text-slate-500">
+                    {{ $locale === 'ar'
+                        ? 'افتح القسم الذي تحتاجه مباشرة بدل التنقل الطويل داخل النظام.'
+                        : 'Open the area you need directly instead of searching across the dashboard.' }}
+                </p>
             </div>
-            <a href="mailto:{{ config('mail.from.address') ?: 'support@hrgenie.local' }}" class="inline-flex items-center gap-2 rounded-2xl bg-[#0b7d88] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#096973]">
-                <i class="fa-solid fa-envelope"></i>
-                <span>{{ config('mail.from.address') ?: 'support@hrgenie.local' }}</span>
-            </a>
+            <div class="inline-flex items-center rounded-full bg-slate-100 px-4 py-2 text-sm font-bold text-slate-600">
+                {{ count($quickLinks) }} {{ $locale === 'ar' ? 'روابط' : 'links' }}
+            </div>
         </div>
+
+        <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            @foreach($quickLinks as $link)
+                <a href="{{ $link['href'] }}" class="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5 transition hover:border-[#bfe6e5] hover:bg-white">
+                    <div class="flex items-center gap-3">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#0b7d88] shadow-sm">
+                            <i class="fa-solid {{ $link['icon'] }}"></i>
+                        </div>
+                        <h3 class="text-lg font-black text-slate-900">{{ $link['title'] }}</h3>
+                    </div>
+                    <p class="mt-3 text-sm leading-6 text-slate-600">{{ $link['description'] }}</p>
+                </a>
+            @endforeach
+        </div>
+    </section>
+
+    <section id="guides" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div>
+            <h2 class="text-2xl font-black text-slate-900">
+                {{ $locale === 'ar' ? 'أشهر الأدلة' : 'Popular guides' }}
+            </h2>
+            <p class="mt-2 text-sm text-slate-500">
+                {{ $locale === 'ar'
+                    ? 'ملخصات قصيرة تساعدك تبدأ بسرعة بدون قراءة صفحة طويلة.'
+                    : 'Short summaries to help you start quickly without reading a long page.' }}
+            </p>
+        </div>
+
+        <div class="mt-6 grid gap-4 lg:grid-cols-2">
+            @foreach($topGuides as $guide)
+                <article class="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
+                    <h3 class="text-lg font-black text-slate-900">{{ $guide['title'] }}</h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">{{ $guide['description'] }}</p>
+                    <ul class="mt-4 space-y-2">
+                        @foreach(collect($guide['bullets'])->take(2) as $bullet)
+                            <li class="flex gap-3 text-sm text-slate-700">
+                                <i class="fa-solid fa-circle-check mt-1 text-xs text-[#0b7d88]"></i>
+                                <span>{{ $bullet }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </article>
+            @endforeach
+        </div>
+    </section>
+
+    <section class="grid gap-6 xl:grid-cols-[1.1fr,0.9fr]">
+        <article class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <h2 class="text-2xl font-black text-slate-900">{{ __('pages.help.faq_title') }}</h2>
+
+            <div class="mt-5 divide-y divide-slate-200">
+                @foreach($topFaqs as $faq)
+                    <details class="group py-4" @if($loop->first) open @endif>
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-black text-slate-900">
+                            <span>{{ $faq['question'] }}</span>
+                            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition group-open:rotate-180"></i>
+                        </summary>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">{{ $faq['answer'] }}</p>
+                    </details>
+                @endforeach
+            </div>
+        </article>
+
+        <article id="contact-support" class="rounded-[2rem] border p-6 shadow-sm sm:p-8" style="background: linear-gradient(135deg, #0f696d 0%, #0b7d88 100%); border-color: rgba(15, 105, 109, 0.45); color: #ffffff;">
+            <h2 class="text-2xl font-black" style="color: #ffffff;">
+                {{ $locale === 'ar' ? 'تحتاج مساعدة مباشرة؟' : 'Need direct help?' }}
+            </h2>
+
+            <p class="mt-3 text-sm leading-7" style="color: rgba(255, 255, 255, 0.88);">
+                {{ __('pages.help.contact_body') }}
+            </p>
+
+            <ul class="mt-5 space-y-3">
+                @foreach($supportChecklist as $item)
+                    <li class="flex gap-3 rounded-2xl px-4 py-3 text-sm" style="background: rgba(255, 255, 255, 0.14); color: #ffffff;">
+                        <i class="fa-solid fa-check mt-1 text-xs" style="color: #ffffff;"></i>
+                        <span>{{ $item }}</span>
+                    </li>
+                @endforeach
+            </ul>
+
+            <a href="mailto:{{ $supportEmail }}" class="mt-6 inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition" style="background: #ffffff; color: #0f696d;">
+                <i class="fa-solid fa-envelope"></i>
+                <span>{{ $supportEmail }}</span>
+            </a>
+        </article>
     </section>
 </div>
 @endsection

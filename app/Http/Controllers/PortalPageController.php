@@ -9,6 +9,7 @@ use App\Models\LeaveRequest;
 use App\Models\Task;
 use App\Models\TaskTimeLog;
 use App\Models\User;
+use App\Support\PortalMarketingPages;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -20,7 +21,7 @@ class PortalPageController extends Controller
     {
         $user = Auth::user();
 
-        return view('pages.help', [
+        return $this->renderPageView('help', [
             'dashboardHomeUrl' => $this->dashboardHomeUrl($user),
             'quickLinks' => $this->buildHelpQuickLinks($user),
             'supportChannels' => $this->buildSupportChannels($user),
@@ -42,6 +43,31 @@ class PortalPageController extends Controller
     public function security()
     {
         return $this->renderPolicyPage('security');
+    }
+
+    public function solution(string $page)
+    {
+        return $this->renderMarketingPage('solutions', $page);
+    }
+
+    public function resource(string $page)
+    {
+        return $this->renderMarketingPage('resources', $page);
+    }
+
+    public function company(string $page)
+    {
+        return $this->renderMarketingPage('company', $page);
+    }
+
+    public function market(string $page)
+    {
+        return $this->renderMarketingPage('markets', $page);
+    }
+
+    public function demo()
+    {
+        return $this->renderMarketingPage('special', 'demo');
     }
 
     public function reports(Request $request)
@@ -213,7 +239,7 @@ class PortalPageController extends Controller
 
         $attentionItems = $this->buildAttentionItems($activeEmployeeIds, $startDate, $reportUntil);
 
-        return view('pages.reports', [
+        return $this->renderPageView('reports', [
             'month' => $month,
             'overview' => $overview,
             'attendanceMetrics' => $attendanceMetrics,
@@ -232,10 +258,33 @@ class PortalPageController extends Controller
 
         abort_unless(is_array($policy) && !empty($policy), 404);
 
-        return view('pages.policy', [
+        return $this->renderPageView('policy', [
             'policy' => $policy,
             'dashboardHomeUrl' => $this->dashboardHomeUrl(Auth::user()),
         ]);
+    }
+
+    private function renderMarketingPage(string $group, string $slug)
+    {
+        $pages = PortalMarketingPages::make();
+        $page = $pages[$group][$slug] ?? null;
+
+        abort_unless(is_array($page) && !empty($page), 404);
+
+        return $this->renderPageView('marketing', [
+            'page' => $page,
+            'dashboardHomeUrl' => $this->dashboardHomeUrl(Auth::user()),
+            'supportEmail' => config('mail.from.address') ?: 'support@hrgenie.local',
+        ]);
+    }
+
+    private function renderPageView(string $name, array $data = [])
+    {
+        $path = resource_path('views/pages/' . $name . '.blade.php');
+
+        abort_unless(is_file($path), 404);
+
+        return view()->file($path, $data);
     }
 
     private function dashboardHomeUrl(?User $user): ?string
