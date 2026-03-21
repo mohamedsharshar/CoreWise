@@ -7,7 +7,7 @@
 
     <!-- Notification -->
     <div class="order-1 xl:order-2">
-        @livewire('notification-dropdown')
+        @livewire('notification-dropdown', key('notification-dropdown-' . Auth::id()))
     </div>
 
     <!-- Language Switcher -->
@@ -65,6 +65,7 @@
     </div>
 </div>
 
+@once
 <script>
     // Avatar update listener
     window.addEventListener('avatar-updated', (event) => {
@@ -80,3 +81,4 @@
         }
     });
 </script>
+@endonce

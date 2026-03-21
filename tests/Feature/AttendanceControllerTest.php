@@ -165,6 +165,29 @@ class AttendanceControllerTest extends TestCase
         $this->assertTrue($attendance->is_early_leave);
     }
 
+    public function test_short_attendance_on_non_working_day_is_marked_as_partial_after_check_out(): void
+    {
+        $this->configureAttendanceSettings();
+        $user = User::factory()->create();
+
+        $this->travelTo(now()->setDate(2026, 3, 21)->setTime(14, 3));
+        $this->actingAs($user)->postJson('/dashboard/attendance/check-in');
+
+        $this->travelTo(now()->setDate(2026, 3, 21)->setTime(14, 42));
+        $response = $this->actingAs($user)->postJson('/dashboard/attendance/check-out');
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('attendance.status', 'partial');
+
+        $attendance = Attendance::where('user_id', $user->id)->firstOrFail();
+
+        $this->assertSame('partial', $attendance->status);
+        $this->assertEquals(0.65, round((float) $attendance->total_hours, 2));
+        $this->assertFalse($attendance->is_late);
+        $this->assertFalse($attendance->is_early_leave);
+    }
+
     public function test_cancel_check_out_restores_late_status(): void
     {
         $this->configureAttendanceSettings();

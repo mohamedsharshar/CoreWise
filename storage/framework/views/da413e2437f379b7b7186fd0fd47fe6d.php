@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('title', __('attendance.title')); ?>
 <?php $__env->startSection('page_title', __('attendance.title')); ?>
 
@@ -1632,9 +1630,40 @@ document.addEventListener('keydown', function(e) {
         }
     };
 
+    function findClosestLivewireRoot(element) {
+        let current = element instanceof Element ? element : null;
+
+        while (current) {
+            if (current.__livewire || (current.hasAttribute && current.hasAttribute('wire:id'))) {
+                return current;
+            }
+
+            current = current.parentElement;
+        }
+
+        return null;
+    }
+
     function getAttendanceRoot(element = null) {
         if (element) {
-            return element.closest('[wire\\:id]');
+            const directRoot = findClosestLivewireRoot(element);
+
+            if (directRoot) {
+                return directRoot;
+            }
+        }
+
+        const explicitRoot = document.querySelector('#attendance-manager-root[wire\\:id]');
+
+        if (explicitRoot) {
+            return explicitRoot;
+        }
+
+        const markedRoot = document.getElementById('attendance-manager-root')
+            || document.querySelector('[data-attendance-livewire-root]');
+
+        if (markedRoot) {
+            return markedRoot;
         }
 
         const selectors = [
@@ -1647,7 +1676,7 @@ document.addEventListener('keydown', function(e) {
 
         for (const selector of selectors) {
             const candidate = document.querySelector(selector);
-            const root = candidate?.closest('[wire\\:id]');
+            const root = findClosestLivewireRoot(candidate);
 
             if (root) {
                 return root;
@@ -1657,17 +1686,10 @@ document.addEventListener('keydown', function(e) {
         return null;
     }
 
-    function getAttendanceComponent(element = null) {
-        const root = getAttendanceRoot(element);
-
-        if (!root || !window.Livewire) {
-            return null;
-        }
-
-        const componentId = root.getAttribute('wire:id');
-
-        return componentId ? window.Livewire.find(componentId) : null;
-    }
+    const attendanceEndpoints = {
+        checkIn: '<?php echo e(route("dashboard.attendance.checkin")); ?>',
+        checkOut: '<?php echo e(route("dashboard.attendance.checkout")); ?>',
+    };
 
     function initializeLiveCounter() {
         if (liveHoursInterval) {
@@ -1794,12 +1816,12 @@ document.addEventListener('keydown', function(e) {
         });
     }
 
-    window.callAttendanceComponentAction = async function(button, action, options = {}) {
-        const component = getAttendanceComponent(button);
+    async function submitAttendanceAction(button, action, options = {}) {
         const needsLocation = options.needsLocation === true;
+        const endpoint = attendanceEndpoints[action];
 
-        if (!component) {
-            console.error('Attendance component not found for action:', action);
+        if (!endpoint || !button) {
+            console.error('Attendance endpoint not found for action:', action);
             return;
         }
 
@@ -1807,44 +1829,56 @@ document.addEventListener('keydown', function(e) {
             await requestLocation(true);
         }
 
+        button.disabled = true;
+        button.classList.add('opacity-60', 'pointer-events-none');
+
         try {
-            if (needsLocation) {
-                await component.call(action, userLocation ?? null);
-            } else {
-                await component.call(action);
+            const payload = new FormData();
+
+            if (userLocation?.latitude && userLocation?.longitude) {
+                payload.append('latitude', userLocation.latitude);
+                payload.append('longitude', userLocation.longitude);
             }
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                },
+                body: payload,
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || '<?php echo e(__("attendance.error_occurred")); ?>');
+            }
+
+            showToast(
+                'success',
+                action === 'checkIn' ? '<?php echo e(__("attendance.check_in")); ?>' : '<?php echo e(__("attendance.check_out")); ?>',
+                data.message || '<?php echo e(__("messages.success")); ?>'
+            );
+
+            setTimeout(() => window.location.reload(), 500);
         } catch (error) {
             console.error('Attendance action failed:', action, error);
+            showToast('error', '<?php echo e(__("attendance.error_occurred")); ?>', error.message || '<?php echo e(__("attendance.error_occurred")); ?>');
+            button.disabled = false;
+            button.classList.remove('opacity-60', 'pointer-events-none');
         }
-    };
+    }
 
     window.handleAttendanceAction = function(button, action) {
-        return window.callAttendanceComponentAction(button, action, { needsLocation: true });
+        return submitAttendanceAction(button, action, { needsLocation: true });
     };
-
-    function registerAttendanceMorphHook() {
-        if (window.__attendanceMorphHookRegistered || !window.Livewire) {
-            return;
-        }
-
-        window.__attendanceMorphHookRegistered = true;
-
-        Livewire.hook('morph.updated', () => {
-            setTimeout(initializeLiveCounter, 100);
-        });
-    }
 
     requestLocation(false);
     initializeLiveCounter();
-
-    if (window.Livewire) {
-        registerAttendanceMorphHook();
-    } else {
-        document.addEventListener('livewire:init', registerAttendanceMorphHook, { once: true });
-    }
 })();
 </script>
 <?php $__env->stopPush(); ?>
-
 
 <?php echo $__env->make('layouts.dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/attendance/index.blade.php ENDPATH**/ ?>

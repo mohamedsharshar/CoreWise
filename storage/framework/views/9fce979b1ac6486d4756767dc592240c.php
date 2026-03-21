@@ -13,7 +13,7 @@ $__split = function ($name, $params = []) {
 };
 [$__name, $__params] = $__split('notification-dropdown');
 
-$key = null;
+$key = 'notification-dropdown-' . Auth::id();
 $__componentSlots = [];
 
 $key ??= \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::generateKey('lw-3728103957-0', $key);
@@ -89,6 +89,7 @@ if (isset($__slots)) unset($__slots);
     </div>
 </div>
 
+<?php if (! $__env->hasRenderedOnce('16d70d29-71ec-419a-af9b-a84b207ad5f3')): $__env->markAsRenderedOnce('16d70d29-71ec-419a-af9b-a84b207ad5f3'); ?>
 <script>
     // Avatar update listener
     window.addEventListener('avatar-updated', (event) => {
@@ -104,4 +105,5 @@ if (isset($__slots)) unset($__slots);
         }
     });
 </script>
+<?php endif; ?>
 <?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/livewire/header-dropdowns.blade.php ENDPATH**/ ?>

@@ -115,20 +115,14 @@ class Attendance extends Model
         
         $dayOfWeek = $this->date->dayOfWeek; // 0 = Sunday, 6 = Saturday
         $schedule = $this->resolveScheduleForDate($dayOfWeek);
-        
-        // If not a working day, mark as absent
-        if (!$schedule->is_working_day) {
-            $this->is_absent = !$this->check_in_time;
-            if (!$this->check_in_time) {
-                $this->status = 'absent';
-            }
-            return;
-        }
-
-        // Get grace period from settings (default 15 minutes)
         $gracePeriod = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
         $halfDayHours = (float) AttendanceSetting::getValue('half_day_hours', 4);
         $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
+        
+        if (!$schedule->is_working_day) {
+            $this->calculateNonWorkingDayMetrics($halfDayHours, $fullDayHours);
+            return;
+        }
 
         // Parse shift times
         $shiftStart = Carbon::parse($this->date->format('Y-m-d') . ' ' . $schedule->start_time);
@@ -240,6 +234,42 @@ class Attendance extends Model
             $this->overtime_hours = 0;
             $this->status = $this->is_late ? 'late' : 'present';
         }
+    }
+
+    /**
+     * Non-working days should not inherit the default "present" status after check-out.
+     */
+    private function calculateNonWorkingDayMetrics(float $halfDayHours, float $fullDayHours): void
+    {
+        $this->is_absent = false;
+        $this->is_late = false;
+        $this->is_early_leave = false;
+        $this->has_overtime = false;
+        $this->late_minutes = 0;
+        $this->early_leave_minutes = 0;
+        $this->overtime_hours = 0;
+
+        if (!$this->check_in_time) {
+            $taskHours = $this->calculateTaskHours();
+
+            if ($taskHours > 0) {
+                $this->total_hours = $taskHours;
+                $this->status = $this->resolveWorkedStatus($halfDayHours, $fullDayHours);
+                return;
+            }
+
+            $this->is_absent = true;
+            $this->total_hours = 0;
+            $this->status = 'absent';
+            return;
+        }
+
+        if ($this->check_out_time) {
+            $this->status = $this->resolveWorkedStatus($halfDayHours, $fullDayHours);
+            return;
+        }
+
+        $this->status = 'present';
     }
 
     /**
