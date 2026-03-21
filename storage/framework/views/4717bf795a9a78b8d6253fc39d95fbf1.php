@@ -1,6 +1,6 @@
 <div class="relative">
     <!-- Notification Button -->
-    <button wire:click="toggle" class="circle-btn relative">
+    <button wire:click="toggle" class="circle-btn relative" data-header-dropdown-trigger>
         <i class="fa-solid fa-bell text-lg"></i>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($unreadCount > 0): ?>
             <span class="absolute -top-1 -right-1 min-w-[20px] h-[20px] bg-red-500 rounded-full border-2 border-white flex items-center justify-center px-1 shadow-md">
@@ -11,7 +11,7 @@
 
     <!-- Dropdown Menu -->
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?>
-        <div class="absolute <?php echo e(app()->getLocale() == 'ar' ? 'left-0' : 'right-0'); ?> top-full mt-2 w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 z-[9999] max-h-[600px] overflow-hidden flex flex-col"
+        <div data-header-dropdown-panel class="absolute top-full right-0 mt-2 w-[min(92vw,24rem)] sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 z-[9999] max-h-[600px] overflow-hidden flex flex-col <?php echo e(app()->getLocale() == 'ar' ? 'sm:left-0 sm:right-auto' : 'sm:right-0 sm:left-auto'); ?>"
              dir="<?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>">
             
             <!-- Header -->

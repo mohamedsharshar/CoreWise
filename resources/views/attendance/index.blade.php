@@ -117,10 +117,22 @@
     .leave-modal-panel {
         width: min(100%, 800px);
         border-radius: 24px;
-        overflow: hidden;
+        max-height: calc(100dvh - 1.5rem);
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
         border: 1px solid rgba(226, 232, 240, 0.9);
         box-shadow: 0 28px 70px rgba(15, 23, 42, 0.28);
+    }
+
+    .leave-modal-overlay {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
     }
 
     .leave-modal-header {
@@ -373,6 +385,10 @@
     }
 
     @media (min-width: 768px) {
+        .leave-modal-overlay {
+            align-items: center;
+        }
+
         .leave-modal-date-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
@@ -453,6 +469,10 @@
     }
 
     @media (max-width: 768px) {
+        .leave-modal-panel {
+            max-height: calc(100dvh - 1rem);
+        }
+
         .leave-modal-body {
             padding: 0.72rem;
         }
@@ -958,8 +978,8 @@
         </div>
     </div>
 
-    <div id="leave-request-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/55 backdrop-blur-sm px-4 py-3 md:px-6 md:py-4">
-        <div class="leave-modal-panel mx-auto my-auto max-h-[calc(100vh-1.5rem)] overflow-y-auto">
+    <div id="leave-request-modal" class="leave-modal-overlay fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm px-4 py-3 md:px-6 md:py-4" style="display: none;">
+        <div class="leave-modal-panel">
             {{-- Modal Header --}}
             <div class="leave-modal-header px-5 py-3.5 text-white md:px-6 md:py-4">
                 <div class="relative z-10 flex items-start justify-between gap-4">
@@ -1202,18 +1222,32 @@ setInterval(updateClock, 1000);
 
 // Leave Request Modal Functions
 function openLeaveRequestModal() {
-    document.getElementById('leave-request-modal').classList.remove('hidden');
+    const modal = document.getElementById('leave-request-modal');
+    if (!modal) {
+        return;
+    }
+
+    modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
 }
 
 function closeLeaveRequestModal() {
-    document.getElementById('leave-request-modal').classList.add('hidden');
+    const modal = document.getElementById('leave-request-modal');
+    const form = document.getElementById('leave-request-form');
+    const durationDisplay = document.getElementById('duration-display');
+    const fileName = document.getElementById('file-name');
+
+    if (!modal || !form || !durationDisplay || !fileName) {
+        return;
+    }
+
+    modal.style.display = 'none';
     document.body.style.overflow = 'auto';
-    document.getElementById('leave-request-form').reset();
-    document.getElementById('duration-display').classList.add('hidden');
+    form.reset();
+    durationDisplay.classList.add('hidden');
     document.getElementById('leave-modal-date-grid')?.classList.remove('has-duration');
     document.getElementById('total_days_input')?.remove();
-    document.getElementById('file-name').classList.add('hidden');
+    fileName.classList.add('hidden');
     clearLeaveRequestValidation();
     resetLeaveTypeSelection();
 }

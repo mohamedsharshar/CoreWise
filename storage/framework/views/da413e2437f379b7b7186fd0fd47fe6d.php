@@ -37,7 +37,7 @@
         line-height: 1;
         text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
     }
-    
+
     .status-badge {
         display: inline-flex;
         align-items: center;
@@ -47,14 +47,14 @@
         font-weight: 600;
         font-size: 0.875rem;
     }
-    
+
     .status-present { background: #d1fae5; color: #065f46; }
     .status-late { background: #fed7aa; color: #92400e; }
     .status-absent { background: #fee2e2; color: #991b1b; }
     .status-partial { background: #ede9fe; color: #6d28d9; }
     .status-half_day { background: #dbeafe; color: #1e40af; }
     .status-full_day { background: #d1fae5; color: #065f46; }
-    
+
     .stat-card {
         background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
         border-radius: 18px;
@@ -64,12 +64,12 @@
         height: 100%;
         border: 1px solid rgba(226, 232, 240, 0.9);
     }
-    
+
     .stat-card:hover {
         transform: translateY(-1px);
         box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
-    
+
     .compact-card {
         background: white;
         border-radius: 24px;
@@ -115,10 +115,22 @@
     .leave-modal-panel {
         width: min(100%, 800px);
         border-radius: 24px;
-        overflow: hidden;
+        max-height: calc(100dvh - 1.5rem);
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
         border: 1px solid rgba(226, 232, 240, 0.9);
         box-shadow: 0 28px 70px rgba(15, 23, 42, 0.28);
+    }
+
+    .leave-modal-overlay {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
     }
 
     .leave-modal-header {
@@ -371,6 +383,10 @@
     }
 
     @media (min-width: 768px) {
+        .leave-modal-overlay {
+            align-items: center;
+        }
+
         .leave-modal-date-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
@@ -451,6 +467,10 @@
     }
 
     @media (max-width: 768px) {
+        .leave-modal-panel {
+            max-height: calc(100dvh - 1rem);
+        }
+
         .leave-modal-body {
             padding: 0.72rem;
         }
@@ -852,7 +872,7 @@ if (isset($__slots)) unset($__slots);
                 <i class="fa-solid fa-chevron-down details-chevron"></i>
             </div>
         </summary>
-        
+
         <div class="mt-4">
             <div class="flex justify-end mb-3">
                 <a href="<?php echo e(route('dashboard.attendance.all')); ?>" class="px-4 py-2 text-[#00838f] hover:bg-[#00838f] hover:text-white rounded-xl transition font-semibold border border-[#00838f] text-sm">
@@ -913,14 +933,14 @@ if (isset($__slots)) unset($__slots);
                                                 <?php echo e(__('attendance.late')); ?> (<?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($record->late_minutes)); ?>)
                                             </span>
                                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                                        
+
                                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($record->is_early_leave): ?>
                                             <span class="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-semibold" title="<?php echo e(__('attendance.early_leave_by')); ?> <?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($record->early_leave_minutes)); ?>">
                                                 <i class="fa-solid fa-door-open"></i>
                                                 <?php echo e(__('attendance.early')); ?> (<?php echo e(\App\Models\Attendance::formatMinutesAsShortDuration($record->early_leave_minutes)); ?>)
                                             </span>
                                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                                        
+
                                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($record->has_overtime): ?>
                                             <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold" title="<?php echo e(__('attendance.overtime_hours')); ?>: <?php echo e(number_format($record->overtime_hours, 2)); ?>">
                                                 <i class="fa-solid fa-clock-rotate-left"></i>
@@ -935,7 +955,7 @@ if (isset($__slots)) unset($__slots);
 
                                             </span>
                                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                                        
+
                                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$record->is_late && !$record->is_early_leave && !$record->has_overtime && !$record->is_absent && $record->status !== 'partial'): ?>
                                             <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
                                                 <i class="fa-solid fa-check"></i>
@@ -992,8 +1012,8 @@ if (isset($__slots)) unset($__slots);
         </div>
     </div>
 
-    <div id="leave-request-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/55 backdrop-blur-sm px-4 py-3 md:px-6 md:py-4">
-        <div class="leave-modal-panel mx-auto my-auto max-h-[calc(100vh-1.5rem)] overflow-y-auto">
+    <div id="leave-request-modal" class="leave-modal-overlay fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm px-4 py-3 md:px-6 md:py-4" style="display: none;">
+        <div class="leave-modal-panel">
             
             <div class="leave-modal-header px-5 py-3.5 text-white md:px-6 md:py-4">
                 <div class="relative z-10 flex items-start justify-between gap-4">
@@ -1023,7 +1043,7 @@ if (isset($__slots)) unset($__slots);
             
             <form id="leave-request-form" class="leave-modal-body" novalidate>
                 <?php echo csrf_field(); ?>
-                
+
                 
                 <div class="leave-modal-section leave-modal-type-section">
                     <div class="mb-4 flex items-start justify-between gap-3">
@@ -1174,12 +1194,12 @@ function showToast(type, title, message) {
     const toastIconElement = toastIcon.querySelector('i');
     const toastTitle = document.getElementById('toast-title');
     const toastMessage = document.getElementById('toast-message');
-    
+
     // Reset classes
     toastContent.className = 'bg-white rounded-2xl shadow-2xl p-6 max-w-md border-l-4 flex items-start gap-4';
     toastIcon.className = 'flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center';
     toastIconElement.className = 'text-2xl';
-    
+
     if (type === 'success') {
         toastContent.classList.add('border-green-500');
         toastIcon.classList.add('bg-green-100');
@@ -1196,12 +1216,12 @@ function showToast(type, title, message) {
         toastIconElement.classList.add('fa-solid', 'fa-triangle-exclamation', 'text-amber-600');
         toastTitle.className = 'font-bold text-lg mb-1 text-amber-800';
     }
-    
+
     toastTitle.textContent = title;
     toastMessage.textContent = message;
-    
+
     toast.classList.remove('hidden');
-    
+
     // Auto close after 5 seconds
     setTimeout(() => {
         closeToast();
@@ -1216,19 +1236,19 @@ function closeToast() {
 // Update clock every second
 function updateClock() {
     const now = new Date();
-    const timeString = now.toLocaleTimeString('<?php echo e(app()->getLocale()); ?>', { 
-        hour: '2-digit', 
-        minute: '2-digit', 
+    const timeString = now.toLocaleTimeString('<?php echo e(app()->getLocale()); ?>', {
+        hour: '2-digit',
+        minute: '2-digit',
         second: '2-digit',
-        hour12: true 
+        hour12: true
     });
-    const dateString = now.toLocaleDateString('<?php echo e(app()->getLocale()); ?>', { 
-        weekday: 'long', 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
+    const dateString = now.toLocaleDateString('<?php echo e(app()->getLocale()); ?>', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
     });
-    
+
     document.getElementById('current-time').textContent = timeString;
     document.getElementById('current-date').textContent = dateString;
 }
@@ -1238,18 +1258,32 @@ setInterval(updateClock, 1000);
 
 // Leave Request Modal Functions
 function openLeaveRequestModal() {
-    document.getElementById('leave-request-modal').classList.remove('hidden');
+    const modal = document.getElementById('leave-request-modal');
+    if (!modal) {
+        return;
+    }
+
+    modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
 }
 
 function closeLeaveRequestModal() {
-    document.getElementById('leave-request-modal').classList.add('hidden');
+    const modal = document.getElementById('leave-request-modal');
+    const form = document.getElementById('leave-request-form');
+    const durationDisplay = document.getElementById('duration-display');
+    const fileName = document.getElementById('file-name');
+
+    if (!modal || !form || !durationDisplay || !fileName) {
+        return;
+    }
+
+    modal.style.display = 'none';
     document.body.style.overflow = 'auto';
-    document.getElementById('leave-request-form').reset();
-    document.getElementById('duration-display').classList.add('hidden');
+    form.reset();
+    durationDisplay.classList.add('hidden');
     document.getElementById('leave-modal-date-grid')?.classList.remove('has-duration');
     document.getElementById('total_days_input')?.remove();
-    document.getElementById('file-name').classList.add('hidden');
+    fileName.classList.add('hidden');
     clearLeaveRequestValidation();
     resetLeaveTypeSelection();
 }
@@ -1453,13 +1487,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const reasonInput = document.getElementById('reason');
     const attachmentInput = document.getElementById('attachment');
     const leaveTypeSelect = document.getElementById('leave_type');
-    
+
     if (startDateInput && endDateInput) {
         startDateInput.addEventListener('change', calculateDuration);
         endDateInput.addEventListener('change', calculateDuration);
         startDateInput.addEventListener('change', () => clearLeaveValidationError('start_date'));
         endDateInput.addEventListener('change', () => clearLeaveValidationError('end_date'));
-        
+
         // Also trigger on input to show immediately
         startDateInput.addEventListener('input', calculateDuration);
         endDateInput.addEventListener('input', calculateDuration);
@@ -1475,7 +1509,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-    
+
     if (attachmentInput) {
         attachmentInput.addEventListener('change', function() {
             const fileName = document.getElementById('file-name');
@@ -1500,19 +1534,19 @@ function calculateDuration() {
     const endDate = document.getElementById('end_date').value;
     const durationDisplay = document.getElementById('duration-display');
     const dateGrid = document.getElementById('leave-modal-date-grid');
-    
+
     if (startDate && endDate) {
         const start = new Date(startDate);
         const end = new Date(endDate);
-        
+
         if (end >= start) {
             const diffTime = Math.abs(end - start);
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-            
+
             document.getElementById('total-days').textContent = diffDays;
             durationDisplay.classList.remove('hidden');
             dateGrid?.classList.add('has-duration');
-            
+
             // Store the calculated days in a hidden input
             let hiddenInput = document.getElementById('total_days_input');
             if (!hiddenInput) {
@@ -1546,14 +1580,14 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
         showToast('error', '<?php echo e(__("attendance.error_occurred")); ?>', '<?php echo e(app()->getLocale() == "ar" ? "يرجى مراجعة الحقول المطلوبة" : "Please review the required fields"); ?>');
         return;
     }
-    
+
     const submitButton = this.querySelector('button[type="submit"]');
     const originalText = submitButton.innerHTML;
     submitButton.disabled = true;
     submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin <?php echo e(app()->getLocale() == "ar" ? "ml-2" : "mr-2"); ?>"></i> <?php echo e(__("attendance.processing")); ?>...';
-    
+
     const formData = new FormData(this);
-    
+
     try {
         const response = await fetch('<?php echo e(route("dashboard.attendance.leave.request")); ?>', {
             method: 'POST',
@@ -1563,9 +1597,9 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
             },
             body: formData
         });
-        
+
         const data = await response.json();
-        
+
         if (response.ok && data.success) {
             // Success
             closeLeaveRequestModal();
@@ -1574,19 +1608,19 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
         } else {
             // Error
             let errorMessage = data.message || '<?php echo e(__("attendance.error_occurred")); ?>';
-            
+
             // Handle validation errors
             if (data.errors) {
                 const errors = Object.values(data.errors).flat();
                 errorMessage = errors.join('\n');
             }
-            
+
             console.error('Leave request error:', data);
             showToast('error', '<?php echo e(__("attendance.error_occurred")); ?>', errorMessage);
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         }
-        
+
     } catch (error) {
         console.error('Error submitting leave request:', error);
         showToast('error', '<?php echo e(__("attendance.error_occurred")); ?>', '<?php echo e(__("attendance.error_occurred")); ?>');
