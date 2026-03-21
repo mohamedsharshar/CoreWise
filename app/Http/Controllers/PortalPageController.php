@@ -271,7 +271,21 @@ class PortalPageController extends Controller
 
         abort_unless(is_array($page) && !empty($page), 404);
 
-        return $this->renderPageView('marketing', [
+        $exactViewName = "marketing_{$group}_" . str_replace('-', '_', $slug);
+        $exactPath = resource_path('views/pages/' . $exactViewName . '.blade.php');
+
+        $groupViewName = "marketing_{$group}";
+        $groupPath = resource_path('views/pages/' . $groupViewName . '.blade.php');
+
+        if (is_file($exactPath)) {
+            $viewName = $exactViewName;
+        } elseif (is_file($groupPath)) {
+            $viewName = $groupViewName;
+        } else {
+            $viewName = 'marketing';
+        }
+
+        return $this->renderPageView($viewName, [
             'page' => $page,
             'pageGroup' => $group,
             'pageSlug' => $slug,
