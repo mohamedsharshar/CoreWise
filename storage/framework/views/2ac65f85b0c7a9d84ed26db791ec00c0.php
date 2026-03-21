@@ -256,6 +256,13 @@
             border: 1px solid #ffffff;
         }
 
+        @media (max-width: 1023px) {
+            .dash-card {
+                border-radius: 20px;
+                padding: 18px;
+            }
+        }
+
         /* Circle Button */
         .circle-btn {
             width: 40px;
@@ -342,15 +349,25 @@ unset($__split);
 if (isset($__slots)) unset($__slots);
 ?>
 
+    <div id="dashboard-sidebar-overlay" class="fixed inset-0 z-30 hidden bg-slate-950/35 backdrop-blur-[2px] lg:hidden"></div>
+
     <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 flex flex-col h-screen overflow-y-auto px-6 py-6 scroll-smooth">
+    <main class="flex-1 min-w-0 flex flex-col h-screen overflow-y-auto px-3 py-4 sm:px-4 lg:px-6 lg:py-6 scroll-smooth">
 
         <!-- HEADER -->
-        <header class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 mb-8">
+        <header class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 lg:gap-6 mb-6 lg:mb-8">
 
             <!-- Welcome & Page Title -->
-            <div class="flex flex-col gap-2">
-                <h1 class="text-3xl font-bold text-gray-800"><?php echo $__env->yieldContent('page_title', __('dashboard.nav.dashboard')); ?></h1>
+            <div class="flex w-full items-start justify-between gap-3 xl:w-auto xl:block">
+                <div class="flex items-start gap-3 min-w-0">
+                    <button type="button" id="dashboard-sidebar-open" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-teal-200 hover:text-[#0b7d88] lg:hidden" aria-label="Open sidebar">
+                        <i class="fa-solid fa-bars text-base"></i>
+                    </button>
+
+                    <div class="flex flex-col gap-1 min-w-0">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 leading-tight break-words"><?php echo $__env->yieldContent('page_title', __('dashboard.nav.dashboard')); ?></h1>
+                    </div>
+                </div>
             </div>
 
             <!-- Top Bar Actions -->
@@ -501,6 +518,57 @@ if (isset($__slots)) unset($__slots);
 
         // Load chat unread count on page load
         <?php if(auth()->guard()->check()): ?>
+        function getDashboardSidebarElements() {
+            return {
+                sidebar: document.getElementById('dashboard-sidebar'),
+                overlay: document.getElementById('dashboard-sidebar-overlay'),
+            };
+        }
+
+        function openDashboardSidebar() {
+            const { sidebar, overlay } = getDashboardSidebarElements();
+            if (!sidebar || window.innerWidth >= 1024) {
+                return;
+            }
+
+            sidebar.classList.add('is-mobile-open');
+            overlay?.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDashboardSidebar() {
+            const { sidebar, overlay } = getDashboardSidebarElements();
+            if (!sidebar) {
+                return;
+            }
+
+            sidebar.classList.remove('is-mobile-open');
+            overlay?.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('dashboard-sidebar-open')?.addEventListener('click', openDashboardSidebar);
+        document.getElementById('dashboard-sidebar-overlay')?.addEventListener('click', closeDashboardSidebar);
+
+        closeDashboardSidebar();
+
+        document.addEventListener('click', function(event) {
+            if (event.target.closest('[data-dashboard-sidebar-close]')) {
+                closeDashboardSidebar();
+                return;
+            }
+
+            if (window.innerWidth < 1024 && event.target.closest('#dashboard-sidebar a')) {
+                closeDashboardSidebar();
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 1024) {
+                closeDashboardSidebar();
+            }
+        });
+
         async function loadChatUnreadCount() {
             try {
                 const response = await fetch('<?php echo e(route("dashboard.chat.unread-count")); ?>');

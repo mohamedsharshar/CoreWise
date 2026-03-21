@@ -63,24 +63,22 @@ Route::post('/webhook-test/ats/apply', [\App\Http\Controllers\AtsController::cla
 Route::post('/webhook/ats/apply', [\App\Http\Controllers\AtsController::class, 'webhookApply'])->name('ats.webhook.n8n');
 Route::post('/webhook/ats/update-scores', [\App\Http\Controllers\AtsController::class, 'updateScores'])->name('ats.webhook.scores');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/', function () {
-        return view('welcome');
-    })->name('home');
+Route::get('/', function () {
+    return view('welcome');
+})->name('home');
 
-    // Careers & Jobs
-    Route::get('/careers', [\App\Http\Controllers\PublicJobApplicationController::class, 'listJobs'])->name('careers.index');
-    Route::get('/careers/job/{id}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showJob'])->name('careers.job');
-    Route::get('/careers/apply/{jobId}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showApplicationForm'])->name('public.apply');
-    Route::post('/careers/apply', [\App\Http\Controllers\PublicJobApplicationController::class, 'submitApplication'])->name('public.apply.submit');
-    Route::post('/careers/check-application', [\App\Http\Controllers\PublicJobApplicationController::class, 'checkExistingApplication'])->name('public.apply.check');
-    Route::get('/careers/thank-you', [\App\Http\Controllers\PublicJobApplicationController::class, 'thankYou'])->name('public.apply.thanks');
+// Careers & Jobs
+Route::get('/careers', [\App\Http\Controllers\PublicJobApplicationController::class, 'listJobs'])->name('careers.index');
+Route::get('/careers/job/{id}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showJob'])->name('careers.job');
+Route::get('/careers/apply/{jobId}', [\App\Http\Controllers\PublicJobApplicationController::class, 'showApplicationForm'])->name('public.apply');
+Route::post('/careers/apply', [\App\Http\Controllers\PublicJobApplicationController::class, 'submitApplication'])->name('public.apply.submit');
+Route::post('/careers/check-application', [\App\Http\Controllers\PublicJobApplicationController::class, 'checkExistingApplication'])->name('public.apply.check');
+Route::get('/careers/thank-you', [\App\Http\Controllers\PublicJobApplicationController::class, 'thankYou'])->name('public.apply.thanks');
 
-    // Pricing Page
-    Route::get('/pricing', function () {
-        return view('public.pricing');
-    })->name('pricing');
-});
+// Pricing Page
+Route::get('/pricing', function () {
+    return view('public.pricing');
+})->name('pricing');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 

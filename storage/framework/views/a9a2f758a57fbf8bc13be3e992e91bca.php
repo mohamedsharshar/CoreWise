@@ -1,12 +1,13 @@
-<div class="flex items-center gap-4 w-full xl:w-auto flex-wrap">
+<div class="flex items-center gap-3 sm:gap-4 w-full xl:w-auto flex-wrap">
     <!-- Search -->
-    <div class="relative flex-1 xl:w-80">
+    <div class="relative order-3 w-full xl:order-1 xl:w-80 xl:flex-none">
         <input type="text" placeholder="<?php echo e(__('dashboard.search')); ?>..." class="w-full bg-white border-none rounded-full py-3 px-5 <?php echo e(app()->getLocale() == 'ar' ? 'pr-10' : 'pl-10'); ?> shadow-sm text-sm focus:ring-2 focus:ring-teal-100 outline-none placeholder-gray-400">
         <i class="fa-solid fa-magnifying-glass absolute top-3.5 <?php echo e(app()->getLocale() == 'ar' ? 'right-4' : 'left-4'); ?> text-gray-400"></i>
     </div>
 
     <!-- Notification -->
-    <?php
+    <div class="order-1 xl:order-2">
+        <?php
 $__split = function ($name, $params = []) {
     return [$name, $params];
 };
@@ -28,9 +29,10 @@ unset($__componentSlots);
 unset($__split);
 if (isset($__slots)) unset($__slots);
 ?>
+    </div>
 
     <!-- Language Switcher -->
-    <div class="relative">
+    <div class="relative order-2 xl:order-3">
         <button wire:click="toggleLangMenu" class="circle-btn">
             <i class="fa-solid fa-globe"></i>
         </button>
@@ -44,7 +46,7 @@ if (isset($__slots)) unset($__slots);
     </div>
 
     <!-- Profile -->
-    <div class="relative">
+    <div class="relative order-2 xl:order-4">
         <img src="<?php echo e(Auth::user()->avatar_url); ?>" 
              id="dashboard-avatar-main"
              alt="<?php echo e(Auth::user()->name); ?>" 

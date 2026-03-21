@@ -1,4 +1,4 @@
-<aside class="dashboard-sidebar-shell flex flex-col py-6 shrink-0 z-20 transition-all duration-300 relative <?php echo e($isOpen ? 'w-64 px-4' : 'w-20 px-2'); ?> h-screen overflow-visible" dir="<?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>">
+<aside id="dashboard-sidebar" class="dashboard-sidebar-shell fixed lg:relative inset-y-0 lg:inset-auto <?php echo e(app()->getLocale() == 'ar' ? 'right-0 lg:right-auto' : 'left-0 lg:left-auto'); ?> flex flex-col py-5 lg:py-6 shrink-0 z-40 lg:z-20 transition-all duration-300 ease-out h-screen overflow-visible w-[min(82vw,18rem)] px-4 <?php echo e(app()->getLocale() == 'ar' ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0'); ?> <?php echo e($isOpen ? 'lg:w-64 lg:px-4' : 'lg:w-20 lg:px-2'); ?>" dir="<?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>">
     <style>
         .dashboard-sidebar-shell {
             background:
@@ -18,6 +18,51 @@
             border: 1px solid rgba(255, 255, 255, 0.55);
             pointer-events: none;
             opacity: 0.8;
+        }
+
+        @media (max-width: 1023px) {
+            .dashboard-sidebar-shell {
+                box-shadow: 0 22px 50px rgba(15, 23, 42, 0.18);
+                overflow: hidden;
+                visibility: hidden;
+                pointer-events: none;
+            }
+
+            .dashboard-sidebar-shell::before {
+                inset: 8px;
+                border-radius: 24px;
+            }
+
+            [dir="rtl"] .dashboard-sidebar-shell {
+                transform: translateX(calc(100% + 32px));
+            }
+
+            [dir="ltr"] .dashboard-sidebar-shell {
+                transform: translateX(calc(-100% - 32px));
+            }
+
+            [dir="rtl"] .dashboard-sidebar-shell.is-mobile-open {
+                transform: translateX(0);
+                visibility: visible;
+                pointer-events: auto;
+            }
+
+            [dir="ltr"] .dashboard-sidebar-shell.is-mobile-open {
+                transform: translateX(0);
+                visibility: visible;
+                pointer-events: auto;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .dashboard-sidebar-shell {
+                position: relative !important;
+                top: auto !important;
+                right: auto !important;
+                bottom: auto !important;
+                left: auto !important;
+                transform: translateX(0) !important;
+            }
         }
 
         .dashboard-sidebar-toggle {
@@ -87,14 +132,19 @@
         }
     </style>
     <!-- Brand -->
-    <div class="dashboard-sidebar-brand mb-8 <?php echo e($isOpen ? 'px-2' : 'px-0'); ?>">
+    <div class="dashboard-sidebar-brand mb-7 lg:mb-8 <?php echo e($isOpen ? 'px-2' : 'px-0'); ?>">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isOpen): ?>
-            <a href="<?php echo e(route('home')); ?>" class="flex items-center gap-3">
+            <div class="flex items-center justify-between gap-3">
+            <a href="<?php echo e(route('home')); ?>" class="flex items-center gap-3 min-w-0">
                 <img src="<?php echo e(asset('images/logo.svg')); ?>" alt="HR Genie Logo" class="w-10 h-10">
                 <span class="text-xl font-black text-gray-800 whitespace-nowrap">
                     HR<span class="text-[#00838f]">Genie</span>
                 </span>
             </a>
+            <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white/90 text-slate-600 shadow-sm transition hover:text-[#0b7d88] lg:hidden" data-dashboard-sidebar-close aria-label="Close sidebar">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+            </div>
         <?php else: ?>
             <a href="<?php echo e(route('home')); ?>" class="w-10 h-10 mx-auto flex items-center justify-center hover:scale-105 transition-transform">
                 <img src="<?php echo e(asset('images/logo.svg')); ?>" alt="HR Genie Logo" class="w-10 h-10">
@@ -103,7 +153,7 @@
     </div>
 
     <!-- Toggle Button -->
-    <button wire:click="toggle" class="dashboard-sidebar-toggle" aria-label="Toggle sidebar">
+    <button wire:click="toggle" class="dashboard-sidebar-toggle hidden lg:flex" aria-label="Toggle sidebar">
         <i class="text-sm <?php echo e($isOpen ? 'fa-solid fa-angles-' . (app()->getLocale() == 'ar' ? 'right' : 'left') : 'fa-solid fa-bars'); ?>"></i>
     </button>
 

@@ -2,19 +2,19 @@
 <nav class="w-full fixed top-0 left-0 right-0 bg-[#E7E9F8] backdrop-blur-sm z-[60] shadow-sm font-['Almarai']"
     dir="<?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>">
     <div
-        class="max-w-[1400px] mx-auto flex items-center justify-between py-3 px-4 md:px-8 font-sans <?php echo e(app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse'); ?>">
+        class="max-w-[1400px] mx-auto flex items-center justify-between gap-3 py-2.5 px-3 sm:px-4 md:px-8 font-sans <?php echo e(app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse'); ?>">
 
         
         <div class="flex items-center shrink-0">
             <a href="/" class="flex items-center gap-3">
                 
-                <img src="<?php echo e(asset('images/Hrgenie.svg')); ?>" alt="HR Genie" class="h-12">
+                <img src="<?php echo e(asset('images/Hrgenie.svg')); ?>" alt="HR Genie" class="h-10 sm:h-12">
             </a>
         </div>
 
         
         <div
-            class="hidden lg:flex items-center bg-[#E7EDFA] backdrop-blur-sm border border-white/50 rounded-full px-6 py-2.5 shadow-sm gap-6 mx-4 <?php echo e(app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse'); ?>">
+            class="hidden lg:flex items-center bg-[#E7EDFA] backdrop-blur-sm border border-white/50 rounded-full px-5 py-2.5 shadow-sm gap-5 mx-2 2xl:mx-4 <?php echo e(app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse'); ?>">
 
             
             <div class="relative group cursor-pointer">
@@ -225,17 +225,17 @@
 
         
         <div
-            class="flex items-center gap-4 xl:gap-6 shrink-0 <?php echo e(app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse'); ?>">
+            class="flex items-center gap-2 sm:gap-3 xl:gap-6 shrink-0 <?php echo e(app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse'); ?>">
 
             
             <a href="#contact"
-                class="hidden xl:block text-[#00838f] font-bold text-sm hover:underline decoration-2 underline-offset-4">
+                class="hidden 2xl:block text-[#00838f] font-bold text-sm hover:underline decoration-2 underline-offset-4 whitespace-nowrap">
                 <?php echo e(__('navbar.lets_meet')); ?>
 
             </a>
 
             
-            <div class="relative group">
+            <div class="relative group hidden lg:block">
                 <button
                     class="flex items-center justify-center w-9 h-9 rounded-full hover:bg-[#e0f2f1] text-gray-700 hover:text-[#00838f] transition-colors cursor-pointer">
                     <i class="fa-solid fa-globe text-lg"></i>
@@ -349,11 +349,11 @@
             </div>
 
             
-            <div class="relative group">
+            <div class="relative group hidden lg:block">
                 <button
                     class="flex items-center gap-2 text-gray-800 font-semibold text-sm cursor-pointer hover:text-[#00838f] transition-colors px-3 py-2 rounded-full hover:bg-[#e0f2f1]">
                     <i class="fa-solid fa-language text-lg"></i>
-                    <span class="hidden sm:inline"><?php echo e(__('navbar.language')); ?></span>
+                    <span><?php echo e(__('navbar.language')); ?></span>
                     <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
                 </button>
 
@@ -428,7 +428,7 @@
             <div class="flex items-center gap-3 <?php echo e(app()->getLocale() == 'ar' ? 'flex-row' : 'flex-row-reverse'); ?>">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->guard()->check()): ?>
                 
-                <div class="relative" id="profile-dropdown-container">
+                <div class="relative hidden lg:block" id="profile-dropdown-container">
                     <button onclick="toggleProfileDropdown(event)"
                         class="flex items-center gap-2 hover:opacity-80 transition">
                         <div class="relative">
@@ -518,14 +518,14 @@
                 <?php else: ?>
                 
                 <a href="<?php echo e(route('login')); ?>"
-                    class="hidden md:flex items-center justify-center border border-gray-400 text-gray-800 font-semibold py-2 px-6 rounded-full hover:bg-gray-50 transition duration-200 text-sm h-10 min-w-[90px]">
+                    class="hidden lg:flex items-center justify-center border border-gray-400 text-gray-800 font-semibold py-2 px-6 rounded-full hover:bg-gray-50 transition duration-200 text-sm h-10 min-w-[90px] whitespace-nowrap">
                     <?php echo e(__('navbar.auth.login')); ?>
 
                 </a>
 
                 
                 <a href="<?php echo e(route('register')); ?>"
-                    class="flex items-center justify-center bg-[#00838f] text-white font-bold py-2 px-6 rounded-full hover:bg-[#006064] transition duration-200 shadow-md hover:shadow-lg text-sm h-10 whitespace-nowrap">
+                    class="hidden lg:flex items-center justify-center bg-[#00838f] text-white font-bold py-2 px-6 rounded-full hover:bg-[#006064] transition duration-200 shadow-md hover:shadow-lg text-sm h-10 whitespace-nowrap">
                     <?php echo e(__('navbar.auth.demo')); ?>
 
                 </a>
@@ -533,8 +533,8 @@
             </div>
 
             
-            <button class="lg:hidden text-gray-700 text-2xl" id="mobile-menu-button">
-                <i class="fa-solid fa-bars"></i>
+            <button class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-white/90 text-gray-700 shadow-sm transition hover:border-[#bfe6e5] hover:text-[#00838f]" id="mobile-menu-button" aria-label="Open website menu">
+                <i class="fa-solid fa-bars text-lg"></i>
             </button>
 
         </div>
@@ -594,9 +594,15 @@
 
             
             <div class="space-y-2 mb-6">
-                <a href="#"
+                <a href="<?php echo e(route('home')); ?>"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group <?php echo e(request()->routeIs('home') ? 'bg-[#e0f2f1]' : ''); ?>">
+                    <i class="fa-solid fa-house text-[#00838f]"></i>
+                    <span
+                        class="text-sm font-semibold <?php echo e(request()->routeIs('home') ? 'text-[#00838f]' : 'text-gray-800 group-hover:text-[#00838f]'); ?>"><?php echo e(__('navbar.home')); ?></span>
+                </a>
+                <a href="<?php echo e(url('/#features')); ?>"
                     class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
-                    <i class="fa-solid fa-briefcase text-[#00838f]"></i>
+                    <i class="fa-solid fa-layer-group text-[#00838f]"></i>
                     <span
                         class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]"><?php echo e(__('navbar.programs')); ?></span>
                 </a>
@@ -605,6 +611,12 @@
                     <i class="fa-solid fa-user-tie text-[#00838f]"></i>
                     <span
                         class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]"><?php echo e(__('navbar.careers')); ?></span>
+                </a>
+                <a href="<?php echo e(route('pricing')); ?>"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group <?php echo e(request()->routeIs('pricing') ? 'bg-[#e0f2f1]' : ''); ?>">
+                    <i class="fa-solid fa-tags text-[#00838f]"></i>
+                    <span
+                        class="text-sm font-semibold <?php echo e(request()->routeIs('pricing') ? 'text-[#00838f]' : 'text-gray-800 group-hover:text-[#00838f]'); ?>"><?php echo e(__('navbar.market_menu.pricing')); ?></span>
                 </a>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->guard()->check()): ?>
                 <a href="<?php echo e(route('dashboard.chat')); ?>"
@@ -620,24 +632,6 @@
                         class="text-sm font-semibold <?php echo e(request()->routeIs('chatbot.index') ? 'text-[#00838f]' : 'text-gray-800 group-hover:text-[#00838f]'); ?>">HR Genie (Chatbot)</span>
                 </a>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                <a href="#"
-                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
-                    <i class="fa-solid fa-book text-[#00838f]"></i>
-                    <span
-                        class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]"><?php echo e(__('navbar.resources')); ?></span>
-                </a>
-                <a href="#"
-                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
-                    <i class="fa-solid fa-info-circle text-[#00838f]"></i>
-                    <span
-                        class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]"><?php echo e(__('navbar.about')); ?></span>
-                </a>
-                <a href="#"
-                    class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group">
-                    <i class="fa-solid fa-store text-[#00838f]"></i>
-                    <span
-                        class="text-sm font-semibold text-gray-800 group-hover:text-[#00838f]"><?php echo e(__('navbar.market')); ?></span>
-                </a>
             </div>
 
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->guard()->check()): ?>
@@ -797,6 +791,9 @@
         mobileMenuButton?.addEventListener('click', openMobileMenu);
         mobileMenuClose?.addEventListener('click', closeMobileMenu);
         mobileMenuOverlay?.addEventListener('click', closeMobileMenu);
+        mobileMenuSidebar?.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', closeMobileMenu);
+        });
 
         // Profile Dropdown Toggle
         function toggleProfileDropdown(event) {

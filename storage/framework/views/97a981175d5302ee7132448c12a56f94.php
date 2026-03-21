@@ -39,12 +39,25 @@
     .toggle-btn.active { background: #1e293b; color: white; }
     .toggle-btn.inactive { background: transparent; color: #64748b; }
     .toggle-btn.inactive:hover { background: #f1f5f9; }
+
+    @media (max-width: 767px) {
+        .quick-action-btn {
+            padding: 12px;
+            border-radius: 18px;
+            align-items: flex-start;
+        }
+
+        .quick-action-btn .w-8.h-8 {
+            width: 2rem;
+            height: 2rem;
+        }
+    }
 </style>
 <?php $__env->stopPush(); ?>
 
 <?php $__env->startSection('content'); ?>
     <!-- DASHBOARD GRID LAYOUT -->
-    <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 pb-8">
+    <div class="grid grid-cols-1 xl:grid-cols-4 gap-4 lg:gap-6 pb-6 lg:pb-8">
 
         <!-- COLUMN 1: Leave Balance, Quick Actions, Attendance -->
         <div class="xl:col-span-1 space-y-6 flex flex-col">
