@@ -155,31 +155,51 @@
         }
 
         .wam-hero-shell {
-            background:
-                radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.18), transparent 28%),
-                radial-gradient(circle at 84% 16%, rgba(251, 146, 60, 0.14), transparent 20%),
-                radial-gradient(circle at 76% 78%, rgba(14, 165, 233, 0.16), transparent 28%),
-                linear-gradient(135deg, rgba(2, 19, 28, 0.34) 0%, rgba(8, 36, 51, 0.26) 45%, rgba(3, 18, 26, 0.38) 100%);
-            background-color: #041a23;
+            background-color: #020813;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(45, 212, 191, 0.12), transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(14, 165, 233, 0.15), transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(14, 116, 144, 0.1), transparent 50%);
+            background-size: 150% 150%;
+            animation: pulseGlow 15s ease-in-out infinite alternate;
         }
 
-        .wam-hero-video {
+        @keyframes pulseGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .wam-hero-grid {
             position: absolute;
             inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 3rem 3rem;
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        .wam-hero-canvas-wrap {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .wam-hero-canvas {
             width: 100%;
             height: 100%;
-            object-fit: cover;
-            opacity: 0.62;
-            pointer-events: none;
-            filter: saturate(1.04) contrast(1.04) brightness(0.82);
+            display: block;
+            opacity: 0.96;
+            filter: drop-shadow(0 12px 38px rgba(255, 255, 255, 0.12));
         }
 
-        .wam-hero-video-mask {
-            position: absolute;
-            inset: 0;
-            background:
-                linear-gradient(90deg, rgba(4, 26, 35, 0.42) 0%, rgba(4, 26, 35, 0.18) 35%, rgba(4, 26, 35, 0.32) 100%),
-                linear-gradient(180deg, rgba(4, 26, 35, 0.18), rgba(4, 26, 35, 0.42));
+        @media (max-width: 768px) {
+            .wam-hero-canvas {
+                opacity: 0.78;
+            }
         }
 
         .wam-grid {
@@ -423,10 +443,10 @@
     
     <?php ($isArabic = app()->getLocale() == 'ar'); ?>
     <header class="relative overflow-hidden wam-hero-shell">
-        <video id="heroSegmentVideo" class="wam-hero-video" autoplay muted playsinline preload="metadata" aria-hidden="true">
-            <source src="<?php echo e(asset('HR_hero_home_page1.mp4')); ?>" type="video/mp4">
-        </video>
-        <div class="wam-hero-video-mask"></div>
+        <div class="wam-hero-grid"></div>
+        <div class="wam-hero-canvas-wrap" aria-hidden="true">
+            <canvas id="heroParticleCanvas" class="wam-hero-canvas"></canvas>
+        </div>
         <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_34%)] opacity-80"></div>
         <div class="absolute top-24 <?php echo e($isArabic ? '-right-20' : '-left-20'); ?> h-72 w-72 rounded-full border border-white/10 bg-white/5 blur-3xl"></div>
         <div class="absolute bottom-8 <?php echo e($isArabic ? '-left-24' : '-right-24'); ?> h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl"></div>
@@ -934,6 +954,202 @@
 
     
     <script>
+        // Hero particle field inspired by the reference interaction.
+        (function initHeroParticleField() {
+            const heroCanvas = document.getElementById('heroParticleCanvas');
+            const heroShell = document.querySelector('.wam-hero-shell');
+            if (!heroCanvas || !heroShell) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reducedMotion) return;
+
+            const ctx = heroCanvas.getContext('2d');
+            if (!ctx) return;
+
+            const TWO_PI = Math.PI * 2;
+            const cols = 96;
+            const rows = 46;
+            const points = [];
+            let rafId = null;
+            let phase = 0;
+            let width = 0;
+            let height = 0;
+            let dpr = 1;
+            let pointerX = 0;
+            let pointerY = 0;
+            let targetRotX = 0;
+            let targetRotY = 0;
+            let rotX = 0;
+            let rotY = 0;
+            let lastPointerMoveAt = 0;
+            let pointerActive = false;
+
+            for (let i = 0; i < cols; i += 1) {
+                for (let j = 0; j < rows; j += 1) {
+                    points.push({
+                        xNorm: i / (cols - 1),
+                        yNorm: j / (rows - 1),
+                        noise: Math.random() * 0.5
+                    });
+                }
+            }
+
+            const resize = () => {
+                width = heroShell.clientWidth;
+                height = heroShell.clientHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+                heroCanvas.width = Math.max(1, Math.floor(width * dpr));
+                heroCanvas.height = Math.max(1, Math.floor(height * dpr));
+                heroCanvas.style.width = `${width}px`;
+                heroCanvas.style.height = `${height}px`;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                if (!pointerX && !pointerY) {
+                    pointerX = width * 0.5;
+                    pointerY = height * 0.5;
+                }
+            };
+
+            const rotateX = (x, y, z, angle) => {
+                const c = Math.cos(angle);
+                const s = Math.sin(angle);
+                return {
+                    x,
+                    y: y * c - z * s,
+                    z: y * s + z * c
+                };
+            };
+
+            const rotateY = (x, y, z, angle) => {
+                const c = Math.cos(angle);
+                const s = Math.sin(angle);
+                return {
+                    x: x * c + z * s,
+                    y,
+                    z: -x * s + z * c
+                };
+            };
+
+            const onPointerMove = (event) => {
+                const rect = heroShell.getBoundingClientRect();
+                pointerX = event.clientX - rect.left;
+                pointerY = event.clientY - rect.top;
+                lastPointerMoveAt = performance.now();
+                pointerActive = true;
+            };
+
+            const onPointerLeave = () => {
+                pointerX = width * 0.5;
+                pointerY = height * 0.5;
+                lastPointerMoveAt = 0;
+                pointerActive = false;
+            };
+
+            const render = () => {
+                if (document.visibilityState === 'hidden') {
+                    rafId = requestAnimationFrame(render);
+                    return;
+                }
+
+                phase += 0.007;
+                const now = performance.now();
+                const idleDriftX = (width * 0.5) + (Math.sin(phase * 1.1) * width * 0.2);
+                const idleDriftY = (height * 0.5) + (Math.cos(phase * 0.8) * height * 0.13);
+                const driftBlend = lastPointerMoveAt && (now - lastPointerMoveAt < 1400) ? 0 : 1;
+                const effectivePointerX = pointerX * (1 - driftBlend) + idleDriftX * driftBlend;
+                const effectivePointerY = pointerY * (1 - driftBlend) + idleDriftY * driftBlend;
+
+                targetRotY = ((effectivePointerX / Math.max(width, 1)) - 0.5) * 0.42;
+                targetRotX = ((effectivePointerY / Math.max(height, 1)) - 0.5) * 0.26;
+                rotY += (targetRotY - rotY) * 0.045;
+                rotX += (targetRotX - rotX) * 0.045;
+
+                const gridMinX = width * -0.08;
+                const gridMaxX = width * 1.08;
+                const gridMinY = height * -0.08;
+                const gridMaxY = height * 1.08;
+                const pointerRadius = Math.min(width, height) * 0.46;
+                const pointerRadiusSq = pointerRadius * pointerRadius;
+                const holeRadius = Math.min(width, height) * 0.11;
+                const holeSoftness = holeRadius * 0.75;
+                const waveShiftX = Math.sin(phase * 0.7) * width * 0.018;
+                const waveShiftY = Math.cos(phase * 0.6) * height * 0.014;
+
+                ctx.clearRect(0, 0, width, height);
+
+                for (let index = 0; index < points.length; index += 1) {
+                    const point = points[index];
+                    const gridX = gridMinX + point.xNorm * (gridMaxX - gridMinX) + waveShiftX;
+                    const gridY = gridMinY + point.yNorm * (gridMaxY - gridMinY) + waveShiftY;
+
+                    const waveA = Math.sin((point.xNorm * 8.1) + phase * 1.22 + point.noise);
+                    const waveB = Math.cos((point.yNorm * 7.2) - phase * 0.94 + point.noise);
+                    const waveMix = waveA + waveB;
+
+                    const dx = gridX - effectivePointerX;
+                    const dy = gridY - effectivePointerY;
+                    const distSq = dx * dx + dy * dy;
+                    const influenceRaw = distSq < pointerRadiusSq ? 1 - (distSq / pointerRadiusSq) : 0;
+                    const influence = influenceRaw * influenceRaw;
+                    const distance = Math.sqrt(distSq);
+
+                    let holeMask = 1;
+                    let ringBoost = 0;
+                    let repel = 0;
+
+                    if (pointerActive) {
+                        const edge = (distance - holeRadius) / Math.max(holeSoftness, 1);
+                        const smooth = Math.max(0, Math.min(1, edge));
+                        holeMask = smooth * smooth * (3 - (2 * smooth));
+                        const ringDelta = (distance - holeRadius) / Math.max(holeSoftness * 0.55, 1);
+                        ringBoost = Math.exp(-(ringDelta * ringDelta));
+                        repel = (1 - holeMask) * 0.24;
+                    }
+
+                    const localX = (point.xNorm - 0.5) * width * 0.92 + waveA * 9;
+                    const localY = (point.yNorm - 0.5) * height * 0.84 + waveB * 7;
+                    const localZ = waveMix * 24 + influence * 34;
+
+                    const rx = rotateX(localX, localY, localZ, rotX);
+                    const ry = rotateY(rx.x, rx.y, rx.z, rotY);
+
+                    const drawX = gridX + (ry.x - localX) * 0.12 + (dx * repel) - (dx * influence * 0.028);
+                    const drawY = gridY + (ry.y - localY) * 0.12 + (dy * repel) - (dy * influence * 0.022);
+                    const baseSize = 0.62 + (waveMix + 2) * 0.34 + influence * 1.25;
+                    const baseAlpha = Math.min(0.86, 0.2 + (waveMix + 2) * 0.085 + influence * 0.23);
+                    const dotSize = (baseSize * (0.14 + (0.86 * holeMask))) + (ringBoost * 0.9);
+                    const alpha = Math.min(0.9, (baseAlpha * holeMask) + (ringBoost * 0.22));
+
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, dotSize, 0, TWO_PI);
+                    ctx.fillStyle = `rgba(236, 252, 255, ${alpha})`;
+                    ctx.fill();
+                }
+
+                rafId = requestAnimationFrame(render);
+            };
+
+            resize();
+            render();
+
+            window.addEventListener('resize', resize);
+            heroShell.addEventListener('pointermove', onPointerMove);
+            heroShell.addEventListener('pointerleave', onPointerLeave);
+            heroShell.addEventListener('touchmove', (event) => {
+                const firstTouch = event.touches && event.touches[0];
+                if (!firstTouch) return;
+                const rect = heroShell.getBoundingClientRect();
+                pointerX = firstTouch.clientX - rect.left;
+                pointerY = firstTouch.clientY - rect.top;
+            }, {
+                passive: true
+            });
+
+            window.addEventListener('beforeunload', () => {
+                if (rafId) cancelAnimationFrame(rafId);
+            });
+        })();
+
         // Horizontal scroll logic
         const scrollContainer = document.querySelector('.compliance-scroll-container');
         const scrollLeftBtn = document.querySelector('.scroll-btn-left');
