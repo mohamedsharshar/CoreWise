@@ -178,10 +178,10 @@
             position: absolute;
             inset: 0;
             background-image:
-                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-            background-size: 3rem 3rem;
-            opacity: 0.9;
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 4rem 4rem, 4rem 4rem;
+            opacity: 0.52;
             pointer-events: none;
         }
 
@@ -938,9 +938,7 @@
             if (!ctx) return;
 
             const TWO_PI = Math.PI * 2;
-            const cols = 96;
-            const rows = 46;
-            const points = [];
+            let points = [];
             let rafId = null;
             let phase = 0;
             let width = 0;
@@ -948,22 +946,43 @@
             let dpr = 1;
             let pointerX = 0;
             let pointerY = 0;
+            let displayPointerX = 0;
+            let displayPointerY = 0;
             let targetRotX = 0;
             let targetRotY = 0;
             let rotX = 0;
             let rotY = 0;
-            let lastPointerMoveAt = 0;
             let pointerActive = false;
+            let lastInteractionAt = 0;
+            let autoFloatX = 0;
+            let autoFloatY = 0;
+            let autoVelocityX = 0;
+            let autoVelocityY = 0;
+            let lastFrameAt = 0;
+            const autoSeedA = Math.random() * TWO_PI;
+            const autoSeedB = Math.random() * TWO_PI;
+            const autoSeedC = Math.random() * TWO_PI;
+            const autoSeedD = Math.random() * TWO_PI;
+            const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
-            for (let i = 0; i < cols; i += 1) {
-                for (let j = 0; j < rows; j += 1) {
-                    points.push({
-                        xNorm: i / (cols - 1),
-                        yNorm: j / (rows - 1),
-                        noise: Math.random() * 0.5
-                    });
+            const buildPoints = () => {
+                const densityStep = width <= 768 ? 17 : 15;
+                const cols = Math.max(64, Math.ceil((width * 1.2) / densityStep));
+                const rows = Math.max(48, Math.ceil((height * 1.45) / densityStep));
+                const generated = [];
+
+                for (let i = 0; i < cols; i += 1) {
+                    for (let j = 0; j < rows; j += 1) {
+                        generated.push({
+                            xNorm: i / Math.max(cols - 1, 1),
+                            yNorm: j / Math.max(rows - 1, 1),
+                            noise: Math.random() * 0.5
+                        });
+                    }
                 }
-            }
+
+                points = generated;
+            };
 
             const resize = () => {
                 width = heroShell.clientWidth;
@@ -974,11 +993,22 @@
                 heroCanvas.style.width = `${width}px`;
                 heroCanvas.style.height = `${height}px`;
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                buildPoints();
 
                 if (!pointerX && !pointerY) {
                     pointerX = width * 0.5;
                     pointerY = height * 0.5;
                 }
+
+                if (!displayPointerX && !displayPointerY) {
+                    displayPointerX = pointerX;
+                    displayPointerY = pointerY;
+                }
+
+                const paddingX = Math.min(width * 0.18, 170);
+                const paddingY = Math.min(height * 0.2, 145);
+                autoFloatX = clamp(autoFloatX || displayPointerX || (width * 0.5), paddingX, width - paddingX);
+                autoFloatY = clamp(autoFloatY || displayPointerY || (height * 0.5), paddingY, height - paddingY);
             };
 
             const rotateX = (x, y, z, angle) => {
@@ -1005,14 +1035,11 @@
                 const rect = heroShell.getBoundingClientRect();
                 pointerX = event.clientX - rect.left;
                 pointerY = event.clientY - rect.top;
-                lastPointerMoveAt = performance.now();
                 pointerActive = true;
+                lastInteractionAt = performance.now();
             };
 
             const onPointerLeave = () => {
-                pointerX = width * 0.5;
-                pointerY = height * 0.5;
-                lastPointerMoveAt = 0;
                 pointerActive = false;
             };
 
@@ -1024,25 +1051,64 @@
 
                 phase += 0.007;
                 const now = performance.now();
-                const idleDriftX = (width * 0.5) + (Math.sin(phase * 1.1) * width * 0.2);
-                const idleDriftY = (height * 0.5) + (Math.cos(phase * 0.8) * height * 0.13);
-                const driftBlend = lastPointerMoveAt && (now - lastPointerMoveAt < 1400) ? 0 : 1;
-                const effectivePointerX = pointerX * (1 - driftBlend) + idleDriftX * driftBlend;
-                const effectivePointerY = pointerY * (1 - driftBlend) + idleDriftY * driftBlend;
+                const frameDelta = lastFrameAt ? Math.min(2.2, (now - lastFrameAt) / 16.6667) : 1;
+                lastFrameAt = now;
+                const interactivePointer = pointerActive && ((now - lastInteractionAt) < 1100);
+                const autoTime = now * 0.00018;
+                const paddingX = Math.min(width * 0.18, 170);
+                const paddingY = Math.min(height * 0.2, 145);
+
+                if (interactivePointer) {
+                    autoFloatX = clamp(displayPointerX || pointerX, paddingX, width - paddingX);
+                    autoFloatY = clamp(displayPointerY || pointerY, paddingY, height - paddingY);
+                    autoVelocityX = (autoVelocityX * 0.78) + ((pointerX - displayPointerX) * 0.014);
+                    autoVelocityY = (autoVelocityY * 0.78) + ((pointerY - displayPointerY) * 0.014);
+                } else {
+                    const fieldX = (
+                        Math.sin((autoFloatY / Math.max(height, 1)) * 5.6 + (autoTime * 1.38) + autoSeedA) +
+                        Math.cos((autoFloatX / Math.max(width, 1)) * 4.1 - (autoTime * 0.94) + autoSeedC)
+                    ) * 0.14;
+                    const fieldY = (
+                        Math.cos((autoFloatX / Math.max(width, 1)) * 5.0 + (autoTime * 1.18) + autoSeedB) +
+                        Math.sin((autoFloatY / Math.max(height, 1)) * 3.6 - (autoTime * 0.86) + autoSeedD)
+                    ) * 0.125;
+                    const edgeForceX = autoFloatX < paddingX
+                        ? (paddingX - autoFloatX) * 0.018
+                        : (autoFloatX > (width - paddingX) ? -((autoFloatX - (width - paddingX)) * 0.018) : 0);
+                    const edgeForceY = autoFloatY < paddingY
+                        ? (paddingY - autoFloatY) * 0.018
+                        : (autoFloatY > (height - paddingY) ? -((autoFloatY - (height - paddingY)) * 0.018) : 0);
+
+                    autoVelocityX += (fieldX + edgeForceX) * frameDelta;
+                    autoVelocityY += (fieldY + edgeForceY) * frameDelta;
+                    autoVelocityX *= 0.944;
+                    autoVelocityY *= 0.944;
+                    autoFloatX = clamp(autoFloatX + (autoVelocityX * frameDelta), paddingX, width - paddingX);
+                    autoFloatY = clamp(autoFloatY + (autoVelocityY * frameDelta), paddingY, height - paddingY);
+                }
+
+                const autoPointerX = autoFloatX;
+                const autoPointerY = autoFloatY;
+                const targetPointerX = interactivePointer ? pointerX : autoPointerX;
+                const targetPointerY = interactivePointer ? pointerY : autoPointerY;
+                displayPointerX += (targetPointerX - displayPointerX) * (interactivePointer ? 0.2 : 0.034);
+                displayPointerY += (targetPointerY - displayPointerY) * (interactivePointer ? 0.2 : 0.034);
+                const effectivePointerX = displayPointerX;
+                const effectivePointerY = displayPointerY;
 
                 targetRotY = ((effectivePointerX / Math.max(width, 1)) - 0.5) * 0.42;
                 targetRotX = ((effectivePointerY / Math.max(height, 1)) - 0.5) * 0.26;
                 rotY += (targetRotY - rotY) * 0.045;
                 rotX += (targetRotX - rotX) * 0.045;
 
-                const gridMinX = width * -0.08;
-                const gridMaxX = width * 1.08;
-                const gridMinY = height * -0.08;
-                const gridMaxY = height * 1.08;
+                const gridMinX = width * -0.1;
+                const gridMaxX = width * 1.1;
+                const gridMinY = height * -0.14;
+                const gridMaxY = height * 1.22;
                 const pointerRadius = Math.min(width, height) * 0.46;
                 const pointerRadiusSq = pointerRadius * pointerRadius;
-                const holeRadius = Math.min(width, height) * 0.11;
-                const holeSoftness = holeRadius * 0.75;
+                const holeRadius = Math.min(width, height) * (width <= 768 ? 0.09 : 0.105);
+                const holeSoftness = holeRadius * 0.68;
                 const waveShiftX = Math.sin(phase * 0.7) * width * 0.018;
                 const waveShiftY = Math.cos(phase * 0.6) * height * 0.014;
 
@@ -1068,14 +1134,13 @@
                     let ringBoost = 0;
                     let repel = 0;
 
-                    if (pointerActive) {
-                        const edge = (distance - holeRadius) / Math.max(holeSoftness, 1);
-                        const smooth = Math.max(0, Math.min(1, edge));
-                        holeMask = smooth * smooth * (3 - (2 * smooth));
-                        const ringDelta = (distance - holeRadius) / Math.max(holeSoftness * 0.55, 1);
-                        ringBoost = Math.exp(-(ringDelta * ringDelta));
-                        repel = (1 - holeMask) * 0.24;
-                    }
+                    const edge = (distance - holeRadius) / Math.max(holeSoftness, 1);
+                    const smooth = Math.max(0, Math.min(1, edge));
+                    holeMask = smooth * smooth * (3 - (2 * smooth));
+
+                    const ringDelta = (distance - holeRadius) / Math.max(holeSoftness * 0.42, 1);
+                    ringBoost = Math.exp(-(ringDelta * ringDelta));
+                    repel = (1 - holeMask) * 0.16;
 
                     const localX = (point.xNorm - 0.5) * width * 0.92 + waveA * 9;
                     const localY = (point.yNorm - 0.5) * height * 0.84 + waveB * 7;
@@ -1084,12 +1149,12 @@
                     const rx = rotateX(localX, localY, localZ, rotX);
                     const ry = rotateY(rx.x, rx.y, rx.z, rotY);
 
-                    const drawX = gridX + (ry.x - localX) * 0.12 + (dx * repel) - (dx * influence * 0.028);
-                    const drawY = gridY + (ry.y - localY) * 0.12 + (dy * repel) - (dy * influence * 0.022);
+                    const drawX = gridX + (ry.x - localX) * 0.12 + (dx * repel) - (dx * influence * 0.02);
+                    const drawY = gridY + (ry.y - localY) * 0.12 + (dy * repel) - (dy * influence * 0.016);
                     const baseSize = 0.62 + (waveMix + 2) * 0.34 + influence * 1.25;
                     const baseAlpha = Math.min(0.86, 0.2 + (waveMix + 2) * 0.085 + influence * 0.23);
-                    const dotSize = (baseSize * (0.14 + (0.86 * holeMask))) + (ringBoost * 0.9);
-                    const alpha = Math.min(0.9, (baseAlpha * holeMask) + (ringBoost * 0.22));
+                    const dotSize = Math.max(0.18, (baseSize * (0.08 + (0.92 * holeMask))) + (ringBoost * 0.24));
+                    const alpha = Math.min(0.92, Math.max(0, (baseAlpha * holeMask) + (ringBoost * 0.08)));
 
                     ctx.beginPath();
                     ctx.arc(drawX, drawY, dotSize, 0, TWO_PI);
@@ -1104,6 +1169,7 @@
             render();
 
             window.addEventListener('resize', resize);
+            window.addEventListener('load', resize);
             heroShell.addEventListener('pointermove', onPointerMove);
             heroShell.addEventListener('pointerleave', onPointerLeave);
             heroShell.addEventListener('touchmove', (event) => {
@@ -1112,12 +1178,25 @@
                 const rect = heroShell.getBoundingClientRect();
                 pointerX = firstTouch.clientX - rect.left;
                 pointerY = firstTouch.clientY - rect.top;
+                pointerActive = true;
+                lastInteractionAt = performance.now();
             }, {
                 passive: true
             });
+            heroShell.addEventListener('touchend', onPointerLeave);
+            heroShell.addEventListener('touchcancel', onPointerLeave);
+
+            let heroResizeObserver = null;
+            if (typeof ResizeObserver !== 'undefined') {
+                heroResizeObserver = new ResizeObserver(() => {
+                    resize();
+                });
+                heroResizeObserver.observe(heroShell);
+            }
 
             window.addEventListener('beforeunload', () => {
                 if (rafId) cancelAnimationFrame(rafId);
+                if (heroResizeObserver) heroResizeObserver.disconnect();
             });
         })();
 

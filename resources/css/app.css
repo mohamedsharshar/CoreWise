@@ -36,42 +36,78 @@
 
 html {
     scroll-behavior: smooth;
+    /* Optimize scrolling performance */
+    scroll-padding-top: 80px;
+    /* Reduce GPU strain */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Smooth transitions for all elements */
+    overflow-x: hidden;
+    /* GPU acceleration for better performance */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    will-change: scroll-position;
 }
 
 /* ============================================
    CUSTOM SCROLLBAR STYLES
    ============================================ */
 
+:root {
+    --scrollbar-size: 12px;
+    --scrollbar-track: linear-gradient(180deg, rgba(8, 36, 62, 0.18) 0%, rgba(8, 36, 62, 0.28) 100%);
+    --scrollbar-thumb: linear-gradient(180deg, #21c6d8 0%, #1198a8 52%, #0a6d7b 100%);
+    --scrollbar-thumb-hover: linear-gradient(180deg, #43deef 0%, #18aebf 52%, #0e8090 100%);
+    --scrollbar-thumb-active: linear-gradient(180deg, #6eeefb 0%, #1fc4d5 52%, #1294a3 100%);
+}
+
 /* For Webkit browsers (Chrome, Safari, Edge) */
 ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
 }
 
 ::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 10px;
+    background: var(--scrollbar-track);
+    border-radius: 999px;
+    border: 1px solid rgba(152, 214, 224, 0.2);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #00838f;
-    border-radius: 10px;
-    transition: background 0.3s ease;
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+    border: 2px solid rgba(8, 36, 62, 0.26);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 3px 12px rgba(4, 76, 89, 0.45);
+    transition: background 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #006064;
+    background: var(--scrollbar-thumb-hover);
+    border-color: rgba(14, 129, 143, 0.42);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34), 0 5px 14px rgba(4, 91, 107, 0.5);
+}
+
+::-webkit-scrollbar-thumb:active {
+    background: var(--scrollbar-thumb-active);
+    border-color: rgba(33, 198, 216, 0.55);
 }
 
 /* For Firefox */
 * {
     scrollbar-width: thin;
-    scrollbar-color: #00838f #f1f1f1;
+    scrollbar-color: #1198a8 rgba(8, 36, 62, 0.28);
+}
+
+/* Keep scrollbar subtle on touch devices */
+@media (hover: none) and (pointer: coarse) {
+    * {
+        scrollbar-width: auto;
+    }
 }
 
 /* ============================================ */
