@@ -117,24 +117,65 @@
     }
 
     .sol-dashboard-mockup {
-        background: white;
-        border-radius: 20px;
+        max-width: 1040px;
+        margin: 0 auto 4rem;
+        background: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(14px);
+        border-radius: 28px;
         padding: 1rem;
-        box-shadow: 0 30px 60px rgba(14, 50, 55, 0.1);
+        box-shadow: 0 30px 60px rgba(14, 50, 55, 0.12);
         transform: perspective(1000px) rotateX(10deg);
         transition: transform 0.5s ease;
         border: 1px solid rgba(47, 99, 106, 0.1);
-        margin-bottom: 4rem;
     }
 
     .sol-dashboard-mockup:hover {
         transform: perspective(1000px) rotateX(0deg) scale(1.02);
     }
 
+    .sol-dashboard-frame {
+        position: relative;
+        min-height: 440px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 20px;
+        padding: clamp(2rem, 4vw, 3.5rem);
+        background:
+            radial-gradient(circle at top, rgba(110, 241, 222, 0.18), transparent 30%),
+            radial-gradient(circle at bottom left, rgba(47, 99, 106, 0.24), transparent 38%),
+            linear-gradient(135deg, #102a30 0%, #183b3f 45%, #0e3237 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sol-dashboard-frame::before {
+        content: '';
+        position: absolute;
+        inset: 1.2rem;
+        border-radius: 16px;
+        border: 1px solid rgba(220, 235, 237, 0.1);
+        pointer-events: none;
+    }
+
+    .sol-dashboard-frame::after {
+        content: '';
+        position: absolute;
+        inset: auto 10% 8% 10%;
+        height: 28%;
+        background: radial-gradient(circle, rgba(110, 241, 222, 0.16), transparent 70%);
+        filter: blur(40px);
+        pointer-events: none;
+    }
+
     .sol-dashboard-mockup img {
-        width: 100%;
-        border-radius: 12px;
+        position: relative;
+        z-index: 1;
+        width: min(100%, 860px);
+        max-height: 360px;
+        object-fit: contain;
         display: block;
+        filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.28));
     }
 
     .sol-features {
@@ -282,6 +323,21 @@
         background: var(--brand-800);
         color: white;
     }
+
+    @media (max-width: 900px) {
+        .sol-dashboard-mockup {
+            transform: none;
+        }
+
+        .sol-dashboard-frame {
+            min-height: 320px;
+            padding: 1.75rem;
+        }
+
+        .sol-dashboard-mockup img {
+            max-height: 250px;
+        }
+    }
 </style>
 
 <div class="solutions-layout" dir="<?php echo e($isArabic ? 'rtl' : 'ltr'); ?>">
@@ -311,11 +367,11 @@
 
         <div class="sol-dashboard-mockup">
             <?php
-                $imgSrc = './images/hr_img.png'; // default HR
-                if ($pageSlug === 'payroll') $imgSrc = './images/hr_img.png';
-                if ($pageSlug === 'attendance') $imgSrc = './images/hr_img.png';
+                $imgSrc = asset('images/hr_img.png');
             ?>
-            <img src="<?php echo e($imgSrc); ?>" alt="<?php echo e($page['title']); ?>" style="width: 100%; height: 500px; object-fit: cover; border-radius: 12px;">
+            <div class="sol-dashboard-frame">
+                <img src="<?php echo e($imgSrc); ?>" alt="<?php echo e($page['title']); ?>">
+            </div>
         </div>
     </header>
 

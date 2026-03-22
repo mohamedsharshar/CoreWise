@@ -190,7 +190,7 @@
             display: grid;
             grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
             gap: 3rem;
-            align-items: start;
+            align-items: center;
         }
 
         .wam-glass-card {
@@ -234,13 +234,12 @@
         .wam-product-card {
             position: relative;
             overflow: hidden;
-            max-width: 38rem;
+            max-width: 36rem;
             margin-inline: auto;
-            border-radius: 1.5rem;
+            border-radius: 2rem;
             border: 1px solid rgba(255, 255, 255, 0.58);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.8));
-            box-shadow: 0 20px 40px rgba(8, 38, 56, 0.15);
-            backdrop-filter: blur(12px);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.64));
+            box-shadow: 0 24px 60px rgba(8, 38, 56, 0.22);
         }
 
         .wam-product-card::before {
@@ -248,10 +247,9 @@
             position: absolute;
             inset: 0;
             background:
-                linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(236, 253, 255, 0.4)),
+                linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(236, 253, 255, 0.24)),
                 url('{{ asset('images/694146bcb972221e7607484c_ess-desktop-bg.webp') }}') center/cover no-repeat;
-            opacity: 0.8;
-            z-index: 0;
+            opacity: 0.92;
         }
 
         .wam-device-hero {
@@ -259,19 +257,15 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            background: linear-gradient(180deg, #0a3143, #061c28);
-            border-radius: 1.25rem;
-            padding: 0.75rem;
-            box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);
-            height: 100%;
         }
 
-        .wam-device-hero img {
+        .wam-device-hero img,
+        .wam-device-hero video {
             width: 100%;
             height: auto;
-            max-height: 18rem;
             object-fit: contain;
-            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+            filter: drop-shadow(0 24px 50px rgba(7, 35, 49, 0.18));
+            transform: scale(0.96);
         }
 
         @media (max-width: 1180px) {
@@ -485,22 +479,7 @@
                         @endauth
                     </div>
 
-                    <div class="grid w-full gap-3 sm:grid-cols-3">
-                        <article class="wam-glass-card rounded-[1.75rem] p-4">
-                            <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-100/60">{{ $isArabic ? 'دعم' : 'Support' }}</p>
-                            <p class="mt-4 text-2xl font-black text-white">24/7</p>
-                            <p class="mt-2 text-sm leading-6 text-slate-300">{{ __('home.hero.feature_support') }}</p>
-                        </article>
-                        <article class="wam-glass-card rounded-[1.75rem] p-4">
-                            <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-100/60">{{ __('home.features.payroll.title') }}</p>
-                            <p class="mt-4 text-base font-black leading-7 text-white">{{ $isArabic ? 'الرواتب والحضور والتوظيف في مسار واحد' : 'Payroll, attendance and hiring in one flow' }}</p>
-                        </article>
-                        <article class="wam-glass-card rounded-[1.75rem] p-4">
-                            <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-100/60">{{ $isArabic ? 'ثقة العملاء' : 'Customer trust' }}</p>
-                            <p class="mt-4 text-2xl font-black text-white">4.8/5</p>
-                            <p class="mt-2 text-sm leading-6 text-slate-300">{{ __('home.hero.feature_no_card') }}</p>
-                        </article>
-                    </div>
+
                 </div>
 
                 <div class="wam-stage">
@@ -523,55 +502,58 @@
                                     <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">{{ $isArabic ? 'تشغيل مباشر' : 'Live now' }}</span>
                                 </div>
 
-                                <div class="grid items-center gap-4 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-5">
-                                    <div class="wam-device-hero">
-                                        <img src="{{ asset('images/mobile_img2.png') }}" alt="HR Genie dashboard preview" class="rounded-2xl">
+                                <div class="grid items-start gap-6 grid-cols-1">
+                                    <div class="wam-device-hero rounded-[1.75rem] bg-[linear-gradient(180deg,#082b3a,#062230)] p-3 shadow-[0_24px_60px_rgba(8,35,49,0.18)]">
+                                        <video autoplay loop muted playsinline class="rounded-[1.5rem]">
+                                            <source src="{{ asset('home_page_card_video.mp4') }}" type="video/mp4">
+                                            Your browser does not support the video tag.
+                                        </video>
                                     </div>
 
-                                    <div class="space-y-3 rounded-2xl border border-white/70 bg-white/90 p-4 shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
+                                    <div class="space-y-3 rounded-[1.75rem] border border-white/70 bg-white/90 p-3 shadow-[0_20px_50px_rgba(15,23,42,0.1)]">
                                         <div>
-                                            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0b7d88]/60">{{ $isArabic ? 'مركز التشغيل' : 'Execution hub' }}</p>
-                                            <h3 class="mt-1 text-xl font-black leading-snug text-slate-900">
+                                            <p class="text-xs font-bold uppercase tracking-[0.24em] text-[#0b7d88]/60">{{ $isArabic ? 'مركز التشغيل' : 'Execution hub' }}</p>
+                                            <h3 class="mt-1 text-[1.5rem] font-black leading-tight text-slate-900">
                                                 {{ $isArabic ? 'شغّل الرواتب والحضور من شاشة واحدة واضحة' : 'Run payroll and attendance from one clear workspace' }}
                                             </h3>
-                                            <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                                            <p class="mt-1 text-sm leading-6 text-slate-600">
                                                 {{ $isArabic ? 'واجهة بسيطة تعطيك أهم العمليات اليومية بدون ازدحام أو تفاصيل مشتتة.' : 'A simple workspace that keeps the most important daily actions clear and visible.' }}
                                             </p>
                                         </div>
 
                                         <div class="grid grid-cols-3 gap-2">
-                                            <div class="rounded-xl bg-[#ecf8f9] p-2 text-center">
-                                                <p class="text-[10px] font-bold text-[#0b7d88]/70">{{ $isArabic ? 'العمليات' : 'Ops' }}</p>
-                                                <p class="mt-1 text-xl font-black text-slate-900">94%</p>
+                                            <div class="rounded-[1.1rem] bg-[#ecf8f9] p-2 text-center">
+                                                <p class="text-xs font-bold text-[#0b7d88]/70">{{ $isArabic ? 'العمليات' : 'Ops' }}</p>
+                                                <p class="mt-1 text-[1.4rem] font-black text-slate-900">94%</p>
                                             </div>
-                                            <div class="rounded-xl bg-slate-100 p-2 text-center">
-                                                <p class="text-[10px] font-bold text-slate-500">{{ $isArabic ? 'المهام' : 'Tasks' }}</p>
-                                                <p class="mt-1 text-xl font-black text-slate-900">18</p>
+                                            <div class="rounded-[1.1rem] bg-slate-100 p-2 text-center">
+                                                <p class="text-xs font-bold text-slate-500">{{ $isArabic ? 'المهام' : 'Tasks' }}</p>
+                                                <p class="mt-1 text-[1.4rem] font-black text-slate-900">18</p>
                                             </div>
-                                            <div class="rounded-xl bg-sky-50 p-2 text-center">
-                                                <p class="text-[10px] font-bold text-sky-700/70">{{ $isArabic ? 'الاستجابة' : 'Response' }}</p>
-                                                <p class="mt-1 text-xl font-black text-slate-900">3m</p>
+                                            <div class="rounded-[1.1rem] bg-sky-50 p-2 text-center">
+                                                <p class="text-xs font-bold text-sky-700/70">{{ $isArabic ? 'الاستجابة' : 'Response' }}</p>
+                                                <p class="mt-1 text-[1.4rem] font-black text-slate-900">3m</p>
                                             </div>
                                         </div>
 
                                         <div class="grid gap-2 sm:grid-cols-2">
-                                            <div class="flex items-start gap-2.5 rounded-xl border border-slate-200/70 bg-white/75 p-2.5">
-                                                <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#ecf8f9] text-[#0b7d88] text-sm">
+                                            <div class="flex items-start gap-2.5 rounded-[1.1rem] border border-slate-200/70 bg-white/75 p-2.5">
+                                                <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-2xl bg-[#ecf8f9] text-[#0b7d88]">
                                                     <i class="fa-solid fa-money-check-dollar"></i>
                                                 </div>
                                                 <div>
                                                     <p class="text-[13px] font-black text-slate-900">{{ __('home.features.payroll.title') }}</p>
-                                                    <p class="text-[11px] leading-tight text-slate-500 mt-0.5">{{ $isArabic ? 'رواتب وبدلات وخصومات.' : 'Payroll and deductions.' }}</p>
+                                                    <p class="text-xs leading-5 text-slate-500">{{ $isArabic ? 'رواتب وبدلات وخصومات في مسار واحد.' : 'Payroll and deductions in one flow.' }}</p>
                                                 </div>
                                             </div>
 
-                                            <div class="flex items-start gap-2.5 rounded-xl border border-slate-200/70 bg-white/75 p-2.5">
-                                                <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700 text-sm">
+                                            <div class="flex items-start gap-2.5 rounded-[1.1rem] border border-slate-200/70 bg-white/75 p-2.5">
+                                                <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
                                                     <i class="fa-solid fa-user-check"></i>
                                                 </div>
                                                 <div>
                                                     <p class="text-[13px] font-black text-slate-900">{{ __('home.features.time.title') }}</p>
-                                                    <p class="text-[11px] leading-tight text-slate-500 mt-0.5">{{ $isArabic ? 'متابعة الحضور وساعات العمل.' : 'Track attendance clearly.' }}</p>
+                                                    <p class="text-xs leading-5 text-slate-500">{{ $isArabic ? 'متابعة الحضور والانصراف وساعات العمل بوضوح.' : 'Track attendance and work hours clearly.' }}</p>
                                                 </div>
                                             </div>
                                         </div>
