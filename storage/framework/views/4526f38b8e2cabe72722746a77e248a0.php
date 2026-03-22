@@ -10,11 +10,26 @@
 ?>
 
 <style>
+    .cont-wrap,
+    .cont-nav,
+    .cont-card,
+    .cont-overlay,
+    .cont-btn {
+        --brand-900: #0E3237;
+        --brand-800: #183B3F;
+        --brand-700: #24464A;
+        --brand-600: #2F636A;
+        --brand-100: #eaf4f5;
+        --brand-050: #f6fbfb;
+        --text-main: #102a30;
+        --text-muted: #60757c;
+    }
+
     .cont-wrap {
         font-family: 'Cairo', sans-serif;
-        background: #0f172a; /* Deep dark slate focus */
+        background: linear-gradient(180deg, var(--brand-100) 0%, #ffffff 58%, var(--brand-050) 100%);
         min-height: 100vh;
-        color: white;
+        color: var(--text-main);
         overflow-x: hidden;
     }
 
@@ -22,20 +37,21 @@
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        background: rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.92);
         padding: 0.8rem 1.5rem;
         border-radius: 99px;
-        color: white;
+        color: var(--brand-900);
         font-weight: bold;
         text-decoration: none;
         margin: 2rem;
         transition: 0.3s;
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(47, 99, 106, 0.16);
+        box-shadow: 0 12px 28px rgba(14, 50, 55, 0.08);
     }
     
     .cont-nav:hover {
-        background: white;
-        color: #0f172a;
+        background: var(--brand-800);
+        color: white;
     }
 
     .cont-layout {
@@ -51,7 +67,7 @@
     }
 
     .cont-tag {
-        color: #38bdf8;
+        color: var(--brand-600);
         font-weight: 900;
         text-transform: uppercase;
         letter-spacing: 0.15em;
@@ -68,7 +84,7 @@
 
     .cont-info p {
         font-size: 1.2rem;
-        color: #94a3b8;
+        color: var(--text-muted);
         line-height: 1.8;
         margin-bottom: 3rem;
     }
@@ -80,21 +96,22 @@
     }
 
     .cont-card {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: white;
+        border: 1px solid rgba(47, 99, 106, 0.12);
         padding: 2rem;
         border-radius: 20px;
         transition: 0.4s;
+        box-shadow: 0 16px 30px rgba(14, 50, 55, 0.06);
     }
 
     .cont-card:hover {
-        background: rgba(255, 255, 255, 0.1);
+        background: var(--brand-050);
         transform: translateY(-5px);
-        border-color: #38bdf8;
+        border-color: rgba(47, 99, 106, 0.22);
     }
 
     .cont-card i {
-        color: #38bdf8;
+        color: var(--brand-600);
         font-size: 1.8rem;
         margin-bottom: 1.5rem;
         display: block;
@@ -107,7 +124,7 @@
     }
     
     .cont-card p {
-        color: #cbd5e1;
+        color: var(--text-muted);
         font-size: 0.95rem;
         line-height: 1.6;
     }
@@ -132,7 +149,7 @@
     .cont-overlay {
         position: absolute;
         top: 0; left: 0; right: 0; bottom: 0;
-        background: linear-gradient(to right, #0f172a 0%, rgba(15, 23, 42, 0.2) 100%);
+        background: linear-gradient(to right, rgba(14, 50, 55, 0.92) 0%, rgba(14, 50, 55, 0.18) 100%);
         padding: 4rem;
         display: flex;
         flex-direction: column;
@@ -140,8 +157,8 @@
     }
 
     .cont-btn {
-        background: #38bdf8;
-        color: #0f172a;
+        background: linear-gradient(135deg, var(--brand-600), var(--brand-700));
+        color: white;
         padding: 1.2rem 3rem;
         border-radius: 12px;
         font-size: 1.1rem;
@@ -152,12 +169,12 @@
         gap: 1rem;
         align-self: flex-start;
         transition: 0.3s;
-        box-shadow: 0 15px 30px rgba(56, 189, 248, 0.3);
+        box-shadow: 0 15px 30px rgba(24, 59, 63, 0.24);
     }
 
     .cont-btn:hover {
         transform: translateY(-3px) scale(1.05);
-        background: #0ea5e9;
+        background: linear-gradient(135deg, var(--brand-900), var(--brand-700));
     }
 
     @keyframes fadeInLeft {
@@ -172,7 +189,7 @@
     @media (max-width: 1024px) {
         .cont-layout { grid-template-columns: 1fr; }
         .cont-visual { min-height: 500px; border-radius: 60px 60px 0 0; }
-        .cont-overlay { background: linear-gradient(to top, #0f172a 0%, rgba(15, 23, 42, 0.2) 100%); }
+        .cont-overlay { background: linear-gradient(to top, rgba(14, 50, 55, 0.92) 0%, rgba(14, 50, 55, 0.18) 100%); }
         .cont-cards { grid-template-columns: 1fr; }
     }
 </style>
@@ -205,7 +222,7 @@
 
         <div class="cont-visual" style="<?php echo e($isArabic ? 'border-top-right-radius: 60px; border-bottom-right-radius: 60px; border-top-left-radius: 0; border-bottom-left-radius: 0;' : ''); ?>">
             <img src="https://images.unsplash.com/photo-1516387938699-a93567ec168e?auto=format&fit=crop&w=1200&q=80" alt="Contact Support">
-            <div class="cont-overlay" style="<?php echo e($isArabic ? 'background: linear-gradient(to left, #0f172a 0%, rgba(15, 23, 42, 0.2) 100%);' : ''); ?>">
+            <div class="cont-overlay" style="<?php echo e($isArabic ? 'background: linear-gradient(to left, rgba(14, 50, 55, 0.92) 0%, rgba(14, 50, 55, 0.18) 100%);' : ''); ?>">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!empty($page['primary']['href'] ?? null)): ?>
                     <a href="<?php echo e($page['primary']['href']); ?>" class="cont-btn">
                         <?php echo e($page['primary']['label']); ?> <i class="fa-solid fa-seedling"></i>
@@ -217,4 +234,4 @@
 </div>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/pages/marketing_company_contact.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\pages\marketing_company_contact.blade.php ENDPATH**/ ?>

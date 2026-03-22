@@ -100,7 +100,7 @@
         color: white;
         box-shadow: 0 16px 30px rgba(24, 59, 63, 0.18);
     }
-    
+
     .sol-btn-primary:hover {
         transform: translateY(-3px);
         box-shadow: 0 20px 34px rgba(14, 50, 55, 0.24);
@@ -295,7 +295,7 @@
         <div class="sol-tag">{{ $page['eyebrow'] ?? 'Solution' }}</div>
         <h1 class="sol-title">{{ $page['title'] }}</h1>
         <p class="sol-subtitle">{{ $page['subtitle'] }}</p>
-        
+
         <div class="sol-actions">
             @if (!empty($page['primary']['href'] ?? null))
                 <a href="{{ $page['primary']['href'] }}" class="sol-btn sol-btn-primary">
@@ -311,9 +311,9 @@
 
         <div class="sol-dashboard-mockup">
             @php
-                $imgSrc = 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1200&q=80'; // default HR
-                if ($pageSlug === 'payroll') $imgSrc = 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=80';
-                if ($pageSlug === 'attendance') $imgSrc = 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=1200&q=80';
+                $imgSrc = './images/hr_img.png'; // default HR
+                if ($pageSlug === 'payroll') $imgSrc = './images/hr_img.png';
+                if ($pageSlug === 'attendance') $imgSrc = './images/hr_img.png';
             @endphp
             <img src="{{ $imgSrc }}" alt="{{ $page['title'] }}" style="width: 100%; height: 500px; object-fit: cover; border-radius: 12px;">
         </div>
@@ -340,7 +340,7 @@
             <div style="text-align: center; margin-bottom: 4rem;">
                 <h2 style="font-size: 2.5rem; font-weight: 900;">{{ $isArabic ? 'كيف تعمل الآلية؟' : 'How it works' }}</h2>
             </div>
-            
+
             @foreach ($sections as $index => $section)
                 <div class="step-item" style="animation-delay: {{ $index * 0.3 }}s; transform: translateX({{ $isArabic ? '50px' : '-50px' }});">
                     <div class="step-number">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</div>

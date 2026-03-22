@@ -6,9 +6,9 @@
     <title>{{ __('auth.login_title') }}</title>
     
     {{-- Favicon --}}
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
-    <link rel="shortcut icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo2.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo2.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -59,7 +59,7 @@
             <!-- Logo Section -->
             <div class="flex justify-center mb-2">
                 <div class="text-center">
-                    <img src="/images/logo.png" alt="HR Genie" class="h-12 mx-auto">
+                    <img src="{{ asset('images/logo2.png') }}" alt="HR Genie" class="h-16 w-16 rounded-full object-contain mx-auto">
                 </div>
             </div>
 

@@ -19,33 +19,33 @@
     $stepIcons = ['fa-diagram-project', 'fa-gears', 'fa-road', 'fa-wave-square'];
 
     $base = [
-        'solutions' => ['layout' => 'solution', 'scene_first' => false, 'p' => '#0891b2', 's' => '#3b82f6', 'a' => '#f59e0b', 'x' => '#1e293b', 'bg' => '#f7fbff', 'img' => asset('images/694146bcb972221e7607484c_ess-desktop-bg.webp'), 'mini' => asset('images/logo.svg'), 'label' => $isArabic ? 'لوحة تشغيل' : 'Operations board', 'accent' => $isArabic ? 'بشكل أوضح' : 'made clearer', 'chips' => $isArabic ? ['منصة موحدة', 'قرار أسرع', 'وضوح يومي'] : ['Unified platform', 'Faster decisions', 'Daily clarity']],
-        'resources' => ['layout' => 'resource', 'scene_first' => true, 'p' => '#2563eb', 's' => '#0891b2', 'a' => '#f59e0b', 'x' => '#102a43', 'bg' => '#f7fbff', 'img' => asset('images/Ai.jpg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'مكتبة مرئية' : 'Visual library', 'accent' => $isArabic ? 'بمسار أوضح' : 'with clearer flow', 'chips' => $isArabic ? ['محتوى', 'أدلة', 'فيديوهات'] : ['Content', 'Guides', 'Videos']],
-        'company' => ['layout' => 'company', 'scene_first' => true, 'p' => '#0f766e', 's' => '#7c3aed', 'a' => '#fb7185', 'x' => '#14213d', 'bg' => '#f8fbff', 'img' => asset('images/Hrgenie.svg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'هوية الشركة' : 'Company identity', 'accent' => $isArabic ? 'بصورة أقرب' : 'in a clearer form', 'chips' => $isArabic ? ['ثقة', 'فريق', 'رسالة'] : ['Trust', 'Team', 'Story']],
-        'markets' => ['layout' => 'market', 'scene_first' => true, 'p' => '#0ea5e9', 's' => '#0f766e', 'a' => '#f97316', 'x' => '#102a43', 'bg' => '#f5fbff', 'img' => asset('images/logo.svg'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'ملف السوق' : 'Market profile', 'accent' => $isArabic ? 'بلغة السوق' : 'for the local market', 'chips' => $isArabic ? ['محلي', 'مرن', 'قابل للمشاركة'] : ['Local', 'Flexible', 'Shareable']],
-        'special' => ['layout' => 'demo', 'scene_first' => false, 'p' => '#0f766e', 's' => '#2563eb', 'a' => '#f59e0b', 'x' => '#0f172a', 'bg' => '#f8fbff', 'img' => asset('images/Ai.jpg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'جلسة توضيحية' : 'Demo session', 'accent' => $isArabic ? 'بجلسة عملية' : 'through a practical session', 'chips' => $isArabic ? ['جلسة', 'سيناريوهات', 'خطوات'] : ['Session', 'Scenarios', 'Next steps']],
+        'solutions' => ['layout' => 'solution', 'scene_first' => false, 'p' => '#0E6F7B', 's' => '#2F636A', 'a' => '#24464A', 'x' => '#183B3F', 'bg' => '#edf6f7', 'img' => asset('images/694146bcb972221e7607484c_ess-desktop-bg.webp'), 'mini' => asset('images/logo.svg'), 'label' => $isArabic ? 'لوحة تشغيل' : 'Operations board', 'accent' => $isArabic ? 'بشكل أوضح' : 'made clearer', 'chips' => $isArabic ? ['منصة موحدة', 'قرار أسرع', 'وضوح يومي'] : ['Unified platform', 'Faster decisions', 'Daily clarity']],
+        'resources' => ['layout' => 'resource', 'scene_first' => true, 'p' => '#0E6F7B', 's' => '#24464A', 'a' => '#2F636A', 'x' => '#183B3F', 'bg' => '#eff7f8', 'img' => asset('images/Ai.jpg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'مكتبة مرئية' : 'Visual library', 'accent' => $isArabic ? 'بمسار أوضح' : 'with clearer flow', 'chips' => $isArabic ? ['محتوى', 'أدلة', 'فيديوهات'] : ['Content', 'Guides', 'Videos']],
+        'company' => ['layout' => 'company', 'scene_first' => true, 'p' => '#0E6F7B', 's' => '#183B3F', 'a' => '#2F636A', 'x' => '#24464A', 'bg' => '#edf6f7', 'img' => asset('images/Hrgenie.svg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'هوية الشركة' : 'Company identity', 'accent' => $isArabic ? 'بصورة أقرب' : 'in a clearer form', 'chips' => $isArabic ? ['ثقة', 'فريق', 'رسالة'] : ['Trust', 'Team', 'Story']],
+        'markets' => ['layout' => 'market', 'scene_first' => true, 'p' => '#0E6F7B', 's' => '#0E3237', 'a' => '#2F636A', 'x' => '#183B3F', 'bg' => '#eaf4f5', 'img' => asset('images/logo.svg'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'ملف السوق' : 'Market profile', 'accent' => $isArabic ? 'بلغة السوق' : 'for the local market', 'chips' => $isArabic ? ['محلي', 'مرن', 'قابل للمشاركة'] : ['Local', 'Flexible', 'Shareable']],
+        'special' => ['layout' => 'demo', 'scene_first' => false, 'p' => '#0E6F7B', 's' => '#24464A', 'a' => '#2F636A', 'x' => '#183B3F', 'bg' => '#eaf4f5', 'img' => asset('images/Ai.jpg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'جلسة توضيحية' : 'Demo session', 'accent' => $isArabic ? 'بجلسة عملية' : 'through a practical session', 'chips' => $isArabic ? ['جلسة', 'سيناريوهات', 'خطوات'] : ['Session', 'Scenarios', 'Next steps']],
     ];
 
     $over = [
         'solutions:payroll' => ['img' => asset('images/logo.png'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'إيقاع الرواتب' : 'Payroll rhythm', 'accent' => $isArabic ? 'بدقة شهرية' : 'with monthly precision', 'chips' => $isArabic ? ['إجمالي', 'صافي', 'اعتماد'] : ['Gross', 'Net', 'Approval']],
-        'solutions:attendance' => ['p' => '#0f766e', 's' => '#0891b2', 'a' => '#f97316', 'img' => asset('images/phone_image.jfif'), 'mini' => asset('images/mobile_img2.png'), 'label' => $isArabic ? 'متابعة الحضور' : 'Attendance tracking', 'accent' => $isArabic ? 'في الوقت الصحيح' : 'at the right moment', 'chips' => $isArabic ? ['ورديات', 'طلبات', 'تنبيهات'] : ['Shifts', 'Requests', 'Alerts']],
-        'solutions:ats' => ['p' => '#2563eb', 's' => '#0f766e', 'a' => '#fb7185', 'x' => '#111827', 'img' => asset('images/Ai.jpg'), 'mini' => asset('images/mobile_img3.png'), 'label' => $isArabic ? 'لوحة التوظيف' : 'Hiring board', 'accent' => $isArabic ? 'من أول فرز' : 'from the first shortlist', 'chips' => $isArabic ? ['مرشحون', 'مقابلات', 'تقييم'] : ['Candidates', 'Interviews', 'Evaluation']],
-        'solutions:mobile' => ['scene_first' => true, 'p' => '#0f766e', 's' => '#14b8a6', 'a' => '#38bdf8', 'img' => asset('images/mobile_img1.png'), 'mini' => asset('images/mobile_img2.png'), 'label' => $isArabic ? 'تجربة الجوال' : 'Mobile experience', 'accent' => $isArabic ? 'من أي مكان' : 'from anywhere', 'chips' => $isArabic ? ['ميدان', 'عن بعد', 'إشعارات'] : ['Field', 'Remote', 'Alerts']],
-        'solutions:performance' => ['p' => '#7c3aed', 's' => '#0f766e', 'a' => '#f59e0b', 'x' => '#1f1147', 'bg' => '#faf7ff', 'img' => asset('images/mobile_img3.png'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'نمو وأداء' : 'Growth and performance', 'accent' => $isArabic ? 'بقراءة أعمق' : 'with deeper insight'],
-        'resources:guides' => ['img' => asset('images/6964fe235af42c01e9c3208f_chat-support.webp'), 'mini' => asset('images/logo.svg'), 'label' => $isArabic ? 'أدلة الاستخدام' : 'Usage guides', 'accent' => $isArabic ? 'بخطوات أوضح' : 'through clearer steps'],
-        'resources:videos' => ['p' => '#1d4ed8', 's' => '#0891b2', 'a' => '#fb7185', 'x' => '#172554', 'img' => asset('images/6964fe2481121e870943486e_average-response.webp'), 'mini' => asset('images/Ai.jpg'), 'label' => $isArabic ? 'شرح مرئي' : 'Visual walkthrough', 'accent' => $isArabic ? 'بشرح أسرع' : 'with faster explanation'],
-        'resources:regulations' => ['img' => asset('images/Barek.svg'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'امتثال محلي' : 'Local compliance', 'accent' => $isArabic ? 'بصياغة محلية' : 'with local framing'],
-        'company:about' => ['img' => asset('images/logo.png'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'عن الشركة' : 'About the company', 'accent' => $isArabic ? 'بهوية أوضح' : 'with a clearer identity'],
-        'company:team' => ['p' => '#7c3aed', 's' => '#0f766e', 'a' => '#38bdf8', 'x' => '#172554', 'img' => asset('images/Hrgenie.svg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'فريق HR Genie' : 'HR Genie team', 'accent' => $isArabic ? 'بفريق حقيقي' : 'through a real team'],
-        'company:contact' => ['img' => asset('images/6964fe235af42c01e9c3208f_chat-support.webp'), 'mini' => asset('images/logo.svg'), 'label' => $isArabic ? 'تواصل مباشر' : 'Direct contact', 'accent' => $isArabic ? 'بدون تعقيد' : 'without friction'],
-        'company:partners' => ['img' => asset('images/Barek.svg'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'شبكة الشركاء' : 'Partner network', 'accent' => $isArabic ? 'بعلاقات تنمو' : 'through growing partnerships'],
-        'markets:mena' => ['img' => asset('images/Hrgenie.svg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'تغطية إقليمية' : 'Regional coverage', 'accent' => $isArabic ? 'للمنطقة كلها' : 'for the whole region'],
-        'markets:egypt' => ['p' => '#c2410c', 's' => '#0f766e', 'a' => '#2563eb', 'x' => '#3f1d0d', 'bg' => '#fffaf5', 'img' => asset('images/menufia.jpg'), 'mini' => asset('images/MNU-removebg-preview.png'), 'label' => $isArabic ? 'السوق المصري' : 'Egypt market', 'accent' => $isArabic ? 'للسوق المصري' : 'for the Egyptian market'],
-        'markets:saudi' => ['p' => '#166534', 's' => '#0f766e', 'a' => '#f59e0b', 'x' => '#0d2b1f', 'bg' => '#f7fcf8', 'accent' => $isArabic ? 'للسوق السعودي' : 'for the Saudi market'],
-        'markets:uae' => ['p' => '#1d4ed8', 's' => '#0f766e', 'a' => '#fb7185', 'x' => '#0e223f', 'accent' => $isArabic ? 'لسوق الإمارات' : 'for the UAE market'],
-        'markets:kuwait' => ['p' => '#0f766e', 's' => '#155e75', 'a' => '#f97316', 'x' => '#11263a', 'accent' => $isArabic ? 'لسوق الكويت' : 'for the Kuwait market'],
-        'markets:iraq' => ['p' => '#9333ea', 's' => '#0f766e', 'a' => '#f59e0b', 'x' => '#2b1452', 'bg' => '#faf7ff', 'accent' => $isArabic ? 'لسوق العراق' : 'for the Iraq market'],
-        'markets:jordan' => ['p' => '#b91c1c', 's' => '#0f766e', 'a' => '#2563eb', 'x' => '#3b1218', 'bg' => '#fff8f8', 'accent' => $isArabic ? 'لسوق الأردن' : 'for the Jordan market'],
+        'solutions:attendance' => ['p' => '#0E6F7B', 's' => '#2F636A', 'a' => '#24464A', 'img' => asset('images/phone_image.jfif'), 'mini' => asset('images/mobile_img2.png'), 'label' => $isArabic ? 'متابعة الحضور' : 'Attendance tracking', 'accent' => $isArabic ? 'في الوقت الصحيح' : 'at the right moment', 'chips' => $isArabic ? ['ورديات', 'طلبات', 'تنبيهات'] : ['Shifts', 'Requests', 'Alerts']],
+        'solutions:ats' => ['p' => '#0E6F7B', 's' => '#183B3F', 'a' => '#2F636A', 'x' => '#24464A', 'img' => asset('images/Ai.jpg'), 'mini' => asset('images/mobile_img3.png'), 'label' => $isArabic ? 'لوحة التوظيف' : 'Hiring board', 'accent' => $isArabic ? 'من أول فرز' : 'from the first shortlist', 'chips' => $isArabic ? ['مرشحون', 'مقابلات', 'تقييم'] : ['Candidates', 'Interviews', 'Evaluation']],
+        'solutions:mobile' => ['scene_first' => true, 'p' => '#0E6F7B', 's' => '#24464A', 'a' => '#2F636A', 'img' => asset('images/mobile_img1.png'), 'mini' => asset('images/mobile_img2.png'), 'label' => $isArabic ? 'تجربة الجوال' : 'Mobile experience', 'accent' => $isArabic ? 'من أي مكان' : 'from anywhere', 'chips' => $isArabic ? ['ميدان', 'عن بعد', 'إشعارات'] : ['Field', 'Remote', 'Alerts']],
+        'solutions:performance' => ['p' => '#0E6F7B', 's' => '#183B3F', 'a' => '#2F636A', 'x' => '#24464A', 'bg' => '#eef6f7', 'img' => asset('images/mobile_img3.png'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'نمو وأداء' : 'Growth and performance', 'accent' => $isArabic ? 'بقراءة أعمق' : 'with deeper insight'],
+        'resources:guides' => ['p' => '#0E6F7B', 's' => '#2F636A', 'img' => asset('images/6964fe235af42c01e9c3208f_chat-support.webp'), 'mini' => asset('images/logo.svg'), 'label' => $isArabic ? 'أدلة الاستخدام' : 'Usage guides', 'accent' => $isArabic ? 'بخطوات أوضح' : 'through clearer steps'],
+        'resources:videos' => ['p' => '#0E6F7B', 's' => '#24464A', 'a' => '#2F636A', 'x' => '#183B3F', 'img' => asset('images/6964fe2481121e870943486e_average-response.webp'), 'mini' => asset('images/Ai.jpg'), 'label' => $isArabic ? 'شرح مرئي' : 'Visual walkthrough', 'accent' => $isArabic ? 'بشرح أسرع' : 'with faster explanation'],
+        'resources:regulations' => ['p' => '#0E6F7B', 's' => '#2F636A', 'img' => asset('images/Barek.svg'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'امتثال محلي' : 'Local compliance', 'accent' => $isArabic ? 'بصياغة محلية' : 'with local framing'],
+        'company:about' => ['p' => '#0E6F7B', 's' => '#183B3F', 'img' => asset('images/logo.png'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'عن الشركة' : 'About the company', 'accent' => $isArabic ? 'بهوية أوضح' : 'with a clearer identity'],
+        'company:team' => ['p' => '#0E6F7B', 's' => '#183B3F', 'a' => '#2F636A', 'x' => '#24464A', 'img' => asset('images/Hrgenie.svg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'فريق HR Genie' : 'HR Genie team', 'accent' => $isArabic ? 'بفريق حقيقي' : 'through a real team'],
+        'company:contact' => ['p' => '#0E6F7B', 's' => '#183B3F', 'img' => asset('images/6964fe235af42c01e9c3208f_chat-support.webp'), 'mini' => asset('images/logo.svg'), 'label' => $isArabic ? 'تواصل مباشر' : 'Direct contact', 'accent' => $isArabic ? 'بدون تعقيد' : 'without friction'],
+        'company:partners' => ['p' => '#0E6F7B', 's' => '#183B3F', 'img' => asset('images/Barek.svg'), 'mini' => asset('images/Hrgenie.svg'), 'label' => $isArabic ? 'شبكة الشركاء' : 'Partner network', 'accent' => $isArabic ? 'بعلاقات تنمو' : 'through growing partnerships'],
+        'markets:mena' => ['p' => '#0E6F7B', 's' => '#0E3237', 'img' => asset('images/Hrgenie.svg'), 'mini' => asset('images/logo.png'), 'label' => $isArabic ? 'تغطية إقليمية' : 'Regional coverage', 'accent' => $isArabic ? 'للمنطقة كلها' : 'for the whole region'],
+        'markets:egypt' => ['p' => '#0E6F7B', 's' => '#2F636A', 'a' => '#24464A', 'x' => '#183B3F', 'bg' => '#eaf4f5', 'img' => asset('images/menufia.jpg'), 'mini' => asset('images/MNU-removebg-preview.png'), 'label' => $isArabic ? 'السوق المصري' : 'Egypt market', 'accent' => $isArabic ? 'للسوق المصري' : 'for the Egyptian market'],
+        'markets:saudi' => ['p' => '#0E6F7B', 's' => '#0E3237', 'a' => '#2F636A', 'x' => '#183B3F', 'bg' => '#eaf4f5', 'accent' => $isArabic ? 'للسوق السعودي' : 'for the Saudi market'],
+        'markets:uae' => ['p' => '#0E6F7B', 's' => '#2F636A', 'a' => '#24464A', 'x' => '#183B3F', 'accent' => $isArabic ? 'لسوق الإمارات' : 'for the UAE market'],
+        'markets:kuwait' => ['p' => '#0E6F7B', 's' => '#24464A', 'a' => '#2F636A', 'x' => '#183B3F', 'accent' => $isArabic ? 'لسوق الكويت' : 'for the Kuwait market'],
+        'markets:iraq' => ['p' => '#0E6F7B', 's' => '#183B3F', 'a' => '#2F636A', 'x' => '#24464A', 'bg' => '#eaf4f5', 'accent' => $isArabic ? 'لسوق العراق' : 'for the Iraq market'],
+        'markets:jordan' => ['p' => '#0E6F7B', 's' => '#0E3237', 'a' => '#2F636A', 'x' => '#183B3F', 'bg' => '#eaf4f5', 'accent' => $isArabic ? 'لسوق الأردن' : 'for the Jordan market'],
     ];
 
     $v = array_replace($base[$group] ?? $base['solutions'], $over[$key] ?? []);
@@ -72,9 +72,9 @@
     .tag{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem 1rem;border-radius:999px;background:color-mix(in srgb,var(--p) 10%,white);border:1px solid color-mix(in srgb,var(--p) 14%,white);color:var(--p);font-size:.85rem;font-weight:900}
     .ttl{margin:1.25rem 0 0;color:#0f172a;font-size:clamp(2.5rem,5vw,4.8rem);line-height:.98;font-weight:900;letter-spacing:-.05em}.ttl span{display:block;margin-top:.35rem;background:linear-gradient(135deg,var(--p),var(--s));-webkit-background-clip:text;background-clip:text;color:transparent}
     .sub{margin-top:1.3rem;color:#5f6f82;font-size:1.07rem;line-height:1.9;font-weight:600}.actions,.cta-actions{display:flex;flex-wrap:wrap;gap:.85rem}.actions{margin-top:1.9rem}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.95rem 1.35rem;border-radius:999px;text-decoration:none;font-size:.95rem;font-weight:900;transition:.24s}.btn:hover{transform:translateY(-2px)}.btn.p{background:#0f172a;color:#fff;box-shadow:0 18px 34px rgba(15,23,42,.14)}.btn.s{background:rgba(255,255,255,.96);color:#123047;border:1px solid rgba(203,213,225,.92)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.95rem 1.35rem;border-radius:999px;text-decoration:none;font-size:.95rem;font-weight:900;transition:.24s}.btn:hover{transform:translateY(-2px)}.btn.p{background:var(--p);color:#fff;box-shadow:0 18px 34px rgba(14,50,55,.16)}.btn.s{background:rgba(255,255,255,.96);color:#123047;border:1px solid rgba(203,213,225,.92)}
     .points{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;margin-top:2rem;padding-top:1.6rem;border-top:1px solid rgba(226,232,240,.9)}.point{display:inline-flex;align-items:center;gap:.55rem;color:#123047;font-size:.94rem;font-weight:800}.point i{color:var(--p)}
-    .visual{padding:1.2rem;background:linear-gradient(145deg,color-mix(in srgb,var(--x) 94%,black),color-mix(in srgb,var(--p) 68%,var(--x)));color:#fff}.visual:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 20%,color-mix(in srgb,var(--a) 20%,transparent),transparent 24%),radial-gradient(circle at 82% 76%,color-mix(in srgb,var(--s) 18%,transparent),transparent 26%);pointer-events:none}
+    .visual{padding:1.2rem;background:linear-gradient(145deg,color-mix(in srgb,var(--x) 88%,#0f1416),color-mix(in srgb,var(--s) 68%,var(--x)));color:#fff}.visual:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 20%,color-mix(in srgb,var(--a) 24%,transparent),transparent 26%),radial-gradient(circle at 82% 76%,color-mix(in srgb,var(--p) 18%,transparent),transparent 28%);pointer-events:none}
     .vi{position:relative;min-height:100%;padding:1rem;border-radius:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.vl{position:absolute;top:1rem;inset-inline-start:1rem;padding:.55rem .85rem;border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);font-size:.8rem;font-weight:900;z-index:2}
     .vchips{position:absolute;top:1rem;inset-inline-end:1rem;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;max-width:58%;z-index:2}.vchips span{padding:.5rem .8rem;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);font-size:.78rem;font-weight:900}
     .m,.note{position:absolute;overflow:hidden;border-radius:26px;box-shadow:0 24px 40px rgba(8,15,32,.32)}.m.main{inset:4rem 1rem 1rem 24%;border:1px solid rgba(255,255,255,.12)}.m.mini{width:34%;height:36%;inset-inline-start:1rem;bottom:1rem;border:1px solid rgba(255,255,255,.12);animation:f1 6s ease-in-out infinite}
@@ -87,11 +87,77 @@
     .ic,.num{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;background:color-mix(in srgb,var(--p) 12%,white);color:var(--p);font-size:1rem;font-weight:900}.num{font-size:.9rem}.ct{margin-top:.95rem;color:#0f172a;font-size:1.1rem;font-weight:900;line-height:1.28}.cb{margin-top:.7rem;color:#607084;font-size:.94rem;line-height:1.82;font-weight:700}
     .spot{min-height:420px;background:linear-gradient(145deg,color-mix(in srgb,var(--x) 92%,black),color-mix(in srgb,var(--s) 40%,var(--x)));box-shadow:0 24px 46px rgba(15,23,42,.08)}.spot img{position:absolute;inset:1rem;width:calc(100% - 2rem);height:calc(100% - 2rem);object-fit:cover;border-radius:24px;opacity:.95}.spot .ov{position:absolute;inset-inline-start:1rem;inset-inline-end:1rem;bottom:1rem;padding:1rem 1.1rem;border-radius:24px;background:rgba(255,255,255,.92);color:#10253b;box-shadow:0 18px 34px rgba(8,15,32,.22)}.ov strong{display:block;color:#0f172a;font-size:1.02rem;font-weight:900}.ov span{display:block;margin-top:.5rem;color:#607084;font-size:.9rem;line-height:1.7;font-weight:700}
     .timeline .item{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start}.ti{width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px dashed color-mix(in srgb,var(--p) 30%,white);color:var(--p);font-size:1rem;font-weight:900;background:rgba(255,255,255,.94)}.tt{color:#0f172a;font-size:1.08rem;font-weight:900;line-height:1.3}.tb{margin-top:.45rem;color:#607084;font-size:.94rem;line-height:1.78;font-weight:700}
-    .cta{background:linear-gradient(145deg,color-mix(in srgb,var(--x) 94%,black),color-mix(in srgb,var(--s) 46%,var(--x)));color:#fff}.cta .head h2,.cta .head p,.panel .ct,.panel .cb{color:#fff}.cta .head p,.panel .cb{color:rgba(255,255,255,.84)}.panel{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);backdrop-filter:blur(12px)}.cta .btn.p{background:#fff;color:var(--p)}.cta .btn.s{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
+    .cta{background:linear-gradient(145deg,color-mix(in srgb,var(--x) 88%,#10181a),color-mix(in srgb,var(--s) 48%,var(--x)));color:#fff}.cta .head h2,.cta .head p,.panel .ct,.panel .cb{color:#fff}.cta .head p,.panel .cb{color:rgba(255,255,255,.84)}.panel{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);backdrop-filter:blur(12px)}.cta .btn.p{background:#fff;color:var(--p)}.cta .btn.s{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
     @keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}@keyframes f1{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@keyframes f2{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
     @media (max-width:1180px){.hero,.hero.sf,.head,.split,.g2,.g3{grid-template-columns:1fr}}
     @media (max-width:960px){.copy,.section,.cta{padding:1.6rem}.ttl{font-size:clamp(2.2rem,7vw,3.9rem)}}
     @media (max-width:720px){.wrap{padding:1.4rem .9rem 4rem}.actions,.cta-actions,.points{flex-direction:column;align-items:stretch}.btn,.back{width:100%;justify-content:center}.visual{min-height:520px}.vchips{max-width:100%}.m.main{inset:8rem .9rem .9rem .9rem!important;width:auto!important}.m.mini{width:42%!important;height:28%!important}.note{width:calc(100% - 1.8rem);max-width:none}.note.t{inset-inline-start:.9rem}.note.b{inset-inline-start:.9rem;inset-inline-end:.9rem}.timeline .item{grid-template-columns:1fr;text-align:center}.ti{margin:0 auto}}
+
+    /* Solutions Pages - Green Accent */
+    .mp.solutions .copy{border-top:4px solid #2F636A;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(238,246,247,.95))}
+    .mp.solutions .card{border-left:4px solid #2F636A}
+    .mp.solutions .ttl span{background:linear-gradient(135deg,#0E6F7B,#2F636A)}
+    .mp.solutions .cta{border-top:6px solid #2F636A}
+
+    /* Resources Pages - Green Accent */
+    .mp.resources .copy{border-bottom:4px solid #24464A;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(238,246,247,.96))}
+    .mp.resources .section{border-left:6px dotted #24464A}
+    .mp.resources .card{border-right:4px solid #24464A}
+    .mp.resources .ttl span{background:linear-gradient(135deg,#0E6F7B,#24464A)}
+    .mp.resources .cta{border-left:6px dashed #24464A}
+
+    /* Company Pages - Deep Green Accent */
+    .mp.company .copy{border-radius:48px;background:linear-gradient(180deg,rgba(255,255,255,.99),rgba(240,253,250,.96))}
+    .mp.company .copy:before{bottom:-120px;background:radial-gradient(circle,color-mix(in srgb,#183B3F 20%,transparent),transparent 70%)}
+    .mp.company .card{border-top:4px solid #183B3F;background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(238,246,247,.96))}
+    .mp.company .ttl span{background:linear-gradient(135deg,#0E6F7B,#183B3F)}
+    .mp.company .head h2{background:linear-gradient(135deg,#0E6F7B,#183B3F);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .mp.company .cta{border:2px solid #183B3F;box-shadow:inset 0 0 40px rgba(24,59,63,.08)}
+
+    /* Markets Pages - Green/Dynamic Accent */
+    .mp.markets .copy{border:2px solid #0E3237;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(236,244,245,.96))}
+    .mp.markets .section{border-right:6px dashed #0E3237}
+    .mp.markets .card{position:relative;border:2px solid #0E3237;background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(236,244,245,.96))}
+    .mp.markets .card:hover{box-shadow:0 12px 40px rgba(14,50,55,.2);transform:translateY(-4px)}
+    .mp.markets .ttl span{background:linear-gradient(135deg,#0E6F7B,#0E3237)}
+    .mp.markets .cta{border-bottom:4px solid #0E3237}
+
+    /* Special/Demo Pages - Green Accent */
+    .mp.special .copy{border:3px solid #24464A;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(236,244,245,.96));box-shadow:0 24px 70px rgba(47,99,106,.12)}
+    .mp.special .section{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(236,244,245,.94));border:2px solid #24464A}
+    .mp.special .card{border-left:4px solid #24464A;background:linear-gradient(90deg,rgba(255,255,255,.98),rgba(236,244,245,.96))}
+    .mp.special .ttl span{background:linear-gradient(135deg,#0E6F7B,#24464A)}
+    .mp.special .point i{color:#24464A}
+    .mp.special .cta{border:3px solid #24464A;position:relative;overflow:hidden}
+    .mp.special .cta:before{content:"";position:absolute;top:-50%;inset-inline-start:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(47,99,106,.12),transparent 70%);animation:pulse 3s ease infinite}
+
+    /* Enhanced Hover Effects */
+    .mp.solutions .card:hover{box-shadow:0 12px 40px rgba(47,99,106,.2);transform:translateY(-3px)}
+    .mp.resources .card:hover{box-shadow:0 12px 40px rgba(36,70,74,.2);transform:translateY(-3px);border-color:#2F636A}
+    .mp.company .card:hover{box-shadow:0 12px 40px rgba(24,59,63,.2);transform:translateY(-3px);border-color:#24464A}
+    .mp.markets .card:hover{box-shadow:0 12px 40px rgba(14,50,55,.22);transform:translateY(-3px)}
+    .mp.special .card:hover{box-shadow:0 12px 40px rgba(36,70,74,.2);transform:translateY(-3px)}
+
+    /* CTA Button Enhanced Hover */
+    .mp.solutions .cta .btn.p:hover{background-color:#2F636A;box-shadow:0 18px 50px rgba(47,99,106,.28)}
+    .mp.resources .cta .btn.p:hover{background-color:#24464A;box-shadow:0 18px 50px rgba(36,70,74,.28)}
+    .mp.company .cta .btn.p:hover{background-color:#183B3F;box-shadow:0 18px 50px rgba(24,59,63,.28)}
+    .mp.markets .cta .btn.p:hover{background-color:#0E3237;box-shadow:0 18px 50px rgba(14,50,55,.28)}
+    .mp.special .cta .btn.p:hover{background-color:#24464A;color:#fff;box-shadow:0 18px 50px rgba(36,70,74,.3)}
+
+    /* Section Entry Animations */
+    .mp.solutions .section{animation:slideInSolutions .8s ease .2s both}
+    .mp.resources .section{animation:slideInResources .8s ease .2s both}
+    .mp.company .section{animation:slideInCompany .8s ease .2s both}
+    .mp.markets .section{animation:slideInMarkets .8s ease .2s both}
+    .mp.special .section{animation:slideInSpecial .8s ease .2s both}
+
+    @keyframes slideInSolutions{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideInResources{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes slideInCompany{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+    @keyframes slideInMarkets{from{opacity:0;transform:rotateY(-5deg)}to{opacity:1;transform:rotateY(0)}}
+    @keyframes slideInSpecial{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.1);opacity:.8}}
 </style>
 
 <div class="mp <?php echo e($group); ?> <?php echo e($slug); ?> <?php echo e($v['layout']); ?>" dir="<?php echo e($isArabic ? 'rtl' : 'ltr'); ?>">

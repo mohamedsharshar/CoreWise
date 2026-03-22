@@ -10,10 +10,26 @@
 ?>
 
 <style>
+    .comp-wrap,
+    .comp-nav,
+    .comp-value-card,
+    .comp-v-icon,
+    .comp-cta-banner,
+    .comp-btn {
+        --brand-900: #0E3237;
+        --brand-800: #183B3F;
+        --brand-700: #24464A;
+        --brand-600: #2F636A;
+        --brand-100: #eaf4f5;
+        --brand-050: #f6fbfb;
+        --text-main: #102a30;
+        --text-muted: #60757c;
+    }
+
     .comp-wrap {
         font-family: 'Cairo', sans-serif;
-        background: #fafafa;
-        color: #1a1a1a;
+        background: linear-gradient(180deg, var(--brand-100) 0%, #ffffff 58%, var(--brand-050) 100%);
+        color: var(--text-main);
         overflow-x: hidden;
     }
 
@@ -25,14 +41,15 @@
         backdrop-filter: blur(10px);
         padding: 0.8rem 1.5rem;
         border-radius: 99px;
-        color: #1a1a1a;
+        color: var(--brand-900);
         font-weight: bold;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        box-shadow: 0 4px 20px rgba(14, 50, 55, 0.06);
         transition: 0.3s;
+        border: 1px solid rgba(47, 99, 106, 0.14);
     }
 
     .comp-hero {
@@ -47,7 +64,7 @@
         content: '';
         position: absolute;
         top: 0; left: 0; width: 100%; height: 100%;
-        background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+        background: linear-gradient(120deg, rgba(255,255,255,0.96) 0%, rgba(234,244,245,0.92) 100%);
         z-index: -1;
     }
 
@@ -69,7 +86,7 @@
         font-weight: 800;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: #0d9488;
+        color: var(--brand-700);
         margin-bottom: 1.5rem;
         display: block;
     }
@@ -78,13 +95,13 @@
         font-size: clamp(3rem, 5vw, 5rem);
         line-height: 1.1;
         font-weight: 900;
-        color: #0f172a;
+        color: var(--brand-900);
         margin-bottom: 2rem;
     }
 
     .comp-title-area p {
         font-size: 1.3rem;
-        color: #475569;
+        color: var(--text-muted);
         line-height: 1.8;
         max-width: 500px;
     }
@@ -96,7 +113,7 @@
 
     .comp-main-img {
         border-radius: 20px;
-        box-shadow: 0 30px 60px rgba(0,0,0,0.1);
+        box-shadow: 0 30px 60px rgba(14, 50, 55, 0.12);
         width: 100%;
         display: block;
     }
@@ -107,8 +124,8 @@
         background: white;
         padding: 2rem;
         border-radius: 16px;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
-        border: 1px solid #f1f5f9;
+        box-shadow: 0 20px 40px rgba(14, 50, 55, 0.1);
+        border: 1px solid rgba(47, 99, 106, 0.12);
         max-width: 300px;
         animation: float 6s ease-in-out infinite;
     }
@@ -116,12 +133,12 @@
     .comp-floating-card strong {
         display: block;
         font-size: 1.2rem;
-        color: #0f172a;
+        color: var(--brand-900);
         margin-bottom: 0.5rem;
     }
 
     .comp-floating-card span {
-        color: #64748b;
+        color: var(--text-muted);
         font-size: 0.95rem;
         line-height: 1.6;
     }
@@ -142,20 +159,20 @@
     .comp-value-card {
         padding: 3rem;
         border-radius: 24px;
-        background: #f8fafc;
-        border: 1px solid #f1f5f9;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(47, 99, 106, 0.12);
         transition: 0.4s;
     }
 
     .comp-value-card:hover {
         background: white;
-        box-shadow: 0 30px 60px rgba(15, 23, 42, 0.05);
+        box-shadow: 0 30px 60px rgba(14, 50, 55, 0.08);
         transform: translateY(-10px);
     }
 
     .comp-v-icon {
         font-size: 2.5rem;
-        color: #0d9488;
+        color: var(--brand-700);
         margin-bottom: 1.5rem;
     }
 
@@ -163,11 +180,11 @@
         font-size: 1.5rem;
         font-weight: 800;
         margin-bottom: 1rem;
-        color: #0f172a;
+        color: var(--brand-900);
     }
 
     .comp-value-card p {
-        color: #64748b;
+        color: var(--text-muted);
         line-height: 1.7;
     }
 
@@ -181,19 +198,19 @@
     .comp-story h2 {
         font-size: 3rem;
         font-weight: 900;
-        color: #0f172a;
+        color: var(--brand-900);
         margin-bottom: 3rem;
     }
 
     .comp-story-content {
         font-size: 1.5rem;
-        color: #334155;
+        color: var(--text-muted);
         line-height: 1.9;
         font-weight: 600;
     }
 
     .comp-cta-banner {
-        background: #0f172a;
+        background: linear-gradient(135deg, var(--brand-800), var(--brand-900));
         color: white;
         padding: 6rem 2rem;
         text-align: center;
@@ -201,7 +218,7 @@
 
     .comp-btn {
         background: white;
-        color: #0f172a;
+        color: var(--brand-900);
         padding: 1.2rem 3rem;
         border-radius: 99px;
         font-weight: bold;
@@ -311,4 +328,4 @@
 </div>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/pages/marketing_company.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\pages\marketing_company.blade.php ENDPATH**/ ?>

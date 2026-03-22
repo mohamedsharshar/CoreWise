@@ -8,21 +8,23 @@
     $sections = collect($page['sections'] ?? [])->filter()->values();
     $backLabel = $isArabic ? 'العودة' : 'Back';
     
-    // Country colors/themes based on slug
-    $themePrimary = '#0f172a'; // default dark
-    $themeAccent = '#0ea5e9'; // default blue
+    // Country colors/themes based on brand palette
+    $themePrimary = '#0E3237';
+    $themeAccent = '#2F636A';
+    $themeSurface = '#eaf4f5';
+    $themeSurfaceAlt = '#f6fbfb';
     
-    if ($pageSlug === 'egypt') { $themePrimary = '#3f1d0d'; $themeAccent = '#c2410c'; $bgImg = 'https://images.unsplash.com/photo-1553913861-c0fddf2619ee?auto=format&fit=crop&w=1600&q=80'; }
-    elseif ($pageSlug === 'saudi') { $themePrimary = '#0d2b1f'; $themeAccent = '#166534'; $bgImg = 'https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=1600&q=80'; }
-    elseif ($pageSlug === 'uae') { $themePrimary = '#0e223f'; $themeAccent = '#dc2626'; $bgImg = 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1600&q=80'; }
+    if ($pageSlug === 'egypt') { $themePrimary = '#183B3F'; $themeAccent = '#2F636A'; $bgImg = 'https://images.unsplash.com/photo-1553913861-c0fddf2619ee?auto=format&fit=crop&w=1600&q=80'; }
+    elseif ($pageSlug === 'saudi') { $themePrimary = '#0E3237'; $themeAccent = '#24464A'; $bgImg = 'https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=1600&q=80'; }
+    elseif ($pageSlug === 'uae') { $themePrimary = '#183B3F'; $themeAccent = '#24464A'; $bgImg = 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1600&q=80'; }
     else { $bgImg = 'https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1600&q=80'; }
 ?>
 
 <style>
     .mkt-page {
         font-family: 'Cairo', sans-serif;
-        background: <?php echo e($themePrimary); ?>;
-        color: white;
+        background: linear-gradient(180deg, <?php echo e($themeSurface); ?> 0%, #ffffff 60%, <?php echo e($themeSurfaceAlt); ?> 100%);
+        color: #102a30;
         min-height: 100vh;
         overflow-x: hidden;
     }
@@ -31,8 +33,9 @@
         position: absolute;
         top: 2rem;
         z-index: 50;
-        color: rgba(255, 255, 255, 0.8);
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: <?php echo e($themePrimary); ?>;
+        border: 1px solid rgba(47, 99, 106, 0.16);
+        background: rgba(255, 255, 255, 0.92);
         padding: 0.6rem 1.2rem;
         border-radius: 99px;
         text-decoration: none;
@@ -44,7 +47,7 @@
     }
     
     .mkt-nav:hover {
-        background: rgba(255, 255, 255, 0.1);
+        background: <?php echo e($themePrimary); ?>;
         color: white;
     }
 
@@ -54,7 +57,7 @@
         background-image: url('<?php echo e($bgImg); ?>');
         background-size: cover;
         background-position: center;
-        opacity: 0.15;
+        opacity: 0.09;
         z-index: 0;
         pointer-events: none;
     }
@@ -63,7 +66,9 @@
         position: relative;
         padding: 12rem 2rem 8rem;
         text-align: center;
-        box-shadow: inset 0 -40px 60px <?php echo e($themePrimary); ?>;
+        background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(234,244,245,0.9) 100%);
+        box-shadow: inset 0 -40px 60px rgba(47, 99, 106, 0.05);
+        overflow: hidden;
     }
 
     .mkt-hero-content {
@@ -89,19 +94,19 @@
         font-weight: 900;
         line-height: 1.1;
         margin-bottom: 2rem;
-        text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        color: <?php echo e($themePrimary); ?>;
     }
 
     .mkt-subtitle {
         font-size: 1.4rem;
-        color: rgba(255, 255, 255, 0.7);
+        color: #60757c;
         max-width: 700px;
         margin: 0 auto 3rem;
         line-height: 1.6;
     }
 
     .mkt-btn {
-        background: <?php echo e($themeAccent); ?>;
+        background: linear-gradient(135deg, <?php echo e($themePrimary); ?>, <?php echo e($themeAccent); ?>);
         color: white;
         padding: 1.2rem 3rem;
         border-radius: 99px;
@@ -111,12 +116,12 @@
         align-items: center;
         gap: 0.8rem;
         transition: 0.3s;
-        box-shadow: 0 10px 30px rgba(22, 101, 52, 0.3);
+        box-shadow: 0 16px 32px rgba(24, 59, 63, 0.18);
     }
 
     .mkt-btn:hover {
         transform: translateY(-5px) scale(1.05);
-        filter: brightness(1.2);
+        filter: brightness(1.05);
     }
 
     .mkt-feature-grid {
@@ -131,17 +136,17 @@
     }
 
     .mkt-card {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(47, 99, 106, 0.12);
         padding: 3rem;
         border-radius: 20px;
-        backdrop-filter: blur(10px);
         transition: 0.4s;
         border-top: 4px solid transparent;
+        box-shadow: 0 18px 34px rgba(14, 50, 55, 0.06);
     }
 
     .mkt-card:hover {
-        background: rgba(255, 255, 255, 0.08);
+        background: white;
         border-top-color: <?php echo e($themeAccent); ?>;
         transform: translateY(-10px);
     }
@@ -149,7 +154,7 @@
     .mkt-c-num {
         font-size: 3rem;
         font-weight: 900;
-        color: rgba(255, 255, 255, 0.1);
+        color: rgba(47, 99, 106, 0.25);
         margin-bottom: 1rem;
         line-height: 1;
     }
@@ -158,15 +163,16 @@
         font-size: 1.4rem;
         font-weight: 800;
         margin-bottom: 1rem;
+        color: <?php echo e($themePrimary); ?>;
     }
 
     .mkt-card p {
-        color: rgba(255, 255, 255, 0.6);
+        color: #60757c;
         line-height: 1.8;
     }
 
     .mkt-insight {
-        background: rgba(0, 0, 0, 0.2);
+        background: rgba(255, 255, 255, 0.82);
         padding: 6rem 2rem;
         margin-top: 4rem;
         text-align: center;
@@ -221,9 +227,9 @@
         <div class="mkt-insight-content">
             <h2 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 3rem;"><?php echo e($isArabic ? 'لماذا هذا السوق؟' : 'Market Insights'); ?></h2>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $sections; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $section): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
-                <div style="margin-bottom: 2rem; text-align: <?php echo e($isArabic ? 'right' : 'left'); ?>; background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 16px;">
+                <div style="margin-bottom: 2rem; text-align: <?php echo e($isArabic ? 'right' : 'left'); ?>; background: white; padding: 2rem; border-radius: 16px; border: 1px solid rgba(47,99,106,0.12); box-shadow: 0 14px 28px rgba(14,50,55,0.05);">
                     <h3 style="font-size: 1.5rem; color: <?php echo e($themeAccent); ?>; font-weight: bold; margin-bottom: 1rem;"><?php echo e($section['title']); ?></h3>
-                    <p style="color: rgba(255,255,255,0.8); line-height: 1.8;"><?php echo e($section['body']); ?></p>
+                    <p style="color: #60757c; line-height: 1.8;"><?php echo e($section['body']); ?></p>
                 </div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
         </div>
@@ -232,4 +238,4 @@
 </div>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/pages/marketing_markets.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\pages\marketing_markets.blade.php ENDPATH**/ ?>

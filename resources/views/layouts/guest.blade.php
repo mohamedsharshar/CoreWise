@@ -7,9 +7,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
     {{-- Favicon --}}
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
-    <link rel="shortcut icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo2.png') }}?v={{ config('app.version', '1.0') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo2.png') }}?v={{ config('app.version', '1.0') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}?v={{ config('app.version', '1.0') }}">
 
     {{-- SEO --}}
     <title>{{ config('app.name', 'HR Genie') }} - @yield('title', __('auth.login'))</title>
@@ -22,7 +22,7 @@
     <meta property="og:description" content="Smart HR Management System">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('images/logo.svg') }}">
+    <meta property="og:image" content="{{ asset('images/logo2.png') }}">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">

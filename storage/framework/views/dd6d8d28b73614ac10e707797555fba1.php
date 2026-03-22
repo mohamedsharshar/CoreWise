@@ -10,11 +10,29 @@
 ?>
 
 <style>
+    .sp-page,
+    .sp-nav,
+    .sp-cta-main,
+    .sp-step,
+    .sp-icon,
+    .sp-points {
+        --brand-900: #0E3237;
+        --brand-800: #183B3F;
+        --brand-700: #24464A;
+        --brand-600: #2F636A;
+        --brand-100: #eaf4f5;
+        --brand-050: #f6fbfb;
+        --text-main: #102a30;
+        --text-muted: #60757c;
+    }
+
     .sp-page {
         font-family: 'Cairo', sans-serif;
-        background: radial-gradient(circle at top, #0f172a 0%, #000000 100%);
+        background:
+            radial-gradient(circle at top, rgba(47, 99, 106, 0.16) 0%, transparent 48%),
+            linear-gradient(180deg, var(--brand-100) 0%, #ffffff 56%, var(--brand-050) 100%);
         min-height: 100vh;
-        color: white;
+        color: var(--text-main);
         position: relative;
         overflow-x: hidden;
     }
@@ -23,9 +41,9 @@
         position: absolute;
         top: 2rem;
         z-index: 50;
-        background: rgba(255, 255, 255, 0.05);
-        color: rgba(255, 255, 255, 0.9);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--brand-900);
+        border: 1px solid rgba(47, 99, 106, 0.14);
         padding: 0.8rem 1.5rem;
         border-radius: 99px;
         text-decoration: none;
@@ -38,7 +56,7 @@
     }
     
     .sp-nav:hover {
-        background: rgba(255, 255, 255, 0.15);
+        background: var(--brand-800);
         color: white;
     }
 
@@ -46,7 +64,7 @@
         position: absolute;
         width: 600px;
         height: 600px;
-        background: radial-gradient(circle, rgba(14, 165, 233, 0.2) 0%, transparent 60%);
+        background: radial-gradient(circle, rgba(47, 99, 106, 0.16) 0%, transparent 60%);
         top: -200px;
         left: 50%;
         transform: translateX(-50%);
@@ -69,20 +87,20 @@
         font-weight: 900;
         line-height: 1.1;
         margin-bottom: 1.5rem;
-        background: linear-gradient(to right, #fff, #94a3b8);
+        background: linear-gradient(135deg, var(--brand-900), var(--brand-600));
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
 
     .sp-hero p {
         font-size: 1.3rem;
-        color: #94a3b8;
+        color: var(--text-muted);
         line-height: 1.7;
         margin-bottom: 3rem;
     }
 
     .sp-cta-main {
-        background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+        background: linear-gradient(135deg, var(--brand-800), var(--brand-600));
         color: white;
         font-size: 1.2rem;
         font-weight: 900;
@@ -92,13 +110,13 @@
         display: inline-flex;
         align-items: center;
         gap: 1rem;
-        box-shadow: 0 15px 35px rgba(14, 165, 233, 0.3);
+        box-shadow: 0 18px 36px rgba(24, 59, 63, 0.22);
         transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .sp-cta-main:hover {
         transform: translateY(-5px) scale(1.02);
-        box-shadow: 0 20px 45px rgba(14, 165, 233, 0.4);
+        box-shadow: 0 22px 42px rgba(14, 50, 55, 0.26);
     }
 
     .sp-steps-grid {
@@ -113,26 +131,26 @@
     }
 
     .sp-step {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(47, 99, 106, 0.12);
         padding: 2.5rem;
         border-radius: 24px;
-        backdrop-filter: blur(10px);
+        box-shadow: 0 18px 34px rgba(14, 50, 55, 0.06);
         text-align: center;
         transition: 0.4s;
     }
 
     .sp-step:hover {
-        background: rgba(255, 255, 255, 0.06);
-        border-color: rgba(255, 255, 255, 0.15);
+        background: white;
+        border-color: rgba(47, 99, 106, 0.22);
         transform: translateY(-10px);
     }
 
     .sp-icon {
         width: 60px;
         height: 60px;
-        background: rgba(14, 165, 233, 0.1);
-        color: #38bdf8;
+        background: rgba(47, 99, 106, 0.12);
+        color: var(--brand-700);
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -145,17 +163,18 @@
         font-size: 1.2rem;
         font-weight: 800;
         margin-bottom: 0.8rem;
+        color: var(--brand-900);
     }
 
     .sp-step p {
-        color: #94a3b8;
+        color: var(--text-muted);
         font-size: 0.95rem;
         line-height: 1.6;
     }
 
     .sp-points {
-        background: rgba(255, 255, 255, 0.01);
-        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.82);
+        border-top: 1px solid rgba(47, 99, 106, 0.08);
         padding: 6rem 2rem;
         margin-top: 4rem;
         text-align: center;
@@ -172,7 +191,7 @@
     .sp-points li {
         margin-bottom: 1.5rem;
         font-size: 1.1rem;
-        color: #cbd5e1;
+        color: var(--text-main);
         display: flex;
         align-items: flex-start;
         gap: 1rem;
@@ -180,7 +199,7 @@
     }
 
     .sp-points i {
-        color: #38bdf8;
+        color: var(--brand-600);
         margin-top: 5px;
     }
 
@@ -207,7 +226,7 @@
     <div class="sp-glow"></div>
 
     <header class="sp-hero">
-        <span style="display: block; color: #38bdf8; font-weight: 900; letter-spacing: 0.1em; margin-bottom: 1rem;">
+        <span style="display: block; color: #2F636A; font-weight: 900; letter-spacing: 0.1em; margin-bottom: 1rem;">
             <?php echo e($page['eyebrow']); ?>
 
         </span>
@@ -221,7 +240,7 @@
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         
         <div style="margin-top: 4rem; position: relative; z-index: 10;">
-            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80" alt="Demo" style="width: 100%; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); object-fit: cover; aspect-ratio: 16/9;">
+            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80" alt="Demo" style="width: 100%; border-radius: 20px; box-shadow: 0 20px 50px rgba(14,50,55,0.18); object-fit: cover; aspect-ratio: 16/9;">
         </div>
     </header>
 
@@ -258,4 +277,4 @@
 </div>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/pages/marketing_special.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\pages\marketing_special.blade.php ENDPATH**/ ?>

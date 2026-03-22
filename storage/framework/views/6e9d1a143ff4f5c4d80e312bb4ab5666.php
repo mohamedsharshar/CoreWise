@@ -56,11 +56,11 @@
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="<?php echo e(asset('favicon.ico')); ?>">
-    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(file_exists(public_path('images/logo.svg'))): ?>
-    <link rel="icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>">
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(file_exists(public_path('images/logo2.png'))): ?>
+    <link rel="icon" type="image/png" href="<?php echo e(asset('images/logo2.png')); ?>">
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(file_exists(public_path('images/apple-touch-icon.png'))): ?>
-    <link rel="apple-touch-icon" href="<?php echo e(asset('images/apple-touch-icon.png')); ?>">
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(file_exists(public_path('images/logo2.png'))): ?>
+    <link rel="apple-touch-icon" href="<?php echo e(asset('images/logo2.png')); ?>">
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     
     <meta name="mobile-web-app-capable" content="yes">
@@ -152,6 +152,158 @@
 
         .bento-card:hover .bento-icon-wrapper {
             transform: scale(1.1) rotate(5deg);
+        }
+
+        .wam-hero-shell {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.18), transparent 28%),
+                radial-gradient(circle at 84% 16%, rgba(251, 146, 60, 0.14), transparent 20%),
+                radial-gradient(circle at 76% 78%, rgba(14, 165, 233, 0.16), transparent 28%),
+                linear-gradient(135deg, rgba(2, 19, 28, 0.34) 0%, rgba(8, 36, 51, 0.26) 45%, rgba(3, 18, 26, 0.38) 100%);
+            background-color: #041a23;
+        }
+
+        .wam-hero-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.62;
+            pointer-events: none;
+            filter: saturate(1.04) contrast(1.04) brightness(0.82);
+        }
+
+        .wam-hero-video-mask {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(90deg, rgba(4, 26, 35, 0.42) 0%, rgba(4, 26, 35, 0.18) 35%, rgba(4, 26, 35, 0.32) 100%),
+                linear-gradient(180deg, rgba(4, 26, 35, 0.18), rgba(4, 26, 35, 0.42));
+        }
+
+        .wam-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .wam-glass-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 24px 60px rgba(2, 12, 20, 0.25);
+        }
+
+        .wam-stage {
+            position: relative;
+            min-height: 470px;
+        }
+
+        .wam-stage::before {
+            content: "";
+            position: absolute;
+            inset: 8% 8% 8% 18%;
+            border-radius: 2.35rem;
+            background: linear-gradient(145deg, rgba(236, 251, 252, 0.96), rgba(204, 241, 243, 0.82));
+            box-shadow: 0 36px 96px rgba(0, 0, 0, 0.22);
+        }
+
+        .wam-stage::after {
+            content: "";
+            position: absolute;
+            inset: 17% 14% 14% 31%;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            border-radius: 2rem;
+            pointer-events: none;
+        }
+
+        .wam-orbit {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(10px);
+            opacity: 0.55;
+        }
+
+        .wam-product-card {
+            position: relative;
+            overflow: hidden;
+            max-width: 38rem;
+            margin-inline: auto;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.58);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.8));
+            box-shadow: 0 20px 40px rgba(8, 38, 56, 0.15);
+            backdrop-filter: blur(12px);
+        }
+
+        .wam-product-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(236, 253, 255, 0.4)),
+                url('<?php echo e(asset('images/694146bcb972221e7607484c_ess-desktop-bg.webp')); ?>') center/cover no-repeat;
+            opacity: 0.8;
+            z-index: 0;
+        }
+
+        .wam-device-hero {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(180deg, #0a3143, #061c28);
+            border-radius: 1.25rem;
+            padding: 0.75rem;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);
+            height: 100%;
+        }
+
+        .wam-device-hero img {
+            width: 100%;
+            height: auto;
+            max-height: 18rem;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+        }
+
+        @media (max-width: 1180px) {
+            .wam-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+
+            .wam-stage {
+                min-height: 440px;
+            }
+
+            .wam-device-hero {
+                min-height: 12rem;
+                max-height: 13.5rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .wam-stage {
+                min-height: 390px;
+            }
+
+            .wam-stage::before {
+                inset: 8% 0 3%;
+                border-radius: 2.2rem;
+            }
+
+            .wam-stage::after {
+                display: none;
+            }
+
+            .wam-device-hero {
+                min-height: 10.5rem;
+                max-height: 12rem;
+            }
         }
     </style>
 
@@ -275,99 +427,163 @@
     <?php echo $__env->make('components.navbar', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     
-    <header class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-white">
-        
-        <div class="absolute top-0 <?php echo e(app()->getLocale() == 'ar' ? 'right-0' : 'left-0'); ?> w-[500px] h-[500px] bg-teal-100/50 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
-        <div class="absolute top-20 <?php echo e(app()->getLocale() == 'ar' ? 'left-10' : 'right-10'); ?> w-[400px] h-[400px] bg-blue-100/50 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob" style="animation-delay: 2s"></div>
+    <?php ($isArabic = app()->getLocale() == 'ar'); ?>
+    <header class="relative overflow-hidden wam-hero-shell">
+        <video id="heroSegmentVideo" class="wam-hero-video" autoplay muted playsinline preload="metadata" aria-hidden="true">
+            <source src="<?php echo e(asset('HR_hero_home_page1.mp4')); ?>" type="video/mp4">
+        </video>
+        <div class="wam-hero-video-mask"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_34%)] opacity-80"></div>
+        <div class="absolute top-24 <?php echo e($isArabic ? '-right-20' : '-left-20'); ?> h-72 w-72 rounded-full border border-white/10 bg-white/5 blur-3xl"></div>
+        <div class="absolute bottom-8 <?php echo e($isArabic ? '-left-24' : '-right-24'); ?> h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl"></div>
 
-        <div class="max-w-7xl mx-auto px-4 relative z-10">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
-                
-                <div class="flex flex-col items-start space-y-8">
-                    
-                    <div class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 px-4 py-2 rounded-full shadow-sm">
-                        <div class="flex <?php echo e(app()->getLocale() == 'ar' ? '-space-x-reverse' : ''); ?> -space-x-2">
-                            <img src="/images/MNU-removebg-preview.png" class="w-8 h-8 rounded-full border-2 border-white object-cover" alt="User">
-                            <img src="/images/Ai.jpg" class="w-8 h-8 rounded-full border-2 border-white object-cover" alt="User">
-                            <img src="/images/menufia.jpg" class="w-8 h-8 rounded-full border-2 border-white object-cover" alt="User">
-                        </div>
-                        <span class="text-sm font-bold text-slate-600 <?php echo e(app()->getLocale() == 'ar' ? 'mr-2' : 'ml-2'); ?>"><?php echo e(__('home.trust_badge.rating')); ?></span>
-                        <div class="flex text-yellow-400 text-xs">
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                        </div>
+        <div class="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-20 lg:pb-24 lg:pt-24">
+            <div class="wam-grid">
+                <div class="flex flex-col gap-7 <?php echo e($isArabic ? 'items-end text-right' : 'items-start text-left'); ?>">
+                    <div class="space-y-5">
+                        <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.28em] text-cyan-100/80">
+                            <i class="fa-solid fa-sparkles text-[11px] text-cyan-300"></i>
+                            <?php echo e($isArabic ? 'منصة تشغيل الموارد البشرية' : 'HR Operations Platform'); ?>
+
+                        </span>
+                        <h1 class="max-w-2xl text-5xl font-black leading-[1.02] tracking-tight text-white sm:text-6xl xl:text-7xl">
+                            <?php echo e(__('home.hero.headline')); ?>
+
+                            <span class="gradient-text relative mt-3 block">
+                                <?php echo e(__('home.hero.headline_highlight')); ?>
+
+                                <svg class="absolute <?php echo e($isArabic ? 'right-0' : 'left-0'); ?> -bottom-3 h-4 w-full max-w-[18rem] text-cyan-300/70" viewBox="0 0 100 10" preserveAspectRatio="none">
+                                    <path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="8" fill="none" />
+                                </svg>
+                            </span>
+                        </h1>
+                        <p class="max-w-xl text-base leading-8 text-slate-300 lg:text-lg">
+                            <?php echo e(__('home.hero.subheadline')); ?>
+
+                        </p>
                     </div>
 
-                    
-                    <h1 class="text-5xl lg:text-7xl font-extrabold text-slate-900 leading-[1.1]">
-                        <?php echo e(__('home.hero.headline')); ?> <br>
-                        <span class="gradient-text relative inline-block mt-2">
-                            <?php echo e(__('home.hero.headline_highlight')); ?>
-
-                            <svg class="absolute w-full h-4 -bottom-2 <?php echo e(app()->getLocale() == 'ar' ? 'right-0' : 'left-0'); ?> text-yellow-300 opacity-70 z-[-1]" viewBox="0 0 100 10" preserveAspectRatio="none">
-                                <path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="8" fill="none" />
-                            </svg>
-                        </span>
-                    </h1>
-
-                    
-                    <p class="text-lg lg:text-xl text-slate-600 max-w-lg leading-relaxed">
-                        <?php echo e(__('home.hero.subheadline')); ?>
-
-                    </p>
-
-                    
-                    <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto relative">
+                    <div class="flex w-full flex-col gap-3 sm:flex-row <?php echo e($isArabic ? 'sm:justify-end' : 'sm:justify-start'); ?>">
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->guard()->check()): ?>
-                        <a href="<?php echo e(route('dashboard')); ?>" class="bg-primary hover:bg-primary-dark text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-xl shadow-primary/20 transition-all hover:-translate-y-1 flex items-center justify-center gap-3">
+                        <a href="<?php echo e(route('dashboard')); ?>" class="inline-flex items-center justify-center gap-3 rounded-2xl bg-white px-7 py-4 text-base font-black text-slate-900 transition hover:-translate-y-1 hover:bg-cyan-50">
                             <?php echo e(__('home.hero.cta_dashboard')); ?>
 
-                            <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?>"></i>
+                            <i class="fa-solid fa-arrow-<?php echo e($isArabic ? 'right' : 'left'); ?>"></i>
                         </a>
-                        <a href="#features" class="bg-white border-2 border-slate-200 hover:border-slate-300 text-slate-700 px-8 py-4 rounded-2xl font-bold text-lg transition-all hover:bg-slate-50 flex items-center justify-center gap-3">
-                            <i class="fa-solid fa-play text-primary"></i>
+                        <button type="button" onclick="openHeroVideoModal()" class="inline-flex items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white/5 px-7 py-4 text-base font-black text-white transition hover:-translate-y-1 hover:border-cyan-300/40 hover:bg-white/10">
+                            <i class="fa-solid fa-play text-cyan-300"></i>
                             <?php echo e(__('home.hero.cta_features')); ?>
 
-                        </a>
+                        </button>
                         <?php else: ?>
-                        <a href="<?php echo e(route('register')); ?>" class="bg-primary hover:bg-primary-dark text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-xl shadow-primary/20 transition-all hover:-translate-y-1 flex items-center justify-center gap-3">
+                        <a href="<?php echo e(route('register')); ?>" class="inline-flex items-center justify-center gap-3 rounded-2xl bg-white px-7 py-4 text-base font-black text-slate-900 transition hover:-translate-y-1 hover:bg-cyan-50">
                             <?php echo e(__('home.hero.cta_demo')); ?>
 
-                            <i class="fa-solid fa-arrow-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?>"></i>
+                            <i class="fa-solid fa-arrow-<?php echo e($isArabic ? 'right' : 'left'); ?>"></i>
                         </a>
-                        <a href="#pricing" class="bg-white border-2 border-slate-200 hover:border-slate-300 text-slate-700 px-8 py-4 rounded-2xl font-bold text-lg transition-all hover:bg-slate-50 flex items-center justify-center gap-3">
-                            <i class="fa-solid fa-play text-primary"></i>
+                        <a href="#pricing" class="inline-flex items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white/5 px-7 py-4 text-base font-black text-white transition hover:-translate-y-1 hover:border-cyan-300/40 hover:bg-white/10">
+                            <i class="fa-solid fa-play text-cyan-300"></i>
                             <?php echo e(__('home.hero.cta_pricing')); ?>
 
                         </a>
                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                    </div>
 
-                        
-                        <div class="absolute -bottom-10 <?php echo e(app()->getLocale() == 'ar' ? 'left-10' : 'right-10'); ?> hidden sm:flex items-center gap-2 text-primary opacity-80 transform <?php echo e(app()->getLocale() == 'ar' ? 'rotate-6' : '-rotate-6'); ?>">
-                            <span class="font-handwriting text-xl"><?php echo e(__('home.hero.handwritten_text')); ?></span>
-                            <svg class="w-8 h-8 transform <?php echo e(app()->getLocale() == 'ar' ? '' : 'rotate-180'); ?>" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                            </svg>
-                        </div>
+                    <div class="grid w-full gap-3 sm:grid-cols-3">
+                        <article class="wam-glass-card rounded-[1.75rem] p-4">
+                            <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-100/60"><?php echo e($isArabic ? 'دعم' : 'Support'); ?></p>
+                            <p class="mt-4 text-2xl font-black text-white">24/7</p>
+                            <p class="mt-2 text-sm leading-6 text-slate-300"><?php echo e(__('home.hero.feature_support')); ?></p>
+                        </article>
+                        <article class="wam-glass-card rounded-[1.75rem] p-4">
+                            <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-100/60"><?php echo e(__('home.features.payroll.title')); ?></p>
+                            <p class="mt-4 text-base font-black leading-7 text-white"><?php echo e($isArabic ? 'الرواتب والحضور والتوظيف في مسار واحد' : 'Payroll, attendance and hiring in one flow'); ?></p>
+                        </article>
+                        <article class="wam-glass-card rounded-[1.75rem] p-4">
+                            <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-100/60"><?php echo e($isArabic ? 'ثقة العملاء' : 'Customer trust'); ?></p>
+                            <p class="mt-4 text-2xl font-black text-white">4.8/5</p>
+                            <p class="mt-2 text-sm leading-6 text-slate-300"><?php echo e(__('home.hero.feature_no_card')); ?></p>
+                        </article>
                     </div>
                 </div>
 
-                
-                <div class="relative w-full h-[500px] rounded-[3rem] overflow-hidden shadow-2xl shadow-primary/10 border-8 border-white animate-float">
-                    <div class="absolute inset-0 bg-gradient-to-tr from-primary/80 to-blue-600/50 mix-blend-overlay z-10"></div>
-                    <video class="absolute inset-0 w-full h-full object-cover" autoplay muted loop playsinline>
-                        <source src="https://ux4x.com/clients/zenhr/assets/new-landingpage/hero/home-hero-desktop.mp4" type="video/mp4">
-                    </video>
-                    <div class="absolute bottom-6 <?php echo e(app()->getLocale() == 'ar' ? 'left-6' : 'right-6'); ?> z-20 glass-panel p-4 rounded-2xl flex items-center gap-4 animate-float-delayed">
-                        <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white text-xl shadow-lg shadow-green-500/30">
-                            <i class="fa-solid fa-check"></i>
-                        </div>
-                        <div>
-                            <p class="text-sm font-bold text-slate-800"><?php echo e(__('home.hero.feature_support')); ?></p>
-                            <p class="text-xs text-slate-500"><?php echo e(__('home.hero.feature_no_card')); ?></p>
+                <div class="wam-stage">
+                    <div class="wam-orbit <?php echo e($isArabic ? 'right-10' : 'left-10'); ?> top-12 h-40 w-40 bg-cyan-200/40"></div>
+                    <div class="wam-orbit <?php echo e($isArabic ? 'left-0' : 'right-0'); ?> bottom-8 h-56 w-56 bg-amber-200/30"></div>
+
+                    <div class="relative z-10 px-0 pt-6 sm:px-6 sm:pt-8">
+                        <div class="wam-product-card p-4 sm:p-5">
+                            <div class="relative z-10">
+                                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0b7d88] shadow-lg shadow-[#0b7d88]/20">
+                                            <img src="<?php echo e(asset('images/logo2.png')); ?>" alt="HR Genie" class="h-7 w-7 rounded-full object-contain">
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#0b7d88]/70"><?php echo e($isArabic ? 'لوحة المنتج' : 'Product canvas'); ?></p>
+                                            <p class="text-base font-black text-slate-900">HR Genie</p>
+                                        </div>
+                                    </div>
+                                    <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700"><?php echo e($isArabic ? 'تشغيل مباشر' : 'Live now'); ?></span>
+                                </div>
+
+                                <div class="grid items-center gap-4 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-5">
+                                    <div class="wam-device-hero">
+                                        <img src="<?php echo e(asset('images/mobile_img2.png')); ?>" alt="HR Genie dashboard preview" class="rounded-2xl">
+                                    </div>
+
+                                    <div class="space-y-3 rounded-2xl border border-white/70 bg-white/90 p-4 shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
+                                        <div>
+                                            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0b7d88]/60"><?php echo e($isArabic ? 'مركز التشغيل' : 'Execution hub'); ?></p>
+                                            <h3 class="mt-1 text-xl font-black leading-snug text-slate-900">
+                                                <?php echo e($isArabic ? 'شغّل الرواتب والحضور من شاشة واحدة واضحة' : 'Run payroll and attendance from one clear workspace'); ?>
+
+                                            </h3>
+                                            <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                                                <?php echo e($isArabic ? 'واجهة بسيطة تعطيك أهم العمليات اليومية بدون ازدحام أو تفاصيل مشتتة.' : 'A simple workspace that keeps the most important daily actions clear and visible.'); ?>
+
+                                            </p>
+                                        </div>
+
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <div class="rounded-xl bg-[#ecf8f9] p-2 text-center">
+                                                <p class="text-[10px] font-bold text-[#0b7d88]/70"><?php echo e($isArabic ? 'العمليات' : 'Ops'); ?></p>
+                                                <p class="mt-1 text-xl font-black text-slate-900">94%</p>
+                                            </div>
+                                            <div class="rounded-xl bg-slate-100 p-2 text-center">
+                                                <p class="text-[10px] font-bold text-slate-500"><?php echo e($isArabic ? 'المهام' : 'Tasks'); ?></p>
+                                                <p class="mt-1 text-xl font-black text-slate-900">18</p>
+                                            </div>
+                                            <div class="rounded-xl bg-sky-50 p-2 text-center">
+                                                <p class="text-[10px] font-bold text-sky-700/70"><?php echo e($isArabic ? 'الاستجابة' : 'Response'); ?></p>
+                                                <p class="mt-1 text-xl font-black text-slate-900">3m</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="grid gap-2 sm:grid-cols-2">
+                                            <div class="flex items-start gap-2.5 rounded-xl border border-slate-200/70 bg-white/75 p-2.5">
+                                                <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#ecf8f9] text-[#0b7d88] text-sm">
+                                                    <i class="fa-solid fa-money-check-dollar"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="text-[13px] font-black text-slate-900"><?php echo e(__('home.features.payroll.title')); ?></p>
+                                                    <p class="text-[11px] leading-tight text-slate-500 mt-0.5"><?php echo e($isArabic ? 'رواتب وبدلات وخصومات.' : 'Payroll and deductions.'); ?></p>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex items-start gap-2.5 rounded-xl border border-slate-200/70 bg-white/75 p-2.5">
+                                                <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700 text-sm">
+                                                    <i class="fa-solid fa-user-check"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="text-[13px] font-black text-slate-900"><?php echo e(__('home.features.time.title')); ?></p>
+                                                    <p class="text-[11px] leading-tight text-slate-500 mt-0.5"><?php echo e($isArabic ? 'متابعة الحضور وساعات العمل.' : 'Track attendance clearly.'); ?></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -663,6 +879,24 @@
     </div>
 
     
+    <div id="heroVideoModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-950/85 p-4 opacity-0 backdrop-blur-sm transition-opacity duration-300">
+        <div id="heroVideoModalInner" class="relative w-full max-w-6xl scale-95 transform overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950 shadow-2xl transition-transform duration-300">
+            <button type="button" onclick="closeHeroVideoModal()" class="absolute top-5 <?php echo e(app()->getLocale() == 'ar' ? 'left-5' : 'right-5'); ?> z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="border-b border-white/10 px-6 py-5 text-white">
+                <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200/70"><?php echo e(app()->getLocale() == 'ar' ? 'عرض سريع' : 'Quick Preview'); ?></p>
+                <h2 class="mt-2 text-2xl font-black"><?php echo e(app()->getLocale() == 'ar' ? 'فيديو تعريفي كامل للمنصة' : 'Full platform overview video'); ?></h2>
+            </div>
+            <div class="bg-black">
+                <video id="heroVideoModalPlayer" class="aspect-video w-full bg-black" controls playsinline preload="metadata">
+                    <source src="<?php echo e(asset('HR_Vedio.mp4')); ?>" type="video/mp4">
+                </video>
+            </div>
+        </div>
+    </div>
+
+    
     <div id="featureModal" class="fixed inset-0 bg-slate-900/60 z-[100] backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
         
         <div class="bg-white rounded-[2rem] w-full max-w-[1000px] max-h-[90vh] overflow-y-auto relative shadow-2xl transform scale-95 transition-transform duration-300" id="modalInner">
@@ -739,7 +973,111 @@
             });
         }
 
+        // Hero video modal
+        const heroSegmentVideo = document.getElementById('heroSegmentVideo');
+        const heroVideoModal = document.getElementById('heroVideoModal');
+        const heroVideoModalInner = document.getElementById('heroVideoModalInner');
+        const heroVideoModalPlayer = document.getElementById('heroVideoModalPlayer');
+
+        if (heroSegmentVideo) {
+            const segmentStart = Number(heroSegmentVideo.dataset.start || 0);
+            const segmentEndFallback = Number(heroSegmentVideo.dataset.end || 8);
+            let segmentEnd = segmentEndFallback;
+
+            const loopSegment = () => {
+                heroSegmentVideo.currentTime = segmentStart;
+                heroSegmentVideo.play().catch(() => {});
+            };
+
+            const setupSegment = () => {
+                if (Number.isFinite(heroSegmentVideo.duration) && heroSegmentVideo.duration > 0) {
+                    segmentEnd = Math.min(segmentEndFallback, heroSegmentVideo.duration);
+                }
+
+                if (segmentStart < segmentEnd) {
+                    heroSegmentVideo.currentTime = segmentStart;
+                }
+            };
+
+            if (heroSegmentVideo.readyState >= 1) {
+                setupSegment();
+            } else {
+                heroSegmentVideo.addEventListener('loadedmetadata', setupSegment, {
+                    once: true
+                });
+            }
+
+            heroSegmentVideo.addEventListener('timeupdate', () => {
+                if (heroSegmentVideo.currentTime >= segmentEnd) {
+                    loopSegment();
+                }
+            });
+
+            heroSegmentVideo.addEventListener('ended', loopSegment);
+        }
+
+        function openHeroVideoModal() {
+            if (!heroVideoModal || !heroVideoModalPlayer) return;
+
+            heroVideoModal.classList.remove('hidden');
+            heroVideoModal.classList.add('flex');
+            requestAnimationFrame(() => {
+                heroVideoModal.classList.remove('opacity-0');
+                heroVideoModalInner.classList.remove('scale-95');
+                heroVideoModalInner.classList.add('scale-100');
+            });
+
+            if (heroSegmentVideo) {
+                heroSegmentVideo.pause();
+            }
+
+            heroVideoModalPlayer.currentTime = 0;
+            heroVideoModalPlayer.play().catch(() => {});
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeHeroVideoModal() {
+            if (!heroVideoModal || !heroVideoModalPlayer) return;
+
+            heroVideoModal.classList.add('opacity-0');
+            heroVideoModalInner.classList.remove('scale-100');
+            heroVideoModalInner.classList.add('scale-95');
+            heroVideoModalPlayer.pause();
+
+            setTimeout(() => {
+                heroVideoModal.classList.add('hidden');
+                heroVideoModal.classList.remove('flex');
+                document.body.style.overflow = 'auto';
+
+                if (heroSegmentVideo) {
+                    heroSegmentVideo.play().catch(() => {});
+                }
+            }, 300);
+        }
+
+        if (heroVideoModal) {
+            heroVideoModal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeHeroVideoModal();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (heroVideoModal && !heroVideoModal.classList.contains('hidden')) {
+                    closeHeroVideoModal();
+                }
+
+                const featureModal = document.getElementById('featureModal');
+                if (featureModal && !featureModal.classList.contains('hidden')) {
+                    closeFeatureModal();
+                }
+            }
+        });
+
         // Mock Data for Modal
+
         const featureData = {
             payroll: {
                 icon: 'fa-money-check-dollar',

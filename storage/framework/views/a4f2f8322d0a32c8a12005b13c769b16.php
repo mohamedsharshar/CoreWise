@@ -10,9 +10,23 @@
 ?>
 
 <style>
+    .team-wrap,
+    .team-nav,
+    .t-val-card,
+    .t-btn-cta {
+        --brand-900: #0E3237;
+        --brand-800: #183B3F;
+        --brand-700: #24464A;
+        --brand-600: #2F636A;
+        --brand-100: #eaf4f5;
+        --brand-050: #f6fbfb;
+        --text-main: #102a30;
+        --text-muted: #60757c;
+    }
+
     .team-wrap {
         font-family: 'Cairo', sans-serif;
-        background: #f0f9ff; /* Soft cyan background */
+        background: linear-gradient(180deg, var(--brand-100) 0%, #ffffff 58%, var(--brand-050) 100%);
         min-height: 100vh;
         overflow-x: hidden;
     }
@@ -23,7 +37,7 @@
         z-index: 100;
         background: rgba(255, 255, 255, 0.9);
         backdrop-filter: blur(10px);
-        color: #0f172a;
+        color: var(--brand-900);
         padding: 0.8rem 1.5rem;
         border-radius: 99px;
         text-decoration: none;
@@ -31,11 +45,12 @@
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.1);
+        box-shadow: 0 10px 20px rgba(14, 50, 55, 0.1);
         transition: 0.3s;
+        border: 1px solid rgba(47, 99, 106, 0.16);
     }
     .team-nav:hover {
-        background: #0ea5e9;
+        background: var(--brand-800);
         color: white;
     }
 
@@ -58,7 +73,7 @@
     .t-circle {
         position: absolute;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(14, 165, 233, 0.1) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(47, 99, 106, 0.12) 0%, transparent 70%);
         animation: floatImg 8s infinite alternate;
     }
 
@@ -71,14 +86,14 @@
     .team-title {
         font-size: clamp(3rem, 6vw, 5.5rem);
         font-weight: 900;
-        color: #0f172a;
+        color: var(--brand-900);
         line-height: 1;
         margin-bottom: 2rem;
     }
 
     .team-subtitle {
         font-size: 1.3rem;
-        color: #0284c7;
+        color: var(--brand-600);
         line-height: 1.8;
     }
 
@@ -96,7 +111,7 @@
     .t-img-box {
         border-radius: 30px;
         overflow: hidden;
-        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15);
+        box-shadow: 0 20px 40px rgba(14, 50, 55, 0.14);
         transition: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         background: white;
     }
@@ -107,7 +122,7 @@
 
     .t-img-box:hover {
         transform: translateY(-10px) scale(1.02);
-        box-shadow: 0 30px 60px rgba(15, 23, 42, 0.25);
+        box-shadow: 0 30px 60px rgba(14, 50, 55, 0.2);
     }
 
     .t-img-box img {
@@ -123,7 +138,7 @@
         padding: 8rem 2rem;
         border-top-left-radius: 80px;
         border-top-right-radius: 80px;
-        box-shadow: 0 -20px 50px rgba(15, 23, 42, 0.05);
+        box-shadow: 0 -20px 50px rgba(14, 50, 55, 0.05);
     }
 
     .team-v-grid {
@@ -137,27 +152,27 @@
     .t-val-card {
         padding: 3rem;
         border-radius: 24px;
-        background: #f0f9ff;
-        border: 1px solid #bae6fd;
+        background: var(--brand-050);
+        border: 1px solid rgba(47, 99, 106, 0.14);
         transition: 0.4s;
     }
 
     .t-val-card:hover {
         transform: translateY(-10px);
         background: white;
-        border-color: #7dd3fc;
-        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.1);
+        border-color: rgba(47, 99, 106, 0.22);
+        box-shadow: 0 20px 40px rgba(14, 50, 55, 0.1);
     }
 
     .t-val-card h3 {
         font-size: 1.5rem;
         font-weight: 900;
-        color: #0f172a;
+        color: var(--brand-900);
         margin-bottom: 1rem;
     }
     
     .t-val-card p {
-        color: #0284c7;
+        color: var(--brand-600);
         line-height: 1.7;
     }
 
@@ -168,21 +183,21 @@
     }
 
     .t-btn-cta {
-        background: #0ea5e9;
+        background: linear-gradient(135deg, var(--brand-800), var(--brand-600));
         color: white;
         padding: 1.5rem 4rem;
         border-radius: 99px;
         font-size: 1.2rem;
         font-weight: 900;
         text-decoration: none;
-        box-shadow: 0 20px 40px rgba(14, 165, 233, 0.3);
+        box-shadow: 0 20px 40px rgba(24, 59, 63, 0.22);
         transition: 0.3s;
         display: inline-block;
     }
 
     .t-btn-cta:hover {
         transform: translateY(-5px);
-        background: #0284c7;
+        background: linear-gradient(135deg, var(--brand-900), var(--brand-700));
     }
 
     @keyframes fadeUp {
@@ -213,7 +228,7 @@
             <div class="t-circle" style="width: 500px; height: 500px; bottom: -200px; right: -100px; animation-delay: -4s;"></div>
         </div>
         <div class="team-hero-inner">
-            <span style="color: #0ea5e9; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase;"><?php echo e($page['eyebrow']); ?></span>
+            <span style="color: #2F636A; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase;"><?php echo e($page['eyebrow']); ?></span>
             <h1 class="team-title"><?php echo e($page['title']); ?></h1>
             <p class="team-subtitle"><?php echo e($page['subtitle']); ?></p>
         </div>
@@ -257,4 +272,4 @@
 </div>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/pages/marketing_company_team.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\pages\marketing_company_team.blade.php ENDPATH**/ ?>

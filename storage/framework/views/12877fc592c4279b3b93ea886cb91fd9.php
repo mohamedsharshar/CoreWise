@@ -6,9 +6,9 @@
     <title>HR & Admin Login - HR Genie</title>
     
     
-    <link rel="icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>">
-    <link rel="shortcut icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>">
-    <link rel="apple-touch-icon" href="<?php echo e(asset('images/logo.svg')); ?>">
+    <link rel="icon" type="image/png" href="<?php echo e(asset('images/logo2.png')); ?>">
+    <link rel="shortcut icon" type="image/png" href="<?php echo e(asset('images/logo2.png')); ?>">
+    <link rel="apple-touch-icon" href="<?php echo e(asset('images/logo2.png')); ?>">
 
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
 
@@ -117,13 +117,13 @@
             <!-- Logo Section -->
             <div class="flex justify-center mb-6">
                 <div class="text-center">
-                    <img src="/images/logo.png" alt="HR Genie" class="h-16 mx-auto">
+                    <img src="<?php echo e(asset('images/logo2.png')); ?>" alt="HR Genie" class="h-16 w-16 rounded-full object-contain mx-auto">
                 </div>
             </div>
 
             <!-- Title -->
             <div class="text-center mb-6">
-                <h1 class="text-2xl font-bold text-[#006064] mb-1">طھط³ط¬ظٹظ„ ط¯ط®ظˆظ„ ط§ظ„ط¥ط¯ط§ط±ط©</h1>
+                <h1 class="text-2xl font-bold text-[#006064] mb-1">تسجيل دخول الإدارة</h1>
                 <p class="text-sm text-[#00838f] font-medium">HR & Admin Portal</p>
             </div>
 
@@ -133,7 +133,7 @@
                     <i class="fa-solid fa-triangle-exclamation text-[#00838f] mt-1"></i>
                     <div class="text-xs text-[#006064]">
                         <p class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation ml-1"></i> تحذير أمني</p>
-                        <p>ط¬ظ…ظٹط¹ ظ…ط­ط§ظˆظ„ط§طھ ط§ظ„ط¯ط®ظˆظ„ ظٹطھظ… طھط³ط¬ظٹظ„ظ‡ط§ ظˆظ…ط±ط§ظ‚ط¨طھظ‡ط§. ط§ظ„ظˆطµظˆظ„ ط؛ظٹط± ط§ظ„ظ…طµط±ط­ ط¨ظ‡ ظٹط¹طھط¨ط± ط§ظ†طھظ‡ط§ظƒط§ظ‹ ط£ظ…ظ†ظٹط§ظ‹.</p>
+                        <p>جميع محاولات الدخول يتم تسجيلها ومراقبتها. الوصول غير المصرح به يعتبر انتهاكاً أمنياً.</p>
                     </div>
                 </div>
             </div>
@@ -170,7 +170,7 @@
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-semibold text-[#00695c] mb-1">
                         <i class="fa-regular fa-envelope <?php echo e(app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1'); ?>"></i>
-                        ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ
+                        البريد الإلكتروني
                     </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 <?php echo e(app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3'); ?> flex items-center pointer-events-none">
@@ -202,7 +202,7 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                 <div class="mb-2">
                     <label for="password" class="block text-sm font-semibold text-[#00695c] mb-1">
                         <i class="fa-solid fa-lock <?php echo e(app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1'); ?>"></i>
-                        ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط±
+                        كلمة المرور
                     </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 <?php echo e(app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3'); ?> flex items-center pointer-events-none">
@@ -213,7 +213,7 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                             id="password"
                             name="password"
                             class="input-field block w-full <?php echo e(app()->getLocale() == 'ar' ? 'pr-10 pl-10' : 'pl-10 pr-10'); ?> py-2.5 rounded-lg focus:outline-none transition text-sm"
-                            placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                            placeholder="********"
                             required>
                         <!-- Eye Toggle -->
                         <div class="absolute inset-y-0 <?php echo e(app()->getLocale() == 'ar' ? 'left-0 pl-3' : 'right-0 pr-3'); ?> flex items-center cursor-pointer" onclick="togglePassword()">
@@ -235,7 +235,7 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                 <!-- Remember Me -->
                 <div class="flex items-center mb-6">
                     <input type="checkbox" name="remember" id="remember" class="rounded border-gray-300 text-[#0d7e8c] focus:ring-[#0d7e8c]">
-                    <label for="remember" class="<?php echo e(app()->getLocale() == 'ar' ? 'mr-2' : 'ml-2'); ?> text-sm text-gray-600">طھط°ظƒط±ظ†ظٹ</label>
+                    <label for="remember" class="<?php echo e(app()->getLocale() == 'ar' ? 'mr-2' : 'ml-2'); ?> text-sm text-gray-600">تذكرني</label>
                 </div>
 
                 <!-- Submit Button -->
@@ -243,7 +243,7 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                     type="submit"
                     class="btn-hr w-full text-white font-bold py-3 px-4 rounded-lg transition duration-200 ease-in-out mb-4">
                     <i class="fa-solid fa-right-to-bracket <?php echo e(app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2'); ?>"></i>
-                    طھط³ط¬ظٹظ„ ط§ظ„ط¯ط®ظˆظ„
+                    تسجيل الدخول
                 </button>
             </form>
 
@@ -267,11 +267,11 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
         <div class="bg-[#e0f2f1] border-t border-gray-200 px-6 py-3 rounded-b-[30px] flex flex-wrap justify-between items-center text-xs text-gray-500">
             <!-- Left Links -->
             <div class="flex gap-3 mb-2 sm:mb-0">
-                <a href="<?php echo e(route('terms')); ?>" class="hover:text-[#0d7e8c]">ط§ظ„ط´ط±ظˆط·</a>
-                <span>â€¢</span>
-                <a href="<?php echo e(route('privacy')); ?>" class="hover:text-[#0d7e8c]">ط§ظ„ط®طµظˆطµظٹط©</a>
-                <span>â€¢</span>
-                <a href="<?php echo e(route('help')); ?>" class="hover:text-[#0d7e8c]">ط§ظ„ظ…ط³ط§ط¹ط¯ط©</a>
+                <a href="<?php echo e(route('terms')); ?>" class="hover:text-[#0d7e8c]">الشروط</a>
+                <span>&bull;</span>
+                <a href="<?php echo e(route('privacy')); ?>" class="hover:text-[#0d7e8c]">الخصوصية</a>
+                <span>&bull;</span>
+                <a href="<?php echo e(route('help')); ?>" class="hover:text-[#0d7e8c]">المساعدة</a>
             </div>
 
             <!-- Right Controls -->
@@ -280,9 +280,9 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
                 <div class="flex items-center gap-1 cursor-pointer hover:text-[#0d7e8c]">
                     <i class="fa-solid fa-globe"></i>
                     <select onchange="window.location.href='/locale/' + this.value" class="bg-transparent border-none text-xs cursor-pointer focus:outline-none">
-                        <option value="ar" <?php echo e(app()->getLocale() == 'ar' ? 'selected' : ''); ?>>ط§ظ„ط¹ط±ط¨ظٹط©</option>
+                        <option value="ar" <?php echo e(app()->getLocale() == 'ar' ? 'selected' : ''); ?>>العربية</option>
                         <option value="en" <?php echo e(app()->getLocale() == 'en' ? 'selected' : ''); ?>>English</option>
-                        <option value="fr" <?php echo e(app()->getLocale() == 'fr' ? 'selected' : ''); ?>>Franأ§ais</option>
+                        <option value="fr" <?php echo e(app()->getLocale() == 'fr' ? 'selected' : ''); ?>>Français</option>
                     </select>
                 </div>
             </div>
@@ -290,7 +290,7 @@ unset($__errorArgs, $__bag); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendB
 
         <!-- Copyright Footer -->
         <div class="bg-[#e0f2f1] text-[9px] text-center text-gray-400 pb-2 rounded-b-[30px]">
-            آ© 2026 HR Genie. All rights reserved.
+            © 2026 HR Genie. جميع الحقوق محفوظة.
         </div>
     </div>
 

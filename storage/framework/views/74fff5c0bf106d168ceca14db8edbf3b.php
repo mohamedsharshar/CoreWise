@@ -10,9 +10,25 @@
 ?>
 
 <style>
+    .att-wrap,
+    .att-nav,
+    .att-hero,
+    .att-btn,
+    .att-f-card,
+    .att-point i {
+        --brand-900: #0E3237;
+        --brand-800: #183B3F;
+        --brand-700: #24464A;
+        --brand-600: #2F636A;
+        --brand-100: #eaf4f5;
+        --brand-050: #f6fbfb;
+        --text-main: #102a30;
+        --text-muted: #61757c;
+    }
+
     .att-wrap {
         font-family: 'Cairo', sans-serif;
-        background: #fafafa;
+        background: linear-gradient(180deg, var(--brand-100) 0%, #ffffff 62%, var(--brand-050) 100%);
         min-height: 100vh;
         overflow-x: hidden;
     }
@@ -21,9 +37,9 @@
         position: fixed;
         top: 2rem;
         z-index: 100;
-        background: rgba(15, 23, 42, 0.9);
+        background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(10px);
-        color: white;
+        color: var(--brand-900);
         padding: 0.8rem 1.5rem;
         border-radius: 12px;
         text-decoration: none;
@@ -31,21 +47,26 @@
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        box-shadow: 0 14px 30px rgba(14, 50, 55, 0.1);
         transition: 0.3s;
+        border: 1px solid rgba(47, 99, 106, 0.16);
     }
 
     .att-nav:hover {
-        background: #0ea5e9;
+        background: var(--brand-800);
+        color: white;
     }
 
     .att-hero {
-        background: #0f172a; /* Deep navy */
-        color: white;
+        background:
+            radial-gradient(circle at 50% 0%, rgba(47, 99, 106, 0.18) 0%, transparent 55%),
+            linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(234,244,245,0.95) 100%);
+        color: var(--brand-900);
         text-align: center;
         padding: 12rem 2rem 6rem;
         clip-path: ellipse(150% 100% at 50% 0%);
         position: relative;
+        box-shadow: inset 0 -30px 50px rgba(47, 99, 106, 0.05);
     }
 
     .att-glow {
@@ -54,7 +75,7 @@
         transform: translateX(-50%);
         width: 100%; max-width: 800px;
         height: 600px;
-        background: radial-gradient(circle, rgba(14, 165, 233, 0.2) 0%, transparent 60%);
+        background: radial-gradient(circle, rgba(47, 99, 106, 0.16) 0%, transparent 60%);
         pointer-events: none;
     }
 
@@ -69,7 +90,7 @@
     .att-eb {
         text-transform: uppercase;
         letter-spacing: 0.15em;
-        color: #0ea5e9;
+        color: var(--brand-600);
         font-weight: 900;
         margin-bottom: 1.5rem;
         display: block;
@@ -84,13 +105,13 @@
 
     .att-hero p {
         font-size: 1.25rem;
-        color: #cbd5e1;
+        color: var(--text-muted);
         line-height: 1.8;
         margin-bottom: 3rem;
     }
 
     .att-btn {
-        background: #0ea5e9;
+        background: linear-gradient(135deg, var(--brand-800), var(--brand-600));
         color: white;
         padding: 1.2rem 3rem;
         border-radius: 12px;
@@ -99,13 +120,13 @@
         display: inline-flex;
         align-items: center;
         gap: 0.8rem;
-        box-shadow: 0 15px 35px rgba(14, 165, 233, 0.3);
+        box-shadow: 0 18px 36px rgba(24, 59, 63, 0.2);
         transition: 0.3s;
     }
 
     .att-btn:hover {
         transform: translateY(-5px);
-        background: #0284c7;
+        background: linear-gradient(135deg, var(--brand-900), var(--brand-700));
     }
 
     .att-features {
@@ -123,7 +144,7 @@
         background: white;
         padding: 3rem 2rem;
         border-radius: 20px;
-        box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+        box-shadow: 0 20px 50px rgba(14, 50, 55, 0.08);
         text-align: center;
         border-bottom: 4px solid transparent;
         transition: 0.4s;
@@ -131,13 +152,13 @@
     }
 
     .att-f-card:hover {
-        border-bottom-color: #0ea5e9;
+        border-bottom-color: var(--brand-600);
         transform: translateY(-10px);
     }
 
     .att-f-icon {
-        background: #f0f9ff;
-        color: #0ea5e9;
+        background: rgba(47, 99, 106, 0.12);
+        color: var(--brand-700);
         width: 80px; height: 80px;
         border-radius: 50%;
         display: flex;
@@ -147,10 +168,10 @@
     }
 
     .att-f-card h3 {
-        font-size: 1.3rem; font-weight: 900; color: #0f172a; margin-bottom: 1rem;
+        font-size: 1.3rem; font-weight: 900; color: var(--brand-900); margin-bottom: 1rem;
     }
     .att-f-card p {
-        color: #64748b; font-size: 0.95rem; line-height: 1.7;
+        color: var(--text-muted); font-size: 0.95rem; line-height: 1.7;
     }
 
     .att-split {
@@ -159,21 +180,21 @@
     }
 
     .att-split img {
-        width: 100%; border-radius: 24px; box-shadow: 0 30px 60px rgba(0,0,0,0.1);
+        width: 100%; border-radius: 24px; box-shadow: 0 30px 60px rgba(14, 50, 55, 0.12);
     }
 
     .att-split-text h2 {
-        font-size: 2.8rem; font-weight: 900; color: #0f172a; margin-bottom: 2rem; line-height: 1.2;
+        font-size: 2.8rem; font-weight: 900; color: var(--brand-900); margin-bottom: 2rem; line-height: 1.2;
     }
 
     .att-point {
         display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem;
     }
     .att-point i {
-        background: #0ea5e9; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; margin-top: 5px; flex-shrink: 0;
+        background: var(--brand-700); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; margin-top: 5px; flex-shrink: 0;
     }
     .att-point p {
-        color: #475569; font-size: 1.1rem; line-height: 1.6; font-weight: bold;
+        color: var(--text-main); font-size: 1.1rem; line-height: 1.6; font-weight: bold;
     }
 
     @keyframes scaleIn {
@@ -245,4 +266,4 @@
 </div>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/pages/marketing_solutions_attendance.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.public', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\pages\marketing_solutions_attendance.blade.php ENDPATH**/ ?>

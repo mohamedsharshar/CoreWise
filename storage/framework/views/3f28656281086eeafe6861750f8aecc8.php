@@ -7,9 +7,9 @@
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     
     
-    <link rel="icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>?v=<?php echo e(config('app.version', '1.0')); ?>">
-    <link rel="shortcut icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>?v=<?php echo e(config('app.version', '1.0')); ?>">
-    <link rel="apple-touch-icon" href="<?php echo e(asset('images/logo.svg')); ?>?v=<?php echo e(config('app.version', '1.0')); ?>">
+    <link rel="icon" type="image/png" href="<?php echo e(asset('images/logo2.png')); ?>?v=<?php echo e(config('app.version', '1.0')); ?>">
+    <link rel="shortcut icon" type="image/png" href="<?php echo e(asset('images/logo2.png')); ?>?v=<?php echo e(config('app.version', '1.0')); ?>">
+    <link rel="apple-touch-icon" href="<?php echo e(asset('images/logo2.png')); ?>?v=<?php echo e(config('app.version', '1.0')); ?>">
 
     
     <title><?php echo e(config('app.name', 'HR Genie')); ?> - <?php echo $__env->yieldContent('title', __('auth.login')); ?></title>
@@ -22,7 +22,7 @@
     <meta property="og:description" content="Smart HR Management System">
     <meta property="og:type" content="website">
     <meta property="og:url" content="<?php echo e(url()->current()); ?>">
-    <meta property="og:image" content="<?php echo e(asset('images/logo.svg')); ?>">
+    <meta property="og:image" content="<?php echo e(asset('images/logo2.png')); ?>">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -98,4 +98,5 @@
     </div>
 </body>
 
-</html><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\layouts\guest.blade.php ENDPATH**/ ?>
+</html>
+<?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\layouts\guest.blade.php ENDPATH**/ ?>
