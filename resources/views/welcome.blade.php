@@ -323,6 +323,210 @@
                 max-height: 12rem;
             }
         }
+
+        .mobile-focus-section {
+            position: relative;
+            isolation: isolate;
+            background:
+                radial-gradient(circle at 62% 48%, rgba(31, 171, 164, 0.15), transparent 22%),
+                radial-gradient(circle at 18% 72%, rgba(10, 126, 162, 0.16), transparent 34%),
+                radial-gradient(circle at 82% 18%, rgba(8, 97, 128, 0.18), transparent 34%),
+                #05141b;
+        }
+
+        .mobile-focus-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .mobile-focus-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            opacity: 0.92;
+        }
+
+        .mobile-focus-section::before {
+            content: "";
+            position: absolute;
+            inset: -8%;
+            background:
+                radial-gradient(circle at 64% 48%, rgba(94, 224, 208, 0.12), transparent 18%),
+                radial-gradient(circle at 48% 50%, rgba(255, 255, 255, 0.05), transparent 36%);
+            filter: blur(18px);
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .mobile-focus-section::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(180deg, rgba(4, 17, 23, 0.06), rgba(4, 17, 23, 0.24)),
+                radial-gradient(circle at 28% 38%, rgba(255, 255, 255, 0.04), transparent 46%),
+                radial-gradient(circle at 74% 58%, rgba(255, 255, 255, 0.04), transparent 44%);
+            opacity: 1;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .mobile-focus-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+            gap: 4.5rem;
+            align-items: center;
+        }
+
+        .mobile-focus-copy h2 {
+            letter-spacing: -0.03em;
+        }
+
+        .mobile-phone-stack {
+            position: relative;
+            width: min(92vw, 360px);
+            height: min(186vw, 700px);
+            max-height: 620px;
+            margin-inline: auto;
+        }
+
+        .mobile-phone-layer {
+            position: absolute;
+            inset: 0;
+            border-radius: 3.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: linear-gradient(165deg, rgba(29, 57, 67, 0.72), rgba(8, 28, 36, 0.72));
+            box-shadow: 0 26px 55px rgba(1, 9, 13, 0.34);
+        }
+
+        .mobile-phone-layer--deep {
+            transform: translate(-44px, 42px);
+            opacity: 0.55;
+        }
+
+        [dir="rtl"] .mobile-phone-layer--deep {
+            transform: translate(44px, 42px);
+        }
+
+        .mobile-phone-layer--mid {
+            transform: translate(-22px, 20px);
+            opacity: 0.72;
+        }
+
+        [dir="rtl"] .mobile-phone-layer--mid {
+            transform: translate(22px, 20px);
+        }
+
+        .mobile-phone-main {
+            position: absolute;
+            inset: 0;
+            border-radius: 3.2rem;
+            border: 1px solid rgba(201, 238, 245, 0.48);
+            box-shadow: 0 34px 70px rgba(0, 8, 12, 0.58);
+            background: linear-gradient(180deg, rgba(5, 20, 27, 0.95), rgba(8, 24, 31, 0.96));
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        .mobile-phone-main::before {
+            content: "";
+            position: absolute;
+            width: 38%;
+            height: 8px;
+            border-radius: 999px;
+            top: 9px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(163, 214, 223, 0.45);
+            z-index: 2;
+        }
+
+        .mobile-phone-screen {
+            width: 100%;
+            height: 100%;
+            border-radius: 2.75rem;
+            overflow: hidden;
+            background-image: url('{{ asset('images/mobile_img2.png') }}');
+            background-size: cover;
+            background-position: center top;
+            position: relative;
+        }
+
+        .mobile-phone-screen::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 45%, rgba(0, 0, 0, 0.12));
+            pointer-events: none;
+        }
+
+        @media (max-width: 1200px) {
+            .mobile-focus-grid {
+                gap: 3.25rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .mobile-focus-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+
+            .mobile-focus-copy {
+                text-align: center;
+                max-width: 48rem;
+                margin-inline: auto;
+            }
+
+            .mobile-focus-copy p {
+                margin-inline: auto;
+            }
+
+            .mobile-focus-copy .mobile-cta-wrap {
+                justify-content: center;
+            }
+
+            .mobile-phone-stack {
+                max-height: 580px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .mobile-focus-canvas {
+                opacity: 0.84;
+            }
+
+            .mobile-focus-section::before {
+                opacity: 0.72;
+            }
+
+            .mobile-phone-stack {
+                width: min(88vw, 300px);
+                max-height: 540px;
+            }
+
+            .mobile-phone-layer--deep {
+                transform: translate(-22px, 24px);
+            }
+
+            .mobile-phone-layer--mid {
+                transform: translate(-12px, 12px);
+            }
+
+            [dir="rtl"] .mobile-phone-layer--deep {
+                transform: translate(22px, 24px);
+            }
+
+            [dir="rtl"] .mobile-phone-layer--mid {
+                transform: translate(12px, 12px);
+            }
+        }
     </style>
 
     <!-- Structured Data (JSON-LD) -->
@@ -787,43 +991,42 @@
         </section>
 
         {{-- Mobile App Section --}}
-        <section class="py-24 relative bg-[#0B1A1E] overflow-hidden text-white">
-            <div class="max-w-7xl mx-auto px-4 relative z-10">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-                    {{-- Text Side --}}
-                    <div class="{{ app()->getLocale() == 'ar' ? 'text-right' : 'text-left' }}">
-                        {{-- Pill Badge --}}
-                        <div class="inline-block px-4 py-1.5 rounded-full border border-white/20 bg-white/5 text-sm font-bold text-slate-300 mb-6">{{ __('home.mobile.badge') }}</div>
-                        {{-- Headline --}}
-                        <h2 class="text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-tight">{{ __('home.mobile.title') }}<br>{{ __('home.mobile.subtitle') }}</h2>
-                        {{-- Paragraph --}}
-                        <p class="text-slate-400 text-lg mb-10 max-w-lg leading-relaxed">{{ __('home.mobile.description') }}</p>
-                        {{-- Buttons --}}
-                        <div class="flex flex-wrap gap-4">
-                            {{-- App Store --}}
-                            <button class="bg-white text-slate-900 px-6 py-3.5 rounded-xl flex items-center gap-3 hover:bg-slate-200 transition font-black text-sm">
-                                <i class="fa-brands fa-apple text-xl"></i> {{ __('home.mobile.app_store') }}
-                            </button>
-                            {{-- Play Store --}}
-                            <button class="bg-transparent border border-slate-600 text-white px-6 py-3.5 rounded-xl flex items-center gap-3 hover:bg-white/10 transition font-black text-sm">
-                                <i class="fa-brands fa-android text-xl"></i> {{ __('home.mobile.play_store') }}
-                            </button>
+        <section class="mobile-focus-section py-24 overflow-hidden text-white">
+            <div class="mobile-focus-stage" aria-hidden="true">
+                <canvas id="mobileFocusCanvas" class="mobile-focus-canvas"></canvas>
+            </div>
+            <div class="max-w-7xl mx-auto px-4 relative">
+                <div class="mobile-focus-grid">
+                    {{-- Visual Side (Stacked Phones) --}}
+                    <div class="relative {{ app()->getLocale() == 'ar' ? 'lg:ml-8' : 'lg:mr-8' }}">
+                        <div class="mobile-phone-stack">
+                            <div class="mobile-phone-layer mobile-phone-layer--deep"></div>
+                            <div class="mobile-phone-layer mobile-phone-layer--mid"></div>
+                            <div class="mobile-phone-main">
+                                <div class="mobile-phone-screen"></div>
+                            </div>
                         </div>
                     </div>
 
-                    {{-- Visual Side (Stacked Phones) --}}
-                    <div class="relative h-[600px] flex justify-center items-center {{ app()->getLocale() == 'ar' ? 'lg:ml-10' : 'lg:mr-10' }}">
-                        <div class="relative w-[280px] h-[580px] md:w-[320px] md:h-[640px]">
-                            {{-- Back Phone 2 (Deepest) --}}
-                            <div class="absolute inset-0 bg-[#1A272D] rounded-[3.5rem] border-[6px] border-[#27363C] transform {{ app()->getLocale() == 'ar' ? 'translate-x-[50px]' : '-translate-x-[50px]' }} translate-y-[25px] md:{{ app()->getLocale() == 'ar' ? 'translate-x-[90px]' : '-translate-x-[90px]' }} md:translate-y-[45px] z-0"></div>
-                            {{-- Back Phone 1 (Middle) --}}
-                            <div class="absolute inset-0 bg-[#152126] rounded-[3.5rem] border-[6px] border-[#27363C] transform {{ app()->getLocale() == 'ar' ? 'translate-x-[25px]' : '-translate-x-[25px]' }} translate-y-[12px] md:{{ app()->getLocale() == 'ar' ? 'translate-x-[45px]' : '-translate-x-[45px]' }} md:translate-y-[22px] z-10 shadow-[-10px_10px_20px_rgba(0,0,0,0.3)]"></div>
-                            {{-- Main Phone (Front) --}}
-                            <div class="absolute inset-0 z-20 bg-[#0B1A1E] rounded-[3.5rem] border-[6px] border-[#3E5259] shadow-[-20px_20px_50px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col">
-                                {{-- Phone Screen Area with App Screenshot as Background --}}
-                                <div class="flex-1 w-full h-full bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('images/mobile_img2.png') }}'); background-size: cover; background-position: center;">
-                                </div>
-                            </div>
+                    {{-- Text Side --}}
+                    <div class="mobile-focus-copy {{ app()->getLocale() == 'ar' ? 'text-right' : 'text-left' }}">
+                        <div class="inline-flex items-center px-5 py-2 rounded-full border border-white/20 bg-white/5 text-sm font-bold text-slate-300 mb-7">
+                            {{ __('home.mobile.badge') }}
+                        </div>
+                        <h2 class="text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-[1.05]">
+                            {{ __('home.mobile.title') }}
+                            <span class="block text-cyan-100/90">{{ __('home.mobile.subtitle') }}</span>
+                        </h2>
+                        <p class="text-slate-300/90 text-lg mb-10 max-w-xl leading-relaxed">
+                            {{ __('home.mobile.description') }}
+                        </p>
+                        <div class="mobile-cta-wrap flex flex-wrap gap-4">
+                            <button class="bg-white text-slate-900 px-6 py-3.5 rounded-xl flex items-center gap-3 hover:bg-slate-200 transition font-black text-sm shadow-lg shadow-cyan-950/20">
+                                <i class="fa-brands fa-apple text-xl"></i> {{ __('home.mobile.app_store') }}
+                            </button>
+                            <button class="bg-transparent border border-slate-500/70 text-white px-6 py-3.5 rounded-xl flex items-center gap-3 hover:bg-white/10 transition font-black text-sm">
+                                <i class="fa-brands fa-android text-xl"></i> {{ __('home.mobile.play_store') }}
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1197,6 +1400,171 @@
             window.addEventListener('beforeunload', () => {
                 if (rafId) cancelAnimationFrame(rafId);
                 if (heroResizeObserver) heroResizeObserver.disconnect();
+            });
+        })();
+
+        // Mobile app section perspective field inspired by the WorldQuant Foundry focus section.
+        (function initMobileFocusField() {
+            const section = document.querySelector('.mobile-focus-section');
+            const canvas = document.getElementById('mobileFocusCanvas');
+            const phoneStack = section ? section.querySelector('.mobile-phone-stack') : null;
+            if (!section || !canvas) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const TWO_PI = Math.PI * 2;
+            const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+            const isRTLMobileField = document.documentElement.dir === 'rtl';
+            let points = [];
+            let width = 0;
+            let height = 0;
+            let dpr = 1;
+            let rafId = null;
+            let phase = 0;
+            let focusX = 0;
+            let focusY = 0;
+            let lastFrameAt = 0;
+            let mobileResizeObserver = null;
+            const autoSeedA = Math.random() * TWO_PI;
+            const autoSeedB = Math.random() * TWO_PI;
+            const autoSeedC = Math.random() * TWO_PI;
+            const autoSeedD = Math.random() * TWO_PI;
+
+            const buildPoints = () => {
+                const generated = [];
+                const rings = width <= 768 ? 24 : 34;
+
+                for (let ring = 0; ring < rings; ring += 1) {
+                    const ringNorm = ring / Math.max(rings - 1, 1);
+                    const segments = Math.round((width <= 768 ? 16 : 22) + (ringNorm * (width <= 768 ? 34 : 52)));
+
+                    for (let segment = 0; segment < segments; segment += 1) {
+                        generated.push({
+                            ringNorm,
+                            angle: (segment / Math.max(segments, 1)) * TWO_PI,
+                            noise: Math.random() * TWO_PI,
+                            angleJitter: (Math.random() - 0.5) * 0.035,
+                            radiusJitter: (Math.random() - 0.5) * 0.028,
+                            sizeBias: Math.random() * 0.42
+                        });
+                    }
+                }
+
+                points = generated;
+            };
+
+            const getFocusAnchor = () => {
+                const sectionRect = section.getBoundingClientRect();
+
+                if (!phoneStack) {
+                    return {
+                        x: width * (isRTLMobileField ? 0.7 : 0.3),
+                        y: height * 0.5
+                    };
+                }
+
+                const phoneRect = phoneStack.getBoundingClientRect();
+                const targetX = (phoneRect.left - sectionRect.left) + (phoneRect.width * 0.5);
+                const targetY = (phoneRect.top - sectionRect.top) + (phoneRect.height * 0.5);
+
+                return {
+                    x: clamp(targetX, width * 0.18, width * 0.82),
+                    y: clamp(targetY, height * 0.22, height * 0.78)
+                };
+            };
+
+            const resize = () => {
+                width = section.clientWidth;
+                height = section.clientHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+                canvas.width = Math.max(1, Math.floor(width * dpr));
+                canvas.height = Math.max(1, Math.floor(height * dpr));
+                canvas.style.width = `${width}px`;
+                canvas.style.height = `${height}px`;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                buildPoints();
+
+                const anchor = getFocusAnchor();
+                focusX = anchor.x;
+                focusY = anchor.y;
+            };
+
+            const render = () => {
+                if (document.visibilityState === 'hidden') {
+                    rafId = requestAnimationFrame(render);
+                    return;
+                }
+
+                const now = performance.now();
+                const frameDelta = lastFrameAt ? Math.min(2.2, (now - lastFrameAt) / 16.6667) : 1;
+                lastFrameAt = now;
+
+                phase += reducedMotion ? 0.0012 : 0.0032;
+
+                const anchor = getFocusAnchor();
+                const driftX = Math.sin((phase * 0.48) + autoSeedA) * Math.min(width * 0.022, 20)
+                    + Math.cos((phase * 0.23) + autoSeedC) * Math.min(width * 0.01, 9);
+                const driftY = Math.cos((phase * 0.4) + autoSeedB) * Math.min(height * 0.026, 22)
+                    + Math.sin((phase * 0.2) + autoSeedD) * Math.min(height * 0.01, 9);
+                focusX += (((anchor.x + driftX) - focusX) * 0.042) * frameDelta;
+                focusY += (((anchor.y + driftY) - focusY) * 0.042) * frameDelta;
+                const radiusX = width <= 768 ? width * 0.94 : width * 0.86;
+                const radiusY = height <= 640 ? height * 0.9 : height * 0.94;
+
+                ctx.clearRect(0, 0, width, height);
+
+                for (let index = 0; index < points.length; index += 1) {
+                    const point = points[index];
+                    const ringNorm = point.ringNorm;
+                    const easedRing = Math.pow(Math.max(0, ringNorm + point.radiusJitter), 1.72);
+                    const breathe = Math.sin((phase * 0.94) - (ringNorm * 5.4) + point.noise) * 0.042;
+                    const angularBend = Math.sin((point.angle * 2.0) + (phase * 0.28) + point.noise) * (1 - ringNorm) * 0.065;
+                    const angle = point.angle + point.angleJitter + angularBend;
+                    const localRadiusX = easedRing * radiusX * (1 + breathe);
+                    const localRadiusY = easedRing * radiusY * (1 + (breathe * 0.9));
+                    const ovalWarpX = 1 + (Math.sin(point.angle + (ringNorm * 6.4) + (phase * 0.22) + autoSeedC) * 0.022);
+                    const ovalWarpY = 1 + (Math.cos(point.angle - (ringNorm * 5.8) - (phase * 0.2) + autoSeedD) * 0.02);
+                    const centerPull = (1 - ringNorm) * 0.04;
+                    const x = focusX + (Math.cos(angle) * localRadiusX * ovalWarpX) + (Math.sin(point.angle + point.noise) * width * centerPull * 0.035);
+                    const y = focusY + (Math.sin(angle) * localRadiusY * ovalWarpY * 0.92) + (Math.cos(point.angle - point.noise) * height * centerPull * 0.03);
+                    const voidMask = clamp((ringNorm - 0.055) / 0.17, 0, 1);
+                    const depthGlow = Math.pow(ringNorm, 1.18);
+                    const dotSize = Math.max(0.45, (0.24 + (depthGlow * 2.7) + point.sizeBias) * (0.16 + (voidMask * 0.84)));
+                    const alpha = Math.min(0.56, Math.max(0.03, (0.045 + (depthGlow * 0.31)) * voidMask));
+
+                    if (x < -24 || x > (width + 24) || y < -24 || y > (height + 24)) continue;
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, dotSize, 0, TWO_PI);
+                    ctx.fillStyle = `rgba(223, 236, 241, ${alpha})`;
+                    ctx.fill();
+                }
+
+                rafId = requestAnimationFrame(render);
+            };
+
+            resize();
+            render();
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('load', resize);
+
+            if (typeof ResizeObserver !== 'undefined') {
+                mobileResizeObserver = new ResizeObserver(() => {
+                    resize();
+                });
+                mobileResizeObserver.observe(section);
+
+                if (phoneStack) {
+                    mobileResizeObserver.observe(phoneStack);
+                }
+            }
+
+            window.addEventListener('beforeunload', () => {
+                if (rafId) cancelAnimationFrame(rafId);
+                if (mobileResizeObserver) mobileResizeObserver.disconnect();
             });
         })();
 
