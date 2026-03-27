@@ -543,8 +543,9 @@ class ChatControllerTest extends TestCase
 
     public function test_user_can_reply_to_message(): void
     {
-        $sender = User::factory()->create();
-        $receiver = User::factory()->create();
+        $company = $this->createCompany();
+        $sender = User::factory()->create(['company_id' => $company->id]);
+        $receiver = User::factory()->create(['company_id' => $company->id]);
 
         $original = ChatMessage::create([
             'user_id' => $sender->id,

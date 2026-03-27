@@ -273,10 +273,6 @@
         position: relative;
     }
 
-    .message-item > div {
-        max-width: min(70%, 520px) !important;
-    }
-
     .chat-header-content {
         display: flex;
         align-items: center;
@@ -375,6 +371,7 @@
 
     .chat-message-shell {
         position: relative;
+        max-width: min(82%, 760px);
     }
 
     .chat-message-bubble {
@@ -718,6 +715,10 @@
 
         .message-item > div {
             max-width: 86% !important;
+        }
+
+        .chat-message-shell {
+            max-width: 86%;
         }
 
         .chat-composer-wrap {

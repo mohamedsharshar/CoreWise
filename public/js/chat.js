@@ -462,7 +462,7 @@ function renderMessages(messages) {
 
         return `
             <div class="message-item mb-4 flex ${msg.is_mine ? (isRTL ? 'justify-start' : 'justify-end') : (isRTL ? 'justify-end' : 'justify-start')}" data-message-id="${msg.id}">
-                <div class="chat-message-shell flex items-end gap-2 max-w-[70%] ${msg.is_mine ? (isRTL ? 'flex-row' : 'flex-row-reverse') : (isRTL ? 'flex-row-reverse' : 'flex-row')}">
+                <div class="chat-message-shell flex items-end gap-2 ${msg.is_mine ? (isRTL ? 'flex-row' : 'flex-row-reverse') : (isRTL ? 'flex-row-reverse' : 'flex-row')}">
                     ${!msg.is_mine ? userAvatar : ''}
                     <div class="${bubbleClasses}"
                          style="${msg.is_mine && !msg.is_deleted_for_everyone ? 'background-color: #00838F;' : ''}"

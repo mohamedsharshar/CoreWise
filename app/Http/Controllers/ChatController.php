@@ -560,7 +560,10 @@ class ChatController extends Controller
             return false;
         }
 
-        $message->loadMissing(['user:id,company_id', 'receiver:id,company_id']);
+        // Force reloading the minimal columns needed for authorization checks.
+        // Some call sites preload `user` without `company_id`, and `loadMissing()`
+        // would keep the partial relation, causing false authorization failures.
+        $message->load(['user:id,company_id', 'receiver:id,company_id']);
 
         return $message->user !== null
             && $message->receiver !== null
