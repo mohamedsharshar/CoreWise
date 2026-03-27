@@ -322,6 +322,286 @@
         box-shadow: 0 14px 24px rgba(15, 23, 42, 0.1);
     }
 
+    .chat-reply-preview {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(15, 139, 150, 0.1) 0%, rgba(241, 245, 249, 0.92) 100%);
+        border: 1px solid rgba(15, 139, 150, 0.16);
+    }
+
+    .chat-reply-preview:not(.hidden) {
+        display: flex;
+    }
+
+    .chat-reply-preview-body {
+        min-width: 0;
+        flex: 1;
+        padding-inline-start: 12px;
+        border-inline-start: 3px solid #0f8b96;
+    }
+
+    .chat-reply-preview-title {
+        color: #0f172a;
+        font-size: 0.8rem;
+        font-weight: 800;
+    }
+
+    .chat-reply-preview-text {
+        margin-top: 4px;
+        color: #475569;
+        font-size: 0.84rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .chat-reply-preview-close {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.9);
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .chat-message-shell {
+        position: relative;
+    }
+
+    .chat-message-bubble {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .chat-message-bubble.can-open-menu {
+        cursor: context-menu;
+    }
+
+    .chat-message-bubble.can-open-menu:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.05);
+        pointer-events: none;
+    }
+
+    .chat-message-bubble.is-deleted {
+        background: #e2e8f0 !important;
+        color: #64748b !important;
+        border: 1px dashed #cbd5e1;
+    }
+
+    .chat-message-forwarded {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        opacity: 0.8;
+    }
+
+    .chat-message-reply {
+        width: 100%;
+        border: 0;
+        text-align: inherit;
+        margin-bottom: 8px;
+        padding: 9px 11px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.14);
+        border-inline-start: 3px solid rgba(255, 255, 255, 0.78);
+    }
+
+    .chat-message-bubble:not([style*="#00838F"]) .chat-message-reply {
+        background: rgba(15, 23, 42, 0.05);
+        border-inline-start-color: rgba(15, 139, 150, 0.5);
+    }
+
+    .chat-message-reply-name {
+        font-size: 0.72rem;
+        font-weight: 800;
+    }
+
+    .chat-message-reply-text {
+        margin-top: 3px;
+        font-size: 0.78rem;
+        opacity: 0.86;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .chat-context-menu {
+        position: fixed;
+        min-width: 220px;
+        padding: 8px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.98);
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        box-shadow: 0 22px 46px rgba(15, 23, 42, 0.18);
+        z-index: 1100;
+    }
+
+    .chat-context-menu.hidden {
+        display: none;
+    }
+
+    .chat-context-menu-item {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        text-align: inherit;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .chat-context-menu-item:hover {
+        background: #f8fafc;
+        color: #0f8b96;
+    }
+
+    .chat-context-menu-item.danger {
+        color: #dc2626;
+    }
+
+    .chat-context-menu-item.danger:hover {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .chat-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(15, 23, 42, 0.42);
+        backdrop-filter: blur(8px);
+        z-index: 1090;
+    }
+
+    .chat-modal-backdrop.hidden {
+        display: none;
+    }
+
+    .chat-forward-modal {
+        width: min(440px, 100%);
+        max-height: min(76vh, 700px);
+        display: flex;
+        flex-direction: column;
+        border-radius: 28px;
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        box-shadow: 0 28px 58px rgba(15, 23, 42, 0.24);
+        overflow: hidden;
+    }
+
+    .chat-forward-head {
+        padding: 20px 22px 14px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .chat-forward-head h3 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 1.1rem;
+        font-weight: 800;
+    }
+
+    .chat-forward-head p {
+        margin: 6px 0 0;
+        color: #64748b;
+        font-size: 0.88rem;
+    }
+
+    .chat-forward-search {
+        margin-top: 14px;
+    }
+
+    .chat-forward-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 12px 14px;
+    }
+
+    .chat-forward-user {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 18px;
+        text-align: inherit;
+        transition: background 0.2s ease;
+    }
+
+    .chat-forward-user:hover {
+        background: #f8fafc;
+    }
+
+    .chat-forward-user-name {
+        color: #0f172a;
+        font-size: 0.94rem;
+        font-weight: 800;
+    }
+
+    .chat-forward-user-copy {
+        min-width: 0;
+        flex: 1;
+        text-align: inherit;
+    }
+
+    .chat-forward-user-email {
+        margin-top: 3px;
+        color: #64748b;
+        font-size: 0.8rem;
+    }
+
+    .chat-forward-empty {
+        padding: 24px 16px 28px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+
+    .chat-message-highlight {
+        animation: chatMessageHighlight 1.2s ease;
+    }
+
+    @keyframes chatMessageHighlight {
+        0% {
+            box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.28);
+        }
+
+        50% {
+            box-shadow: 0 0 0 8px rgba(45, 212, 191, 0.16);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(45, 212, 191, 0);
+        }
+    }
+
     .chat-pulse-dot {
         width: 10px;
         height: 10px;
@@ -485,6 +765,26 @@
         .chat-recording-status {
             margin-bottom: 10px;
         }
+
+        .chat-context-menu {
+            left: 12px !important;
+            right: 12px !important;
+            bottom: 12px;
+            top: auto !important;
+            min-width: auto;
+            width: auto;
+        }
+
+        .chat-modal-backdrop {
+            padding: 12px;
+            align-items: flex-end;
+        }
+
+        .chat-forward-modal {
+            width: 100%;
+            max-height: min(80vh, 680px);
+            border-radius: 26px 26px 0 0;
+        }
     }
 
     @media (max-width: 480px) {
@@ -523,6 +823,26 @@
         'no_messages' => __('messages.no_messages'),
         'start_conversation' => __('messages.start_conversation'),
         'back_to_chats' => __('messages.back_to_chats'),
+        'reply' => __('messages.reply'),
+        'forward' => __('messages.forward'),
+        'forwarded' => __('messages.forwarded'),
+        'delete_for_me' => __('messages.delete_for_me'),
+        'delete_for_everyone' => __('messages.delete_for_everyone'),
+        'cancel_reply' => __('messages.cancel_reply'),
+        'replying_to' => __('messages.replying_to'),
+        'deleted_message' => __('messages.deleted_message'),
+        'message_unavailable' => __('messages.message_unavailable'),
+        'forward_message' => __('messages.forward_message'),
+        'select_user_to_forward' => __('messages.select_user_to_forward'),
+        'attachment' => __('messages.attachment'),
+        'voice_note' => __('messages.voice_note'),
+        'you' => __('messages.you'),
+        'delete_for_me_confirm' => __('messages.delete_for_me_confirm'),
+        'delete_for_everyone_confirm' => __('messages.delete_for_everyone_confirm'),
+        'message_deleted_for_me' => __('messages.message_deleted_for_me'),
+        'message_deleted_for_everyone' => __('messages.message_deleted_for_everyone'),
+        'message_forwarded' => __('messages.message_forwarded'),
+        'reply_target_invalid' => __('messages.reply_target_invalid'),
     ], $recordingTranslations);
 
     $contactsLabel = match (app()->getLocale()) {
@@ -577,6 +897,16 @@
                     <span>{{ app()->getLocale() === 'ar' ? 'جاري تسجيل الرسالة الصوتية' : (app()->getLocale() === 'fr' ? 'Enregistrement vocal en cours' : 'Recording voice note') }}</span>
                 </div>
 
+                <div id="reply-preview" class="chat-reply-preview hidden">
+                    <div class="chat-reply-preview-body">
+                        <div id="reply-preview-title" class="chat-reply-preview-title"></div>
+                        <div id="reply-preview-text" class="chat-reply-preview-text"></div>
+                    </div>
+                    <button type="button" id="reply-preview-close" class="chat-reply-preview-close" aria-label="{{ __('messages.cancel_reply') }}">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
                 <div id="files-preview" class="hidden mb-3"></div>
 
                 <form id="message-form" class="chat-composer">
@@ -614,6 +944,34 @@
         </div>
     </section>
 </div>
+
+<div id="chat-context-menu" class="chat-context-menu hidden"></div>
+
+<div id="chat-forward-modal" class="chat-modal-backdrop hidden">
+    <div class="chat-forward-modal" role="dialog" aria-modal="true" aria-labelledby="chat-forward-title">
+        <div class="chat-forward-head">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h3 id="chat-forward-title">{{ __('messages.forward_message') }}</h3>
+                    <p>{{ __('messages.select_user_to_forward') }}</p>
+                </div>
+                <button type="button" id="chat-forward-close" class="chat-reply-preview-close" aria-label="{{ __('messages.cancel_reply') }}">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="chat-forward-search">
+                <input
+                    type="search"
+                    id="chat-forward-search"
+                    class="chat-search-input"
+                    placeholder="{{ __('messages.search_users') }}">
+            </div>
+        </div>
+
+        <div id="chat-forward-list" class="chat-forward-list"></div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -625,6 +983,9 @@
         chatUsers: @json(route('dashboard.chat.users')),
         chatMessages: @json(route('dashboard.chat.messages', ['user' => ':user'])),
         chatSend: @json(route('dashboard.chat.send')),
+        chatForward: @json(route('dashboard.chat.forward', ['message' => ':message'])),
+        chatDeleteForMe: @json(route('dashboard.chat.delete-for-me', ['message' => ':message'])),
+        chatDeleteForEveryone: @json(route('dashboard.chat.delete-for-everyone', ['message' => ':message'])),
         chatMarkRead: @json(route('dashboard.chat.mark-read', ['message' => ':message'])),
         chatUnreadCount: @json(route('dashboard.chat.unread-count')),
     };

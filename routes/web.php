@@ -260,6 +260,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/chat/send', [\App\Http\Controllers\ChatController::class, 'sendMessage'])
             ->middleware(['monitor.uploads', 'throttle:60,1'])
             ->name('dashboard.chat.send');
+        Route::post('/chat/forward/{message}', [\App\Http\Controllers\ChatController::class, 'forwardMessage'])
+            ->name('dashboard.chat.forward');
+        Route::post('/chat/delete-for-me/{message}', [\App\Http\Controllers\ChatController::class, 'deleteForMe'])
+            ->name('dashboard.chat.delete-for-me');
+        Route::post('/chat/delete-for-everyone/{message}', [\App\Http\Controllers\ChatController::class, 'deleteForEveryone'])
+            ->name('dashboard.chat.delete-for-everyone');
         Route::post('/chat/mark-read/{message}', [\App\Http\Controllers\ChatController::class, 'markAsRead'])->name('dashboard.chat.mark-read');
         Route::get('/chat/unread-count', [\App\Http\Controllers\ChatController::class, 'getUnreadCount'])->name('dashboard.chat.unread-count');
 

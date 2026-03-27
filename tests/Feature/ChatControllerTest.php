@@ -9,6 +9,7 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -270,7 +271,7 @@ class ChatControllerTest extends TestCase
 
     public function test_user_can_send_voice_note_attachment(): void
     {
-        Storage::fake('private');
+        $this->useWritablePrivateDisk();
 
         $sender = User::factory()->create();
         $receiver = User::factory()->create();
@@ -293,12 +294,12 @@ class ChatControllerTest extends TestCase
         $chatMessage = ChatMessage::latest()->first();
         $this->assertNotNull($chatMessage);
         $this->assertSame('audio/webm', $chatMessage->attachment_type);
-        Storage::disk('private')->assertExists($chatMessage->attachment_path);
+        $this->assertTrue(Storage::disk('private')->exists($chatMessage->attachment_path));
     }
 
     public function test_user_can_send_json_code_attachment(): void
     {
-        Storage::fake('private');
+        $this->useWritablePrivateDisk();
 
         $sender = User::factory()->create();
         $receiver = User::factory()->create();
@@ -314,12 +315,12 @@ class ChatControllerTest extends TestCase
         $message = ChatMessage::latest()->first();
         $this->assertNotNull($message);
         $this->assertSame('payload.json', $message->attachment_name);
-        Storage::disk('private')->assertExists($message->attachment_path);
+        $this->assertTrue(Storage::disk('private')->exists($message->attachment_path));
     }
 
     public function test_user_can_send_notebook_attachment(): void
     {
-        Storage::fake('private');
+        $this->useWritablePrivateDisk();
 
         $sender = User::factory()->create();
         $receiver = User::factory()->create();
@@ -342,7 +343,7 @@ class ChatControllerTest extends TestCase
 
     public function test_user_can_send_python_code_attachment(): void
     {
-        Storage::fake('private');
+        $this->useWritablePrivateDisk();
 
         $sender = User::factory()->create();
         $receiver = User::factory()->create();
@@ -385,7 +386,7 @@ class ChatControllerTest extends TestCase
 
     public function test_only_chat_participants_can_access_private_attachment(): void
     {
-        Storage::fake('private');
+        $this->useWritablePrivateDisk();
 
         $company = $this->createCompany();
         $otherCompany = $this->createCompany();
@@ -417,13 +418,13 @@ class ChatControllerTest extends TestCase
             ->assertOk();
 
         $this->actingAs($outsider)
-            ->get($message->attachment_url)
+            ->getJson($message->attachment_url)
             ->assertForbidden();
     }
 
     public function test_code_attachment_is_served_as_download(): void
     {
-        Storage::fake('private');
+        $this->useWritablePrivateDisk();
 
         $sender = User::factory()->create();
         $receiver = User::factory()->create();
@@ -449,7 +450,7 @@ class ChatControllerTest extends TestCase
 
     public function test_chat_attachment_upload_is_blocked_when_antivirus_detects_threat(): void
     {
-        Storage::fake('private');
+        $this->useWritablePrivateDisk();
 
         Config::set('file_security.antivirus.enabled', true);
         Config::set('file_security.antivirus.driver', 'windows_defender');
@@ -487,7 +488,7 @@ class ChatControllerTest extends TestCase
 
     public function test_chat_attachment_upload_is_allowed_when_windows_defender_initialization_fails_and_fail_closed_is_disabled(): void
     {
-        Storage::fake('private');
+        $this->useWritablePrivateDisk();
 
         Config::set('file_security.antivirus.enabled', true);
         Config::set('file_security.antivirus.driver', 'windows_defender');
@@ -540,6 +541,124 @@ class ChatControllerTest extends TestCase
         $this->assertSame('Realtime payload', $event->broadcastWith()['message']);
     }
 
+    public function test_user_can_reply_to_message(): void
+    {
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+
+        $original = ChatMessage::create([
+            'user_id' => $sender->id,
+            'receiver_id' => $receiver->id,
+            'message' => 'Original question',
+        ]);
+
+        $response = $this->actingAs($receiver)->postJson('/dashboard/chat/send', [
+            'receiver_id' => $sender->id,
+            'message' => 'This is my reply',
+            'reply_to_id' => $original->id,
+        ]);
+
+        $response->assertOk()
+            ->assertJson(['success' => true])
+            ->assertJsonPath('message.reply_to.id', $original->id);
+
+        $this->assertDatabaseHas('chat_messages', [
+            'user_id' => $receiver->id,
+            'receiver_id' => $sender->id,
+            'reply_to_id' => $original->id,
+            'message' => 'This is my reply',
+        ]);
+    }
+
+    public function test_user_can_delete_message_for_me_only(): void
+    {
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+
+        $message = ChatMessage::create([
+            'user_id' => $sender->id,
+            'receiver_id' => $receiver->id,
+            'message' => 'Delete me only',
+        ]);
+
+        $this->actingAs($sender)
+            ->postJson("/dashboard/chat/delete-for-me/{$message->id}")
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertNotNull($message->fresh()->deleted_by_sender_at);
+
+        $senderMessages = $this->actingAs($sender)
+            ->getJson("/dashboard/chat/messages/{$receiver->id}")
+            ->json('messages');
+        $receiverMessages = $this->actingAs($receiver)
+            ->getJson("/dashboard/chat/messages/{$sender->id}")
+            ->json('messages');
+
+        $this->assertFalse(collect($senderMessages)->pluck('id')->contains($message->id));
+        $this->assertTrue(collect($receiverMessages)->pluck('id')->contains($message->id));
+    }
+
+    public function test_sender_can_delete_message_for_everyone(): void
+    {
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+
+        $message = ChatMessage::create([
+            'user_id' => $sender->id,
+            'receiver_id' => $receiver->id,
+            'message' => 'This should disappear',
+        ]);
+
+        $this->actingAs($sender)
+            ->postJson("/dashboard/chat/delete-for-everyone/{$message->id}")
+            ->assertOk()
+            ->assertJson(['success' => true])
+            ->assertJsonPath('message.is_deleted_for_everyone', true);
+
+        $deletedMessage = $message->fresh();
+        $this->assertNotNull($deletedMessage->deleted_for_everyone_at);
+        $this->assertSame($sender->id, $deletedMessage->deleted_for_everyone_by);
+
+        $receiverPayload = collect(
+            $this->actingAs($receiver)
+                ->getJson("/dashboard/chat/messages/{$sender->id}")
+                ->json('messages')
+        )->firstWhere('id', $message->id);
+
+        $this->assertNotNull($receiverPayload);
+        $this->assertTrue($receiverPayload['is_deleted_for_everyone']);
+        $this->assertSame('', $receiverPayload['message']);
+    }
+
+    public function test_user_can_forward_message(): void
+    {
+        $sender = User::factory()->create();
+        $receiver = User::factory()->create();
+        $forwardTarget = User::factory()->create();
+
+        $message = ChatMessage::create([
+            'user_id' => $receiver->id,
+            'receiver_id' => $sender->id,
+            'message' => 'Please forward this',
+        ]);
+
+        $this->actingAs($sender)
+            ->postJson("/dashboard/chat/forward/{$message->id}", [
+                'receiver_id' => $forwardTarget->id,
+            ])
+            ->assertOk()
+            ->assertJson(['success' => true])
+            ->assertJsonPath('message.is_forwarded', true);
+
+        $this->assertDatabaseHas('chat_messages', [
+            'user_id' => $sender->id,
+            'receiver_id' => $forwardTarget->id,
+            'forwarded_from_message_id' => $message->id,
+            'message' => 'Please forward this',
+        ]);
+    }
+
     private function createCompany(): Company
     {
         return Company::create([
@@ -547,5 +666,22 @@ class ChatControllerTest extends TestCase
             'join_code' => Company::generateJoinCode(),
             'is_active' => true,
         ]);
+    }
+
+    private function useWritablePrivateDisk(): void
+    {
+        $root = storage_path('app/private/testing-chat');
+
+        if (File::isDirectory($root)) {
+            File::deleteDirectory($root);
+        }
+
+        File::makeDirectory($root, 0755, true, true);
+
+        Config::set('filesystems.disks.private.root', $root);
+        Config::set('filesystems.disks.local.root', $root);
+
+        Storage::forgetDisk('private');
+        Storage::forgetDisk('local');
     }
 }

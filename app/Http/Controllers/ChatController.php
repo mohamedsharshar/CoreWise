@@ -15,9 +15,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ChatController extends Controller
 {
-    /**
-     * Display chat page
-     */
     public function index()
     {
         $currentUser = Auth::user();
@@ -30,9 +27,6 @@ class ChatController extends Controller
         return view('chat.index', compact('users'));
     }
 
-    /**
-     * Get all users for chat
-     */
     public function getUsers(): JsonResponse
     {
         $currentUser = Auth::user();
@@ -42,19 +36,16 @@ class ChatController extends Controller
             ->select('id', 'name', 'email', 'avatar')
             ->get()
             ->map(function ($user) use ($currentUserId) {
-                // Get last message between current user and this user
-                $lastMessage = ChatMessage::where(function ($q) use ($currentUserId, $user) {
-                    $q->where('user_id', $currentUserId)->where('receiver_id', $user->id);
-                })->orWhere(function ($q) use ($currentUserId, $user) {
-                    $q->where('user_id', $user->id)->where('receiver_id', $currentUserId);
-                })
-                ->latest()
-                ->first();
+                $lastMessage = ChatMessage::forConversation($currentUserId, $user->id)
+                    ->visibleTo($currentUserId)
+                    ->latest()
+                    ->first();
 
-                // Count unread messages from this user
                 $unreadCount = ChatMessage::where('user_id', $user->id)
                     ->where('receiver_id', $currentUserId)
                     ->where('is_read', false)
+                    ->whereNull('deleted_by_receiver_at')
+                    ->whereNull('deleted_for_everyone_at')
                     ->count();
 
                 return [
@@ -76,9 +67,6 @@ class ChatController extends Controller
         ]);
     }
 
-    /**
-     * Get messages with a specific user
-     */
     public function getMessages(User $user): JsonResponse
     {
         if (!$this->canChatWith($user)) {
@@ -90,42 +78,18 @@ class ChatController extends Controller
 
         $currentUserId = Auth::id();
 
-        $messages = ChatMessage::where(function ($q) use ($currentUserId, $user) {
-            $q->where('user_id', $currentUserId)->where('receiver_id', $user->id);
-        })->orWhere(function ($q) use ($currentUserId, $user) {
-            $q->where('user_id', $user->id)->where('receiver_id', $currentUserId);
-        })
-        ->with('user:id,name,avatar')
-        ->orderBy('created_at', 'asc')
-        ->get()
-        ->map(function ($message) use ($currentUserId) {
-            return [
-                'id' => $message->id,
-                'user_id' => $message->user_id,
-                'receiver_id' => $message->receiver_id,
-                'message' => $message->message,
-                'is_mine' => $message->user_id === $currentUserId,
-                'is_read' => $message->is_read,
-                'attachment_url' => $message->attachment_url,
-                'attachment_name' => $message->attachment_name,
-                'attachment_type' => $message->attachment_type,
-                'attachment_size' => $message->formatted_size,
-                'is_image' => $message->isImage(),
-                'is_audio' => $message->isAudio(),
-                'user' => [
-                    'id' => $message->user->id,
-                    'name' => $message->user->name,
-                    'avatar' => $message->user->avatar_url ?? null,
-                ],
-                'created_at' => $message->created_at->format('Y-m-d H:i:s'),
-                'time' => $message->created_at->format('H:i'),
-            ];
-        });
+        $messages = ChatMessage::forConversation($currentUserId, $user->id)
+            ->visibleTo($currentUserId)
+            ->with(['user:id,name,avatar', 'replyTo.user:id,name,avatar'])
+            ->orderBy('created_at', 'asc')
+            ->get()
+            ->map(fn (ChatMessage $message) => $message->toChatPayloadFor($currentUserId));
 
-        // Mark messages as read
         ChatMessage::where('user_id', $user->id)
             ->where('receiver_id', $currentUserId)
             ->where('is_read', false)
+            ->whereNull('deleted_by_receiver_at')
+            ->whereNull('deleted_for_everyone_at')
             ->update([
                 'is_read' => true,
                 'read_at' => now(),
@@ -137,14 +101,12 @@ class ChatController extends Controller
         ]);
     }
 
-    /**
-     * Send a message
-     */
     public function sendMessage(Request $request, FileSecurityService $securityService): JsonResponse
     {
         $request->validate([
             'receiver_id' => 'required|exists:users,id',
             'message' => 'nullable|string|max:5000',
+            'reply_to_id' => 'nullable|exists:chat_messages,id',
             'attachment' => 'nullable|file|max:10240|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,zip,rar,mp3,wav,m4a,ogg,webm,aac,json,ipynb,py,txt,md,csv,yml,yaml,xml,log,js,ts,jsx,tsx,java,c,cpp,h,hpp,cs,go,rs,rb,kt,swift,dart,sql',
         ]);
 
@@ -168,11 +130,23 @@ class ChatController extends Controller
 
         $messageText = trim((string) $request->input('message', ''));
 
-        // Validate that either message or attachment is provided
         if ($messageText === '' && !$request->hasFile('attachment')) {
             return response()->json([
                 'success' => false,
                 'message' => 'Message or attachment is required',
+            ], 422);
+        }
+
+        $replyMessage = $this->resolveReplyMessage(
+            $request->integer('reply_to_id'),
+            Auth::id(),
+            (int) $receiver->id
+        );
+
+        if ($request->filled('reply_to_id') && !$replyMessage) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Reply target is invalid',
             ], 422);
         }
 
@@ -181,7 +155,6 @@ class ChatController extends Controller
         $attachmentName = null;
         $attachmentSize = null;
 
-        // Handle file upload
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
             $validation = $securityService->validateFile($file, 'chat_attachment');
@@ -209,7 +182,6 @@ class ChatController extends Controller
             $attachmentType = $metadata['mime_type'];
             $attachmentSize = $metadata['size'];
 
-            // Some browsers send voice notes as video/webm even for audio-only recordings.
             if ($this->isVoiceNoteUpload($attachmentName, $attachmentType)) {
                 $attachmentType = 'audio/webm';
             }
@@ -229,6 +201,7 @@ class ChatController extends Controller
         $message = ChatMessage::create([
             'user_id' => Auth::id(),
             'receiver_id' => $request->receiver_id,
+            'reply_to_id' => $replyMessage?->id,
             'message' => $messageText,
             'attachment_path' => $attachmentPath,
             'attachment_type' => $attachmentType,
@@ -236,75 +209,17 @@ class ChatController extends Controller
             'attachment_size' => $attachmentSize,
         ]);
 
-        $message->load('user:id,name,avatar');
+        $message->load(['user:id,name,avatar', 'replyTo.user:id,name,avatar']);
 
-        // Create notification for receiver
-        $isAudioAttachment = $message->isAudio();
-        $attachmentPreview = $isAudioAttachment ? '[Voice note]' : '[Attachment]';
-
-        $notificationMessage = $attachmentPath
-            ? Auth::user()->name . ': ' . ($messageText !== ''
-                ? Str::limit($messageText, 30) . ' ' . $attachmentPreview
-                : $attachmentPreview . ' ' . $attachmentName)
-            : Auth::user()->name . ': ' . Str::limit($messageText, 50);
-
-        \App\Helpers\NotificationHelper::create(
-            $request->receiver_id,
-            __('dashboard.new_message'),
-            $notificationMessage,
-            'info',
-            'fa-solid fa-message',
-            route('dashboard.chat')
-        );
-
-        // Log for debugging
-        \Log::info('Message created', [
-            'message_id' => $message->id,
-            'from' => Auth::id(),
-            'to' => $request->receiver_id,
-            'has_attachment' => $attachmentPath !== null,
-        ]);
-
-        // Broadcast the message
-        try {
-            broadcast(new MessageSent($message))->toOthers();
-            \Log::info('Message broadcasted successfully', ['message_id' => $message->id]);
-        } catch (\Exception $e) {
-            \Log::error('Broadcasting failed', [
-                'message_id' => $message->id,
-                'error' => $e->getMessage(),
-            ]);
-        }
+        $this->createChatNotification((int) $request->receiver_id, $message);
+        $this->broadcastToReceiver($message);
 
         return response()->json([
             'success' => true,
-            'message' => [
-                'id' => $message->id,
-                'user_id' => $message->user_id,
-                'receiver_id' => $message->receiver_id,
-                'message' => $message->message,
-                'is_mine' => true,
-                'is_read' => false,
-                'attachment_url' => $message->attachment_url,
-                'attachment_name' => $message->attachment_name,
-                'attachment_type' => $message->attachment_type,
-                'attachment_size' => $message->formatted_size,
-                'is_image' => $message->isImage(),
-                'is_audio' => $message->isAudio(),
-                'user' => [
-                    'id' => $message->user->id,
-                    'name' => $message->user->name,
-                    'avatar' => $message->user->avatar_url ?? null,
-                ],
-                'created_at' => $message->created_at->format('Y-m-d H:i:s'),
-                'time' => $message->created_at->format('H:i'),
-            ],
+            'message' => $message->toChatPayloadFor(Auth::id()),
         ]);
     }
 
-    /**
-     * Mark message as read
-     */
     public function markAsRead(ChatMessage $message): JsonResponse
     {
         if ($message->receiver_id !== Auth::id()) {
@@ -328,9 +243,6 @@ class ChatController extends Controller
         ]);
     }
 
-    /**
-     * Get unread messages count
-     */
     public function getUnreadCount(): JsonResponse
     {
         $count = ChatMessage::where('receiver_id', Auth::id())
@@ -338,11 +250,126 @@ class ChatController extends Controller
                 $query->where('company_id', Auth::user()->company_id);
             })
             ->where('is_read', false)
+            ->whereNull('deleted_by_receiver_at')
+            ->whereNull('deleted_for_everyone_at')
             ->count();
 
         return response()->json([
             'success' => true,
             'count' => $count,
+        ]);
+    }
+
+    public function forwardMessage(Request $request, ChatMessage $message): JsonResponse
+    {
+        $request->validate([
+            'receiver_id' => 'required|exists:users,id',
+        ]);
+
+        if (!$this->canAccessMessage($message)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
+        if ($message->isDeletedFor(Auth::id())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Message is no longer available',
+            ], 422);
+        }
+
+        if ((int) $request->receiver_id === (int) Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You cannot send a message to yourself',
+            ], 422);
+        }
+
+        $receiver = $this->chatableUsersQuery(Auth::user())
+            ->whereKey($request->receiver_id)
+            ->first();
+
+        if (!$receiver) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
+        $attachment = $this->duplicateAttachment($message);
+
+        if ($message->attachment_path && !$attachment['attachment_path']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Attachment is no longer available',
+            ], 422);
+        }
+
+        $forwarded = ChatMessage::create([
+            'user_id' => Auth::id(),
+            'receiver_id' => $receiver->id,
+            'forwarded_from_message_id' => $message->id,
+            'message' => (string) $message->message,
+            'attachment_path' => $attachment['attachment_path'],
+            'attachment_type' => $attachment['attachment_type'],
+            'attachment_name' => $attachment['attachment_name'],
+            'attachment_size' => $attachment['attachment_size'],
+        ]);
+
+        $forwarded->load(['user:id,name,avatar', 'replyTo.user:id,name,avatar']);
+
+        $this->createChatNotification((int) $receiver->id, $forwarded);
+        $this->broadcastToReceiver($forwarded);
+
+        return response()->json([
+            'success' => true,
+            'message' => $forwarded->toChatPayloadFor(Auth::id()),
+        ]);
+    }
+
+    public function deleteForMe(ChatMessage $message): JsonResponse
+    {
+        if (!$this->canAccessMessage($message)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
+        $message->deleteForUser(Auth::id());
+
+        return response()->json([
+            'success' => true,
+            'message_id' => $message->id,
+        ]);
+    }
+
+    public function deleteForEveryone(ChatMessage $message): JsonResponse
+    {
+        if (!$this->canAccessMessage($message)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
+        if (!$message->canDeleteForEveryone(Auth::id())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
+        $message->deleteForEveryone(Auth::id());
+        $message->refresh()->load(['user:id,name,avatar', 'replyTo.user:id,name,avatar']);
+
+        $this->broadcastToReceiver($message, 'message.updated');
+
+        return response()->json([
+            'success' => true,
+            'message' => $message->toChatPayloadFor(Auth::id()),
         ]);
     }
 
@@ -352,7 +379,7 @@ class ChatController extends Controller
             abort(403);
         }
 
-        if (!$message->attachment_path) {
+        if (!$message->attachment_path || $message->isDeletedFor(Auth::id())) {
             abort(404);
         }
 
@@ -381,16 +408,20 @@ class ChatController extends Controller
 
     private function buildMessagePreview(ChatMessage $message): string
     {
+        if ($message->isDeletedForEveryone()) {
+            return __('messages.deleted_message');
+        }
+
         if (!empty($message->message)) {
             return $message->message;
         }
 
         if ($message->isAudio()) {
-            return '[Voice note]';
+            return __('messages.voice_note');
         }
 
         if (!empty($message->attachment_name)) {
-            return '[Attachment] ' . $message->attachment_name;
+            return __('messages.attachment') . ' ' . $message->attachment_name;
         }
 
         return '';
@@ -412,11 +443,106 @@ class ChatController extends Controller
         return $attachmentType === null || $attachmentType === '' || $attachmentType === 'video/webm' || str_starts_with($attachmentType, 'audio/');
     }
 
+    private function resolveReplyMessage(?int $replyToId, int $currentUserId, int $chatPartnerId): ?ChatMessage
+    {
+        if (!$replyToId) {
+            return null;
+        }
+
+        $replyMessage = ChatMessage::with(['user:id,name,avatar', 'replyTo.user:id,name,avatar'])
+            ->find($replyToId);
+
+        if (!$replyMessage || !$this->canAccessMessage($replyMessage)) {
+            return null;
+        }
+
+        $inConversation = ChatMessage::forConversation($currentUserId, $chatPartnerId)
+            ->whereKey($replyMessage->id)
+            ->exists();
+
+        if (!$inConversation || $replyMessage->isDeletedFor($currentUserId)) {
+            return null;
+        }
+
+        return $replyMessage;
+    }
+
     private function chatableUsersQuery(User $user)
     {
         return User::query()
             ->whereKeyNot($user->id)
             ->where('company_id', $user->company_id);
+    }
+
+    private function createChatNotification(int $receiverId, ChatMessage $message): void
+    {
+        $attachmentPreview = $message->isAudio() ? '[Voice note]' : '[Attachment]';
+        $notificationMessage = $message->attachment_path
+            ? Auth::user()->name . ': ' . ($message->message !== ''
+                ? Str::limit($message->message, 30) . ' ' . $attachmentPreview
+                : $attachmentPreview . ' ' . $message->attachment_name)
+            : Auth::user()->name . ': ' . Str::limit($message->message, 50);
+
+        \App\Helpers\NotificationHelper::create(
+            $receiverId,
+            __('dashboard.new_message'),
+            $notificationMessage,
+            'info',
+            'fa-solid fa-message',
+            route('dashboard.chat')
+        );
+    }
+
+    private function broadcastToReceiver(ChatMessage $message, string $eventName = 'message.sent'): void
+    {
+        try {
+            broadcast(new MessageSent($message, $eventName, (int) $message->receiver_id))->toOthers();
+        } catch (\Throwable $exception) {
+        }
+    }
+
+    private function duplicateAttachment(ChatMessage $message): array
+    {
+        if (!$message->attachment_path) {
+            return [
+                'attachment_path' => null,
+                'attachment_type' => null,
+                'attachment_name' => null,
+                'attachment_size' => null,
+            ];
+        }
+
+        $disk = $this->resolveAttachmentDisk($message);
+
+        if (!$disk) {
+            return [
+                'attachment_path' => null,
+                'attachment_type' => null,
+                'attachment_name' => null,
+                'attachment_size' => null,
+            ];
+        }
+
+        $directory = trim(str_replace('\\', '/', dirname($message->attachment_path)), './');
+        $directory = $directory !== '' ? $directory : 'chat_attachments';
+        $extension = pathinfo((string) $message->attachment_name, PATHINFO_EXTENSION);
+        $targetPath = $directory . '/' . (string) Str::uuid() . ($extension !== '' ? '.' . $extension : '');
+
+        if (!Storage::disk($disk)->copy($message->attachment_path, $targetPath)) {
+            return [
+                'attachment_path' => null,
+                'attachment_type' => null,
+                'attachment_name' => null,
+                'attachment_size' => null,
+            ];
+        }
+
+        return [
+            'attachment_path' => $targetPath,
+            'attachment_type' => $message->attachment_type,
+            'attachment_name' => $message->attachment_name,
+            'attachment_size' => $message->attachment_size,
+        ];
     }
 
     private function canChatWith(User $user): bool

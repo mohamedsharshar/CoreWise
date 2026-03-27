@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Spatie\Permission\PermissionRegistrar;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 
@@ -14,7 +15,9 @@ class RolePermissionSeeder extends Seeder
     public function run(): void
     {
         // Reset cached roles and permissions
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+
+        $guardName = 'web';
 
         // Create Permissions
         $permissions = [
@@ -45,13 +48,13 @@ class RolePermissionSeeder extends Seeder
         ];
 
         foreach ($permissions as $permission) {
-            Permission::create(['name' => $permission]);
+            Permission::findOrCreate($permission, $guardName);
         }
 
         // Create Roles and Assign Permissions
         
         // Employee Role
-        $employeeRole = Role::create(['name' => 'employee']);
+        $employeeRole = Role::findOrCreate('employee', $guardName);
         $employeePermissions = Permission::whereIn('name', [
             'view-own-profile',
             'edit-own-profile',
@@ -59,11 +62,11 @@ class RolePermissionSeeder extends Seeder
             'request-leave',
             'view-own-documents',
             'upload-documents',
-        ])->get();
+        ])->where('guard_name', $guardName)->get();
         $employeeRole->syncPermissions($employeePermissions);
 
         // HR Role
-        $hrRole = Role::create(['name' => 'hr']);
+        $hrRole = Role::findOrCreate('hr', $guardName);
         $hrPermissions = Permission::whereIn('name', [
             'access-hr-dashboard',
             'manage-candidates',
@@ -76,12 +79,14 @@ class RolePermissionSeeder extends Seeder
             'request-leave',
             'view-own-documents',
             'upload-documents',
-        ])->get();
+        ])->where('guard_name', $guardName)->get();
         $hrRole->syncPermissions($hrPermissions);
 
         // Admin Role (has all permissions)
-        $adminRole = Role::create(['name' => 'admin']);
-        $adminRole->syncPermissions(Permission::all());
+        $adminRole = Role::findOrCreate('admin', $guardName);
+        $adminRole->syncPermissions(Permission::where('guard_name', $guardName)->get());
+
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $this->command->info('Roles and Permissions created successfully!');
     }

@@ -13,42 +13,28 @@ class MessageSent implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public ChatMessage $message)
+    public function __construct(
+        public ChatMessage $message,
+        private string $eventName = 'message.sent',
+        private ?int $targetUserId = null,
+    )
     {
     }
 
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('chat.' . $this->message->receiver_id),
+            new PrivateChannel('chat.' . ($this->targetUserId ?? $this->message->receiver_id)),
         ];
     }
 
     public function broadcastWith(): array
     {
-        return [
-            'id' => $this->message->id,
-            'user_id' => $this->message->user_id,
-            'receiver_id' => $this->message->receiver_id,
-            'message' => $this->message->message,
-            'attachment_url' => $this->message->attachment_url,
-            'attachment_name' => $this->message->attachment_name,
-            'attachment_type' => $this->message->attachment_type,
-            'attachment_size' => $this->message->formatted_size,
-            'is_image' => $this->message->isImage(),
-            'is_audio' => $this->message->isAudio(),
-            'user' => [
-                'id' => $this->message->user->id,
-                'name' => $this->message->user->name,
-                'avatar' => $this->message->user->avatar_url ?? null,
-            ],
-            'created_at' => $this->message->created_at->format('Y-m-d H:i:s'),
-            'time' => $this->message->created_at->format('H:i'),
-        ];
+        return $this->message->toChatPayloadFor($this->targetUserId ?? $this->message->receiver_id);
     }
 
     public function broadcastAs(): string
     {
-        return 'message.sent';
+        return $this->eventName;
     }
 }

@@ -9,6 +9,11 @@ let recordingStream = null;
 let isRecording = false;
 let echoListenersBound = false;
 let mobileChatView = 'list';
+let currentReplyMessage = null;
+let contextMenuMessageId = null;
+let contextMenuLongPressTimer = null;
+let contextMenuPoint = null;
+let forwardingMessageId = null;
 const CHAT_DEBUG = window.CHAT_DEBUG === true;
 
 function debugLog(...args) {
@@ -109,6 +114,10 @@ function setupEchoListeners() {
             debugLog('New message received via Echo:', e);
             handleNewMessage(e);
         })
+        .listen('.message.updated', (e) => {
+            debugLog('Message updated via Echo:', e);
+            handleUpdatedMessage(e);
+        })
         .listenForWhisper('typing', (e) => {
             debugLog('User is typing:', e);
         })
@@ -123,6 +132,10 @@ function setupEchoListeners() {
         .listen('message.sent', (e) => {
             debugLog('New message received (no dot):', e);
             handleNewMessage(e);
+        })
+        .listen('message.updated', (e) => {
+            debugLog('Message updated (no dot):', e);
+            handleUpdatedMessage(e);
         });
     
     debugLog('Echo listeners setup complete');
@@ -176,6 +189,47 @@ function setupEventListeners() {
     if (recordBtn) {
         recordBtn.addEventListener('click', toggleVoiceRecording);
     }
+
+    const replyCloseBtn = document.getElementById('reply-preview-close');
+    if (replyCloseBtn) {
+        replyCloseBtn.addEventListener('click', clearReplyMessage);
+    }
+
+    const forwardCloseBtn = document.getElementById('chat-forward-close');
+    if (forwardCloseBtn) {
+        forwardCloseBtn.addEventListener('click', closeForwardModal);
+    }
+
+    const forwardModal = document.getElementById('chat-forward-modal');
+    if (forwardModal) {
+        forwardModal.addEventListener('click', function(event) {
+            if (event.target === forwardModal) {
+                closeForwardModal();
+            }
+        });
+    }
+
+    const forwardSearch = document.getElementById('chat-forward-search');
+    if (forwardSearch) {
+        forwardSearch.addEventListener('input', function(event) {
+            renderForwardList(event.target.value);
+        });
+    }
+
+    document.addEventListener('click', function(event) {
+        const contextMenu = document.getElementById('chat-context-menu');
+        if (contextMenu && !contextMenu.classList.contains('hidden') && !contextMenu.contains(event.target)) {
+            closeMessageContextMenu();
+        }
+    });
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeMessageContextMenu();
+            closeForwardModal();
+            clearReplyMessage();
+        }
+    });
 }
 
 // Load all users
@@ -191,6 +245,24 @@ async function loadUsers() {
     } catch (error) {
         console.error('Error loading users:', error);
     }
+}
+
+function normalizeMessagePayload(message) {
+    return {
+        ...message,
+        message: message?.message || '',
+        is_mine: !!message?.is_mine,
+        is_read: !!message?.is_read,
+        is_deleted_for_everyone: !!message?.is_deleted_for_everyone,
+        can_reply: message?.can_reply !== false,
+        can_forward: message?.can_forward !== false,
+        can_delete_for_me: message?.can_delete_for_me !== false,
+        can_delete_for_everyone: !!message?.can_delete_for_everyone,
+        is_forwarded: !!message?.is_forwarded,
+        is_image: !!message?.is_image,
+        is_audio: !!message?.is_audio,
+        reply_to: message?.reply_to || null,
+    };
 }
 
 // Render users list
@@ -263,6 +335,8 @@ async function selectUser(userId) {
 
     currentChatUser = user;
     showMobileChatPanel();
+    closeForwardModal();
+    clearReplyMessage();
     
     // Update UI
     document.querySelectorAll('.user-item').forEach(el => {
@@ -329,7 +403,7 @@ async function loadMessages(userId) {
         const data = await response.json();
         
         if (data.success) {
-            messages = data.messages;
+            messages = data.messages.map(normalizeMessagePayload);
             renderMessages(messages);
             scrollToBottom();
             
@@ -346,6 +420,8 @@ async function loadMessages(userId) {
 function renderMessages(messages) {
     const container = document.getElementById('messages-container');
     if (!container) return;
+
+    closeMessageContextMenu();
 
     if (messages.length === 0) {
         container.innerHTML = `
@@ -365,55 +441,40 @@ function renderMessages(messages) {
             : `<div class="w-8 h-8 rounded-full border border-gray-200 bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold text-xs">
                 ${msg.user?.name?.charAt(0).toUpperCase() || 'U'}
                </div>`;
-        
-        // Attachment HTML
-        let attachmentHtml = '';
-        if (msg.attachment_url) {
-            if (msg.is_image) {
-                attachmentHtml = `
-                    <a href="${msg.attachment_url}" target="_blank" class="block mt-2">
-                        <img src="${msg.attachment_url}" 
-                             alt="${escapeHtml(msg.attachment_name || 'Image')}" 
-                             class="max-w-xs rounded-lg border border-gray-200 hover:opacity-90 transition">
-                    </a>
-                `;
-            } else if (msg.is_audio) {
-                attachmentHtml = `
-                    <div class="mt-2 p-2 bg-white bg-opacity-20 rounded-lg">
-                        <audio controls preload="metadata" class="w-full max-w-xs">
-                            <source src="${msg.attachment_url}" type="${msg.attachment_type || 'audio/webm'}">
-                            Your browser does not support audio playback.
-                        </audio>
-                        <div class="text-xs opacity-75 mt-1 flex items-center gap-1">
-                            <i class="fa-solid fa-wave-square"></i>
-                            <span>${msg.attachment_name ? escapeHtml(msg.attachment_name) : 'Voice note'}</span>
-                            ${msg.attachment_size ? `<span>(${msg.attachment_size})</span>` : ''}
-                        </div>
-                    </div>
-                `;
-            } else {
-                const fileIcon = getFileIcon(msg.attachment_type, msg.attachment_name);
-                attachmentHtml = `
-                    <a href="${msg.attachment_url}" 
-                       download="${escapeHtml(msg.attachment_name || 'file')}"
-                       class="flex items-center gap-2 mt-2 p-2 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition">
-                        <i class="fa-solid ${fileIcon} text-lg"></i>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-sm font-medium truncate">${escapeHtml(msg.attachment_name || 'File')}</p>
-                            <p class="text-xs opacity-75">${msg.attachment_size || ''}</p>
-                        </div>
-                        <i class="fa-solid fa-download text-sm"></i>
-                    </a>
-                `;
-            }
-        }
-        
+        const replyHtml = renderReplySnippet(msg.reply_to);
+        const attachmentHtml = renderMessageAttachment(msg);
+        const forwardedHtml = msg.is_forwarded
+            ? `<div class="chat-message-forwarded"><i class="fa-solid fa-share"></i><span>${escapeHtml(window.translations?.forwarded || 'Forwarded')}</span></div>`
+            : '';
+        const bubbleClasses = [
+            'chat-message-bubble',
+            'rounded-2xl',
+            'px-4',
+            'py-2',
+            'shadow-sm',
+            msg.is_deleted_for_everyone ? 'is-deleted' : '',
+            (msg.can_reply || msg.can_forward || msg.can_delete_for_me || msg.can_delete_for_everyone) ? 'can-open-menu' : '',
+            msg.is_mine ? 'text-white' : 'bg-gray-100 text-gray-800',
+        ].filter(Boolean).join(' ');
+        const messageText = msg.is_deleted_for_everyone
+            ? `<p class="text-sm italic">${escapeHtml(window.translations?.deleted_message || 'This message was deleted')}</p>`
+            : (msg.message ? `<p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(msg.message)}</p>` : '');
+
         return `
-            <div class="message-item mb-4 flex ${msg.is_mine ? (isRTL ? 'justify-start' : 'justify-end') : (isRTL ? 'justify-end' : 'justify-start')}">
-                <div class="flex items-end gap-2 max-w-[70%] ${msg.is_mine ? (isRTL ? 'flex-row' : 'flex-row-reverse') : (isRTL ? 'flex-row-reverse' : 'flex-row')}">
+            <div class="message-item mb-4 flex ${msg.is_mine ? (isRTL ? 'justify-start' : 'justify-end') : (isRTL ? 'justify-end' : 'justify-start')}" data-message-id="${msg.id}">
+                <div class="chat-message-shell flex items-end gap-2 max-w-[70%] ${msg.is_mine ? (isRTL ? 'flex-row' : 'flex-row-reverse') : (isRTL ? 'flex-row-reverse' : 'flex-row')}">
                     ${!msg.is_mine ? userAvatar : ''}
-                    <div class="${msg.is_mine ? 'text-white' : 'bg-gray-100 text-gray-800'} rounded-2xl px-4 py-2 shadow-sm" style="${msg.is_mine ? 'background-color: #00838F;' : ''}">
-                        ${msg.message ? `<p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(msg.message)}</p>` : ''}
+                    <div class="${bubbleClasses}"
+                         style="${msg.is_mine && !msg.is_deleted_for_everyone ? 'background-color: #00838F;' : ''}"
+                         oncontextmenu="openMessageContextMenu(event, ${msg.id})"
+                         onpointerdown="handleMessagePressStart(event, ${msg.id})"
+                         onpointerup="clearMessageLongPress()"
+                         onpointermove="clearMessageLongPress()"
+                         onpointercancel="clearMessageLongPress()"
+                         onpointerleave="clearMessageLongPress()">
+                        ${forwardedHtml}
+                        ${replyHtml}
+                        ${messageText}
                         ${attachmentHtml}
                         <div class="flex items-center gap-2 mt-1">
                             <span class="text-xs opacity-75">${msg.time}</span>
@@ -426,6 +487,95 @@ function renderMessages(messages) {
             </div>
         `;
     }).join('');
+}
+
+function renderReplySnippet(reply) {
+    if (!reply) {
+        return '';
+    }
+
+    const replyName = escapeHtml(
+        reply.is_deleted
+            ? (window.translations?.message_unavailable || 'Message is unavailable')
+            : (reply.is_mine ? (window.translations?.you || 'You') : (reply.user_name || ''))
+    );
+
+    const replyText = reply.is_deleted
+        ? escapeHtml(window.translations?.deleted_message || 'This message was deleted')
+        : escapeHtml(getReplyPreviewText(reply));
+
+    return `
+        <button type="button" class="chat-message-reply" onclick="scrollToMessage(${reply.id})">
+            <div class="chat-message-reply-name">${replyName}</div>
+            <div class="chat-message-reply-text">${replyText}</div>
+        </button>
+    `;
+}
+
+function getReplyPreviewText(reply) {
+    if (!reply) {
+        return '';
+    }
+
+    if (reply.preview_text && reply.preview_text !== 'voice_note') {
+        return reply.preview_text;
+    }
+
+    if (reply.preview_text === 'voice_note' || reply.is_audio) {
+        return window.translations?.voice_note || 'Voice note';
+    }
+
+    if (reply.attachment_name) {
+        return `${window.translations?.attachment || 'Attachment:'} ${reply.attachment_name}`;
+    }
+
+    return window.translations?.message_unavailable || 'Message is unavailable';
+}
+
+function renderMessageAttachment(msg) {
+    if (!msg.attachment_url || msg.is_deleted_for_everyone) {
+        return '';
+    }
+
+    if (msg.is_image) {
+        return `
+            <a href="${msg.attachment_url}" target="_blank" class="block mt-2">
+                <img src="${msg.attachment_url}" 
+                     alt="${escapeHtml(msg.attachment_name || 'Image')}" 
+                     class="max-w-xs rounded-lg border border-gray-200 hover:opacity-90 transition">
+            </a>
+        `;
+    }
+
+    if (msg.is_audio) {
+        return `
+            <div class="mt-2 p-2 bg-white bg-opacity-20 rounded-lg">
+                <audio controls preload="metadata" class="w-full max-w-xs">
+                    <source src="${msg.attachment_url}" type="${msg.attachment_type || 'audio/webm'}">
+                    Your browser does not support audio playback.
+                </audio>
+                <div class="text-xs opacity-75 mt-1 flex items-center gap-1">
+                    <i class="fa-solid fa-wave-square"></i>
+                    <span>${msg.attachment_name ? escapeHtml(msg.attachment_name) : escapeHtml(window.translations?.voice_note || 'Voice note')}</span>
+                    ${msg.attachment_size ? `<span>(${msg.attachment_size})</span>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    const fileIcon = getFileIcon(msg.attachment_type, msg.attachment_name);
+    return `
+        <a href="${msg.attachment_url}" 
+           download="${escapeHtml(msg.attachment_name || 'file')}"
+           class="flex items-center gap-2 mt-2 p-2 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition">
+            <i class="fa-solid ${fileIcon} text-lg"></i>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium truncate">${escapeHtml(msg.attachment_name || 'File')}</p>
+                <p class="text-xs opacity-75">${msg.attachment_size || ''}</p>
+            </div>
+            <i class="fa-solid fa-download text-sm"></i>
+        </a>
+    `;
 }
 
 // Get file icon based on type
@@ -443,6 +593,374 @@ function getFileIcon(mimeType, fileName = '') {
     if (mimeType.includes('json') || mimeType.includes('javascript') || mimeType.includes('xml') || mimeType.includes('yaml') || mimeType.includes('markdown') || mimeType.includes('text/') || codeExtensions.includes(extension)) return 'fa-file-code';
     
     return 'fa-file';
+}
+
+function getMessageById(messageId) {
+    return messages.find(message => Number(message.id) === Number(messageId)) || null;
+}
+
+function getMessagePreviewText(message) {
+    if (!message) {
+        return window.translations?.message_unavailable || 'Message is unavailable';
+    }
+
+    if (message.is_deleted_for_everyone) {
+        return window.translations?.deleted_message || 'This message was deleted';
+    }
+
+    if (message.message && message.message.trim() !== '') {
+        return message.message;
+    }
+
+    if (message.is_audio) {
+        return window.translations?.voice_note || 'Voice note';
+    }
+
+    if (message.attachment_name) {
+        return `${window.translations?.attachment || 'Attachment:'} ${message.attachment_name}`;
+    }
+
+    return window.translations?.message_unavailable || 'Message is unavailable';
+}
+
+function clearReplyMessage() {
+    currentReplyMessage = null;
+    updateReplyPreview();
+}
+
+function setReplyMessage(message) {
+    currentReplyMessage = message;
+    updateReplyPreview();
+
+    const input = document.getElementById('message-input');
+    if (input) {
+        input.focus();
+    }
+}
+
+function updateReplyPreview() {
+    const preview = document.getElementById('reply-preview');
+    const title = document.getElementById('reply-preview-title');
+    const text = document.getElementById('reply-preview-text');
+
+    if (!preview || !title || !text) return;
+
+    if (!currentReplyMessage) {
+        preview.classList.add('hidden');
+        title.textContent = '';
+        text.textContent = '';
+        return;
+    }
+
+    const replyTargetName = currentReplyMessage.is_mine
+        ? (window.translations?.you || 'You')
+        : (currentReplyMessage.user?.name || '');
+
+    title.textContent = `${window.translations?.replying_to || 'Replying to'} ${replyTargetName}`.trim();
+    text.textContent = getMessagePreviewText(currentReplyMessage);
+    preview.classList.remove('hidden');
+}
+
+function openMessageContextMenu(event, messageId) {
+    event.preventDefault();
+    openMessageContextMenuAt(messageId, event.clientX, event.clientY);
+}
+
+function handleMessagePressStart(event, messageId) {
+    if (event.pointerType === 'mouse') {
+        return;
+    }
+
+    if (event.target.closest('a') || event.target.closest('audio') || event.target.closest('button')) {
+        return;
+    }
+
+    clearMessageLongPress();
+    const pointX = event.clientX;
+    const pointY = event.clientY;
+
+    contextMenuLongPressTimer = window.setTimeout(() => {
+        openMessageContextMenuAt(messageId, pointX, pointY);
+    }, 450);
+}
+
+function clearMessageLongPress() {
+    if (contextMenuLongPressTimer) {
+        clearTimeout(contextMenuLongPressTimer);
+        contextMenuLongPressTimer = null;
+    }
+}
+
+function openMessageContextMenuAt(messageId, clientX, clientY) {
+    const message = getMessageById(messageId);
+    const menu = document.getElementById('chat-context-menu');
+    if (!message || !menu) return;
+
+    contextMenuMessageId = messageId;
+    contextMenuPoint = { x: clientX, y: clientY };
+
+    const items = [];
+    if (message.can_reply) {
+        items.push(buildContextMenuItem('reply', 'fa-reply', window.translations?.reply || 'Reply'));
+    }
+    if (message.can_forward) {
+        items.push(buildContextMenuItem('forward', 'fa-share', window.translations?.forward || 'Forward'));
+    }
+    if (message.can_delete_for_me) {
+        items.push(buildContextMenuItem('delete_for_me', 'fa-trash-can', window.translations?.delete_for_me || 'Delete for me', true));
+    }
+    if (message.can_delete_for_everyone) {
+        items.push(buildContextMenuItem('delete_for_everyone', 'fa-trash', window.translations?.delete_for_everyone || 'Delete for everyone', true));
+    }
+
+    if (items.length === 0) {
+        return;
+    }
+
+    menu.innerHTML = items.join('');
+    menu.classList.remove('hidden');
+
+    requestAnimationFrame(() => {
+        if (window.matchMedia('(max-width: 768px)').matches) {
+            return;
+        }
+
+        const menuRect = menu.getBoundingClientRect();
+        const left = Math.min(clientX, window.innerWidth - menuRect.width - 12);
+        const top = Math.min(clientY, window.innerHeight - menuRect.height - 12);
+
+        menu.style.left = `${Math.max(12, left)}px`;
+        menu.style.top = `${Math.max(12, top)}px`;
+    });
+}
+
+function buildContextMenuItem(action, icon, label, danger = false) {
+    return `
+        <button type="button"
+                class="chat-context-menu-item ${danger ? 'danger' : ''}"
+                onclick="handleContextMenuAction('${action}')">
+            <span>${escapeHtml(label)}</span>
+            <i class="fa-solid ${icon}"></i>
+        </button>
+    `;
+}
+
+function closeMessageContextMenu() {
+    const menu = document.getElementById('chat-context-menu');
+    if (!menu) return;
+
+    menu.classList.add('hidden');
+    menu.style.left = '';
+    menu.style.top = '';
+    contextMenuMessageId = null;
+    contextMenuPoint = null;
+}
+
+async function handleContextMenuAction(action) {
+    const message = getMessageById(contextMenuMessageId);
+    closeMessageContextMenu();
+
+    if (!message) return;
+
+    if (action === 'reply') {
+        setReplyMessage(message);
+        return;
+    }
+
+    if (action === 'forward') {
+        openForwardModal(message.id);
+        return;
+    }
+
+    if (action === 'delete_for_me') {
+        await deleteMessageForMe(message.id);
+        return;
+    }
+
+    if (action === 'delete_for_everyone') {
+        await deleteMessageForEveryone(message.id);
+    }
+}
+
+async function deleteMessageForMe(messageId) {
+    if (!window.confirm(window.translations?.delete_for_me_confirm || 'Delete this message for you?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(window.routes.chatDeleteForMe.replace(':message', messageId), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': window.csrfToken,
+                'Accept': 'application/json',
+            },
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+            showChatNotification('error', data.message || 'Error deleting message');
+            return;
+        }
+
+        messages = messages.filter(message => Number(message.id) !== Number(messageId));
+        if (currentReplyMessage?.id === messageId) {
+            clearReplyMessage();
+        }
+        renderMessages(messages);
+        loadUsers();
+        showChatNotification('success', window.translations?.message_deleted_for_me || 'Message deleted for you');
+    } catch (error) {
+        console.error('Error deleting message for me:', error);
+        showChatNotification('error', 'Error deleting message');
+    }
+}
+
+async function deleteMessageForEveryone(messageId) {
+    if (!window.confirm(window.translations?.delete_for_everyone_confirm || 'Delete this message for everyone?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(window.routes.chatDeleteForEveryone.replace(':message', messageId), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': window.csrfToken,
+                'Accept': 'application/json',
+            },
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+            showChatNotification('error', data.message || 'Error deleting message');
+            return;
+        }
+
+        replaceMessage(data.message);
+        loadUsers();
+        showChatNotification('success', window.translations?.message_deleted_for_everyone || 'Message deleted for everyone');
+    } catch (error) {
+        console.error('Error deleting message for everyone:', error);
+        showChatNotification('error', 'Error deleting message');
+    }
+}
+
+function openForwardModal(messageId) {
+    forwardingMessageId = messageId;
+    const modal = document.getElementById('chat-forward-modal');
+    const search = document.getElementById('chat-forward-search');
+    if (!modal) return;
+
+    renderForwardList('');
+    modal.classList.remove('hidden');
+    if (search) {
+        search.value = '';
+    }
+}
+
+function closeForwardModal() {
+    forwardingMessageId = null;
+    const modal = document.getElementById('chat-forward-modal');
+    const list = document.getElementById('chat-forward-list');
+    const search = document.getElementById('chat-forward-search');
+
+    if (modal) {
+        modal.classList.add('hidden');
+    }
+    if (list) {
+        list.innerHTML = '';
+    }
+    if (search) {
+        search.value = '';
+    }
+}
+
+function renderForwardList(searchTerm = '') {
+    const list = document.getElementById('chat-forward-list');
+    if (!list) return;
+
+    const normalized = (searchTerm || '').trim().toLowerCase();
+    const filteredUsers = chatUsers.filter(user => {
+        if (!normalized) return true;
+        return user.name.toLowerCase().includes(normalized) || user.email.toLowerCase().includes(normalized);
+    });
+
+    if (filteredUsers.length === 0) {
+        list.innerHTML = `<div class="chat-forward-empty">${escapeHtml(window.translations?.no_users || 'No users found')}</div>`;
+        return;
+    }
+
+    list.innerHTML = filteredUsers.map(user => `
+        <button type="button" class="chat-forward-user" onclick="forwardMessageToUser(${user.id})">
+            ${user.avatar
+                ? `<img src="${user.avatar}" alt="${escapeHtml(user.name)}" class="w-11 h-11 rounded-full border border-gray-200 object-cover">`
+                : `<div class="w-11 h-11 rounded-full border border-gray-200 bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold">${escapeHtml(user.name.charAt(0).toUpperCase())}</div>`}
+            <div class="chat-forward-user-copy">
+                <div class="chat-forward-user-name truncate">${escapeHtml(user.name)}</div>
+                <div class="chat-forward-user-email truncate">${escapeHtml(user.email)}</div>
+            </div>
+            <i class="fa-solid fa-paper-plane text-slate-400"></i>
+        </button>
+    `).join('');
+}
+
+async function forwardMessageToUser(userId) {
+    if (!forwardingMessageId) return;
+
+    try {
+        const response = await fetch(window.routes.chatForward.replace(':message', forwardingMessageId), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': window.csrfToken,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ receiver_id: userId }),
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+            showChatNotification('error', data.message || 'Error forwarding message');
+            return;
+        }
+
+        const forwardedMessage = normalizeMessagePayload(data.message);
+        if (currentChatUser && Number(currentChatUser.id) === Number(userId)) {
+            messages.push(forwardedMessage);
+            renderMessages(messages);
+            scrollToBottom();
+        }
+
+        loadUsers();
+        closeForwardModal();
+        showChatNotification('success', window.translations?.message_forwarded || 'Message forwarded');
+    } catch (error) {
+        console.error('Error forwarding message:', error);
+        showChatNotification('error', 'Error forwarding message');
+    }
+}
+
+function replaceMessage(updatedMessage) {
+    const normalizedMessage = normalizeMessagePayload(updatedMessage);
+    messages = messages.map(message =>
+        Number(message.id) === Number(normalizedMessage.id) ? normalizedMessage : message
+    );
+
+    if (currentReplyMessage?.id === normalizedMessage.id && normalizedMessage.is_deleted_for_everyone) {
+        clearReplyMessage();
+    }
+
+    renderMessages(messages);
+}
+
+function scrollToMessage(messageId) {
+    const target = document.querySelector(`[data-message-id="${messageId}"]`);
+    if (!target) {
+        return;
+    }
+
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.classList.add('chat-message-highlight');
+    setTimeout(() => target.classList.remove('chat-message-highlight'), 1200);
 }
 
 // Send message
@@ -471,8 +989,11 @@ async function sendMessage() {
         if (message) {
             formData.append('message', message);
         }
+
+        if (currentReplyMessage?.id) {
+            formData.append('reply_to_id', currentReplyMessage.id);
+        }
         
-        // Add file if selected
         if (hasFile) {
             formData.append('attachment', fileInput.files[0]);
         }
@@ -489,8 +1010,7 @@ async function sendMessage() {
         const data = await response.json();
 
         if (data.success) {
-            // Add message to UI
-            messages.push(data.message);
+            messages.push(normalizeMessagePayload(data.message));
             renderMessages(messages);
             scrollToBottom();
             loadUsers();
@@ -510,6 +1030,7 @@ async function sendMessage() {
             }
 
             updateRecordingUI(false);
+            clearReplyMessage();
             
             input.focus();
         } else {
@@ -758,40 +1279,25 @@ function formatFileSize(bytes) {
 // Handle new incoming message
 function handleNewMessage(data) {
     debugLog('New message via Echo:', data);
+    const incomingMessage = normalizeMessagePayload(data);
     
     // Show toast notification
-    showChatToast(data);
+    showChatToast(incomingMessage);
     
     // If message is from current chat user, add to messages
-    if (currentChatUser && data.user_id === currentChatUser.id) {
-        messages.push({
-            id: data.id,
-            user_id: data.user_id,
-            receiver_id: data.receiver_id,
-            message: data.message || '',
-            is_mine: false,
-            is_read: false,
-            attachment_url: data.attachment_url || null,
-            attachment_name: data.attachment_name || null,
-            attachment_type: data.attachment_type || null,
-            attachment_size: data.attachment_size || null,
-            is_image: !!data.is_image,
-            is_audio: !!data.is_audio,
-            user: data.user,
-            created_at: data.created_at,
-            time: data.time || new Date(data.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-        });
+    if (currentChatUser && incomingMessage.user_id === currentChatUser.id) {
+        messages.push(incomingMessage);
         renderMessages(messages);
         scrollToBottom();
         
         // Mark as read
-        markAsRead(data.id);
+        markAsRead(incomingMessage.id);
         
         // Play sound
         playNotificationSound();
     } else {
         // Update unread count for that user
-        const userItem = document.querySelector(`[data-user-id="${data.user_id}"]`);
+        const userItem = document.querySelector(`[data-user-id="${incomingMessage.user_id}"]`);
         if (userItem) {
             let badge = userItem.querySelector('.unread-badge');
             if (!badge) {
@@ -811,14 +1317,20 @@ function handleNewMessage(data) {
     loadUsers();
 }
 
+function handleUpdatedMessage(data) {
+    debugLog('Message updated via Echo:', data);
+    const updatedMessage = normalizeMessagePayload(data);
+
+    if (currentChatUser && updatedMessage.user_id === currentChatUser.id) {
+        replaceMessage(updatedMessage);
+        loadUsers();
+    }
+}
+
 // Show chat toast notification
 function showChatToast(data) {
     const isRTL = document.documentElement.dir === 'rtl';
-    const basePreview = (data.message && data.message.trim().length > 0)
-        ? data.message
-        : (data.is_audio
-            ? 'Voice note'
-            : (data.attachment_name ? `Attachment: ${data.attachment_name}` : 'New message'));
+    const basePreview = getMessagePreviewText(data);
 
     const messagePreview = basePreview.length > 50
         ? basePreview.substring(0, 50) + '...'
