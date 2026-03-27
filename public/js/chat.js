@@ -14,6 +14,7 @@ let contextMenuMessageId = null;
 let contextMenuLongPressTimer = null;
 let contextMenuPoint = null;
 let forwardingMessageId = null;
+let confirmModalResolver = null;
 const CHAT_DEBUG = window.CHAT_DEBUG === true;
 
 function debugLog(...args) {
@@ -216,6 +217,29 @@ function setupEventListeners() {
         });
     }
 
+    const confirmModal = document.getElementById('chat-confirm-modal');
+    if (confirmModal) {
+        confirmModal.addEventListener('click', function(event) {
+            if (event.target === confirmModal) {
+                resolveChatConfirmModal(false);
+            }
+        });
+    }
+
+    const confirmCancelBtn = document.getElementById('chat-confirm-cancel');
+    if (confirmCancelBtn) {
+        confirmCancelBtn.addEventListener('click', function() {
+            resolveChatConfirmModal(false);
+        });
+    }
+
+    const confirmSubmitBtn = document.getElementById('chat-confirm-submit');
+    if (confirmSubmitBtn) {
+        confirmSubmitBtn.addEventListener('click', function() {
+            resolveChatConfirmModal(true);
+        });
+    }
+
     document.addEventListener('click', function(event) {
         const contextMenu = document.getElementById('chat-context-menu');
         if (contextMenu && !contextMenu.classList.contains('hidden') && !contextMenu.contains(event.target)) {
@@ -225,6 +249,11 @@ function setupEventListeners() {
 
     document.addEventListener('keydown', function(event) {
         if (event.key === 'Escape') {
+            if (isChatConfirmModalOpen()) {
+                resolveChatConfirmModal(false);
+                return;
+            }
+
             closeMessageContextMenu();
             closeForwardModal();
             clearReplyMessage();
@@ -446,6 +475,7 @@ function renderMessages(messages) {
         const forwardedHtml = msg.is_forwarded
             ? `<div class="chat-message-forwarded"><i class="fa-solid fa-share"></i><span>${escapeHtml(window.translations?.forwarded || 'Forwarded')}</span></div>`
             : '';
+        const hasMenuActions = msg.can_reply || msg.can_forward || msg.can_delete_for_me || msg.can_delete_for_everyone;
         const bubbleClasses = [
             'chat-message-bubble',
             'rounded-2xl',
@@ -453,9 +483,19 @@ function renderMessages(messages) {
             'py-2',
             'shadow-sm',
             msg.is_deleted_for_everyone ? 'is-deleted' : '',
-            (msg.can_reply || msg.can_forward || msg.can_delete_for_me || msg.can_delete_for_everyone) ? 'can-open-menu' : '',
+            hasMenuActions ? 'can-open-menu' : '',
             msg.is_mine ? 'text-white' : 'bg-gray-100 text-gray-800',
         ].filter(Boolean).join(' ');
+        const menuTriggerHtml = hasMenuActions
+            ? `
+                <button type="button"
+                        class="chat-message-menu-trigger"
+                        aria-label="${escapeHtml(window.translations?.message_actions || 'Message actions')}"
+                        onclick="openMessageContextMenuFromTrigger(event, ${msg.id})">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                </button>
+            `
+            : '';
         const messageText = msg.is_deleted_for_everyone
             ? `<p class="text-sm italic">${escapeHtml(window.translations?.deleted_message || 'This message was deleted')}</p>`
             : (msg.message ? `<p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(msg.message)}</p>` : '');
@@ -483,6 +523,7 @@ function renderMessages(messages) {
                             ` : ''}
                         </div>
                     </div>
+                    ${menuTriggerHtml}
                 </div>
             </div>
         `;
@@ -666,12 +707,32 @@ function openMessageContextMenu(event, messageId) {
     openMessageContextMenuAt(messageId, event.clientX, event.clientY);
 }
 
-function handleMessagePressStart(event, messageId) {
-    if (event.pointerType === 'mouse') {
+function openMessageContextMenuFromTrigger(event, messageId) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    clearMessageLongPress();
+
+    const trigger = event?.currentTarget;
+    if (!trigger) {
+        openMessageContextMenuAt(messageId, window.innerWidth / 2, window.innerHeight - 24);
         return;
     }
 
-    if (event.target.closest('a') || event.target.closest('audio') || event.target.closest('button')) {
+    const rect = trigger.getBoundingClientRect();
+    openMessageContextMenuAt(messageId, rect.left + (rect.width / 2), rect.bottom + 8);
+}
+
+function handleMessagePressStart(event, messageId) {
+    const isMobileMouseHold = isMobileChatViewport() && event.pointerType === 'mouse' && event.button === 0;
+
+    if (event.pointerType === 'mouse' && !isMobileMouseHold) {
+        return;
+    }
+
+    if (event.target.closest('audio') || event.target.closest('button')) {
         return;
     }
 
@@ -756,6 +817,70 @@ function closeMessageContextMenu() {
     contextMenuPoint = null;
 }
 
+function isChatConfirmModalOpen() {
+    const modal = document.getElementById('chat-confirm-modal');
+    return !!modal && !modal.classList.contains('hidden');
+}
+
+function closeChatConfirmModal() {
+    const modal = document.getElementById('chat-confirm-modal');
+    const submitBtn = document.getElementById('chat-confirm-submit');
+
+    if (modal) {
+        modal.classList.add('hidden');
+    }
+
+    if (submitBtn) {
+        submitBtn.classList.remove('danger', 'primary');
+        submitBtn.classList.add('danger');
+    }
+}
+
+function resolveChatConfirmModal(confirmed) {
+    const resolver = confirmModalResolver;
+    confirmModalResolver = null;
+    closeChatConfirmModal();
+
+    if (typeof resolver === 'function') {
+        resolver(confirmed);
+    }
+}
+
+function openChatConfirmModal({
+    title,
+    message,
+    confirmLabel,
+    cancelLabel,
+    tone = 'danger',
+} = {}) {
+    const modal = document.getElementById('chat-confirm-modal');
+    const titleEl = document.getElementById('chat-confirm-title');
+    const messageEl = document.getElementById('chat-confirm-message');
+    const cancelBtn = document.getElementById('chat-confirm-cancel');
+    const submitBtn = document.getElementById('chat-confirm-submit');
+
+    if (!modal || !titleEl || !messageEl || !cancelBtn || !submitBtn) {
+        return Promise.resolve(false);
+    }
+
+    titleEl.textContent = title || window.translations?.confirm || 'Confirm';
+    messageEl.textContent = message || '';
+    cancelBtn.textContent = cancelLabel || window.translations?.cancel || 'Cancel';
+    submitBtn.textContent = confirmLabel || window.translations?.yes || 'Yes';
+    submitBtn.classList.remove('danger', 'primary');
+    submitBtn.classList.add(tone === 'primary' ? 'primary' : 'danger');
+
+    modal.classList.remove('hidden');
+
+    return new Promise((resolve) => {
+        confirmModalResolver = resolve;
+
+        requestAnimationFrame(() => {
+            submitBtn.focus();
+        });
+    });
+}
+
 async function handleContextMenuAction(action) {
     const message = getMessageById(contextMenuMessageId);
     closeMessageContextMenu();
@@ -783,7 +908,15 @@ async function handleContextMenuAction(action) {
 }
 
 async function deleteMessageForMe(messageId) {
-    if (!window.confirm(window.translations?.delete_for_me_confirm || 'Delete this message for you?')) {
+    const confirmed = await openChatConfirmModal({
+        title: window.translations?.delete_for_me || 'Delete for me',
+        message: window.translations?.delete_for_me_confirm || 'Delete this message for you?',
+        confirmLabel: window.translations?.yes || 'Yes',
+        cancelLabel: window.translations?.cancel || 'Cancel',
+        tone: 'danger',
+    });
+
+    if (!confirmed) {
         return;
     }
 
@@ -816,7 +949,15 @@ async function deleteMessageForMe(messageId) {
 }
 
 async function deleteMessageForEveryone(messageId) {
-    if (!window.confirm(window.translations?.delete_for_everyone_confirm || 'Delete this message for everyone?')) {
+    const confirmed = await openChatConfirmModal({
+        title: window.translations?.delete_for_everyone || 'Delete for everyone',
+        message: window.translations?.delete_for_everyone_confirm || 'Delete this message for everyone?',
+        confirmLabel: window.translations?.yes || 'Yes',
+        cancelLabel: window.translations?.cancel || 'Cancel',
+        tone: 'danger',
+    });
+
+    if (!confirmed) {
         return;
     }
 

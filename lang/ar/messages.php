@@ -31,6 +31,7 @@ return [
     'message_deleted_for_everyone' => 'تم حذف الرسالة لدى الجميع',
     'message_forwarded' => 'تمت إعادة توجيه الرسالة',
     'reply_target_invalid' => 'الرسالة المطلوب الرد عليها غير صالحة',
+    'message_actions' => 'إجراءات الرسالة',
     'select_user_to_chat' => 'اختر مستخدمًا للدردشة',
     'select_user_hint' => 'اختر مستخدمًا من القائمة لبدء المحادثة',
     'online' => 'متصل',
@@ -44,6 +45,7 @@ return [
     'warning' => 'تحذير',
     'info' => 'معلومة',
     'confirm' => 'تأكيد',
+    'cancel' => 'إلغاء',
     'yes' => 'نعم',
     'no' => 'لا',
 ];

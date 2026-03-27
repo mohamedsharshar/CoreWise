@@ -372,6 +372,27 @@
         max-width: min(82%, 760px);
     }
 
+    .chat-message-menu-trigger {
+        width: 34px;
+        height: 34px;
+        border: 1px solid #dbe4ee;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #64748b;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 10px 18px rgba(15, 23, 42, 0.08);
+        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .chat-message-menu-trigger:hover {
+        background: #f8fafc;
+        color: #0f8b96;
+        transform: translateY(-1px);
+    }
+
     .chat-message-bubble {
         position: relative;
         overflow: hidden;
@@ -579,6 +600,91 @@
         font-size: 0.9rem;
     }
 
+    .chat-confirm-modal {
+        width: min(420px, 100%);
+        border-radius: 28px;
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        box-shadow: 0 28px 58px rgba(15, 23, 42, 0.24);
+        overflow: hidden;
+    }
+
+    .chat-confirm-head {
+        padding: 20px 22px 14px;
+        border-bottom: 1px solid #e2e8f0;
+        background:
+            radial-gradient(circle at top, rgba(220, 38, 38, 0.08), transparent 56%),
+            #ffffff;
+    }
+
+    .chat-confirm-head h3 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 1.05rem;
+        font-weight: 800;
+    }
+
+    .chat-confirm-body {
+        padding: 18px 22px 0;
+        color: #475569;
+        font-size: 0.96rem;
+        line-height: 1.8;
+    }
+
+    .chat-confirm-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 20px 22px 22px;
+    }
+
+    .chat-confirm-btn {
+        min-width: 108px;
+        height: 44px;
+        border-radius: 14px;
+        border: 1px solid #dbe4ee;
+        background: #ffffff;
+        color: #475569;
+        font-size: 0.92rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 18px;
+        transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .chat-confirm-btn:hover {
+        transform: translateY(-1px);
+        background: #f8fafc;
+        color: #0f172a;
+    }
+
+    .chat-confirm-btn.primary {
+        border-color: transparent;
+        background: linear-gradient(135deg, #0f8b96 0%, #0b6470 100%);
+        color: #ffffff;
+        box-shadow: 0 14px 28px rgba(15, 139, 150, 0.22);
+    }
+
+    .chat-confirm-btn.primary:hover {
+        background: linear-gradient(135deg, #0f8b96 0%, #0b6470 100%);
+        color: #ffffff;
+    }
+
+    .chat-confirm-btn.danger {
+        border-color: transparent;
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: #ffffff;
+        box-shadow: 0 14px 28px rgba(220, 38, 38, 0.22);
+    }
+
+    .chat-confirm-btn.danger:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: #ffffff;
+    }
+
     .chat-message-highlight {
         animation: chatMessageHighlight 1.2s ease;
     }
@@ -741,6 +847,10 @@
             flex-wrap: nowrap;
         }
 
+        .chat-message-menu-trigger {
+            display: inline-flex;
+        }
+
         .chat-tool-btn {
             width: 42px;
             height: 42px;
@@ -783,6 +893,20 @@
             width: 100%;
             max-height: min(80vh, 680px);
             border-radius: 26px 26px 0 0;
+        }
+
+        .chat-confirm-modal {
+            width: 100%;
+            border-radius: 26px 26px 0 0;
+        }
+
+        .chat-confirm-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .chat-confirm-btn {
+            width: 100%;
         }
     }
 
@@ -842,6 +966,11 @@
         'message_deleted_for_everyone' => __('messages.message_deleted_for_everyone'),
         'message_forwarded' => __('messages.message_forwarded'),
         'reply_target_invalid' => __('messages.reply_target_invalid'),
+        'message_actions' => __('messages.message_actions'),
+        'confirm' => __('messages.confirm'),
+        'cancel' => __('messages.cancel'),
+        'yes' => __('messages.yes'),
+        'no' => __('messages.no'),
     ], $recordingTranslations);
 
     $contactsLabel = match (app()->getLocale()) {
@@ -969,6 +1098,29 @@
         </div>
 
         <div id="chat-forward-list" class="chat-forward-list"></div>
+    </div>
+</div>
+
+<div id="chat-confirm-modal" class="chat-modal-backdrop hidden">
+    <div class="chat-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="chat-confirm-title">
+        <div class="chat-confirm-head">
+            <h3 id="chat-confirm-title"><?php echo e(__('messages.confirm')); ?></h3>
+        </div>
+
+        <div class="chat-confirm-body">
+            <p id="chat-confirm-message"><?php echo e(__('messages.delete_for_me_confirm')); ?></p>
+        </div>
+
+        <div class="chat-confirm-actions">
+            <button type="button" id="chat-confirm-cancel" class="chat-confirm-btn">
+                <?php echo e(__('messages.cancel')); ?>
+
+            </button>
+            <button type="button" id="chat-confirm-submit" class="chat-confirm-btn danger">
+                <?php echo e(__('messages.yes')); ?>
+
+            </button>
+        </div>
     </div>
 </div>
 <?php $__env->stopSection(); ?>

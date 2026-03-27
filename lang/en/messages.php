@@ -31,6 +31,7 @@ return [
     'message_deleted_for_everyone' => 'Message deleted for everyone',
     'message_forwarded' => 'Message forwarded',
     'reply_target_invalid' => 'Reply target is invalid',
+    'message_actions' => 'Message actions',
     'select_user_to_chat' => 'Select a user to chat',
     'select_user_hint' => 'Select a user from the list to start chatting',
     'online' => 'Online',
@@ -44,6 +45,7 @@ return [
     'warning' => 'Warning',
     'info' => 'Information',
     'confirm' => 'Confirmation',
+    'cancel' => 'Cancel',
     'yes' => 'Yes',
     'no' => 'No',
 ];
