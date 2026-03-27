@@ -88,6 +88,118 @@
             transition: opacity 0.2s ease;
         }
 
+        .dashboard-sidebar-mobile-tools {
+            position: relative;
+            z-index: 1;
+            display: none;
+            margin: 0 0 1rem;
+            padding: 0 0.5rem 1rem;
+            border-bottom: 1px solid rgba(203, 213, 225, 0.7);
+        }
+
+        .dashboard-sidebar-mobile-user {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.95rem 1rem;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            box-shadow: 0 14px 26px rgba(15, 23, 42, 0.08);
+        }
+
+        .dashboard-sidebar-mobile-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.85rem;
+        }
+
+        .dashboard-sidebar-mobile-action {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            min-height: 50px;
+            padding: 0.85rem 1rem;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            color: #334155;
+            font-size: 0.92rem;
+            font-weight: 700;
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .dashboard-sidebar-mobile-action:hover {
+            color: #0b7d88;
+            border-color: rgba(13, 148, 136, 0.22);
+            transform: translateY(-1px);
+            box-shadow: 0 14px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        .dashboard-sidebar-mobile-action.active {
+            color: #0b7d88;
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.12) 0%, rgba(255, 255, 255, 0.94) 100%);
+            border-color: rgba(13, 148, 136, 0.22);
+        }
+
+        .dashboard-sidebar-mobile-badge {
+            position: absolute;
+            top: 8px;
+            <?php echo e(app()->getLocale() == 'ar' ? 'left: 10px;' : 'right: 10px;'); ?>
+
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 0.68rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+            box-shadow: 0 8px 18px rgba(239, 68, 68, 0.2);
+        }
+
+        .dashboard-sidebar-mobile-langs {
+            display: flex;
+            gap: 0.55rem;
+            margin-top: 0.85rem;
+        }
+
+        .dashboard-sidebar-mobile-lang {
+            flex: 1 1 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(226, 232, 240, 0.92);
+            color: #475569;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .dashboard-sidebar-mobile-lang:hover {
+            color: #0b7d88;
+            border-color: rgba(13, 148, 136, 0.22);
+        }
+
+        .dashboard-sidebar-mobile-lang.active {
+            color: #ffffff;
+            background: linear-gradient(135deg, #132338 0%, #0f2f46 100%);
+            border-color: rgba(15, 23, 42, 0.08);
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+        }
+
         /* Custom Scrollbar */
         .sidebar-scroll::-webkit-scrollbar {
             width: 6px;
@@ -103,6 +215,12 @@
         .sidebar-scroll::-webkit-scrollbar-thumb:hover {
             background: linear-gradient(135deg, #006064 0%, #004d40 100%);
         }
+
+        @media (max-width: 1023px) {
+            .dashboard-sidebar-mobile-tools {
+                display: block;
+            }
+        }
     </style>
     <div class="dashboard-sidebar-content lg:opacity-100 lg:pointer-events-auto">
         <!-- Brand -->
@@ -117,6 +235,50 @@
                 <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white/90 text-slate-600 shadow-sm transition hover:text-[#0b7d88] lg:hidden" data-dashboard-sidebar-close aria-label="Close sidebar">
                     <i class="fa-solid fa-xmark text-base"></i>
                 </button>
+            </div>
+        </div>
+
+        <div class="dashboard-sidebar-mobile-tools lg:hidden">
+            <div class="dashboard-sidebar-mobile-user">
+                <img src="<?php echo e(Auth::user()->avatar_url); ?>"
+                     alt="<?php echo e(Auth::user()->name); ?>"
+                     class="w-12 h-12 rounded-full border-2 border-white shadow-md object-cover shrink-0">
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-extrabold text-slate-800 truncate"><?php echo e(Auth::user()->name); ?></p>
+                    <p class="text-xs text-slate-500 truncate"><?php echo e(Auth::user()->email); ?></p>
+                </div>
+            </div>
+
+            <div class="dashboard-sidebar-mobile-actions">
+                <a href="<?php echo e(route('notifications.index')); ?>"
+                   class="dashboard-sidebar-mobile-action <?php echo e(request()->routeIs('notifications.*') ? 'active' : ''); ?>">
+                    <i class="fa-solid fa-bell text-base"></i>
+                    <span><?php echo e(__('dashboard.notifications')); ?></span>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($mobileUnreadNotifications > 0): ?>
+                        <span class="dashboard-sidebar-mobile-badge"><?php echo e($mobileUnreadNotifications > 9 ? '9+' : $mobileUnreadNotifications); ?></span>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                </a>
+
+                <a href="<?php echo e(route('profile.index')); ?>"
+                   class="dashboard-sidebar-mobile-action <?php echo e(request()->routeIs('profile.*') ? 'active' : ''); ?>">
+                    <i class="fa-regular fa-user text-base"></i>
+                    <span><?php echo e(__('dashboard.nav.profile')); ?></span>
+                </a>
+            </div>
+
+            <div class="dashboard-sidebar-mobile-langs">
+                <a href="<?php echo e(route('locale.switch', 'ar')); ?>"
+                   class="dashboard-sidebar-mobile-lang <?php echo e(app()->getLocale() == 'ar' ? 'active' : ''); ?>">
+                    AR
+                </a>
+                <a href="<?php echo e(route('locale.switch', 'en')); ?>"
+                   class="dashboard-sidebar-mobile-lang <?php echo e(app()->getLocale() == 'en' ? 'active' : ''); ?>">
+                    EN
+                </a>
+                <a href="<?php echo e(route('locale.switch', 'fr')); ?>"
+                   class="dashboard-sidebar-mobile-lang <?php echo e(app()->getLocale() == 'fr' ? 'active' : ''); ?>">
+                    FR
+                </a>
             </div>
         </div>
 

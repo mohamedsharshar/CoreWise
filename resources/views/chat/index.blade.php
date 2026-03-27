@@ -9,7 +9,9 @@
         display: grid;
         grid-template-columns: 340px minmax(0, 1fr);
         gap: 24px;
-        min-height: calc(100vh - 220px);
+        flex: 1 1 auto;
+        height: 100%;
+        min-height: 0;
     }
 
     .chat-panel {
@@ -18,6 +20,8 @@
         border-radius: 24px;
         box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
         overflow: hidden;
+        min-height: 0;
+        height: 100%;
     }
 
     .chat-users-panel {
@@ -265,6 +269,59 @@
         align-items: center;
     }
 
+    .user-item {
+        position: relative;
+    }
+
+    .message-item > div {
+        max-width: min(70%, 520px) !important;
+    }
+
+    .chat-header-content {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    .chat-header-info {
+        min-width: 0;
+    }
+
+    .chat-header-info h3 {
+        margin: 0;
+        color: #1f2937;
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .chat-header-info p {
+        margin: 4px 0 0;
+        color: #64748b;
+        font-size: 0.86rem;
+    }
+
+    .chat-mobile-back {
+        width: 42px;
+        height: 42px;
+        border: 1px solid #dbe4ee;
+        border-radius: 14px;
+        background: #ffffff;
+        color: #334155;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 10px 18px rgba(15, 23, 42, 0.08);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+
+    .chat-mobile-back:hover {
+        color: #0f8b96;
+        transform: translateY(-1px);
+        box-shadow: 0 14px 24px rgba(15, 23, 42, 0.1);
+    }
+
     .chat-pulse-dot {
         width: 10px;
         height: 10px;
@@ -288,31 +345,151 @@
         }
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1024px) and (min-width: 769px) {
         .chat-workspace {
-            grid-template-columns: 1fr;
-        }
-
-        .chat-users-panel {
-            min-height: 360px;
+            grid-template-columns: 300px minmax(0, 1fr);
+            gap: 18px;
         }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
         .chat-workspace {
-            gap: 18px;
+            display: block;
+            overflow: hidden;
+        }
+
+        .chat-panel,
+        .chat-users-panel,
+        .chat-main-panel {
+            height: 100%;
         }
 
         .chat-panel {
-            border-radius: 20px;
+            border-radius: 26px;
+        }
+
+        .chat-main-panel {
+            display: none;
+        }
+
+        .chat-workspace.mobile-chat-active .chat-users-panel {
+            display: none;
+        }
+
+        .chat-workspace.mobile-chat-active .chat-main-panel {
+            display: flex;
+        }
+
+        .chat-users-head {
+            padding: 20px 18px 14px;
+        }
+
+        .chat-users-head h2 {
+            font-size: 1.35rem;
+        }
+
+        .chat-users-head p {
+            font-size: 0.84rem;
+        }
+
+        .chat-search-wrap {
+            padding: 12px 16px 14px;
+        }
+
+        .chat-search-input {
+            min-height: 46px;
+            border-radius: 999px;
+            font-size: 16px;
+        }
+
+        #users-list,
+        #messages-container {
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #users-list {
+            background: #ffffff;
+        }
+
+        .user-item {
+            padding: 14px 16px !important;
+        }
+
+        #chat-header {
+            padding: 14px 16px;
+        }
+
+        .chat-mobile-back {
+            display: inline-flex;
+        }
+
+        .chat-header-content {
+            gap: 12px;
+        }
+
+        #messages-container {
+            padding: 16px 12px 18px;
+        }
+
+        .message-item {
+            margin-bottom: 10px;
+        }
+
+        .message-item > div {
+            max-width: 86% !important;
+        }
+
+        .chat-composer-wrap {
+            padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, #ffffff 100%);
+        }
+
+        .chat-composer {
+            border-radius: 24px;
+            padding: 10px;
+        }
+
+        #message-input {
+            min-height: 44px;
+            max-height: 100px;
+            font-size: 16px;
         }
 
         .chat-composer-actions {
-            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: nowrap;
+        }
+
+        .chat-tool-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid #dbe4ee;
         }
 
         .chat-send-btn {
-            width: 100%;
+            width: 52px;
+            min-width: 52px;
+            height: 52px;
+            border-radius: 18px;
+            padding: 0;
+        }
+
+        .chat-send-btn span {
+            display: none;
+        }
+
+        .chat-recording-status {
+            margin-bottom: 10px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .chat-panel {
+            border-radius: 22px;
         }
     }
 </style>
@@ -345,6 +522,7 @@
         'no_users' => __('messages.no_users'),
         'no_messages' => __('messages.no_messages'),
         'start_conversation' => __('messages.start_conversation'),
+        'back_to_chats' => __('messages.back_to_chats'),
     ], $recordingTranslations);
 
     $contactsLabel = match (app()->getLocale()) {
@@ -354,7 +532,7 @@
     };
 @endphp
 
-<div class="chat-workspace">
+<div id="chat-workspace" class="chat-workspace">
     <aside class="chat-panel chat-users-panel">
         <div class="chat-users-head">
             <h2>{{ __('navbar.chat') }}</h2>
@@ -426,7 +604,7 @@
                             <i id="record-icon" class="fa-solid fa-microphone"></i>
                         </button>
 
-                        <button type="submit" id="send-btn" class="chat-send-btn">
+                        <button type="submit" id="send-btn" class="chat-send-btn" aria-label="{{ __('messages.send') }}">
                             <i class="fa-solid fa-paper-plane"></i>
                             <span>{{ __('messages.send') }}</span>
                         </button>

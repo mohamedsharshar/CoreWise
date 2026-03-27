@@ -10,6 +10,7 @@ return [
     'type_message' => 'اكتب رسالة...',
     'send' => 'إرسال',
     'attach_file' => 'إرفاق ملف',
+    'back_to_chats' => 'الرجوع للمحادثات',
     'select_user_to_chat' => 'اختر مستخدمًا للدردشة',
     'select_user_hint' => 'اختر مستخدمًا من القائمة لبدء المحادثة',
     'online' => 'متصل',

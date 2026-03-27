@@ -1,10 +1,4 @@
-<div class="flex items-center gap-3 sm:gap-4 w-full xl:w-auto flex-wrap">
-    <!-- Search -->
-    <div class="relative order-3 w-full xl:order-1 xl:w-80 xl:flex-none">
-        <input type="text" placeholder="<?php echo e(__('dashboard.search')); ?>..." class="w-full bg-white border-none rounded-full py-3 px-5 <?php echo e(app()->getLocale() == 'ar' ? 'pr-10' : 'pl-10'); ?> shadow-sm text-sm focus:ring-2 focus:ring-teal-100 outline-none placeholder-gray-400">
-        <i class="fa-solid fa-magnifying-glass absolute top-3.5 <?php echo e(app()->getLocale() == 'ar' ? 'right-4' : 'left-4'); ?> text-gray-400"></i>
-    </div>
-
+<div class="hidden lg:flex items-center gap-3 sm:gap-4 w-full xl:w-auto flex-wrap">
     <!-- Notification -->
     <div class="order-1 xl:order-2">
         <?php
@@ -89,7 +83,7 @@ if (isset($__slots)) unset($__slots);
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
 
-    <?php if (! $__env->hasRenderedOnce('4afa6470-91cf-4fc5-9c00-3d10313d8683')): $__env->markAsRenderedOnce('4afa6470-91cf-4fc5-9c00-3d10313d8683'); ?>
+    <?php if (! $__env->hasRenderedOnce('0cab0a94-3e72-4b76-87bd-06afc30883fc')): $__env->markAsRenderedOnce('0cab0a94-3e72-4b76-87bd-06afc30883fc'); ?>
     <script>
         window.addEventListener('avatar-updated', (event) => {
             if (event.detail && event.detail.avatarUrl) {

@@ -8,6 +8,7 @@ let recordingChunks = [];
 let recordingStream = null;
 let isRecording = false;
 let echoListenersBound = false;
+let mobileChatView = 'list';
 const CHAT_DEBUG = window.CHAT_DEBUG === true;
 
 function debugLog(...args) {
@@ -16,11 +17,39 @@ function debugLog(...args) {
     }
 }
 
+function isMobileChatViewport() {
+    return window.matchMedia('(max-width: 768px)').matches;
+}
+
+function syncMobileChatLayout() {
+    const workspace = document.getElementById('chat-workspace');
+    if (!workspace) return;
+
+    if (!isMobileChatViewport()) {
+        workspace.classList.remove('mobile-chat-active');
+        return;
+    }
+
+    workspace.classList.toggle('mobile-chat-active', mobileChatView === 'chat' && !!currentChatUser);
+}
+
+function showMobileUsersPanel() {
+    mobileChatView = 'list';
+    syncMobileChatLayout();
+}
+
+function showMobileChatPanel() {
+    mobileChatView = 'chat';
+    syncMobileChatLayout();
+}
+
 // Initialize chat when page loads
 document.addEventListener('DOMContentLoaded', function() {
     loadUsers();
     setupEchoListeners();
     setupEventListeners();
+    syncMobileChatLayout();
+    window.addEventListener('resize', syncMobileChatLayout);
     
     // Load unread count periodically
     setInterval(loadUnreadCount, 30000); // Every 30 seconds
@@ -233,6 +262,7 @@ async function selectUser(userId) {
     if (!user) return;
 
     currentChatUser = user;
+    showMobileChatPanel();
     
     // Update UI
     document.querySelectorAll('.user-item').forEach(el => {
@@ -259,25 +289,34 @@ function updateChatHeader(user) {
     if (!header) return;
 
     const isRTL = document.documentElement.dir === 'rtl';
+    const backIcon = isRTL ? 'fa-chevron-right' : 'fa-chevron-left';
     
     header.innerHTML = `
-        <div class="flex items-center gap-3">
-            <div class="relative">
-                ${user.avatar ? `
-                    <img src="${user.avatar}" 
-                         alt="${user.name}" 
-                         class="w-10 h-10 rounded-full border-2 border-gray-200 object-cover">
-                ` : `
-                    <div class="w-10 h-10 rounded-full border-2 border-gray-200 bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold">
-                        ${user.name.charAt(0).toUpperCase()}
-                    </div>
-                `}
-                <span class="online-indicator absolute bottom-0 ${isRTL ? 'left-0' : 'right-0'} w-3 h-3 bg-red-500 rounded-full border-2 border-white"
-                      data-user-id="${user.id}"></span>
-            </div>
-            <div>
-                <h3 class="font-bold text-gray-800">${user.name}</h3>
-                <p class="text-sm text-gray-500">${user.email}</p>
+        <div class="chat-header-content">
+            <button type="button"
+                    class="chat-mobile-back"
+                    onclick="showMobileUsersPanel()"
+                    aria-label="${escapeHtml(window.translations?.back_to_chats || 'Back to chats')}">
+                <i class="fa-solid ${backIcon}"></i>
+            </button>
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="relative flex-shrink-0">
+                    ${user.avatar ? `
+                        <img src="${user.avatar}" 
+                             alt="${user.name}" 
+                             class="w-10 h-10 rounded-full border-2 border-gray-200 object-cover">
+                    ` : `
+                        <div class="w-10 h-10 rounded-full border-2 border-gray-200 bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold">
+                            ${user.name.charAt(0).toUpperCase()}
+                        </div>
+                    `}
+                    <span class="online-indicator absolute bottom-0 ${isRTL ? 'left-0' : 'right-0'} w-3 h-3 bg-red-500 rounded-full border-2 border-white"
+                          data-user-id="${user.id}"></span>
+                </div>
+                <div class="chat-header-info">
+                    <h3 class="truncate">${user.name}</h3>
+                    <p class="truncate">${user.email}</p>
+                </div>
             </div>
         </div>
     `;

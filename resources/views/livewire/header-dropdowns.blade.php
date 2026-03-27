@@ -1,10 +1,4 @@
-<div class="flex items-center gap-3 sm:gap-4 w-full xl:w-auto flex-wrap">
-    <!-- Search -->
-    <div class="relative order-3 w-full xl:order-1 xl:w-80 xl:flex-none">
-        <input type="text" placeholder="{{ __('dashboard.search') }}..." class="w-full bg-white border-none rounded-full py-3 px-5 {{ app()->getLocale() == 'ar' ? 'pr-10' : 'pl-10' }} shadow-sm text-sm focus:ring-2 focus:ring-teal-100 outline-none placeholder-gray-400">
-        <i class="fa-solid fa-magnifying-glass absolute top-3.5 {{ app()->getLocale() == 'ar' ? 'right-4' : 'left-4' }} text-gray-400"></i>
-    </div>
-
+<div class="hidden lg:flex items-center gap-3 sm:gap-4 w-full xl:w-auto flex-wrap">
     <!-- Notification -->
     <div class="order-1 xl:order-2">
         @livewire('notification-dropdown', key('notification-dropdown-' . Auth::id()))

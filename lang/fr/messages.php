@@ -10,6 +10,7 @@ return [
     'type_message' => 'Tapez un message...',
     'send' => 'Envoyer',
     'attach_file' => 'Joindre un fichier',
+    'back_to_chats' => 'Retour aux discussions',
     'select_user_to_chat' => 'Selectionnez un utilisateur pour discuter',
     'select_user_hint' => 'Selectionnez un utilisateur dans la liste pour commencer a discuter',
     'online' => 'En ligne',
