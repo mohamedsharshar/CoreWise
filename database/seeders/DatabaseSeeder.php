@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,47 +14,45 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->command->info('🌱 بدء عملية إضافة البيانات الأساسية...');
+        $this->command->info('Starting base data seeding...');
         $this->command->newLine();
 
-        // 1. Create Companies
-        $this->command->info('1️⃣ إنشاء الشركات...');
+        $this->command->info('1. Creating companies...');
         $this->call(CompanySeeder::class);
         $this->command->newLine();
 
-        // 2. Create Roles and Permissions
-        $this->command->info('2️⃣ إنشاء الأدوار والصلاحيات...');
+        $this->command->info('2. Creating roles and permissions...');
         $this->call(RolePermissionSeeder::class);
         $this->command->newLine();
 
-        // 3. Create HR User
-        $this->command->info('3️⃣ إنشاء مستخدم HR...');
+        $this->command->info('3. Creating admin user...');
+        $this->call(AdminUserSeeder::class);
+        $this->command->newLine();
+
+        $this->command->info('4. Creating HR user...');
         $this->call(HrUserSeeder::class);
         $this->command->newLine();
 
-        // 4. Create Tax Rules
-        $this->command->info('4️⃣ إنشاء قواعد الضرائب...');
+        $this->command->info('5. Creating tax rules...');
         $this->call(CountryTaxRulesSeeder::class);
         $this->command->newLine();
 
-        // 5. Create Document Folders
-        $this->command->info('5️⃣ إنشاء مجلدات المستندات...');
+        $this->command->info('6. Creating document folders...');
         $this->call(DocumentFolderSeeder::class);
         $this->command->newLine();
 
-        // 6. Create N8n Jobs
-        $this->command->info('6️⃣ إنشاء الوظائف...');
+        $this->command->info('7. Creating N8n jobs...');
         $this->call(N8nJobSeeder::class);
         $this->command->newLine();
 
-        // 7. Create Applicants
-        $this->command->info('7️⃣ إنشاء المتقدمين...');
+        $this->command->info('8. Creating applicants...');
         $this->call(ApplicantSeeder::class);
         $this->command->newLine();
 
-        $this->command->info('✅ تم إضافة جميع البيانات الأساسية بنجاح!');
+        $this->command->info('Base data seeded successfully!');
         $this->command->newLine();
-        $this->command->info('📧 بيانات تسجيل الدخول:');
+        $this->command->info('Login accounts:');
+        $this->command->info('   Admin: admin@hrgenie.com / password');
         $this->command->info('   HR: hr@hrgenie.com / password');
         $this->command->info('   ATS Test: hr@test.com / password');
     }
