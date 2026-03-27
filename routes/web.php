@@ -311,6 +311,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // File Manager
         Route::get('/file-manager', [DocumentFolderController::class, 'index'])->name('dashboard.file-manager');
+        Route::post('/file-manager/execute', [DocumentFolderController::class, 'executeCode'])->name('dashboard.file-manager.execute');
         Route::post('/file-manager/upload', [DocumentFolderController::class, 'uploadDocument'])->name('dashboard.file-manager.upload');
         Route::post('/file-manager/create', [DocumentFolderController::class, 'createDocument'])->name('dashboard.file-manager.create');
         Route::get('/file-manager/{document}/details', [DocumentFolderController::class, 'showDocument'])->name('dashboard.file-manager.details');

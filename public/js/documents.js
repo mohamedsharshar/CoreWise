@@ -1496,6 +1496,7 @@ async function loadItemDetails(type, id) {
                 const atEl = document.getElementById("document-uploaded-at");
                 const sizeEl = document.getElementById("document-size");
                 const typeEl = document.getElementById("document-type");
+                const descEl = document.getElementById("document-description");
                 const editBtn = document.getElementById("edit-btn");
                 const downloadLink = document.getElementById(
                     "document-preview-link",
@@ -1507,6 +1508,7 @@ async function loadItemDetails(type, id) {
                 if (atEl) atEl.textContent = d.created_at;
                 if (sizeEl) sizeEl.textContent = d.file_size;
                 if (typeEl) typeEl.textContent = d.file_type.toUpperCase();
+                if (descEl) descEl.textContent = d.description || "-";
 
                 // Update document icon
                 if (iconEl && d.file_icon) {
@@ -3288,59 +3290,140 @@ function filterItems(query) {
     });
 }
 
-function setupBulkUserSearch() {
-    const searchInput = document.getElementById("bulk-user-search");
+function toggleBulkUserPicker() {
     const resultsContainer = document.getElementById(
         "bulk-user-search-results",
     );
 
-    if (!searchInput || !resultsContainer) return;
+    if (!resultsContainer) return;
+
+    if (!resultsContainer.classList.contains("hidden")) {
+        resultsContainer.classList.add("hidden");
+        return;
+    }
+
+    showBulkUserPicker();
+}
+
+function showBulkUserPicker() {
+    const searchInput = document.getElementById("bulk-user-search");
+    if (!searchInput) return;
+
+    loadBulkUserOptions(searchInput.value.trim());
+    searchInput.focus();
+}
+
+async function loadBulkUserOptions(query = "") {
+    const resultsContainer = document.getElementById(
+        "bulk-user-search-results",
+    );
+
+    if (!resultsContainer) return;
+
+    resultsContainer.innerHTML =
+        '<div class="px-4 py-3 text-sm text-gray-500 text-center">' +
+        (window.translations?.loading || "Loading...") +
+        "</div>";
+    resultsContainer.classList.remove("hidden");
+
+    try {
+        const response = await fetch(
+            `/dashboard/users/search?q=${encodeURIComponent(query)}`,
+        );
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error("Unable to load users");
+        }
+
+        renderBulkUserOptions(data.users || [], query);
+    } catch (error) {
+        console.error("Error searching users:", error);
+        resultsContainer.innerHTML =
+            '<div class="px-4 py-3 text-sm text-gray-500 text-center">' +
+            (window.translations?.no_users_found || "No users found") +
+            "</div>";
+    }
+}
+
+function renderBulkUserOptions(users, query = "") {
+    const resultsContainer = document.getElementById(
+        "bulk-user-search-results",
+    );
+
+    if (!resultsContainer) return;
+
+    const availableUsers = users.filter(
+        (user) => !bulkAccessUsers.some((selectedUser) => selectedUser.id === user.id),
+    );
+
+    if (availableUsers.length === 0) {
+        resultsContainer.innerHTML =
+            '<div class="px-4 py-3 text-sm text-gray-500 text-center">' +
+            (window.translations?.no_users_found || "No users found") +
+            "</div>";
+        resultsContainer.classList.remove("hidden");
+        return;
+    }
+
+    resultsContainer.innerHTML = availableUsers
+        .map(
+            (user) => `
+                <button type="button"
+                        class="w-full px-4 py-3 hover:bg-gray-50 cursor-pointer flex items-center gap-3 border-b border-gray-100 last:border-0 text-left"
+                        onclick="addBulkAccessUser(${JSON.stringify(user).replace(/"/g, "&quot;")})">
+                    <img src="${user.avatar || "/images/default-avatar.png"}"
+                         alt="${user.name}"
+                         class="w-10 h-10 rounded-full border-2 border-gray-200 flex-shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <div class="font-semibold text-gray-900 text-sm">${user.name}</div>
+                        <div class="text-xs text-gray-500 truncate">${user.email}</div>
+                    </div>
+                    <i class="fa-solid fa-plus text-[#00838f]"></i>
+                </button>
+            `,
+        )
+        .join("");
+
+    resultsContainer.classList.remove("hidden");
+}
+
+function setupBulkUserSearch() {
+    const searchInput = document.getElementById("bulk-user-search");
+    const pickerContainer = document.getElementById("bulk-user-picker");
+    const resultsContainer = document.getElementById(
+        "bulk-user-search-results",
+    );
+
+    if (!searchInput || !resultsContainer || !pickerContainer) return;
+
+    if (searchInput.dataset.bulkSearchBound === "true") {
+        return;
+    }
+
+    searchInput.dataset.bulkSearchBound = "true";
 
     let searchTimeout = null;
+
+    searchInput.addEventListener("focus", function () {
+        if (resultsContainer.classList.contains("hidden")) {
+            showBulkUserPicker();
+        }
+    });
 
     searchInput.addEventListener("input", function () {
         clearTimeout(searchTimeout);
         const query = this.value.trim();
 
-        if (query.length < 2) {
+        searchTimeout = setTimeout(() => {
+            loadBulkUserOptions(query);
+        }, 250);
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!pickerContainer.contains(event.target)) {
             resultsContainer.classList.add("hidden");
-            return;
         }
-
-        searchTimeout = setTimeout(async () => {
-            try {
-                const response = await fetch(
-                    `/dashboard/users/search?q=${encodeURIComponent(query)}`,
-                );
-                const data = await response.json();
-
-                if (data.success && data.users.length > 0) {
-                    resultsContainer.innerHTML = data.users
-                        .map(
-                            (user) => `
-                        <div class="px-4 py-3 hover:bg-gray-50 cursor-pointer flex items-center gap-3 border-b border-gray-100 last:border-0"
-                             onclick="addBulkAccessUser(${JSON.stringify(user).replace(/"/g, "&quot;")})">
-                            <img src="${user.avatar || "/images/default-avatar.png"}"
-                                 alt="${user.name}"
-                                 class="w-10 h-10 rounded-full border-2 border-gray-200 flex-shrink-0">
-                            <div class="flex-1 min-w-0">
-                                <div class="font-semibold text-gray-900 text-sm">${user.name}</div>
-                                <div class="text-xs text-gray-500 truncate">${user.email}</div>
-                            </div>
-                        </div>
-                    `,
-                        )
-                        .join("");
-                    resultsContainer.classList.remove("hidden");
-                } else {
-                    resultsContainer.innerHTML =
-                        '<div class="px-4 py-3 text-sm text-gray-500 text-center">No users found</div>';
-                    resultsContainer.classList.remove("hidden");
-                }
-            } catch (error) {
-                console.error("Error searching users:", error);
-            }
-        }, 300);
     });
 }
 
@@ -3359,18 +3442,29 @@ function addBulkAccessUser(user) {
 
     renderBulkAccessUsers();
 
-    // Clear search
     const searchInput = document.getElementById("bulk-user-search");
-    const resultsContainer = document.getElementById(
-        "bulk-user-search-results",
-    );
-    if (searchInput) searchInput.value = "";
-    if (resultsContainer) resultsContainer.classList.add("hidden");
+    if (searchInput) {
+        loadBulkUserOptions(searchInput.value.trim());
+        searchInput.focus();
+    }
 }
 
 function removeBulkAccessUser(userId) {
     bulkAccessUsers = bulkAccessUsers.filter((u) => u.id !== userId);
     renderBulkAccessUsers();
+
+    const resultsContainer = document.getElementById(
+        "bulk-user-search-results",
+    );
+    const searchInput = document.getElementById("bulk-user-search");
+
+    if (
+        resultsContainer &&
+        searchInput &&
+        !resultsContainer.classList.contains("hidden")
+    ) {
+        loadBulkUserOptions(searchInput.value.trim());
+    }
 }
 
 function renderBulkAccessUsers() {

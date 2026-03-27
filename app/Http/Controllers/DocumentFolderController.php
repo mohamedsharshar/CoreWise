@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Document;
 use App\Models\DocumentFolder;
+use App\Services\CodeExecutionService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -125,7 +126,7 @@ class DocumentFolderController extends Controller
         
         $uncategorizedCount = $uncategorizedQuery->whereNull('folder_id')->count();
 
-        return view('documents.index', compact(
+        return view('file-manager.index', compact(
             'folders',
             'documents',
             'currentFolder',
@@ -756,36 +757,22 @@ class DocumentFolderController extends Controller
      */
     public function searchUsers(Request $request): JsonResponse
     {
-        $query = $request->get('q', '');
+        $query = trim((string) $request->get('q', ''));
+        $currentUser = Auth::user();
 
-        // If query is empty or less than 2 characters, return all users (limited to 10)
-        if (strlen($query) < 2) {
-            $users = \App\Models\User::where('id', '!=', Auth::id())
-                ->select('id', 'name', 'email', 'avatar')
-                ->limit(10)
-                ->get()
-                ->map(function ($user) {
-                    return [
-                        'id' => $user->id,
-                        'name' => $user->name,
-                        'email' => $user->email,
-                        'avatar' => $user->avatar_url ?? null,
-                    ];
+        $users = \App\Models\User::query()
+            ->where('id', '!=', $currentUser->id)
+            ->when($currentUser->company_id, function ($q) use ($currentUser) {
+                $q->where('company_id', $currentUser->company_id);
+            })
+            ->when($query !== '', function ($q) use ($query) {
+                $q->where(function ($searchQuery) use ($query) {
+                    $searchQuery->where('name', 'LIKE', "%{$query}%")
+                        ->orWhere('email', 'LIKE', "%{$query}%");
                 });
-
-            return response()->json([
-                'success' => true,
-                'users' => $users,
-            ]);
-        }
-
-        $users = \App\Models\User::where('id', '!=', Auth::id())
-            ->where(function ($q) use ($query) {
-                $q->where('name', 'LIKE', "%{$query}%")
-                  ->orWhere('email', 'LIKE', "%{$query}%");
             })
             ->select('id', 'name', 'email', 'avatar')
-            ->limit(10)
+            ->orderBy('name')
             ->get()
             ->map(function ($user) {
                 return [
@@ -1179,6 +1166,51 @@ class DocumentFolderController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => __('documents.access_update_error'),
+            ], 500);
+        }
+    }
+
+    /**
+     * Execute code locally for the file manager IDE.
+     */
+    public function executeCode(Request $request, CodeExecutionService $codeExecutionService): JsonResponse
+    {
+        if (!app()->environment('local')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Local code execution is disabled outside the local environment.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'language' => 'required|string|max:50',
+            'code' => 'required|string|max:200000',
+        ]);
+
+        try {
+            $result = $codeExecutionService->execute(
+                $validated['language'],
+                $validated['code'],
+            );
+
+            return response()->json([
+                'success' => true,
+                'result' => $result,
+            ]);
+        } catch (\RuntimeException $exception) {
+            return response()->json([
+                'success' => false,
+                'message' => $exception->getMessage(),
+            ], 422);
+        } catch (\Throwable $exception) {
+            \Log::error('Code execution failed', [
+                'message' => $exception->getMessage(),
+                'trace' => $exception->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Code execution failed.',
             ], 500);
         }
     }
