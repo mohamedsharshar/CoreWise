@@ -37,15 +37,19 @@ class DatabaseSeeder extends Seeder
         $this->call(CountryTaxRulesSeeder::class);
         $this->command->newLine();
 
-        $this->command->info('6. Creating document folders...');
+        $this->command->info('6. Creating payroll demo data...');
+        $this->call(PayrollDemoDataSeeder::class);
+        $this->command->newLine();
+
+        $this->command->info('7. Creating document folders...');
         $this->call(DocumentFolderSeeder::class);
         $this->command->newLine();
 
-        $this->command->info('7. Creating N8n jobs...');
+        $this->command->info('8. Creating N8n jobs...');
         $this->call(N8nJobSeeder::class);
         $this->command->newLine();
 
-        $this->command->info('8. Creating applicants...');
+        $this->command->info('9. Creating applicants...');
         $this->call(ApplicantSeeder::class);
         $this->command->newLine();
 

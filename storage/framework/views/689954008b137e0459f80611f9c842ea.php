@@ -41,13 +41,13 @@
         <div class="bg-white rounded-2xl shadow-xl overflow-hidden payslip-content">
                 
                 
-                <div class="bg-gradient-to-r from-teal-600 to-teal-700 px-8 py-6 text-white">
-                    <div class="flex items-center justify-between">
+                <div class="bg-gradient-to-r from-teal-600 to-teal-700 px-4 py-5 text-white sm:px-6 lg:px-8">
+                    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                         <div>
                             <h1 class="text-2xl font-bold"><?php echo e(__('payroll.payslip')); ?></h1>
                             <p class="text-teal-100 mt-1"><?php echo e($payslip->payrollRun->period); ?></p>
                         </div>
-                        <div class="text-right">
+                        <div class="text-start md:text-right">
                             <p class="text-sm text-teal-100"><?php echo e(__('payroll.payslip_number')); ?></p>
                             <p class="text-lg font-bold"><?php echo e($payslip->payslip_number); ?></p>
                         </div>
@@ -55,7 +55,7 @@
                 </div>
 
                 
-                <div class="px-8 py-6 bg-gray-50 border-b border-gray-200">
+                <div class="border-b border-gray-200 bg-gray-50 px-4 py-5 sm:px-6 lg:px-8">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <p class="text-sm text-gray-600"><?php echo e(__('payroll.employee_name')); ?></p>
@@ -77,7 +77,7 @@
                 </div>
 
                 
-                <div class="px-8 py-6">
+                <div class="px-4 py-5 sm:px-6 lg:px-8">
                     
                     
                     <div class="mb-6">
@@ -177,11 +177,11 @@
                     </div>
 
                     
-                    <div class="bg-gradient-to-r from-teal-50 to-teal-100 rounded-xl p-6 border-2 border-teal-200">
-                        <div class="flex justify-between items-center">
+                    <div class="bg-gradient-to-r from-teal-50 to-teal-100 rounded-xl border-2 border-teal-200 p-5 sm:p-6">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <p class="text-teal-700 font-medium mb-1"><?php echo e(__('payroll.net_salary')); ?></p>
-                                <p class="text-4xl font-bold text-teal-900"><?php echo e(number_format($payslip->net_salary, 2)); ?></p>
+                                <p class="text-3xl font-bold text-teal-900 sm:text-4xl"><?php echo e(number_format($payslip->net_salary, 2)); ?></p>
                             </div>
                             <div class="bg-teal-600 text-white rounded-full p-4">
                                 <i class="fa-solid fa-money-bill-wave text-3xl"></i>
@@ -212,7 +212,7 @@
                 </div>
 
                 
-                <div class="px-8 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+                <div class="flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
                     <div class="text-sm text-gray-600">
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($payslip->sent_at): ?>
                             <i class="fa-solid fa-check-circle text-green-600 mr-1"></i>

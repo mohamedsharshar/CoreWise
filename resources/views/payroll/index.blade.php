@@ -3,170 +3,637 @@
 @section('title', __('payroll.my_salary'))
 @section('page_title', __('payroll.my_salary'))
 
+@push('styles')
+<style>
+    .payroll-shell {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .payroll-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 2rem;
+        padding: 1.25rem;
+        background:
+            radial-gradient(circle at top left, rgba(255, 255, 255, 0.18), transparent 26rem),
+            linear-gradient(135deg, #0a6270 0%, #0f8c9d 55%, #0c4f61 100%);
+        color: #fff;
+        box-shadow: 0 24px 60px rgba(10, 98, 112, 0.22);
+    }
+
+    .payroll-hero::after {
+        content: '';
+        position: absolute;
+        inset-inline-end: -4rem;
+        inset-block-end: -5rem;
+        width: 14rem;
+        height: 14rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        pointer-events: none;
+    }
+
+    .payroll-hero-grid,
+    .payroll-content-grid {
+        display: grid;
+        gap: 1.25rem;
+    }
+
+    .payroll-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .payroll-stats-grid,
+    .payroll-summary-grid,
+    .payroll-history-grid {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .payroll-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .payroll-summary-grid {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    }
+
+    .payroll-history-grid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .payroll-stat-card,
+    .payroll-panel,
+    .payroll-card,
+    .payroll-history-card,
+    .payroll-empty-state {
+        border-radius: 1.5rem;
+    }
+
+    .payroll-stat-card {
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+    }
+
+    .payroll-panel,
+    .payroll-card,
+    .payroll-history-card,
+    .payroll-empty-state {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    .payroll-panel {
+        padding: 1.25rem;
+        color: #0f172a;
+    }
+
+    .payroll-card {
+        padding: 1.25rem;
+    }
+
+    .payroll-history-card {
+        display: block;
+        padding: 1.1rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .payroll-history-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 22px 40px rgba(10, 98, 112, 0.14);
+        border-color: rgba(15, 140, 157, 0.3);
+    }
+
+    .payroll-line,
+    .payroll-kv {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.8rem 0;
+        flex-wrap: wrap;
+    }
+
+    .payroll-line + .payroll-line,
+    .payroll-kv + .payroll-kv {
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .payroll-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        border-radius: 1rem;
+        padding: 0.95rem 1rem;
+        margin-top: 1rem;
+    }
+
+    .payroll-total.is-positive {
+        background: linear-gradient(135deg, rgba(22, 163, 74, 0.08), rgba(34, 197, 94, 0.15));
+    }
+
+    .payroll-total.is-neutral {
+        background: linear-gradient(135deg, rgba(10, 98, 112, 0.08), rgba(15, 140, 157, 0.15));
+    }
+
+    .payroll-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .payroll-status.is-sent {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .payroll-status.is-viewed {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .payroll-status.is-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .payroll-empty-state {
+        padding: 2rem 1.25rem;
+        text-align: center;
+    }
+
+    .payroll-quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+    }
+
+    .payroll-quick-actions a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.8rem 1rem;
+        border-radius: 1rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .payroll-quick-actions .is-primary {
+        background: #ffffff;
+        color: #0a6270;
+    }
+
+    .payroll-quick-actions .is-secondary {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    @media (min-width: 768px) {
+        .payroll-hero {
+            padding: 1.75rem;
+        }
+
+        .payroll-card,
+        .payroll-panel {
+            padding: 1.5rem;
+        }
+
+        .payroll-history-card {
+            padding: 1.25rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .payroll-hero-grid {
+            grid-template-columns: minmax(0, 1.7fr) minmax(320px, 0.95fr);
+            align-items: stretch;
+        }
+
+        .payroll-content-grid {
+            grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.9fr);
+            align-items: start;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
-    <div class="space-y-6">
+    @php
+        $basicSalary = (float) ($displayData->basic_salary ?? 0);
+        $totalAllowances = (float) ($displayData->total_allowances ?? 0);
+        $totalDeductions = (float) ($displayData->total_deductions ?? 0);
+        $incomeTax = (float) ($displayData->income_tax ?? 0);
+        $socialInsurance = (float) ($displayData->social_insurance ?? 0);
+        $grossSalary = (float) ($displayData->gross_salary ?? ($basicSalary + $totalAllowances));
+        $netSalary = (float) ($displayData->net_salary ?? max($grossSalary - $incomeTax - $socialInsurance - $totalDeductions, 0));
+        $combinedDeductions = $totalDeductions + $incomeTax + $socialInsurance;
+        $currency = $salary?->currency ?? 'EGP';
+        $paymentMethodKey = $salary?->payment_method ? 'payroll.' . $salary->payment_method : null;
+        $paymentMethodLabel = $paymentMethodKey && \Illuminate\Support\Facades\Lang::has($paymentMethodKey)
+            ? __($paymentMethodKey)
+            : ($salary?->payment_method ? ucfirst(str_replace('_', ' ', $salary->payment_method)) : '--');
+        $latestPeriod = $latestPayslip?->payrollRun?->period ?? '--';
+        $latestPaymentDate = $latestPayslip?->payrollRun?->payment_date?->format('d M Y') ?? '--';
+        $effectiveDate = $salary?->effective_date?->format('d M Y') ?? '--';
+        $historyCount = $payslips->total();
+        $allowancesBreakdown = $latestPayslip?->allowances_breakdown ?? null;
+        $deductionsBreakdown = $latestPayslip?->deductions_breakdown ?? null;
+    @endphp
 
-            @if($displayData)
-                {{-- Current Salary Card --}}
-                <div style="background-color: #0A6270;" class="rounded-2xl shadow-xl p-8 mb-8 text-white">
-                    <div class="flex items-center justify-between mb-6">
-                        <div>
-                            <p class="text-white/80 text-sm font-medium">
-                                @if($latestPayslip)
-                                    {{ __('payroll.latest_payslip') }} - {{ $latestPayslip->payrollRun->period }}
-                                @else
-                                    {{ __('payroll.current_salary') }}
-                                @endif
+    <div class="payroll-shell">
+        <section class="payroll-hero">
+            <div class="payroll-hero-grid">
+                <div class="space-y-6">
+                    <div class="space-y-3">
+                        <span class="payroll-badge">
+                            <i class="fa-solid fa-wallet"></i>
+                            {{ $latestPayslip ? __('payroll.latest_payslip') : ($displayData ? __('payroll.current_salary') : __('payroll.my_salary')) }}
+                        </span>
+
+                        @if($displayData)
+                            <div class="flex flex-wrap items-end gap-3">
+                                <div>
+                                    <p class="text-sm font-medium text-white/75">{{ __('payroll.net_salary') }}</p>
+                                    <h2 class="text-3xl font-black sm:text-4xl lg:text-5xl">
+                                        {{ number_format($netSalary, 2) }}
+                                        <span class="text-lg font-semibold text-white/70 sm:text-xl">{{ $currency }}</span>
+                                    </h2>
+                                </div>
+                            </div>
+                            <p class="max-w-2xl text-sm text-white/75 sm:text-base">
+                                {{ $latestPayslip ? __('payroll.period') . ': ' . $latestPeriod : __('payroll.current_salary') }}
                             </p>
-                            <h2 class="text-4xl font-bold mt-2">{{ number_format($displayData->net_salary, 2) }} {{ $displayData->currency ?? 'EGP' }}</h2>
-                        </div>
-                        <div class="bg-white/20 backdrop-blur-sm rounded-full p-4">
-                            <i class="fa-solid fa-wallet text-4xl"></i>
-                        </div>
+                        @else
+                            <div class="space-y-2">
+                                <h2 class="text-3xl font-black sm:text-4xl">{{ __('payroll.no_salary') }}</h2>
+                                <p class="max-w-2xl text-sm text-white/75 sm:text-base">{{ __('payroll.no_payslips') }}</p>
+                            </div>
+                        @endif
                     </div>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-                            <p class="text-white/80 text-xs font-medium">{{ __('payroll.basic_salary') }}</p>
-                            <p class="text-2xl font-bold mt-1">{{ number_format($displayData->basic_salary, 2) }}</p>
-                        </div>
-                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-                            <p class="text-white/80 text-xs font-medium">{{ __('payroll.allowances') }}</p>
-                            <p class="text-2xl font-bold mt-1 text-green-300">+{{ number_format($displayData->total_allowances, 2) }}</p>
-                        </div>
-                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-                            <p class="text-white/80 text-xs font-medium">{{ __('payroll.deductions') }}</p>
-                            <p class="text-2xl font-bold mt-1 text-red-300">-{{ number_format(($displayData->total_deductions ?? 0) + ($displayData->income_tax ?? 0) + ($displayData->social_insurance ?? 0), 2) }}</p>
-                        </div>
-                    </div>
-                </div>
 
-                {{-- Salary Breakdown --}}
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                    {{-- Earnings --}}
-                    <div class="bg-white rounded-xl shadow-md p-6">
-                        <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center">
-                            <i class="fa-solid fa-arrow-trend-up text-green-600 mr-2"></i>
-                            {{ __('payroll.earnings') }}
-                        </h3>
-                        <div class="space-y-3">
-                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                                <span class="text-gray-600">{{ __('payroll.basic_salary') }}</span>
-                                <span class="font-semibold text-gray-900">{{ number_format($displayData->basic_salary, 2) }}</span>
-                            </div>
-                            @if($latestPayslip && isset($latestPayslip->allowances_breakdown))
-                                @php
-                                    $breakdown = is_array($latestPayslip->allowances_breakdown) 
-                                        ? $latestPayslip->allowances_breakdown 
-                                        : json_decode($latestPayslip->allowances_breakdown, true);
-                                @endphp
-                                @if(isset($breakdown['base_allowances']) && $breakdown['base_allowances'] > 0)
-                                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                                        <span class="text-gray-600 text-sm">{{ __('payroll.base_allowances') }}</span>
-                                        <span class="font-semibold text-green-600">{{ number_format($breakdown['base_allowances'], 2) }}</span>
-                                    </div>
-                                @endif
-                                @if(isset($breakdown['overtime']) && $breakdown['overtime'] > 0)
-                                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                                        <span class="text-gray-600 text-sm flex items-center">
-                                            <i class="fa-solid fa-clock text-amber-500 mr-1"></i>
-                                            {{ __('payroll.overtime') }}
-                                            @if(isset($latestPayslip->overtime_hours))
-                                                <span class="text-xs text-gray-400 mr-1">({{ $latestPayslip->overtime_hours }} {{ __('payroll.hours') }})</span>
-                                            @endif
-                                        </span>
-                                        <span class="font-semibold text-amber-600">{{ number_format($breakdown['overtime'], 2) }}</span>
-                                    </div>
-                                @endif
-                                @if(isset($breakdown['additional']) && $breakdown['additional'] > 0)
-                                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                                        <span class="text-gray-600 text-sm">{{ __('payroll.additional_income') }}</span>
-                                        <span class="font-semibold text-green-600">{{ number_format($breakdown['additional'], 2) }}</span>
-                                    </div>
-                                @endif
-                            @else
-                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                                    <span class="text-gray-600">{{ __('payroll.allowances') }}</span>
-                                    <span class="font-semibold text-green-600">{{ number_format($displayData->total_allowances, 2) }}</span>
-                                </div>
-                            @endif
-                            <div class="flex justify-between items-center py-3 bg-green-50 rounded-lg px-3">
-                                <span class="font-bold text-gray-900">{{ __('payroll.gross_salary') }}</span>
-                                <span class="font-bold text-green-600 text-lg">{{ number_format($displayData->gross_salary ?? ($displayData->basic_salary + $displayData->total_allowances), 2) }}</span>
-                            </div>
+                    <div class="payroll-stats-grid">
+                        <div class="payroll-stat-card">
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white/65">{{ __('payroll.basic_salary') }}</p>
+                            <p class="mt-2 text-xl font-bold sm:text-2xl">{{ number_format($basicSalary, 2) }}</p>
+                        </div>
+                        <div class="payroll-stat-card">
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white/65">{{ __('payroll.gross_salary') }}</p>
+                            <p class="mt-2 text-xl font-bold sm:text-2xl">{{ number_format($grossSalary, 2) }}</p>
+                        </div>
+                        <div class="payroll-stat-card">
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white/65">{{ __('payroll.salary_history') }}</p>
+                            <p class="mt-2 text-xl font-bold sm:text-2xl">{{ $historyCount }}</p>
+                        </div>
+                        <div class="payroll-stat-card">
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white/65">{{ __('payroll.payment_method') }}</p>
+                            <p class="mt-2 text-base font-bold sm:text-lg">{{ $paymentMethodLabel }}</p>
                         </div>
                     </div>
 
-                    {{-- Deductions --}}
-                    <div class="bg-white rounded-xl shadow-md p-6">
-                        <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center">
-                            <i class="fa-solid fa-arrow-trend-down text-red-600 mr-2"></i>
-                            {{ __('payroll.taxes_and_deductions') }}
-                        </h3>
-                        <div class="space-y-3">
-                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                                <span class="text-gray-600">{{ __('payroll.income_tax') }}</span>
-                                <span class="font-semibold text-red-600">{{ number_format($displayData->income_tax ?? 0, 2) }}</span>
-                            </div>
-                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                                <span class="text-gray-600">{{ __('payroll.social_insurance') }}</span>
-                                <span class="font-semibold text-red-600">{{ number_format($displayData->social_insurance ?? 0, 2) }}</span>
-                            </div>
-                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
-                                <span class="text-gray-600">{{ __('payroll.deductions') }}</span>
-                                <span class="font-semibold text-red-600">{{ number_format($displayData->total_deductions ?? 0, 2) }}</span>
-                            </div>
-                            <div class="flex justify-between items-center py-3 rounded-lg px-3" style="background-color: rgba(10, 98, 112, 0.1);">
-                                <span class="font-bold text-gray-900">{{ __('payroll.net_salary') }}</span>
-                                <span class="font-bold text-lg" style="color: #0A6270;">{{ number_format($displayData->net_salary, 2) }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            {{-- Salary History --}}
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
-                    <i class="fa-solid fa-clock-rotate-left text-teal-600 mr-2"></i>
-                    {{ __('payroll.salary_history') }}
-                </h3>
-
-                @if($payslips->count() > 0)
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        @foreach($payslips as $payslip)
-                            <a href="{{ route('payroll.payslip', $payslip->id) }}" class="block bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-5 hover:shadow-lg transition-all duration-200 border-2 border-transparent hover:border-teal-500">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="text-sm font-medium text-gray-600">{{ $payslip->payrollRun->period }}</span>
-                                    @if($payslip->status === 'sent')
-                                        <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">
-                                            {{ __('payroll.sent') }}
-                                        </span>
-                                    @endif
-                                </div>
-                                <div class="mb-3">
-                                    <p class="text-2xl font-bold text-gray-900">{{ number_format($payslip->net_salary, 2) }}</p>
-                                    <p class="text-xs text-gray-500 mt-1">{{ $payslip->payslip_number }}</p>
-                                </div>
-                                <div class="flex items-center justify-between text-xs text-gray-600">
-                                    <span><i class="fa-solid fa-calendar mr-1"></i> {{ $payslip->created_at->format('d M Y') }}</span>
-                                    <span class="text-teal-600 font-medium">{{ __('payroll.view_payslip') }} <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                                </div>
+                    @if($latestPayslip)
+                        <div class="payroll-quick-actions">
+                            <a href="{{ route('payroll.payslip', $latestPayslip->id) }}" class="is-primary">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                                {{ __('payroll.view_payslip') }}
                             </a>
-                        @endforeach
+                            <a href="{{ route('payroll.payslip', $latestPayslip->id) }}" class="is-secondary">
+                                <i class="fa-solid fa-download"></i>
+                                {{ __('payroll.download_pdf') }}
+                            </a>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="payroll-panel">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">{{ __('payroll.my_salary') }}</p>
+                            <h3 class="text-2xl font-black text-slate-900">{{ $latestPayslip ? __('payroll.latest_payslip') : __('payroll.current_salary') }}</h3>
+                        </div>
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+                            <i class="fa-solid fa-money-bill-wave text-2xl"></i>
+                        </div>
                     </div>
 
-                    {{-- Pagination --}}
                     <div class="mt-6">
-                        {{ $payslips->links() }}
+                        <div class="payroll-kv">
+                            <span class="text-sm text-slate-500">{{ __('payroll.period') }}</span>
+                            <span class="font-semibold text-slate-900">{{ $latestPeriod }}</span>
+                        </div>
+                        <div class="payroll-kv">
+                            <span class="text-sm text-slate-500">{{ __('payroll.payment_date') }}</span>
+                            <span class="font-semibold text-slate-900">{{ $latestPaymentDate }}</span>
+                        </div>
+                        <div class="payroll-kv">
+                            <span class="text-sm text-slate-500">{{ __('payroll.payment_method') }}</span>
+                            <span class="font-semibold text-slate-900">{{ $paymentMethodLabel }}</span>
+                        </div>
+                        <div class="payroll-kv">
+                            <span class="text-sm text-slate-500">{{ __('payroll.effective_date') }}</span>
+                            <span class="font-semibold text-slate-900">{{ $effectiveDate }}</span>
+                        </div>
                     </div>
-                @else
-                    <div class="text-center py-12">
-                        <i class="fa-solid fa-file-invoice-dollar text-6xl text-gray-300 mb-4"></i>
-                        <p class="text-gray-500 text-lg">{{ __('payroll.no_payslips') }}</p>
+
+                    @if($latestPayslip)
+                        @php
+                            $statusLabel = match ($latestPayslip->status) {
+                                'sent' => __('payroll.sent'),
+                                'viewed' => __('payroll.viewed'),
+                                default => __('payroll.pending'),
+                            };
+                            $statusClass = match ($latestPayslip->status) {
+                                'sent' => 'is-sent',
+                                'viewed' => 'is-viewed',
+                                default => 'is-pending',
+                            };
+                        @endphp
+                        <div class="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+                            <span class="text-sm font-medium text-slate-500">{{ __('payroll.status') }}</span>
+                            <span class="payroll-status {{ $statusClass }}">{{ $statusLabel }}</span>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </section>
+
+        @if($displayData)
+            <div class="payroll-content-grid">
+                <section class="payroll-card">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">{{ __('payroll.salary_breakdown') }}</p>
+                            <h3 class="text-2xl font-black text-slate-900">{{ __('payroll.my_salary') }}</h3>
+                        </div>
+                        <div class="payroll-summary-grid w-full lg:w-auto lg:min-w-[320px]">
+                            <div class="rounded-2xl bg-slate-50 px-4 py-3">
+                                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{{ __('payroll.allowances') }}</p>
+                                <p class="mt-1 text-lg font-bold text-emerald-600">+{{ number_format($totalAllowances, 2) }}</p>
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 px-4 py-3">
+                                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{{ __('payroll.deductions') }}</p>
+                                <p class="mt-1 text-lg font-bold text-rose-600">-{{ number_format($combinedDeductions, 2) }}</p>
+                            </div>
+                        </div>
                     </div>
-                @endif
+
+                    <div class="mt-6 grid gap-6 xl:grid-cols-2">
+                        <div class="rounded-3xl border border-emerald-100 bg-emerald-50/50 p-5">
+                            <h4 class="flex items-center gap-2 text-lg font-bold text-slate-900">
+                                <i class="fa-solid fa-arrow-trend-up text-emerald-600"></i>
+                                {{ __('payroll.earnings') }}
+                            </h4>
+
+                            <div class="mt-4">
+                                <div class="payroll-line">
+                                    <span class="text-slate-600">{{ __('payroll.basic_salary') }}</span>
+                                    <span class="font-semibold text-slate-900">{{ number_format($basicSalary, 2) }}</span>
+                                </div>
+
+                                @if($latestPayslip && $allowancesBreakdown)
+                                    @if(($allowancesBreakdown['base_allowances'] ?? 0) > 0)
+                                        <div class="payroll-line">
+                                            <span class="text-slate-600">{{ __('payroll.base_allowances') }}</span>
+                                            <span class="font-semibold text-emerald-600">{{ number_format((float) $allowancesBreakdown['base_allowances'], 2) }}</span>
+                                        </div>
+                                    @endif
+
+                                    @if(($allowancesBreakdown['overtime'] ?? 0) > 0)
+                                        <div class="payroll-line">
+                                            <span class="text-slate-600">
+                                                {{ __('payroll.overtime') }}
+                                                @if($latestPayslip->overtime_hours)
+                                                    <span class="text-xs text-slate-400">({{ $latestPayslip->overtime_hours }} {{ __('payroll.hours') }})</span>
+                                                @endif
+                                            </span>
+                                            <span class="font-semibold text-amber-600">{{ number_format((float) $allowancesBreakdown['overtime'], 2) }}</span>
+                                        </div>
+                                    @endif
+
+                                    @if(($allowancesBreakdown['additional'] ?? 0) > 0)
+                                        <div class="payroll-line">
+                                            <span class="text-slate-600">{{ __('payroll.additional_income') }}</span>
+                                            <span class="font-semibold text-emerald-600">{{ number_format((float) $allowancesBreakdown['additional'], 2) }}</span>
+                                        </div>
+                                    @endif
+                                @else
+                                    <div class="payroll-line">
+                                        <span class="text-slate-600">{{ __('payroll.allowances') }}</span>
+                                        <span class="font-semibold text-emerald-600">{{ number_format($totalAllowances, 2) }}</span>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="payroll-total is-positive">
+                                <span class="font-bold text-slate-900">{{ __('payroll.gross_salary') }}</span>
+                                <span class="text-lg font-black text-emerald-700">{{ number_format($grossSalary, 2) }}</span>
+                            </div>
+                        </div>
+
+                        <div class="rounded-3xl border border-rose-100 bg-rose-50/50 p-5">
+                            <h4 class="flex items-center gap-2 text-lg font-bold text-slate-900">
+                                <i class="fa-solid fa-arrow-trend-down text-rose-600"></i>
+                                {{ __('payroll.taxes_and_deductions') }}
+                            </h4>
+
+                            <div class="mt-4">
+                                <div class="payroll-line">
+                                    <span class="text-slate-600">{{ __('payroll.income_tax') }}</span>
+                                    <span class="font-semibold text-rose-600">{{ number_format($incomeTax, 2) }}</span>
+                                </div>
+                                <div class="payroll-line">
+                                    <span class="text-slate-600">{{ __('payroll.social_insurance') }}</span>
+                                    <span class="font-semibold text-rose-600">{{ number_format($socialInsurance, 2) }}</span>
+                                </div>
+
+                                @if($latestPayslip && $deductionsBreakdown)
+                                    @if(($deductionsBreakdown['base_deductions'] ?? 0) > 0)
+                                        <div class="payroll-line">
+                                            <span class="text-slate-600">{{ __('payroll.base_deductions') }}</span>
+                                            <span class="font-semibold text-rose-600">{{ number_format((float) $deductionsBreakdown['base_deductions'], 2) }}</span>
+                                        </div>
+                                    @endif
+
+                                    @if(($deductionsBreakdown['late'] ?? 0) > 0)
+                                        <div class="payroll-line">
+                                            <span class="text-slate-600">{{ __('payroll.late_deduction') }}</span>
+                                            <span class="font-semibold text-amber-600">{{ number_format((float) $deductionsBreakdown['late'], 2) }}</span>
+                                        </div>
+                                    @endif
+
+                                    @if(($deductionsBreakdown['absent'] ?? 0) > 0)
+                                        <div class="payroll-line">
+                                            <span class="text-slate-600">{{ __('payroll.absent_deduction') }}</span>
+                                            <span class="font-semibold text-rose-600">{{ number_format((float) $deductionsBreakdown['absent'], 2) }}</span>
+                                        </div>
+                                    @endif
+
+                                    @if(($deductionsBreakdown['additional'] ?? 0) > 0)
+                                        <div class="payroll-line">
+                                            <span class="text-slate-600">{{ __('payroll.additional') }}</span>
+                                            <span class="font-semibold text-rose-600">{{ number_format((float) $deductionsBreakdown['additional'], 2) }}</span>
+                                        </div>
+                                    @endif
+                                @else
+                                    <div class="payroll-line">
+                                        <span class="text-slate-600">{{ __('payroll.deductions') }}</span>
+                                        <span class="font-semibold text-rose-600">{{ number_format($totalDeductions, 2) }}</span>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="payroll-total is-neutral">
+                                <span class="font-bold text-slate-900">{{ __('payroll.net_salary') }}</span>
+                                <span class="text-lg font-black text-teal-700">{{ number_format($netSalary, 2) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="space-y-6">
+                    <section class="payroll-card">
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+                                <i class="fa-solid fa-chart-pie text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-500">{{ __('payroll.salary_history') }}</p>
+                                <h3 class="text-xl font-black text-slate-900">{{ __('payroll.my_salary') }}</h3>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 space-y-4">
+                            <div class="rounded-2xl bg-slate-50 p-4">
+                                <p class="text-sm text-slate-500">{{ __('payroll.net_salary') }}</p>
+                                <p class="mt-1 text-2xl font-black text-slate-900">{{ number_format($netSalary, 2) }}</p>
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 p-4">
+                                <p class="text-sm text-slate-500">{{ __('payroll.salary_history') }}</p>
+                                <p class="mt-1 text-2xl font-black text-slate-900">{{ $historyCount }}</p>
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 p-4">
+                                <p class="text-sm text-slate-500">{{ __('payroll.period') }}</p>
+                                <p class="mt-1 text-lg font-bold text-slate-900">{{ $latestPeriod }}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    @if($latestPayslip)
+                        <section class="payroll-card">
+                            <h3 class="text-lg font-black text-slate-900">{{ __('payroll.payslip') }}</h3>
+                            <div class="mt-5 grid grid-cols-2 gap-3">
+                                <div class="rounded-2xl bg-blue-50 p-4 text-center">
+                                    <p class="text-sm font-medium text-blue-700">{{ __('payroll.working_days') }}</p>
+                                    <p class="mt-2 text-2xl font-black text-blue-900">{{ $latestPayslip->working_days }}</p>
+                                </div>
+                                <div class="rounded-2xl bg-red-50 p-4 text-center">
+                                    <p class="text-sm font-medium text-red-700">{{ __('payroll.absent_days') }}</p>
+                                    <p class="mt-2 text-2xl font-black text-red-900">{{ $latestPayslip->absent_days }}</p>
+                                </div>
+                                <div class="rounded-2xl bg-amber-50 p-4 text-center">
+                                    <p class="text-sm font-medium text-amber-700">{{ __('payroll.late_days') }}</p>
+                                    <p class="mt-2 text-2xl font-black text-amber-900">{{ $latestPayslip->late_days }}</p>
+                                </div>
+                                <div class="rounded-2xl bg-emerald-50 p-4 text-center">
+                                    <p class="text-sm font-medium text-emerald-700">{{ __('payroll.overtime_hours') }}</p>
+                                    <p class="mt-2 text-2xl font-black text-emerald-900">{{ $latestPayslip->overtime_hours }}</p>
+                                </div>
+                            </div>
+                        </section>
+                    @endif
+                </aside>
+            </div>
+        @endif
+
+        <section class="payroll-card">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">{{ __('payroll.salary_history') }}</p>
+                    <h3 class="text-2xl font-black text-slate-900">{{ __('payroll.salary_history') }}</h3>
+                </div>
+                <div class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-600">
+                    {{ $historyCount }} {{ __('payroll.results') }}
+                </div>
             </div>
 
-        </div>
+            @if($payslips->count() > 0)
+                <div class="mt-6 payroll-history-grid">
+                    @foreach($payslips as $payslip)
+                        @php
+                            $statusLabel = match ($payslip->status) {
+                                'sent' => __('payroll.sent'),
+                                'viewed' => __('payroll.viewed'),
+                                default => __('payroll.pending'),
+                            };
+                            $statusClass = match ($payslip->status) {
+                                'sent' => 'is-sent',
+                                'viewed' => 'is-viewed',
+                                default => 'is-pending',
+                            };
+                        @endphp
+
+                        <a href="{{ route('payroll.payslip', $payslip->id) }}" class="payroll-history-card">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{{ $payslip->payrollRun->period }}</p>
+                                    <h4 class="mt-2 text-2xl font-black text-slate-900">{{ number_format((float) $payslip->net_salary, 2) }}</h4>
+                                </div>
+                                <span class="payroll-status {{ $statusClass }}">{{ $statusLabel }}</span>
+                            </div>
+
+                            <div class="mt-5 space-y-3 text-sm text-slate-600">
+                                <div class="flex items-center justify-between gap-3">
+                                    <span>{{ __('payroll.gross_salary') }}</span>
+                                    <span class="font-semibold text-slate-900">{{ number_format((float) $payslip->gross_salary, 2) }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <span>{{ __('payroll.deductions') }}</span>
+                                    <span class="font-semibold text-rose-600">
+                                        {{ number_format((float) (($payslip->total_deductions ?? 0) + ($payslip->income_tax ?? 0) + ($payslip->social_insurance ?? 0)), 2) }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 flex items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm">
+                                <span class="text-slate-500">{{ $payslip->created_at->format('d M Y') }}</span>
+                                <span class="font-semibold text-teal-700">
+                                    {{ __('payroll.view_payslip') }}
+                                    <i class="fa-solid fa-arrow-left mr-2"></i>
+                                </span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+
+                <div class="mt-6">
+                    {{ $payslips->links() }}
+                </div>
+            @else
+                <div class="mt-6 payroll-empty-state">
+                    <i class="fa-solid fa-file-invoice-dollar mb-4 text-5xl text-slate-300"></i>
+                    <p class="text-lg font-bold text-slate-700">{{ __('payroll.no_payslips') }}</p>
+                    <p class="mt-2 text-sm text-slate-500">{{ $displayData ? __('payroll.current_salary') : __('payroll.no_salary') }}</p>
+                </div>
+            @endif
+        </section>
+    </div>
 @endsection
