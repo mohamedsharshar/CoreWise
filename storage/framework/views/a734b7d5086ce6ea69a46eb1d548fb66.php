@@ -252,6 +252,7 @@
             </div>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
+
     </div>
     
     
@@ -268,7 +269,7 @@
             </div>
         </div>
 
-        <div class="md:hidden p-4 space-y-3">
+        <div class="ocr-history-mobile md:hidden p-4 space-y-3">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $history; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div class="flex items-start justify-between gap-3">
@@ -326,7 +327,7 @@
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
 
-        <div class="hidden md:block overflow-x-auto">
+        <div class="ocr-history-desktop ocr-history-table-wrap hidden md:block overflow-x-auto">
             <table class="w-full text-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?>">
                 <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-bold">
                     <tr>
@@ -405,6 +406,7 @@
                 </div>
             </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        </div>
     </div>
     
     
@@ -573,6 +575,14 @@
         justify-content: flex-end;
     }
 
+    .ocr-history-mobile {
+        display: block;
+    }
+
+    .ocr-history-desktop {
+        display: none;
+    }
+
     .upload-area {
         border: 2px dashed #cbd5e1;
         transition: all 0.3s ease;
@@ -631,6 +641,14 @@
     }
 
     @media (min-width: 1024px) {
+        .ocr-history-mobile {
+            display: none !important;
+        }
+
+        .ocr-history-desktop {
+            display: block !important;
+        }
+
         .ocr-overview-card {
             grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.9fr);
             align-items: end;
@@ -647,6 +665,7 @@
             justify-content: space-between;
         }
     }
+
 </style>
 <?php $__env->stopPush(); ?>
 

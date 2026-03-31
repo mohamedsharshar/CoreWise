@@ -242,6 +242,7 @@
             </div>
             @endif
         </div>
+
     </div>
     
     {{-- 3. History Section (Full Width Bottom) --}}
@@ -257,7 +258,7 @@
             </div>
         </div>
 
-        <div class="md:hidden p-4 space-y-3">
+        <div class="ocr-history-mobile md:hidden p-4 space-y-3">
             @forelse($history as $item)
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div class="flex items-start justify-between gap-3">
@@ -312,7 +313,7 @@
             @endforelse
         </div>
 
-        <div class="hidden md:block overflow-x-auto">
+        <div class="ocr-history-desktop ocr-history-table-wrap hidden md:block overflow-x-auto">
             <table class="w-full text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
                 <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-bold">
                     <tr>
@@ -389,6 +390,7 @@
                 </div>
             </div>
         @endif
+        </div>
     </div>
     
     {{-- Delete Confirmation Modal --}}
@@ -555,6 +557,14 @@
         justify-content: flex-end;
     }
 
+    .ocr-history-mobile {
+        display: block;
+    }
+
+    .ocr-history-desktop {
+        display: none;
+    }
+
     .upload-area {
         border: 2px dashed #cbd5e1;
         transition: all 0.3s ease;
@@ -613,6 +623,14 @@
     }
 
     @media (min-width: 1024px) {
+        .ocr-history-mobile {
+            display: none !important;
+        }
+
+        .ocr-history-desktop {
+            display: block !important;
+        }
+
         .ocr-overview-card {
             grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.9fr);
             align-items: end;
@@ -629,6 +647,7 @@
             justify-content: space-between;
         }
     }
+
 </style>
 @endpush
 
