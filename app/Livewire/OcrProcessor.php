@@ -2,12 +2,11 @@
 
 namespace App\Livewire;
 
+use App\Models\OcrHistory;
+use Illuminate\Support\Facades\Http;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use App\Models\OcrHistory;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 
 class OcrProcessor extends Component
 {
@@ -18,22 +17,22 @@ class OcrProcessor extends Component
     public $isProcessing = false;
     public $showResults = false;
     public $deleteModalId = null;
-    public $activeTab = 'images'; // 'images' or 'pdf'
+    public $activeTab = 'images';
 
     protected $listeners = ['fileUploaded' => 'handleFileUpload'];
 
     public function updatedFiles()
     {
-        $acceptedTypes = $this->activeTab === 'pdf' 
+        $acceptedTypes = $this->activeTab === 'pdf'
             ? 'file|max:20480|mimes:pdf'
             : 'file|max:20480|mimes:jpg,jpeg,png,gif,bmp,tiff';
-            
+
         try {
             $this->validate([
                 'files.*' => $acceptedTypes,
             ]);
         } catch (\Exception $e) {
-            $this->dispatch('showToast', message: 'خطأ في نوع الملف: ' . $e->getMessage(), type: 'error');
+            $this->dispatch('showToast', message: 'Invalid file type: ' . $e->getMessage(), type: 'error');
             $this->reset('files');
         }
     }
@@ -57,27 +56,30 @@ class OcrProcessor extends Component
 
         try {
             $allText = [];
-            
-            // Select API based on active tab
-            $apiUrl = $this->activeTab === 'pdf' 
+
+            $apiUrl = $this->activeTab === 'pdf'
                 ? 'https://sharshar1-ocr.hf.space/ocr-pdf'
                 : 'https://sharshar1-ocr.hf.space/ocr';
 
             \Log::info('Processing files', [
                 'count' => count($this->files),
                 'api' => $apiUrl,
-                'tab' => $this->activeTab
+                'tab' => $this->activeTab,
             ]);
 
             foreach ($this->files as $index => $file) {
+                if (!$file) {
+                    continue;
+                }
+
                 \Log::info('Processing file ' . ($index + 1), [
                     'name' => $file->getClientOriginalName(),
                     'size' => $file->getSize(),
-                    'mime' => $file->getMimeType()
+                    'mime' => $file->getMimeType(),
                 ]);
 
                 try {
-                    $response = Http::timeout(120)
+                    $response = Http::timeout(180)
                         ->attach(
                             'file',
                             file_get_contents($file->getRealPath()),
@@ -88,13 +90,12 @@ class OcrProcessor extends Component
                     \Log::info('API Response', [
                         'status' => $response->status(),
                         'body' => $response->body(),
-                        'headers' => $response->headers()
+                        'headers' => $response->headers(),
                     ]);
 
                     if ($response->successful()) {
                         $result = $response->json();
-                        
-                        // Try different possible response formats
+
                         $text = '';
                         if (isset($result['text'])) {
                             $text = $result['text'];
@@ -107,55 +108,79 @@ class OcrProcessor extends Component
                         } elseif (is_string($result)) {
                             $text = $result;
                         }
-                        
-                        // Clean and validate text
+
                         $text = trim($text);
-                        
-                        if (!empty($text) && strlen($text) > 0) {
+
+                        if ($text !== '') {
                             $allText[] = $text;
                             \Log::info('Text extracted successfully', [
                                 'length' => strlen($text),
-                                'preview' => substr($text, 0, 100)
+                                'preview' => substr($text, 0, 100),
                             ]);
                         } else {
                             \Log::warning('Empty text extracted from file', [
                                 'file' => $file->getClientOriginalName(),
-                                'response' => $result
+                                'response' => $result,
                             ]);
                         }
                     } else {
-                        \Log::error('API request failed', [
-                            'status' => $response->status(),
-                            'body' => $response->body()
-                        ]);
-                        throw new \Exception('فشل في معالجة الملف: ' . $file->getClientOriginalName());
+                        throw new \Exception($this->formatApiError($response, $file->getClientOriginalName()));
                     }
                 } catch (\Exception $e) {
                     \Log::error('Error processing file', [
                         'file' => $file->getClientOriginalName(),
-                        'error' => $e->getMessage()
+                        'error' => $e->getMessage(),
                     ]);
                     throw $e;
                 }
             }
 
             if (empty($allText)) {
-                throw new \Exception('لم يتم استخراج أي نص من الملفات. تأكد من أن الصورة تحتوي على نص واضح.');
+                throw new \Exception('No text was extracted from the uploaded files.');
             }
 
             $this->extractedText = implode("\n\n---\n\n", $allText);
             $this->showResults = true;
             $this->isProcessing = false;
             $this->dispatch('showToast', message: __('ocr.text_extracted_success'), type: 'success');
-
         } catch (\Exception $e) {
             \Log::error('OCR Processing Error', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
             $this->isProcessing = false;
             $this->dispatch('showToast', message: __('ocr.error_processing') . ': ' . $e->getMessage(), type: 'error');
         }
+    }
+
+    private function formatApiError($response, string $filename): string
+    {
+        $responseData = $response->json();
+        $detail = $responseData['detail'] ?? null;
+
+        \Log::error('API request failed', [
+            'status' => $response->status(),
+            'body' => $response->body(),
+            'parsed' => $responseData,
+        ]);
+
+        if (is_array($detail)) {
+            $parts = array_filter([
+                $detail['message'] ?? null,
+                $detail['error'] ?? null,
+                isset($detail['versions']) ? 'versions=' . json_encode($detail['versions']) : null,
+            ]);
+
+            if (!empty($parts)) {
+                return 'OCR API error: ' . implode(' | ', $parts);
+            }
+        }
+
+        if (is_string($detail) && $detail !== '') {
+            return 'OCR API error: ' . $detail;
+        }
+
+        return 'Failed to process file: ' . $filename;
     }
 
     public function saveToHistory()
@@ -229,7 +254,7 @@ class OcrProcessor extends Component
             ->paginate(10);
 
         return view('livewire.ocr-processor', [
-            'history' => $history
+            'history' => $history,
         ]);
     }
 }
