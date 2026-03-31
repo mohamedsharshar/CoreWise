@@ -9,6 +9,7 @@ let accessUsers = [];
 let deleteTarget = { type: null, id: null };
 let isFullscreen = false;
 let contextMenuState = { scope: "grid", type: null, id: null };
+let loadItemDetailsRequestId = 0;
 
 // Monaco Editor instances
 let createEditor = null;
@@ -1388,9 +1389,16 @@ function selectItem(type, id) {
 }
 
 async function loadItemDetails(type, id) {
+    const requestId = ++loadItemDetailsRequestId;
     const sidebarDefault = document.getElementById("sidebar-default");
     const sidebarFolder = document.getElementById("sidebar-folder");
     const sidebarDocument = document.getElementById("sidebar-document");
+    const detailsPanel = document.getElementById("file-details-panel");
+
+    if (detailsPanel && window.innerWidth < 1024) {
+        detailsPanel.classList.remove("hidden");
+        detailsPanel.classList.add("block");
+    }
 
     // Hide all sidebars first
     if (sidebarDefault) sidebarDefault.classList.add("hidden");
@@ -1406,6 +1414,10 @@ async function loadItemDetails(type, id) {
 
             const data = await detailsRes.json();
             const accessData = await accessRes.json();
+
+            if (requestId !== loadItemDetailsRequestId || selectedItem.type !== type || selectedItem.id !== id) {
+                return;
+            }
 
             if (data.success) {
                 const f = data.folder;
@@ -1484,6 +1496,10 @@ async function loadItemDetails(type, id) {
 
             const data = await detailsRes.json();
             const accessData = await accessRes.json();
+
+            if (requestId !== loadItemDetailsRequestId || selectedItem.type !== type || selectedItem.id !== id) {
+                return;
+            }
 
             if (data.success) {
                 const d = data.document;

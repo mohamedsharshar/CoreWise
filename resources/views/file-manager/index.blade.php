@@ -241,21 +241,156 @@
     #md-preview a:hover {
         color: #1d4ed8;
     }
+    .file-manager-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .file-manager-layout-ltr {}
+
+    .file-manager-layout-rtl {}
+
+    .file-manager-main {
+        min-width: 0;
+    }
+
+    .file-manager-details-panel {
+        width: 100%;
+    }
+
+    .file-manager-hero {
+        padding: 1rem;
+        border-radius: 1.5rem;
+    }
+
+    .file-manager-toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .file-manager-breadcrumbs {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        padding-bottom: 0.25rem;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .file-manager-breadcrumbs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .file-manager-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        width: 100%;
+    }
+
+    .file-manager-action {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .file-manager-sort-button {
+        width: 100%;
+    }
+
+    .file-manager-sort {
+        grid-column: 1 / -1;
+    }
+
+    .file-manager-card-title {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    @media (min-width: 640px) {
+        .file-manager-layout {
+            gap: 1.5rem;
+        }
+
+        .file-manager-hero {
+            padding: 1.5rem;
+        }
+
+        .file-manager-actions {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .file-manager-sort {
+            grid-column: auto;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .file-manager-layout.file-manager-layout-ltr {
+            flex-direction: row;
+        }
+
+        .file-manager-layout.file-manager-layout-rtl {
+            flex-direction: row-reverse;
+        }
+
+        .file-manager-main {
+            flex: 1 1 auto;
+        }
+
+        .file-manager-details-panel {
+            width: 18rem;
+            flex: 0 0 18rem;
+        }
+
+        .file-manager-hero {
+            padding: 2rem;
+        }
+
+        .file-manager-toolbar {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .file-manager-breadcrumbs {
+            padding-bottom: 0;
+        }
+
+        .file-manager-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            width: auto;
+        }
+
+        .file-manager-action,
+        .file-manager-sort-button {
+            width: auto;
+        }
+    }
 </style>
 @endpush
 
 @section('content')
-<div class="flex gap-6 {{ app()->getLocale() == 'ar' ? 'flex-row-reverse' : 'flex-row' }}">
+<div class="file-manager-layout {{ app()->getLocale() == 'ar' ? 'file-manager-layout-rtl' : 'file-manager-layout-ltr' }}">
     {{-- Main Content --}}
-    <div class="flex-1">
+    <div class="file-manager-main">
         {{-- Header with gradient --}}
-        <div class="bg-gradient-to-r from-teal-50 via-purple-50 to-pink-50 rounded-3xl p-8 mb-6">
-            <h1 class="text-3xl font-bold text-[#00838f] mb-6">{{ __('dashboard.file_manager') }}</h1>
+        <div class="file-manager-hero bg-gradient-to-r from-teal-50 via-purple-50 to-pink-50 mb-6">
+            <h1 class="mb-6 text-2xl sm:text-3xl font-bold text-[#00838f]">{{ __('dashboard.file_manager') }}</h1>
 
             {{-- Actions Bar --}}
-            <div class="flex items-center justify-between">
+            <div class="file-manager-toolbar">
                 {{-- Breadcrumb with Drop Zone --}}
-                <div class="flex items-center gap-2 text-[#00838f] font-semibold">
+                <div class="file-manager-breadcrumbs text-[#00838f] font-semibold">
                     <a href="{{ route('dashboard.file-manager') }}"
                         class="hover:underline px-3 py-2 rounded-lg transition drop-zone-breadcrumb"
                         data-folder-id=""
@@ -285,25 +420,25 @@
                 </div>
 
                 {{-- Right Actions --}}
-                <div class="flex items-center gap-3">
-                    <button onclick="openBulkAccessModal()" class="px-5 py-2.5 bg-white border-2 border-indigo-500 text-gray-900 rounded-xl hover:bg-indigo-50 transition font-semibold text-sm">
+                <div class="file-manager-actions">
+                    <button onclick="openBulkAccessModal()" class="file-manager-action px-4 lg:px-5 py-2.5 bg-white border-2 border-indigo-500 text-gray-900 rounded-xl hover:bg-indigo-50 transition font-semibold text-sm inline-flex items-center justify-center">
                         <i class="fa-solid fa-users {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.manage_access') }}
                     </button>
-                    <button onclick="openCreateFileModal()" class="px-5 py-2.5 bg-white border-2 border-purple-500 text-purple-500 rounded-xl hover:bg-purple-500 hover:text-white transition font-semibold text-sm">
+                    <button onclick="openCreateFileModal()" class="file-manager-action px-4 lg:px-5 py-2.5 bg-white border-2 border-purple-500 text-purple-500 rounded-xl hover:bg-purple-500 hover:text-white transition font-semibold text-sm inline-flex items-center justify-center">
                         <i class="fa-solid fa-file-circle-plus {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.create_file') }}
                     </button>
-                    <button onclick="openUploadModal()" class="px-5 py-2.5 bg-white border-2 border-[#00838f] text-[#00838f] rounded-xl hover:bg-[#00838f] hover:text-white transition font-semibold text-sm">
+                    <button onclick="openUploadModal()" class="file-manager-action px-4 lg:px-5 py-2.5 bg-white border-2 border-[#00838f] text-[#00838f] rounded-xl hover:bg-[#00838f] hover:text-white transition font-semibold text-sm inline-flex items-center justify-center">
                         <i class="fa-solid fa-upload {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.upload_file') }}
                     </button>
-                    <button onclick="openCreateFolderModal()" class="px-5 py-2.5 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm shadow-sm">
+                    <button onclick="openCreateFolderModal()" class="file-manager-action px-4 lg:px-5 py-2.5 bg-[#00838f] text-white rounded-xl hover:bg-[#006064] transition font-semibold text-sm shadow-sm inline-flex items-center justify-center">
                         <i class="fa-solid fa-folder-plus {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                         {{ __('documents.create_folder') }}
                     </button>
-                    <div class="relative" id="sort-dropdown-container">
-                        <button onclick="toggleSortDropdown(event)" class="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:border-gray-300 transition">
+                    <div class="file-manager-sort relative" id="sort-dropdown-container">
+                        <button onclick="toggleSortDropdown(event)" class="file-manager-sort-button flex items-center justify-between gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:border-gray-300 transition">
                             <span id="current-sort-text">
                                 @if(($sort ?? 'newest') == 'newest')
                                 {{ __('documents.newest_first') }}
@@ -338,7 +473,7 @@
         </div>
 
         {{-- Folders Grid --}}
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 min-h-[400px]"
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 min-h-[180px] sm:min-h-[260px] lg:min-h-[400px]"
             id="items-grid"
             oncontextmenu="showGridContextMenu(event)"
             ondragover="handleGridDragOver(event)"
@@ -364,7 +499,7 @@
                     <div class="text-5xl mb-3" style="color: {{ $folder->color ?? '#00838f' }}">
                         <i class="fa-solid fa-folder"></i>
                     </div>
-                    <h4 class="text-sm font-bold text-gray-800 text-center truncate w-full">{{ $folder->name }}</h4>
+                    <h4 class="file-manager-card-title text-sm font-bold text-gray-800 text-center w-full">{{ $folder->name }}</h4>
                 </div>
                 <div class="absolute top-3 {{ app()->getLocale() == 'ar' ? 'left-3' : 'right-3' }} opacity-0 group-hover:opacity-100 transition">
                     <button onclick="event.stopPropagation(); showFolderMenu({{ $folder->id }}, event)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
@@ -390,7 +525,7 @@
                     <div class="mb-3">
                         @include('documents.partials.file-icon', ['type' => $document->file_type ?? 'file'])
                     </div>
-                    <h4 class="text-xs font-semibold text-gray-700 text-center truncate w-full" title="{{ $document->name }}">{{ $document->name }}</h4>
+                    <h4 class="file-manager-card-title text-xs font-semibold text-gray-700 text-center w-full" title="{{ $document->name }}">{{ $document->name }}</h4>
                 </div>
                 <div class="absolute top-3 {{ app()->getLocale() == 'ar' ? 'left-3' : 'right-3' }} opacity-0 group-hover:opacity-100 transition">
                     <button onclick="event.stopPropagation(); showDocumentMenu({{ $document->id }}, event)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
@@ -421,8 +556,8 @@
     </div>
 
     {{-- Right Sidebar - Folder Details --}}
-    <div class="w-72 shrink-0 hidden lg:block">
-        <div class="bg-white rounded-2xl border border-gray-100 p-5 sticky top-6">
+    <div id="file-details-panel" class="file-manager-details-panel hidden shrink-0 lg:block">
+        <div class="bg-white rounded-2xl border border-gray-100 p-5 lg:sticky lg:top-6">
             {{-- Default State --}}
             <div id="sidebar-default">
                 <h3 class="font-bold text-gray-800 mb-4">{{ __('documents.folder_details') }}</h3>
