@@ -12,12 +12,15 @@ class OcrProcessor extends Component
 {
     use WithFileUploads, WithPagination;
 
+    protected string $paginationTheme = 'tailwind';
+
     public $files = [];
     public $extractedText = '';
     public $isProcessing = false;
     public $showResults = false;
     public $deleteModalId = null;
     public $activeTab = 'images';
+    public $historyPerPage = 5;
 
     protected $listeners = ['fileUploaded' => 'handleFileUpload'];
 
@@ -251,7 +254,7 @@ class OcrProcessor extends Component
     {
         $history = OcrHistory::where('user_id', auth()->id())
             ->latest()
-            ->paginate(10);
+            ->paginate($this->historyPerPage);
 
         return view('livewire.ocr-processor', [
             'history' => $history,

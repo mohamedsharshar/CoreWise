@@ -2,6 +2,11 @@
     <?php
         $selectedFilesCount = collect($files)->filter()->count();
         $historyTotal = $history->total();
+        $normalizedExtractedText = trim((string) $extractedText);
+        $extractedTextLines = $normalizedExtractedText === ''
+            ? 0
+            : count(preg_split('/\r\n|\r|\n/', $normalizedExtractedText));
+        $extractedTextChars = mb_strlen($normalizedExtractedText);
     ?>
 
     <div class="ocr-overview-card">
@@ -205,10 +210,27 @@
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($showResults && !$isProcessing): ?>
+            <div class="ocr-result-stats mb-4">
+                <div class="ocr-result-stat-pill">
+                    <span><?php echo e(__('ocr.selected_files')); ?></span>
+                    <strong><?php echo e($selectedFilesCount); ?></strong>
+                </div>
+                <div class="ocr-result-stat-pill">
+                    <span>Lines</span>
+                    <strong><?php echo e($extractedTextLines); ?></strong>
+                </div>
+                <div class="ocr-result-stat-pill">
+                    <span>Chars</span>
+                    <strong><?php echo e(number_format($extractedTextChars)); ?></strong>
+                </div>
+            </div>
+
             
             <textarea 
                 wire:model="extractedText"
-                class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-4 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#00838f] resize-none leading-relaxed custom-scrollbar min-h-[260px] sm:min-h-[320px] xl:min-h-[400px]" 
+                dir="auto"
+                spellcheck="false"
+                class="ocr-result-editor w-full bg-slate-50 border border-slate-200 rounded-[1.75rem] p-5 sm:p-6 text-base sm:text-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#00838f] resize-none custom-scrollbar" 
                 placeholder="<?php echo e(__('ocr.no_text_yet')); ?>"></textarea>
             
             
@@ -370,9 +392,17 @@
         
         
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($history->hasPages()): ?>
-            <div class="p-4 border-t border-gray-100">
-                <?php echo e($history->links()); ?>
+            <div class="ocr-history-footer border-t border-gray-100">
+                <div class="ocr-history-footer__meta">
+                    <span>Showing</span>
+                    <strong><?php echo e($history->firstItem()); ?>-<?php echo e($history->lastItem()); ?></strong>
+                    <span>of</span>
+                    <strong><?php echo e($history->total()); ?></strong>
+                </div>
+                <div class="ocr-history-footer__links">
+                    <?php echo e($history->onEachSide(1)->links()); ?>
 
+                </div>
             </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
@@ -475,6 +505,74 @@
         align-items: stretch;
     }
 
+    .ocr-result-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .ocr-result-stat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.7rem 0.95rem;
+        border-radius: 999px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .ocr-result-stat-pill strong {
+        color: #0f172a;
+        font-size: 0.95rem;
+        font-weight: 900;
+    }
+
+    .ocr-result-editor {
+        height: 24rem;
+        min-height: 24rem;
+        line-height: 2;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .ocr-result-editor::placeholder {
+        color: #94a3b8;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .ocr-history-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        background: linear-gradient(180deg, rgba(248, 250, 252, 0.7), #ffffff);
+    }
+
+    .ocr-history-footer__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.85rem;
+        color: #64748b;
+        font-weight: 700;
+    }
+
+    .ocr-history-footer__meta strong {
+        color: #0f172a;
+        font-weight: 900;
+    }
+
+    .ocr-history-footer__links nav {
+        display: flex;
+        justify-content: flex-end;
+    }
+
     .upload-area {
         border: 2px dashed #cbd5e1;
         transition: all 0.3s ease;
@@ -525,12 +623,28 @@
         .ocr-overview-card {
             padding: 1.5rem;
         }
+
+        .ocr-result-editor {
+            height: 30rem;
+            min-height: 30rem;
+        }
     }
 
     @media (min-width: 1024px) {
         .ocr-overview-card {
             grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.9fr);
             align-items: end;
+        }
+
+        .ocr-result-editor {
+            height: 36rem;
+            min-height: 36rem;
+        }
+
+        .ocr-history-footer {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
         }
     }
 </style>
