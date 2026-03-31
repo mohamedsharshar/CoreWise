@@ -1,27 +1,54 @@
-<div class="p-6 md:p-8 max-w-7xl mx-auto w-full">
-    
+<div class="ocr-shell p-4 sm:p-6 xl:p-8 max-w-7xl mx-auto w-full">
+    @php
+        $selectedFilesCount = collect($files)->filter()->count();
+        $historyTotal = $history->total();
+    @endphp
+
+    <div class="ocr-overview-card">
+        <div class="space-y-3">
+            <span class="ocr-badge">AI OCR</span>
+            <h2 class="text-3xl font-black text-slate-900 sm:text-4xl">{{ __('ocr.title') }}</h2>
+            <p class="max-w-3xl text-sm leading-7 text-slate-500 sm:text-base">{{ __('ocr.subtitle') }}</p>
+        </div>
+
+        <div class="ocr-overview-stats">
+            <div class="ocr-overview-stat">
+                <p>{{ __('ocr.recent_extractions') }}</p>
+                <strong>{{ $historyTotal }}</strong>
+            </div>
+            <div class="ocr-overview-stat">
+                <p>{{ __('ocr.type') }}</p>
+                <strong>{{ $activeTab === 'pdf' ? __('ocr.pdf') : __('ocr.images') }}</strong>
+            </div>
+            <div class="ocr-overview-stat">
+                <p>{{ __('ocr.selected_files') }}</p>
+                <strong>{{ $selectedFilesCount }}</strong>
+            </div>
+        </div>
+    </div>
+
     {{-- Tabs --}}
-    <div class="mb-6 bg-white rounded-2xl shadow-sm border border-gray-100 p-2 inline-flex gap-2">
+    <div class="ocr-tabs-wrap mb-6 bg-white rounded-3xl shadow-sm border border-gray-100 p-2 grid grid-cols-2 gap-2 w-full md:w-fit">
         <button 
             wire:click="switchTab('images')"
-            class="px-6 py-2.5 rounded-xl font-bold transition {{ $activeTab === 'images' ? 'bg-[#00838f] text-white shadow-md' : 'text-gray-600 hover:bg-gray-50' }}">
+            class="px-4 sm:px-6 py-3 rounded-2xl font-bold transition flex items-center justify-center {{ $activeTab === 'images' ? 'bg-[#00838f] text-white shadow-md' : 'text-gray-600 hover:bg-gray-50' }}">
             <i class="fa-solid fa-image {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
             {{ __('ocr.images') }}
         </button>
         <button 
             wire:click="switchTab('pdf')"
-            class="px-6 py-2.5 rounded-xl font-bold transition {{ $activeTab === 'pdf' ? 'bg-[#00838f] text-white shadow-md' : 'text-gray-600 hover:bg-gray-50' }}">
+            class="px-4 sm:px-6 py-3 rounded-2xl font-bold transition flex items-center justify-center {{ $activeTab === 'pdf' ? 'bg-[#00838f] text-white shadow-md' : 'text-gray-600 hover:bg-gray-50' }}">
             <i class="fa-solid fa-file-pdf {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
             {{ __('ocr.pdf') }}
         </button>
     </div>
     
     {{-- Top Grid: Upload & Result (Side by Side) --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
         
         {{-- 1. Upload Area --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 flex flex-col">
-            <div class="flex justify-between items-center mb-4">
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 sm:p-6 flex flex-col">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                 <h3 class="font-bold text-gray-800 flex items-center gap-2">
                     <i class="fa-solid fa-cloud-arrow-up text-[#00838f]"></i>
                     {{ $activeTab === 'pdf' ? __('ocr.pdf_upload') : __('ocr.media_upload') }}
@@ -44,7 +71,7 @@
                 @dragleave.prevent="isDragging = false"
                 @drop.prevent="handleDrop($event)"
                 :class="{ 'border-[#00838f] bg-teal-50/30 scale-[1.01]': isDragging }"
-                class="upload-area rounded-2xl flex flex-col items-center justify-center text-center p-8 cursor-pointer relative group bg-gray-50/50 min-h-[400px] transition-all duration-300">
+                class="upload-area rounded-3xl flex flex-col items-center justify-center text-center p-6 sm:p-8 cursor-pointer relative group bg-gray-50/50 min-h-[280px] sm:min-h-[340px] xl:min-h-[400px] transition-all duration-300">
                 
                 <input 
                     type="file" 
@@ -58,30 +85,34 @@
                     <i class="fa-solid fa-{{ $activeTab === 'pdf' ? 'file-pdf' : 'file-image' }} text-3xl text-[#00838f]"></i>
                 </div>
                 
-                <h4 class="text-lg font-bold text-gray-700 mb-2">
+                <h4 class="text-lg sm:text-xl font-bold text-gray-700 mb-2">
                     {{ $activeTab === 'pdf' ? __('ocr.drag_pdf') : __('ocr.drag_files') }}
                 </h4>
+                <p class="max-w-md text-sm text-gray-500 mb-2">{{ __('ocr.upload_description') }}</p>
                 <p class="text-sm text-gray-400 mb-6">{{ __('ocr.or') }}</p>
                 
                 <button 
                     type="button" 
                     onclick="document.getElementById('file-input').click()"
-                    class="bg-[#00838f] text-white px-8 py-2.5 rounded-full font-bold shadow-lg shadow-teal-500/20 hover:bg-[#006064] transition">
+                    class="bg-[#00838f] text-white px-8 py-3 rounded-full font-bold shadow-lg shadow-teal-500/20 hover:bg-[#006064] transition">
                     {{ __('ocr.browse') }}
                 </button>
+
+                <p class="mt-5 text-xs sm:text-sm text-slate-400">{{ __('ocr.supported_formats') }}</p>
             </div>
             
             {{-- Selected Files Preview --}}
             @if(!empty($files))
             <div class="mt-4 pt-4 border-t border-gray-100" wire:loading.remove wire:target="files">
                 <h4 class="font-semibold text-gray-700 mb-3 text-sm">{{ __('ocr.selected_files') }}</h4>
-                <div class="space-y-2 max-h-32 overflow-y-auto custom-scrollbar">
+                <div class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
                     @foreach($files as $index => $file)
-                    <div class="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
-                        <div class="flex items-center gap-2">
+                    @if($file)
+                    <div class="flex items-center justify-between gap-3 p-3 bg-gray-50 rounded-2xl border border-slate-200">
+                        <div class="flex min-w-0 items-center gap-2">
                             <i class="fa-solid fa-file text-[#00838f] text-sm"></i>
-                            <div>
-                                <p class="font-semibold text-xs text-gray-800 truncate max-w-[200px]">{{ $file->getClientOriginalName() }}</p>
+                            <div class="min-w-0">
+                                <p class="font-semibold text-xs text-gray-800 truncate max-w-[180px] sm:max-w-[260px]">{{ $file->getClientOriginalName() }}</p>
                                 <p class="text-[10px] text-gray-500">{{ number_format($file->getSize() / 1024, 2) }} KB</p>
                             </div>
                         </div>
@@ -89,12 +120,13 @@
                             <i class="fa-solid fa-times"></i>
                         </button>
                     </div>
+                    @endif
                     @endforeach
                 </div>
                 <button 
                     wire:click="processFiles" 
                     wire:loading.attr="disabled"
-                    class="w-full mt-3 bg-[#00838f] text-white py-2.5 rounded-xl font-bold hover:bg-[#006064] transition disabled:opacity-50">
+                    class="w-full mt-3 bg-[#00838f] text-white py-3 rounded-2xl font-bold hover:bg-[#006064] transition disabled:opacity-50">
                     <i class="fa-solid fa-upload {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                     {{ __('ocr.upload_process') }}
                 </button>
@@ -111,8 +143,8 @@
         </div>
         
         {{-- 2. Result Area --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 flex flex-col relative overflow-hidden">
-            <div class="flex justify-between items-center mb-4">
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 sm:p-6 flex flex-col relative overflow-hidden">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                 <h3 class="font-bold text-gray-800 flex items-center gap-2">
                     <i class="fa-solid fa-align-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[#00838f]"></i>
                     {{ __('ocr.extracted_text') }}
@@ -158,7 +190,7 @@
             
             {{-- Placeholder State (Empty) --}}
             @if(!$showResults && !$isProcessing)
-            <div wire:loading.remove wire:target="processFiles" class="flex flex-col items-center justify-center text-center opacity-60 py-20">
+            <div wire:loading.remove wire:target="processFiles" class="flex flex-col items-center justify-center text-center opacity-60 py-16 sm:py-20">
                 <i class="fa-regular fa-file-lines text-6xl text-gray-200 mb-4"></i>
                 <p class="text-gray-400 font-medium">{{ __('ocr.no_text_yet') }}</p>
             </div>
@@ -168,20 +200,20 @@
             {{-- Result Textarea (Active) --}}
             <textarea 
                 wire:model="extractedText"
-                class="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#00838f] resize-none leading-relaxed custom-scrollbar min-h-[300px]" 
+                class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-4 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#00838f] resize-none leading-relaxed custom-scrollbar min-h-[260px] sm:min-h-[320px] xl:min-h-[400px]" 
                 placeholder="{{ __('ocr.no_text_yet') }}"></textarea>
             
             {{-- Bottom Actions --}}
-            <div class="mt-4 flex gap-3">
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button 
                     wire:click="resetUpload"
-                    class="flex-1 bg-white border border-gray-200 text-gray-700 py-2.5 rounded-xl font-bold hover:bg-gray-50 transition text-sm">
+                    class="bg-white border border-gray-200 text-gray-700 py-3 rounded-2xl font-bold hover:bg-gray-50 transition text-sm">
                     <i class="fa-solid fa-rotate-right {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                     {{ __('ocr.upload_new') }}
                 </button>
                 <button 
                     wire:click="saveToHistory"
-                    class="flex-1 bg-[#00838f] text-white py-2.5 rounded-xl font-bold shadow-md hover:bg-[#006064] transition text-sm">
+                    class="bg-[#00838f] text-white py-3 rounded-2xl font-bold shadow-md hover:bg-[#006064] transition text-sm">
                     <i class="fa-solid fa-save {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                     {{ __('ocr.save_history') }}
                 </button>
@@ -192,18 +224,73 @@
     
     {{-- 3. History Section (Full Width Bottom) --}}
     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/30">
+        <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3 bg-gray-50/30">
             <h3 class="font-bold text-gray-800 flex items-center gap-2">
                 <i class="fa-solid fa-clock-rotate-left text-[#00838f]"></i>
                 {{ __('ocr.recent_extractions') }}
             </h3>
-            <div class="flex items-center gap-2 text-xs bg-yellow-50 text-yellow-700 px-3 py-1.5 rounded-full border border-yellow-100">
+            <div class="flex items-center gap-2 text-xs bg-yellow-50 text-yellow-700 px-3 py-2 rounded-full border border-yellow-100 max-w-full">
                 <i class="fa-solid fa-circle-info"></i>
-                <span>{{ __('ocr.auto_delete_notice') }}</span>
+                <span class="truncate sm:whitespace-normal">{{ __('ocr.auto_delete_notice') }}</span>
             </div>
         </div>
-        
-        <div class="overflow-x-auto">
+
+        <div class="md:hidden p-4 space-y-3">
+            @forelse($history as $item)
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-{{ $item->file_type === 'pdf' ? 'red' : 'blue' }}-50 flex items-center justify-center text-{{ $item->file_type === 'pdf' ? 'red' : 'blue' }}-500 text-lg shrink-0">
+                                <i class="fa-solid fa-{{ $item->file_type === 'pdf' ? 'file-pdf' : 'image' }}"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-sm text-gray-800 truncate">{{ $item->file_name }}</p>
+                                <p class="text-[11px] text-gray-400 num-font">{{ $item->created_at->format('d M, h:i A') }}</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-green-50 text-green-600 border border-green-100 shrink-0">
+                            <i class="fa-solid fa-check"></i>
+                            {{ __('ocr.completed') }}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <div class="rounded-xl bg-slate-50 px-3 py-2">
+                            <p class="text-[11px] text-slate-400">{{ __('ocr.date') }}</p>
+                            <p class="mt-1 text-sm font-semibold text-slate-700">{{ $item->created_at->diffForHumans() }}</p>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 px-3 py-2">
+                            <p class="text-[11px] text-slate-400">{{ __('ocr.type') }}</p>
+                            <p class="mt-1 text-sm font-semibold text-slate-700 uppercase">{{ $item->file_type }}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <button
+                            wire:click="loadHistory({{ $item->id }})"
+                            class="bg-teal-50 text-[#00838f] py-3 rounded-2xl font-bold text-sm hover:bg-[#00838f] hover:text-white transition"
+                            title="{{ __('ocr.load_history') }}">
+                            <i class="fa-solid fa-arrow-rotate-left {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                            {{ __('ocr.load_history') }}
+                        </button>
+                        <button
+                            wire:click="confirmDelete({{ $item->id }})"
+                            class="bg-red-50 text-red-500 py-3 rounded-2xl font-bold text-sm hover:bg-red-500 hover:text-white transition"
+                            title="{{ __('ocr.delete') }}">
+                            <i class="fa-solid fa-trash-can {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+                            {{ __('ocr.delete') }}
+                        </button>
+                    </div>
+                </div>
+            @empty
+                <div class="px-4 py-12 text-center">
+                    <i class="fa-solid fa-clock-rotate-left text-5xl text-gray-200 mb-3 opacity-20"></i>
+                    <p class="text-sm text-gray-400">{{ __('ocr.no_history') }}</p>
+                </div>
+            @endforelse
+        </div>
+
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }}">
                 <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-bold">
                     <tr>
@@ -286,16 +373,16 @@
                 <p class="text-gray-600">{{ __('ocr.confirm_delete_message') }}</p>
             </div>
             
-            <div class="flex gap-3">
+            <div class="flex flex-col sm:flex-row gap-3">
                 <button 
                     wire:click="cancelDelete"
-                    class="flex-1 px-4 py-3 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition font-semibold">
+                    class="flex-1 px-4 py-3 border-2 border-gray-300 text-gray-700 rounded-2xl hover:bg-gray-50 transition font-semibold">
                     <i class="fa-solid fa-times {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                     {{ __('ocr.cancel') }}
                 </button>
                 <button 
                     wire:click="deleteHistory"
-                    class="flex-1 px-4 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition font-semibold">
+                    class="flex-1 px-4 py-3 bg-red-500 text-white rounded-2xl hover:bg-red-600 transition font-semibold">
                     <i class="fa-solid fa-trash {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                     {{ __('ocr.delete') }}
                 </button>
@@ -307,6 +394,69 @@
 
 @push('styles')
 <style>
+    .ocr-shell {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .ocr-overview-card {
+        display: grid;
+        gap: 1.25rem;
+        padding: 1.25rem;
+        border-radius: 2rem;
+        background:
+            radial-gradient(circle at top left, rgba(0, 131, 143, 0.1), transparent 22rem),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.94));
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    .ocr-badge {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        padding: 0.45rem 0.85rem;
+        border-radius: 999px;
+        background: rgba(0, 131, 143, 0.1);
+        color: #00838f;
+        font-weight: 800;
+        border: 1px solid rgba(0, 131, 143, 0.12);
+    }
+
+    .ocr-overview-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .ocr-overview-stat {
+        padding: 1rem;
+        border-radius: 1.5rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+    }
+
+    .ocr-overview-stat p {
+        margin: 0;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #64748b;
+    }
+
+    .ocr-overview-stat strong {
+        display: block;
+        margin-top: 0.45rem;
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: #0f172a;
+    }
+
+    .ocr-tabs-wrap {
+        align-items: stretch;
+    }
+
     .upload-area {
         border: 2px dashed #cbd5e1;
         transition: all 0.3s ease;
@@ -350,7 +500,20 @@
     }
     
     .num-font {
-        font-family: 'Inter', sans-serif;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    @media (min-width: 640px) {
+        .ocr-overview-card {
+            padding: 1.5rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .ocr-overview-card {
+            grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.9fr);
+            align-items: end;
+        }
     }
 </style>
 @endpush
