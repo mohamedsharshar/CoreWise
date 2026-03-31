@@ -83,7 +83,7 @@ if (isset($__slots)) unset($__slots);
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
 
-    <?php if (! $__env->hasRenderedOnce('b27dbf40-2585-4fb3-842b-b9d7693af69d')): $__env->markAsRenderedOnce('b27dbf40-2585-4fb3-842b-b9d7693af69d'); ?>
+    <?php if (! $__env->hasRenderedOnce('362b3b8d-29c0-488c-9c0e-004e38f6b106')): $__env->markAsRenderedOnce('362b3b8d-29c0-488c-9c0e-004e38f6b106'); ?>
     <script>
         window.addEventListener('avatar-updated', (event) => {
             if (event.detail && event.detail.avatarUrl) {

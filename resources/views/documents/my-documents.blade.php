@@ -5,124 +5,723 @@
 
 @push('styles')
 <style>
-    .document-card {
-        background: white;
-        border-radius: 1rem;
+    .documents-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .documents-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1.75rem;
         padding: 1.5rem;
-        border: 1px solid #e5e7eb;
-        transition: all 0.2s;
+        background:
+            radial-gradient(circle at top left, rgba(20, 184, 166, 0.22), transparent 34%),
+            radial-gradient(circle at top right, rgba(59, 130, 246, 0.14), transparent 28%),
+            linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(250, 252, 255, 0.96));
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    .documents-hero::after {
+        content: "";
+        position: absolute;
+        inset: auto -3rem -3rem auto;
+        width: 11rem;
+        height: 11rem;
+        border-radius: 999px;
+        background: rgba(13, 148, 136, 0.08);
+        filter: blur(6px);
+        pointer-events: none;
+    }
+
+    .documents-hero-grid {
+        position: relative;
+        display: grid;
+        gap: 1.25rem;
+        z-index: 1;
+    }
+
+    .documents-hero-copy {
+        min-width: 0;
+    }
+
+    .documents-hero-title {
+        margin: 0 0 0.5rem;
+        color: #0f172a;
+        font-size: 2rem;
+        font-weight: 900;
+        line-height: 1.05;
+    }
+
+    .documents-hero-subtitle {
+        margin: 0;
+        max-width: 40rem;
+        color: #5b6472;
+        font-size: 0.98rem;
+        line-height: 1.8;
+    }
+
+    .documents-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
+    }
+
+    .documents-stat {
+        padding: 1rem;
+        border-radius: 1.25rem;
+        background: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(203, 213, 225, 0.75);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .documents-stat-label {
+        display: block;
+        margin-bottom: 0.4rem;
+        color: #64748b;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .documents-stat-value {
+        display: block;
+        color: #0f172a;
+        font-size: 1.45rem;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .documents-stat-note {
+        display: block;
+        margin-top: 0.45rem;
+        color: #64748b;
+        font-size: 0.78rem;
+    }
+
+    .documents-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+    }
+
+    .documents-upload-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        padding: 0.95rem 1.25rem;
+        border-radius: 1rem;
+        border: none;
+        background: linear-gradient(135deg, #0f8c97, #0a6b78);
+        color: white;
+        font-weight: 800;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        box-shadow: 0 18px 30px rgba(8, 90, 103, 0.18);
+    }
+
+    .documents-upload-btn:hover {
+        transform: translateY(-1px);
+        background: linear-gradient(135deg, #0d7f8a, #085a67);
+        box-shadow: 0 22px 34px rgba(8, 90, 103, 0.22);
+    }
+
+    .documents-upload-btn.secondary {
+        background: white;
+        color: #0f172a;
+        border: 1px solid rgba(203, 213, 225, 0.9);
+        box-shadow: none;
+    }
+
+    .documents-upload-btn.secondary:hover {
+        background: #f8fafc;
+    }
+
+    .documents-upload-btn.compact {
+        padding: 0.8rem 1rem;
+        font-size: 0.92rem;
+    }
+
+    .documents-quick-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .documents-quick-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.7rem 1rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(203, 213, 225, 0.8);
+        color: #334155;
+        font-size: 0.86rem;
+        font-weight: 800;
+        transition: all 0.2s ease;
+    }
+
+    .documents-quick-link:hover {
+        color: #0f766e;
+        border-color: rgba(20, 184, 166, 0.45);
+        transform: translateY(-1px);
+    }
+
+    .documents-section {
+        padding: 1.2rem;
+        border-radius: 1.5rem;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .documents-section-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        margin-bottom: 1rem;
+    }
+
+    .documents-section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .documents-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-width: 0;
+    }
+
+    .documents-category-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        color: white;
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+        flex-shrink: 0;
+    }
+
+    .documents-section-heading h2 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 1.12rem;
+        font-weight: 900;
+    }
+
+    .documents-section-heading p {
+        margin: 0.2rem 0 0;
+        color: #64748b;
+        font-size: 0.84rem;
+    }
+
+    .documents-category-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.45rem 0.8rem;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #0f172a;
+        font-size: 0.82rem;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .documents-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1rem;
+    }
+
+    .document-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-height: 100%;
+        padding: 1.25rem;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.92));
+        border-radius: 1.35rem;
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        overflow: hidden;
+    }
+
+    .document-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 4px;
+        background: linear-gradient(180deg, #0f8c97, #7c3aed);
+        opacity: 0.85;
     }
 
     .document-card:hover {
-        border-color: #00838f;
-        box-shadow: 0 4px 12px rgba(0, 131, 143, 0.1);
+        transform: translateY(-3px);
+        border-color: rgba(15, 140, 151, 0.3);
+        box-shadow: 0 18px 38px rgba(15, 23, 42, 0.1);
     }
 
-    .category-badge {
-        padding: 0.25rem 0.75rem;
-        border-radius: 9999px;
-        font-size: 0.75rem;
+    .document-card-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .document-icon-wrap {
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 1.15rem;
+        background: linear-gradient(135deg, #f8fafc, #eef2ff);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .document-icon-wrap i {
+        font-size: 1.4rem;
+    }
+
+    .document-content {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .document-title {
+        margin: 0 0 0.4rem;
+        color: #0f172a;
+        font-size: 1rem;
+        font-weight: 900;
+        line-height: 1.45;
+        word-break: break-word;
+    }
+
+    .document-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        color: #64748b;
+        font-size: 0.78rem;
         font-weight: 700;
+    }
+
+    .document-type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-top: 0.75rem;
+        padding: 0.4rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(15, 140, 151, 0.08);
+        color: #0f766e;
+        font-size: 0.75rem;
+        font-weight: 900;
+        width: fit-content;
+    }
+
+    .document-description {
+        margin: 0;
+        color: #475569;
+        font-size: 0.92rem;
+        line-height: 1.75;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 3.25rem;
+    }
+
+    .document-actions {
+        margin-top: auto;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, auto)) minmax(0, 1fr);
+        gap: 0.55rem;
+        align-items: center;
+    }
+
+    .document-action {
+        width: 2.55rem;
+        height: 2.55rem;
+        border-radius: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        font-size: 0.92rem;
+        transition: all 0.2s ease;
+    }
+
+    .document-action:hover {
+        transform: translateY(-1px);
+    }
+
+    .document-action.download {
+        width: auto;
+        padding: 0.8rem 1rem;
+        justify-content: center;
+        background: linear-gradient(135deg, #0f8c97, #0a6b78);
+        color: white;
+        font-size: 0.88rem;
+        font-weight: 900;
+        box-shadow: 0 14px 24px rgba(8, 90, 103, 0.18);
+    }
+
+    .document-action.download:hover {
+        color: white;
+        box-shadow: 0 18px 28px rgba(8, 90, 103, 0.24);
+    }
+
+    .document-action.info {
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+
+    .document-action.replace {
+        background: #f3e8ff;
+        color: #7c3aed;
+    }
+
+    .document-action.delete {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .documents-empty {
+        position: relative;
+        overflow: hidden;
+        padding: 2.2rem 1.4rem;
+        border-radius: 1.75rem;
+        background:
+            radial-gradient(circle at top left, rgba(15, 140, 151, 0.14), transparent 35%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98));
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.06);
+        text-align: center;
+    }
+
+    .documents-empty-icon {
+        width: 5.5rem;
+        height: 5.5rem;
+        margin: 0 auto 1.25rem;
+        border-radius: 1.75rem;
+        background: linear-gradient(135deg, rgba(15, 140, 151, 0.14), rgba(124, 58, 237, 0.12));
+        color: #0f8c97;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+    }
+
+    .documents-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: rgba(15, 23, 42, 0.58);
+        backdrop-filter: blur(6px);
+    }
+
+    .documents-modal-card {
+        width: min(100%, 36rem);
+        max-height: min(90vh, 52rem);
+        overflow-y: auto;
+        border-radius: 1.4rem;
+        background: white;
+        box-shadow: 0 30px 60px rgba(15, 23, 42, 0.2);
+    }
+
+    .documents-modal-header {
+        padding: 1.2rem 1.35rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    }
+
+    .documents-modal-header.gradient-teal {
+        background: linear-gradient(135deg, #0f8c97, #0a6b78);
+        color: white;
+        border-bottom: none;
+    }
+
+    .documents-modal-header.gradient-blue {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        border-bottom: none;
+    }
+
+    .documents-modal-header.gradient-purple {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        color: white;
+        border-bottom: none;
+    }
+
+    .documents-modal-body {
+        padding: 1.35rem;
+    }
+
+    .documents-field label {
+        display: block;
+        margin-bottom: 0.45rem;
+        color: #334155;
+        font-size: 0.85rem;
+        font-weight: 800;
+    }
+
+    .documents-field input,
+    .documents-field select,
+    .documents-field textarea {
+        width: 100%;
+        border-radius: 0.95rem;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        padding: 0.85rem 1rem;
+        color: #0f172a;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .documents-field input:focus,
+    .documents-field select:focus,
+    .documents-field textarea:focus {
+        outline: none;
+        border-color: #0f8c97;
+        box-shadow: 0 0 0 4px rgba(15, 140, 151, 0.12);
+    }
+
+    .documents-form-actions {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 0.75rem;
+        padding-top: 0.4rem;
+    }
+
+    @media (min-width: 768px) {
+        .documents-hero {
+            padding: 1.9rem;
+        }
+
+        .documents-hero-grid {
+            grid-template-columns: minmax(0, 1.4fr) minmax(18rem, 0.95fr);
+            align-items: start;
+        }
+
+        .documents-actions {
+            align-items: flex-end;
+        }
+
+        .documents-form-actions {
+            flex-direction: row;
+            justify-content: flex-end;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .document-actions {
+            grid-template-columns: repeat(3, minmax(0, auto));
+        }
+
+        .document-action.download {
+            grid-column: 1 / -1;
+            order: -1;
+        }
     }
 </style>
 @endpush
 
 @section('content')
-<!-- Page Header -->
-<div class="mb-6 flex items-center justify-between">
-    <div>
-        <h1 class="text-3xl font-black text-gray-800 mb-2">{{ __('dashboard.my_documents') }}</h1>
-        <p class="text-gray-600">{{ __('profile.documents_description') }}</p>
-    </div>
-    <button onclick="openUploadModal()" class="bg-[#00838f] hover:bg-[#006064] text-white px-6 py-3 rounded-xl font-bold transition flex items-center gap-2">
-        <i class="fa-solid fa-upload"></i>
-        {{ __('profile.upload_document') }}
-    </button>
-</div>
+@php
+    $allDocuments = $documents->flatten();
+    $totalDocuments = $allDocuments->count();
+    $categoryCount = $documents->filter(fn ($group) => $group->count() > 0)->count();
+    $latestDocument = $allDocuments->sortByDesc('created_at')->first();
+    $largestDocument = $allDocuments->sortByDesc('file_size')->first();
+    $categoryStyles = [
+        'cv' => ['icon' => 'fa-user-tie', 'background' => 'linear-gradient(135deg, #0f8c97, #0a6b78)', 'description' => 'السير الذاتية والملفات المهنية الجاهزة للمراجعة.'],
+        'certificate' => ['icon' => 'fa-award', 'background' => 'linear-gradient(135deg, #8b5cf6, #6d28d9)', 'description' => 'الشهادات الأكاديمية والمهنية المعتمدة.'],
+        'contract' => ['icon' => 'fa-file-signature', 'background' => 'linear-gradient(135deg, #f59e0b, #d97706)', 'description' => 'العقود والمستندات المرتبطة باتفاقات العمل.'],
+        'id' => ['icon' => 'fa-id-card', 'background' => 'linear-gradient(135deg, #0ea5e9, #2563eb)', 'description' => 'بطاقات الهوية وإثباتات الشخصية الرسمية.'],
+        'passport' => ['icon' => 'fa-passport', 'background' => 'linear-gradient(135deg, #ef4444, #dc2626)', 'description' => 'جوازات السفر ووثائق السفر المهمة.'],
+        'training' => ['icon' => 'fa-graduation-cap', 'background' => 'linear-gradient(135deg, #14b8a6, #0f766e)', 'description' => 'الدورات التدريبية وسجلات التطوير المهني.'],
+        'other' => ['icon' => 'fa-folder-open', 'background' => 'linear-gradient(135deg, #64748b, #475569)', 'description' => 'مستندات إضافية محفوظة للرجوع إليها وقت الحاجة.'],
+    ];
+@endphp
 
-<!-- Documents by Category -->
-@if($documents->count() > 0)
-@foreach($documents as $category => $categoryDocuments)
-<div class="mb-6">
-    <h2 class="text-xl font-bold text-gray-800 mb-4">
-        {{ __('profile.category_' . $category) }}
-        <span class="text-sm font-normal text-gray-500">({{ $categoryDocuments->count() }})</span>
-    </h2>
+<div class="documents-shell">
+    <div class="documents-hero">
+        <div class="documents-hero-grid">
+            <div class="documents-hero-copy">
+                <h1 class="documents-hero-title">{{ __('dashboard.my_documents') }}</h1>
+                <p class="documents-hero-subtitle">{{ __('profile.documents_description') }}</p>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        @foreach($categoryDocuments as $document)
-        <div class="document-card">
-            <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-                    <i class="fa-solid {{ $document->file_icon }} text-xl {{ $document->file_icon_color }}"></i>
-                </div>
-
-                <div class="flex-1 min-w-0">
-                    <h3 class="font-bold text-gray-800 mb-1 truncate">{{ $document->name }}</h3>
-                    <p class="text-xs text-gray-500 mb-2">
-                        {{ $document->file_size_formatted }} • {{ $document->created_at->format('Y/m/d') }}
-                    </p>
-                    @if($document->description)
-                    <p class="text-sm text-gray-600 mb-3 line-clamp-2">{{ $document->description }}</p>
-                    @endif
-
-                    <div class="flex items-center gap-2">
-                        <a href="{{ route('documents.download', $document) }}" class="flex-1 text-center px-3 py-2 bg-[#00838f] hover:bg-[#006064] text-white rounded-lg text-sm font-bold transition">
-                            <i class="fa-solid fa-download mr-1"></i>
-                            {{ __('profile.download') }}
-                        </a>
-                        <button onclick="editDocument({{ $document->id }})" class="px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-bold transition" title="{{ __('profile.edit_info') }}">
-                            <i class="fa-solid fa-edit"></i>
-                        </button>
-                        <button onclick="replaceDocument({{ $document->id }})" class="px-3 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg text-sm font-bold transition" title="{{ __('profile.replace_file') }}">
-                            <i class="fa-solid fa-file-arrow-up"></i>
-                        </button>
-                        <button onclick="deleteDocument({{ $document->id }})" class="px-3 py-2 bg-red-100 hover:bg-red-200 text-red-600 rounded-lg text-sm font-bold transition">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                <div class="documents-stats mt-5">
+                    <div class="documents-stat">
+                        <span class="documents-stat-label">إجمالي المستندات</span>
+                        <span class="documents-stat-value">{{ $totalDocuments }}</span>
+                        <span class="documents-stat-note">ملف محفوظ في خزنتك الشخصية</span>
+                    </div>
+                    <div class="documents-stat">
+                        <span class="documents-stat-label">عدد الفئات</span>
+                        <span class="documents-stat-value">{{ $categoryCount }}</span>
+                        <span class="documents-stat-note">تنظيم أوضح للوصول للمستندات</span>
+                    </div>
+                    <div class="documents-stat">
+                        <span class="documents-stat-label">أحدث تحديث</span>
+                        <span class="documents-stat-value">{{ $latestDocument?->created_at?->format('d/m') ?? '--' }}</span>
+                        <span class="documents-stat-note">{{ $latestDocument?->name ?? 'لا يوجد تحديثات بعد' }}</span>
+                    </div>
+                    <div class="documents-stat">
+                        <span class="documents-stat-label">أكبر ملف</span>
+                        <span class="documents-stat-value">{{ $largestDocument?->file_size_formatted ?? '--' }}</span>
+                        <span class="documents-stat-note">{{ $largestDocument?->name ?? 'أضف مستندك الأول' }}</span>
                     </div>
                 </div>
             </div>
-        </div>
-        @endforeach
-    </div>
-</div>
-@endforeach
-@else
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
-    <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-        <i class="fa-solid fa-folder-open text-5xl text-gray-300"></i>
-    </div>
-    <h3 class="text-xl font-bold text-gray-800 mb-2">{{ __('profile.no_documents') }}</h3>
-    <p class="text-gray-600 mb-6">{{ __('profile.no_documents_description') }}</p>
-    <button onclick="openUploadModal()" class="bg-[#00838f] hover:bg-[#006064] text-white px-6 py-3 rounded-xl font-bold transition">
-        <i class="fa-solid fa-upload mr-2"></i>
-        {{ __('profile.upload_first_document') }}
-    </button>
-</div>
-@endif
 
+            <div class="documents-actions">
+                <button onclick="openUploadModal()" class="documents-upload-btn">
+                    <i class="fa-solid fa-upload"></i>
+                    {{ __('profile.upload_document') }}
+                </button>
+
+                @if($documents->count() > 0)
+                <div class="documents-quick-links">
+                    @foreach($documents as $category => $categoryDocuments)
+                    @php
+                        $style = $categoryStyles[$category] ?? $categoryStyles['other'];
+                    @endphp
+                    <a href="#category-{{ $category }}" class="documents-quick-link">
+                        <i class="fa-solid {{ $style['icon'] }}"></i>
+                        {{ __('profile.category_' . $category) }}
+                    </a>
+                    @endforeach
+                </div>
+                @else
+                <button onclick="openUploadModal()" class="documents-upload-btn secondary compact">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    {{ __('profile.upload_first_document') }}
+                </button>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    @if($documents->count() > 0)
+        @foreach($documents as $category => $categoryDocuments)
+        @php
+            $style = $categoryStyles[$category] ?? $categoryStyles['other'];
+        @endphp
+        <section id="category-{{ $category }}" class="documents-section">
+            <div class="documents-section-header">
+                <div class="documents-section-title">
+                    <div class="documents-section-heading">
+                        <span class="documents-category-icon" style="background: {{ $style['background'] }};">
+                            <i class="fa-solid {{ $style['icon'] }}"></i>
+                        </span>
+                        <div>
+                            <h2>{{ __('profile.category_' . $category) }}</h2>
+                            <p>{{ $style['description'] }}</p>
+                        </div>
+                    </div>
+                    <span class="documents-category-count">{{ $categoryDocuments->count() }} ملف</span>
+                </div>
+            </div>
+
+            <div class="documents-grid">
+                @foreach($categoryDocuments as $document)
+                <article class="document-card">
+                    <div class="document-card-header">
+                        <span class="document-icon-wrap">
+                            <i class="fa-solid {{ $document->file_icon }} {{ $document->file_icon_color }}"></i>
+                        </span>
+
+                        <div class="document-content">
+                            <h3 class="document-title">{{ $document->name }}</h3>
+                            <div class="document-meta">
+                                <span>{{ $document->file_size_formatted }}</span>
+                                <span>{{ $document->created_at->format('Y/m/d') }}</span>
+                                <span>{{ strtoupper($document->file_type) }}</span>
+                            </div>
+                            <span class="document-type-badge">
+                                <i class="fa-solid fa-folder-tree"></i>
+                                {{ __('profile.category_' . $category) }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <p class="document-description">{{ $document->description ?: 'تم حفظ هذا المستند داخل ملفك الشخصي ويمكنك تحديث بياناته أو استبدال الملف في أي وقت.' }}</p>
+
+                    <div class="document-actions">
+                        <button onclick="editDocument({{ $document->id }})" class="document-action info" title="{{ __('profile.edit_info') }}">
+                            <i class="fa-solid fa-edit"></i>
+                        </button>
+                        <button onclick="replaceDocument({{ $document->id }})" class="document-action replace" title="{{ __('profile.replace_file') }}">
+                            <i class="fa-solid fa-file-arrow-up"></i>
+                        </button>
+                        <button onclick="deleteDocument({{ $document->id }})" class="document-action delete" title="{{ __('profile.delete') }}">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        <a href="{{ route('documents.download', $document) }}" class="document-action download">
+                            <i class="fa-solid fa-download"></i>
+                            {{ __('profile.download') }}
+                        </a>
+                    </div>
+                </article>
+                @endforeach
+            </div>
+        </section>
+        @endforeach
+    @else
+    <div class="documents-empty">
+        <div class="documents-empty-icon">
+            <i class="fa-solid fa-folder-open"></i>
+        </div>
+        <h3 class="text-2xl font-black text-slate-900 mb-2">{{ __('profile.no_documents') }}</h3>
+        <p class="text-slate-600 mb-6 max-w-xl mx-auto leading-8">{{ __('profile.no_documents_description') }}</p>
+        <button onclick="openUploadModal()" class="documents-upload-btn mx-auto">
+            <i class="fa-solid fa-upload"></i>
+            {{ __('profile.upload_first_document') }}
+        </button>
+    </div>
+    @endif
+</div>
 
 <!-- Upload Modal -->
-<div id="uploadModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4">
-        <div class="bg-gradient-to-r from-[#00838f] to-[#006064] px-6 py-4 flex items-center justify-between rounded-t-2xl">
+<div id="uploadModal" class="documents-modal hidden" style="display: none;">
+    <div class="documents-modal-card">
+        <div class="documents-modal-header gradient-teal">
             <h3 class="text-xl font-bold text-white">{{ __('profile.upload_document') }}</h3>
             <button onclick="closeUploadModal()" class="text-white hover:text-gray-200 transition">
                 <i class="fa-solid fa-times text-xl"></i>
             </button>
         </div>
 
-        <form id="uploadForm" class="p-6 space-y-4">
+        <form id="uploadForm" class="documents-modal-body space-y-4">
             @csrf
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.document_title') }} *</label>
-                <input type="text" name="title" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
+            <div class="documents-field">
+                <label>{{ __('profile.document_title') }} *</label>
+                <input type="text" name="title" required>
             </div>
 
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.category') }} *</label>
-                <select name="category" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
+            <div class="documents-field">
+                <label>{{ __('profile.category') }} *</label>
+                <select name="category" required>
                     <option value="">{{ __('profile.select_category') }}</option>
                     <option value="cv">{{ __('profile.category_cv') }}</option>
                     <option value="certificate">{{ __('profile.category_certificate') }}</option>
@@ -134,22 +733,22 @@
                 </select>
             </div>
 
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.description') }}</label>
-                <textarea name="description" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent"></textarea>
+            <div class="documents-field">
+                <label>{{ __('profile.description') }}</label>
+                <textarea name="description" rows="3"></textarea>
             </div>
 
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.file') }} * ({{ __('profile.max_10mb') }})</label>
-                <input type="file" name="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
+            <div class="documents-field">
+                <label>{{ __('profile.file') }} * ({{ __('profile.max_10mb') }})</label>
+                <input type="file" name="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar">
             </div>
 
-            <div class="flex gap-3 pt-4">
-                <button type="submit" class="flex-1 bg-[#00838f] hover:bg-[#006064] text-white px-6 py-3 rounded-lg font-bold transition">
+            <div class="documents-form-actions">
+                <button type="submit" class="documents-upload-btn">
                     <i class="fa-solid fa-upload mr-2"></i>
                     {{ __('profile.upload') }}
                 </button>
-                <button type="button" onclick="closeUploadModal()" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold transition">
+                <button type="button" onclick="closeUploadModal()" class="documents-upload-btn secondary">
                     {{ __('profile.cancel') }}
                 </button>
             </div>
@@ -158,28 +757,28 @@
 </div>
 
 <!-- Edit Modal -->
-<div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4">
-        <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4 flex items-center justify-between rounded-t-2xl">
+<div id="editModal" class="documents-modal hidden" style="display: none;">
+    <div class="documents-modal-card">
+        <div class="documents-modal-header gradient-blue">
             <h3 class="text-xl font-bold text-white">{{ __('profile.edit_document') }}</h3>
             <button onclick="closeEditModal()" class="text-white hover:text-gray-200 transition">
                 <i class="fa-solid fa-times text-xl"></i>
             </button>
         </div>
 
-        <form id="editForm" class="p-6 space-y-4">
+        <form id="editForm" class="documents-modal-body space-y-4">
             @csrf
             @method('PATCH')
             <input type="hidden" name="document_id" id="editDocumentId">
 
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.document_title') }} *</label>
-                <input type="text" name="title" id="editTitle" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <div class="documents-field">
+                <label>{{ __('profile.document_title') }} *</label>
+                <input type="text" name="title" id="editTitle" required>
             </div>
 
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.category') }} *</label>
-                <select name="category" id="editCategory" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <div class="documents-field">
+                <label>{{ __('profile.category') }} *</label>
+                <select name="category" id="editCategory" required>
                     <option value="cv">{{ __('profile.category_cv') }}</option>
                     <option value="certificate">{{ __('profile.category_certificate') }}</option>
                     <option value="contract">{{ __('profile.category_contract') }}</option>
@@ -190,17 +789,17 @@
                 </select>
             </div>
 
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.description') }}</label>
-                <textarea name="description" id="editDescription" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+            <div class="documents-field">
+                <label>{{ __('profile.description') }}</label>
+                <textarea name="description" id="editDescription" rows="3"></textarea>
             </div>
 
-            <div class="flex gap-3 pt-4">
-                <button type="submit" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-bold transition">
+            <div class="documents-form-actions">
+                <button type="submit" class="documents-upload-btn" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 18px 30px rgba(37, 99, 235, 0.16);">
                     <i class="fa-solid fa-save mr-2"></i>
                     {{ __('profile.save') }}
                 </button>
-                <button type="button" onclick="closeEditModal()" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold transition">
+                <button type="button" onclick="closeEditModal()" class="documents-upload-btn secondary">
                     {{ __('profile.cancel') }}
                 </button>
             </div>
@@ -209,16 +808,16 @@
 </div>
 
 <!-- Replace File Modal -->
-<div id="replaceModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4">
-        <div class="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-4 flex items-center justify-between rounded-t-2xl">
+<div id="replaceModal" class="documents-modal hidden" style="display: none;">
+    <div class="documents-modal-card">
+        <div class="documents-modal-header gradient-purple">
             <h3 class="text-xl font-bold text-white">{{ __('profile.replace_file') }}</h3>
             <button onclick="closeReplaceModal()" class="text-white hover:text-gray-200 transition">
                 <i class="fa-solid fa-times text-xl"></i>
             </button>
         </div>
 
-        <form id="replaceForm" class="p-6 space-y-4">
+        <form id="replaceForm" class="documents-modal-body space-y-4">
             @csrf
             <input type="hidden" name="document_id" id="replaceDocumentId">
 
@@ -232,8 +831,8 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.current_file') }}</label>
+            <div class="documents-field">
+                <label>{{ __('profile.current_file') }}</label>
                 <div class="bg-gray-50 rounded-lg p-3 flex items-center gap-3">
                     <i id="replaceCurrentIcon" class="fa-solid fa-file text-2xl text-gray-400"></i>
                     <div>
@@ -243,23 +842,23 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.new_file') }} * ({{ __('profile.max_10mb') }})</label>
-                <input type="file" name="file" id="replaceFileInput" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+            <div class="documents-field">
+                <label>{{ __('profile.new_file') }} * ({{ __('profile.max_10mb') }})</label>
+                <input type="file" name="file" id="replaceFileInput" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar">
                 <p class="text-xs text-gray-500 mt-1">{{ __('profile.replace_file_note') }}</p>
             </div>
 
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('profile.change_notes') }}</label>
-                <textarea name="change_notes" rows="3" placeholder="{{ __('profile.change_notes_placeholder') }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"></textarea>
+            <div class="documents-field">
+                <label>{{ __('profile.change_notes') }}</label>
+                <textarea name="change_notes" rows="3" placeholder="{{ __('profile.change_notes_placeholder') }}"></textarea>
             </div>
 
-            <div class="flex gap-3 pt-4">
-                <button type="submit" class="flex-1 bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg font-bold transition">
+            <div class="documents-form-actions">
+                <button type="submit" class="documents-upload-btn" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); box-shadow: 0 18px 30px rgba(124, 58, 237, 0.18);">
                     <i class="fa-solid fa-file-arrow-up mr-2"></i>
                     {{ __('profile.replace') }}
                 </button>
-                <button type="button" onclick="closeReplaceModal()" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold transition">
+                <button type="button" onclick="closeReplaceModal()" class="documents-upload-btn secondary">
                     {{ __('profile.cancel') }}
                 </button>
             </div>
