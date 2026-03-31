@@ -1,7 +1,7 @@
 ﻿
 
-<?php $__env->startSection('title', __('documents.title')); ?>
-<?php $__env->startSection('page_title', __('documents.resources_documents')); ?>
+<?php $__env->startSection('title', __('dashboard.file_manager')); ?>
+<?php $__env->startSection('page_title', __('dashboard.file_manager')); ?>
 
 <?php $__env->startPush('styles'); ?>
 
@@ -250,7 +250,7 @@
     <div class="flex-1">
         
         <div class="bg-gradient-to-r from-teal-50 via-purple-50 to-pink-50 rounded-3xl p-8 mb-6">
-            <h1 class="text-3xl font-bold text-[#00838f] mb-6"><?php echo e(__('documents.resources_documents')); ?></h1>
+            <h1 class="text-3xl font-bold text-[#00838f] mb-6"><?php echo e(__('dashboard.file_manager')); ?></h1>
 
             
             <div class="flex items-center justify-between">
@@ -352,6 +352,7 @@
         
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 min-h-[400px]"
             id="items-grid"
+            oncontextmenu="showGridContextMenu(event)"
             ondragover="handleGridDragOver(event)"
             ondrop="handleGridDrop(event)"
             ondragleave="handleGridDragLeave(event)">
@@ -363,6 +364,7 @@
                 data-id="<?php echo e($folder->id); ?>"
                 data-name="<?php echo e($folder->name); ?>"
                 onclick="selectItem('folder', <?php echo e($folder->id); ?>)"
+                oncontextmenu="showFolderMenu(<?php echo e($folder->id); ?>, event)"
                 ondblclick="loadFolder(<?php echo e($folder->id); ?>)"
                 ondragstart="handleDragStart(event)"
                 ondragend="handleDragEnd(event)"
@@ -377,7 +379,7 @@
                     <h4 class="text-sm font-bold text-gray-800 text-center truncate w-full"><?php echo e($folder->name); ?></h4>
                 </div>
                 <div class="absolute top-3 <?php echo e(app()->getLocale() == 'ar' ? 'left-3' : 'right-3'); ?> opacity-0 group-hover:opacity-100 transition">
-                    <button onclick="event.stopPropagation(); showFolderMenu(<?php echo e($folder->id); ?>)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
+                    <button onclick="event.stopPropagation(); showFolderMenu(<?php echo e($folder->id); ?>, event)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
                         <i class="fa-solid fa-ellipsis"></i>
                     </button>
                 </div>
@@ -391,7 +393,9 @@
                 data-type="document"
                 data-id="<?php echo e($document->id); ?>"
                 data-name="<?php echo e($document->name); ?>"
+                data-file-type="<?php echo e(strtolower($document->file_type ?? 'file')); ?>"
                 onclick="selectItem('document', <?php echo e($document->id); ?>)"
+                oncontextmenu="showDocumentMenu(<?php echo e($document->id); ?>, event)"
                 ondragstart="handleDragStart(event)"
                 ondragend="handleDragEnd(event)">
                 <div class="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-5 hover:shadow-md transition-all min-h-[140px] flex flex-col items-center justify-center">
@@ -401,7 +405,7 @@
                     <h4 class="text-xs font-semibold text-gray-700 text-center truncate w-full" title="<?php echo e($document->name); ?>"><?php echo e($document->name); ?></h4>
                 </div>
                 <div class="absolute top-3 <?php echo e(app()->getLocale() == 'ar' ? 'left-3' : 'right-3'); ?> opacity-0 group-hover:opacity-100 transition">
-                    <button onclick="event.stopPropagation(); showDocumentMenu(<?php echo e($document->id); ?>)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
+                    <button onclick="event.stopPropagation(); showDocumentMenu(<?php echo e($document->id); ?>, event)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
                         <i class="fa-solid fa-ellipsis"></i>
                     </button>
                 </div>
@@ -581,6 +585,11 @@
             </div>
         </div>
     </div>
+</div>
+
+<div id="file-manager-context-menu"
+    class="hidden fixed min-w-[220px] bg-white border border-gray-200 rounded-2xl shadow-2xl py-2 z-[120]"
+    style="direction: <?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>;">
 </div>
 
 
@@ -1342,6 +1351,7 @@
     window.csrfToken = '<?php echo e(csrf_token()); ?>';
     window.routes = {
         documents: '<?php echo e(route("dashboard.file-manager")); ?>',
+        fileManagerExecute: '<?php echo e(route("dashboard.file-manager.execute")); ?>',
         foldersStore: '<?php echo e(route("dashboard.folders.store")); ?>',
         documentsUpload: '<?php echo e(route("dashboard.file-manager.upload")); ?>',
         documentsCreate: '<?php echo e(route("dashboard.file-manager.create")); ?>'
@@ -1376,11 +1386,21 @@
         no_users_selected: '<?php echo e(__("documents.no_users_selected")); ?>',
         loading: '<?php echo e(__("documents.loading")); ?>',
         select_items_first: '<?php echo e(__("documents.select_items_error")); ?>',
-        select_users_first: '<?php echo e(__("documents.select_users_error")); ?>'
+        select_users_first: '<?php echo e(__("documents.select_users_error")); ?>',
+        context_open_folder: '<?php echo e(app()->getLocale() == 'ar' ? 'فتح المجلد' : 'Open Folder'); ?>',
+        context_preview_file: '<?php echo e(app()->getLocale() == 'ar' ? 'معاينة الملف' : 'Preview File'); ?>',
+        context_edit_file: '<?php echo e(__("documents.edit")); ?>',
+        context_download_file: '<?php echo e(__("documents.download")); ?>',
+        context_download_folder: '<?php echo e(__("documents.download_folder")); ?>',
+        context_manage_access: '<?php echo e(__("documents.manage_access")); ?>',
+        context_delete: '<?php echo e(__("documents.delete")); ?>',
+        context_create_folder: '<?php echo e(__("documents.create_folder")); ?>',
+        context_create_file: '<?php echo e(__("documents.create_file")); ?>',
+        context_upload_file: '<?php echo e(__("documents.upload_file")); ?>',
+        context_reload_page: '<?php echo e(app()->getLocale() == 'ar' ? 'تحديث الصفحة' : 'Reload Page'); ?>'
     };
 
-    // Piston API for code execution (free, no API key needed)
-    window.pistonAPI = 'https://emkc.org/api/v2/piston';
+    // Local code execution endpoint for the file manager IDE
 
     // Sort dropdown toggle
     function toggleSortDropdown(event) {
@@ -1399,9 +1419,18 @@
         }
     });
 </script>
-<script src="<?php echo e(asset('js/documents.js')); ?>"></script>
+<script src="<?php echo e(asset('js/file-manager.js')); ?>"></script>
 <?php $__env->stopPush(); ?>
 
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/documents/index.blade.php ENDPATH**/ ?>
+
+
+
+
+
+
+
+
+
+<?php echo $__env->make('layouts.dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\file-manager\index.blade.php ENDPATH**/ ?>

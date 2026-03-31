@@ -547,6 +547,12 @@
                 </div>
 
                 
+                <div class="mt-5">
+                    <h4 class="font-semibold text-gray-700 mb-2"><?php echo e(__('documents.description')); ?></h4>
+                    <p class="text-sm text-gray-500 leading-relaxed" id="document-description">-</p>
+                </div>
+
+                
                 <div class="mt-5" id="document-shared-with-section" style="display: none;">
                     <h4 class="font-semibold text-gray-700 mb-3"><?php echo e(__('documents.shared_with')); ?></h4>
                     <div class="flex flex-wrap gap-2" id="document-shared-users">
@@ -810,17 +816,21 @@
                     <h4 class="font-semibold text-gray-900 mb-3"><?php echo e(__('documents.add_users')); ?></h4>
 
                     
-                    <div class="mb-4">
+                    <div class="mb-4" id="bulk-user-picker">
                         <div class="flex items-center gap-3">
-                            <button type="button" onclick="document.getElementById('bulk-user-search').focus()" class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-gray-300 hover:border-[#00838f] flex items-center justify-center text-gray-400 hover:text-[#00838f] transition">
+                            <button type="button"
+                                onclick="toggleBulkUserPicker()"
+                                class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-gray-300 hover:border-[#00838f] flex items-center justify-center text-gray-400 hover:text-[#00838f] transition"
+                                title="<?php echo e(__('documents.add_users')); ?>">
                                 <i class="fa-solid fa-plus text-xl"></i>
                             </button>
 
                             <div class="flex-1 relative">
-                                <input type="email"
+                                <input type="text"
                                     id="bulk-user-search"
                                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#00838f] text-sm"
-                                    placeholder="EX: Eliza.Maguire@Cloudora.com">
+                                    placeholder="EX: Eliza.Maguire@Cloudora.com"
+                                    autocomplete="off">
                                 <div id="bulk-user-search-results" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg hidden max-h-48 overflow-y-auto"></div>
                             </div>
                         </div>
@@ -1361,7 +1371,12 @@
         no_output: '<?php echo e(__("documents.no_items")); ?>',
         preview_not_available: '<?php echo e(__("documents.preview_not_supported")); ?>',
         download_file: '<?php echo e(__("documents.download")); ?>',
-        error_loading_preview: '<?php echo e(__("documents.preview_error")); ?>'
+        error_loading_preview: '<?php echo e(__("documents.preview_error")); ?>',
+        no_users_found: '<?php echo e(__("documents.no_users_found")); ?>',
+        no_users_selected: '<?php echo e(__("documents.no_users_selected")); ?>',
+        loading: '<?php echo e(__("documents.loading")); ?>',
+        select_items_first: '<?php echo e(__("documents.select_items_error")); ?>',
+        select_users_first: '<?php echo e(__("documents.select_users_error")); ?>'
     };
 
     // Piston API for code execution (free, no API key needed)
@@ -1388,4 +1403,5 @@
 <?php $__env->stopPush(); ?>
 
 <?php $__env->stopSection(); ?>
+
 <?php echo $__env->make('layouts.dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\documents\index.blade.php ENDPATH**/ ?>

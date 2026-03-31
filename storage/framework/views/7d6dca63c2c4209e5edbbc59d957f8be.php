@@ -155,38 +155,58 @@
         }
 
         .wam-hero-shell {
-            background:
-                radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.18), transparent 28%),
-                radial-gradient(circle at 84% 16%, rgba(251, 146, 60, 0.14), transparent 20%),
-                radial-gradient(circle at 76% 78%, rgba(14, 165, 233, 0.16), transparent 28%),
-                linear-gradient(135deg, rgba(2, 19, 28, 0.34) 0%, rgba(8, 36, 51, 0.26) 45%, rgba(3, 18, 26, 0.38) 100%);
-            background-color: #041a23;
+            background-color: #020813;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(45, 212, 191, 0.12), transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(14, 165, 233, 0.15), transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(14, 116, 144, 0.1), transparent 50%);
+            background-size: 150% 150%;
+            animation: pulseGlow 15s ease-in-out infinite alternate;
         }
 
-        .wam-hero-video {
+        @keyframes pulseGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .wam-hero-grid {
             position: absolute;
             inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 4rem 4rem, 4rem 4rem;
+            opacity: 0.52;
+            pointer-events: none;
+        }
+
+        .wam-hero-canvas-wrap {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .wam-hero-canvas {
             width: 100%;
             height: 100%;
-            object-fit: cover;
-            opacity: 0.62;
-            pointer-events: none;
-            filter: saturate(1.04) contrast(1.04) brightness(0.82);
+            display: block;
+            opacity: 0.96;
+            filter: drop-shadow(0 12px 38px rgba(255, 255, 255, 0.12));
         }
 
-        .wam-hero-video-mask {
-            position: absolute;
-            inset: 0;
-            background:
-                linear-gradient(90deg, rgba(4, 26, 35, 0.42) 0%, rgba(4, 26, 35, 0.18) 35%, rgba(4, 26, 35, 0.32) 100%),
-                linear-gradient(180deg, rgba(4, 26, 35, 0.18), rgba(4, 26, 35, 0.42));
+        @media (max-width: 768px) {
+            .wam-hero-canvas {
+                opacity: 0.78;
+            }
         }
 
         .wam-grid {
             display: grid;
             grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
             gap: 3rem;
-            align-items: start;
+            align-items: center;
         }
 
         .wam-glass-card {
@@ -230,13 +250,12 @@
         .wam-product-card {
             position: relative;
             overflow: hidden;
-            max-width: 38rem;
+            max-width: 36rem;
             margin-inline: auto;
-            border-radius: 1.5rem;
+            border-radius: 2rem;
             border: 1px solid rgba(255, 255, 255, 0.58);
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.8));
-            box-shadow: 0 20px 40px rgba(8, 38, 56, 0.15);
-            backdrop-filter: blur(12px);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.64));
+            box-shadow: 0 24px 60px rgba(8, 38, 56, 0.22);
         }
 
         .wam-product-card::before {
@@ -244,10 +263,9 @@
             position: absolute;
             inset: 0;
             background:
-                linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(236, 253, 255, 0.4)),
+                linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(236, 253, 255, 0.24)),
                 url('<?php echo e(asset('images/694146bcb972221e7607484c_ess-desktop-bg.webp')); ?>') center/cover no-repeat;
-            opacity: 0.8;
-            z-index: 0;
+            opacity: 0.92;
         }
 
         .wam-device-hero {
@@ -255,20 +273,15 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            background: linear-gradient(180deg, #0a3143, #061c28);
-            border-radius: 1.25rem;
-            padding: 0.75rem;
-            box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);
-            height: 100%;
         }
 
         .wam-device-hero img,
         .wam-device-hero video {
             width: 100%;
             height: auto;
-            max-height: 18rem;
             object-fit: contain;
-            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+            filter: drop-shadow(0 24px 50px rgba(7, 35, 49, 0.18));
+            transform: scale(0.96);
         }
 
         @media (max-width: 1180px) {
@@ -304,6 +317,210 @@
             .wam-device-hero {
                 min-height: 10.5rem;
                 max-height: 12rem;
+            }
+        }
+
+        .mobile-focus-section {
+            position: relative;
+            isolation: isolate;
+            background:
+                radial-gradient(circle at 62% 48%, rgba(31, 171, 164, 0.15), transparent 22%),
+                radial-gradient(circle at 18% 72%, rgba(10, 126, 162, 0.16), transparent 34%),
+                radial-gradient(circle at 82% 18%, rgba(8, 97, 128, 0.18), transparent 34%),
+                #05141b;
+        }
+
+        .mobile-focus-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .mobile-focus-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            opacity: 0.92;
+        }
+
+        .mobile-focus-section::before {
+            content: "";
+            position: absolute;
+            inset: -8%;
+            background:
+                radial-gradient(circle at 64% 48%, rgba(94, 224, 208, 0.12), transparent 18%),
+                radial-gradient(circle at 48% 50%, rgba(255, 255, 255, 0.05), transparent 36%);
+            filter: blur(18px);
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .mobile-focus-section::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(180deg, rgba(4, 17, 23, 0.06), rgba(4, 17, 23, 0.24)),
+                radial-gradient(circle at 28% 38%, rgba(255, 255, 255, 0.04), transparent 46%),
+                radial-gradient(circle at 74% 58%, rgba(255, 255, 255, 0.04), transparent 44%);
+            opacity: 1;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .mobile-focus-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+            gap: 4.5rem;
+            align-items: center;
+        }
+
+        .mobile-focus-copy h2 {
+            letter-spacing: -0.03em;
+        }
+
+        .mobile-phone-stack {
+            position: relative;
+            width: min(92vw, 360px);
+            height: min(186vw, 700px);
+            max-height: 620px;
+            margin-inline: auto;
+        }
+
+        .mobile-phone-layer {
+            position: absolute;
+            inset: 0;
+            border-radius: 3.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: linear-gradient(165deg, rgba(29, 57, 67, 0.72), rgba(8, 28, 36, 0.72));
+            box-shadow: 0 26px 55px rgba(1, 9, 13, 0.34);
+        }
+
+        .mobile-phone-layer--deep {
+            transform: translate(-44px, 42px);
+            opacity: 0.55;
+        }
+
+        [dir="rtl"] .mobile-phone-layer--deep {
+            transform: translate(44px, 42px);
+        }
+
+        .mobile-phone-layer--mid {
+            transform: translate(-22px, 20px);
+            opacity: 0.72;
+        }
+
+        [dir="rtl"] .mobile-phone-layer--mid {
+            transform: translate(22px, 20px);
+        }
+
+        .mobile-phone-main {
+            position: absolute;
+            inset: 0;
+            border-radius: 3.2rem;
+            border: 1px solid rgba(201, 238, 245, 0.48);
+            box-shadow: 0 34px 70px rgba(0, 8, 12, 0.58);
+            background: linear-gradient(180deg, rgba(5, 20, 27, 0.95), rgba(8, 24, 31, 0.96));
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        .mobile-phone-main::before {
+            content: "";
+            position: absolute;
+            width: 38%;
+            height: 8px;
+            border-radius: 999px;
+            top: 9px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(163, 214, 223, 0.45);
+            z-index: 2;
+        }
+
+        .mobile-phone-screen {
+            width: 100%;
+            height: 100%;
+            border-radius: 2.75rem;
+            overflow: hidden;
+            background-image: url('<?php echo e(asset('images/mobile_img2.png')); ?>');
+            background-size: cover;
+            background-position: center top;
+            position: relative;
+        }
+
+        .mobile-phone-screen::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 45%, rgba(0, 0, 0, 0.12));
+            pointer-events: none;
+        }
+
+        @media (max-width: 1200px) {
+            .mobile-focus-grid {
+                gap: 3.25rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .mobile-focus-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+
+            .mobile-focus-copy {
+                text-align: center;
+                max-width: 48rem;
+                margin-inline: auto;
+            }
+
+            .mobile-focus-copy p {
+                margin-inline: auto;
+            }
+
+            .mobile-focus-copy .mobile-cta-wrap {
+                justify-content: center;
+            }
+
+            .mobile-phone-stack {
+                max-height: 580px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .mobile-focus-canvas {
+                opacity: 0.84;
+            }
+
+            .mobile-focus-section::before {
+                opacity: 0.72;
+            }
+
+            .mobile-phone-stack {
+                width: min(88vw, 300px);
+                max-height: 540px;
+            }
+
+            .mobile-phone-layer--deep {
+                transform: translate(-22px, 24px);
+            }
+
+            .mobile-phone-layer--mid {
+                transform: translate(-12px, 12px);
+            }
+
+            [dir="rtl"] .mobile-phone-layer--deep {
+                transform: translate(22px, 24px);
+            }
+
+            [dir="rtl"] .mobile-phone-layer--mid {
+                transform: translate(12px, 12px);
             }
         }
     </style>
@@ -430,10 +647,10 @@
     
     <?php ($isArabic = app()->getLocale() == 'ar'); ?>
     <header class="relative overflow-hidden wam-hero-shell">
-        <video id="heroSegmentVideo" class="wam-hero-video" autoplay muted playsinline preload="metadata" aria-hidden="true">
-            <source src="<?php echo e(asset('HR_hero_home_page1.mp4')); ?>" type="video/mp4">
-        </video>
-        <div class="wam-hero-video-mask"></div>
+        <div class="wam-hero-grid"></div>
+        <div class="wam-hero-canvas-wrap" aria-hidden="true">
+            <canvas id="heroParticleCanvas" class="wam-hero-canvas"></canvas>
+        </div>
         <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_34%)] opacity-80"></div>
         <div class="absolute top-24 <?php echo e($isArabic ? '-right-20' : '-left-20'); ?> h-72 w-72 rounded-full border border-white/10 bg-white/5 blur-3xl"></div>
         <div class="absolute bottom-8 <?php echo e($isArabic ? '-left-24' : '-right-24'); ?> h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl"></div>
@@ -513,60 +730,60 @@
                                     <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700"><?php echo e($isArabic ? 'تشغيل مباشر' : 'Live now'); ?></span>
                                 </div>
 
-                                <div class="grid items-center gap-4 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-5">
-                                    <div class="wam-device-hero">
-                                        <video autoplay loop muted playsinline class="rounded-2xl w-full object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)]">
+                                <div class="grid items-start gap-6 grid-cols-1">
+                                    <div class="wam-device-hero rounded-[1.75rem] bg-[linear-gradient(180deg,#082b3a,#062230)] p-3 shadow-[0_24px_60px_rgba(8,35,49,0.18)]">
+                                        <video autoplay loop muted playsinline class="rounded-[1.5rem]">
                                             <source src="<?php echo e(asset('home_page_card_video.mp4')); ?>" type="video/mp4">
                                             Your browser does not support the video tag.
                                         </video>
                                     </div>
 
-                                    <div class="space-y-3 rounded-2xl border border-white/70 bg-white/90 p-4 shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
+                                    <div class="space-y-3 rounded-[1.75rem] border border-white/70 bg-white/90 p-3 shadow-[0_20px_50px_rgba(15,23,42,0.1)]">
                                         <div>
-                                            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0b7d88]/60"><?php echo e($isArabic ? 'مركز التشغيل' : 'Execution hub'); ?></p>
-                                            <h3 class="mt-1 text-xl font-black leading-snug text-slate-900">
+                                            <p class="text-xs font-bold uppercase tracking-[0.24em] text-[#0b7d88]/60"><?php echo e($isArabic ? 'مركز التشغيل' : 'Execution hub'); ?></p>
+                                            <h3 class="mt-1 text-[1.5rem] font-black leading-tight text-slate-900">
                                                 <?php echo e($isArabic ? 'شغّل الرواتب والحضور من شاشة واحدة واضحة' : 'Run payroll and attendance from one clear workspace'); ?>
 
                                             </h3>
-                                            <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+                                            <p class="mt-1 text-sm leading-6 text-slate-600">
                                                 <?php echo e($isArabic ? 'واجهة بسيطة تعطيك أهم العمليات اليومية بدون ازدحام أو تفاصيل مشتتة.' : 'A simple workspace that keeps the most important daily actions clear and visible.'); ?>
 
                                             </p>
                                         </div>
 
                                         <div class="grid grid-cols-3 gap-2">
-                                            <div class="rounded-xl bg-[#ecf8f9] p-2 text-center">
-                                                <p class="text-[10px] font-bold text-[#0b7d88]/70"><?php echo e($isArabic ? 'العمليات' : 'Ops'); ?></p>
-                                                <p class="mt-1 text-xl font-black text-slate-900">94%</p>
+                                            <div class="rounded-[1.1rem] bg-[#ecf8f9] p-2 text-center">
+                                                <p class="text-xs font-bold text-[#0b7d88]/70"><?php echo e($isArabic ? 'العمليات' : 'Ops'); ?></p>
+                                                <p class="mt-1 text-[1.4rem] font-black text-slate-900">94%</p>
                                             </div>
-                                            <div class="rounded-xl bg-slate-100 p-2 text-center">
-                                                <p class="text-[10px] font-bold text-slate-500"><?php echo e($isArabic ? 'المهام' : 'Tasks'); ?></p>
-                                                <p class="mt-1 text-xl font-black text-slate-900">18</p>
+                                            <div class="rounded-[1.1rem] bg-slate-100 p-2 text-center">
+                                                <p class="text-xs font-bold text-slate-500"><?php echo e($isArabic ? 'المهام' : 'Tasks'); ?></p>
+                                                <p class="mt-1 text-[1.4rem] font-black text-slate-900">18</p>
                                             </div>
-                                            <div class="rounded-xl bg-sky-50 p-2 text-center">
-                                                <p class="text-[10px] font-bold text-sky-700/70"><?php echo e($isArabic ? 'الاستجابة' : 'Response'); ?></p>
-                                                <p class="mt-1 text-xl font-black text-slate-900">3m</p>
+                                            <div class="rounded-[1.1rem] bg-sky-50 p-2 text-center">
+                                                <p class="text-xs font-bold text-sky-700/70"><?php echo e($isArabic ? 'الاستجابة' : 'Response'); ?></p>
+                                                <p class="mt-1 text-[1.4rem] font-black text-slate-900">3m</p>
                                             </div>
                                         </div>
 
                                         <div class="grid gap-2 sm:grid-cols-2">
-                                            <div class="flex items-start gap-2.5 rounded-xl border border-slate-200/70 bg-white/75 p-2.5">
-                                                <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#ecf8f9] text-[#0b7d88] text-sm">
+                                            <div class="flex items-start gap-2.5 rounded-[1.1rem] border border-slate-200/70 bg-white/75 p-2.5">
+                                                <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-2xl bg-[#ecf8f9] text-[#0b7d88]">
                                                     <i class="fa-solid fa-money-check-dollar"></i>
                                                 </div>
                                                 <div>
                                                     <p class="text-[13px] font-black text-slate-900"><?php echo e(__('home.features.payroll.title')); ?></p>
-                                                    <p class="text-[11px] leading-tight text-slate-500 mt-0.5"><?php echo e($isArabic ? 'رواتب وبدلات وخصومات.' : 'Payroll and deductions.'); ?></p>
+                                                    <p class="text-xs leading-5 text-slate-500"><?php echo e($isArabic ? 'رواتب وبدلات وخصومات في مسار واحد.' : 'Payroll and deductions in one flow.'); ?></p>
                                                 </div>
                                             </div>
 
-                                            <div class="flex items-start gap-2.5 rounded-xl border border-slate-200/70 bg-white/75 p-2.5">
-                                                <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700 text-sm">
+                                            <div class="flex items-start gap-2.5 rounded-[1.1rem] border border-slate-200/70 bg-white/75 p-2.5">
+                                                <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
                                                     <i class="fa-solid fa-user-check"></i>
                                                 </div>
                                                 <div>
                                                     <p class="text-[13px] font-black text-slate-900"><?php echo e(__('home.features.time.title')); ?></p>
-                                                    <p class="text-[11px] leading-tight text-slate-500 mt-0.5"><?php echo e($isArabic ? 'متابعة الحضور وساعات العمل.' : 'Track attendance clearly.'); ?></p>
+                                                    <p class="text-xs leading-5 text-slate-500"><?php echo e($isArabic ? 'متابعة الحضور والانصراف وساعات العمل بوضوح.' : 'Track attendance and work hours clearly.'); ?></p>
                                                 </div>
                                             </div>
                                         </div>
@@ -780,45 +997,47 @@
         </section>
 
         
-        <section class="py-24 relative bg-[#0B1A1E] overflow-hidden text-white">
-            <div class="max-w-7xl mx-auto px-4 relative z-10">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <section class="mobile-focus-section py-24 overflow-hidden text-white">
+            <div class="mobile-focus-stage" aria-hidden="true">
+                <canvas id="mobileFocusCanvas" class="mobile-focus-canvas"></canvas>
+            </div>
+            <div class="max-w-7xl mx-auto px-4 relative">
+                <div class="mobile-focus-grid">
                     
-                    <div class="<?php echo e(app()->getLocale() == 'ar' ? 'text-right' : 'text-left'); ?>">
-                        
-                        <div class="inline-block px-4 py-1.5 rounded-full border border-white/20 bg-white/5 text-sm font-bold text-slate-300 mb-6"><?php echo e(__('home.mobile.badge')); ?></div>
-                        
-                        <h2 class="text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-tight"><?php echo e(__('home.mobile.title')); ?><br><?php echo e(__('home.mobile.subtitle')); ?></h2>
-                        
-                        <p class="text-slate-400 text-lg mb-10 max-w-lg leading-relaxed"><?php echo e(__('home.mobile.description')); ?></p>
-                        
-                        <div class="flex flex-wrap gap-4">
-                            
-                            <button class="bg-white text-slate-900 px-6 py-3.5 rounded-xl flex items-center gap-3 hover:bg-slate-200 transition font-black text-sm">
-                                <i class="fa-brands fa-apple text-xl"></i> <?php echo e(__('home.mobile.app_store')); ?>
-
-                            </button>
-                            
-                            <button class="bg-transparent border border-slate-600 text-white px-6 py-3.5 rounded-xl flex items-center gap-3 hover:bg-white/10 transition font-black text-sm">
-                                <i class="fa-brands fa-android text-xl"></i> <?php echo e(__('home.mobile.play_store')); ?>
-
-                            </button>
+                    <div class="relative <?php echo e(app()->getLocale() == 'ar' ? 'lg:ml-8' : 'lg:mr-8'); ?>">
+                        <div class="mobile-phone-stack">
+                            <div class="mobile-phone-layer mobile-phone-layer--deep"></div>
+                            <div class="mobile-phone-layer mobile-phone-layer--mid"></div>
+                            <div class="mobile-phone-main">
+                                <div class="mobile-phone-screen"></div>
+                            </div>
                         </div>
                     </div>
 
                     
-                    <div class="relative h-[600px] flex justify-center items-center <?php echo e(app()->getLocale() == 'ar' ? 'lg:ml-10' : 'lg:mr-10'); ?>">
-                        <div class="relative w-[280px] h-[580px] md:w-[320px] md:h-[640px]">
-                            
-                            <div class="absolute inset-0 bg-[#1A272D] rounded-[3.5rem] border-[6px] border-[#27363C] transform <?php echo e(app()->getLocale() == 'ar' ? 'translate-x-[50px]' : '-translate-x-[50px]'); ?> translate-y-[25px] md:<?php echo e(app()->getLocale() == 'ar' ? 'translate-x-[90px]' : '-translate-x-[90px]'); ?> md:translate-y-[45px] z-0"></div>
-                            
-                            <div class="absolute inset-0 bg-[#152126] rounded-[3.5rem] border-[6px] border-[#27363C] transform <?php echo e(app()->getLocale() == 'ar' ? 'translate-x-[25px]' : '-translate-x-[25px]'); ?> translate-y-[12px] md:<?php echo e(app()->getLocale() == 'ar' ? 'translate-x-[45px]' : '-translate-x-[45px]'); ?> md:translate-y-[22px] z-10 shadow-[-10px_10px_20px_rgba(0,0,0,0.3)]"></div>
-                            
-                            <div class="absolute inset-0 z-20 bg-[#0B1A1E] rounded-[3.5rem] border-[6px] border-[#3E5259] shadow-[-20px_20px_50px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col">
-                                
-                                <div class="flex-1 w-full h-full bg-cover bg-center bg-no-repeat" style="background-image: url('<?php echo e(asset('images/mobile_img2.png')); ?>'); background-size: cover; background-position: center;">
-                                </div>
-                            </div>
+                    <div class="mobile-focus-copy <?php echo e(app()->getLocale() == 'ar' ? 'text-right' : 'text-left'); ?>">
+                        <div class="inline-flex items-center px-5 py-2 rounded-full border border-white/20 bg-white/5 text-sm font-bold text-slate-300 mb-7">
+                            <?php echo e(__('home.mobile.badge')); ?>
+
+                        </div>
+                        <h2 class="text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-[1.05]">
+                            <?php echo e(__('home.mobile.title')); ?>
+
+                            <span class="block text-cyan-100/90"><?php echo e(__('home.mobile.subtitle')); ?></span>
+                        </h2>
+                        <p class="text-slate-300/90 text-lg mb-10 max-w-xl leading-relaxed">
+                            <?php echo e(__('home.mobile.description')); ?>
+
+                        </p>
+                        <div class="mobile-cta-wrap flex flex-wrap gap-4">
+                            <button class="bg-white text-slate-900 px-6 py-3.5 rounded-xl flex items-center gap-3 hover:bg-slate-200 transition font-black text-sm shadow-lg shadow-cyan-950/20">
+                                <i class="fa-brands fa-apple text-xl"></i> <?php echo e(__('home.mobile.app_store')); ?>
+
+                            </button>
+                            <button class="bg-transparent border border-slate-500/70 text-white px-6 py-3.5 rounded-xl flex items-center gap-3 hover:bg-white/10 transition font-black text-sm">
+                                <i class="fa-brands fa-android text-xl"></i> <?php echo e(__('home.mobile.play_store')); ?>
+
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -941,6 +1160,446 @@
 
     
     <script>
+        // Hero particle field inspired by the reference interaction.
+        (function initHeroParticleField() {
+            const heroCanvas = document.getElementById('heroParticleCanvas');
+            const heroShell = document.querySelector('.wam-hero-shell');
+            if (!heroCanvas || !heroShell) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reducedMotion) return;
+
+            const ctx = heroCanvas.getContext('2d');
+            if (!ctx) return;
+
+            const TWO_PI = Math.PI * 2;
+            let points = [];
+            let rafId = null;
+            let phase = 0;
+            let width = 0;
+            let height = 0;
+            let dpr = 1;
+            let pointerX = 0;
+            let pointerY = 0;
+            let displayPointerX = 0;
+            let displayPointerY = 0;
+            let targetRotX = 0;
+            let targetRotY = 0;
+            let rotX = 0;
+            let rotY = 0;
+            let pointerActive = false;
+            let lastInteractionAt = 0;
+            let autoFloatX = 0;
+            let autoFloatY = 0;
+            let autoVelocityX = 0;
+            let autoVelocityY = 0;
+            let lastFrameAt = 0;
+            const autoSeedA = Math.random() * TWO_PI;
+            const autoSeedB = Math.random() * TWO_PI;
+            const autoSeedC = Math.random() * TWO_PI;
+            const autoSeedD = Math.random() * TWO_PI;
+            const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+            const buildPoints = () => {
+                const densityStep = width <= 768 ? 17 : 15;
+                const cols = Math.max(64, Math.ceil((width * 1.2) / densityStep));
+                const rows = Math.max(48, Math.ceil((height * 1.45) / densityStep));
+                const generated = [];
+
+                for (let i = 0; i < cols; i += 1) {
+                    for (let j = 0; j < rows; j += 1) {
+                        generated.push({
+                            xNorm: i / Math.max(cols - 1, 1),
+                            yNorm: j / Math.max(rows - 1, 1),
+                            noise: Math.random() * 0.5
+                        });
+                    }
+                }
+
+                points = generated;
+            };
+
+            const resize = () => {
+                width = heroShell.clientWidth;
+                height = heroShell.clientHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+                heroCanvas.width = Math.max(1, Math.floor(width * dpr));
+                heroCanvas.height = Math.max(1, Math.floor(height * dpr));
+                heroCanvas.style.width = `${width}px`;
+                heroCanvas.style.height = `${height}px`;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                buildPoints();
+
+                if (!pointerX && !pointerY) {
+                    pointerX = width * 0.5;
+                    pointerY = height * 0.5;
+                }
+
+                if (!displayPointerX && !displayPointerY) {
+                    displayPointerX = pointerX;
+                    displayPointerY = pointerY;
+                }
+
+                const paddingX = Math.min(width * 0.18, 170);
+                const paddingY = Math.min(height * 0.2, 145);
+                autoFloatX = clamp(autoFloatX || displayPointerX || (width * 0.5), paddingX, width - paddingX);
+                autoFloatY = clamp(autoFloatY || displayPointerY || (height * 0.5), paddingY, height - paddingY);
+            };
+
+            const rotateX = (x, y, z, angle) => {
+                const c = Math.cos(angle);
+                const s = Math.sin(angle);
+                return {
+                    x,
+                    y: y * c - z * s,
+                    z: y * s + z * c
+                };
+            };
+
+            const rotateY = (x, y, z, angle) => {
+                const c = Math.cos(angle);
+                const s = Math.sin(angle);
+                return {
+                    x: x * c + z * s,
+                    y,
+                    z: -x * s + z * c
+                };
+            };
+
+            const onPointerMove = (event) => {
+                const rect = heroShell.getBoundingClientRect();
+                pointerX = event.clientX - rect.left;
+                pointerY = event.clientY - rect.top;
+                pointerActive = true;
+                lastInteractionAt = performance.now();
+            };
+
+            const onPointerLeave = () => {
+                pointerActive = false;
+            };
+
+            const render = () => {
+                if (document.visibilityState === 'hidden') {
+                    rafId = requestAnimationFrame(render);
+                    return;
+                }
+
+                phase += 0.007;
+                const now = performance.now();
+                const frameDelta = lastFrameAt ? Math.min(2.2, (now - lastFrameAt) / 16.6667) : 1;
+                lastFrameAt = now;
+                const interactivePointer = pointerActive && ((now - lastInteractionAt) < 1100);
+                const autoTime = now * 0.00018;
+                const paddingX = Math.min(width * 0.18, 170);
+                const paddingY = Math.min(height * 0.2, 145);
+
+                if (interactivePointer) {
+                    autoFloatX = clamp(displayPointerX || pointerX, paddingX, width - paddingX);
+                    autoFloatY = clamp(displayPointerY || pointerY, paddingY, height - paddingY);
+                    autoVelocityX = (autoVelocityX * 0.78) + ((pointerX - displayPointerX) * 0.014);
+                    autoVelocityY = (autoVelocityY * 0.78) + ((pointerY - displayPointerY) * 0.014);
+                } else {
+                    const fieldX = (
+                        Math.sin((autoFloatY / Math.max(height, 1)) * 5.6 + (autoTime * 1.38) + autoSeedA) +
+                        Math.cos((autoFloatX / Math.max(width, 1)) * 4.1 - (autoTime * 0.94) + autoSeedC)
+                    ) * 0.14;
+                    const fieldY = (
+                        Math.cos((autoFloatX / Math.max(width, 1)) * 5.0 + (autoTime * 1.18) + autoSeedB) +
+                        Math.sin((autoFloatY / Math.max(height, 1)) * 3.6 - (autoTime * 0.86) + autoSeedD)
+                    ) * 0.125;
+                    const edgeForceX = autoFloatX < paddingX
+                        ? (paddingX - autoFloatX) * 0.018
+                        : (autoFloatX > (width - paddingX) ? -((autoFloatX - (width - paddingX)) * 0.018) : 0);
+                    const edgeForceY = autoFloatY < paddingY
+                        ? (paddingY - autoFloatY) * 0.018
+                        : (autoFloatY > (height - paddingY) ? -((autoFloatY - (height - paddingY)) * 0.018) : 0);
+
+                    autoVelocityX += (fieldX + edgeForceX) * frameDelta;
+                    autoVelocityY += (fieldY + edgeForceY) * frameDelta;
+                    autoVelocityX *= 0.944;
+                    autoVelocityY *= 0.944;
+                    autoFloatX = clamp(autoFloatX + (autoVelocityX * frameDelta), paddingX, width - paddingX);
+                    autoFloatY = clamp(autoFloatY + (autoVelocityY * frameDelta), paddingY, height - paddingY);
+                }
+
+                const autoPointerX = autoFloatX;
+                const autoPointerY = autoFloatY;
+                const targetPointerX = interactivePointer ? pointerX : autoPointerX;
+                const targetPointerY = interactivePointer ? pointerY : autoPointerY;
+                displayPointerX += (targetPointerX - displayPointerX) * (interactivePointer ? 0.2 : 0.034);
+                displayPointerY += (targetPointerY - displayPointerY) * (interactivePointer ? 0.2 : 0.034);
+                const effectivePointerX = displayPointerX;
+                const effectivePointerY = displayPointerY;
+
+                targetRotY = ((effectivePointerX / Math.max(width, 1)) - 0.5) * 0.42;
+                targetRotX = ((effectivePointerY / Math.max(height, 1)) - 0.5) * 0.26;
+                rotY += (targetRotY - rotY) * 0.045;
+                rotX += (targetRotX - rotX) * 0.045;
+
+                const gridMinX = width * -0.1;
+                const gridMaxX = width * 1.1;
+                const gridMinY = height * -0.14;
+                const gridMaxY = height * 1.22;
+                const pointerRadius = Math.min(width, height) * 0.46;
+                const pointerRadiusSq = pointerRadius * pointerRadius;
+                const holeRadius = Math.min(width, height) * (width <= 768 ? 0.09 : 0.105);
+                const holeSoftness = holeRadius * 0.68;
+                const waveShiftX = Math.sin(phase * 0.7) * width * 0.018;
+                const waveShiftY = Math.cos(phase * 0.6) * height * 0.014;
+
+                ctx.clearRect(0, 0, width, height);
+
+                for (let index = 0; index < points.length; index += 1) {
+                    const point = points[index];
+                    const gridX = gridMinX + point.xNorm * (gridMaxX - gridMinX) + waveShiftX;
+                    const gridY = gridMinY + point.yNorm * (gridMaxY - gridMinY) + waveShiftY;
+
+                    const waveA = Math.sin((point.xNorm * 8.1) + phase * 1.22 + point.noise);
+                    const waveB = Math.cos((point.yNorm * 7.2) - phase * 0.94 + point.noise);
+                    const waveMix = waveA + waveB;
+
+                    const dx = gridX - effectivePointerX;
+                    const dy = gridY - effectivePointerY;
+                    const distSq = dx * dx + dy * dy;
+                    const influenceRaw = distSq < pointerRadiusSq ? 1 - (distSq / pointerRadiusSq) : 0;
+                    const influence = influenceRaw * influenceRaw;
+                    const distance = Math.sqrt(distSq);
+
+                    let holeMask = 1;
+                    let ringBoost = 0;
+                    let repel = 0;
+
+                    const edge = (distance - holeRadius) / Math.max(holeSoftness, 1);
+                    const smooth = Math.max(0, Math.min(1, edge));
+                    holeMask = smooth * smooth * (3 - (2 * smooth));
+
+                    const ringDelta = (distance - holeRadius) / Math.max(holeSoftness * 0.42, 1);
+                    ringBoost = Math.exp(-(ringDelta * ringDelta));
+                    repel = (1 - holeMask) * 0.16;
+
+                    const localX = (point.xNorm - 0.5) * width * 0.92 + waveA * 9;
+                    const localY = (point.yNorm - 0.5) * height * 0.84 + waveB * 7;
+                    const localZ = waveMix * 24 + influence * 34;
+
+                    const rx = rotateX(localX, localY, localZ, rotX);
+                    const ry = rotateY(rx.x, rx.y, rx.z, rotY);
+
+                    const drawX = gridX + (ry.x - localX) * 0.12 + (dx * repel) - (dx * influence * 0.02);
+                    const drawY = gridY + (ry.y - localY) * 0.12 + (dy * repel) - (dy * influence * 0.016);
+                    const baseSize = 0.62 + (waveMix + 2) * 0.34 + influence * 1.25;
+                    const baseAlpha = Math.min(0.86, 0.2 + (waveMix + 2) * 0.085 + influence * 0.23);
+                    const dotSize = Math.max(0.18, (baseSize * (0.08 + (0.92 * holeMask))) + (ringBoost * 0.24));
+                    const alpha = Math.min(0.92, Math.max(0, (baseAlpha * holeMask) + (ringBoost * 0.08)));
+
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, dotSize, 0, TWO_PI);
+                    ctx.fillStyle = `rgba(236, 252, 255, ${alpha})`;
+                    ctx.fill();
+                }
+
+                rafId = requestAnimationFrame(render);
+            };
+
+            resize();
+            render();
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('load', resize);
+            heroShell.addEventListener('pointermove', onPointerMove);
+            heroShell.addEventListener('pointerleave', onPointerLeave);
+            heroShell.addEventListener('touchmove', (event) => {
+                const firstTouch = event.touches && event.touches[0];
+                if (!firstTouch) return;
+                const rect = heroShell.getBoundingClientRect();
+                pointerX = firstTouch.clientX - rect.left;
+                pointerY = firstTouch.clientY - rect.top;
+                pointerActive = true;
+                lastInteractionAt = performance.now();
+            }, {
+                passive: true
+            });
+            heroShell.addEventListener('touchend', onPointerLeave);
+            heroShell.addEventListener('touchcancel', onPointerLeave);
+
+            let heroResizeObserver = null;
+            if (typeof ResizeObserver !== 'undefined') {
+                heroResizeObserver = new ResizeObserver(() => {
+                    resize();
+                });
+                heroResizeObserver.observe(heroShell);
+            }
+
+            window.addEventListener('beforeunload', () => {
+                if (rafId) cancelAnimationFrame(rafId);
+                if (heroResizeObserver) heroResizeObserver.disconnect();
+            });
+        })();
+
+        // Mobile app section perspective field inspired by the WorldQuant Foundry focus section.
+        (function initMobileFocusField() {
+            const section = document.querySelector('.mobile-focus-section');
+            const canvas = document.getElementById('mobileFocusCanvas');
+            const phoneStack = section ? section.querySelector('.mobile-phone-stack') : null;
+            if (!section || !canvas) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const TWO_PI = Math.PI * 2;
+            const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+            const isRTLMobileField = document.documentElement.dir === 'rtl';
+            let points = [];
+            let width = 0;
+            let height = 0;
+            let dpr = 1;
+            let rafId = null;
+            let phase = 0;
+            let focusX = 0;
+            let focusY = 0;
+            let lastFrameAt = 0;
+            let mobileResizeObserver = null;
+            const autoSeedA = Math.random() * TWO_PI;
+            const autoSeedB = Math.random() * TWO_PI;
+            const autoSeedC = Math.random() * TWO_PI;
+            const autoSeedD = Math.random() * TWO_PI;
+
+            const buildPoints = () => {
+                const generated = [];
+                const rings = width <= 768 ? 24 : 34;
+
+                for (let ring = 0; ring < rings; ring += 1) {
+                    const ringNorm = ring / Math.max(rings - 1, 1);
+                    const segments = Math.round((width <= 768 ? 16 : 22) + (ringNorm * (width <= 768 ? 34 : 52)));
+
+                    for (let segment = 0; segment < segments; segment += 1) {
+                        generated.push({
+                            ringNorm,
+                            angle: (segment / Math.max(segments, 1)) * TWO_PI,
+                            noise: Math.random() * TWO_PI,
+                            angleJitter: (Math.random() - 0.5) * 0.035,
+                            radiusJitter: (Math.random() - 0.5) * 0.028,
+                            sizeBias: Math.random() * 0.42
+                        });
+                    }
+                }
+
+                points = generated;
+            };
+
+            const getFocusAnchor = () => {
+                const sectionRect = section.getBoundingClientRect();
+
+                if (!phoneStack) {
+                    return {
+                        x: width * (isRTLMobileField ? 0.7 : 0.3),
+                        y: height * 0.5
+                    };
+                }
+
+                const phoneRect = phoneStack.getBoundingClientRect();
+                const targetX = (phoneRect.left - sectionRect.left) + (phoneRect.width * 0.5);
+                const targetY = (phoneRect.top - sectionRect.top) + (phoneRect.height * 0.5);
+
+                return {
+                    x: clamp(targetX, width * 0.18, width * 0.82),
+                    y: clamp(targetY, height * 0.22, height * 0.78)
+                };
+            };
+
+            const resize = () => {
+                width = section.clientWidth;
+                height = section.clientHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+                canvas.width = Math.max(1, Math.floor(width * dpr));
+                canvas.height = Math.max(1, Math.floor(height * dpr));
+                canvas.style.width = `${width}px`;
+                canvas.style.height = `${height}px`;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                buildPoints();
+
+                const anchor = getFocusAnchor();
+                focusX = anchor.x;
+                focusY = anchor.y;
+            };
+
+            const render = () => {
+                if (document.visibilityState === 'hidden') {
+                    rafId = requestAnimationFrame(render);
+                    return;
+                }
+
+                const now = performance.now();
+                const frameDelta = lastFrameAt ? Math.min(2.2, (now - lastFrameAt) / 16.6667) : 1;
+                lastFrameAt = now;
+
+                phase += reducedMotion ? 0.0012 : 0.0032;
+
+                const anchor = getFocusAnchor();
+                const driftX = Math.sin((phase * 0.48) + autoSeedA) * Math.min(width * 0.022, 20)
+                    + Math.cos((phase * 0.23) + autoSeedC) * Math.min(width * 0.01, 9);
+                const driftY = Math.cos((phase * 0.4) + autoSeedB) * Math.min(height * 0.026, 22)
+                    + Math.sin((phase * 0.2) + autoSeedD) * Math.min(height * 0.01, 9);
+                focusX += (((anchor.x + driftX) - focusX) * 0.042) * frameDelta;
+                focusY += (((anchor.y + driftY) - focusY) * 0.042) * frameDelta;
+                const radiusX = width <= 768 ? width * 0.94 : width * 0.86;
+                const radiusY = height <= 640 ? height * 0.9 : height * 0.94;
+
+                ctx.clearRect(0, 0, width, height);
+
+                for (let index = 0; index < points.length; index += 1) {
+                    const point = points[index];
+                    const ringNorm = point.ringNorm;
+                    const easedRing = Math.pow(Math.max(0, ringNorm + point.radiusJitter), 1.72);
+                    const breathe = Math.sin((phase * 0.94) - (ringNorm * 5.4) + point.noise) * 0.042;
+                    const angularBend = Math.sin((point.angle * 2.0) + (phase * 0.28) + point.noise) * (1 - ringNorm) * 0.065;
+                    const angle = point.angle + point.angleJitter + angularBend;
+                    const localRadiusX = easedRing * radiusX * (1 + breathe);
+                    const localRadiusY = easedRing * radiusY * (1 + (breathe * 0.9));
+                    const ovalWarpX = 1 + (Math.sin(point.angle + (ringNorm * 6.4) + (phase * 0.22) + autoSeedC) * 0.022);
+                    const ovalWarpY = 1 + (Math.cos(point.angle - (ringNorm * 5.8) - (phase * 0.2) + autoSeedD) * 0.02);
+                    const centerPull = (1 - ringNorm) * 0.04;
+                    const x = focusX + (Math.cos(angle) * localRadiusX * ovalWarpX) + (Math.sin(point.angle + point.noise) * width * centerPull * 0.035);
+                    const y = focusY + (Math.sin(angle) * localRadiusY * ovalWarpY * 0.92) + (Math.cos(point.angle - point.noise) * height * centerPull * 0.03);
+                    const voidMask = clamp((ringNorm - 0.055) / 0.17, 0, 1);
+                    const depthGlow = Math.pow(ringNorm, 1.18);
+                    const dotSize = Math.max(0.45, (0.24 + (depthGlow * 2.7) + point.sizeBias) * (0.16 + (voidMask * 0.84)));
+                    const alpha = Math.min(0.56, Math.max(0.03, (0.045 + (depthGlow * 0.31)) * voidMask));
+
+                    if (x < -24 || x > (width + 24) || y < -24 || y > (height + 24)) continue;
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, dotSize, 0, TWO_PI);
+                    ctx.fillStyle = `rgba(223, 236, 241, ${alpha})`;
+                    ctx.fill();
+                }
+
+                rafId = requestAnimationFrame(render);
+            };
+
+            resize();
+            render();
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('load', resize);
+
+            if (typeof ResizeObserver !== 'undefined') {
+                mobileResizeObserver = new ResizeObserver(() => {
+                    resize();
+                });
+                mobileResizeObserver.observe(section);
+
+                if (phoneStack) {
+                    mobileResizeObserver.observe(phoneStack);
+                }
+            }
+
+            window.addEventListener('beforeunload', () => {
+                if (rafId) cancelAnimationFrame(rafId);
+                if (mobileResizeObserver) mobileResizeObserver.disconnect();
+            });
+        })();
+
         // Horizontal scroll logic
         const scrollContainer = document.querySelector('.compliance-scroll-container');
         const scrollLeftBtn = document.querySelector('.scroll-btn-left');

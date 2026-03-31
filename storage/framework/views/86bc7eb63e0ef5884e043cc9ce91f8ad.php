@@ -4,12 +4,15 @@
 <?php $__env->startPush('styles'); ?>
 <style>
 /* Sidebar Styles */
-.calendar-sidebar{background:#0A6270;color:white;padding:0;height:calc(100vh - 80px);overflow-y:auto;display:flex;flex-direction:column}
+.calendar-layout{display:flex;flex-direction:column;gap:0}
+.calendar-layout-sidebar{width:100%;flex-shrink:0}
+.calendar-main{min-width:0;flex:1;background:#f3f4f6;padding:0.75rem}
+.calendar-sidebar{background:#0A6270;color:white;padding:0;height:auto;overflow:hidden;display:flex;flex-direction:column}
 
 /* Mini Calendar */
 .mini-calendar{padding:1.25rem;margin-bottom:0}
 .mini-calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
-.mini-calendar-header h3{font-size:1.5rem;font-weight:700;letter-spacing:-0.5px}
+.mini-calendar-header h3{font-size:1.25rem;font-weight:700;letter-spacing:-0.5px}
 .mini-calendar-nav{display:flex;gap:0.25rem}
 .mini-calendar-nav button{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:transparent;color:white;border:none;cursor:pointer;transition:background 0.2s}
 .mini-calendar-nav button:hover{background:rgba(255,255,255,0.15)}
@@ -24,7 +27,7 @@
 .mini-calendar-day.other-month{color:rgba(255,255,255,0.3)}
 
 /* Event List Section */
-.event-list-container{flex:1;overflow-y:auto;padding:0 1rem 1rem}
+.event-list-container{flex:1;overflow-y:auto;padding:0 1rem 1rem;max-height:320px}
 .event-list-section{margin-bottom:0.5rem}
 .event-list-header{display:flex;align-items:baseline;gap:0.5rem;margin-bottom:0.5rem;padding-top:0.75rem}
 .event-list-header .label{font-size:0.7rem;font-weight:700;text-transform:uppercase;color:#fbbf24}
@@ -45,9 +48,14 @@
 .event-list-item .event-type{font-size:0.65rem;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,0.9);margin-top:1px}
 .event-list-item .event-location{font-size:0.65rem;color:rgba(255,255,255,0.6);margin-top:2px}
 .event-list-item .event-link{font-size:0.6rem;color:rgba(255,255,255,0.5);margin-top:2px;text-decoration:underline}
+.event-list-item .event-title,.event-list-item .event-location,.event-list-item .event-link{overflow-wrap:anywhere;word-break:break-word}
 
 /* Week Grid */
-.week-grid{display:grid;grid-template-columns:60px repeat(7,1fr) 50px;background:white;border:1px solid #e5e7eb;border-radius:0;overflow:hidden;max-height:calc(100vh - 200px);overflow-y:auto}
+.week-grid-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.week-grid-scroll::-webkit-scrollbar{height:8px}
+.week-grid-scroll::-webkit-scrollbar-track{background:#e5e7eb;border-radius:999px}
+.week-grid-scroll::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:999px}
+.week-grid{display:grid;grid-template-columns:56px repeat(7,minmax(92px,1fr)) 48px;background:white;border:1px solid #e5e7eb;border-radius:0.75rem;overflow:hidden;width:100%;min-width:760px;max-height:none;overflow-y:auto}
 .week-grid::-webkit-scrollbar{width:8px}
 .week-grid::-webkit-scrollbar-track{background:#f1f5f9}
 .week-grid::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
@@ -55,7 +63,7 @@
 .day-header{padding:1rem 0.5rem;text-align:center;border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;background:#f8fafc}
 .day-header.today{background:#cce7eb}
 .day-header .day-name{font-size:0.65rem;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
-.day-header .day-num{font-size:1.5rem;color:#111827;font-weight:700;margin-top:0.125rem}
+.day-header .day-num{font-size:1.2rem;color:#111827;font-weight:700;margin-top:0.125rem}
 .timezone-header{padding:1rem 0.5rem;text-align:center;border-bottom:1px solid #e5e7eb;background:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .timezone-header .tz-label{font-size:0.6rem;color:#6b7280;font-weight:600}
 .timezone-header .tz-offset{font-size:0.55rem;color:#9ca3af}
@@ -83,24 +91,24 @@
 .event-card .evt-type{font-size:0.6rem;font-weight:700;text-transform:uppercase;margin-top:0.25rem;opacity:0.9}
 
 /* Navigation */
-.calendar-nav{display:flex;align-items:center;gap:0.5rem}
+.calendar-nav{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap}
 .calendar-nav button{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #e5e7eb;border-radius:6px;background:white;color:#374151;cursor:pointer;transition:all 0.2s}
 .calendar-nav button:hover{background:#f3f4f6}
 .today-btn{padding:0.5rem 1rem;border:1px solid #e5e7eb;border-radius:6px;background:white;color:#374151;font-size:0.875rem;font-weight:500;cursor:pointer;transition:all 0.2s}
 .today-btn:hover{background:#f3f4f6}
-.add-event-btn{padding:0.5rem 1.25rem;background:#0A6270;color:white;border:none;border-radius:6px;font-size:0.875rem;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:0.5rem}
+.add-event-btn{padding:0.5rem 1.25rem;background:#0A6270;color:white;border:none;border-radius:6px;font-size:0.875rem;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.5rem}
 .add-event-btn:hover{background:#085a67}
 
 /* Modal Styles */
-.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;padding:1rem}
 .modal.active{display:flex}
-.modal-box{background:white;border-radius:12px;padding:2rem;max-width:600px;width:90%;max-height:90vh;overflow-y:auto}
+.modal-box{background:white;border-radius:12px;padding:1.25rem;max-width:600px;width:min(100%,600px);max-height:90vh;overflow-y:auto}
 .color-dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all 0.2s}
 .color-dot.selected{border-color:#1e293b;transform:scale(1.15)}
 .add-btn{display:flex;align-items:center;gap:0.5rem;padding:0.75rem 1rem;border:1px dashed #cbd5e1;border-radius:8px;color:#64748b;cursor:pointer;transition:all 0.2s;background:transparent;width:100%;font-size:0.875rem}
 .add-btn:hover{border-color:#14b8a6;color:#14b8a6;background:#f0fdfa}
 .chip{display:inline-flex;align-items:center;gap:0.5rem;padding:0.25rem 0.75rem;background:#f1f5f9;border-radius:20px;font-size:0.875rem;margin:0.25rem}
-.confirm-popup{background:white;border-radius:12px;padding:2rem;max-width:400px;width:90%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1)}
+.confirm-popup{background:white;border-radius:12px;padding:1.5rem;max-width:400px;width:min(100%,400px);box-shadow:0 20px 25px -5px rgba(0,0,0,0.1)}
 
 /* Scrollbar for sidebar */
 .event-list-container::-webkit-scrollbar{width:4px}
@@ -121,13 +129,29 @@
 .animate-fade-in {
     animation: fade-in 0.3s ease-out;
 }
+
+@media (min-width:640px){
+    .mini-calendar-header h3{font-size:1.5rem}
+    .day-header .day-num{font-size:1.5rem}
+    .modal-box{padding:2rem}
+    .confirm-popup{padding:2rem}
+    .calendar-main{padding:1rem}
+}
+
+@media (min-width:1024px){
+    .calendar-layout{flex-direction:row}
+    .calendar-layout-sidebar{width:18rem;flex:0 0 18rem}
+    .calendar-sidebar{height:calc(100vh - 80px)}
+    .event-list-container{max-height:none}
+    .week-grid{max-height:calc(100vh - 220px)}
+}
 </style>
 <?php $__env->stopPush(); ?>
 
 <?php $__env->startSection('content'); ?>
 
 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('success')): ?>
-    <div class="fixed top-4 right-4 z-50 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 animate-fade-in" id="success-message">
+    <div class="fixed top-4 left-3 right-3 sm:left-auto sm:right-4 z-50 bg-green-500 text-white px-4 sm:px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 animate-fade-in" id="success-message">
         <i class="fa-solid fa-check-circle text-2xl"></i>
         <span class="font-semibold"><?php echo e(session('success')); ?></span>
         <button onclick="document.getElementById('success-message').remove()" class="ml-4 hover:bg-green-600 rounded p-1">
@@ -138,7 +162,7 @@
 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('error')): ?>
-    <div class="fixed top-4 right-4 z-50 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 animate-fade-in" id="error-message">
+    <div class="fixed top-4 left-3 right-3 sm:left-auto sm:right-4 z-50 bg-red-500 text-white px-4 sm:px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 animate-fade-in" id="error-message">
         <i class="fa-solid fa-exclamation-circle text-2xl"></i>
         <span class="font-semibold"><?php echo e(session('error')); ?></span>
         <button onclick="document.getElementById('error-message').remove()" class="ml-4 hover:bg-red-600 rounded p-1">
@@ -148,8 +172,8 @@
     <script>setTimeout(() => document.getElementById('error-message')?.remove(), 5000);</script>
 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-<div class="flex gap-0 -mx-6 -my-6">
-    <div class="w-72 calendar-sidebar flex-shrink-0">
+<div class="calendar-layout -mx-3 sm:-mx-6 -my-6">
+    <div class="calendar-layout-sidebar calendar-sidebar">
         <!-- Mini Calendar -->
         <div class="mini-calendar">
             <?php
@@ -230,9 +254,9 @@
         </div>
     </div>
 
-    <div class="flex-1 bg-gray-100 p-4">
+    <div class="calendar-main">
         <!-- Navigation Header -->
-        <div class="flex justify-between items-center mb-4">
+        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="calendar-nav">
                 <button onclick="changeWeek(-1)"><i class="fa-solid fa-chevron-left text-sm"></i></button>
                 <button onclick="goToToday()" class="today-btn"><?php echo e(__('calendar.today')); ?></button>
@@ -241,12 +265,13 @@
                     <i class="fa-solid fa-clock text-sm"></i>
                 </button>
             </div>
-            <button onclick="openModal('add')" class="add-event-btn">
+            <button onclick="openModal('add')" class="add-event-btn w-full sm:w-auto">
                 <?php echo e(__('calendar.add')); ?>
 
             </button>
         </div>
 
+        <div class="week-grid-scroll">
         <div class="week-grid" id="weekGrid">
             <?php
                 $startOfWeek=$date->copy()->startOfWeek();
@@ -315,6 +340,7 @@
                 <div class="time-slot-end"></div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
         </div>
+        </div>
     </div>
 </div>
 
@@ -339,7 +365,7 @@
                 </select>
                 <textarea name="description" id="eventDesc" rows="3" placeholder="<?php echo e(__('calendar.type_note')); ?>" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"></textarea>
                 <input type="date" name="date" id="eventDate" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label for="eventStart" class="block text-sm font-medium text-gray-700 mb-1"><?php echo e(__('calendar.start_time')); ?></label>
                         <input type="time" name="start_time" id="eventStart" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
@@ -365,7 +391,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2"><?php echo e(__('calendar.select_color')); ?></label>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = ['green'=>'#10b981','yellow'=>'#eab308','blue'=>'#3b82f6','teal'=>'#14b8a6','purple'=>'#a855f7','orange'=>'#f97316','pink'=>'#ec4899']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $c=>$hex): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
                             <div class="color-dot <?php echo e($loop->first?'selected':''); ?>" style="background:<?php echo e($hex); ?>" data-color="<?php echo e($c); ?>" onclick="pickColor(this)"></div>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
@@ -373,7 +399,7 @@
                     <input type="hidden" name="color" value="green" id="colorInput">
                 </div>
             </div>
-            <div class="flex gap-3 mt-6">
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
                 <button type="button" onclick="closeModal('add')" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50"><?php echo e(__('calendar.cancel')); ?></button>
                 <button type="submit" class="flex-1 px-4 py-2 bg-teal-600 text-white rounded-lg font-medium hover:bg-teal-700"><?php echo e(__('calendar.save')); ?></button>
             </div>
@@ -388,7 +414,7 @@
             <button onclick="closeModal('view')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-times text-xl"></i></button>
         </div>
         <div id="viewContent"></div>
-        <div class="flex gap-3 mt-6">
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
             <button onclick="editEvent()" class="flex-1 px-4 py-2 bg-teal-600 text-white rounded-lg font-medium hover:bg-teal-700"><?php echo e(__('calendar.edit')); ?></button>
             <button onclick="showDeleteConfirm()" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700"><?php echo e(__('calendar.delete')); ?></button>
         </div>
@@ -404,7 +430,7 @@
             <h3 class="text-xl font-bold text-gray-800 mb-2"><?php echo e(__('calendar.delete_event')); ?></h3>
             <p class="text-gray-600"><?php echo e(__('calendar.delete_confirm_msg')); ?></p>
         </div>
-        <div class="flex gap-3">
+        <div class="flex flex-col-reverse gap-3 sm:flex-row">
             <button onclick="closeModal('delete')" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50"><?php echo e(__('calendar.cancel')); ?></button>
             <button onclick="confirmDelete()" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700"><?php echo e(__('calendar.delete')); ?></button>
         </div>
