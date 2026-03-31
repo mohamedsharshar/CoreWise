@@ -68,7 +68,10 @@
 
 <!-- Address Section -->
 <div class="glass-card p-6 mt-6">
-    <h3 class="font-bold text-lg text-gray-800 mb-6">{{ __('profile.address') }}</h3>
+    <div class="flex justify-between items-center mb-6">
+        <h3 class="font-bold text-lg text-gray-800">{{ __('profile.address') }}</h3>
+        <a href="{{ route('profile.edit') }}" class="text-sm text-[#00838f] font-bold hover:underline">{{ __('profile.edit') }}</a>
+    </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
         <div>

@@ -374,6 +374,93 @@
                             <p class="error-message">{{ $message }}</p>
                         @enderror
                     </div>
+
+                    {{-- Employee ID --}}
+                    <div>
+                        <label class="form-label" for="employee_id">{{ __('profile.employee_id') }}</label>
+                        <input type="text" id="employee_id" name="employee_id" class="form-input num-font" value="{{ old('employee_id', $user->employee_id) }}" dir="ltr">
+                        @error('employee_id')
+                            <p class="error-message">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Hire Date --}}
+                    <div>
+                        <label class="form-label" for="hire_date">{{ __('profile.hire_date') }}</label>
+                        <input type="date" id="hire_date" name="hire_date" class="form-input num-font" value="{{ old('hire_date', $user->hire_date?->format('Y-m-d')) }}">
+                        @error('hire_date')
+                            <p class="error-message">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Employment Type --}}
+                    <div>
+                        <label class="form-label" for="employment_type">{{ __('profile.employment_type') }}</label>
+                        <select id="employment_type" name="employment_type" class="form-input">
+                            <option value="">{{ __('profile.select') }}</option>
+                            @foreach(['full_time', 'part_time', 'contract', 'freelance'] as $employmentType)
+                                <option value="{{ $employmentType }}" @selected(old('employment_type', $user->employment_type) === $employmentType)>
+                                    {{ __('profile.employment_types.' . $employmentType) }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('employment_type')
+                            <p class="error-message">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Employment Status --}}
+                    <div>
+                        <label class="form-label" for="employment_status">{{ __('profile.employment_status') }}</label>
+                        <select id="employment_status" name="employment_status" class="form-input">
+                            <option value="">{{ __('profile.select') }}</option>
+                            @foreach(['active', 'on_leave', 'suspended', 'terminated'] as $employmentStatus)
+                                <option value="{{ $employmentStatus }}" @selected(old('employment_status', $user->employment_status) === $employmentStatus)>
+                                    {{ __('profile.employment_statuses.' . $employmentStatus) }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('employment_status')
+                            <p class="error-message">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- Salary Information Section --}}
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    {{ __('profile.salary_info') }}
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {{-- Salary --}}
+                    <div>
+                        <label class="form-label" for="salary">{{ __('profile.basic_salary') }}</label>
+                        <input type="number" step="0.01" min="0" id="salary" name="salary" class="form-input num-font" value="{{ old('salary', $user->salary) }}" dir="ltr">
+                        @error('salary')
+                            <p class="error-message">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Salary Currency --}}
+                    <div>
+                        <label class="form-label" for="salary_currency">{{ __('profile.currency') }}</label>
+                        <input type="text" id="salary_currency" name="salary_currency" class="form-input num-font" value="{{ old('salary_currency', $user->salary_currency ?? 'EGP') }}" dir="ltr" maxlength="10">
+                        @error('salary_currency')
+                            <p class="error-message">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Vacation Balance --}}
+                    <div>
+                        <label class="form-label" for="vacation_balance">{{ __('profile.vacation_balance') }}</label>
+                        <input type="number" min="0" id="vacation_balance" name="vacation_balance" class="form-input num-font" value="{{ old('vacation_balance', $user->vacation_balance ?? 0) }}" dir="ltr">
+                        @error('vacation_balance')
+                            <p class="error-message">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
             </div>
 

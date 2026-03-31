@@ -178,7 +178,14 @@ if (isset($__slots)) unset($__slots);
 
                 <!-- Contact Info Card -->
                 <div class="glass-card p-6">
-                    <h3 class="font-bold text-lg mb-4 border-b pb-2"><?php echo e(__('profile.contact_info')); ?></h3>
+                    <div class="flex items-center justify-between mb-4 border-b pb-2">
+                        <h3 class="font-bold text-lg"><?php echo e(__('profile.contact_info')); ?></h3>
+                        <a href="<?php echo e(route('profile.edit')); ?>" class="text-[#00838f] hover:text-[#006064] text-sm font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-pen"></i>
+                            <?php echo e(__('profile.edit')); ?>
+
+                        </a>
+                    </div>
                     <ul class="space-y-4">
                         <li class="flex items-start gap-3">
                             <div class="w-8 h-8 rounded-full bg-teal-50 flex items-center justify-center text-[#00838f] shrink-0">

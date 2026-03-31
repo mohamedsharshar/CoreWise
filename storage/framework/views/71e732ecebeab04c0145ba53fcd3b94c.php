@@ -2,6 +2,7 @@
 <div class="glass-card p-6">
     <div class="flex justify-between items-center mb-6">
         <h3 class="font-bold text-lg text-gray-800"><?php echo e(__('profile.job_info')); ?></h3>
+        <a href="<?php echo e(route('profile.edit')); ?>" class="text-sm text-[#00838f] font-bold hover:underline"><?php echo e(__('profile.edit')); ?></a>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
@@ -79,7 +80,10 @@
 <!-- Salary Section (Only visible to user themselves or admins) -->
 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Auth::id() === $user->id): ?>
 <div class="glass-card p-6 mt-6">
-    <h3 class="font-bold text-lg text-gray-800 mb-6"><?php echo e(__('profile.salary_info')); ?></h3>
+    <div class="flex justify-between items-center mb-6">
+        <h3 class="font-bold text-lg text-gray-800"><?php echo e(__('profile.salary_info')); ?></h3>
+        <a href="<?php echo e(route('profile.edit')); ?>" class="text-sm text-[#00838f] font-bold hover:underline"><?php echo e(__('profile.edit')); ?></a>
+    </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
         <div>
@@ -109,7 +113,10 @@
 <!-- Skills Section -->
 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($user->skills && count($user->skills) > 0): ?>
 <div class="glass-card p-6 mt-6">
-    <h3 class="font-bold text-lg text-gray-800 mb-4"><?php echo e(__('profile.skills')); ?></h3>
+    <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-gray-800"><?php echo e(__('profile.skills')); ?></h3>
+        <button type="button" onclick="openSkillsModal()" class="text-sm text-[#00838f] font-bold hover:underline"><?php echo e(__('profile.edit')); ?></button>
+    </div>
     <div class="flex flex-wrap gap-2">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $user->skills; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $skill): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
             <span class="px-4 py-2 bg-gray-100 rounded-full text-sm font-semibold text-gray-600"><?php echo e($skill); ?></span>

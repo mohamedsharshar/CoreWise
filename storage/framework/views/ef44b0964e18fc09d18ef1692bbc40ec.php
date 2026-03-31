@@ -43,7 +43,10 @@
 
 <!-- Address Section -->
 <div class="glass-card p-6 mt-6">
-    <h3 class="font-bold text-lg text-gray-800 mb-6"><?php echo e(__('profile.address')); ?></h3>
+    <div class="flex justify-between items-center mb-6">
+        <h3 class="font-bold text-lg text-gray-800"><?php echo e(__('profile.address')); ?></h3>
+        <a href="<?php echo e(route('profile.edit')); ?>" class="text-sm text-[#00838f] font-bold hover:underline"><?php echo e(__('profile.edit')); ?></a>
+    </div>
     <div class="flex items-start gap-4">
         <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-2xl shrink-0">
             <i class="fa-solid fa-map-location-dot"></i>
