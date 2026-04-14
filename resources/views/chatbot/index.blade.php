@@ -11,7 +11,10 @@
                     <i class="fa-solid fa-pen-to-square"></i>
                     <span>{{ __('chatbot.new_chat') }}</span>
                 </button>
-                <button type="button" id="chatbot-close-sidebar" class="chatbot-close-sidebar" aria-label="{{ __('chatbot.close_sidebar') }}">
+                <button type="button" class="chatbot-head-icon-btn chatbot-settings-btn" data-open-chatbot-settings aria-label="{{ __('chatbot.settings') }}">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+                <button type="button" id="chatbot-close-sidebar" class="chatbot-head-icon-btn chatbot-close-sidebar" aria-label="{{ __('chatbot.close_sidebar') }}">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -23,7 +26,7 @@
 
             <div class="chatbot-sidebar-foot">
                 <p>{{ __('chatbot.assistant_name') }}</p>
-                <small>{{ filled(config('services.hr_genie_rag.url')) ? 'متصل الآن بنظام RAG' : __('chatbot.rag_ready') }}</small>
+                <small>{{ filled(config('services.hr_genie_rag.url')) ? __('chatbot.rag_connected') : __('chatbot.rag_ready') }}</small>
             </div>
         </aside>
 
@@ -42,6 +45,9 @@
                     <h1>{{ __('chatbot.brand_name') }}</h1>
                     <span>{{ __('chatbot.subtitle') }}</span>
                 </div>
+                <button type="button" class="chatbot-open-settings" data-open-chatbot-settings aria-label="{{ __('chatbot.settings') }}">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
             </header>
 
             <div class="chatbot-thread-wrap">
@@ -76,6 +82,65 @@
                 <p class="chatbot-disclaimer">{{ __('chatbot.disclaimer') }}</p>
             </footer>
         </main>
+    </div>
+
+    <div id="chatbot-settings-modal" class="chatbot-settings-modal hidden" aria-hidden="true">
+        <div class="chatbot-settings-backdrop" data-close-chatbot-settings></div>
+        <div class="chatbot-settings-card" role="dialog" aria-modal="true" aria-labelledby="chatbot-settings-title">
+            <div class="chatbot-settings-head">
+                <div class="chatbot-settings-copy">
+                    <h2 id="chatbot-settings-title">{{ __('chatbot.settings_title') }}</h2>
+                    <p>{{ __('chatbot.settings_description') }}</p>
+                </div>
+                <button type="button" class="chatbot-settings-close" data-close-chatbot-settings aria-label="{{ __('chatbot.close_settings') }}">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="chatbot-settings-body">
+                <label class="chatbot-setting-row" for="chatbot-setting-enter-to-send">
+                    <span class="chatbot-setting-copy">
+                        <strong>{{ __('chatbot.setting_enter_to_send') }}</strong>
+                        <small>{{ __('chatbot.setting_enter_to_send_help') }}</small>
+                    </span>
+                    <span class="chatbot-setting-switch">
+                        <input type="checkbox" id="chatbot-setting-enter-to-send">
+                        <span></span>
+                    </span>
+                </label>
+
+                <label class="chatbot-setting-row" for="chatbot-setting-save-history">
+                    <span class="chatbot-setting-copy">
+                        <strong>{{ __('chatbot.setting_save_history') }}</strong>
+                        <small>{{ __('chatbot.setting_save_history_help') }}</small>
+                    </span>
+                    <span class="chatbot-setting-switch">
+                        <input type="checkbox" id="chatbot-setting-save-history">
+                        <span></span>
+                    </span>
+                </label>
+
+                <label class="chatbot-setting-row" for="chatbot-setting-show-pinned-first">
+                    <span class="chatbot-setting-copy">
+                        <strong>{{ __('chatbot.setting_show_pinned_first') }}</strong>
+                        <small>{{ __('chatbot.setting_show_pinned_first_help') }}</small>
+                    </span>
+                    <span class="chatbot-setting-switch">
+                        <input type="checkbox" id="chatbot-setting-show-pinned-first">
+                        <span></span>
+                    </span>
+                </label>
+            </div>
+
+            <div class="chatbot-settings-actions">
+                <button type="button" id="chatbot-clear-history" class="chatbot-settings-danger">
+                    {{ __('chatbot.clear_history') }}
+                </button>
+                <button type="button" class="chatbot-settings-primary" data-close-chatbot-settings>
+                    {{ __('chatbot.close_settings') }}
+                </button>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -129,6 +194,25 @@
         align-items: center;
     }
 
+    .chatbot-head-icon-btn {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 10px;
+        background: rgba(8, 118, 133, 0.14);
+        color: #0f7d8d;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .chatbot-head-icon-btn:hover {
+        background: rgba(8, 118, 133, 0.22);
+        transform: translateY(-1px);
+    }
+
     .chatbot-new-chat {
         flex: 1;
         border: 1px solid rgba(9, 108, 122, 0.42);
@@ -151,15 +235,7 @@
     }
 
     .chatbot-close-sidebar {
-        width: 38px;
-        height: 38px;
-        border: 0;
-        border-radius: 10px;
-        background: rgba(8, 118, 133, 0.14);
-        color: #0f7d8d;
         display: none;
-        align-items: center;
-        justify-content: center;
     }
 
     .chatbot-sidebar-body {
@@ -191,7 +267,18 @@
         font-size: 0.86rem;
     }
 
-    .chatbot-history-list button {
+    .chatbot-history-item {
+        list-style: none;
+    }
+
+    .chatbot-history-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .chatbot-history-select {
         width: 100%;
         border: 0;
         border-radius: 10px;
@@ -206,14 +293,38 @@
         text-overflow: ellipsis;
     }
 
-    .chatbot-history-list button:hover {
+    .chatbot-history-select:hover {
         background: rgba(21, 120, 135, 0.12);
     }
 
-    .chatbot-history-list button.active {
+    .chatbot-history-select.active {
         background: rgba(16, 109, 123, 0.2);
         color: #0c5d69;
         font-weight: 800;
+    }
+
+    .chatbot-history-pin {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #6a8e95;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .chatbot-history-pin:hover {
+        background: rgba(15, 127, 141, 0.14);
+        color: #0c6874;
+        transform: translateY(-1px);
+    }
+
+    .chatbot-history-pin.is-pinned {
+        background: rgba(15, 127, 141, 0.16);
+        color: #0c6874;
     }
 
     .chatbot-sidebar-foot {
@@ -289,6 +400,30 @@
         display: none;
         align-items: center;
         justify-content: center;
+    }
+
+    .chatbot-open-settings {
+        width: 38px;
+        height: 38px;
+        border: 1px solid rgba(226, 240, 243, 0.36);
+        background: rgba(255, 255, 255, 0.1);
+        color: #f1f8f9;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .chatbot-open-settings:hover,
+    .chatbot-open-sidebar:hover,
+    .chatbot-back-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+    .chatbot-main-title {
+        flex: 1;
+        min-width: 0;
     }
 
     .chatbot-main-title h1 {
@@ -496,6 +631,175 @@
         font-size: 0.76rem;
     }
 
+    .chatbot-settings-modal.hidden {
+        display: none;
+    }
+
+    .chatbot-settings-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+    }
+
+    .chatbot-settings-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(6, 21, 26, 0.58);
+    }
+
+    .chatbot-settings-card {
+        position: relative;
+        width: min(560px, 100%);
+        border-radius: 20px;
+        background: linear-gradient(180deg, #eef5f6 0%, #e0ecef 100%);
+        box-shadow: 0 24px 48px rgba(6, 36, 42, 0.3);
+        overflow: hidden;
+        border: 1px solid rgba(12, 101, 112, 0.14);
+    }
+
+    .chatbot-settings-head {
+        padding: 18px 20px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid rgba(10, 96, 106, 0.12);
+    }
+
+    .chatbot-settings-copy h2 {
+        margin: 0;
+        color: #124f58;
+        font-size: 1.1rem;
+        font-weight: 800;
+    }
+
+    .chatbot-settings-copy p {
+        margin: 6px 0 0;
+        color: #567c83;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .chatbot-settings-close {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 10px;
+        background: rgba(9, 113, 126, 0.1);
+        color: #0d6f7d;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .chatbot-settings-body {
+        padding: 12px 20px 6px;
+        display: grid;
+        gap: 12px;
+    }
+
+    .chatbot-setting-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: center;
+        border: 1px solid rgba(12, 101, 112, 0.12);
+        border-radius: 16px;
+        padding: 14px 16px;
+        background: rgba(255, 255, 255, 0.55);
+    }
+
+    .chatbot-setting-row .chatbot-setting-copy strong {
+        display: block;
+        color: #104b54;
+        font-size: 0.95rem;
+        font-weight: 800;
+    }
+
+    .chatbot-setting-row .chatbot-setting-copy small {
+        display: block;
+        margin-top: 4px;
+        color: #5d8087;
+        font-size: 0.83rem;
+        line-height: 1.45;
+    }
+
+    .chatbot-setting-switch {
+        position: relative;
+        width: 52px;
+        height: 30px;
+        display: inline-flex;
+    }
+
+    .chatbot-setting-switch input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .chatbot-setting-switch span {
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        background: #b8cfd4;
+        position: relative;
+        transition: background 0.2s ease;
+    }
+
+    .chatbot-setting-switch span::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 4px 10px rgba(5, 35, 40, 0.18);
+        transition: transform 0.2s ease;
+    }
+
+    .chatbot-setting-switch input:checked + span {
+        background: linear-gradient(180deg, #118ea1 0%, #0c7889 100%);
+    }
+
+    .chatbot-setting-switch input:checked + span::after {
+        transform: translateX(22px);
+    }
+
+    .chatbot-settings-actions {
+        padding: 16px 20px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .chatbot-settings-primary,
+    .chatbot-settings-danger {
+        border: 0;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        font-weight: 800;
+    }
+
+    .chatbot-settings-primary {
+        background: linear-gradient(180deg, #0f8ea0 0%, #0c7d90 100%);
+        color: #f5fbfc;
+    }
+
+    .chatbot-settings-danger {
+        background: rgba(190, 56, 56, 0.08);
+        color: #a63b3b;
+    }
+
     @media (max-width: 1100px) {
         .chatbot-app {
             grid-template-columns: minmax(0, 1fr);
@@ -584,6 +888,15 @@
             max-width: 92%;
             font-size: 0.94rem;
         }
+
+        .chatbot-settings-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .chatbot-setting-row {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
 
@@ -592,6 +905,10 @@
         'newChat' => __('chatbot.new_chat'),
         'historyEmpty' => __('chatbot.history_empty'),
         'thinking' => __('chatbot.typing', [], app()->getLocale()) !== 'chatbot.typing' ? __('chatbot.typing') : '... جاري التفكير',
+        'pinChat' => __('chatbot.pin_chat'),
+        'unpinChat' => __('chatbot.unpin_chat'),
+        'pinLimitReached' => __('chatbot.pin_limit_reached'),
+        'clearHistoryConfirm' => __('chatbot.clear_history_confirm'),
         'requestFailed' => __('chatbot.request_failed', [], app()->getLocale()) !== 'chatbot.request_failed'
             ? __('chatbot.request_failed')
             : 'حصل خطأ أثناء الاتصال بالمساعد. حاول مرة تانية.',
@@ -604,6 +921,7 @@
     (() => {
         const i18n = {{ \Illuminate\Support\Js::from($chatbotI18n) }};
         const storageKey = {{ \Illuminate\Support\Js::from($chatbotStorageKey) }};
+        const settingsStorageKey = `${storageKey}:settings`;
         const chatbotEndpoint = {{ \Illuminate\Support\Js::from($chatbotEndpoint) }};
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
@@ -620,11 +938,23 @@
         const sidebarBackdrop = document.getElementById('chatbot-sidebar-backdrop');
         const backBtn = document.getElementById('chatbot-back-btn');
         const suggestionButtons = document.querySelectorAll('.chatbot-suggestion');
+        const openSettingsButtons = document.querySelectorAll('[data-open-chatbot-settings]');
+        const closeSettingsButtons = document.querySelectorAll('[data-close-chatbot-settings]');
+        const settingsModal = document.getElementById('chatbot-settings-modal');
+        const clearHistoryBtn = document.getElementById('chatbot-clear-history');
+        const enterToSendInput = document.getElementById('chatbot-setting-enter-to-send');
+        const saveHistoryInput = document.getElementById('chatbot-setting-save-history');
+        const showPinnedFirstInput = document.getElementById('chatbot-setting-show-pinned-first');
 
         let chats = [];
         let activeChatId = null;
         let chatSequence = 0;
         let isSending = false;
+        let settings = {
+            enterToSend: true,
+            saveHistory: true,
+            showPinnedFirst: true,
+        };
 
         const isStorageAvailable = (() => {
             try {
@@ -676,7 +1006,61 @@
                 ? chat.messages.map(normalizeMessage).filter(Boolean)
                 : [];
 
-            return { id, title, messages };
+            return {
+                id,
+                title,
+                messages,
+                pinned: chat.pinned === true,
+            };
+        };
+
+        const normalizeSettings = (value) => ({
+            enterToSend: value?.enterToSend !== false,
+            saveHistory: value?.saveHistory !== false,
+            showPinnedFirst: value?.showPinnedFirst !== false,
+        });
+
+        const syncSettingsInputs = () => {
+            if (enterToSendInput) {
+                enterToSendInput.checked = settings.enterToSend;
+            }
+
+            if (saveHistoryInput) {
+                saveHistoryInput.checked = settings.saveHistory;
+            }
+
+            if (showPinnedFirstInput) {
+                showPinnedFirstInput.checked = settings.showPinnedFirst;
+            }
+        };
+
+        const persistSettings = () => {
+            if (!isStorageAvailable) {
+                return;
+            }
+
+            try {
+                window.localStorage.setItem(settingsStorageKey, JSON.stringify(settings));
+            } catch (error) {
+                // Ignore write failures (quota/private mode).
+            }
+        };
+
+        const hydrateSettingsFromStorage = () => {
+            if (!isStorageAvailable) {
+                return;
+            }
+
+            try {
+                const raw = window.localStorage.getItem(settingsStorageKey);
+                if (!raw) {
+                    return;
+                }
+
+                settings = normalizeSettings(JSON.parse(raw));
+            } catch (error) {
+                settings = normalizeSettings(null);
+            }
         };
 
         const persistChats = () => {
@@ -685,6 +1069,11 @@
             }
 
             try {
+                if (!settings.saveHistory) {
+                    window.localStorage.removeItem(storageKey);
+                    return;
+                }
+
                 window.localStorage.setItem(storageKey, JSON.stringify({ chats, activeChatId }));
             } catch (error) {
                 // Ignore write failures (quota/private mode).
@@ -692,7 +1081,7 @@
         };
 
         const hydrateChatsFromStorage = () => {
-            if (!isStorageAvailable) {
+            if (!isStorageAvailable || !settings.saveHistory) {
                 return false;
             }
 
@@ -728,10 +1117,24 @@
         const createChatSession = (title = i18n.newChat) => ({
             id: createChatId(),
             title: cropTitle(title),
-            messages: []
+            messages: [],
+            pinned: false,
         });
 
         const getActiveChat = () => chats.find((chat) => chat.id === activeChatId) || null;
+
+        const countPinnedChats = () => chats.filter((chat) => chat.pinned).length;
+
+        const getChatsForDisplay = () => {
+            if (!settings.showPinnedFirst) {
+                return chats;
+            }
+
+            const pinnedChats = chats.filter((chat) => chat.pinned);
+            const regularChats = chats.filter((chat) => !chat.pinned);
+
+            return [...pinnedChats, ...regularChats];
+        };
 
         const renderHistory = () => {
             if (!historyList) {
@@ -748,10 +1151,16 @@
                 return;
             }
 
-            chats.forEach((chat) => {
+            getChatsForDisplay().forEach((chat) => {
                 const item = document.createElement('li');
+                item.className = 'chatbot-history-item';
+
+                const row = document.createElement('div');
+                row.className = 'chatbot-history-row';
+
                 const button = document.createElement('button');
                 button.type = 'button';
+                button.className = 'chatbot-history-select';
                 button.setAttribute('data-chat-id', chat.id);
                 button.textContent = chat.title;
                 button.title = chat.title;
@@ -760,7 +1169,17 @@
                     button.classList.add('active');
                 }
 
-                item.appendChild(button);
+                const pinButton = document.createElement('button');
+                pinButton.type = 'button';
+                pinButton.className = `chatbot-history-pin${chat.pinned ? ' is-pinned' : ''}`;
+                pinButton.setAttribute('data-pin-chat-id', chat.id);
+                pinButton.setAttribute('aria-label', chat.pinned ? i18n.unpinChat : i18n.pinChat);
+                pinButton.title = chat.pinned ? i18n.unpinChat : i18n.pinChat;
+                pinButton.innerHTML = '<i class="fa-solid fa-thumbtack"></i>';
+
+                row.appendChild(button);
+                row.appendChild(pinButton);
+                item.appendChild(row);
                 historyList.appendChild(item);
             });
         };
@@ -814,6 +1233,39 @@
 
             const [chat] = chats.splice(index, 1);
             chats.unshift(chat);
+        };
+
+        const openSettings = () => {
+            syncSettingsInputs();
+            settingsModal?.classList.remove('hidden');
+            document.documentElement.style.overflow = 'hidden';
+            closeSidebar();
+        };
+
+        const closeSettings = () => {
+            settingsModal?.classList.add('hidden');
+            document.documentElement.style.overflow = '';
+        };
+
+        const toggleChatPin = (chatId) => {
+            const chat = chats.find((item) => item.id === chatId);
+            if (!chat) {
+                return;
+            }
+
+            if (!chat.pinned && countPinnedChats() >= 3) {
+                window.alert(i18n.pinLimitReached);
+                return;
+            }
+
+            chat.pinned = !chat.pinned;
+
+            if (chat.pinned) {
+                moveChatToTop(chat.id);
+            }
+
+            persistChats();
+            renderHistory();
         };
 
         const startNewChat = ({ focusInput = true, closeMobileSidebar = true } = {}) => {
@@ -963,7 +1415,24 @@
             window.location.href = '{{ url('/') }}';
         });
 
+        openSettingsButtons.forEach((button) => {
+            button.addEventListener('click', openSettings);
+        });
+
+        closeSettingsButtons.forEach((button) => {
+            button.addEventListener('click', closeSettings);
+        });
+
         historyList?.addEventListener('click', (event) => {
+            const pinButton = event.target.closest('button[data-pin-chat-id]');
+            if (pinButton) {
+                const pinChatId = pinButton.getAttribute('data-pin-chat-id');
+                if (pinChatId) {
+                    toggleChatPin(pinChatId);
+                }
+                return;
+            }
+
             const button = event.target.closest('button[data-chat-id]');
             if (!button) {
                 return;
@@ -1003,10 +1472,48 @@
         });
 
         input?.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
+            if (event.key === 'Enter' && !event.shiftKey && settings.enterToSend) {
                 event.preventDefault();
                 submitPrompt();
             }
+        });
+
+        enterToSendInput?.addEventListener('change', () => {
+            settings.enterToSend = enterToSendInput.checked;
+            persistSettings();
+        });
+
+        saveHistoryInput?.addEventListener('change', () => {
+            settings.saveHistory = saveHistoryInput.checked;
+            persistSettings();
+            persistChats();
+        });
+
+        showPinnedFirstInput?.addEventListener('change', () => {
+            settings.showPinnedFirst = showPinnedFirstInput.checked;
+            persistSettings();
+            renderHistory();
+        });
+
+        clearHistoryBtn?.addEventListener('click', () => {
+            if (!window.confirm(i18n.clearHistoryConfirm)) {
+                return;
+            }
+
+            const freshChat = createChatSession();
+            chats = [freshChat];
+            activeChatId = freshChat.id;
+            persistChats();
+            renderHistory();
+            renderThread();
+
+            if (input) {
+                input.value = '';
+                input.style.height = '';
+                input.focus();
+            }
+
+            closeSettings();
         });
 
         form?.addEventListener('submit', (event) => {
@@ -1018,6 +1525,15 @@
             event.preventDefault();
             submitPrompt();
         });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && settingsModal && !settingsModal.classList.contains('hidden')) {
+                closeSettings();
+            }
+        });
+
+        hydrateSettingsFromStorage();
+        syncSettingsInputs();
 
         if (hydrateChatsFromStorage()) {
             renderHistory();
