@@ -11,6 +11,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\HrDashboardController;
 use App\Http\Controllers\PortalPageController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\ChatbotProxyController;
 
 // Sitemap
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
@@ -112,6 +113,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Standalone HR Genie Chatbot page (no dashboard sidebar)
     Route::view('/chatbot', 'chatbot.index')->name('chatbot.index');
+    Route::post('/chatbot/message', [ChatbotProxyController::class, 'message'])
+        ->middleware('throttle:60,1')
+        ->name('chatbot.message');
 
     // Document Routes (Profile)
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
@@ -133,11 +137,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Admin Dashboard - Protected by Admin session middleware
         Route::middleware(['admin.session'])->group(function () {
             Route::get('/admin', [\App\Http\Controllers\AdminDashboardController::class, 'index'])->name('dashboard.admin');
-            
+
             // Attendance Management - Admin Only
             Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
             Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');
-            
+
             // Payroll Management - Admin Only
             Route::prefix('admin/payroll')->name('admin.payroll.')->group(function () {
                 // Employee Salaries Management
@@ -145,7 +149,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/salaries', [\App\Http\Controllers\PayrollController::class, 'storeSalary'])->name('salaries.store');
                 Route::patch('/salaries/{id}', [\App\Http\Controllers\PayrollController::class, 'updateSalary'])->name('salaries.update');
                 Route::delete('/salaries/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteSalary'])->name('salaries.delete');
-                
+
                 // Financial Transactions
                 Route::get('/transactions', [\App\Http\Controllers\PayrollController::class, 'transactions'])->name('transactions');
                 Route::post('/transactions', [\App\Http\Controllers\PayrollController::class, 'storeTransaction'])->name('transactions.store');
@@ -219,11 +223,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Admin Dashboard - Protected by Admin session middleware
         Route::middleware(['admin.session'])->group(function () {
             Route::get('/admin', [\App\Http\Controllers\AdminDashboardController::class, 'index'])->name('dashboard.admin');
-            
+
             // Attendance Management - Admin Only
             Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
             Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');
-            
+
             // Task CRUD - Admin Only
             Route::get('/tasks/create', function () {
                 return view('jobs.create');
@@ -290,7 +294,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/attendance/manual-checkout', [AttendanceController::class, 'manualCheckOut'])->name('dashboard.attendance.manual.checkout');
             Route::post('/attendance/update-checkout', [AttendanceController::class, 'updateCheckOut'])->name('dashboard.attendance.update.checkout');
             Route::get('/attendance/last-activity', [AttendanceController::class, 'getLastActivity'])->name('dashboard.attendance.last.activity');
-            
+
             // Leave approval - Admin Only
             Route::post('/attendance/leave/approve/{id}', [AttendanceController::class, 'approveLeave'])->name('dashboard.attendance.leave.approve');
             Route::post('/attendance/leave/reject/{id}', [AttendanceController::class, 'rejectLeave'])->name('dashboard.attendance.leave.reject');

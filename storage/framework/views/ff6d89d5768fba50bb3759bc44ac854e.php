@@ -1,0 +1,961 @@
+<?php $__env->startSection('title', __('chatbot.page_title')); ?>
+
+<?php $__env->startSection('content'); ?>
+<section class="chatbot-shell">
+    <div class="chatbot-app" id="chatbot-app">
+        <aside class="chatbot-sidebar" id="chatbot-sidebar">
+            <div class="chatbot-sidebar-head">
+                <button type="button" id="chatbot-new-chat" class="chatbot-new-chat">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span><?php echo e(__('chatbot.new_chat')); ?></span>
+                </button>
+                <button type="button" id="chatbot-close-sidebar" class="chatbot-close-sidebar" aria-label="<?php echo e(__('chatbot.close_sidebar')); ?>">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="chatbot-sidebar-body">
+                <p class="chatbot-sidebar-label"><?php echo e(__('chatbot.chats')); ?></p>
+                <ul id="chatbot-history-list" class="chatbot-history-list"></ul>
+            </div>
+
+            <div class="chatbot-sidebar-foot">
+                <p><?php echo e(__('chatbot.assistant_name')); ?></p>
+                <small><?php echo e(__('chatbot.rag_ready')); ?></small>
+            </div>
+        </aside>
+
+        <div class="chatbot-sidebar-backdrop" id="chatbot-sidebar-backdrop"></div>
+
+        <main class="chatbot-main">
+            <header class="chatbot-main-top">
+                <button type="button" id="chatbot-back-btn" class="chatbot-back-btn" aria-label="<?php echo e(__('chatbot.back')); ?>">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span><?php echo e(__('chatbot.back')); ?></span>
+                </button>
+                <button type="button" id="chatbot-open-sidebar" class="chatbot-open-sidebar" aria-label="<?php echo e(__('chatbot.open_sidebar')); ?>">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="chatbot-main-title">
+                    <h1><?php echo e(__('chatbot.brand_name')); ?></h1>
+                    <span><?php echo e(__('chatbot.subtitle')); ?></span>
+                </div>
+            </header>
+
+            <div class="chatbot-thread-wrap">
+                <div id="rag-chat-thread" class="chatbot-thread">
+                    <section id="chatbot-empty-state" class="chatbot-empty-state">
+                        <h2><?php echo e(__('chatbot.empty_title')); ?></h2>
+                        <p><?php echo e(__('chatbot.empty_description')); ?></p>
+                        <div class="chatbot-suggestions">
+                            <button type="button" class="chatbot-suggestion"><?php echo e(__('chatbot.suggestion_leave_policy')); ?></button>
+                            <button type="button" class="chatbot-suggestion"><?php echo e(__('chatbot.suggestion_attendance_rules')); ?></button>
+                            <button type="button" class="chatbot-suggestion"><?php echo e(__('chatbot.suggestion_payroll_date')); ?></button>
+                            <button type="button" class="chatbot-suggestion"><?php echo e(__('chatbot.suggestion_onboarding')); ?></button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <footer class="chatbot-composer-wrap">
+                <form id="rag-chat-form" class="chatbot-composer">
+                    <textarea id="rag-chat-input" rows="1" placeholder="<?php echo e(__('chatbot.input_placeholder')); ?>"></textarea>
+
+                    <div class="chatbot-composer-actions">
+                        <button type="button" class="chatbot-attach-btn">
+                            <i class="fa-solid fa-paperclip"></i>
+                            <span><?php echo e(__('chatbot.attach')); ?></span>
+                        </button>
+                        <button type="submit" id="rag-send-btn" class="chatbot-send-btn" aria-label="<?php echo e(__('chatbot.send')); ?>">
+                            <i class="fa-solid fa-arrow-up"></i>
+                        </button>
+                    </div>
+                </form>
+                <p class="chatbot-disclaimer"><?php echo e(__('chatbot.disclaimer')); ?></p>
+            </footer>
+        </main>
+    </div>
+</section>
+
+<style>
+    .chatbot-shell {
+        --chatbot-bg: #d3e6ea;
+        --chatbot-surface: #c7dfe4;
+        --chatbot-border: rgba(6, 82, 92, 0.24);
+        --chatbot-text: #ecf4f6;
+        --chatbot-muted: #d2e5e9;
+        --chatbot-primary: #0f7f8d;
+        --chatbot-primary-dark: #09626e;
+        --chatbot-accent: #f7c600;
+        --chatbot-sidebar-bg: #d7e4e7;
+        --chatbot-sidebar-text: #0f5f69;
+        --chatbot-sidebar-muted: #477983;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #d9ecef 0%, #cfe4e8 100%);
+        padding: 0;
+    }
+
+    .chatbot-app {
+        max-width: 100%;
+        margin: 0;
+        min-height: 100vh;
+        height: 100vh;
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        background: var(--chatbot-surface);
+        border: 0;
+        border-radius: 0;
+        overflow: hidden;
+        box-shadow: none;
+        position: relative;
+    }
+
+    .chatbot-sidebar {
+        background: linear-gradient(180deg, var(--chatbot-sidebar-bg) 0%, #cfe0e4 100%);
+        color: var(--chatbot-sidebar-text);
+        display: flex;
+        flex-direction: column;
+        border-inline-end: 1px solid rgba(9, 76, 86, 0.2);
+        min-height: 100%;
+        z-index: 8;
+    }
+
+    .chatbot-sidebar-head {
+        padding: 14px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .chatbot-new-chat {
+        flex: 1;
+        border: 1px solid rgba(9, 108, 122, 0.42);
+        background: linear-gradient(180deg, #0f8ea0 0%, #0c7d90 100%);
+        color: #f5fbfc;
+        border-radius: 11px;
+        padding: 10px 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .chatbot-new-chat:hover {
+        background: linear-gradient(180deg, #118ea0 0%, #0a7484 100%);
+        transform: translateY(-1px);
+    }
+
+    .chatbot-close-sidebar {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 10px;
+        background: rgba(8, 118, 133, 0.14);
+        color: #0f7d8d;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chatbot-sidebar-body {
+        padding: 10px;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .chatbot-sidebar-label {
+        margin: 4px 8px 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--chatbot-sidebar-muted);
+        font-weight: 700;
+        font-size: 0.72rem;
+    }
+
+    .chatbot-history-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 4px;
+    }
+
+    .chatbot-history-empty {
+        padding: 10px 12px;
+        color: #4b7f88;
+        font-size: 0.86rem;
+    }
+
+    .chatbot-history-list button {
+        width: 100%;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #0e6672;
+        text-align: start;
+        font-size: 0.9rem;
+        line-height: 1.35;
+        padding: 10px 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .chatbot-history-list button:hover {
+        background: rgba(21, 120, 135, 0.12);
+    }
+
+    .chatbot-history-list button.active {
+        background: rgba(16, 109, 123, 0.2);
+        color: #0c5d69;
+        font-weight: 800;
+    }
+
+    .chatbot-sidebar-foot {
+        border-top: 1px solid rgba(8, 87, 98, 0.2);
+        padding: 12px 14px 16px;
+        background: linear-gradient(180deg, #118ea1 0%, #0c7889 100%);
+    }
+
+    .chatbot-sidebar-foot p {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #eef7f8;
+    }
+
+    .chatbot-sidebar-foot small {
+        display: block;
+        margin-top: 3px;
+        color: #d8ecef;
+        font-size: 0.77rem;
+    }
+
+    .chatbot-sidebar-backdrop {
+        display: none;
+    }
+
+    .chatbot-main {
+        min-height: 100%;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        background: linear-gradient(180deg, #1b8e9c 0%, #166772 90%);
+    }
+
+    .chatbot-main-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(222, 240, 244, 0.18);
+        background: rgba(10, 92, 104, 0.48);
+        backdrop-filter: blur(6px);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+    }
+
+    .chatbot-back-btn {
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid rgba(226, 240, 243, 0.36);
+        background: rgba(255, 255, 255, 0.1);
+        color: #f1f8f9;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: center;
+        padding: 0 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    [dir="rtl"] .chatbot-back-btn i {
+        transform: rotate(180deg);
+    }
+
+    .chatbot-open-sidebar {
+        width: 38px;
+        height: 38px;
+        border: 1px solid rgba(226, 240, 243, 0.36);
+        background: rgba(255, 255, 255, 0.1);
+        color: #f1f8f9;
+        border-radius: 10px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chatbot-main-title h1 {
+        margin: 0;
+        color: #eef7f8;
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .chatbot-main-title span {
+        color: #d7ebee;
+        font-size: 0.82rem;
+    }
+
+    .chatbot-thread-wrap {
+        overflow-y: auto;
+        padding: 12px 0 20px;
+    }
+
+    .chatbot-thread {
+        width: min(920px, calc(100% - 24px));
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .chatbot-empty-state {
+        margin: 48px auto 0;
+        width: min(760px, 100%);
+        text-align: center;
+        color: #f0f7f8;
+    }
+
+    .chatbot-empty-state h2 {
+        margin: 0;
+        font-size: clamp(1.7rem, 2.4vw, 2.4rem);
+        font-weight: 800;
+    }
+
+    .chatbot-empty-state p {
+        margin: 10px 0 0;
+        color: #d8ebee;
+        font-size: 1rem;
+    }
+
+    .chatbot-suggestions {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .chatbot-suggestion {
+        border: 1px solid rgba(219, 238, 241, 0.28);
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: #eef7f8;
+        font-size: 0.92rem;
+        font-weight: 600;
+        padding: 12px 14px;
+        text-align: start;
+    }
+
+    .chatbot-suggestion:hover {
+        border-color: rgba(255, 255, 255, 0.44);
+        background: rgba(255, 255, 255, 0.17);
+    }
+
+    .chatbot-message {
+        display: flex;
+    }
+
+    .chatbot-message .bubble {
+        max-width: min(82%, 760px);
+        border-radius: 16px;
+        padding: 12px 14px;
+        line-height: 1.5;
+        font-size: 0.98rem;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        border: 1px solid rgba(213, 232, 236, 0.3);
+    }
+
+    .chatbot-message.user {
+        justify-content: flex-end;
+    }
+
+    .chatbot-message.user .bubble {
+        background: linear-gradient(180deg, #0f8fa2 0%, #0b6f7f 100%);
+        color: #fff;
+        border-color: transparent;
+        border-bottom-right-radius: 8px;
+    }
+
+    .chatbot-message.assistant {
+        justify-content: flex-start;
+    }
+
+    .chatbot-message.assistant .bubble {
+        background: rgba(206, 225, 230, 0.95);
+        color: #15454f;
+        border-bottom-left-radius: 8px;
+    }
+
+    .chatbot-composer-wrap {
+        border-top: 1px solid rgba(218, 237, 241, 0.2);
+        background: rgba(9, 88, 99, 0.5);
+        padding: 14px 18px 16px;
+    }
+
+    .chatbot-composer {
+        width: min(920px, 100%);
+        margin: 0 auto;
+        border: 1px solid rgba(217, 236, 240, 0.26);
+        background: #b8ced4;
+        border-radius: 18px;
+        padding: 10px 12px 8px;
+    }
+
+    .chatbot-composer textarea {
+        width: 100%;
+        border: 0 !important;
+        resize: none;
+        min-height: 44px;
+        max-height: 160px;
+        font-size: 1rem;
+        color: #184b54;
+        line-height: 1.45;
+        background: transparent !important;
+        outline: none !important;
+        box-shadow: none !important;
+        -webkit-box-shadow: none !important;
+        outline-offset: 0 !important;
+        appearance: none;
+        -webkit-appearance: none;
+        --tw-ring-shadow: 0 0 #0000 !important;
+        --tw-ring-offset-shadow: 0 0 #0000 !important;
+        --tw-shadow: 0 0 #0000 !important;
+    }
+
+    .chatbot-composer textarea:focus,
+    .chatbot-composer textarea:focus-visible,
+    .chatbot-composer textarea:active {
+        outline: none !important;
+        box-shadow: none !important;
+        -webkit-box-shadow: none !important;
+        outline-offset: 0 !important;
+        border: 0 !important;
+        --tw-ring-shadow: 0 0 #0000 !important;
+        --tw-ring-offset-shadow: 0 0 #0000 !important;
+        --tw-shadow: 0 0 #0000 !important;
+    }
+
+    .chatbot-composer:focus-within {
+        border-color: rgba(217, 236, 240, 0.26) !important;
+        box-shadow: none !important;
+    }
+
+    .chatbot-composer textarea::placeholder {
+        color: rgba(24, 75, 84, 0.58);
+    }
+
+    .chatbot-composer-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .chatbot-attach-btn {
+        border: 0;
+        background: transparent;
+        color: #0d7585;
+        font-size: 0.88rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px;
+    }
+
+    .chatbot-send-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--chatbot-accent);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 16px rgba(247, 198, 0, 0.35);
+    }
+
+    .chatbot-send-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .chatbot-disclaimer {
+        width: min(920px, 100%);
+        margin: 8px auto 0;
+        color: #d2e8eb;
+        text-align: center;
+        font-size: 0.76rem;
+    }
+
+    @media (max-width: 1100px) {
+        .chatbot-app {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .chatbot-sidebar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: min(320px, calc(100% - 32px));
+            height: 100%;
+            transform: translateX(-110%);
+            transition: transform 0.24s ease;
+        }
+
+        [dir="rtl"] .chatbot-sidebar {
+            left: auto;
+            right: 0;
+            transform: translateX(110%);
+        }
+
+        .chatbot-app.sidebar-open .chatbot-sidebar {
+            transform: translateX(0);
+        }
+
+        .chatbot-open-sidebar,
+        .chatbot-close-sidebar {
+            display: inline-flex;
+        }
+
+        .chatbot-sidebar-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(8, 22, 26, 0.45);
+            z-index: 7;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            display: block;
+        }
+
+        .chatbot-app.sidebar-open .chatbot-sidebar-backdrop {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
+
+    @media (max-width: 680px) {
+        .chatbot-shell {
+            padding: 0;
+        }
+
+        .chatbot-app {
+            min-height: 100vh;
+            height: 100vh;
+            border-radius: 0;
+        }
+
+        .chatbot-thread {
+            width: calc(100% - 16px);
+        }
+
+        .chatbot-suggestions {
+            grid-template-columns: 1fr;
+        }
+
+        .chatbot-main-top {
+            padding-inline: 10px;
+            gap: 6px;
+        }
+
+        .chatbot-composer-wrap {
+            padding-inline: 10px;
+        }
+
+        .chatbot-back-btn span {
+            display: none;
+        }
+
+        .chatbot-back-btn {
+            width: 38px;
+            padding: 0;
+        }
+
+        .chatbot-message .bubble {
+            max-width: 92%;
+            font-size: 0.94rem;
+        }
+    }
+</style>
+
+<?php
+    $chatbotI18n = [
+        'newChat' => __('chatbot.new_chat'),
+        'historyEmpty' => __('chatbot.history_empty'),
+        'demoAssistantReply' => __('chatbot.demo_assistant_reply'),
+    ];
+    $chatbotStorageKey = 'hr-genie-chatbot-history:' . (string) auth()->id();
+?>
+
+<script>
+    (() => {
+        const i18n = <?php echo e(\Illuminate\Support\Js::from($chatbotI18n)); ?>;
+        const storageKey = <?php echo e(\Illuminate\Support\Js::from($chatbotStorageKey)); ?>;
+
+        const app = document.getElementById('chatbot-app');
+        const thread = document.getElementById('rag-chat-thread');
+        const emptyState = document.getElementById('chatbot-empty-state');
+        const form = document.getElementById('rag-chat-form');
+        const input = document.getElementById('rag-chat-input');
+        const sendBtn = document.getElementById('rag-send-btn');
+        const newChatBtn = document.getElementById('chatbot-new-chat');
+        const historyList = document.getElementById('chatbot-history-list');
+        const openSidebarBtn = document.getElementById('chatbot-open-sidebar');
+        const closeSidebarBtn = document.getElementById('chatbot-close-sidebar');
+        const sidebarBackdrop = document.getElementById('chatbot-sidebar-backdrop');
+        const backBtn = document.getElementById('chatbot-back-btn');
+        const suggestionButtons = document.querySelectorAll('.chatbot-suggestion');
+
+        let chats = [];
+        let activeChatId = null;
+        let chatSequence = 0;
+
+        const isStorageAvailable = (() => {
+            try {
+                const testKey = `${storageKey}:test`;
+                window.localStorage.setItem(testKey, '1');
+                window.localStorage.removeItem(testKey);
+                return true;
+            } catch (error) {
+                return false;
+            }
+        })();
+
+        const openSidebar = () => app?.classList.add('sidebar-open');
+        const closeSidebar = () => app?.classList.remove('sidebar-open');
+
+        const createChatId = () => `chat-${Date.now()}-${++chatSequence}`;
+
+        const cropTitle = (value) => {
+            const text = (value || '').trim();
+            if (!text) {
+                return i18n.newChat;
+            }
+            return text.length > 48 ? `${text.slice(0, 48)}...` : text;
+        };
+
+        const normalizeMessage = (message) => {
+            if (!message || typeof message !== 'object') {
+                return null;
+            }
+
+            const role = message.role === 'assistant' ? 'assistant' : 'user';
+            const text = typeof message.text === 'string' ? message.text.trim() : '';
+
+            if (!text) {
+                return null;
+            }
+
+            return { role, text };
+        };
+
+        const normalizeChat = (chat) => {
+            if (!chat || typeof chat !== 'object') {
+                return null;
+            }
+
+            const id = typeof chat.id === 'string' && chat.id ? chat.id : createChatId();
+            const title = cropTitle(typeof chat.title === 'string' ? chat.title : i18n.newChat);
+            const messages = Array.isArray(chat.messages)
+                ? chat.messages.map(normalizeMessage).filter(Boolean)
+                : [];
+
+            return { id, title, messages };
+        };
+
+        const persistChats = () => {
+            if (!isStorageAvailable) {
+                return;
+            }
+
+            try {
+                window.localStorage.setItem(storageKey, JSON.stringify({ chats, activeChatId }));
+            } catch (error) {
+                // Ignore write failures (quota/private mode).
+            }
+        };
+
+        const hydrateChatsFromStorage = () => {
+            if (!isStorageAvailable) {
+                return false;
+            }
+
+            try {
+                const raw = window.localStorage.getItem(storageKey);
+                if (!raw) {
+                    return false;
+                }
+
+                const payload = JSON.parse(raw);
+                if (!payload || !Array.isArray(payload.chats)) {
+                    return false;
+                }
+
+                chats = payload.chats.map(normalizeChat).filter(Boolean);
+
+                if (chats.length === 0) {
+                    return false;
+                }
+
+                activeChatId = typeof payload.activeChatId === 'string' ? payload.activeChatId : null;
+
+                if (!chats.some((chat) => chat.id === activeChatId)) {
+                    activeChatId = chats[0].id;
+                }
+
+                return true;
+            } catch (error) {
+                return false;
+            }
+        };
+
+        const createChatSession = (title = i18n.newChat) => ({
+            id: createChatId(),
+            title: cropTitle(title),
+            messages: []
+        });
+
+        const getActiveChat = () => chats.find((chat) => chat.id === activeChatId) || null;
+
+        const renderHistory = () => {
+            if (!historyList) {
+                return;
+            }
+
+            historyList.innerHTML = '';
+
+            if (chats.length === 0) {
+                const emptyItem = document.createElement('li');
+                emptyItem.className = 'chatbot-history-empty';
+                emptyItem.textContent = i18n.historyEmpty;
+                historyList.appendChild(emptyItem);
+                return;
+            }
+
+            chats.forEach((chat) => {
+                const item = document.createElement('li');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.setAttribute('data-chat-id', chat.id);
+                button.textContent = chat.title;
+                button.title = chat.title;
+
+                if (chat.id === activeChatId) {
+                    button.classList.add('active');
+                }
+
+                item.appendChild(button);
+                historyList.appendChild(item);
+            });
+        };
+
+        const createMessage = (text, role) => {
+            const row = document.createElement('article');
+            row.className = `chatbot-message ${role}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.textContent = text;
+
+            row.appendChild(bubble);
+            return row;
+        };
+
+        const renderThread = () => {
+            if (!thread) {
+                return;
+            }
+
+            const activeChat = getActiveChat();
+            thread.innerHTML = '';
+
+            if (!activeChat || activeChat.messages.length === 0) {
+                if (emptyState) {
+                    thread.appendChild(emptyState);
+                }
+                return;
+            }
+
+            activeChat.messages.forEach((message) => {
+                thread.appendChild(createMessage(message.text, message.role));
+            });
+
+            scrollThreadToBottom();
+        };
+
+        const scrollThreadToBottom = () => {
+            const wrap = thread?.parentElement;
+            if (wrap) {
+                wrap.scrollTop = wrap.scrollHeight;
+            }
+        };
+
+        const moveChatToTop = (chatId) => {
+            const index = chats.findIndex((chat) => chat.id === chatId);
+            if (index <= 0) {
+                return;
+            }
+
+            const [chat] = chats.splice(index, 1);
+            chats.unshift(chat);
+        };
+
+        const startNewChat = ({ focusInput = true, closeMobileSidebar = true } = {}) => {
+            const newChat = createChatSession();
+            chats.unshift(newChat);
+            chats = chats.slice(0, 50);
+            activeChatId = newChat.id;
+            persistChats();
+            renderHistory();
+            renderThread();
+
+            if (input) {
+                input.value = '';
+                input.style.height = '';
+                if (focusInput) {
+                    input.focus();
+                }
+            }
+
+            if (closeMobileSidebar) {
+                closeSidebar();
+            }
+        };
+
+        const appendMessageToActiveChat = (message, role) => {
+            const activeChat = getActiveChat();
+            if (!activeChat) {
+                return;
+            }
+
+            const cleanedMessage = (message || '').trim();
+            if (!cleanedMessage) {
+                return;
+            }
+
+            activeChat.messages.push({
+                role,
+                text: cleanedMessage
+            });
+        };
+
+        const submitPrompt = () => {
+            const value = input?.value?.trim();
+            if (!value) {
+                return;
+            }
+
+            if (!getActiveChat()) {
+                startNewChat({ focusInput: false, closeMobileSidebar: false });
+            }
+
+            const activeChat = getActiveChat();
+            if (!activeChat) {
+                return;
+            }
+
+            appendMessageToActiveChat(value, 'user');
+            appendMessageToActiveChat(i18n.demoAssistantReply, 'assistant');
+
+            if (activeChat.messages.filter((message) => message.role === 'user').length === 1) {
+                activeChat.title = cropTitle(value);
+            }
+
+            moveChatToTop(activeChat.id);
+            persistChats();
+            renderHistory();
+            renderThread();
+
+            if (input) {
+                input.value = '';
+                input.style.height = '';
+                input.focus();
+            }
+        };
+
+        openSidebarBtn?.addEventListener('click', openSidebar);
+        closeSidebarBtn?.addEventListener('click', closeSidebar);
+        sidebarBackdrop?.addEventListener('click', closeSidebar);
+        backBtn?.addEventListener('click', () => {
+            if (window.history.length > 1) {
+                window.history.back();
+                return;
+            }
+            window.location.href = '<?php echo e(url('/')); ?>';
+        });
+
+        historyList?.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-chat-id]');
+            if (!button) {
+                return;
+            }
+
+            const chatId = button.getAttribute('data-chat-id');
+            if (!chatId) {
+                return;
+            }
+
+            activeChatId = chatId;
+            persistChats();
+            renderHistory();
+            renderThread();
+            closeSidebar();
+        });
+
+        newChatBtn?.addEventListener('click', () => {
+            startNewChat();
+        });
+
+        suggestionButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                if (!input) {
+                    return;
+                }
+
+                input.value = button.textContent.trim();
+                input.dispatchEvent(new Event('input'));
+                input.focus();
+            });
+        });
+
+        input?.addEventListener('input', () => {
+            input.style.height = 'auto';
+            input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
+        });
+
+        input?.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                submitPrompt();
+            }
+        });
+
+        form?.addEventListener('submit', (event) => {
+            event.preventDefault();
+            submitPrompt();
+        });
+
+        sendBtn?.addEventListener('click', (event) => {
+            event.preventDefault();
+            submitPrompt();
+        });
+
+        if (hydrateChatsFromStorage()) {
+            renderHistory();
+            renderThread();
+        } else {
+            startNewChat({ focusInput: false, closeMobileSidebar: false });
+        }
+    })();
+</script>
+<?php $__env->stopSection(); ?>
+
+
+<?php echo $__env->make('layouts.chatbot', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/chatbot/index.blade.php ENDPATH**/ ?>
