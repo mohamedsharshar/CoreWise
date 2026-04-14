@@ -21,7 +21,7 @@
 
             <div class="chatbot-sidebar-foot">
                 <p><?php echo e(__('chatbot.assistant_name')); ?></p>
-                <small><?php echo e(__('chatbot.rag_ready')); ?></small>
+                <small><?php echo e(filled(config('services.hr_genie_rag.url')) ? 'متصل الآن بنظام RAG' : __('chatbot.rag_ready')); ?></small>
             </div>
         </aside>
 
@@ -589,15 +589,21 @@
     $chatbotI18n = [
         'newChat' => __('chatbot.new_chat'),
         'historyEmpty' => __('chatbot.history_empty'),
-        'demoAssistantReply' => __('chatbot.demo_assistant_reply'),
+        'thinking' => __('chatbot.typing', [], app()->getLocale()) !== 'chatbot.typing' ? __('chatbot.typing') : '... جاري التفكير',
+        'requestFailed' => __('chatbot.request_failed', [], app()->getLocale()) !== 'chatbot.request_failed'
+            ? __('chatbot.request_failed')
+            : 'حصل خطأ أثناء الاتصال بالمساعد. حاول مرة تانية.',
     ];
     $chatbotStorageKey = 'hr-genie-chatbot-history:' . (string) auth()->id();
+    $chatbotEndpoint = route('chatbot.message');
 ?>
 
 <script>
     (() => {
         const i18n = <?php echo e(\Illuminate\Support\Js::from($chatbotI18n)); ?>;
         const storageKey = <?php echo e(\Illuminate\Support\Js::from($chatbotStorageKey)); ?>;
+        const chatbotEndpoint = <?php echo e(\Illuminate\Support\Js::from($chatbotEndpoint)); ?>;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
         const app = document.getElementById('chatbot-app');
         const thread = document.getElementById('rag-chat-thread');
@@ -616,6 +622,7 @@
         let chats = [];
         let activeChatId = null;
         let chatSequence = 0;
+        let isSending = false;
 
         const isStorageAvailable = (() => {
             try {
@@ -846,7 +853,49 @@
             });
         };
 
-        const submitPrompt = () => {
+        const setSendingState = (sending) => {
+            isSending = sending;
+
+            if (sendBtn) {
+                sendBtn.disabled = sending;
+                sendBtn.style.opacity = sending ? '0.6' : '1';
+                sendBtn.style.pointerEvents = sending ? 'none' : 'auto';
+            }
+        };
+
+        const requestAssistantReply = async (prompt, chatId) => {
+            const response = await fetch(chatbotEndpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({
+                    message: prompt,
+                    chat_id: chatId,
+                }),
+            });
+
+            let payload = null;
+            try {
+                payload = await response.json();
+            } catch (error) {
+                payload = null;
+            }
+
+            if (!response.ok || !payload || payload.success !== true) {
+                throw new Error(payload?.message || i18n.requestFailed);
+            }
+
+            return (payload.answer || '').trim();
+        };
+
+        const submitPrompt = async () => {
+            if (isSending) {
+                return;
+            }
+
             const value = input?.value?.trim();
             if (!value) {
                 return;
@@ -861,8 +910,8 @@
                 return;
             }
 
+            setSendingState(true);
             appendMessageToActiveChat(value, 'user');
-            appendMessageToActiveChat(i18n.demoAssistantReply, 'assistant');
 
             if (activeChat.messages.filter((message) => message.role === 'user').length === 1) {
                 activeChat.title = cropTitle(value);
@@ -877,6 +926,27 @@
                 input.value = '';
                 input.style.height = '';
                 input.focus();
+            }
+
+            const assistantPlaceholder = {
+                role: 'assistant',
+                text: i18n.thinking,
+            };
+
+            activeChat.messages.push(assistantPlaceholder);
+            persistChats();
+            renderThread();
+
+            try {
+                const answer = await requestAssistantReply(value, activeChat.id);
+                assistantPlaceholder.text = answer || i18n.requestFailed;
+            } catch (error) {
+                assistantPlaceholder.text = error?.message || i18n.requestFailed;
+            } finally {
+                setSendingState(false);
+                persistChats();
+                renderHistory();
+                renderThread();
             }
         };
 
@@ -956,6 +1026,5 @@
     })();
 </script>
 <?php $__env->stopSection(); ?>
-
 
 <?php echo $__env->make('layouts.chatbot', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/chatbot/index.blade.php ENDPATH**/ ?>

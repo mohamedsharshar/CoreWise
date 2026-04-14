@@ -23,7 +23,7 @@
 
             <div class="chatbot-sidebar-foot">
                 <p>{{ __('chatbot.assistant_name') }}</p>
-                <small>{{ __('chatbot.rag_ready') }}</small>
+                <small>{{ filled(config('services.hr_genie_rag.url')) ? 'متصل الآن بنظام RAG' : __('chatbot.rag_ready') }}</small>
             </div>
         </aside>
 
@@ -1028,4 +1028,3 @@
     })();
 </script>
 @endsection
-
