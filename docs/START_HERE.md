@@ -15,6 +15,15 @@
 - ✅ ترتيب العرض التقديمي
 - ✅ نصائح للنجاح
 
+### للتشغيل على Laravel Cloud
+**👉 افتح: `LARAVEL_CLOUD_RUNBOOK_AR.md`**
+
+الملف يحتوي على:
+- ✅ حل مشكلة hibernation (نفس الرسالة اللي ظهرت عندك)
+- ✅ خطوات ضبط Database / Queue / Reverb
+- ✅ Build + Deploy commands المناسبة لـ Laravel Cloud
+- ✅ Checklist تشغيل للإنتاج
+
 ---
 
 ## 📚 الملفات المتوفرة | Available Files

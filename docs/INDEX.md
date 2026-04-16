@@ -8,6 +8,7 @@ docs/
 ├── 🇸🇦 PROJECT_DOCUMENTATION_AR.md  ← التوثيق الكامل بالعربية
 ├── 🇬🇧 SRS_DOCUMENT.md              ← Software Requirements Specification
 ├── 📊 SOFTWARE_DESIGN.md            ← Design + Mermaid Diagrams
+├── ☁️ LARAVEL_CLOUD_RUNBOOK_AR.md   ← تشغيل المشروع على Laravel Cloud
 └── 📖 README.md                     ← Documentation Guide
 ```
 
@@ -24,6 +25,18 @@ This file contains:
 - ✅ Presentation structure
 - ✅ Quick reference sections
 - ✅ Tips for successful defense
+
+---
+
+### For Laravel Cloud Deployment
+**👉 Open: `LARAVEL_CLOUD_RUNBOOK_AR.md`**
+
+This file contains:
+- ✅ Why commands fail during hibernation and how to fix it
+- ✅ Required resources (Database / WebSockets / Object Storage)
+- ✅ Build / Deploy commands for Laravel Cloud
+- ✅ Queue worker setup
+- ✅ Production checklist
 
 ---
 
