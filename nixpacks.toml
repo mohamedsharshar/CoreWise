@@ -3,7 +3,7 @@ nixPkgs = ["php83", "php83Packages.composer", "nodejs_20"]
 
 [phases.install]
 cmds = [
-  "composer install --no-dev --optimize-autoloader --no-interaction",
+  "composer install --no-dev -o --no-interaction --prefer-dist",
   "npm ci"
 ]
 

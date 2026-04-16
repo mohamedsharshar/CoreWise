@@ -60,7 +60,7 @@
 حط دول في Deployments > Build commands:
 
 ```bash
-composer install --no-dev --optimize-autoloader --no-interaction
+composer install --no-dev -o --no-interaction --prefer-dist
 npm ci
 npm run build
 php artisan config:cache
