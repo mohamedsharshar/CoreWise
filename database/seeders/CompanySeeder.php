@@ -13,7 +13,7 @@ class CompanySeeder extends Seeder
     public function run(): void
     {
         Company::updateOrCreate(
-            ['join_code' => 'DEMO2024'],
+            ['join_code' => 'DEMO2026'],
             [
                 'name' => 'شركة HR Genie للتكنولوجيا',
                 'name_en' => 'HR Genie Technology Company',

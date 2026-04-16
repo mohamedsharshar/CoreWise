@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\DocumentFolder;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class DocumentFolderSeeder extends Seeder
 {
@@ -114,15 +113,17 @@ class DocumentFolderSeeder extends Seeder
         ];
 
         foreach ($folders as $folder) {
-            DocumentFolder::create([
-                'name' => $folder['name'],
-                'slug' => $folder['slug'],
-                'description' => $folder['description'],
-                'color' => $folder['color'],
-                'icon' => $folder['icon'],
-                'order' => $folder['order'],
-                'is_system' => $folder['is_system'],
-            ]);
+            DocumentFolder::updateOrCreate(
+                ['slug' => $folder['slug']],
+                [
+                    'name' => $folder['name'],
+                    'description' => $folder['description'],
+                    'color' => $folder['color'],
+                    'icon' => $folder['icon'],
+                    'order' => $folder['order'],
+                    'is_system' => $folder['is_system'],
+                ]
+            );
         }
     }
 }

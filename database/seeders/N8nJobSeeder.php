@@ -28,7 +28,10 @@ class N8nJobSeeder extends Seeder
         ];
 
         foreach ($jobs as $job) {
-            N8nJob::create($job);
+            N8nJob::updateOrCreate(
+                ['title' => $job['title']],
+                $job
+            );
         }
 
         $this->command->info('Created ' . count($jobs) . ' test jobs.');

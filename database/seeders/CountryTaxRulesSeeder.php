@@ -126,10 +126,12 @@ class CountryTaxRulesSeeder extends Seeder
         ];
 
         foreach ($countries as $country) {
-            DB::table('country_tax_rules')->insert(array_merge($country, [
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]));
+            DB::table('country_tax_rules')->updateOrInsert(
+                ['country_code' => $country['country_code']],
+                array_merge($country, [
+                    'updated_at' => now(),
+                ])
+            );
         }
     }
 }

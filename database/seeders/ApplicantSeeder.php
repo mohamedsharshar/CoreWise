@@ -11,7 +11,7 @@ class ApplicantSeeder extends Seeder
     public function run(): void
     {
         $company = Company::first();
-        
+
         if (!$company) {
             $this->command->warn('No company found. Please create a company first.');
             return;
@@ -29,7 +29,7 @@ class ApplicantSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
-        
+
         $this->command->info('Created HR user (ATS): hr@test.com / password');
 
         $applicants = [
@@ -66,19 +66,23 @@ class ApplicantSeeder extends Seeder
         ];
 
         foreach ($applicants as $applicant) {
-            Applicant::create([
-                'company_id' => $company->id,
-                'name' => $applicant['name'],
-                'email' => $applicant['email'],
-                'phone' => $applicant['phone'],
-                'position' => $applicant['position'],
-                'status' => $applicant['status'],
-                'ai_score' => $applicant['ai_score'],
-                'match_percentage' => $applicant['match_percentage'],
-                'resume_path' => $applicant['resume_path'],
-                'applied_at' => now()->subDays(rand(1, 10)),
-                'source' => 'automation',
-            ]);
+            Applicant::updateOrCreate(
+                [
+                    'company_id' => $company->id,
+                    'email' => $applicant['email'],
+                    'position' => $applicant['position'],
+                ],
+                [
+                    'name' => $applicant['name'],
+                    'phone' => $applicant['phone'],
+                    'status' => $applicant['status'],
+                    'ai_score' => $applicant['ai_score'],
+                    'match_percentage' => $applicant['match_percentage'],
+                    'resume_path' => $applicant['resume_path'],
+                    'applied_at' => now()->subDays(rand(1, 10)),
+                    'source' => 'automation',
+                ]
+            );
         }
 
         $this->command->info('Created ' . count($applicants) . ' test applicants.');
