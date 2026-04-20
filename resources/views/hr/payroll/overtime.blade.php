@@ -147,7 +147,7 @@
                             <span class="payroll-hours">{{ $overtime->hours }}</span>
                         </td>
                         <td class="text-center">
-                            <span class="payroll-overtime-type-badge 
+                            <span class="payroll-overtime-type-badge
                                         {{ $overtime->overtime_type === 'regular' ? 'payroll-ot-regular' : '' }}
                                         {{ $overtime->overtime_type === 'weekend' ? 'payroll-ot-weekend' : '' }}
                                         {{ $overtime->overtime_type === 'holiday' ? 'payroll-ot-holiday' : '' }}">
@@ -1058,6 +1058,8 @@
 
 @push('scripts')
 <script>
+    const overtimeUpdateUrlTemplate = '{{ route('admin.payroll.overtime.update', ['id' => '__ID__']) }}';
+
     function openAddModal() {
         document.getElementById('modalTitle').textContent = '{{ __('payroll.add_overtime') }}';
         document.getElementById('overtimeForm').action = '{{ route('admin.payroll.overtime.store') }}';
@@ -1068,7 +1070,7 @@
 
     function openEditModal(id, overtime) {
         document.getElementById('modalTitle').textContent = '{{ __('payroll.edit') }}';
-        document.getElementById('overtimeForm').action = `/dashboard/hr/payroll/overtime/${id}`;
+        document.getElementById('overtimeForm').action = overtimeUpdateUrlTemplate.replace('__ID__', id);
         document.getElementById('formMethod').value = 'PATCH';
 
         document.getElementById('user_id').value = overtime.user_id;

@@ -1107,6 +1107,8 @@
 
 @push('scripts')
 <script>
+    const transactionUpdateUrlTemplate = '{{ route('admin.payroll.transactions.update', ['id' => '__ID__']) }}';
+
     function openAddModal() {
         document.getElementById('modalTitle').textContent = '{{ __('payroll.add_transaction') }}';
         document.getElementById('transactionForm').action = '{{ route('admin.payroll.transactions.store') }}';
@@ -1117,7 +1119,7 @@
 
     function openEditModal(id, transaction) {
         document.getElementById('modalTitle').textContent = '{{ __('payroll.edit_transaction') }}';
-        document.getElementById('transactionForm').action = `/dashboard/hr/payroll/transactions/${id}`;
+        document.getElementById('transactionForm').action = transactionUpdateUrlTemplate.replace('__ID__', id);
         document.getElementById('formMethod').value = 'PATCH';
 
         document.getElementById('user_id').value = transaction.user_id;

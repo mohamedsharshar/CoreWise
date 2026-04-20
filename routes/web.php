@@ -175,6 +175,38 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/runs/{id}/send', [\App\Http\Controllers\PayrollController::class, 'sendPayslips'])->name('runs.send');
                 Route::delete('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteRun'])->name('runs.delete');
             });
+
+            // Backward compatibility for old payroll URLs (/dashboard/hr/payroll/*)
+            Route::prefix('hr/payroll')->group(function () {
+                Route::get('/salaries', fn () => redirect()->route('admin.payroll.salaries'));
+                Route::get('/salaries/{id}', fn () => redirect()->route('admin.payroll.salaries'));
+                Route::post('/salaries', [\App\Http\Controllers\PayrollController::class, 'storeSalary']);
+                Route::patch('/salaries/{id}', [\App\Http\Controllers\PayrollController::class, 'updateSalary']);
+                Route::delete('/salaries/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteSalary']);
+
+                Route::get('/transactions', fn () => redirect()->route('admin.payroll.transactions'));
+                Route::get('/transactions/{id}', fn () => redirect()->route('admin.payroll.transactions'));
+                Route::post('/transactions', [\App\Http\Controllers\PayrollController::class, 'storeTransaction']);
+                Route::patch('/transactions/{id}', [\App\Http\Controllers\PayrollController::class, 'updateTransaction']);
+                Route::delete('/transactions/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteTransaction']);
+
+                Route::get('/overtime', fn () => redirect()->route('admin.payroll.overtime'));
+                Route::get('/overtime/{id}', fn () => redirect()->route('admin.payroll.overtime'));
+                Route::post('/overtime', [\App\Http\Controllers\PayrollController::class, 'storeOvertime']);
+                Route::post('/overtime/batch', [\App\Http\Controllers\PayrollController::class, 'storeBatchOvertime']);
+                Route::patch('/overtime/{id}', [\App\Http\Controllers\PayrollController::class, 'updateOvertime']);
+                Route::delete('/overtime/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteOvertime']);
+
+                Route::get('/calculate', fn () => redirect()->route('admin.payroll.calculate'));
+                Route::post('/calculate', [\App\Http\Controllers\PayrollController::class, 'processCalculation']);
+
+                Route::get('/runs', fn () => redirect()->route('admin.payroll.runs'));
+                Route::get('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'showRun']);
+                Route::get('/runs/{id}/accounting-sheet', [\App\Http\Controllers\PayrollController::class, 'exportAccountingSheet']);
+                Route::post('/runs/{id}/approve', [\App\Http\Controllers\PayrollController::class, 'approveRun']);
+                Route::post('/runs/{id}/send', [\App\Http\Controllers\PayrollController::class, 'sendPayslips']);
+                Route::delete('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteRun']);
+            });
         });
 
         // HR Dashboard - Protected by HR session middleware

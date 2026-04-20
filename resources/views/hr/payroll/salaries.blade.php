@@ -37,7 +37,7 @@
         <form method="GET" class="payroll-filter-section">
             <div class="payroll-search-grid">
                 <div class="payroll-search-input-wrapper">
-                    <input type="text" name="search" value="{{ request('search') }}" 
+                    <input type="text" name="search" value="{{ request('search') }}"
                         class="payroll-search-input" placeholder="{{ __('payroll.search_employee') }}">
                     <i class="fa-solid fa-magnifying-glass payroll-search-icon"></i>
                 </div>
@@ -70,23 +70,23 @@
                         <td class="text-center">
                             @if($employee->employeeSalary)
                             <div class="payroll-table-actions">
-                                <button onclick="openEditModal({{ $employee->employeeSalary->id }}, {{ json_encode($employee->employeeSalary) }})" 
+                                <button onclick="openEditModal({{ $employee->employeeSalary->id }}, {{ json_encode($employee->employeeSalary) }})"
                                     class="payroll-action-btn payroll-action-edit" title="{{ __('payroll.edit') }}">
                                     <i class="fa-regular fa-pen-to-square"></i>
                                 </button>
-                                <form id="delete-form-{{ $employee->employeeSalary->id }}" 
-                                    action="{{ route('admin.payroll.salaries.delete', $employee->employeeSalary->id) }}" 
+                                <form id="delete-form-{{ $employee->employeeSalary->id }}"
+                                    action="{{ route('admin.payroll.salaries.delete', $employee->employeeSalary->id) }}"
                                     method="POST" class="inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="button" onclick="openDeleteModal({{ $employee->employeeSalary->id }})" 
+                                    <button type="button" onclick="openDeleteModal({{ $employee->employeeSalary->id }})"
                                         class="payroll-action-btn payroll-action-delete" title="{{ __('payroll.delete') }}">
                                         <i class="fa-regular fa-trash-can"></i>
                                     </button>
                                 </form>
                             </div>
                             @else
-                            <button onclick="openAddModalForEmployee({{ $employee->id }}, '{{ $employee->name }}')" 
+                            <button onclick="openAddModalForEmployee({{ $employee->id }}, '{{ $employee->name }}')"
                                 class="payroll-action-btn payroll-action-add" title="{{ __('payroll.add_salary') }}">
                                 <i class="fa-solid fa-plus"></i>
                             </button>
@@ -948,6 +948,7 @@
 <script>
     let toastTimeout;
     let deleteFormId = null;
+    const salaryUpdateUrlTemplate = '{{ route("admin.payroll.salaries.update", ["id" => "__ID__"]) }}';
 
     function openDeleteModal(salaryId) {
         deleteFormId = salaryId;
@@ -969,23 +970,23 @@
         const toast = document.getElementById('toast');
         const toastMessage = document.getElementById('toast-message');
         const toastIcon = document.getElementById('toast-icon');
-        
+
         // Clear existing timeout
         if (toastTimeout) {
             clearTimeout(toastTimeout);
         }
-        
+
         // Set message and type
         toastMessage.textContent = message;
         toast.className = 'toast-notification show ' + type;
-        
+
         // Set icon
         if (type === 'success') {
             toastIcon.className = 'fa-solid fa-check-circle';
         } else {
             toastIcon.className = 'fa-solid fa-exclamation-circle';
         }
-        
+
         // Auto hide after 5 seconds
         toastTimeout = setTimeout(() => {
             closeToast();
@@ -1015,7 +1016,7 @@
     function toggleBankFields() {
         const paymentMethod = document.getElementById('payment_method').value;
         const bankFields = document.querySelectorAll('.bank-fields');
-        
+
         if (paymentMethod === 'bank_transfer') {
             bankFields.forEach(field => field.classList.remove('hidden'));
         } else {
@@ -1028,22 +1029,22 @@
         document.getElementById('salaryForm').action = '{{ route("admin.payroll.salaries.store") }}';
         document.getElementById('formMethod').value = 'POST';
         document.getElementById('salaryForm').reset();
-        
+
         // Enable user select and reset values
         const userSelect = document.getElementById('user_id');
         userSelect.disabled = false;
         userSelect.value = '';
-        
+
         // Set default values
         document.getElementById('payment_method').value = 'bank_transfer';
         document.getElementById('currency').value = 'EGP';
         document.getElementById('total_allowances').value = '0';
         document.getElementById('total_deductions').value = '0';
-        
+
         // Set today's date as default
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('effective_date').value = today;
-        
+
         toggleBankFields();
         document.getElementById('salaryModal').classList.remove('hidden');
     }
@@ -1054,22 +1055,22 @@
         document.getElementById('salaryForm').action = '{{ route("admin.payroll.salaries.store") }}';
         document.getElementById('formMethod').value = 'POST';
         document.getElementById('salaryForm').reset();
-        
+
         // Set default values
         document.getElementById('payment_method').value = 'bank_transfer';
         document.getElementById('currency').value = 'EGP';
         document.getElementById('total_allowances').value = '0';
         document.getElementById('total_deductions').value = '0';
-        
+
         // Set today's date as default
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('effective_date').value = today;
-        
+
         // Set and disable user select
         const userSelect = document.getElementById('user_id');
         userSelect.value = userId;
         userSelect.disabled = true;
-        
+
         // Add hidden input for user_id since disabled fields don't submit
         let hiddenInput = document.getElementById('hidden_user_id');
         if (!hiddenInput) {
@@ -1080,22 +1081,22 @@
             document.getElementById('salaryForm').appendChild(hiddenInput);
         }
         hiddenInput.value = userId;
-        
+
         toggleBankFields();
         document.getElementById('salaryModal').classList.remove('hidden');
     }
 
     function openEditModal(id, salary) {
         document.getElementById('modalTitle').textContent = '{{ __("payroll.edit_salary") }}';
-        document.getElementById('salaryForm').action = `/dashboard/hr/payroll/salaries/${id}`;
+        document.getElementById('salaryForm').action = salaryUpdateUrlTemplate.replace('__ID__', id);
         document.getElementById('formMethod').value = 'PATCH';
-        
+
         // Remove hidden input if exists
         const hiddenInput = document.getElementById('hidden_user_id');
         if (hiddenInput) {
             hiddenInput.remove();
         }
-        
+
         document.getElementById('user_id').value = salary.user_id;
         document.getElementById('user_id').disabled = true;
         document.getElementById('basic_salary').value = salary.basic_salary;
@@ -1107,7 +1108,7 @@
         document.getElementById('bank_name').value = salary.bank_name || '';
         document.getElementById('bank_account').value = salary.bank_account || '';
         document.getElementById('iban').value = salary.iban || '';
-        
+
         toggleBankFields();
         document.getElementById('salaryModal').classList.remove('hidden');
     }
