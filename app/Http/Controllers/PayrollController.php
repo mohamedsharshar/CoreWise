@@ -11,6 +11,7 @@ use App\Models\OvertimeRecord;
 use App\Models\Attendance;
 use App\Models\CountryTaxRule;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 
 class PayrollController extends Controller
@@ -67,13 +68,10 @@ class PayrollController extends Controller
 
             $netSalary = $grossSalary - $incomeTax - $socialInsurance - $deductions;
 
-            // Check if salary already exists
-            $existingSalary = EmployeeSalary::where('user_id', $validated['user_id'])->first();
-
-            if ($existingSalary) {
-                // Deactivate old salary
-                $existingSalary->update(['is_active' => false]);
-            }
+            // Deactivate any currently active salary rows before creating the new one.
+            EmployeeSalary::where('user_id', $validated['user_id'])
+                ->where('is_active', true)
+                ->update(['is_active' => false]);
 
             // Create new salary
             $salary = EmployeeSalary::create([
@@ -96,7 +94,9 @@ class PayrollController extends Controller
 
             return redirect()->back()->with('success', __('payroll.salary_created'));
 
-        } catch (\Exception $e) {
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
             \Log::error('Error creating salary: ' . $e->getMessage());
             return redirect()->back()->with('error', 'حدث خطأ: ' . $e->getMessage())->withInput();
         }

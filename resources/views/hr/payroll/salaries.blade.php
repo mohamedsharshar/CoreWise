@@ -950,6 +950,26 @@
     let deleteFormId = null;
     const salaryUpdateUrlTemplate = '{{ route("admin.payroll.salaries.update", ["id" => "__ID__"]) }}';
 
+    function clearHiddenUserIdInput() {
+        const hiddenInput = document.getElementById('hidden_user_id');
+        if (hiddenInput) {
+            hiddenInput.remove();
+        }
+    }
+
+    function setHiddenUserIdInput(userId) {
+        let hiddenInput = document.getElementById('hidden_user_id');
+        if (!hiddenInput) {
+            hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.id = 'hidden_user_id';
+            hiddenInput.name = 'user_id';
+            document.getElementById('salaryForm').appendChild(hiddenInput);
+        }
+
+        hiddenInput.value = userId;
+    }
+
     function openDeleteModal(salaryId) {
         deleteFormId = salaryId;
         document.getElementById('deleteModal').classList.remove('hidden');
@@ -1029,6 +1049,7 @@
         document.getElementById('salaryForm').action = '{{ route("admin.payroll.salaries.store") }}';
         document.getElementById('formMethod').value = 'POST';
         document.getElementById('salaryForm').reset();
+        clearHiddenUserIdInput();
 
         // Enable user select and reset values
         const userSelect = document.getElementById('user_id');
@@ -1055,6 +1076,7 @@
         document.getElementById('salaryForm').action = '{{ route("admin.payroll.salaries.store") }}';
         document.getElementById('formMethod').value = 'POST';
         document.getElementById('salaryForm').reset();
+        clearHiddenUserIdInput();
 
         // Set default values
         document.getElementById('payment_method').value = 'bank_transfer';
@@ -1071,16 +1093,8 @@
         userSelect.value = userId;
         userSelect.disabled = true;
 
-        // Add hidden input for user_id since disabled fields don't submit
-        let hiddenInput = document.getElementById('hidden_user_id');
-        if (!hiddenInput) {
-            hiddenInput = document.createElement('input');
-            hiddenInput.type = 'hidden';
-            hiddenInput.id = 'hidden_user_id';
-            hiddenInput.name = 'user_id';
-            document.getElementById('salaryForm').appendChild(hiddenInput);
-        }
-        hiddenInput.value = userId;
+        // Keep a hidden user_id because disabled selects are not submitted.
+        setHiddenUserIdInput(userId);
 
         toggleBankFields();
         document.getElementById('salaryModal').classList.remove('hidden');
@@ -1092,13 +1106,11 @@
         document.getElementById('formMethod').value = 'PATCH';
 
         // Remove hidden input if exists
-        const hiddenInput = document.getElementById('hidden_user_id');
-        if (hiddenInput) {
-            hiddenInput.remove();
-        }
+        clearHiddenUserIdInput();
 
         document.getElementById('user_id').value = salary.user_id;
         document.getElementById('user_id').disabled = true;
+        setHiddenUserIdInput(salary.user_id);
         document.getElementById('basic_salary').value = salary.basic_salary;
         document.getElementById('total_allowances').value = salary.total_allowances;
         document.getElementById('total_deductions').value = salary.total_deductions;
@@ -1115,11 +1127,29 @@
 
     function closeModal() {
         document.getElementById('salaryModal').classList.add('hidden');
-        // Remove hidden input if exists
-        const hiddenInput = document.getElementById('hidden_user_id');
-        if (hiddenInput) {
-            hiddenInput.remove();
-        }
+        clearHiddenUserIdInput();
+        document.getElementById('user_id').disabled = false;
     }
+
+    document.getElementById('salaryForm').addEventListener('submit', function (event) {
+        const formMethod = (document.getElementById('formMethod').value || 'POST').toUpperCase();
+        const userSelect = document.getElementById('user_id');
+
+        if (formMethod !== 'POST') {
+            return;
+        }
+
+        if (userSelect.disabled && userSelect.value) {
+            setHiddenUserIdInput(userSelect.value);
+        }
+
+        const hiddenUserId = document.getElementById('hidden_user_id')?.value;
+        const hasUserId = Boolean((!userSelect.disabled && userSelect.value) || hiddenUserId);
+
+        if (!hasUserId) {
+            event.preventDefault();
+            showToast('{{ __('payroll.select_employee') }}', 'error');
+        }
+    });
 </script>
 @endpush

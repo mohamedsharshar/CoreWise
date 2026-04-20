@@ -181,7 +181,18 @@ class User extends Authenticatable
      */
     public function employeeSalary()
     {
-        return $this->hasOne(EmployeeSalary::class);
+        // Always resolve the currently active salary to avoid showing stale historical records.
+        return $this->hasOne(EmployeeSalary::class)
+            ->where('is_active', true)
+            ->latestOfMany('effective_date');
+    }
+
+    /**
+     * Get the user's salary history.
+     */
+    public function employeeSalaries()
+    {
+        return $this->hasMany(EmployeeSalary::class);
     }
 
     /**
