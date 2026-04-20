@@ -20,5 +20,11 @@ Schedule::command('attendance:calculate-missing')->daily()->at('01:30');
 // Auto-pause stale task timers and enforce estimated limits
 Schedule::command('tasks:auto-pause-stale-timers')->everyFifteenMinutes()->withoutOverlapping();
 
+if (config('tasks.timer.end_of_day_pause_enabled', true)) {
+    Schedule::command('tasks:auto-pause-end-of-day')
+        ->dailyAt(config('tasks.timer.end_of_day_pause_at', '23:59'))
+        ->withoutOverlapping();
+}
+
 // Archive old calendar events - runs daily at 3 AM
 Schedule::command('calendar:archive-old-events')->daily()->at('03:00');

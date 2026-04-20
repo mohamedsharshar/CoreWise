@@ -12,6 +12,12 @@
         <span class="font-semibold"><?php echo e(session('error')); ?></span>
     </div>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    <?php if(session()->has('info')): ?>
+    <div class="mb-4 bg-blue-50 border-2 border-blue-200 text-blue-800 px-6 py-4 rounded-xl flex items-center gap-3">
+        <i class="fa-solid fa-circle-info text-2xl"></i>
+        <span class="font-semibold"><?php echo e(session('info')); ?></span>
+    </div>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
     
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
@@ -511,6 +517,28 @@
             <?php
             $activeTask = $activeSummaryTask ?? null;
             $todayTotal = max(0, (int) ($recordedTotalSeconds ?? 0));
+            $activeTaskWarningKey = null;
+            $activeTaskWarningTone = 'border-amber-200 bg-amber-50 text-amber-700';
+
+            if ($activeTask && $activeTask->timer_running && $activeTask->estimated_hours) {
+                $activeEstimatedSeconds = (int) round((float) $activeTask->estimated_hours * 3600);
+                $activeStartedAt = $activeTask->timer_started_at ? \Carbon\Carbon::parse($activeTask->timer_started_at) : null;
+                $activeCurrentSessionSeconds = $activeStartedAt ? abs((int) now()->diffInSeconds($activeStartedAt)) : 0;
+                $activeSpentSeconds = max(0, (int) ($activeTask->total_time_seconds ?? 0)) + $activeCurrentSessionSeconds;
+                $activeRemainingSeconds = max(0, $activeEstimatedSeconds - $activeSpentSeconds);
+
+                if ($activeEstimatedSeconds > 0) {
+                    if ($activeRemainingSeconds <= 600) {
+                        $activeTaskWarningKey = 'tasks.timer_warning_10m';
+                        $activeTaskWarningTone = 'border-red-200 bg-red-50 text-red-700';
+                    } elseif ($activeRemainingSeconds <= 1800) {
+                        $activeTaskWarningKey = 'tasks.timer_warning_30m';
+                        $activeTaskWarningTone = 'border-orange-200 bg-orange-50 text-orange-700';
+                    } elseif ($activeRemainingSeconds <= 3600) {
+                        $activeTaskWarningKey = 'tasks.timer_warning_60m';
+                    }
+                }
+            }
             ?>
 
 
@@ -543,6 +571,13 @@
                         <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
                         <span class="text-sm text-emerald-700 font-bold"><?php echo e(__('tasks.timer_running')); ?></span>
                     </div>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($activeTaskWarningKey): ?>
+                    <div class="mb-3 rounded-xl border px-3 py-2 text-xs font-bold <?php echo e($activeTaskWarningTone); ?>">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <?php echo e(__($activeTaskWarningKey)); ?>
+
+                    </div>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <button wire:click="pauseTaskById(<?php echo e($activeTask->id); ?>)" class="w-full py-3 bg-red-500 hover:bg-red-600 rounded-xl font-bold text-white text-sm shadow-lg transition">
                         <i class="fa-solid fa-stop"></i> <?php echo e(__('tasks.stop_work')); ?>
 
@@ -734,6 +769,21 @@
         $timeExceeded = $totalSpentSeconds >= $estimatedSeconds && $estimatedSeconds > 0;
         $exceededSeconds = max(0, $totalSpentSeconds - $estimatedSeconds);
         $pausedRemaining = max(0, $estimatedSeconds - $spentSeconds);
+        $remainingWarningKey = null;
+        $remainingWarningClass = 'text-amber-600';
+
+        if (!$timeExceeded && $remainingSeconds > 0 && $estimatedSeconds > 0) {
+            if ($remainingSeconds <= 600) {
+                $remainingWarningKey = 'tasks.timer_warning_10m';
+                $remainingWarningClass = 'text-red-500';
+            } elseif ($remainingSeconds <= 1800) {
+                $remainingWarningKey = 'tasks.timer_warning_30m';
+                $remainingWarningClass = 'text-orange-500';
+            } elseif ($remainingSeconds <= 3600) {
+                $remainingWarningKey = 'tasks.timer_warning_60m';
+            }
+        }
+
         $hasSpentTime = ($selectedTask->total_time_seconds ?? 0) > 0;
         $subtaskCompletedCount = count(array_filter($subtasks, fn ($subtask) => $subtask['is_completed']));
         $subtaskCount = count($subtasks);
@@ -902,10 +952,11 @@
                                                 <?php echo e(sprintf('%02d:%02d:%02d', floor($remainingSeconds / 3600), floor(($remainingSeconds % 3600) / 60), $remainingSeconds % 60)); ?>
 
                                             </div>
-                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($remainingSeconds < 600 && $remainingSeconds > 0): ?>
-                                            <p class="mt-2 text-xs font-semibold text-red-500">
+                                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($remainingWarningKey): ?>
+                                            <p class="mt-2 text-xs font-semibold <?php echo e($remainingWarningClass); ?>">
                                                 <i class="fa-solid fa-triangle-exclamation"></i>
-                                                تبقى أقل من 10 دقائق
+                                                <?php echo e(__($remainingWarningKey)); ?>
+
                                             </p>
                                             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                                         </div>
