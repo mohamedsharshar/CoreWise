@@ -3,6 +3,7 @@
 return array (
   'title_ats' => 'Applicant Tracking System - ATS',
   'page_title_ats' => 'Applicant Tracking System (ATS)',
+  'sidebar_label' => 'ATS',
   'total_applicants' => 'Total Applicants',
   'avg_ai_score' => 'Avg AI Score',
   'available_jobs' => 'Available Jobs',
@@ -80,7 +81,7 @@ return array (
   'applied_date' => 'Applied Date',
   'ai_score' => 'AI Score',
   'match_percentage' => 'Match Percentage',
-  'statuses' => 
+  'statuses' =>
   array (
     'new' => 'New',
     'reviewing' => 'Reviewing',

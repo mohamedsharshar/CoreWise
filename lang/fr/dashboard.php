@@ -7,6 +7,8 @@ return array (
   'performance' => 'Performance',
   'search' => 'Rechercher',
   'branch' => 'Succursale',
+  'admin_dashboard' => 'Tableau de bord admin',
+  'hr_dashboard' => 'Tableau de bord RH',
   'tasks' => 'Tâches',
   'employees' => 'Employés',
   'payroll' => 'Paie',
@@ -62,9 +64,10 @@ return array (
   'chat' => 'Chat',
   'employee' => 'Employé',
   'this_month' => 'Ce Mois',
-  'nav' => 
+  'nav' =>
   array (
     'dashboard' => 'Tableau de bord',
+    'attendance_management' => 'Gestion de la présence',
     'jobs' => 'Tâches',
     'candidates' => 'Candidats',
     'documents' => 'Documents',
@@ -72,10 +75,10 @@ return array (
     'profile' => 'Profil',
     'settings' => 'Paramètres',
     'logout' => 'Déconnexion',
-    'file_manager' => 'File Manager',
-    'calendar' => 'Calendar',
+    'file_manager' => 'Gestionnaire de fichiers',
+    'calendar' => 'Calendrier',
   ),
-  'stats' => 
+  'stats' =>
   array (
     'active_jobs' => 'Emplois Actifs',
     'total_candidates' => 'Total Candidats',

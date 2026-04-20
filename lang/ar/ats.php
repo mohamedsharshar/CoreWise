@@ -3,6 +3,7 @@
 return [
     'title_ats' => 'نظام تتبع المتقدمين - ATS',
     'page_title_ats' => 'نظام تتبع المتقدمين (ATS)',
+    'sidebar_label' => 'نظام تتبع المتقدمين',
     'total_applicants' => 'إجمالي المتقدمين',
     'avg_ai_score' => 'متوسط التقييم AI',
     'available_jobs' => 'الوظائف المتاحة',

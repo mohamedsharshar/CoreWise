@@ -4,299 +4,239 @@
 @section('page_title', __('ats.page_title_ats'))
 
 @section('content')
-<div class="ats-page-wrapper">
+<div class="ats-page">
 
-    {{-- Stats Section --}}
-    <div class="ats-stats-grid">
-        <div class="ats-stat-card ats-stat-total">
-            <div class="ats-stat-icon-wrap ats-stat-icon-total">
-                <i class="fa-solid fa-users"></i>
-            </div>
-            <div class="ats-stat-info">
-                <p class="ats-stat-label">{{ __("ats.total_applicants") }}</p>
-                <h3 class="ats-stat-value num-font">{{ $stats['total'] }}</h3>
+    {{-- ───── Stats Row ───── --}}
+    <div class="ats-stats">
+        <div class="ats-stat" data-accent="teal">
+            <div class="ats-stat__icon"><i class="fa-solid fa-users"></i></div>
+            <div class="ats-stat__body">
+                <span class="ats-stat__label">{{ __("ats.total_applicants") }}</span>
+                <span class="ats-stat__value num-font">{{ $stats['total'] }}</span>
             </div>
         </div>
 
-        <div class="ats-stat-card ats-stat-new">
-            <div class="ats-stat-icon-wrap ats-stat-icon-new">
-                <i class="fa-solid fa-user-plus"></i>
-            </div>
-            <div class="ats-stat-info">
-                <p class="ats-stat-label">{{ __("ats.statuses.new") }}</p>
-                <h3 class="ats-stat-value num-font">{{ $stats['new'] }}</h3>
+        <div class="ats-stat" data-accent="blue">
+            <div class="ats-stat__icon"><i class="fa-solid fa-user-plus"></i></div>
+            <div class="ats-stat__body">
+                <span class="ats-stat__label">{{ __("ats.statuses.new") }}</span>
+                <span class="ats-stat__value num-font">{{ $stats['new'] }}</span>
             </div>
         </div>
 
-        <div class="ats-stat-card ats-stat-review">
-            <div class="ats-stat-icon-wrap ats-stat-icon-review">
-                <i class="fa-solid fa-eye"></i>
-            </div>
-            <div class="ats-stat-info">
-                <p class="ats-stat-label">{{ __("ats.statuses.reviewing") }}</p>
-                <h3 class="ats-stat-value num-font">{{ $stats['reviewing'] }}</h3>
+        <div class="ats-stat" data-accent="amber">
+            <div class="ats-stat__icon"><i class="fa-solid fa-eye"></i></div>
+            <div class="ats-stat__body">
+                <span class="ats-stat__label">{{ __("ats.statuses.reviewing") }}</span>
+                <span class="ats-stat__value num-font">{{ $stats['reviewing'] }}</span>
             </div>
         </div>
 
-        <div class="ats-stat-card ats-stat-short">
-            <div class="ats-stat-icon-wrap ats-stat-icon-short">
-                <i class="fa-solid fa-star"></i>
-            </div>
-            <div class="ats-stat-info">
-                <p class="ats-stat-label">{{ __("ats.statuses.shortlisted") }}</p>
-                <h3 class="ats-stat-value num-font">{{ $stats['shortlisted'] }}</h3>
+        <div class="ats-stat" data-accent="emerald">
+            <div class="ats-stat__icon"><i class="fa-solid fa-star"></i></div>
+            <div class="ats-stat__body">
+                <span class="ats-stat__label">{{ __("ats.statuses.shortlisted") }}</span>
+                <span class="ats-stat__value num-font">{{ $stats['shortlisted'] }}</span>
             </div>
         </div>
 
-        <div class="ats-stat-card ats-stat-reject">
-            <div class="ats-stat-icon-wrap ats-stat-icon-reject">
-                <i class="fa-solid fa-times-circle"></i>
-            </div>
-            <div class="ats-stat-info">
-                <p class="ats-stat-label">{{ __("ats.statuses.rejected") }}</p>
-                <h3 class="ats-stat-value num-font">{{ $stats['rejected'] }}</h3>
+        <div class="ats-stat" data-accent="red">
+            <div class="ats-stat__icon"><i class="fa-solid fa-times-circle"></i></div>
+            <div class="ats-stat__body">
+                <span class="ats-stat__label">{{ __("ats.statuses.rejected") }}</span>
+                <span class="ats-stat__value num-font">{{ $stats['rejected'] }}</span>
             </div>
         </div>
 
-        <div class="ats-stat-card ats-stat-ai">
-            <div class="ats-stat-icon-wrap ats-stat-icon-ai">
-                <i class="fa-solid fa-robot"></i>
-            </div>
-            <div class="ats-stat-info">
-                <p class="ats-stat-label">{{ __("ats.avg_ai_score") }}</p>
-                <h3 class="ats-stat-value num-font">{{ number_format($stats['avg_score'], 1) }}</h3>
+        <div class="ats-stat" data-accent="violet">
+            <div class="ats-stat__icon"><i class="fa-solid fa-robot"></i></div>
+            <div class="ats-stat__body">
+                <span class="ats-stat__label">{{ __("ats.avg_ai_score") }}</span>
+                <span class="ats-stat__value num-font">{{ number_format($stats['avg_score'], 1) }}</span>
             </div>
         </div>
-
-
     </div>
 
-    {{-- Jobs Section --}}
-    <div class="ats-content-card">
-        <div class="ats-page-header">
-            <div class="ats-page-title-area">
-                <h3 class="ats-page-title">{{ __("ats.available_jobs") }}</h3>
-                <p class="ats-page-breadcrumb">{{ __("ats.manage_jobs") }}</p>
+    {{-- ───── Jobs Section ───── --}}
+    <section class="ats-section">
+        <div class="ats-section__head">
+            <div>
+                <h2 class="ats-section__title">{{ __("ats.available_jobs") }}</h2>
+                <p class="ats-section__sub">{{ __("ats.manage_jobs") }}</p>
             </div>
-            <button onclick="openAddJobModal()" class="add-job-btn" style="margin: 0;">
+            <button onclick="openAddJobModal()" class="ats-btn ats-btn--success">
                 <i class="fa-solid fa-plus"></i>
                 {{ __("ats.add_job") }}
             </button>
         </div>
 
         @if($jobs->count() > 0)
-        <div class="jobs-grid">
+        <div class="ats-jobs">
             @foreach($jobs as $job)
-            <div class="job-card" data-job-id="{{ $job->id }}">
-                <div class="job-header">
-                    <h4 class="job-title">{{ $job->title }}</h4>
-                    <div class="job-actions">
-                        <button onclick="editJob({{ $job->id }}, '{{ addslashes($job->title) }}', '{{ addslashes($job->description) }}', '{{ addslashes($job->requirements ?? '') }}')" class="job-action-btn job-action-edit" title="{{ __('ats.edit') }}">
+            <article class="ats-job" data-job-id="{{ $job->id }}">
+                <div class="ats-job__top">
+                    <h3 class="ats-job__title">{{ $job->title }}</h3>
+                    <div class="ats-job__actions">
+                        <button onclick="editJob({{ $job->id }}, '{{ addslashes($job->title) }}', '{{ addslashes($job->description) }}', '{{ addslashes($job->requirements ?? '') }}')"
+                            class="ats-icon-btn ats-icon-btn--warn" title="{{ __('ats.edit') }}">
                             <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button onclick="deleteJob({{ $job->id }}, '{{ addslashes($job->title) }}')" class="job-action-btn job-action-delete" title="{{ __('ats.delete') }}">
+                        <button onclick="deleteJob({{ $job->id }}, '{{ addslashes($job->title) }}')"
+                            class="ats-icon-btn ats-icon-btn--danger" title="{{ __('ats.delete') }}">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
                 </div>
-                <p class="job-description">{{ Str::limit($job->description, 100) }}</p>
-                <div class="job-footer">
-                    <div class="job-stats">
-                        <span class="job-stat">
-                            <i class="fa-solid fa-users"></i>
-                            {{ \App\Models\Applicant::where('position', $job->title)->count() }} {{ __("ats.applicant_count") }}
-                        </span>
-                        <span class="job-stat">
-                            <i class="fa-solid fa-calendar"></i>
-                            {{ $job->created_at ? $job->created_at->diffForHumans() : 'منذ يوم' }}
-                        </span>
+                <p class="ats-job__desc">{{ Str::limit($job->description, 100) }}</p>
+                <div class="ats-job__bottom">
+                    <div class="ats-job__meta">
+                        <span><i class="fa-solid fa-users"></i> {{ \App\Models\Applicant::where('position', $job->title)->count() }} {{ __("ats.applicant_count") }}</span>
+                        <span><i class="fa-regular fa-calendar"></i> {{ $job->created_at ? $job->created_at->diffForHumans() : 'منذ يوم' }}</span>
                     </div>
-                    <button onclick="showJobDetailsModal(0, '{{ addslashes($job->title) }}', '{{ addslashes($job->description) }}', '{{ addslashes($job->requirements ?? '') }}', '', '', '', 0, 0, '')" class="job-view-btn">
+                    <button onclick="showJobDetailsModal(0, '{{ addslashes($job->title) }}', '{{ addslashes($job->description) }}', '{{ addslashes($job->requirements ?? '') }}', '', '', '', 0, 0, '')"
+                        class="ats-btn ats-btn--primary ats-btn--sm">
                         <i class="fa-solid fa-eye"></i>
                         {{ __("ats.view") }}
                     </button>
                 </div>
-            </div>
+            </article>
             @endforeach
         </div>
         @else
-        <div class="ats-empty-state" style="padding: 3rem 2rem;">
-            <div class="ats-empty-content">
-                <div class="ats-empty-icon">
-                    <i class="fa-solid fa-briefcase"></i>
-                </div>
-                <p class="ats-empty-title">{{ __("ats.no_jobs_available") }}</p>
-                <p class="ats-empty-subtitle">{{ __("ats.start_by_adding_job") }}</p>
-                <button onclick="openAddJobModal()" class="add-job-btn" style="margin-top: 1rem;">
-                    <i class="fa-solid fa-plus"></i>
-                    {{ __("ats.add_job") }}
-                </button>
-            </div>
+        <div class="ats-empty">
+            <div class="ats-empty__icon"><i class="fa-solid fa-briefcase"></i></div>
+            <p class="ats-empty__title">{{ __("ats.no_jobs_available") }}</p>
+            <p class="ats-empty__text">{{ __("ats.start_by_adding_job") }}</p>
+            <button onclick="openAddJobModal()" class="ats-btn ats-btn--success" style="margin-top: 1rem;">
+                <i class="fa-solid fa-plus"></i>
+                {{ __("ats.add_job") }}
+            </button>
         </div>
         @endif
-    </div>
+    </section>
 
-    {{-- Content Card: Header + Filter + Table --}}
-    <div class="ats-content-card">
-        <div class="ats-page-header">
-            <div class="ats-page-title-area">
-                <h3 class="ats-page-title">{{ __("ats.applicants_list") }}</h3>
-                <p class="ats-page-breadcrumb">{{ __("ats.manage_applicants") }}</p>
+    {{-- ───── Applicants Section ───── --}}
+    <section class="ats-section">
+        <div class="ats-section__head">
+            <div>
+                <h2 class="ats-section__title">{{ __("ats.applicants_list") }}</h2>
+                <p class="ats-section__sub">{{ __("ats.manage_applicants") }}</p>
             </div>
         </div>
 
-        {{-- Filter Section --}}
-        <div class="ats-filter-section">
-            <div class="ats-filter-grid">
-                <div class="ats-filter-item ats-filter-search">
-                    <label class="ats-filter-label ats-filter-label-primary">{{ __("ats.search") }}</label>
-                    <div class="ats-filter-input-wrapper">
-                        <input type="text" id="searchInput" placeholder="{{ __('ats.search_placeholder') }}" class="ats-filter-input">
-                        <i class="fa-solid fa-magnifying-glass ats-filter-icon"></i>
-                    </div>
-                </div>
-
-                <div class="ats-filter-item">
-                    <label class="ats-filter-label">{{ __("ats.status") }}</label>
-                    <div class="ats-filter-select-wrapper">
-                        <select id="statusFilter" class="ats-filter-select">
-                            <option value="">{{ __("ats.all_statuses") }}</option>
-                            <option value="new">{{ __("ats.statuses.new") }}</option>
-                            <option value="reviewing">{{ __("ats.statuses.reviewing") }}</option>
-                            <option value="shortlisted">{{ __("ats.statuses.shortlisted") }}</option>
-                            <option value="interview">{{ __("ats.statuses.interview") }}</option>
-                            <option value="rejected">{{ __("ats.statuses.rejected") }}</option>
-                            <option value="hired">{{ __("ats.statuses.hired") }}</option>
-                        </select>
-                    </div>
-                </div>
+        {{-- Filter Bar --}}
+        <div class="ats-filters">
+            <div class="ats-filters__search">
+                <i class="fa-solid fa-magnifying-glass ats-filters__search-icon"></i>
+                <input type="text" id="searchInput" placeholder="{{ __('ats.search_placeholder') }}" class="ats-filters__input">
             </div>
+            <select id="statusFilter" class="ats-filters__select">
+                <option value="">{{ __("ats.all_statuses") }}</option>
+                <option value="new">{{ __("ats.statuses.new") }}</option>
+                <option value="reviewing">{{ __("ats.statuses.reviewing") }}</option>
+                <option value="shortlisted">{{ __("ats.statuses.shortlisted") }}</option>
+                <option value="interview">{{ __("ats.statuses.interview") }}</option>
+                <option value="rejected">{{ __("ats.statuses.rejected") }}</option>
+                <option value="hired">{{ __("ats.statuses.hired") }}</option>
+            </select>
         </div>
-    </div>
+    </section>
 
-    {{-- Table Section --}}
-    <div class="ats-table-card">
-        <div class="ats-table-wrapper">
+    {{-- ───── Applicants Table ───── --}}
+    <div class="ats-table-wrap">
+        <div class="ats-table-scroll">
             <table class="ats-table">
                 <thead>
                     <tr>
-                        <th>{{ __("ats.actions") }}</th>
-                        <th>{{ __("ats.status") }}</th>
-                        <th>{{ __("ats.ai_score") }}</th>
-                        <th>{{ __("ats.match_percentage") }}</th>
-                        <th>{{ __("ats.applied_date") }}</th>
-                        <th>{{ __("ats.position") }}</th>
-                        <th>{{ __("ats.applicant_email") }}</th>
-                        <th>{{ __("ats.applicant_phone") }}</th>
                         <th class="text-right">{{ __("ats.applicant_name") }}</th>
+                        <th>{{ __("ats.applicant_phone") }}</th>
+                        <th>{{ __("ats.applicant_email") }}</th>
+                        <th>{{ __("ats.position") }}</th>
+                        <th>{{ __("ats.applied_date") }}</th>
+                        <th>{{ __("ats.match_percentage") }}</th>
+                        <th>{{ __("ats.ai_score") }}</th>
+                        <th>{{ __("ats.status") }}</th>
+                        <th>{{ __("ats.actions") }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($applicants as $applicant)
                     <tr>
-                        <td class="text-center">
-                            <div class="ats-table-actions">
-                                <button onclick="showJobDetailsModal({{ $applicant->id }}, '{{ addslashes($applicant->position) }}', '{{ addslashes($applicant->name) }}', '{{ $applicant->email }}', '{{ $applicant->phone ?? '' }}', '{{ $applicant->status }}', {{ $applicant->ai_score ?? 0 }}, {{ $applicant->match_percentage ?? 0 }}, '{{ $applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : '' }}', '')" class="ats-action-btn ats-action-view" title="{{ __('ats.view_details') }}">
+                        <td>
+                            <div class="ats-applicant">
+                                <div class="ats-applicant__avatar">{{ strtoupper(mb_substr($applicant->name, 0, 2)) }}</div>
+                                <span class="ats-applicant__name">{{ $applicant->name }}</span>
+                            </div>
+                        </td>
+                        <td><span class="num-font">{{ $applicant->phone ?? '-' }}</span></td>
+                        <td><span class="ats-muted">{{ $applicant->email }}</span></td>
+                        <td><span class="ats-position-tag">{{ $applicant->position }}</span></td>
+                        <td><span class="ats-muted num-font">{{ $applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : '-' }}</span></td>
+                        <td>
+                            <div class="ats-match">
+                                <div class="ats-match__bar">
+                                    <div class="ats-match__fill {{ $applicant->match_percentage >= 70 ? 'ats-match--high' : ($applicant->match_percentage >= 50 ? 'ats-match--mid' : 'ats-match--low') }}"
+                                        style="width: {{ $applicant->match_percentage }}%"></div>
+                                </div>
+                                <span class="ats-match__text num-font">{{ $applicant->match_percentage }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="ats-ai">
+                                <span class="ats-ai__badge {{ $applicant->ai_score >= 80 ? 'ats-ai--high' : ($applicant->ai_score >= 60 ? 'ats-ai--mid' : 'ats-ai--low') }} num-font">
+                                    {{ $applicant->ai_score }}
+                                </span>
+                                <i class="fa-solid fa-robot ats-ai__icon" title="{{ __('ats.ai_score') }}"></i>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="ats-badge ats-badge--{{ $applicant->status }}">
+                                @switch($applicant->status)
+                                    @case('new') <i class="fa-solid fa-circle-dot"></i> {{ __("ats.statuses.new") }} @break
+                                    @case('reviewing') <i class="fa-solid fa-eye"></i> {{ __("ats.statuses.reviewing") }} @break
+                                    @case('shortlisted') <i class="fa-solid fa-star"></i> {{ __("ats.statuses.shortlisted") }} @break
+                                    @case('interview') <i class="fa-solid fa-calendar"></i> {{ __("ats.statuses.interview") }} @break
+                                    @case('rejected') <i class="fa-solid fa-times"></i> {{ __("ats.statuses.rejected") }} @break
+                                    @case('hired') <i class="fa-solid fa-check-circle"></i> {{ __("ats.statuses.hired") }} @break
+                                @endswitch
+                            </span>
+                        </td>
+                        <td>
+                            <div class="ats-row-actions">
+                                <button onclick="showJobDetailsModal({{ $applicant->id }}, '{{ addslashes($applicant->position) }}', '{{ addslashes($applicant->name) }}', '{{ $applicant->email }}', '{{ $applicant->phone ?? '' }}', '{{ $applicant->status }}', {{ $applicant->ai_score ?? 0 }}, {{ $applicant->match_percentage ?? 0 }}, '{{ $applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : '' }}', '')"
+                                    class="ats-icon-btn ats-icon-btn--view" title="{{ __('ats.view_details') }}">
                                     <i class="fa-regular fa-eye"></i>
                                 </button>
                                 @if($applicant->resume_path)
-                                <a href="{{ route('hr.ats.resume', $applicant->id) }}" class="ats-action-btn ats-action-download" title="{{ __('ats.download_resume') }}">
+                                <a href="{{ route('hr.ats.resume', $applicant->id) }}" class="ats-icon-btn ats-icon-btn--info" title="{{ __('ats.download_resume') }}">
                                     <i class="fa-solid fa-download"></i>
                                 </a>
                                 @else
-                                <button onclick="uploadResume({{ $applicant->id }})" class="ats-action-btn ats-action-upload" title="{{ __('ats.upload_resume') }}">
+                                <button onclick="uploadResume({{ $applicant->id }})" class="ats-icon-btn ats-icon-btn--success" title="{{ __('ats.upload_resume') }}">
                                     <i class="fa-solid fa-upload"></i>
                                 </button>
                                 @endif
                                 <button onclick="analyzeApplicant({{ $applicant->id }})"
-                                    class="ats-action-btn ats-action-analyze"
-                                    title="{{ __('ats.analyze_by_ai') }}"
+                                    class="ats-icon-btn ats-icon-btn--purple" title="{{ __('ats.analyze_by_ai') }}"
                                     {{ !$applicant->resume_path ? 'disabled' : '' }}>
                                     <i class="fa-solid fa-robot"></i>
                                 </button>
-                                <button onclick="updateStatus({{ $applicant->id }})" class="ats-action-btn ats-action-edit" title="{{ __('ats.update_status') }}">
+                                <button onclick="updateStatus({{ $applicant->id }})" class="ats-icon-btn ats-icon-btn--warn" title="{{ __('ats.update_status') }}">
                                     <i class="fa-regular fa-pen-to-square"></i>
                                 </button>
-                                <button onclick="deleteApplicant({{ $applicant->id }})" class="ats-action-btn ats-action-delete" title="{{ __('ats.delete') }}">
+                                <button onclick="deleteApplicant({{ $applicant->id }})" class="ats-icon-btn ats-icon-btn--danger" title="{{ __('ats.delete') }}">
                                     <i class="fa-regular fa-trash-can"></i>
                                 </button>
-                            </div>
-                        </td>
-                        <td class="text-center">
-                            <span class="ats-status-badge ats-status-{{ $applicant->status }}">
-                                @switch($applicant->status)
-                                @case('new')
-                                <i class="fa-solid fa-circle-dot"></i> {{ __("ats.statuses.new") }}
-                                @break
-                                @case('reviewing')
-                                <i class="fa-solid fa-eye"></i> {{ __("ats.statuses.reviewing") }}
-                                @break
-                                @case('shortlisted')
-                                <i class="fa-solid fa-star"></i> {{ __("ats.statuses.shortlisted") }}
-                                @break
-                                @case('interview')
-                                <i class="fa-solid fa-calendar"></i> {{ __("ats.statuses.interview") }}
-                                @break
-                                @case('rejected')
-                                <i class="fa-solid fa-times"></i> {{ __("ats.statuses.rejected") }}
-                                @break
-                                @case('hired')
-                                <i class="fa-solid fa-check-circle"></i> {{ __("ats.statuses.hired") }}
-                                @break
-                                @endswitch
-                            </span>
-                        </td>
-                        <td class="text-center">
-                            <div class="ats-ai-score-cell">
-                                <div class="ats-ai-score {{ $applicant->ai_score >= 80 ? 'ats-score-high' : ($applicant->ai_score >= 60 ? 'ats-score-mid' : 'ats-score-low') }}">
-                                    {{ $applicant->ai_score }}
-                                </div>
-                                <i class="fa-solid fa-robot ats-ai-icon" title="{{ __('ats.ai_score') }}"></i>
-                            </div>
-                        </td>
-                        <td class="text-center">
-                            <div class="ats-match-cell">
-                                <div class="ats-match-bar">
-                                    <div class="ats-match-fill {{ $applicant->match_percentage >= 70 ? 'ats-match-high' : ($applicant->match_percentage >= 50 ? 'ats-match-mid' : 'ats-match-low') }}"
-                                        style="width: {{ $applicant->match_percentage }}%"></div>
-                                </div>
-                                <span class="ats-match-text num-font">{{ $applicant->match_percentage }}%</span>
-                            </div>
-                        </td>
-                        <td class="text-center">
-                            <span class="ats-date num-font">
-                                {{ $applicant->applied_at ? $applicant->applied_at->format('d/m/Y') : '-' }}
-                            </span>
-                        </td>
-                        <td class="text-center">
-                            <span class="ats-position">{{ $applicant->position }}</span>
-                        </td>
-                        <td class="text-center">
-                            <span class="ats-email">{{ $applicant->email }}</span>
-                        </td>
-                        <td class="text-center">
-                            <span class="ats-phone num-font">{{ $applicant->phone ?? '-' }}</span>
-                        </td>
-                        <td class="text-right">
-                            <div class="ats-applicant-cell">
-                                <div>
-                                    <p class="ats-applicant-name">{{ $applicant->name }}</p>
-                                </div>
-                                <div class="ats-applicant-avatar">
-                                    {{ strtoupper(mb_substr($applicant->name, 0, 2)) }}
-                                </div>
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="9" class="ats-empty-state">
-                            <div class="ats-empty-content">
-                                <div class="ats-empty-icon">
-                                    <i class="fa-solid fa-users-slash"></i>
-                                </div>
-                                <p class="ats-empty-title">{{ __("ats.no_applicants") }}</p>
-                                <p class="ats-empty-subtitle">{{ __("ats.no_applicants_recorded") }}</p>
+                        <td colspan="9">
+                            <div class="ats-empty">
+                                <div class="ats-empty__icon"><i class="fa-solid fa-users-slash"></i></div>
+                                <p class="ats-empty__title">{{ __("ats.no_applicants") }}</p>
+                                <p class="ats-empty__text">{{ __("ats.no_applicants_recorded") }}</p>
                             </div>
                         </td>
                     </tr>
@@ -308,37 +248,29 @@
         {{-- Pagination --}}
         @if($applicants->hasPages())
         <div class="ats-pagination">
-            <span class="ats-pagination-info">
+            <span class="ats-pagination__info">
                 {{ __("ats.showing") }} {{ $applicants->firstItem() }} {{ __("ats.to") }} {{ $applicants->lastItem() }} {{ __("ats.of") }} {{ $applicants->total() }} {{ __("ats.applicant_count") }}
             </span>
-            <div class="ats-pagination-buttons">
+            <div class="ats-pagination__btns">
                 @if ($applicants->onFirstPage())
-                <button disabled class="ats-page-btn disabled">
-                    <i class="fa-solid fa-chevron-right text-xs"></i>
-                </button>
+                <button disabled class="ats-pg disabled"><i class="fa-solid fa-chevron-right text-xs"></i></button>
                 @else
-                <a href="{{ $applicants->previousPageUrl() }}" class="ats-page-btn">
-                    <i class="fa-solid fa-chevron-right text-xs"></i>
-                </a>
+                <a href="{{ $applicants->previousPageUrl() }}" class="ats-pg"><i class="fa-solid fa-chevron-right text-xs"></i></a>
                 @endif
 
                 @for ($i = 1; $i <= $applicants->lastPage(); $i++)
                     @if ($i == $applicants->currentPage())
-                    <button class="ats-page-btn active">{{ $i }}</button>
+                    <button class="ats-pg active">{{ $i }}</button>
                     @else
-                    <a href="{{ $applicants->url($i) }}" class="ats-page-btn">{{ $i }}</a>
+                    <a href="{{ $applicants->url($i) }}" class="ats-pg">{{ $i }}</a>
                     @endif
-                    @endfor
+                @endfor
 
-                    @if ($applicants->hasMorePages())
-                    <a href="{{ $applicants->nextPageUrl() }}" class="ats-page-btn">
-                        <i class="fa-solid fa-chevron-left text-xs"></i>
-                    </a>
-                    @else
-                    <button disabled class="ats-page-btn disabled">
-                        <i class="fa-solid fa-chevron-left text-xs"></i>
-                    </button>
-                    @endif
+                @if ($applicants->hasMorePages())
+                <a href="{{ $applicants->nextPageUrl() }}" class="ats-pg"><i class="fa-solid fa-chevron-left text-xs"></i></a>
+                @else
+                <button disabled class="ats-pg disabled"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                @endif
             </div>
         </div>
         @endif
@@ -346,20 +278,18 @@
 
 </div>
 
-{{-- Job Details Modal --}}
+{{-- ───── Job Details Modal ───── --}}
 <div id="jobDetailsModal" class="ats-modal hidden">
-    <div class="ats-modal-backdrop" onclick="closeJobDetailsModal()"></div>
-    <div class="ats-modal-content" style="max-width: 600px;">
-        <div class="ats-modal-header">
+    <div class="ats-modal__backdrop" onclick="closeJobDetailsModal()"></div>
+    <div class="ats-modal__panel" style="max-width: 600px;">
+        <div class="ats-modal__head">
             <h3 id="jobModalTitle">{{ __("ats.details") }}</h3>
-            <button onclick="closeJobDetailsModal()" class="ats-modal-close">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+            <button onclick="closeJobDetailsModal()" class="ats-modal__close"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="ats-modal-body">
+        <div class="ats-modal__body">
             <div class="job-details-grid"></div>
-            <div class="ats-modal-footer" style="margin-top: 1.5rem;">
-                <button type="button" onclick="closeJobDetailsModal()" class="ats-cancel-btn" style="flex: 1;">
+            <div class="ats-modal__foot" style="margin-top: 1.5rem;">
+                <button type="button" onclick="closeJobDetailsModal()" class="ats-btn ats-btn--ghost" style="flex: 1;">
                     {{ __("ats.close") }}
                 </button>
             </div>
@@ -367,36 +297,33 @@
     </div>
 </div>
 
-{{-- Add/Edit Job Modal --}}
+{{-- ───── Add/Edit Job Modal ───── --}}
 <div id="jobFormModal" class="ats-modal hidden">
-    <div class="ats-modal-backdrop" onclick="closeJobFormModal()"></div>
-    <div class="ats-modal-content" style="max-width: 700px;">
-        <div class="ats-modal-header">
+    <div class="ats-modal__backdrop" onclick="closeJobFormModal()"></div>
+    <div class="ats-modal__panel" style="max-width: 640px;">
+        <div class="ats-modal__head">
             <h3 id="jobFormTitle">{{ __("ats.add_job") }}</h3>
-            <button onclick="closeJobFormModal()" class="ats-modal-close">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+            <button onclick="closeJobFormModal()" class="ats-modal__close"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <form id="jobForm" class="ats-modal-body">
+        <form id="jobForm" class="ats-modal__body">
             <input type="hidden" id="jobId">
-            <div class="ats-form-group">
-                <label class="ats-form-label">{{ __("ats.job_title_label") }} *</label>
-                <input type="text" id="jobTitle" class="ats-form-input" required placeholder="{{ __('ats.job_title_placeholder') }}">
+            <div class="ats-field">
+                <label class="ats-field__label">{{ __("ats.job_title_label") }} *</label>
+                <input type="text" id="jobTitle" class="ats-field__input" required placeholder="{{ __('ats.job_title_placeholder') }}">
             </div>
-            <div class="ats-form-group">
-                <label class="ats-form-label">{{ __("ats.job_description_label") }} *</label>
-                <textarea id="jobDescription" rows="4" class="ats-form-input ats-form-textarea" required placeholder="{{ __('ats.job_description_placeholder') }}"></textarea>
+            <div class="ats-field">
+                <label class="ats-field__label">{{ __("ats.job_description_label") }} *</label>
+                <textarea id="jobDescription" rows="4" class="ats-field__input ats-field__textarea" required placeholder="{{ __('ats.job_description_placeholder') }}"></textarea>
             </div>
-            <div class="ats-form-group">
-                <label class="ats-form-label">{{ __("ats.job_requirements_label") }}</label>
-                <textarea id="jobRequirements" rows="3" class="ats-form-input ats-form-textarea" placeholder="{{ __('ats.job_requirements_placeholder') }}"></textarea>
+            <div class="ats-field">
+                <label class="ats-field__label">{{ __("ats.job_requirements_label") }}</label>
+                <textarea id="jobRequirements" rows="3" class="ats-field__input ats-field__textarea" placeholder="{{ __('ats.job_requirements_placeholder') }}"></textarea>
             </div>
-            <div class="ats-modal-footer">
-                <button type="submit" class="ats-submit-btn">
-                    <i class="fa-solid fa-save"></i>
-                    {{ __("ats.save") }}
+            <div class="ats-modal__foot">
+                <button type="submit" class="ats-btn ats-btn--primary">
+                    <i class="fa-solid fa-save"></i> {{ __("ats.save") }}
                 </button>
-                <button type="button" onclick="closeJobFormModal()" class="ats-cancel-btn">
+                <button type="button" onclick="closeJobFormModal()" class="ats-btn ats-btn--ghost">
                     {{ __("ats.cancel") }}
                 </button>
             </div>
@@ -404,21 +331,19 @@
     </div>
 </div>
 
-{{-- Status Update Modal --}}
+{{-- ───── Status Update Modal ───── --}}
 <div id="statusModal" class="ats-modal hidden">
-    <div class="ats-modal-backdrop" onclick="closeModal()"></div>
-    <div class="ats-modal-content">
-        <div class="ats-modal-header">
+    <div class="ats-modal__backdrop" onclick="closeModal()"></div>
+    <div class="ats-modal__panel">
+        <div class="ats-modal__head">
             <h3>{{ __("ats.update_applicant_status") }}</h3>
-            <button onclick="closeModal()" class="ats-modal-close">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+            <button onclick="closeModal()" class="ats-modal__close"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <form id="statusForm" class="ats-modal-body">
+        <form id="statusForm" class="ats-modal__body">
             <input type="hidden" id="applicantId">
-            <div class="ats-form-group">
-                <label class="ats-form-label">{{ __("ats.status") }}</label>
-                <select id="newStatus" class="ats-form-input">
+            <div class="ats-field">
+                <label class="ats-field__label">{{ __("ats.status") }}</label>
+                <select id="newStatus" class="ats-field__input">
                     <option value="new">{{ __("ats.statuses.new") }}</option>
                     <option value="reviewing">{{ __("ats.statuses.reviewing") }}</option>
                     <option value="shortlisted">{{ __("ats.statuses.shortlisted") }}</option>
@@ -427,16 +352,15 @@
                     <option value="hired">{{ __("ats.statuses.hired") }}</option>
                 </select>
             </div>
-            <div class="ats-form-group">
-                <label class="ats-form-label">{{ __("ats.notes") }}</label>
-                <textarea id="notes" rows="3" class="ats-form-input ats-form-textarea"></textarea>
+            <div class="ats-field">
+                <label class="ats-field__label">{{ __("ats.notes") }}</label>
+                <textarea id="notes" rows="3" class="ats-field__input ats-field__textarea"></textarea>
             </div>
-            <div class="ats-modal-footer">
-                <button type="submit" class="ats-submit-btn">
-                    <i class="fa-solid fa-save"></i>
-                    {{ __("ats.save") }}
+            <div class="ats-modal__foot">
+                <button type="submit" class="ats-btn ats-btn--primary">
+                    <i class="fa-solid fa-save"></i> {{ __("ats.save") }}
                 </button>
-                <button type="button" onclick="closeModal()" class="ats-cancel-btn">
+                <button type="button" onclick="closeModal()" class="ats-btn ats-btn--ghost">
                     {{ __("ats.cancel") }}
                 </button>
             </div>
@@ -447,762 +371,578 @@
 
 @push('styles')
 <style>
-    /* ===== ATS Page Layout ===== */
-    .ats-page-wrapper {
+    /* ╔══════════════════════════════════════════╗
+       ║         ATS PAGE — CLEAN REDESIGN       ║
+       ╚══════════════════════════════════════════╝ */
+
+    :root {
+        --ats-primary: #00838f;
+        --ats-primary-dark: #006570;
+        --ats-primary-light: #e0f4f5;
+        --ats-text: #1e293b;
+        --ats-text-secondary: #64748b;
+        --ats-text-muted: #94a3b8;
+        --ats-bg: #f8fafc;
+        --ats-card: #ffffff;
+        --ats-border: #e2e8f0;
+        --ats-border-light: #f1f5f9;
+        --ats-success: #10b981;
+        --ats-danger: #ef4444;
+        --ats-warning: #f59e0b;
+        --ats-info: #3b82f6;
+        --ats-purple: #8b5cf6;
+        --ats-radius: 14px;
+        --ats-radius-sm: 10px;
+        --ats-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+        --ats-shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .ats-page {
         display: flex;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: 1.5rem;
     }
 
-    /* ===== Stats Grid ===== */
-    .ats-stats-grid {
+    /* ═══ STATS ═══ */
+    .ats-stats {
         display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.875rem;
     }
 
-    .ats-stat-card {
-        background: #ffffff;
-        border-radius: 16px;
-        padding: 1.25rem;
+    .ats-stat {
+        background: var(--ats-card);
+        border: 1px solid var(--ats-border);
+        border-radius: var(--ats-radius);
+        padding: 1.125rem 1rem;
         display: flex;
         align-items: center;
-        gap: 14px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-        border: 1px solid #e8ecef;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-        overflow: hidden;
+        gap: 0.875rem;
+        box-shadow: var(--ats-shadow);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .ats-stat-card::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 4px;
-        height: 100%;
-        border-radius: 0 16px 16px 0;
-        transition: all 0.3s ease;
+    .ats-stat:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--ats-shadow-md);
     }
 
-    .ats-stat-total::after {
-        background: linear-gradient(180deg, #00838f, #00695c);
-    }
-
-    .ats-stat-new::after {
-        background: linear-gradient(180deg, #3b82f6, #2563eb);
-    }
-
-    .ats-stat-review::after {
-        background: linear-gradient(180deg, #f59e0b, #d97706);
-    }
-
-    .ats-stat-short::after {
-        background: linear-gradient(180deg, #10b981, #059669);
-    }
-
-    .ats-stat-reject::after {
-        background: linear-gradient(180deg, #ef4444, #dc2626);
-    }
-
-    .ats-stat-ai::after {
-        background: linear-gradient(180deg, #8b5cf6, #7c3aed);
-    }
-
-    .ats-stat-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-    }
-
-    .ats-stat-icon-wrap {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
+    .ats-stat__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.15rem;
+        font-size: 1rem;
         flex-shrink: 0;
     }
 
-    .ats-stat-icon-total {
-        background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
-        color: #00838f;
-    }
+    .ats-stat[data-accent="teal"]  .ats-stat__icon { background: #e0f4f5; color: #00838f; }
+    .ats-stat[data-accent="blue"]  .ats-stat__icon { background: #dbeafe; color: #2563eb; }
+    .ats-stat[data-accent="amber"] .ats-stat__icon { background: #fef3c7; color: #d97706; }
+    .ats-stat[data-accent="emerald"] .ats-stat__icon { background: #d1fae5; color: #059669; }
+    .ats-stat[data-accent="red"]   .ats-stat__icon { background: #fee2e2; color: #dc2626; }
+    .ats-stat[data-accent="violet"] .ats-stat__icon { background: #ede9fe; color: #7c3aed; }
 
-    .ats-stat-icon-new {
-        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-        color: #2563eb;
-    }
+    .ats-stat__body { flex: 1; min-width: 0; }
 
-    .ats-stat-icon-review {
-        background: linear-gradient(135deg, #fef3c7, #fde68a);
-        color: #d97706;
-    }
-
-    .ats-stat-icon-short {
-        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-        color: #059669;
-    }
-
-    .ats-stat-icon-reject {
-        background: linear-gradient(135deg, #fee2e2, #fecaca);
-        color: #dc2626;
-    }
-
-    .ats-stat-icon-ai {
-        background: linear-gradient(135deg, #ede9fe, #ddd6fe);
-        color: #7c3aed;
-    }
-
-    .ats-stat-info {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .ats-stat-label {
-        font-size: 0.72rem;
-        color: #6b7280;
-        font-weight: 600;
-        margin: 0 0 4px;
+    .ats-stat__label {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--ats-text-secondary);
         text-transform: uppercase;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
     }
 
-    .ats-stat-value {
-        font-size: 1.65rem;
+    .ats-stat__value {
+        display: block;
+        font-size: 1.5rem;
         font-weight: 800;
-        color: #1a202c;
-        margin: 0;
+        color: var(--ats-text);
         line-height: 1;
     }
 
-    /* ===== Content Card ===== */
-    .ats-content-card {
-        background: #ffffff;
-        border-radius: 18px;
-        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.05);
-        border: 1px solid #e8ecef;
-        padding: 1.75rem;
+    /* ═══ SECTION CARD ═══ */
+    .ats-section {
+        background: var(--ats-card);
+        border: 1px solid var(--ats-border);
+        border-radius: var(--ats-radius);
+        padding: 1.5rem;
+        box-shadow: var(--ats-shadow);
     }
 
-    /* ===== Page Header ===== */
-    .ats-page-header {
+    .ats-section__head {
         display: flex;
-        flex-direction: row;
         justify-content: space-between;
         align-items: center;
         gap: 1rem;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.25rem;
     }
 
-    .ats-page-title-area {
-        text-align: right;
-    }
-
-    .ats-page-title {
-        font-size: 1.45rem;
+    .ats-section__title {
+        font-size: 1.2rem;
         font-weight: 800;
-        color: #1a202c;
+        color: var(--ats-text);
         margin: 0;
-        line-height: 1.3;
     }
 
-    .ats-page-breadcrumb {
-        font-size: 0.82rem;
-        color: #00838f;
-        margin-top: 4px;
+    .ats-section__sub {
+        font-size: 0.8rem;
+        color: var(--ats-primary);
         font-weight: 500;
+        margin: 2px 0 0;
     }
 
-    .ats-page-actions {
-        display: flex;
-        gap: 0.75rem;
-    }
-
-    .ats-analyze-btn {
-        display: flex;
+    /* ═══ BUTTONS ═══ */
+    .ats-btn {
+        display: inline-flex;
         align-items: center;
-        gap: 10px;
-        padding: 12px 24px;
-        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
-        color: #ffffff;
+        gap: 8px;
+        padding: 10px 20px;
         border: none;
-        border-radius: 12px;
+        border-radius: var(--ats-radius-sm);
         font-weight: 700;
-        font-size: 0.88rem;
-        cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
-        position: relative;
-        overflow: hidden;
-    }
-
-    .ats-analyze-btn::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 200%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-        animation: shimmer 3s infinite;
-    }
-
-    @keyframes shimmer {
-        0% {
-            transform: translateX(-50%);
-        }
-
-        100% {
-            transform: translateX(50%);
-        }
-    }
-
-    .ats-analyze-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 28px rgba(139, 92, 246, 0.4);
-    }
-
-    .ats-analyze-btn:active {
-        transform: translateY(0);
-    }
-
-    .ats-analyze-btn i {
-        font-size: 1rem;
-    }
-
-    /* ===== Filter Section ===== */
-    .ats-filter-section {
-        background: linear-gradient(135deg, #f8fafb, #f0f5f4);
-        border-radius: 14px;
-        padding: 1.25rem;
-        border: 1px solid #e0e7e6;
-    }
-
-    .ats-filter-grid {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 0.875rem;
-        align-items: end;
-    }
-
-    .ats-filter-item {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .ats-filter-label {
-        display: block;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: #6b7280;
-        margin-bottom: 6px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .ats-filter-label-primary {
-        color: #00838f;
-    }
-
-    .ats-filter-input-wrapper {
-        position: relative;
-    }
-
-    .ats-filter-input {
-        width: 100%;
-        background: #ffffff;
-        border: 1.5px solid #d1d5db;
-        color: #374151;
-        font-size: 0.82rem;
-        border-radius: 10px;
-        padding: 10px 14px 10px 38px;
-        transition: all 0.25s ease;
-        font-weight: 500;
-    }
-
-    .ats-filter-input:focus {
-        border-color: #00838f;
-        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
-        outline: none;
-    }
-
-    .ats-filter-icon {
-        position: absolute;
-        left: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #9ca3af;
         font-size: 0.85rem;
-        pointer-events: none;
-    }
-
-    [dir="rtl"] .ats-filter-input {
-        padding: 10px 14px 10px 14px;
-        padding-right: 38px;
-    }
-
-    [dir="rtl"] .ats-filter-icon {
-        left: auto;
-        right: 12px;
-    }
-
-    .ats-filter-select-wrapper {
-        position: relative;
-    }
-
-    .ats-filter-select {
-        width: 100%;
-        background: #1b4332;
-        border: none;
-        color: #ffffff;
-        font-size: 0.82rem;
-        font-weight: 600;
-        border-radius: 10px;
-        padding: 10px 14px;
         cursor: pointer;
-        appearance: none;
-        -webkit-appearance: none;
-        text-align: center;
-        text-align-last: center;
-        transition: all 0.25s ease;
-    }
-
-    .ats-filter-select:focus {
-        box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.2);
-        outline: none;
-    }
-
-    .ats-filter-select:hover {
-        background: #143d2b;
-    }
-
-    .ats-filter-select option {
-        background: #1b4332;
-        color: #ffffff;
-        padding: 8px;
-    }
-
-    /* ===== Table Card ===== */
-    .ats-table-card {
-        background: #ffffff;
-        border-radius: 18px;
-        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.05);
-        border: 1px solid #e8ecef;
-        overflow: hidden;
-    }
-
-    .ats-table-wrapper {
-        overflow-x: auto;
-    }
-
-    .ats-table {
-        width: 100%;
-        text-align: right;
-        border-collapse: collapse;
-    }
-
-    .ats-table thead {
-        background: linear-gradient(135deg, #f8fafb, #f1f5f4);
-        border-bottom: 2px solid #e8ecef;
-    }
-
-    .ats-table thead th {
-        padding: 14px 20px;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: #6b7280;
-        text-transform: uppercase;
-        letter-spacing: 0.8px;
-        text-align: center;
+        transition: all 0.2s ease;
+        font-family: inherit;
         white-space: nowrap;
     }
 
-    .ats-table tbody tr {
-        border-bottom: 1px solid #f3f4f6;
-        transition: all 0.2s ease;
+    .ats-btn--primary {
+        background: var(--ats-primary);
+        color: #fff;
+    }
+    .ats-btn--primary:hover { background: var(--ats-primary-dark); }
+
+    .ats-btn--success {
+        background: var(--ats-success);
+        color: #fff;
+    }
+    .ats-btn--success:hover { background: #059669; }
+
+    .ats-btn--ghost {
+        background: var(--ats-border-light);
+        color: var(--ats-text-secondary);
+    }
+    .ats-btn--ghost:hover { background: var(--ats-border); color: var(--ats-text); }
+
+    .ats-btn--sm {
+        padding: 7px 14px;
+        font-size: 0.8rem;
     }
 
-    .ats-table tbody tr:hover {
-        background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+    .ats-btn--danger {
+        background: var(--ats-danger);
+        color: #fff;
     }
+    .ats-btn--danger:hover { background: #dc2626; }
 
-    .ats-table tbody td {
-        padding: 14px 20px;
-        vertical-align: middle;
-    }
-
-    /* ===== Table Cell Styles ===== */
-    .ats-table-actions {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        opacity: 0.5;
-        transition: opacity 0.25s ease;
-    }
-
-    .ats-table tbody tr:hover .ats-table-actions {
-        opacity: 1;
-    }
-
-    .ats-action-btn {
+    /* ═══ ICON BUTTONS ═══ */
+    .ats-icon-btn {
         width: 32px;
         height: 32px;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         border-radius: 8px;
         border: none;
         cursor: pointer;
-        transition: all 0.2s ease;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         background: transparent;
         text-decoration: none;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .ats-icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .ats-icon-btn--view   { color: var(--ats-primary); }
+    .ats-icon-btn--view:hover { background: var(--ats-primary-light); }
+    .ats-icon-btn--info   { color: var(--ats-info); }
+    .ats-icon-btn--info:hover { background: #dbeafe; }
+    .ats-icon-btn--success { color: var(--ats-success); }
+    .ats-icon-btn--success:hover { background: #d1fae5; }
+    .ats-icon-btn--purple { color: var(--ats-purple); }
+    .ats-icon-btn--purple:hover { background: #ede9fe; }
+    .ats-icon-btn--warn   { color: var(--ats-warning); }
+    .ats-icon-btn--warn:hover { background: #fef3c7; }
+    .ats-icon-btn--danger { color: var(--ats-danger); }
+    .ats-icon-btn--danger:hover { background: #fee2e2; }
+
+    /* ═══ JOBS GRID ═══ */
+    .ats-jobs {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1rem;
     }
 
-    .ats-action-view {
-        color: #0d9488;
+    .ats-job {
+        border: 1px solid var(--ats-border);
+        border-radius: var(--ats-radius);
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .ats-action-view:hover {
-        background: #ccfbf1;
-        color: #0d9488;
+    .ats-job:hover {
+        border-color: var(--ats-primary);
+        box-shadow: 0 4px 16px rgba(0, 131, 143, 0.08);
     }
 
-    .ats-action-download {
-        color: #3b82f6;
+    .ats-job__top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
     }
 
-    .ats-action-download:hover {
-        background: #dbeafe;
-        color: #3b82f6;
+    .ats-job__title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ats-text);
+        margin: 0;
+        flex: 1;
+        line-height: 1.4;
     }
 
-    .ats-action-upload {
-        color: #10b981;
+    .ats-job__actions { display: flex; gap: 4px; }
+
+    .ats-job__desc {
+        font-size: 0.82rem;
+        color: var(--ats-text-secondary);
+        line-height: 1.65;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
-    .ats-action-upload:hover {
-        background: #d1fae5;
-        color: #10b981;
-    }
-
-    .ats-action-analyze {
-        color: #8b5cf6;
-    }
-
-    .ats-action-analyze:hover {
-        background: #ede9fe;
-        color: #8b5cf6;
-    }
-
-    .ats-action-analyze:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-    }
-
-    .ats-action-edit {
-        color: #f59e0b;
-    }
-
-    .ats-action-edit:hover {
-        background: #fef3c7;
-    }
-
-    .ats-action-delete {
-        color: #ef4444;
-    }
-
-    .ats-action-delete:hover {
-        background: #fef2f2;
-    }
-
-    /* ===== Status Badges ===== */
-    .ats-status-badge {
-        display: inline-flex;
+    .ats-job__bottom {
+        display: flex;
         align-items: center;
-        gap: 5px;
-        padding: 5px 14px;
-        border-radius: 20px;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--ats-border-light);
+    }
+
+    .ats-job__meta {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .ats-job__meta span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.72rem;
+        color: var(--ats-text-muted);
+    }
+
+    .ats-job__meta i { color: var(--ats-primary); font-size: 0.68rem; }
+
+    /* ═══ FILTERS ═══ */
+    .ats-filters {
+        display: flex;
+        gap: 0.75rem;
+        align-items: stretch;
+    }
+
+    .ats-filters__search {
+        flex: 1;
+        position: relative;
+    }
+
+    .ats-filters__search-icon {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ats-text-muted);
+        font-size: 0.82rem;
+        pointer-events: none;
+    }
+
+    [dir="rtl"] .ats-filters__search-icon { right: 14px; }
+    [dir="ltr"] .ats-filters__search-icon { left: 14px; }
+
+    .ats-filters__input {
+        width: 100%;
+        border: 1.5px solid var(--ats-border);
+        border-radius: var(--ats-radius-sm);
+        padding: 10px 14px;
+        font-size: 0.85rem;
+        color: var(--ats-text);
+        background: var(--ats-card);
+        font-family: inherit;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    [dir="rtl"] .ats-filters__input { padding-right: 40px; }
+    [dir="ltr"] .ats-filters__input { padding-left: 40px; }
+
+    .ats-filters__input:focus {
+        border-color: var(--ats-primary);
+        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.08);
+        outline: none;
+    }
+
+    .ats-filters__select {
+        min-width: 180px;
+        border: 1.5px solid var(--ats-border);
+        border-radius: var(--ats-radius-sm);
+        padding: 10px 14px;
+        font-size: 0.85rem;
+        color: var(--ats-text);
+        background: var(--ats-card);
+        font-family: inherit;
+        cursor: pointer;
+        transition: border-color 0.2s ease;
+    }
+
+    .ats-filters__select:focus {
+        border-color: var(--ats-primary);
+        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.08);
+        outline: none;
+    }
+
+    /* ═══ TABLE ═══ */
+    .ats-table-wrap {
+        background: var(--ats-card);
+        border: 1px solid var(--ats-border);
+        border-radius: var(--ats-radius);
+        box-shadow: var(--ats-shadow);
+        overflow: hidden;
+    }
+
+    .ats-table-scroll { overflow-x: auto; }
+
+    .ats-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+    }
+
+    .ats-table thead {
+        background: var(--ats-bg);
+        border-bottom: 1px solid var(--ats-border);
+    }
+
+    .ats-table thead th {
+        padding: 12px 16px;
         font-size: 0.7rem;
         font-weight: 700;
-        letter-spacing: 0.3px;
+        color: var(--ats-text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        text-align: center;
         white-space: nowrap;
     }
 
-    .ats-status-new {
-        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-        color: #1e40af;
-        border: 1px solid #93c5fd;
+    .ats-table tbody tr {
+        border-bottom: 1px solid var(--ats-border-light);
+        transition: background 0.15s ease;
     }
 
-    .ats-status-reviewing {
-        background: linear-gradient(135deg, #fef3c7, #fde68a);
-        color: #92400e;
-        border: 1px solid #fcd34d;
+    .ats-table tbody tr:last-child { border-bottom: none; }
+    .ats-table tbody tr:hover { background: #f0fdf9; }
+
+    .ats-table tbody td {
+        padding: 12px 16px;
+        vertical-align: middle;
+        text-align: center;
     }
 
-    .ats-status-shortlisted {
-        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-        color: #065f46;
-        border: 1px solid #6ee7b7;
+    /* ═══ Table Cells ═══ */
+    .ats-applicant {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
     }
 
-    .ats-status-interview {
-        background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
-        color: #3730a3;
-        border: 1px solid #a5b4fc;
+    .ats-applicant__avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--ats-primary-light);
+        color: var(--ats-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.7rem;
+        flex-shrink: 0;
     }
 
-    .ats-status-rejected {
-        background: linear-gradient(135deg, #fee2e2, #fecaca);
-        color: #991b1b;
-        border: 1px solid #fca5a5;
+    .ats-applicant__name {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ats-text);
     }
 
-    .ats-status-hired {
-        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-        color: #065f46;
-        border: 1px solid #6ee7b7;
+    .ats-muted { font-size: 0.82rem; color: var(--ats-text-secondary); }
+
+    .ats-position-tag {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ats-text);
     }
 
-    /* ===== AI Score ===== */
-    .ats-ai-score-cell {
+    .ats-row-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        opacity: 0.4;
+        transition: opacity 0.2s ease;
+    }
+    .ats-table tbody tr:hover .ats-row-actions { opacity: 1; }
+
+    /* ═══ Status Badges ═══ */
+    .ats-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .ats-badge--new        { background: #dbeafe; color: #1e40af; }
+    .ats-badge--reviewing  { background: #fef3c7; color: #92400e; }
+    .ats-badge--shortlisted { background: #d1fae5; color: #065f46; }
+    .ats-badge--interview  { background: #e0e7ff; color: #3730a3; }
+    .ats-badge--rejected   { background: #fee2e2; color: #991b1b; }
+    .ats-badge--hired      { background: #d1fae5; color: #065f46; }
+
+    /* ═══ AI Score ═══ */
+    .ats-ai {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
     }
 
-    .ats-ai-score {
-        width: 42px;
-        height: 42px;
+    .ats-ai__badge {
+        width: 38px;
+        height: 38px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 800;
-        font-size: 0.82rem;
-        font-family: 'Inter', sans-serif;
+        font-size: 0.78rem;
     }
 
-    .ats-score-high {
-        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-        color: #065f46;
-        border: 2px solid #6ee7b7;
-    }
+    .ats-ai--high { background: #d1fae5; color: #065f46; border: 2px solid #6ee7b7; }
+    .ats-ai--mid  { background: #fef3c7; color: #92400e; border: 2px solid #fcd34d; }
+    .ats-ai--low  { background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
 
-    .ats-score-mid {
-        background: linear-gradient(135deg, #fef3c7, #fde68a);
-        color: #92400e;
-        border: 2px solid #fcd34d;
-    }
+    .ats-ai__icon { color: var(--ats-purple); font-size: 0.78rem; }
 
-    .ats-score-low {
-        background: linear-gradient(135deg, #fee2e2, #fecaca);
-        color: #991b1b;
-        border: 2px solid #fca5a5;
-    }
-
-    .ats-ai-icon {
-        color: #8b5cf6;
-        font-size: 0.82rem;
-    }
-
-    /* ===== Match Percentage ===== */
-    .ats-match-cell {
+    /* ═══ Match Bar ═══ */
+    .ats-match {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
     }
 
-    .ats-match-bar {
-        width: 60px;
-        height: 6px;
+    .ats-match__bar {
+        width: 56px;
+        height: 5px;
         background: #e5e7eb;
         border-radius: 10px;
         overflow: hidden;
     }
 
-    .ats-match-fill {
+    .ats-match__fill {
         height: 100%;
         border-radius: 10px;
-        transition: width 0.6s ease;
+        transition: width 0.5s ease;
     }
 
-    .ats-match-high {
-        background: linear-gradient(90deg, #10b981, #059669);
-    }
+    .ats-match--high { background: var(--ats-success); }
+    .ats-match--mid  { background: var(--ats-warning); }
+    .ats-match--low  { background: var(--ats-danger); }
 
-    .ats-match-mid {
-        background: linear-gradient(90deg, #f59e0b, #d97706);
-    }
+    .ats-match__text { font-size: 0.78rem; font-weight: 700; color: var(--ats-text-secondary); }
 
-    .ats-match-low {
-        background: linear-gradient(90deg, #ef4444, #dc2626);
-    }
-
-    .ats-match-text {
-        font-size: 0.8rem;
-        font-weight: 700;
-        color: #374151;
-    }
-
-    /* ===== Cell Styles ===== */
-    .ats-date {
-        font-size: 0.82rem;
-        color: #6b7280;
-    }
-
-    .ats-position {
-        font-size: 0.85rem;
-        font-weight: 700;
-        color: #1a202c;
-    }
-
-    .ats-email {
-        font-size: 0.8rem;
-        color: #6b7280;
-    }
-
-    .ats-phone {
-        font-size: 0.82rem;
-        color: #6b7280;
-    }
-
-    .ats-applicant-cell {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 12px;
-    }
-
-    .ats-applicant-name {
-        font-size: 0.88rem;
-        font-weight: 700;
-        color: #1a202c;
-        margin: 0;
-    }
-
-    .ats-applicant-avatar {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #99f6e4, #5eead4);
-        color: #0d9488;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 0.75rem;
-        flex-shrink: 0;
-        border: 2px solid #ccfbf1;
-    }
-
-    /* ===== Empty State ===== */
-    .ats-empty-state {
-        padding: 4rem 2rem !important;
-        text-align: center;
-    }
-
-    .ats-empty-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .ats-empty-icon {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 1rem;
-    }
-
-    .ats-empty-icon i {
-        font-size: 2rem;
-        color: #99f6e4;
-    }
-
-    .ats-empty-title {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: #6b7280;
-        margin: 0 0 6px;
-    }
-
-    .ats-empty-subtitle {
-        font-size: 0.82rem;
-        color: #9ca3af;
-        margin: 0;
-    }
-
-    /* ===== Pagination ===== */
+    /* ═══ PAGINATION ═══ */
     .ats-pagination {
-        padding: 14px 20px;
-        border-top: 1px solid #e8ecef;
+        padding: 12px 16px;
+        border-top: 1px solid var(--ats-border);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: #f8fafb;
+        background: var(--ats-bg);
     }
 
-    .ats-pagination-info {
-        font-size: 0.75rem;
-        color: #6b7280;
-        font-weight: 600;
-    }
+    .ats-pagination__info { font-size: 0.75rem; color: var(--ats-text-secondary); font-weight: 600; }
 
-    .ats-pagination-buttons {
-        display: flex;
-        gap: 4px;
-        align-items: center;
-    }
+    .ats-pagination__btns { display: flex; gap: 4px; }
 
-    .ats-page-btn {
-        min-width: 34px;
-        height: 34px;
+    .ats-pg {
+        min-width: 32px;
+        height: 32px;
         display: flex;
         align-items: center;
         justify-content: center;
         border-radius: 8px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        color: #374151;
+        border: 1px solid var(--ats-border);
+        background: var(--ats-card);
+        color: var(--ats-text-secondary);
         font-size: 0.78rem;
         font-weight: 600;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: all 0.15s ease;
         text-decoration: none;
         font-family: 'Inter', sans-serif;
     }
 
-    .ats-page-btn:hover:not(.active):not(.disabled) {
-        background: #f0fdfa;
-        border-color: #00838f;
-        color: #00838f;
+    .ats-pg:hover:not(.active):not(.disabled) {
+        border-color: var(--ats-primary);
+        color: var(--ats-primary);
+        background: var(--ats-primary-light);
     }
 
-    .ats-page-btn.active {
-        background: linear-gradient(135deg, #00838f, #00695c);
-        color: #ffffff;
-        border-color: #00838f;
-        box-shadow: 0 2px 8px rgba(0, 131, 143, 0.3);
+    .ats-pg.active {
+        background: var(--ats-primary);
+        color: #fff;
+        border-color: var(--ats-primary);
     }
 
-    .ats-page-btn.disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
+    .ats-pg.disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* ═══ EMPTY STATE ═══ */
+    .ats-empty {
+        padding: 3rem 2rem;
+        text-align: center;
     }
 
-    /* ===== Modal ===== */
+    .ats-empty__icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: var(--ats-primary-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .ats-empty__icon i { font-size: 1.5rem; color: var(--ats-primary); }
+    .ats-empty__title { font-size: 1rem; font-weight: 700; color: var(--ats-text-secondary); margin: 0 0 4px; }
+    .ats-empty__text { font-size: 0.82rem; color: var(--ats-text-muted); margin: 0; }
+
+    /* ═══ MODAL ═══ */
     .ats-modal {
         position: fixed;
         inset: 0;
@@ -1211,309 +951,47 @@
         align-items: center;
         justify-content: center;
     }
+    .ats-modal.hidden { display: none; }
 
-    .ats-modal.hidden {
-        display: none;
-    }
-
-    .ats-modal-backdrop {
+    .ats-modal__backdrop {
         position: absolute;
         inset: 0;
-        background: rgba(0, 0, 0, 0.5);
+        background: rgba(15, 23, 42, 0.45);
         backdrop-filter: blur(4px);
     }
 
-    .ats-modal-content {
+    .ats-modal__panel {
         position: relative;
-        background: #ffffff;
-        border-radius: 20px;
+        background: var(--ats-card);
+        border-radius: 16px;
         max-width: 480px;
         width: 100%;
         margin: 1rem;
-        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
-        animation: atsModalSlideIn 0.3s ease-out;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        animation: atsSlideIn 0.25s ease-out;
     }
 
-    @keyframes atsModalSlideIn {
-        from {
-            opacity: 0;
-            transform: translateY(20px) scale(0.97);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
+    @keyframes atsSlideIn {
+        from { opacity: 0; transform: translateY(12px) scale(0.98); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .ats-modal-header {
+    .ats-modal__head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 1.5rem 1.75rem;
-        border-bottom: 1px solid #e8ecef;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--ats-border);
     }
 
-    .ats-modal-header h3 {
-        font-size: 1.15rem;
+    .ats-modal__head h3 {
+        font-size: 1.05rem;
         font-weight: 800;
-        color: #1a202c;
+        color: var(--ats-text);
         margin: 0;
     }
 
-    .ats-modal-close {
-        width: 36px;
-        height: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        border: none;
-        background: #f3f4f6;
-        color: #6b7280;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .ats-modal-close:hover {
-        background: #fee2e2;
-        color: #ef4444;
-    }
-
-    .ats-modal-body {
-        padding: 1.75rem;
-    }
-
-    .ats-form-group {
-        margin-bottom: 1.25rem;
-    }
-
-    .ats-form-label {
-        display: block;
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: #374151;
-        margin-bottom: 8px;
-    }
-
-    .ats-form-input {
-        width: 100%;
-        background: #ffffff;
-        border: 1.5px solid #d1d5db;
-        color: #374151;
-        font-size: 0.88rem;
-        border-radius: 10px;
-        padding: 10px 14px;
-        transition: all 0.25s ease;
-        font-weight: 500;
-        font-family: 'Almarai', sans-serif;
-    }
-
-    .ats-form-input:focus {
-        border-color: #00838f;
-        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
-        outline: none;
-    }
-
-    .ats-form-textarea {
-        resize: vertical;
-        min-height: 80px;
-    }
-
-    .ats-modal-footer {
-        display: flex;
-        gap: 10px;
-        padding-top: 0.5rem;
-    }
-
-    .ats-submit-btn {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 11px 24px;
-        background: linear-gradient(135deg, #00838f, #00695c);
-        color: #ffffff;
-        border: none;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 0.88rem;
-        cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 4px 14px rgba(0, 131, 143, 0.3);
-    }
-
-    .ats-submit-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(0, 131, 143, 0.4);
-    }
-
-    .ats-cancel-btn {
-        flex: 1;
-        padding: 11px 24px;
-        background: #f3f4f6;
-        color: #6b7280;
-        border: none;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 0.88rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .ats-cancel-btn:hover {
-        background: #e5e7eb;
-        color: #374151;
-    }
-
-    /* ===== Job Details Modal Styles ===== */
-    .job-details-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1.25rem;
-    }
-
-    .job-detail-item {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .job-detail-label {
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: #6b7280;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .job-detail-value {
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: #1a202c;
-        margin: 0;
-        padding: 10px 14px;
-        background: #f8fafb;
-        border-radius: 8px;
-        border: 1px solid #e8ecef;
-    }
-
-    /* ===== Jobs Grid ===== */
-    .jobs-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 1.25rem;
-        margin-top: 1.5rem;
-    }
-
-    .job-card {
-        background: #ffffff;
-        border: 1.5px solid #e8ecef;
-        border-radius: 16px;
-        padding: 1.5rem;
-        transition: all 0.3s ease;
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    .job-card:hover {
-        border-color: #00838f;
-        box-shadow: 0 8px 24px rgba(0, 131, 143, 0.1);
-        transform: translateY(-3px);
-    }
-
-    .job-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-
-    .job-title {
-        font-size: 1.1rem;
-        font-weight: 800;
-        color: #1a202c;
-        margin: 0;
-        flex: 1;
-    }
-
-    .job-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 5px 12px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-        font-weight: 700;
-        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-        color: #1e40af;
-        border: 1px solid #93c5fd;
-        white-space: nowrap;
-    }
-
-    .job-description {
-        font-size: 0.85rem;
-        color: #6b7280;
-        line-height: 1.6;
-        margin: 0;
-    }
-
-    .job-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding-top: 1rem;
-        border-top: 1px solid #f3f4f6;
-    }
-
-    .job-stats {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .job-stat {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.75rem;
-        color: #6b7280;
-    }
-
-    .job-stat i {
-        color: #00838f;
-        font-size: 0.7rem;
-    }
-
-    .job-view-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 16px;
-        background: linear-gradient(135deg, #00838f, #00695c);
-        color: #ffffff;
-        border-radius: 10px;
-        font-size: 0.8rem;
-        font-weight: 700;
-        text-decoration: none;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 8px rgba(0, 131, 143, 0.2);
-    }
-
-    .job-view-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 131, 143, 0.3);
-    }
-
-    .job-actions {
-        display: flex;
-        gap: 6px;
-    }
-
-    .job-action-btn {
+    .ats-modal__close {
         width: 32px;
         height: 32px;
         display: flex;
@@ -1521,243 +999,175 @@
         justify-content: center;
         border-radius: 8px;
         border: none;
+        background: var(--ats-border-light);
+        color: var(--ats-text-secondary);
         cursor: pointer;
-        transition: all 0.2s ease;
-        font-size: 0.85rem;
-        background: transparent;
+        transition: all 0.15s ease;
     }
+    .ats-modal__close:hover { background: #fee2e2; color: var(--ats-danger); }
 
-    .job-action-edit {
-        color: #f59e0b;
-    }
+    .ats-modal__body { padding: 1.5rem; }
 
-    .job-action-edit:hover {
-        background: #fef3c7;
-    }
-
-    .job-action-delete {
-        color: #ef4444;
-    }
-
-    .job-action-delete:hover {
-        background: #fee2e2;
-    }
-
-    .add-job-btn-container {
-        margin-top: 1.5rem;
-        text-align: center;
-    }
-
-    .add-job-btn {
-        display: inline-flex;
-        align-items: center;
+    .ats-modal__foot {
+        display: flex;
         gap: 10px;
-        padding: 12px 28px;
-        background: linear-gradient(135deg, #10b981, #059669);
-        color: #ffffff;
-        border: none;
-        border-radius: 12px;
+        padding-top: 0.75rem;
+    }
+
+    .ats-modal__foot .ats-btn { flex: 1; justify-content: center; }
+
+    /* ═══ FORM FIELDS ═══ */
+    .ats-field { margin-bottom: 1.125rem; }
+
+    .ats-field__label {
+        display: block;
+        font-size: 0.8rem;
         font-weight: 700;
-        font-size: 0.9rem;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+        color: var(--ats-text);
+        margin-bottom: 6px;
     }
 
-    .add-job-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    .ats-field__input {
+        width: 100%;
+        border: 1.5px solid var(--ats-border);
+        border-radius: var(--ats-radius-sm);
+        padding: 10px 14px;
+        font-size: 0.85rem;
+        color: var(--ats-text);
+        background: var(--ats-card);
+        font-family: inherit;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    /* ===== Responsive ===== */
-    @media (max-width: 1200px) {
-        .ats-stats-grid {
-            grid-template-columns: repeat(3, 1fr);
-        }
+    .ats-field__input:focus {
+        border-color: var(--ats-primary);
+        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.08);
+        outline: none;
     }
 
-    @media (max-width: 768px) {
-        .ats-stats-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        .ats-filter-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .ats-page-header {
-            flex-direction: column;
-        }
-
-        .ats-pagination {
-            flex-direction: column;
-            gap: 12px;
-            text-align: center;
-        }
+    .ats-field__textarea {
+        resize: vertical;
+        min-height: 72px;
     }
 
-    @media (max-width: 480px) {
-        .ats-stats-grid {
-            grid-template-columns: 1fr;
-        }
+    /* ═══ Job Details Modal Grid ═══ */
+    .job-details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
     }
 
-    /* ===== Custom Professional Popups ===== */
+    .job-detail-item { display: flex; flex-direction: column; gap: 4px; }
+
+    .job-detail-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--ats-text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .job-detail-value {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ats-text);
+        margin: 0;
+        padding: 8px 12px;
+        background: var(--ats-bg);
+        border-radius: 8px;
+        border: 1px solid var(--ats-border);
+    }
+
+    /* ═══ POPUP SYSTEM (kept for JS compat) ═══ */
     .custom-popup-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.6);
+        background: rgba(15, 23, 42, 0.5);
         backdrop-filter: blur(4px);
         display: flex;
         align-items: center;
         justify-content: center;
         z-index: 10000;
-        animation: fadeIn 0.2s ease;
+        animation: atsFadeIn 0.2s ease;
     }
 
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-        }
-
-        to {
-            opacity: 1;
-        }
+    @keyframes atsFadeIn {
+        from { opacity: 0; }
+        to   { opacity: 1; }
     }
 
     .custom-popup {
-        background: #ffffff;
-        border-radius: 20px;
+        background: var(--ats-card);
+        border-radius: 16px;
         padding: 2rem;
-        max-width: 450px;
+        max-width: 420px;
         width: 90%;
-        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
-        animation: slideUp 0.3s ease;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        animation: atsSlideIn 0.25s ease-out;
         text-align: center;
     }
 
-    @keyframes slideUp {
-        from {
-            opacity: 0;
-            transform: translateY(30px) scale(0.95);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-    }
-
     .popup-icon {
-        width: 80px;
-        height: 80px;
+        width: 64px;
+        height: 64px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin: 0 auto 1.5rem;
-        font-size: 2.5rem;
+        margin: 0 auto 1.25rem;
+        font-size: 1.75rem;
     }
 
-    .warning-icon {
-        background: linear-gradient(135deg, #fef3c7, #fde68a);
-        color: #d97706;
-    }
-
-    .success-icon {
-        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-        color: #059669;
-    }
-
-    .error-icon {
-        background: linear-gradient(135deg, #fee2e2, #fecaca);
-        color: #dc2626;
-    }
-
-    .loading-icon {
-        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-        color: #2563eb;
-    }
+    .warning-icon { background: #fef3c7; color: #d97706; }
+    .success-icon { background: #d1fae5; color: #059669; }
+    .error-icon   { background: #fee2e2; color: #dc2626; }
+    .loading-icon { background: #dbeafe; color: #2563eb; }
 
     .popup-title {
-        font-size: 1.5rem;
+        font-size: 1.25rem;
         font-weight: 800;
-        color: #1a202c;
-        margin: 0 0 0.75rem;
+        color: var(--ats-text);
+        margin: 0 0 0.5rem;
     }
 
     .popup-message {
-        font-size: 0.95rem;
-        color: #6b7280;
-        margin: 0 0 1.5rem;
+        font-size: 0.88rem;
+        color: var(--ats-text-secondary);
+        margin: 0 0 1.25rem;
         line-height: 1.6;
     }
 
-    .popup-buttons {
-        display: flex;
-        gap: 0.75rem;
-        justify-content: center;
-    }
+    .popup-buttons { display: flex; gap: 0.5rem; justify-content: center; }
 
     .popup-btn {
-        padding: 12px 28px;
+        padding: 10px 24px;
         border: none;
-        border-radius: 12px;
+        border-radius: var(--ats-radius-sm);
         font-weight: 700;
-        font-size: 0.9rem;
+        font-size: 0.85rem;
         cursor: pointer;
-        transition: all 0.2s ease;
-        font-family: 'Almarai', sans-serif;
+        transition: all 0.15s ease;
+        font-family: inherit;
     }
 
-    .popup-btn-confirm {
-        background: linear-gradient(135deg, #f59e0b, #d97706);
-        color: #ffffff;
-        box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
-    }
+    .popup-btn-confirm { background: var(--ats-warning); color: #fff; }
+    .popup-btn-confirm:hover { background: #d97706; }
+    .popup-btn-cancel { background: var(--ats-border-light); color: var(--ats-text-secondary); }
+    .popup-btn-cancel:hover { background: var(--ats-border); }
+    .popup-btn-primary { background: var(--ats-primary); color: #fff; }
+    .popup-btn-primary:hover { background: var(--ats-primary-dark); }
+    .popup-btn-danger { background: var(--ats-danger); color: #fff; }
+    .popup-btn-danger:hover { background: #dc2626; }
 
-    .popup-btn-confirm:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
-    }
+    .loading-popup-overlay { pointer-events: none; }
+    .loading-popup { pointer-events: auto; }
 
-    .popup-btn-cancel {
-        background: #f3f4f6;
-        color: #6b7280;
-    }
-
-    .popup-btn-cancel:hover {
-        background: #e5e7eb;
-    }
-
-    .popup-btn-primary {
-        background: linear-gradient(135deg, #00838f, #00695c);
-        color: #ffffff;
-        box-shadow: 0 4px 14px rgba(0, 131, 143, 0.3);
-    }
-
-    .popup-btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(0, 131, 143, 0.4);
-    }
-
-    .popup-btn-danger {
-        background: linear-gradient(135deg, #ef4444, #dc2626);
-        color: #ffffff;
-        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
-    }
-
-    .popup-btn-danger:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
-    }
-
-    .loading-popup-overlay {
-        pointer-events: none;
-    }
-
-    .loading-popup {
-        pointer-events: auto;
+    /* ═══ RESPONSIVE ═══ */
+    @media (max-width: 768px) {
+        .ats-section__head { flex-direction: column; align-items: stretch; }
+        .ats-filters { flex-direction: column; }
+        .ats-filters__select { min-width: auto; }
+        .ats-pagination { flex-direction: column; gap: 10px; text-align: center; }
     }
 </style>
 @endpush
@@ -1778,7 +1188,6 @@
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>{{ __("ats.analyzing") }}</span>';
 
         try {
-            // هنا يمكنك إرسال طلب لتحليل السير الذاتية
             const response = await fetch(webhookUrl, {
                 method: 'POST',
                 headers: {
@@ -1807,7 +1216,6 @@
     }
 
     function showJobDetailsModal(id, position, name, email, phone, status, aiScore, matchPercentage, appliedDate, requirements) {
-        // إذا كان id = 0 فهذا يعني أننا نعرض تفاصيل وظيفة وليس متقدم
         if (id === 0) {
             document.getElementById('jobModalTitle').textContent = '{{ __("ats.job_details") }}: ' + position;
             document.querySelector('.job-details-grid').innerHTML = `
@@ -1825,7 +1233,6 @@
             </div>` : ''}
         `;
         } else {
-            // عرض تفاصيل المتقدم
             document.getElementById('jobModalTitle').textContent = '{{ __("ats.applicant_details") }}: ' + name;
             const statusMap = {
                 'new': '{{ __("ats.statuses.new") }}',
@@ -1921,7 +1328,7 @@
         }
     });
 
-    // إرسال للتحليل
+    // AI Analysis
     async function analyzeApplicant(applicantId) {
         showConfirmPopup(
             '{{ __("ats.analyze_resume") }}',
@@ -1942,18 +1349,15 @@
                     const data = await response.json();
 
                     if (data.success) {
-                        // Show success message and start polling for results
                         showLoadingPopup('{{ __("ats.sent_success") }}', '{{ __("ats.processing_resume") }}');
 
-                        // Poll for updates every 5 seconds for up to 2 minutes
                         let attempts = 0;
-                        const maxAttempts = 24; // 24 * 5 seconds = 120 seconds (2 minutes)
+                        const maxAttempts = 24;
 
                         const pollInterval = setInterval(async () => {
                             attempts++;
 
                             try {
-                                // Check if applicant has been updated
                                 const checkResponse = await fetch(`/dashboard/hr/ats/${applicantId}`, {
                                     headers: {
                                         'Accept': 'application/json',
@@ -1963,8 +1367,6 @@
 
                                 if (checkResponse.ok) {
                                     const applicantData = await checkResponse.json();
-
-                                    // Check if AI score has been updated
                                     if (applicantData.ai_score && applicantData.ai_score > 0) {
                                         clearInterval(pollInterval);
                                         closeLoadingPopup();
@@ -1974,7 +1376,6 @@
                                     }
                                 }
 
-                                // If max attempts reached, show message and reload
                                 if (attempts >= maxAttempts) {
                                     clearInterval(pollInterval);
                                     closeLoadingPopup();
@@ -1984,7 +1385,7 @@
                             } catch (pollError) {
                                 console.error('Polling error:', pollError);
                             }
-                        }, 5000); // Check every 5 seconds
+                        }, 5000);
 
                     } else {
                         closeLoadingPopup();
@@ -1999,8 +1400,7 @@
         );
     }
 
-
-    // رفع السيرة الذاتية
+    // Resume upload
     function uploadResume(applicantId) {
         const input = document.createElement('input');
         input.type = 'file';
@@ -2069,19 +1469,17 @@
         );
     }
 
-    // إرسال للتحليل بالـ n8n
-    async function sendToN8n(applicantId, name, email, phone, position, companyId) {
-        // This function is deprecated, use analyzeApplicant instead
+    async function sendToN8n(applicantId) {
         analyzeApplicant(applicantId);
     }
 
-    // دالة عرض Toast
+    // Toast
     function showToast(message, type = 'info') {
         const colors = {
-            success: 'linear-gradient(135deg, #10b981, #059669)',
-            error: 'linear-gradient(135deg, #ef4444, #dc2626)',
-            warning: 'linear-gradient(135deg, #f59e0b, #d97706)',
-            info: 'linear-gradient(135deg, #3b82f6, #2563eb)'
+            success: 'var(--ats-success)',
+            error: 'var(--ats-danger)',
+            warning: 'var(--ats-warning)',
+            info: 'var(--ats-info)'
         };
 
         const icons = {
@@ -2093,27 +1491,16 @@
 
         const toast = document.createElement('div');
         toast.style.cssText = `
-        position: fixed;
-        top: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: ${colors[type]};
-        color: white;
-        padding: 16px 24px;
-        border-radius: 12px;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-        z-index: 10000;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 300px;
-        animation: slideDown 0.3s ease-out;
-        font-family: 'Almarai', sans-serif;
-        direction: rtl;
+        position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+        background: ${colors[type]}; color: white; padding: 14px 22px;
+        border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        z-index: 10000; display: flex; align-items: center; gap: 10px;
+        min-width: 280px; animation: atsToastIn 0.3s ease-out;
+        font-family: 'Almarai', sans-serif; direction: rtl;
     `;
 
         toast.innerHTML = `
-        <i class="fa-solid ${icons[type]} text-xl"></i>
+        <i class="fa-solid ${icons[type]}"></i>
         <span style="flex: 1;">${message}</span>
         <button onclick="this.parentElement.remove()" style="background: none; border: none; color: white; cursor: pointer; opacity: 0.8;">
             <i class="fa-solid fa-times"></i>
@@ -2123,30 +1510,26 @@
         document.body.appendChild(toast);
 
         setTimeout(() => {
-            toast.style.animation = 'slideUp 0.3s ease-out';
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s ease';
             setTimeout(() => toast.remove(), 300);
         }, 3000);
     }
 
-    // إضافة CSS للـ animations
-    if (!document.getElementById('toast-animations')) {
+    // Toast animation
+    if (!document.getElementById('ats-toast-anim')) {
         const style = document.createElement('style');
-        style.id = 'toast-animations';
+        style.id = 'ats-toast-anim';
         style.textContent = `
-        @keyframes slideDown {
-            from { opacity: 0; transform: translate(-50%, -20px); }
-            to { opacity: 1; transform: translate(-50%, 0); }
-        }
-        @keyframes slideUp {
-            from { opacity: 1; transform: translate(-50%, 0); }
-            to { opacity: 0; transform: translate(-50%, -20px); }
+        @keyframes atsToastIn {
+            from { opacity: 0; transform: translate(-50%, -12px); }
+            to   { opacity: 1; transform: translate(-50%, 0); }
         }
     `;
         document.head.appendChild(style);
     }
 
-
-    // Search and filter
+    // Search & filter
     document.getElementById('searchInput').addEventListener('input', filterTable);
     document.getElementById('statusFilter').addEventListener('change', filterTable);
 
@@ -2157,8 +1540,8 @@
 
         rows.forEach(row => {
             const text = row.textContent.toLowerCase();
-            const statusBadge = row.querySelector('.ats-status-badge');
-            const status = statusBadge ? Array.from(statusBadge.classList).find(c => c.startsWith('ats-status-'))?.replace('ats-status-', '') : '';
+            const badge = row.querySelector('.ats-badge');
+            const status = badge ? Array.from(badge.classList).find(c => c.startsWith('ats-badge--'))?.replace('ats-badge--', '') : '';
 
             const matchesSearch = text.includes(searchTerm);
             const matchesStatus = !statusFilter || status === statusFilter;
@@ -2167,15 +1550,13 @@
         });
     }
 
-    // ===== Professional Popup System =====
+    // Popup system
     function showConfirmPopup(title, message, confirmText, onConfirm) {
         const popup = document.createElement('div');
         popup.className = 'custom-popup-overlay';
         popup.innerHTML = `
-        <div class="custom-popup confirm-popup">
-            <div class="popup-icon warning-icon">
-                <i class="fa-solid fa-exclamation-triangle"></i>
-            </div>
+        <div class="custom-popup">
+            <div class="popup-icon warning-icon"><i class="fa-solid fa-exclamation-triangle"></i></div>
             <h3 class="popup-title">${title}</h3>
             <p class="popup-message">${message}</p>
             <div class="popup-buttons">
@@ -2184,10 +1565,7 @@
             </div>
         </div>
     `;
-        popup.confirmAction = () => {
-            popup.remove();
-            onConfirm();
-        };
+        popup.confirmAction = () => { popup.remove(); onConfirm(); };
         document.body.appendChild(popup);
     }
 
@@ -2195,10 +1573,8 @@
         const popup = document.createElement('div');
         popup.className = 'custom-popup-overlay';
         popup.innerHTML = `
-        <div class="custom-popup success-popup">
-            <div class="popup-icon success-icon">
-                <i class="fa-solid fa-check-circle"></i>
-            </div>
+        <div class="custom-popup">
+            <div class="popup-icon success-icon"><i class="fa-solid fa-check-circle"></i></div>
             <h3 class="popup-title">${title}</h3>
             <p class="popup-message">${message}</p>
             <div class="popup-buttons">
@@ -2213,10 +1589,8 @@
         const popup = document.createElement('div');
         popup.className = 'custom-popup-overlay';
         popup.innerHTML = `
-        <div class="custom-popup error-popup">
-            <div class="popup-icon error-icon">
-                <i class="fa-solid fa-times-circle"></i>
-            </div>
+        <div class="custom-popup">
+            <div class="popup-icon error-icon"><i class="fa-solid fa-times-circle"></i></div>
             <h3 class="popup-title">${title}</h3>
             <p class="popup-message">${message}</p>
             <div class="popup-buttons">
@@ -2233,9 +1607,7 @@
         popup.id = 'loadingPopup';
         popup.innerHTML = `
         <div class="custom-popup loading-popup">
-            <div class="popup-icon loading-icon">
-                <i class="fa-solid fa-spinner fa-spin"></i>
-            </div>
+            <div class="popup-icon loading-icon"><i class="fa-solid fa-spinner fa-spin"></i></div>
             <h3 class="popup-title">${title}</h3>
             <p class="popup-message">${message}</p>
         </div>
@@ -2248,7 +1620,7 @@
         if (popup) popup.remove();
     }
 
-    // ===== Job CRUD Functions =====
+    // Job CRUD
     function openAddJobModal() {
         document.getElementById('jobFormTitle').textContent = '{{ __("ats.add_job") }}';
         document.getElementById('jobId').value = '';
@@ -2291,11 +1663,7 @@
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                 },
-                body: JSON.stringify({
-                    title,
-                    description,
-                    requirements
-                })
+                body: JSON.stringify({ title, description, requirements })
             });
 
             const data = await response.json();

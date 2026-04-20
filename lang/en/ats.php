@@ -3,6 +3,7 @@
 return [
     'title_ats' => 'Applicant Tracking System - ATS',
     'page_title_ats' => 'Applicant Tracking System (ATS)',
+    'sidebar_label' => 'ATS',
     'total_applicants' => 'Total Applicants',
     'avg_ai_score' => 'Avg AI Score',
     'available_jobs' => 'Available Jobs',

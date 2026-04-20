@@ -7,6 +7,8 @@ return [
     'performance' => 'لوحة الأداء',
     'search' => 'بحث',
     'branch' => 'فرع',
+    'admin_dashboard' => 'لوحة تحكم المدير',
+    'hr_dashboard' => 'لوحة تحكم الموارد البشرية',
 
     // Sidebar
     'tasks' => 'المهام',
@@ -82,6 +84,7 @@ return [
     // Navigation
     'nav' => [
         'dashboard' => 'لوحة التحكم',
+        'attendance_management' => 'إدارة حضور الموظفين',
         'jobs' => 'المهام',
         'candidates' => 'المرشحين',
         'file_manager' => 'مدير الملفات',
@@ -109,7 +112,7 @@ return [
     'position' => 'المنصب',
     'status' => 'الحالة',
     'date' => 'التاريخ',
-    
+
     // Notifications
     'notifications' => 'الإشعارات',
     'unread' => 'غير مقروءة',

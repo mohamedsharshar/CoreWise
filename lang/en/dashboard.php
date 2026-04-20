@@ -7,6 +7,8 @@ return [
     'performance' => 'Performance',
     'search' => 'Search',
     'branch' => 'Branch',
+    'admin_dashboard' => 'Admin Dashboard',
+    'hr_dashboard' => 'HR Dashboard',
 
     // Sidebar
     'tasks' => 'Tasks',
@@ -82,6 +84,7 @@ return [
     // Navigation
     'nav' => [
         'dashboard' => 'Dashboard',
+        'attendance_management' => 'Attendance Management',
         'jobs' => 'Tasks',
         'candidates' => 'Candidates',
         'file_manager' => 'File Manager',
@@ -109,7 +112,7 @@ return [
     'position' => 'Position',
     'status' => 'Status',
     'date' => 'Date',
-    
+
     // Notifications
     'notifications' => 'Notifications',
     'unread' => 'unread',
