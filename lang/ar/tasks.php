@@ -87,6 +87,7 @@ return array (
   'no_tasks_in_status' => 'لا توجد مهام في هذه الحالة',
   'timer_started' => 'تم بدء المؤقت',
   'timer_paused' => 'تم إيقاف المؤقت مؤقتاً',
+  'timer_auto_paused' => 'تم إيقاف المؤقت تلقائياً',
   'task_started_successfully' => 'تم بدء المهمة بنجاح',
   'invalid_estimation' => 'يرجى إدخال تقدير صحيح للساعات',
   'estimation_updated' => 'تم تحديث التقدير بنجاح',

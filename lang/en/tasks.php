@@ -5,19 +5,19 @@ return [
     'my_tasks' => 'My Tasks',
     'task_board' => 'Task Board',
     'all_tasks' => 'All Tasks',
-    
+
     'todo' => 'To Do',
     'in_progress' => 'In Progress',
     'review' => 'Review',
     'done' => 'Done',
     'cancelled' => 'Cancelled',
-    
+
     'low' => 'Low',
     'medium' => 'Medium',
     'high' => 'High',
     'urgent' => 'Urgent',
     'priority' => 'Priority',
-    
+
     'frontend' => 'Frontend',
     'backend' => 'Backend',
     'design' => 'Design',
@@ -27,7 +27,7 @@ return [
     'devops' => 'DevOps',
     'documentation' => 'Documentation',
     'category' => 'Category',
-    
+
     'task_details' => 'Task Details',
     'description' => 'Description',
     'assigned_to' => 'Assigned To',
@@ -41,7 +41,7 @@ return [
     'created_at' => 'Created At',
     'started_at' => 'Started At',
     'completed_at' => 'Completed At',
-    
+
     'update_status' => 'Update Status',
     'add_comment' => 'Add Comment',
     'add_attachment' => 'Add Attachment',
@@ -54,28 +54,28 @@ return [
     'pause_timer' => 'Pause Timer',
     'resume_timer' => 'Resume Timer',
     'stop_timer' => 'Stop Timer',
-    
+
     'comments' => 'Comments',
     'no_comments' => 'No comments yet',
     'write_comment' => 'Write a comment...',
     'comment_placeholder' => 'Share an update or ask a question...',
-    
+
     'attachments' => 'Attachments',
     'no_attachments' => 'No attachments',
     'upload_file' => 'Upload File',
     'download' => 'Download',
-    
+
     'total_tasks' => 'Total Tasks',
     'pending_tasks' => 'Pending Tasks',
     'completed_tasks' => 'Completed Tasks',
     'overdue_tasks' => 'Overdue Tasks',
     'completion_rate' => 'Completion Rate',
-    
+
     'filter_by_status' => 'Filter by Status',
     'filter_by_priority' => 'Filter by Priority',
     'search_tasks' => 'Search tasks...',
     'all' => 'All',
-    
+
     'task_updated_successfully' => 'Task updated successfully',
     'task_created_successfully' => 'Task created successfully',
     'comment_added_successfully' => 'Comment added successfully',
@@ -85,11 +85,12 @@ return [
     'no_tasks_in_status' => 'No tasks in this status',
     'timer_started' => 'Timer started',
     'timer_paused' => 'Timer paused',
+    'timer_auto_paused' => 'Timer paused automatically',
     'timer_stopped' => 'Timer stopped',
     'task_started_successfully' => 'Task started successfully',
     'invalid_estimation' => 'Please enter a valid estimation',
     'estimation_updated' => 'Estimation updated successfully',
-    
+
     'hours' => 'hours',
     'days_left' => 'days left',
     'overdue' => 'Overdue',
@@ -117,13 +118,13 @@ return [
     'quick_stats' => 'Quick Stats',
     'avg_completion_time' => 'Avg. Completion Time',
     'tasks_this_week' => 'Tasks This Week',
-    
+
     'update' => 'Update',
     'cancel' => 'Cancel',
     'save' => 'Save',
     'close' => 'Close',
     'confirm' => 'Confirm',
-    
+
     // Additional keys
     'task_list' => 'Task List',
     'task' => 'Task',
@@ -166,7 +167,7 @@ return [
     'add_subtask' => 'Add Subtask',
     'subtask_title' => 'Subtask Title',
     'add_task' => 'Add Task',
-    
+
     // Pagination
     'showing' => 'Showing',
     'of' => 'of',

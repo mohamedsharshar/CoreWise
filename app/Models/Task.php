@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -115,7 +116,7 @@ class Task extends Model
 
         // Add current timer duration if running
         if ($this->timer_running && $this->timer_started_at) {
-            $spentSeconds += now()->diffInSeconds($this->timer_started_at);
+            $spentSeconds += abs((int) now()->diffInSeconds($this->timer_started_at));
         }
 
         return max(0, $estimatedSeconds - $spentSeconds);
@@ -241,7 +242,7 @@ class Task extends Model
             return 0;
         }
 
-        return now()->diffInSeconds($this->timer_started_at);
+        return abs((int) now()->diffInSeconds($this->timer_started_at));
     }
 
     /**
@@ -283,24 +284,48 @@ class Task extends Model
      */
     public function pauseTimer(): void
     {
+        $this->pauseTimerAt(now());
+    }
+
+    /**
+     * Pause/Stop timer at a specific timestamp.
+     */
+    public function pauseTimerAt($stoppedAt = null, ?string $note = null): void
+    {
         if (!$this->timer_running) {
             return; // Not running
         }
 
-        // Calculate duration from timer_started_at to now (always positive using abs)
+        $stoppedAt = $stoppedAt ? Carbon::parse($stoppedAt) : now();
+
+        // Calculate duration from timer_started_at to stoppedAt (always positive using abs)
         $duration = 0;
         if ($this->timer_started_at) {
-            $startTime = \Carbon\Carbon::parse($this->timer_started_at);
-            $duration = abs(intval(now()->diffInSeconds($startTime)));
+            $startTime = Carbon::parse($this->timer_started_at);
+
+            if ($stoppedAt->lt($startTime)) {
+                $stoppedAt = $startTime->copy();
+            }
+
+            $duration = abs(intval($stoppedAt->diffInSeconds($startTime)));
         }
 
         // Get active time log and close it
-        $activeLog = $this->activeTimeLog;
+        $activeLog = $this->activeTimeLog()->first();
         if ($activeLog) {
-            $activeLog->update([
-                'ended_at' => now(),
+            $updates = [
+                'ended_at' => $stoppedAt,
                 'duration_seconds' => $duration,
-            ]);
+            ];
+
+            if ($note !== null && trim($note) !== '') {
+                $existingNote = trim((string) $activeLog->note);
+                $updates['note'] = $existingNote !== ''
+                    ? $existingNote . ' | ' . trim($note)
+                    : trim($note);
+            }
+
+            $activeLog->update($updates);
         }
 
         // Calculate new total (always positive)
@@ -334,13 +359,22 @@ class Task extends Model
         // Stop if time exceeded
         $estimatedSeconds = ($this->estimated_hours ?? 0) * 3600;
         $currentSpent = ($this->total_time_seconds ?? 0);
-        
+
         if ($this->timer_started_at) {
-            $currentSpent += now()->diffInSeconds($this->timer_started_at);
+            $currentSpent += abs((int) now()->diffInSeconds($this->timer_started_at));
         }
 
         if ($estimatedSeconds > 0 && $currentSpent >= $estimatedSeconds) {
-            $this->pauseTimer();
+            $stoppedAt = now();
+
+            // Cap recorded duration exactly at the estimated limit when possible.
+            if ($this->timer_started_at) {
+                $alreadyRecorded = max(0, intval($this->total_time_seconds ?? 0));
+                $secondsUntilCap = max(0, $estimatedSeconds - $alreadyRecorded);
+                $stoppedAt = Carbon::parse($this->timer_started_at)->copy()->addSeconds($secondsUntilCap);
+            }
+
+            $this->pauseTimerAt($stoppedAt, 'Auto-stopped when estimated time was reached.');
             return true;
         }
 

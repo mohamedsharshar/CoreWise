@@ -1133,16 +1133,9 @@
                     phone: '<?php echo e($applicant->phone); ?>',
                     position: '<?php echo e($applicant->position); ?>',
                     cover_letter: `<?php echo e($applicant->cover_letter); ?>`,
-                    company_id: {
-                        {
-                            $applicant - > company_id
-                        }
-                    },
-                    applicant_id: {
-                        {
-                            $applicant - > id
-                        }
-                    }
+                    company_id: <?php echo e($applicant->company_id); ?>,
+                    applicant_id: <?php echo e($applicant->id); ?>
+
                 };
 
                 try {
@@ -1238,5 +1231,5 @@
             }
 </script>
 <?php $__env->stopPush(); ?>
-<?php $__env->stopSection(); ?>
+
 <?php echo $__env->make('layouts.dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\hr\ats\show.blade.php ENDPATH**/ ?>

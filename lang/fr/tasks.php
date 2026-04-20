@@ -79,6 +79,7 @@ return array (
   'no_tasks_in_status' => 'Aucune tâche dans ce statut',
   'timer_started' => 'Chronomètre démarré',
   'timer_paused' => 'Chronomètre en pause',
+  'timer_auto_paused' => 'Le minuteur a été mis en pause automatiquement',
   'timer_stopped' => 'Chronomètre arrêté',
   'task_started_successfully' => 'Tâche commencée avec succès',
   'invalid_estimation' => 'Veuillez entrer une estimation valide',

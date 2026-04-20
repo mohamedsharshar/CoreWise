@@ -278,13 +278,13 @@ class TaskManager extends Component
 
             if ($wasStopped) {
                 $this->selectedTask->refresh();
-                session()->flash('info', 'تم إيقاف المؤقت تلقائياً');
+                session()->flash('info', __('tasks.timer_auto_paused'));
             }
 
             $this->timerRunning = $this->selectedTask->timer_running;
             $this->timerSeconds = intval($this->selectedTask->total_time_seconds);
             if ($this->timerRunning && $this->selectedTask->timer_started_at) {
-                $this->timerSeconds += intval(now()->diffInSeconds($this->selectedTask->timer_started_at));
+                $this->timerSeconds += abs((int) now()->diffInSeconds($this->selectedTask->timer_started_at));
             }
         }
     }

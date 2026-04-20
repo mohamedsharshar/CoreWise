@@ -1125,16 +1125,8 @@
                     phone: '{{ $applicant->phone }}',
                     position: '{{ $applicant->position }}',
                     cover_letter: `{{ $applicant->cover_letter }}`,
-                    company_id: {
-                        {
-                            $applicant - > company_id
-                        }
-                    },
-                    applicant_id: {
-                        {
-                            $applicant - > id
-                        }
-                    }
+                    company_id: {{ $applicant->company_id }},
+                    applicant_id: {{ $applicant->id }}
                 };
 
                 try {
@@ -1230,4 +1222,3 @@
             }
 </script>
 @endpush
-@endsection

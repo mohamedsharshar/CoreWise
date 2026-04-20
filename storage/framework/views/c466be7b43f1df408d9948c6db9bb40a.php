@@ -200,20 +200,38 @@
             box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
         }
 
-        /* Custom Scrollbar */
+        /* Sidebar Scrollbar */
+        .sidebar-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(11, 125, 136, 0.55) transparent;
+            scrollbar-gutter: stable;
+            overscroll-behavior: contain;
+        }
+
         .sidebar-scroll::-webkit-scrollbar {
-            width: 6px;
+            width: 10px;
         }
+
         .sidebar-scroll::-webkit-scrollbar-track {
-            background: #e5e7eb;
-            border-radius: 10px;
+            background: transparent;
+            border-radius: 999px;
+            margin-block: 4px;
         }
+
         .sidebar-scroll::-webkit-scrollbar-thumb {
-            background: linear-gradient(135deg, #00838f 0%, #006064 100%);
-            border-radius: 10px;
+            min-height: 42px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.82);
+            background: linear-gradient(180deg, rgba(11, 125, 136, 0.9) 0%, rgba(15, 23, 42, 0.45) 100%);
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
         }
+
         .sidebar-scroll::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(135deg, #006064 0%, #004d40 100%);
+            background: linear-gradient(180deg, rgba(9, 105, 114, 0.95) 0%, rgba(15, 23, 42, 0.62) 100%);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-corner {
+            background: transparent;
         }
 
         @media (max-width: 1023px) {
@@ -291,16 +309,16 @@
 
             
             <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-admin-dashboard')): ?>
-                <a href="<?php echo e(route('dashboard.admin')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.admin') || request()->routeIs('admin.*') ? 'active' : ''); ?>" title="ظ„ظˆط­ط© طھط­ظƒظ… ط§ظ„ظ…ط¯ظٹط±">
+                <a href="<?php echo e(route('dashboard.admin')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.admin') || request()->routeIs('admin.*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.admin_dashboard')); ?>">
                     <i class="fa-solid fa-shield-halved text-lg"></i>
-                    <span>ظ„ظˆط­ط© طھط­ظƒظ… ط§ظ„ظ…ط¯ظٹط±</span>
+                    <span><?php echo e(__('dashboard.admin_dashboard')); ?></span>
                 </a>
             <?php endif; ?>
 
             <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-hr-dashboard')): ?>
-                <a href="<?php echo e(route('dashboard.hr')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.hr') || (request()->routeIs('dashboard') && !request()->routeIs('dashboard.admin')) ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.dashboard')); ?>">
+                <a href="<?php echo e(route('dashboard.hr')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.hr') || (request()->routeIs('dashboard') && !request()->routeIs('dashboard.admin')) ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.hr_dashboard')); ?>">
                     <i class="fa-solid fa-table-columns text-lg"></i>
-                    <span><?php echo e(__('dashboard.nav.dashboard')); ?></span>
+                    <span><?php echo e(__('dashboard.hr_dashboard')); ?></span>
                 </a>
             <?php else: ?>
                 <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->denies('access-admin-dashboard')): ?>
@@ -318,9 +336,9 @@
 
             
             <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-admin-dashboard')): ?>
-            <a href="<?php echo e(route('admin.attendance.management')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('admin.attendance.*') ? 'active' : ''); ?>" title="ط¥ط¯ط§ط±ط© ط­ط¶ظˆط± ط§ظ„ظ…ظˆط¸ظپظٹظ†">
+            <a href="<?php echo e(route('admin.attendance.management')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('admin.attendance.*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.attendance_management')); ?>">
                 <i class="fa-solid fa-clipboard-user text-lg"></i>
-                <span>ط¥ط¯ط§ط±ط© ط­ط¶ظˆط± ط§ظ„ظ…ظˆط¸ظپظٹظ†</span>
+                <span><?php echo e(__('dashboard.nav.attendance_management')); ?></span>
             </a>
             <?php endif; ?>
 
@@ -339,9 +357,9 @@
 
             
             <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('manage-candidates')): ?>
-            <a href="<?php echo e(route('hr.ats.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('hr.ats.*') ? 'active' : ''); ?>" title="ظ†ط¸ط§ظ… طھطھط¨ط¹ ط§ظ„ظ…طھظ‚ط¯ظ…ظٹظ†">
+            <a href="<?php echo e(route('hr.ats.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('hr.ats.*') ? 'active' : ''); ?>" title="<?php echo e(__('ats.sidebar_label')); ?>">
                 <i class="fa-solid fa-user-check text-lg"></i>
-                <span>ظ†ط¸ط§ظ… طھطھط¨ط¹ ط§ظ„ظ…طھظ‚ط¯ظ…ظٹظ† (ATS)</span>
+                <span><?php echo e(__('ats.sidebar_label')); ?></span>
             </a>
             <?php endif; ?>
 
@@ -383,9 +401,9 @@
 
             
             <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-admin-dashboard')): ?>
-            <a href="<?php echo e(route('admin.payroll.transactions')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('admin.payroll.*') ? 'active' : ''); ?>" title="ط¥ط¯ط§ط±ط© ط§ظ„ط±ظˆط§طھط¨">
+            <a href="<?php echo e(route('admin.payroll.transactions')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('admin.payroll.*') ? 'active' : ''); ?>" title="<?php echo e(__('payroll.payroll_management')); ?>">
                 <i class="fa-solid fa-money-check-dollar text-lg"></i>
-                <span>ط¥ط¯ط§ط±ط© ط§ظ„ط±ظˆط§طھط¨</span>
+                <span><?php echo e(__('payroll.payroll_management')); ?></span>
             </a>
             <?php endif; ?>
 
