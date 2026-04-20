@@ -170,6 +170,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 // Payroll Runs
                 Route::get('/runs', [\App\Http\Controllers\PayrollController::class, 'runs'])->name('runs');
                 Route::get('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'showRun'])->name('runs.show');
+                Route::get('/runs/{id}/accounting-sheet', [\App\Http\Controllers\PayrollController::class, 'exportAccountingSheet'])->name('runs.accounting-sheet');
                 Route::post('/runs/{id}/approve', [\App\Http\Controllers\PayrollController::class, 'approveRun'])->name('runs.approve');
                 Route::post('/runs/{id}/send', [\App\Http\Controllers\PayrollController::class, 'sendPayslips'])->name('runs.send');
                 Route::delete('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteRun'])->name('runs.delete');

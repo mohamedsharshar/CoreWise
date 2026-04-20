@@ -82,7 +82,7 @@
                         <i class="fa-solid fa-filter"></i>
                         {{ __('payroll.filter') }}
                     </button>
-                    <button type="button" onclick="window.location.href='{{ route('hr.payroll.overtime') }}'" class="payroll-filter-btn payroll-filter-btn-reset">
+                    <button type="button" onclick="window.location.href='{{ route('admin.payroll.overtime') }}'" class="payroll-filter-btn payroll-filter-btn-reset">
                         <i class="fa-solid fa-rotate-right"></i>
                         {{ __('payroll.cancel') }}
                     </button>
@@ -116,7 +116,7 @@
                                 <button onclick="openEditModal({{ $overtime->id }}, {{ json_encode($overtime) }})" class="payroll-action-btn payroll-action-edit" title="{{ __('payroll.edit') }}">
                                     <i class="fa-regular fa-pen-to-square"></i>
                                 </button>
-                                <form action="{{ route('hr.payroll.overtime.delete', $overtime->id) }}" method="POST" class="inline" onsubmit="return confirm('{{ __('payroll.delete') }}?')">
+                                <form action="{{ route('admin.payroll.overtime.delete', $overtime->id) }}" method="POST" class="inline" onsubmit="return confirm('{{ __('payroll.delete') }}?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="payroll-action-btn payroll-action-delete" title="{{ __('payroll.delete') }}">
@@ -1060,7 +1060,7 @@
 <script>
     function openAddModal() {
         document.getElementById('modalTitle').textContent = '{{ __('payroll.add_overtime') }}';
-        document.getElementById('overtimeForm').action = '{{ route('hr.payroll.overtime.store') }}';
+        document.getElementById('overtimeForm').action = '{{ route('admin.payroll.overtime.store') }}';
         document.getElementById('formMethod').value = 'POST';
         document.getElementById('overtimeForm').reset();
         document.getElementById('overtimeModal').classList.remove('hidden');

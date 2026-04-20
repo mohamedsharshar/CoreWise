@@ -18,7 +18,7 @@
     </div>
 
     {{-- Back Button --}}
-    <a href="{{ route('hr.payroll.runs') }}" class="payroll-back-btn">
+    <a href="{{ route('admin.payroll.runs') }}" class="payroll-back-btn">
         <i class="fa-solid fa-arrow-right"></i>
         {{ __('payroll.payroll_runs') }}
     </a>
@@ -36,7 +36,7 @@
                     </span>
                     <span class="payroll-meta-item">
                         <i class="fa-solid fa-calendar"></i>
-                        {{ \Carbon\Carbon::parse($run->start_date)->format('Y-m-d') }} - 
+                        {{ \Carbon\Carbon::parse($run->start_date)->format('Y-m-d') }} -
                         {{ \Carbon\Carbon::parse($run->end_date)->format('Y-m-d') }}
                     </span>
                     <span class="payroll-meta-item">
@@ -46,8 +46,12 @@
                 </div>
             </div>
             <div class="payroll-run-actions">
+                <a href="{{ route('admin.payroll.runs.accounting-sheet', $run->id) }}" class="payroll-action-btn-large payroll-btn-send">
+                    <i class="fa-solid fa-file-csv"></i>
+                    {{ __('payroll.export_accounting_sheet') }}
+                </a>
                 @if($run->status === 'draft')
-                <form action="{{ route('hr.payroll.runs.approve', $run->id) }}" method="POST" class="inline">
+                <form action="{{ route('admin.payroll.runs.approve', $run->id) }}" method="POST" class="inline">
                     @csrf
                     <button type="submit" class="payroll-action-btn-large payroll-btn-approve">
                         <i class="fa-solid fa-check"></i>
@@ -55,9 +59,9 @@
                     </button>
                 </form>
                 @endif
-                
+
                 @if($run->status === 'approved')
-                <form action="{{ route('hr.payroll.runs.send', $run->id) }}" method="POST" class="inline">
+                <form action="{{ route('admin.payroll.runs.send', $run->id) }}" method="POST" class="inline">
                     @csrf
                     <button type="submit" class="payroll-action-btn-large payroll-btn-send">
                         <i class="fa-solid fa-paper-plane"></i>
@@ -112,6 +116,68 @@
         </div>
     </div>
 
+    {{-- Accounting Sheet Summary --}}
+    @php
+        $entryRows = $accountingSummary['accounting_entries'] ?? [];
+        $summaryTotals = $accountingSummary['totals'] ?? ['debit' => 0, 'credit' => 0, 'is_balanced' => false];
+        $summaryComponents = $accountingSummary['components'] ?? [];
+    @endphp
+    <div class="payroll-table-card">
+        <div class="payroll-table-header">
+            <h3 class="payroll-table-title">{{ __('payroll.accounting_sheet') }}</h3>
+        </div>
+        <div class="payroll-table-wrapper">
+            <table class="payroll-table">
+                <thead>
+                    <tr>
+                        <th>{{ __('payroll.amount') }}</th>
+                        <th>{{ __('payroll.entry_type') }}</th>
+                        <th class="text-right">{{ __('payroll.account_name') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($entryRows as $entry)
+                    <tr>
+                        <td class="text-center" dir="ltr">{{ number_format($entry['amount'] ?? 0, 2) }}</td>
+                        <td class="text-center">
+                            <span class="payroll-status-badge {{ ($entry['type'] ?? '') === 'debit' ? 'payroll-status-approved' : 'payroll-status-draft' }}">
+                                {{ __('payroll.' . ($entry['type'] ?? 'entry')) }}
+                            </span>
+                        </td>
+                        <td class="text-right">{{ $entry['account'] ?? '-' }}</td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="3" class="payroll-empty-state">{{ __('payroll.no_accounting_entries') }}</td>
+                    </tr>
+                    @endforelse
+                    <tr>
+                        <td class="text-center" dir="ltr"><strong>{{ number_format($summaryTotals['debit'] ?? 0, 2) }}</strong></td>
+                        <td class="text-center"><strong>{{ __('payroll.debit_total') }}</strong></td>
+                        <td class="text-right">-</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center" dir="ltr"><strong>{{ number_format($summaryTotals['credit'] ?? 0, 2) }}</strong></td>
+                        <td class="text-center"><strong>{{ __('payroll.credit_total') }}</strong></td>
+                        <td class="text-right">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="payroll-table-header" style="border-top: 1px solid #e8ecef; border-bottom: 0;">
+            <h3 class="payroll-table-title" style="font-size: 1rem;">
+                {{ __('payroll.accounting_balance_status') }}:
+                <span style="color: {{ ($summaryTotals['is_balanced'] ?? false) ? '#16a34a' : '#dc2626' }};">
+                    {{ ($summaryTotals['is_balanced'] ?? false) ? __('payroll.balanced') : __('payroll.unbalanced') }}
+                </span>
+            </h3>
+            <p style="margin-top: 0.5rem; color: #64748b; font-size: 0.85rem;">
+                {{ __('payroll.total_bonuses') }}: {{ number_format($summaryComponents['bonuses'] ?? 0, 2) }} |
+                {{ __('payroll.total_penalties') }}: {{ number_format($summaryComponents['penalties'] ?? 0, 2) }}
+            </p>
+        </div>
+    </div>
+
     {{-- Payslips Table --}}
     <div class="payroll-table-card">
         <div class="payroll-table-header">
@@ -124,6 +190,8 @@
                         <th>{{ __('payroll.view') }}</th>
                         <th>{{ __('payroll.net_salary') }}</th>
                         <th>{{ __('payroll.deductions') }}</th>
+                        <th>{{ __('payroll.total_penalties') }}</th>
+                        <th>{{ __('payroll.total_bonuses') }}</th>
                         <th>{{ __('payroll.allowances') }}</th>
                         <th>{{ __('payroll.basic_salary') }}</th>
                         <th>{{ __('payroll.overtime_hours') }}</th>
@@ -134,8 +202,8 @@
                     @foreach($run->payslips as $payslip)
                     <tr>
                         <td class="text-center">
-                            <a href="{{ route('payroll.payslip', $payslip->id) }}" 
-                                class="payroll-action-btn payroll-action-view" 
+                            <a href="{{ route('payroll.payslip', $payslip->id) }}"
+                                class="payroll-action-btn payroll-action-view"
                                 title="{{ __('payroll.view_payslip') }}">
                                 <i class="fa-regular fa-eye"></i>
                             </a>
@@ -148,6 +216,16 @@
                         <td class="text-center">
                             <span class="payroll-amount payroll-amount-deduction" dir="ltr">
                                 {{ number_format($payslip->total_deductions + $payslip->income_tax + $payslip->social_insurance, 2) }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="payroll-amount payroll-amount-deduction" dir="ltr">
+                                {{ number_format($payslip->total_penalties ?? 0, 2) }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="payroll-amount payroll-amount-income" dir="ltr">
+                                {{ number_format($payslip->total_bonuses ?? 0, 2) }}
                             </span>
                         </td>
                         <td class="text-center">
@@ -625,10 +703,10 @@
     function showToast(message, type = 'success') {
         const toast = document.getElementById('toast');
         const toastMessage = document.getElementById('toast-message');
-        
+
         toast.className = `toast-notification ${type}`;
         toastMessage.textContent = message;
-        
+
         setTimeout(() => toast.classList.remove('hidden'), 100);
         setTimeout(() => toast.classList.add('hidden'), 5000);
     }

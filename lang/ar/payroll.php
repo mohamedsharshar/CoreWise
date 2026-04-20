@@ -10,7 +10,7 @@ return [
     'calculate_payroll' => 'حساب الرواتب',
     'payroll_runs' => 'دورات الرواتب',
     'payslip' => 'كشف الراتب',
-    
+
     // Employee Salaries
     'manage_salaries' => 'إدارة رواتب الموظفين',
     'add_salary' => 'إضافة راتب',
@@ -29,14 +29,17 @@ return [
     'bank_account' => 'رقم الحساب',
     'iban' => 'رقم الآيبان',
     'search_employee' => 'ابحث عن موظف',
-    
+
     // Financial Transactions
     'manage_transactions' => 'إدارة المعاملات المالية',
     'add_transaction' => 'إضافة معاملة',
     'edit_transaction' => 'تعديل معاملة',
     'transaction_type' => 'النوع',
     'income' => 'دخل',
+    'allowance' => 'بدل',
+    'bonus' => 'مكافأة',
     'deduction' => 'خصم',
+    'penalty' => 'جزاء',
     'category' => 'الفئة',
     'amount' => 'المبلغ',
     'description' => 'الوصف',
@@ -54,7 +57,7 @@ return [
     'approved' => 'معتمد',
     'rejected' => 'مرفوض',
     'reference_number' => 'رقم المرجع',
-    
+
     // Overtime
     'manage_overtime' => 'إدارة الوقت الإضافي',
     'add_overtime' => 'إضافة وقت إضافي',
@@ -68,7 +71,7 @@ return [
     'hourly_rate' => 'سعر الساعة',
     'total_amount' => 'المبلغ الإجمالي',
     'select_employees' => 'اختر الموظفين',
-    
+
     // Calculate Payroll
     'calculate' => 'حساب',
     'select_period' => 'اختر الفترة',
@@ -82,7 +85,7 @@ return [
     'pending_transactions_warning' => 'يوجد :count معاملة معلقة',
     'move_pending_to_next_month' => 'نقل المعاملات المعلقة للشهر القادم',
     'start_calculation' => 'بدء الحساب',
-    
+
     // Payroll Runs
     'run_details' => 'تفاصيل دورة الرواتب',
     'start_date' => 'تاريخ البداية',
@@ -101,7 +104,20 @@ return [
     'delete_run' => 'حذف الدورة',
     'approved_by' => 'معتمد من',
     'approved_at' => 'تاريخ الاعتماد',
-    
+    'accounting_sheet' => 'مسير الرواتب المحاسبي',
+    'export_accounting_sheet' => 'تصدير مسير الرواتب',
+    'account_name' => 'اسم الحساب',
+    'entry_type' => 'نوع القيد',
+    'entry' => 'قيد',
+    'debit' => 'مدين',
+    'credit' => 'دائن',
+    'debit_total' => 'إجمالي المدين',
+    'credit_total' => 'إجمالي الدائن',
+    'accounting_balance_status' => 'حالة اتزان القيد',
+    'balanced' => 'متزن',
+    'unbalanced' => 'غير متزن',
+    'no_accounting_entries' => 'لا توجد قيود محاسبية متاحة',
+
     // Payslip
     'payslip_number' => 'رقم كشف الراتب',
     'employee_name' => 'اسم الموظف',
@@ -118,6 +134,8 @@ return [
     'late_days' => 'أيام التأخير',
     'overtime_hours' => 'ساعات الوقت الإضافي',
     'overtime_amount' => 'مبلغ الوقت الإضافي',
+    'total_bonuses' => 'إجمالي المكافآت',
+    'total_penalties' => 'إجمالي الجزاءات',
     'late_deduction' => 'خصم التأخير',
     'absent_deduction' => 'خصم الغياب',
     'allowances_breakdown' => 'تفاصيل البدلات',
@@ -135,7 +153,7 @@ return [
     'viewed' => 'تم المشاهدة',
     'sent_at' => 'تاريخ الإرسال',
     'viewed_at' => 'تاريخ المشاهدة',
-    
+
     // Employee Payroll Page
     'current_salary' => 'الراتب الحالي',
     'salary_history' => 'سجل الرواتب',
@@ -144,7 +162,7 @@ return [
     'salary_breakdown' => 'تفاصيل الراتب',
     'earnings' => 'الدخل',
     'taxes_and_deductions' => 'الضرائب والخصومات',
-    
+
     // Actions
     'save' => 'حفظ',
     'cancel' => 'إلغاء',
@@ -157,7 +175,7 @@ return [
     'search' => 'بحث',
     'select_employee' => 'اختر موظف',
     'select_month' => 'اختر الشهر',
-    
+
     // Messages
     'transaction_created' => 'تم إنشاء المعاملة بنجاح',
     'transaction_updated' => 'تم تحديث المعاملة بنجاح',
@@ -174,20 +192,20 @@ return [
     'cannot_edit_processed' => 'لا يمكن تعديل سجل معالج',
     'cannot_delete_approved' => 'لا يمكن حذف دورة رواتب معتمدة',
     'must_approve_first' => 'يجب اعتماد دورة الرواتب أولاً',
-    
+
     // Pagination
     'showing' => 'عرض',
     'to' => 'إلى',
     'of' => 'من',
     'results' => 'نتيجة',
     'per_page' => 'لكل صفحة',
-    
+
     // Empty States
     'no_transactions' => 'لا توجد معاملات',
     'no_overtime' => 'لا توجد سجلات وقت إضافي',
     'no_runs' => 'لا توجد دورات رواتب',
     'no_employees' => 'لا يوجد موظفون',
-    
+
     // Transaction Categories (الفئات)
     'Bonus' => 'مكافأة',
     'Commission' => 'عمولة',

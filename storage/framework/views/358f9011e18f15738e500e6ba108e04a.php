@@ -394,7 +394,7 @@
             <?php endif; ?>
 
             
-            <a href="<?php echo e(route('payroll.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('payroll.*') && !request()->routeIs('hr.payroll.*') ? 'active' : ''); ?>" title="<?php echo e(__('payroll.my_salary')); ?>">
+            <a href="<?php echo e(route('payroll.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('payroll.*') && !request()->routeIs('admin.payroll.*') ? 'active' : ''); ?>" title="<?php echo e(__('payroll.my_salary')); ?>">
                 <i class="fa-solid fa-money-bill-wave text-lg"></i>
                 <span><?php echo e(__('payroll.my_salary')); ?></span>
             </a>

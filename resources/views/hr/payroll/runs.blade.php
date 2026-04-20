@@ -75,14 +75,14 @@
                     <tr>
                         <td class="text-center">
                             <div class="payroll-table-actions">
-                                <a href="{{ route('hr.payroll.runs.show', $run->id) }}" 
+                                <a href="{{ route('admin.payroll.runs.show', $run->id) }}" 
                                     class="payroll-action-btn payroll-action-view" 
                                     title="{{ __('payroll.view') }}">
                                     <i class="fa-regular fa-eye"></i>
                                 </a>
                                 @if($run->status === 'draft')
                                 <form id="delete-form-{{ $run->id }}" 
-                                    action="{{ route('hr.payroll.runs.delete', $run->id) }}" 
+                                    action="{{ route('admin.payroll.runs.delete', $run->id) }}" 
                                     method="POST" class="inline">
                                     @csrf
                                     @method('DELETE')
@@ -138,7 +138,7 @@
             <p class="payroll-empty-text">
                 {{ __('payroll.calculate_payroll') }}
             </p>
-            <a href="{{ route('hr.payroll.calculate') }}" class="payroll-empty-btn">
+            <a href="{{ route('admin.payroll.calculate') }}" class="payroll-empty-btn">
                 <i class="fa-solid fa-calculator"></i>
                 {{ __('payroll.calculate') }}
             </a>

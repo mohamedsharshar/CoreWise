@@ -1,28 +1,28 @@
 {{-- Payroll Navigation Tabs - Shared across all payroll pages --}}
 <div class="payroll-tabs-wrapper">
     <div class="payroll-tabs-container">
-        <a href="{{ route('hr.payroll.salaries') }}" 
-           class="payroll-tab {{ request()->routeIs('hr.payroll.salaries') ? 'active' : '' }}">
+        <a href="{{ route('admin.payroll.salaries') }}" 
+           class="payroll-tab {{ request()->routeIs('admin.payroll.salaries') ? 'active' : '' }}">
             <i class="fa-solid fa-wallet"></i>
             <span>{{ __('payroll.employee_salaries') }}</span>
         </a>
-        <a href="{{ route('hr.payroll.transactions') }}" 
-           class="payroll-tab {{ request()->routeIs('hr.payroll.transactions') ? 'active' : '' }}">
+        <a href="{{ route('admin.payroll.transactions') }}" 
+           class="payroll-tab {{ request()->routeIs('admin.payroll.transactions') ? 'active' : '' }}">
             <i class="fa-solid fa-money-bill-transfer"></i>
             <span>{{ __('payroll.financial_transactions') }}</span>
         </a>
-        <a href="{{ route('hr.payroll.overtime') }}" 
-           class="payroll-tab {{ request()->routeIs('hr.payroll.overtime') ? 'active' : '' }}">
+        <a href="{{ route('admin.payroll.overtime') }}" 
+           class="payroll-tab {{ request()->routeIs('admin.payroll.overtime') ? 'active' : '' }}">
             <i class="fa-regular fa-clock"></i>
             <span>{{ __('payroll.overtime_management') }}</span>
         </a>
-        <a href="{{ route('hr.payroll.calculate') }}" 
-           class="payroll-tab {{ request()->routeIs('hr.payroll.calculate') ? 'active' : '' }}">
+        <a href="{{ route('admin.payroll.calculate') }}" 
+           class="payroll-tab {{ request()->routeIs('admin.payroll.calculate') ? 'active' : '' }}">
             <i class="fa-solid fa-calculator"></i>
             <span>{{ __('payroll.calculate_payroll') }}</span>
         </a>
-        <a href="{{ route('hr.payroll.runs') }}" 
-           class="payroll-tab {{ request()->routeIs('hr.payroll.runs*') ? 'active' : '' }}">
+        <a href="{{ route('admin.payroll.runs') }}" 
+           class="payroll-tab {{ request()->routeIs('admin.payroll.runs*') ? 'active' : '' }}">
             <i class="fa-solid fa-list-ul"></i>
             <span>{{ __('payroll.payroll_runs') }}</span>
         </a>

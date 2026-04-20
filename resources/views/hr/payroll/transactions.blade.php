@@ -55,7 +55,10 @@
                         <select name="type" class="payroll-filter-select">
                             <option value="">{{ __('payroll.all_employees') }}</option>
                             <option value="income" {{ request('type') == 'income' ? 'selected' : '' }}>{{ __('payroll.income') }}</option>
+                            <option value="allowance" {{ request('type') == 'allowance' ? 'selected' : '' }}>{{ __('payroll.allowance') }}</option>
+                            <option value="bonus" {{ request('type') == 'bonus' ? 'selected' : '' }}>{{ __('payroll.bonus') }}</option>
                             <option value="deduction" {{ request('type') == 'deduction' ? 'selected' : '' }}>{{ __('payroll.deduction') }}</option>
+                            <option value="penalty" {{ request('type') == 'penalty' ? 'selected' : '' }}>{{ __('payroll.penalty') }}</option>
                         </select>
                     </div>
                 </div>
@@ -81,7 +84,7 @@
                         <i class="fa-solid fa-filter"></i>
                         {{ __('payroll.filter') }}
                     </button>
-                    <button type="button" onclick="window.location.href='{{ route('hr.payroll.transactions') }}'" class="payroll-filter-btn payroll-filter-btn-reset">
+                    <button type="button" onclick="window.location.href='{{ route('admin.payroll.transactions') }}'" class="payroll-filter-btn payroll-filter-btn-reset">
                         <i class="fa-solid fa-rotate-right"></i>
                         {{ __('payroll.cancel') }}
                     </button>
@@ -107,6 +110,10 @@
                 </thead>
                 <tbody>
                     @forelse($transactions as $transaction)
+                    @php
+                        $positiveTypes = ['income', 'allowance', 'bonus'];
+                        $isPositiveType = in_array($transaction->type, $positiveTypes, true);
+                    @endphp
                     <tr>
                         <td class="text-center">
                             @if(!$transaction->payroll_run_id)
@@ -114,7 +121,7 @@
                                 <button onclick="openEditModal({{ $transaction->id }}, {{ json_encode($transaction) }})" class="payroll-action-btn payroll-action-edit" title="{{ __('payroll.edit') }}">
                                     <i class="fa-regular fa-pen-to-square"></i>
                                 </button>
-                                <form action="{{ route('hr.payroll.transactions.delete', $transaction->id) }}" method="POST" class="inline" onsubmit="return confirm('{{ __('payroll.delete') }}?')">
+                                <form action="{{ route('admin.payroll.transactions.delete', $transaction->id) }}" method="POST" class="inline" onsubmit="return confirm('{{ __('payroll.delete') }}?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="payroll-action-btn payroll-action-delete" title="{{ __('payroll.delete') }}">
@@ -137,16 +144,16 @@
                             <span class="payroll-date">{{ $transaction->effective_date ? $transaction->effective_date->format('M Y d') : '-' }}</span>
                         </td>
                         <td class="text-center">
-                            <span class="payroll-amount {{ $transaction->type === 'income' ? 'payroll-amount-income' : 'payroll-amount-deduction' }}" dir="ltr">
-                                {{ $transaction->type === 'income' ? '+' : '-' }}{{ number_format($transaction->amount, 2) }}
+                            <span class="payroll-amount {{ $isPositiveType ? 'payroll-amount-income' : 'payroll-amount-deduction' }}" dir="ltr">
+                                {{ $isPositiveType ? '+' : '-' }}{{ number_format($transaction->amount, 2) }}
                             </span>
                         </td>
                         <td class="text-center">
                             <span class="payroll-category">{{ __('payroll.' . $transaction->category, [], 'ar') != 'payroll.' . $transaction->category ? __('payroll.' . $transaction->category) : $transaction->category }}</span>
                         </td>
                         <td class="text-center">
-                            <span class="payroll-type-badge {{ $transaction->type === 'income' ? 'payroll-type-income' : 'payroll-type-deduction' }}">
-                                <i class="fa-solid {{ $transaction->type === 'income' ? 'fa-arrow-up' : 'fa-arrow-down' }}"></i>
+                            <span class="payroll-type-badge {{ $isPositiveType ? 'payroll-type-income' : 'payroll-type-deduction' }}">
+                                <i class="fa-solid {{ $isPositiveType ? 'fa-arrow-up' : 'fa-arrow-down' }}"></i>
                                 {{ __('payroll.' . $transaction->type) }}
                             </span>
                         </td>
@@ -250,13 +257,33 @@
                     <label class="payroll-form-label">{{ __('payroll.transaction_type') }} *</label>
                     <select name="type" id="type" required class="payroll-form-input">
                         <option value="income">{{ __('payroll.income') }}</option>
+                        <option value="allowance">{{ __('payroll.allowance') }}</option>
+                        <option value="bonus">{{ __('payroll.bonus') }}</option>
                         <option value="deduction">{{ __('payroll.deduction') }}</option>
+                        <option value="penalty">{{ __('payroll.penalty') }}</option>
                     </select>
                 </div>
 
                 <div>
                     <label class="payroll-form-label">{{ __('payroll.category') }} *</label>
-                    <input type="text" name="category" id="category" required class="payroll-form-input">
+                    <input type="text" name="category" id="category" required class="payroll-form-input" list="payrollCategoryOptions">
+                    <datalist id="payrollCategoryOptions">
+                        <option value="Bonus"></option>
+                        <option value="Commission"></option>
+                        <option value="Allowance"></option>
+                        <option value="Transportation"></option>
+                        <option value="Housing"></option>
+                        <option value="Food"></option>
+                        <option value="Medical"></option>
+                        <option value="Education"></option>
+                        <option value="Loan Deduction"></option>
+                        <option value="Penalty"></option>
+                        <option value="Late"></option>
+                        <option value="Absent"></option>
+                        <option value="Tax"></option>
+                        <option value="Insurance"></option>
+                        <option value="Other"></option>
+                    </datalist>
                 </div>
 
                 <div>
@@ -1082,7 +1109,7 @@
 <script>
     function openAddModal() {
         document.getElementById('modalTitle').textContent = '{{ __('payroll.add_transaction') }}';
-        document.getElementById('transactionForm').action = '{{ route('hr.payroll.transactions.store') }}';
+        document.getElementById('transactionForm').action = '{{ route('admin.payroll.transactions.store') }}';
         document.getElementById('formMethod').value = 'POST';
         document.getElementById('transactionForm').reset();
         document.getElementById('transactionModal').classList.remove('hidden');
@@ -1092,7 +1119,7 @@
         document.getElementById('modalTitle').textContent = '{{ __('payroll.edit_transaction') }}';
         document.getElementById('transactionForm').action = `/dashboard/hr/payroll/transactions/${id}`;
         document.getElementById('formMethod').value = 'PATCH';
-        
+
         document.getElementById('user_id').value = transaction.user_id;
         document.getElementById('type').value = transaction.type;
         document.getElementById('category').value = transaction.category;
@@ -1103,7 +1130,7 @@
         document.getElementById('is_taxable').checked = transaction.is_taxable;
         document.getElementById('is_social_insurance').checked = transaction.is_social_insurance;
         document.getElementById('is_recurring').checked = transaction.is_recurring;
-        
+
         document.getElementById('transactionModal').classList.remove('hidden');
     }
 

@@ -8,10 +8,14 @@ class PayrollRun extends Model
 {
     protected $fillable = [
         'period',
+        'branch',
+        'department',
         'start_date',
         'end_date',
         'payment_date',
         'status',
+        'include_pending_transactions',
+        'move_pending_to_next_month',
         'total_gross',
         'total_net',
         'total_tax',
@@ -19,20 +23,25 @@ class PayrollRun extends Model
         'employee_count',
         'approved_by',
         'approved_at',
+        'calculated_by',
+        'calculated_at',
         'notes',
-        'branch',
-        'department',
+        'calculation_summary',
     ];
 
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
         'payment_date' => 'date',
+        'include_pending_transactions' => 'boolean',
+        'move_pending_to_next_month' => 'boolean',
         'approved_at' => 'datetime',
+        'calculated_at' => 'datetime',
         'total_gross' => 'decimal:2',
         'total_net' => 'decimal:2',
         'total_tax' => 'decimal:2',
         'total_insurance' => 'decimal:2',
+        'calculation_summary' => 'array',
     ];
 
     public function payslips()
@@ -43,6 +52,11 @@ class PayrollRun extends Model
     public function approver()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function calculator()
+    {
+        return $this->belongsTo(User::class, 'calculated_by');
     }
 
     public function financialTransactions()
@@ -79,5 +93,69 @@ class PayrollRun extends Model
         foreach ($this->payslips as $payslip) {
             $payslip->send();
         }
+    }
+
+    public function buildAccountingSummary(): array
+    {
+        $payslips = $this->relationLoaded('payslips')
+            ? $this->payslips
+            : $this->payslips()->get();
+
+        $components = [
+            'basic_salaries' => round((float) $payslips->sum('basic_salary'), 2),
+            'allowances' => round((float) $payslips->sum('total_allowances'), 2),
+            'bonuses' => round((float) $payslips->sum('total_bonuses'), 2),
+            'penalties' => round((float) $payslips->sum('total_penalties'), 2),
+            'other_deductions' => round((float) $payslips->sum('total_deductions'), 2),
+            'tax' => round((float) $payslips->sum('income_tax'), 2),
+            'insurance' => round((float) $payslips->sum('social_insurance'), 2),
+            'net' => round((float) $payslips->sum('net_salary'), 2),
+        ];
+
+        $salaryExpense = round((float) $payslips->sum('gross_salary'), 2);
+
+        $entries = [
+            [
+                'account' => 'Salaries & Benefits Expense',
+                'type' => 'debit',
+                'amount' => $salaryExpense,
+            ],
+            [
+                'account' => 'Payroll Payable',
+                'type' => 'credit',
+                'amount' => $components['net'],
+            ],
+            [
+                'account' => 'Income Tax Payable',
+                'type' => 'credit',
+                'amount' => $components['tax'],
+            ],
+            [
+                'account' => 'Social Insurance Payable',
+                'type' => 'credit',
+                'amount' => $components['insurance'],
+            ],
+        ];
+
+        if ($components['other_deductions'] > 0) {
+            $entries[] = [
+                'account' => 'Other Deductions Payable',
+                'type' => 'credit',
+                'amount' => $components['other_deductions'],
+            ];
+        }
+
+        $totalDebit = round((float) collect($entries)->where('type', 'debit')->sum('amount'), 2);
+        $totalCredit = round((float) collect($entries)->where('type', 'credit')->sum('amount'), 2);
+
+        return [
+            'components' => $components,
+            'accounting_entries' => $entries,
+            'totals' => [
+                'debit' => $totalDebit,
+                'credit' => $totalCredit,
+                'is_balanced' => abs($totalDebit - $totalCredit) < 0.01,
+            ],
+        ];
     }
 }

@@ -75,7 +75,7 @@
                                     <i class="fa-regular fa-pen-to-square"></i>
                                 </button>
                                 <form id="delete-form-{{ $employee->employeeSalary->id }}" 
-                                    action="{{ route('hr.payroll.salaries.delete', $employee->employeeSalary->id) }}" 
+                                    action="{{ route('admin.payroll.salaries.delete', $employee->employeeSalary->id) }}" 
                                     method="POST" class="inline">
                                     @csrf
                                     @method('DELETE')
@@ -1025,7 +1025,7 @@
 
     function openAddModal() {
         document.getElementById('modalTitle').textContent = '{{ __("payroll.add_salary") }}';
-        document.getElementById('salaryForm').action = '{{ route("hr.payroll.salaries.store") }}';
+        document.getElementById('salaryForm').action = '{{ route("admin.payroll.salaries.store") }}';
         document.getElementById('formMethod').value = 'POST';
         document.getElementById('salaryForm').reset();
         
@@ -1051,7 +1051,7 @@
     function openAddModalForEmployee(userId, userName) {
         // First open the modal with reset
         document.getElementById('modalTitle').textContent = '{{ __("payroll.add_salary") }} - ' + userName;
-        document.getElementById('salaryForm').action = '{{ route("hr.payroll.salaries.store") }}';
+        document.getElementById('salaryForm').action = '{{ route("admin.payroll.salaries.store") }}';
         document.getElementById('formMethod').value = 'POST';
         document.getElementById('salaryForm').reset();
         

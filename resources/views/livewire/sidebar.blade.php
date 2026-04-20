@@ -393,7 +393,7 @@
             @endcan
 
             {{-- Payroll - For all employees --}}
-            <a href="{{ route('payroll.index') }}" class="sidebar-item-text {{ request()->routeIs('payroll.*') && !request()->routeIs('hr.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.my_salary') }}">
+            <a href="{{ route('payroll.index') }}" class="sidebar-item-text {{ request()->routeIs('payroll.*') && !request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.my_salary') }}">
                 <i class="fa-solid fa-money-bill-wave text-lg"></i>
                 <span>{{ __('payroll.my_salary') }}</span>
             </a>

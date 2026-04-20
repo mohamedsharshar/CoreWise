@@ -9,14 +9,17 @@ return [
     'calculate_payroll' => 'Calculer la Paie',
     'payroll_runs' => 'Cycles de Paie',
     'payslip' => 'Fiche de Paie',
-    
+
     // Financial Transactions
     'manage_transactions' => 'Gérer les Transactions Financières',
     'add_transaction' => 'Ajouter une Transaction',
     'edit_transaction' => 'Modifier la Transaction',
     'transaction_type' => 'Type',
     'income' => 'Revenu',
+    'allowance' => 'Indemnité',
+    'bonus' => 'Prime',
     'deduction' => 'Déduction',
+    'penalty' => 'Pénalité',
     'category' => 'Catégorie',
     'amount' => 'Montant',
     'description' => 'Description',
@@ -34,7 +37,7 @@ return [
     'approved' => 'Approuvé',
     'rejected' => 'Rejeté',
     'reference_number' => 'Numéro de Référence',
-    
+
     // Overtime
     'manage_overtime' => 'Gérer les Heures Supplémentaires',
     'add_overtime' => 'Ajouter des Heures Supplémentaires',
@@ -48,7 +51,7 @@ return [
     'hourly_rate' => 'Taux Horaire',
     'total_amount' => 'Montant Total',
     'select_employees' => 'Sélectionner les Employés',
-    
+
     // Calculate Payroll
     'calculate' => 'Calculer',
     'select_period' => 'Sélectionner la Période',
@@ -62,7 +65,7 @@ return [
     'pending_transactions_warning' => 'Il y a :count transactions en attente',
     'move_pending_to_next_month' => 'Déplacer les transactions en attente au mois prochain',
     'start_calculation' => 'Démarrer le Calcul',
-    
+
     // Payroll Runs
     'run_details' => 'Détails du Cycle de Paie',
     'start_date' => 'Date de Début',
@@ -81,7 +84,20 @@ return [
     'delete_run' => 'Supprimer le Cycle',
     'approved_by' => 'Approuvé Par',
     'approved_at' => 'Approuvé Le',
-    
+    'accounting_sheet' => 'Bordereau Comptable de Paie',
+    'export_accounting_sheet' => 'Exporter le Bordereau Comptable',
+    'account_name' => 'Nom du Compte',
+    'entry_type' => 'Type d\'Écriture',
+    'entry' => 'Écriture',
+    'debit' => 'Débit',
+    'credit' => 'Crédit',
+    'debit_total' => 'Total Débit',
+    'credit_total' => 'Total Crédit',
+    'accounting_balance_status' => 'État d\'Équilibre Comptable',
+    'balanced' => 'Équilibré',
+    'unbalanced' => 'Déséquilibré',
+    'no_accounting_entries' => 'Aucune écriture comptable disponible',
+
     // Payslip
     'payslip_number' => 'Numéro de Fiche de Paie',
     'employee_name' => 'Nom de l\'Employé',
@@ -98,6 +114,8 @@ return [
     'late_days' => 'Jours de Retard',
     'overtime_hours' => 'Heures Supplémentaires',
     'overtime_amount' => 'Montant des Heures Supplémentaires',
+    'total_bonuses' => 'Total des Primes',
+    'total_penalties' => 'Total des Pénalités',
     'late_deduction' => 'Déduction pour Retard',
     'absent_deduction' => 'Déduction pour Absence',
     'allowances_breakdown' => 'Détail des Allocations',
@@ -114,7 +132,7 @@ return [
     'viewed' => 'Vu',
     'sent_at' => 'Envoyé Le',
     'viewed_at' => 'Vu Le',
-    
+
     // Employee Payroll Page
     'current_salary' => 'Salaire Actuel',
     'salary_history' => 'Historique des Salaires',
@@ -123,7 +141,7 @@ return [
     'salary_breakdown' => 'Détail du Salaire',
     'earnings' => 'Revenus',
     'taxes_and_deductions' => 'Impôts et Déductions',
-    
+
     // Actions
     'save' => 'Enregistrer',
     'cancel' => 'Annuler',
@@ -136,7 +154,7 @@ return [
     'search' => 'Rechercher',
     'select_employee' => 'Sélectionner un Employé',
     'select_month' => 'Sélectionner le Mois',
-    
+
     // Messages
     'transaction_created' => 'Transaction créée avec succès',
     'transaction_updated' => 'Transaction mise à jour avec succès',
@@ -151,14 +169,14 @@ return [
     'cannot_delete_processed' => 'Impossible de supprimer un enregistrement traité',
     'cannot_delete_approved' => 'Impossible de supprimer un cycle de paie approuvé',
     'must_approve_first' => 'Le cycle de paie doit d\'abord être approuvé',
-    
+
     // Pagination
     'showing' => 'Affichage',
     'to' => 'à',
     'of' => 'sur',
     'results' => 'résultats',
     'per_page' => 'Par Page',
-    
+
     // Empty States
     'no_transactions' => 'Aucune transaction trouvée',
     'no_overtime' => 'Aucun enregistrement d\'heures supplémentaires trouvé',

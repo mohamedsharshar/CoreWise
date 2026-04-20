@@ -395,8 +395,8 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
                 <i class="fa-solid fa-arrow-left arrow"></i>
             </a>
 
-            @if(Route::has('hr.payroll.transactions'))
-            <a href="{{ route('hr.payroll.transactions') }}" class="quick-action">
+            @if(Route::has('admin.payroll.transactions'))
+            <a href="{{ route('admin.payroll.transactions') }}" class="quick-action">
                 <div class="qa-icon bg-emerald-100 text-emerald-600">
                     <i class="fa-solid fa-money-bill-wave"></i>
                 </div>

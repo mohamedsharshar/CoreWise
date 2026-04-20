@@ -32,9 +32,9 @@
 
     {{-- Calculation Form --}}
     <div class="payroll-content-card">
-        <form action="{{ route('hr.payroll.calculate.process') }}" method="POST" id="calculateForm">
+        <form action="{{ route('admin.payroll.calculate.process') }}" method="POST" id="calculateForm">
             @csrf
-            
+
             <div class="payroll-form-grid">
                 {{-- Period Selection --}}
                 <div class="payroll-form-group">
@@ -42,7 +42,7 @@
                         <i class="fa-solid fa-calendar"></i>
                         {{ __('payroll.select_period') }}
                     </label>
-                    <input type="month" name="period" class="payroll-form-input" 
+                    <input type="month" name="period" class="payroll-form-input"
                         value="{{ date('Y-m') }}" required>
                 </div>
 
@@ -80,7 +80,7 @@
                 <select name="user_ids[]" class="payroll-form-input" multiple id="employeeSelect">
                     @foreach($employees as $employee)
                         <option value="{{ $employee->id }}">
-                            {{ $employee->name }} 
+                            {{ $employee->name }}
                             @if($employee->employeeSalary)
                                 ({{ number_format($employee->employeeSalary->basic_salary, 0) }})
                             @endif
@@ -98,9 +98,12 @@
                     <strong>{{ __('payroll.pending_transactions_warning', ['count' => $pendingTransactions->count()]) }}</strong>
                     <div class="payroll-pending-list">
                         @foreach($pendingTransactions->take(5) as $transaction)
+                            @php
+                                $isPositiveType = in_array($transaction->type, ['income', 'allowance', 'bonus'], true);
+                            @endphp
                             <div class="payroll-pending-item">
-                                {{ $transaction->user->name }} - 
-                                {{ $transaction->type === 'income' ? '+' : '-' }}{{ number_format($transaction->amount, 2) }}
+                                {{ $transaction->user->name }} -
+                                {{ $isPositiveType ? '+' : '-' }}{{ number_format($transaction->amount, 2) }}
                                 ({{ $transaction->category }})
                             </div>
                         @endforeach
@@ -458,10 +461,10 @@
     function showToast(message, type = 'success') {
         const toast = document.getElementById('toast');
         const toastMessage = document.getElementById('toast-message');
-        
+
         toast.className = `toast-notification ${type}`;
         toastMessage.textContent = message;
-        
+
         setTimeout(() => toast.classList.remove('hidden'), 100);
         setTimeout(() => toast.classList.add('hidden'), 5000);
     }

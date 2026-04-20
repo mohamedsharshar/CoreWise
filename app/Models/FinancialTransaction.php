@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class FinancialTransaction extends Model
 {
+    public const INCOME_TYPES = ['income', 'allowance', 'bonus'];
+    public const DEDUCTION_TYPES = ['deduction', 'penalty'];
+
     protected $fillable = [
         'user_id',
         'payroll_run_id',
@@ -64,11 +67,21 @@ class FinancialTransaction extends Model
 
     public function scopeIncome($query)
     {
-        return $query->where('type', 'income');
+        return $query->whereIn('type', self::INCOME_TYPES);
     }
 
     public function scopeDeduction($query)
     {
-        return $query->where('type', 'deduction');
+        return $query->whereIn('type', self::DEDUCTION_TYPES);
+    }
+
+    public function isIncomeType(): bool
+    {
+        return in_array($this->type, self::INCOME_TYPES, true);
+    }
+
+    public function isDeductionType(): bool
+    {
+        return in_array($this->type, self::DEDUCTION_TYPES, true);
     }
 }

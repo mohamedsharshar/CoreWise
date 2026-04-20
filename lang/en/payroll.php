@@ -9,14 +9,17 @@ return [
     'calculate_payroll' => 'Calculate Payroll',
     'payroll_runs' => 'Payroll Runs',
     'payslip' => 'Payslip',
-    
+
     // Financial Transactions
     'manage_transactions' => 'Manage Financial Transactions',
     'add_transaction' => 'Add Transaction',
     'edit_transaction' => 'Edit Transaction',
     'transaction_type' => 'Type',
     'income' => 'Income',
+    'allowance' => 'Allowance',
+    'bonus' => 'Bonus',
     'deduction' => 'Deduction',
+    'penalty' => 'Penalty',
     'category' => 'Category',
     'amount' => 'Amount',
     'description' => 'Description',
@@ -34,7 +37,7 @@ return [
     'approved' => 'Approved',
     'rejected' => 'Rejected',
     'reference_number' => 'Reference Number',
-    
+
     // Overtime
     'manage_overtime' => 'Manage Overtime',
     'add_overtime' => 'Add Overtime',
@@ -48,7 +51,7 @@ return [
     'hourly_rate' => 'Hourly Rate',
     'total_amount' => 'Total Amount',
     'select_employees' => 'Select Employees',
-    
+
     // Calculate Payroll
     'calculate' => 'Calculate',
     'select_period' => 'Select Period',
@@ -62,7 +65,7 @@ return [
     'pending_transactions_warning' => 'There are :count pending transactions',
     'move_pending_to_next_month' => 'Move pending transactions to next month',
     'start_calculation' => 'Start Calculation',
-    
+
     // Payroll Runs
     'run_details' => 'Payroll Run Details',
     'start_date' => 'Start Date',
@@ -81,7 +84,20 @@ return [
     'delete_run' => 'Delete Run',
     'approved_by' => 'Approved By',
     'approved_at' => 'Approved At',
-    
+    'accounting_sheet' => 'Payroll Accounting Sheet',
+    'export_accounting_sheet' => 'Export Accounting Sheet',
+    'account_name' => 'Account Name',
+    'entry_type' => 'Entry Type',
+    'entry' => 'Entry',
+    'debit' => 'Debit',
+    'credit' => 'Credit',
+    'debit_total' => 'Total Debit',
+    'credit_total' => 'Total Credit',
+    'accounting_balance_status' => 'Accounting Balance Status',
+    'balanced' => 'Balanced',
+    'unbalanced' => 'Unbalanced',
+    'no_accounting_entries' => 'No accounting entries available',
+
     // Payslip
     'payslip_number' => 'Payslip Number',
     'employee_name' => 'Employee Name',
@@ -98,6 +114,8 @@ return [
     'late_days' => 'Late Days',
     'overtime_hours' => 'Overtime Hours',
     'overtime_amount' => 'Overtime Amount',
+    'total_bonuses' => 'Total Bonuses',
+    'total_penalties' => 'Total Penalties',
     'late_deduction' => 'Late Deduction',
     'absent_deduction' => 'Absent Deduction',
     'allowances_breakdown' => 'Allowances Breakdown',
@@ -114,7 +132,7 @@ return [
     'viewed' => 'Viewed',
     'sent_at' => 'Sent At',
     'viewed_at' => 'Viewed At',
-    
+
     // Employee Payroll Page
     'current_salary' => 'Current Salary',
     'salary_history' => 'Salary History',
@@ -123,7 +141,7 @@ return [
     'salary_breakdown' => 'Salary Breakdown',
     'earnings' => 'Earnings',
     'taxes_and_deductions' => 'Taxes & Deductions',
-    
+
     // Actions
     'save' => 'Save',
     'cancel' => 'Cancel',
@@ -136,7 +154,7 @@ return [
     'search' => 'Search',
     'select_employee' => 'Select Employee',
     'select_month' => 'Select Month',
-    
+
     // Messages
     'transaction_created' => 'Transaction created successfully',
     'transaction_updated' => 'Transaction updated successfully',
@@ -151,14 +169,14 @@ return [
     'cannot_delete_processed' => 'Cannot delete processed record',
     'cannot_delete_approved' => 'Cannot delete approved payroll run',
     'must_approve_first' => 'Payroll run must be approved first',
-    
+
     // Pagination
     'showing' => 'Showing',
     'to' => 'to',
     'of' => 'of',
     'results' => 'results',
     'per_page' => 'Per Page',
-    
+
     // Empty States
     'no_transactions' => 'No transactions found',
     'no_overtime' => 'No overtime records found',
