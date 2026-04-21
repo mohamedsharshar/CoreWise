@@ -229,8 +229,9 @@
         <div class="stat-card">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm text-gray-500 font-semibold mb-2">إجمالي الحضور</p>
-                    <p class="number text-gray-800 num-font">{{ $stats['total'] }}</p>
+                    <p class="text-sm text-gray-500 font-semibold mb-2">الموظفون النشطون</p>
+                    <p class="number text-gray-800 num-font">{{ $stats['active_employees'] }}</p>
+                    <p class="text-xs text-gray-400 mt-2">سجلات اليوم: {{ $stats['total'] }}</p>
                 </div>
                 <div class="icon-box bg-gradient-to-br from-blue-500 to-blue-600 text-white">
                     <i class="fa-solid fa-users"></i>
@@ -273,6 +274,55 @@
                 </div>
             </div>
         </div>
+
+        <div class="stat-card">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 font-semibold mb-2">بانتظار الانصراف</p>
+                    <p class="number text-amber-600 num-font">{{ $stats['pending_checkout'] }}</p>
+                </div>
+                <div class="icon-box bg-gradient-to-br from-amber-400 to-amber-500 text-white">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 font-semibold mb-2">إضافي</p>
+                    <p class="number text-indigo-600 num-font">{{ $stats['overtime'] }}</p>
+                </div>
+                <div class="icon-box bg-gradient-to-br from-indigo-500 to-indigo-600 text-white">
+                    <i class="fa-solid fa-business-time"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 font-semibold mb-2">خروج مبكر</p>
+                    <p class="number text-pink-600 num-font">{{ $stats['early_leave'] }}</p>
+                </div>
+                <div class="icon-box bg-gradient-to-br from-pink-500 to-pink-600 text-white">
+                    <i class="fa-solid fa-person-walking-arrow-right"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 font-semibold mb-2">نسبة الحضور</p>
+                    <p class="number text-teal-600 num-font">{{ $stats['attendance_rate'] }}%</p>
+                    <p class="text-xs text-gray-400 mt-2">متوسط ساعات اليوم: {{ $stats['average_hours'] }}</p>
+                </div>
+                <div class="icon-box bg-gradient-to-br from-teal-500 to-cyan-500 text-white">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+            </div>
+        </div>
     </div>
 
     {{-- Tabs Container --}}
@@ -292,7 +342,7 @@
         <div id="dailyTab" class="tab-content active">
             {{-- Filters --}}
             <div class="filter-card">
-                <form method="GET" action="{{ route('hr.attendance.management') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <form method="GET" action="{{ route('admin.attendance.management') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
                     <input type="hidden" name="tab" value="daily">
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">التاريخ</label>
@@ -317,9 +367,41 @@
                             <option value="">جميع الحالات</option>
                             <option value="present" {{ $status == 'present' ? 'selected' : '' }}>حاضر</option>
                             <option value="late" {{ $status == 'late' ? 'selected' : '' }}>متأخر</option>
+                            <option value="attended" {{ $status == 'attended' ? 'selected' : '' }}>كل الحاضرين</option>
                             <option value="partial" {{ $status == 'partial' ? 'selected' : '' }}>جزئي</option>
                             <option value="half_day" {{ $status == 'half_day' ? 'selected' : '' }}>نصف يوم</option>
                             <option value="full_day" {{ $status == 'full_day' ? 'selected' : '' }}>يوم كامل</option>
+                            <option value="absent" {{ $status == 'absent' ? 'selected' : '' }}>غائب</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">الانصراف</label>
+                        <select name="check_out_state" class="form-input w-full">
+                            <option value="all" {{ $checkOutState === 'all' ? 'selected' : '' }}>الكل</option>
+                            <option value="missing" {{ $checkOutState === 'missing' ? 'selected' : '' }}>بدون انصراف</option>
+                            <option value="completed" {{ $checkOutState === 'completed' ? 'selected' : '' }}>انصراف مكتمل</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">أقل ساعات</label>
+                        <input type="number" min="0" max="24" step="0.25" name="hours_min" value="{{ $hoursMin ?? '' }}" class="form-input w-full" placeholder="مثال: 4">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">أعلى ساعات</label>
+                        <input type="number" min="0" max="24" step="0.25" name="hours_max" value="{{ $hoursMax ?? '' }}" class="form-input w-full" placeholder="مثال: 10">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">الترتيب</label>
+                        <select name="sort_by" class="form-input w-full">
+                            <option value="latest" {{ $sortBy === 'latest' ? 'selected' : '' }}>الأحدث أولاً</option>
+                            <option value="oldest" {{ $sortBy === 'oldest' ? 'selected' : '' }}>الأقدم أولاً</option>
+                            <option value="hours_desc" {{ $sortBy === 'hours_desc' ? 'selected' : '' }}>الأكثر ساعات</option>
+                            <option value="late_desc" {{ $sortBy === 'late_desc' ? 'selected' : '' }}>الأكثر تأخيراً</option>
+                            <option value="pending_checkout" {{ $sortBy === 'pending_checkout' ? 'selected' : '' }}>غير منصرف أولاً</option>
                         </select>
                     </div>
 
@@ -328,7 +410,10 @@
                             <i class="fa-solid fa-filter ml-2"></i>
                             تصفية
                         </button>
-                        <a href="{{ route('hr.attendance.management') }}" class="btn-action bg-gray-100 text-gray-700 hover:bg-gray-200">
+                        <button type="submit" name="export" value="csv" class="btn-action bg-emerald-100 text-emerald-700 hover:bg-emerald-200" title="تصدير CSV">
+                            <i class="fa-solid fa-file-csv"></i>
+                        </button>
+                        <a href="{{ route('admin.attendance.management') }}" class="btn-action bg-gray-100 text-gray-700 hover:bg-gray-200">
                             <i class="fa-solid fa-rotate-right"></i>
                         </a>
                     </div>
@@ -354,23 +439,44 @@
                             @forelse($attendances as $attendance)
                             <tr>
                                 <td class="text-center">
+                                    @php
+                                        $attendanceDetails = [
+                                            'id' => $attendance->id,
+                                            'employee' => $attendance->user->name,
+                                            'job_title' => $attendance->user->job_title,
+                                            'date' => $attendance->date->format('Y-m-d'),
+                                            'status' => $attendance->status,
+                                            'check_in_time' => optional($attendance->check_in_time)->format('Y-m-d H:i:s'),
+                                            'check_out_time' => optional($attendance->check_out_time)->format('Y-m-d H:i:s'),
+                                            'total_hours' => $attendance->total_hours,
+                                            'late_minutes' => $attendance->late_minutes,
+                                            'early_leave_minutes' => $attendance->early_leave_minutes,
+                                            'overtime_hours' => $attendance->overtime_hours,
+                                            'is_late' => (bool) $attendance->is_late,
+                                            'is_early_leave' => (bool) $attendance->is_early_leave,
+                                            'has_overtime' => (bool) $attendance->has_overtime,
+                                            'check_in_location' => $attendance->check_in_location,
+                                            'check_out_location' => $attendance->check_out_location,
+                                            'notes' => $attendance->notes,
+                                        ];
+                                    @endphp
                                     <div class="flex items-center justify-center gap-2">
                                         @if(!$attendance->check_out_time)
-                                        <button 
+                                        <button
                                             onclick="openManualCheckoutModal({{ $attendance->id }}, '{{ $attendance->user->name }}', '{{ $attendance->date->format('Y-m-d') }}')"
                                             class="text-teal-600 hover:bg-teal-50 p-2 rounded-lg transition"
                                             title="تسجيل انصراف يدوي">
                                             <i class="fa-solid fa-right-from-bracket text-sm"></i>
                                         </button>
                                         @endif
-                                        <button 
+                                        <button
                                             onclick="viewMonthlyReport({{ $attendance->user_id }}, '{{ $attendance->user->name }}')"
                                             class="text-purple-600 hover:bg-purple-50 p-2 rounded-lg transition"
                                             title="التقرير الشهري">
                                             <i class="fa-solid fa-chart-line text-sm"></i>
                                         </button>
-                                        <button 
-                                            onclick="viewDetails({{ $attendance->id }})"
+                                        <button
+                                            onclick='viewDetails(@json($attendanceDetails))'
                                             class="text-blue-600 hover:bg-blue-50 p-2 rounded-lg transition"
                                             title="عرض التفاصيل">
                                             <i class="fa-solid fa-eye text-sm"></i>
@@ -475,11 +581,11 @@
         {{-- Monthly Summary Tab --}}
         <div id="monthlyTab" class="tab-content">
             <div class="mb-6">
-                <form method="GET" action="{{ route('hr.attendance.management') }}" class="flex gap-4 items-end">
+                <form method="GET" action="{{ route('admin.attendance.management') }}" class="flex gap-4 items-end">
                     <input type="hidden" name="tab" value="monthly">
                     <div class="flex-1">
                         <label class="block text-sm font-semibold text-gray-700 mb-2">الشهر</label>
-                        <input type="month" name="month" value="{{ request('month', now()->format('Y-m')) }}" class="form-input w-full">
+                        <input type="month" name="month" value="{{ $month ?? request('month', now()->format('Y-m')) }}" class="form-input w-full">
                     </div>
                     <button type="submit" class="btn-action btn-primary">
                         <i class="fa-solid fa-search ml-2"></i>
@@ -501,15 +607,85 @@
 
 </div>
 
+{{-- Attendance Details Modal --}}
+<div id="attendanceDetailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
+    <div class="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-bold text-gray-800">تفاصيل سجل الحضور</h3>
+            <button onclick="closeAttendanceDetailsModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                <p class="text-xs text-gray-500 mb-1">الموظف</p>
+                <p id="detailsEmployee" class="text-sm font-bold text-gray-800"></p>
+                <p id="detailsJobTitle" class="text-xs text-gray-500 mt-1"></p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                <p class="text-xs text-gray-500 mb-1">التاريخ</p>
+                <p id="detailsDate" class="text-sm font-bold text-gray-800 num-font"></p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                <p class="text-xs text-gray-500 mb-1">الحضور</p>
+                <p id="detailsCheckIn" class="text-sm font-semibold text-gray-800 num-font"></p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                <p class="text-xs text-gray-500 mb-1">الانصراف</p>
+                <p id="detailsCheckOut" class="text-sm font-semibold text-gray-800 num-font"></p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                <p class="text-xs text-gray-500 mb-1">إجمالي الساعات</p>
+                <p id="detailsTotalHours" class="text-sm font-semibold text-gray-800 num-font"></p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                <p class="text-xs text-gray-500 mb-1">الحالة</p>
+                <div id="detailsStatus"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <div class="bg-amber-50 rounded-xl p-4 border border-amber-100">
+                <p class="text-xs text-amber-700 mb-1">دقائق التأخير</p>
+                <p id="detailsLateMinutes" class="text-base font-bold text-amber-700 num-font"></p>
+            </div>
+            <div class="bg-pink-50 rounded-xl p-4 border border-pink-100">
+                <p class="text-xs text-pink-700 mb-1">خروج مبكر</p>
+                <p id="detailsEarlyLeave" class="text-base font-bold text-pink-700 num-font"></p>
+            </div>
+            <div class="bg-indigo-50 rounded-xl p-4 border border-indigo-100">
+                <p class="text-xs text-indigo-700 mb-1">ساعات إضافية</p>
+                <p id="detailsOvertime" class="text-base font-bold text-indigo-700 num-font"></p>
+            </div>
+        </div>
+
+        <div class="mt-4 space-y-3">
+            <div>
+                <p class="text-xs text-gray-500 mb-1">موقع تسجيل الحضور</p>
+                <p id="detailsCheckInLocation" class="text-sm text-gray-700 bg-gray-50 rounded-lg p-3 border border-gray-100"></p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 mb-1">موقع تسجيل الانصراف</p>
+                <p id="detailsCheckOutLocation" class="text-sm text-gray-700 bg-gray-50 rounded-lg p-3 border border-gray-100"></p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 mb-1">ملاحظات</p>
+                <p id="detailsNotes" class="text-sm text-gray-700 bg-gray-50 rounded-lg p-3 border border-gray-100"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- Manual Checkout Modal --}}
 <div id="manualCheckoutModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
     <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
         <h3 class="text-lg font-bold text-gray-800 mb-4">تسجيل انصراف يدوي</h3>
-        
+
         <form id="manualCheckoutForm" method="POST">
             @csrf
             <input type="hidden" id="attendance_id" name="attendance_id">
-            
+
             <div class="mb-4">
                 <label class="block text-sm font-semibold text-gray-700 mb-2">الموظف</label>
                 <p id="employee_name" class="text-gray-800 font-medium"></p>
@@ -552,7 +728,7 @@
                 <i class="fa-solid fa-times text-xl"></i>
             </button>
         </div>
-        
+
         <div id="reportContent" class="space-y-6">
             <div class="flex items-center justify-center py-8">
                 <i class="fa-solid fa-spinner fa-spin text-3xl text-teal-600"></i>
@@ -611,18 +787,21 @@
 
 @push('scripts')
 <script>
+const attendanceManagementUrl = @json(route('admin.attendance.management'));
+const monthlyReportUrlTemplate = @json(route('admin.attendance.monthly-report', ['userId' => '__USER_ID__']));
+
 // Tab Switching
 function switchTab(tabName) {
     // Hide all tabs
     document.querySelectorAll('.tab-content').forEach(tab => {
         tab.classList.remove('active');
     });
-    
+
     // Remove active class from all buttons
     document.querySelectorAll('.tab-button').forEach(btn => {
         btn.classList.remove('active');
     });
-    
+
     // Show selected tab
     if (tabName === 'daily') {
         document.getElementById('dailyTab').classList.add('active');
@@ -630,7 +809,7 @@ function switchTab(tabName) {
     } else if (tabName === 'monthly') {
         document.getElementById('monthlyTab').classList.add('active');
         document.querySelectorAll('.tab-button')[1].classList.add('active');
-        
+
         // Load monthly data if not loaded
         const urlParams = new URLSearchParams(window.location.search);
         const month = urlParams.get('month') || new Date().toISOString().slice(0, 7);
@@ -648,11 +827,11 @@ async function loadMonthlyData(month) {
             <i class="fa-solid fa-spinner fa-spin text-3xl text-teal-600"></i>
         </div>
     `;
-    
+
     try {
-        const response = await fetch(`{{ route('hr.attendance.management') }}?tab=monthly&month=${month}&ajax=1`);
+        const response = await fetch(`${attendanceManagementUrl}?tab=monthly&month=${month}&ajax=1`);
         const data = await response.json();
-        
+
         if (data.success) {
             renderMonthlyData(data);
         } else {
@@ -671,13 +850,15 @@ async function loadMonthlyData(month) {
 
 function renderMonthlyData(data) {
     const content = document.getElementById('monthlyContent');
-    
+
     let html = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">';
-    
+
     data.employees.forEach(emp => {
-        const percentage = emp.total_employees > 0 ? Math.round((emp.present_days / emp.working_days) * 100) : 0;
+        const percentage = typeof emp.attendance_percentage === 'number'
+            ? emp.attendance_percentage
+            : (emp.working_days > 0 ? Math.round((emp.present_days / emp.working_days) * 100) : 0);
         const statusColor = percentage >= 90 ? 'emerald' : percentage >= 75 ? 'blue' : percentage >= 60 ? 'orange' : 'red';
-        
+
         html += `
             <div class="employee-card">
                 <div class="flex items-start justify-between mb-4">
@@ -694,7 +875,7 @@ function renderMonthlyData(data) {
                         <i class="fa-solid fa-chart-line"></i>
                     </button>
                 </div>
-                
+
                 <div class="grid grid-cols-3 gap-3 mb-3">
                     <div class="text-center">
                         <p class="text-xs text-gray-500 mb-1">أيام الحضور</p>
@@ -709,7 +890,7 @@ function renderMonthlyData(data) {
                         <p class="text-lg font-bold text-red-500 num-font">${emp.absent_days}</p>
                     </div>
                 </div>
-                
+
                 <div class="mb-2">
                     <div class="flex items-center justify-between text-xs mb-1">
                         <span class="text-gray-500">نسبة الحضور</span>
@@ -719,7 +900,7 @@ function renderMonthlyData(data) {
                         <div class="bg-${statusColor}-500 h-2 rounded-full transition-all" style="width: ${percentage}%"></div>
                     </div>
                 </div>
-                
+
                 <div class="text-xs text-gray-500 mt-3">
                     <i class="fa-solid fa-clock ml-1"></i>
                     إجمالي الساعات: <span class="font-bold num-font">${emp.total_hours}</span>
@@ -727,9 +908,9 @@ function renderMonthlyData(data) {
             </div>
         `;
     });
-    
+
     html += '</div>';
-    
+
     if (data.employees.length === 0) {
         html = `
             <div class="text-center py-16">
@@ -738,7 +919,7 @@ function renderMonthlyData(data) {
             </div>
         `;
     }
-    
+
     content.innerHTML = html;
 }
 
@@ -746,7 +927,7 @@ function renderMonthlyData(data) {
 document.addEventListener('DOMContentLoaded', function() {
     const urlParams = new URLSearchParams(window.location.search);
     const tab = urlParams.get('tab');
-    
+
     if (tab === 'monthly') {
         switchTab('monthly');
         const month = urlParams.get('month') || new Date().toISOString().slice(0, 7);
@@ -787,7 +968,7 @@ function openManualCheckoutModal(attendanceId, employeeName, date) {
     document.getElementById('attendance_id').value = attendanceId;
     document.getElementById('employee_name').textContent = employeeName;
     document.getElementById('attendance_date').textContent = date;
-    
+
     // Set default checkout time to now
     const now = new Date();
     const year = now.getFullYear();
@@ -796,7 +977,7 @@ function openManualCheckoutModal(attendanceId, employeeName, date) {
     const hours = String(now.getHours()).padStart(2, '0');
     const minutes = String(now.getMinutes()).padStart(2, '0');
     document.getElementById('check_out_time').value = `${year}-${month}-${day}T${hours}:${minutes}`;
-    
+
     document.getElementById('manualCheckoutModal').style.display = 'flex';
 }
 
@@ -806,18 +987,18 @@ function closeManualCheckoutModal() {
 
 document.getElementById('manualCheckoutForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-    
+
     const formData = new FormData(this);
     const data = Object.fromEntries(formData);
-    
+
     // Convert datetime-local to Y-m-d H:i:s format
     const checkoutDateTime = new Date(data.check_out_time);
-    data.check_out_time = checkoutDateTime.getFullYear() + '-' + 
-        String(checkoutDateTime.getMonth() + 1).padStart(2, '0') + '-' + 
-        String(checkoutDateTime.getDate()).padStart(2, '0') + ' ' + 
-        String(checkoutDateTime.getHours()).padStart(2, '0') + ':' + 
+    data.check_out_time = checkoutDateTime.getFullYear() + '-' +
+        String(checkoutDateTime.getMonth() + 1).padStart(2, '0') + '-' +
+        String(checkoutDateTime.getDate()).padStart(2, '0') + ' ' +
+        String(checkoutDateTime.getHours()).padStart(2, '0') + ':' +
         String(checkoutDateTime.getMinutes()).padStart(2, '0') + ':00';
-    
+
     try {
         const response = await fetch('{{ route("dashboard.attendance.manual.checkout") }}', {
             method: 'POST',
@@ -827,11 +1008,11 @@ document.getElementById('manualCheckoutForm').addEventListener('submit', async f
             },
             body: JSON.stringify(data)
         });
-        
+
         const result = await response.json();
-        
+
         closeManualCheckoutModal();
-        
+
         if (result.success) {
             showSuccessModal('تم تسجيل الانصراف بنجاح');
         } else {
@@ -845,18 +1026,62 @@ document.getElementById('manualCheckoutForm').addEventListener('submit', async f
 });
 
 function viewDetails(attendanceId) {
-    showInfoModal('عرض التفاصيل - قيد التطوير');
+    if (!attendanceId) {
+        showInfoModal('لا توجد بيانات لعرضها');
+        return;
+    }
+
+    const statusClassMap = {
+        present: 'status-present',
+        late: 'status-late',
+        partial: 'status-partial',
+        half_day: 'status-half_day',
+        full_day: 'status-full_day',
+        absent: 'status-absent',
+    };
+
+    const employee = attendanceId.employee || '-';
+    const jobTitle = attendanceId.job_title || 'موظف';
+    const checkIn = attendanceId.check_in_time || '-';
+    const checkOut = attendanceId.check_out_time || '-';
+    const totalHours = attendanceId.total_hours !== null && attendanceId.total_hours !== undefined
+        ? Number(attendanceId.total_hours).toFixed(2)
+        : '-';
+    const lateMinutes = attendanceId.late_minutes || 0;
+    const earlyLeaveMinutes = attendanceId.early_leave_minutes || 0;
+    const overtimeHours = attendanceId.overtime_hours !== null && attendanceId.overtime_hours !== undefined
+        ? Number(attendanceId.overtime_hours).toFixed(2)
+        : '0.00';
+    const status = attendanceId.status || 'present';
+    const statusClass = statusClassMap[status] || 'status-present';
+
+    document.getElementById('detailsEmployee').textContent = employee;
+    document.getElementById('detailsJobTitle').textContent = jobTitle;
+    document.getElementById('detailsDate').textContent = attendanceId.date || '-';
+    document.getElementById('detailsCheckIn').textContent = checkIn;
+    document.getElementById('detailsCheckOut').textContent = checkOut;
+    document.getElementById('detailsTotalHours').textContent = totalHours;
+    document.getElementById('detailsStatus').innerHTML = `<span class="status-badge ${statusClass}">${getStatusLabel(status)}</span>`;
+    document.getElementById('detailsLateMinutes').textContent = `${lateMinutes} دقيقة`;
+    document.getElementById('detailsEarlyLeave').textContent = `${earlyLeaveMinutes} دقيقة`;
+    document.getElementById('detailsOvertime').textContent = `${overtimeHours} ساعة`;
+    document.getElementById('detailsCheckInLocation').textContent = attendanceId.check_in_location || 'غير متوفر';
+    document.getElementById('detailsCheckOutLocation').textContent = attendanceId.check_out_location || 'غير متوفر';
+    document.getElementById('detailsNotes').textContent = attendanceId.notes || 'لا توجد ملاحظات';
+
+    document.getElementById('attendanceDetailsModal').style.display = 'flex';
 }
 
 async function viewMonthlyReport(userId, userName) {
     document.getElementById('monthlyReportModal').style.display = 'flex';
-    
+
     const currentMonth = new Date().toISOString().slice(0, 7);
-    
+    const reportUrl = monthlyReportUrlTemplate.replace('__USER_ID__', userId);
+
     try {
-        const response = await fetch(`/dashboard/hr/attendance/report/${userId}?month=${currentMonth}`);
+        const response = await fetch(`${reportUrl}?month=${currentMonth}`);
         const data = await response.json();
-        
+
         if (data.success) {
             const reportContent = document.getElementById('reportContent');
             reportContent.innerHTML = `
@@ -864,7 +1089,7 @@ async function viewMonthlyReport(userId, userName) {
                     <h4 class="text-xl font-bold text-gray-800 mb-2">${userName}</h4>
                     <p class="text-gray-500">${data.user.job_title || 'موظف'}</p>
                 </div>
-                
+
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                     <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
                         <p class="text-sm text-gray-500 mb-1">إجمالي الأيام</p>
@@ -883,7 +1108,7 @@ async function viewMonthlyReport(userId, userName) {
                         <p class="text-2xl font-bold text-teal-600 num-font">${data.stats.total_hours}</p>
                     </div>
                 </div>
-                
+
                 <div class="overflow-x-auto rounded-xl border border-gray-100">
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50">
@@ -926,6 +1151,10 @@ function closeMonthlyReportModal() {
     document.getElementById('monthlyReportModal').style.display = 'none';
 }
 
+function closeAttendanceDetailsModal() {
+    document.getElementById('attendanceDetailsModal').style.display = 'none';
+}
+
 function getStatusLabel(status) {
     const labels = {
         'present': 'حاضر',
@@ -948,6 +1177,12 @@ document.getElementById('manualCheckoutModal').addEventListener('click', functio
 document.getElementById('monthlyReportModal').addEventListener('click', function(e) {
     if (e.target === this) {
         closeMonthlyReportModal();
+    }
+});
+
+document.getElementById('attendanceDetailsModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeAttendanceDetailsModal();
     }
 });
 
@@ -974,6 +1209,7 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeManualCheckoutModal();
         closeMonthlyReportModal();
+        closeAttendanceDetailsModal();
         closeSuccessModal();
         closeErrorModal();
         closeInfoModal();

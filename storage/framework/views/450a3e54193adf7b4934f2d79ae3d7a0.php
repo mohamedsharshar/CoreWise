@@ -102,4 +102,4 @@
     }
 }
 </style>
-<?php /**PATH C:\laragon\www\HR-Genie\web\resources\views/hr/payroll/_tabs.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\laragon\www\HR-Genie\web\resources\views\hr\payroll\_tabs.blade.php ENDPATH**/ ?>

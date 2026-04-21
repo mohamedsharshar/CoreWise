@@ -19,15 +19,15 @@ class AttendanceController extends Controller
     {
         $user = Auth::user();
         $today = today();
-        
+
         // Get today's attendance
         $todayAttendance = Attendance::forUser($user->id)
             ->whereDate('date', $today)
             ->first();
-        
+
         // Get current month statistics
         $monthStats = $this->getMonthStatistics($user->id);
-        
+
         // Get recent attendance records (last 30 days) with pagination
         $recentAttendance = Attendance::forUser($user->id)
             ->whereBetween('date', [now()->subDays(30), now()])
@@ -41,7 +41,7 @@ class AttendanceController extends Controller
                 ->whereDate('started_at', $record->date)
                 ->whereNotNull('ended_at')
                 ->sum('duration_seconds');
-            
+
             // Add time from active timers if it's today
             $activeTimerTime = 0;
             if ($record->date->isToday()) {
@@ -49,26 +49,26 @@ class AttendanceController extends Controller
                     ->whereDate('started_at', $record->date)
                     ->whereNull('ended_at')
                     ->get();
-                
+
                 foreach ($activeLogs as $log) {
                     if ($log->started_at) {
                         $activeTimerTime += $log->started_at->diffInSeconds(now());
                     }
                 }
             }
-            
+
             $record->logged_time_seconds = $completedLoggedTime + $activeTimerTime;
 
             return $record;
         });
-        
+
         // Get leave balance
         $leaveBalance = LeaveBalance::getOrCreateForUser($user->id);
-        
+
         // Get settings
         $workStartTime = AttendanceSetting::getValue('work_start_time', '09:00');
         $workEndTime = AttendanceSetting::getValue('work_end_time', '17:00');
-        
+
         return view('attendance.index', compact(
             'todayAttendance',
             'monthStats',
@@ -86,48 +86,48 @@ class AttendanceController extends Controller
     {
         $user = Auth::user();
         $today = today();
-        
+
         // Validate GPS coordinates if provided
         $request->validate([
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
         ]);
-        
+
         // Check if already checked in today
         $existing = Attendance::forUser($user->id)
             ->whereDate('date', $today)
             ->first();
-        
+
         if ($existing && $existing->check_in_time) {
             return response()->json([
                 'success' => false,
                 'message' => __('attendance.already_checked_in'),
             ], 400);
         }
-        
+
         $checkInTime = now();
-        
+
         // Validate location if GPS is provided
         $locationData = [];
         $nearestLocation = null;
         $withinGeofence = false;
-        
+
         if ($request->has('latitude') && $request->has('longitude')) {
             $latitude = (float) $request->input('latitude');
             $longitude = (float) $request->input('longitude');
-            
+
             $locationData['check_in_latitude'] = $latitude;
             $locationData['check_in_longitude'] = $longitude;
-            
+
             // Find nearest work location
             $locationResult = \App\Models\WorkLocation::findNearest($latitude, $longitude);
             $nearestLocation = $locationResult['location'];
             $withinGeofence = $locationResult['within_geofence'];
-            
+
             if ($nearestLocation) {
                 $locationData['work_location_id'] = $nearestLocation->id;
             }
-            
+
             // Optional: Enforce geo-fence (uncomment to require being within location)
             // if (!$withinGeofence) {
             //     return response()->json([
@@ -138,7 +138,7 @@ class AttendanceController extends Controller
             //     ], 400);
             // }
         }
-        
+
         // Create or update attendance
         $attendance = Attendance::updateOrCreate(
             [
@@ -153,7 +153,7 @@ class AttendanceController extends Controller
         );
 
         $attendance->refresh();
-        
+
         return response()->json([
             'success' => true,
             'message' => __('attendance.check_in_success'),
@@ -172,44 +172,44 @@ class AttendanceController extends Controller
     {
         $user = Auth::user();
         $today = today();
-        
+
         // Validate GPS coordinates if provided
         $request->validate([
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
         ]);
-        
+
         $attendance = Attendance::forUser($user->id)
             ->whereDate('date', $today)
             ->first();
-        
+
         if (!$attendance || !$attendance->check_in_time) {
             return response()->json([
                 'success' => false,
                 'message' => __('attendance.not_checked_in'),
             ], 400);
         }
-        
+
         if ($attendance->check_out_time) {
             return response()->json([
                 'success' => false,
                 'message' => __('attendance.already_checked_out'),
             ], 400);
         }
-        
+
         $attendance->check_out_time = now();
         $attendance->check_out_ip = $request->ip();
         $attendance->check_out_location = $request->input('location');
-        
+
         // Add GPS coordinates if provided
         if ($request->has('latitude') && $request->has('longitude')) {
             $attendance->check_out_latitude = (float) $request->input('latitude');
             $attendance->check_out_longitude = (float) $request->input('longitude');
         }
-        
+
         $attendance->save();
         $attendance->refresh();
-        
+
         return response()->json([
             'success' => true,
             'message' => __('attendance.check_out_success'),
@@ -225,26 +225,26 @@ class AttendanceController extends Controller
     {
         $user = Auth::user();
         $today = today();
-        
+
         $attendance = Attendance::forUser($user->id)
             ->whereDate('date', $today)
             ->first();
-        
+
         if (!$attendance || !$attendance->check_out_time) {
             return response()->json([
                 'success' => false,
                 'message' => __('attendance.no_checkout_to_cancel'),
             ], 400);
         }
-        
+
         // Cancel check out
         $attendance->check_out_time = null;
         $attendance->check_out_ip = null;
         $attendance->check_out_location = null;
         $attendance->total_hours = null;
-        
+
         $attendance->save();
-        
+
         return response()->json([
             'success' => true,
             'message' => __('attendance.checkout_cancelled'),
@@ -258,40 +258,40 @@ class AttendanceController extends Controller
     {
         $startOfMonth = now()->startOfMonth();
         $endOfMonth = now()->endOfMonth();
-        
+
         $attendances = Attendance::forUser($userId)
             ->whereBetween('date', [$startOfMonth, $endOfMonth])
             ->get();
-        
+
         // Calculate total logged time for the month
         $totalLoggedSeconds = TaskTimeLog::where('user_id', $userId)
             ->whereBetween('started_at', [$startOfMonth, $endOfMonth])
             ->whereNotNull('ended_at')
             ->sum('duration_seconds');
-        
+
         // Add active timer time if today is in this month
         if (now()->between($startOfMonth, $endOfMonth)) {
             $activeLogs = TaskTimeLog::where('user_id', $userId)
                 ->whereDate('started_at', now())
                 ->whereNull('ended_at')
                 ->get();
-            
+
             foreach ($activeLogs as $log) {
                 if ($log->started_at) {
                     $totalLoggedSeconds += $log->started_at->diffInSeconds(now());
                 }
             }
         }
-        
+
         $totalLoggedHours = $totalLoggedSeconds / 3600;
-        
+
         // Count present days (present + late + half_day + full_day = attended)
         $presentDays = $attendances->whereIn('status', Attendance::ATTENDED_STATUSES)->count();
         $lateDays = $attendances->where('is_late', true)->count();
         $partialDays = $attendances->where('status', 'partial')->count();
         $halfDays = $attendances->where('status', 'half_day')->count();
         $fullDays = $attendances->where('status', 'full_day')->count();
-        
+
         // Calculate bonus hours (hours over 8 per day)
         $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
         $bonusHours = 0;
@@ -300,7 +300,7 @@ class AttendanceController extends Controller
                 $bonusHours += ($attendance->total_hours - $fullDayHours);
             }
         }
-        
+
         // Calculate new metrics
         $totalLateMinutes = $attendances->sum('late_minutes');
         $totalEarlyLeaveMinutes = $attendances->sum('early_leave_minutes');
@@ -309,7 +309,7 @@ class AttendanceController extends Controller
         $earlyLeaveDaysCount = $attendances->where('is_early_leave', true)->count();
         $overtimeDaysCount = $attendances->where('has_overtime', true)->count();
         $absentDaysCount = $attendances->where('is_absent', true)->count();
-        
+
         return [
             'total_days' => $attendances->count(),
             'present_days' => $presentDays,
@@ -342,10 +342,10 @@ class AttendanceController extends Controller
         $workingDays = 0;
         $current = $startDate->copy();
         $today = now()->startOfDay();
-        
+
         // Only count days up to yesterday (not including today)
         $countUntil = min($endDate, $today->copy()->subDay());
-        
+
         while ($current <= $countUntil) {
             // Skip weekends (Friday & Saturday - Egypt)
             if (!in_array($current->dayOfWeek, [5, 6])) {
@@ -353,11 +353,11 @@ class AttendanceController extends Controller
             }
             $current->addDay();
         }
-        
+
         $attendedDays = Attendance::forUser($userId)
             ->whereBetween('date', [$startDate, $countUntil])
             ->count();
-        
+
         return max(0, $workingDays - $attendedDays);
     }
 
@@ -368,11 +368,11 @@ class AttendanceController extends Controller
     {
         $user = Auth::user();
         $perPage = $request->input('per_page', 15);
-        
+
         $attendances = Attendance::forUser($user->id)
             ->orderBy('date', 'desc')
             ->paginate($perPage);
-        
+
         return response()->json([
             'success' => true,
             'attendances' => $attendances->items(),
@@ -388,12 +388,12 @@ class AttendanceController extends Controller
     public function all()
     {
         $user = Auth::user();
-        
+
         // Get all attendance records with pagination
         $attendances = Attendance::forUser($user->id)
             ->orderBy('date', 'desc')
             ->paginate(20);
-        
+
         // Calculate logged time for each attendance record
         foreach ($attendances as $record) {
             // Get completed logs
@@ -401,7 +401,7 @@ class AttendanceController extends Controller
                 ->whereDate('started_at', $record->date)
                 ->whereNotNull('ended_at')
                 ->sum('duration_seconds');
-            
+
             // Add time from active timers if it's today
             $activeTimerTime = 0;
             if ($record->date->isToday()) {
@@ -409,17 +409,17 @@ class AttendanceController extends Controller
                     ->whereDate('started_at', $record->date)
                     ->whereNull('ended_at')
                     ->get();
-                
+
                 foreach ($activeLogs as $log) {
                     if ($log->started_at) {
                         $activeTimerTime += $log->started_at->diffInSeconds(now());
                     }
                 }
             }
-            
+
             $record->logged_time_seconds = $completedLoggedTime + $activeTimerTime;
         }
-        
+
         return view('attendance.all', compact('attendances'));
     }
 
@@ -439,13 +439,13 @@ class AttendanceController extends Controller
         $user = Auth::user();
         $startDate = Carbon::parse($request->start_date);
         $endDate = Carbon::parse($request->end_date);
-        
+
         // Calculate total days
         $totalDays = $startDate->diffInDays($endDate) + 1;
-        
+
         // Get leave balance
         $leaveBalance = LeaveBalance::getOrCreateForUser($user->id);
-        
+
         // Check if user has enough balance
         $remaining = $leaveBalance->getRemaining($request->leave_type);
         if ($remaining < $totalDays) {
@@ -454,13 +454,13 @@ class AttendanceController extends Controller
                 'message' => __('attendance.insufficient_leave_balance'),
             ], 400);
         }
-        
+
         // Handle file upload
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
             $attachmentPath = $request->file('attachment')->store('leave_attachments', 'public');
         }
-        
+
         // Create leave request
         $leaveRequest = \App\Models\LeaveRequest::create([
             'user_id' => $user->id,
@@ -473,7 +473,7 @@ class AttendanceController extends Controller
             'attachment' => $attachmentPath,
             'status' => 'pending',
         ]);
-        
+
         return response()->json([
             'success' => true,
             'message' => __('attendance.leave_request_submitted'),
@@ -486,12 +486,9 @@ class AttendanceController extends Controller
      */
     public function manualCheckOut(Request $request)
     {
-        // Only HR can do this
-        if (!Auth::user()->hasRole('hr')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized',
-            ], 403);
+        $guardError = $this->ensureAttendanceManagerAccess();
+        if ($guardError) {
+            return $guardError;
         }
 
         $request->validate([
@@ -501,6 +498,13 @@ class AttendanceController extends Controller
         ]);
 
         $attendance = Attendance::findOrFail($request->attendance_id);
+
+        if (!$this->canManageAttendanceRecord($attendance)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
 
         if (!$attendance->check_in_time) {
             return response()->json([
@@ -549,12 +553,9 @@ class AttendanceController extends Controller
      */
     public function updateCheckOut(Request $request)
     {
-        // Only HR can do this
-        if (!Auth::user()->hasRole('hr')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized',
-            ], 403);
+        $guardError = $this->ensureAttendanceManagerAccess();
+        if ($guardError) {
+            return $guardError;
         }
 
         $request->validate([
@@ -564,6 +565,13 @@ class AttendanceController extends Controller
         ]);
 
         $attendance = Attendance::findOrFail($request->attendance_id);
+
+        if (!$this->canManageAttendanceRecord($attendance)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
 
         if (!$attendance->check_in_time) {
             return response()->json([
@@ -605,12 +613,9 @@ class AttendanceController extends Controller
      */
     public function getLastActivity(Request $request)
     {
-        // Only HR can do this
-        if (!Auth::user()->hasRole('hr')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized',
-            ], 403);
+        $guardError = $this->ensureAttendanceManagerAccess();
+        if ($guardError) {
+            return $guardError;
         }
 
         $request->validate([
@@ -621,6 +626,16 @@ class AttendanceController extends Controller
         $userId = $request->user_id;
         $date = Carbon::parse($request->date);
         $activities = [];
+
+        $companyId = Auth::user()->company_id;
+        $targetUser = \App\Models\User::where('company_id', $companyId)->find($userId);
+
+        if (!$targetUser) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
 
         // Check task time logs
         $taskLogs = \App\Models\TaskTimeLog::where('user_id', $userId)
@@ -694,10 +709,35 @@ class AttendanceController extends Controller
             'success' => true,
             'last_activity' => $lastActivity,
             'recent_activities' => $allActivities,
-            'suggested_checkout' => $lastActivity 
+            'suggested_checkout' => $lastActivity
                 ? Carbon::parse($lastActivity['time'])->addMinutes(30)->format('Y-m-d H:i:s')
                 : null,
         ]);
+    }
+
+    private function ensureAttendanceManagerAccess()
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized',
+            ], 403);
+        }
+
+        return null;
+    }
+
+    private function canManageAttendanceRecord(Attendance $attendance): bool
+    {
+        $manager = Auth::user();
+
+        if (!$manager || !$manager->company_id) {
+            return false;
+        }
+
+        return $attendance->user()->where('company_id', $manager->company_id)->exists();
     }
 }
 
