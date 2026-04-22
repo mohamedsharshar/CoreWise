@@ -155,6 +155,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             })->name('tasks.edit');
 
             Route::put('/tasks/{task}', [\App\Http\Controllers\TaskController::class, 'update'])->name('tasks.update');
+            Route::delete('/tasks/{task}', [\App\Http\Controllers\TaskController::class, 'destroy'])->name('tasks.destroy');
 
             // Payroll Management - Admin Only
             Route::prefix('admin/payroll')->name('admin.payroll.')->group(function () {

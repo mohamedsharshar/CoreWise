@@ -73,8 +73,13 @@ class TaskManager extends Component
 
     public function getTasks()
     {
+        $user = Auth::user();
+        $canManageTasks = $this->userCanManageTasks($user);
+
         $query = Task::with(['assignedBy', 'comments', 'attachments'])
-            ->assignedToUser(Auth::id())
+            ->when(!$canManageTasks, function ($q) use ($user) {
+                $q->assignedToUser($user->id);
+            })
             ->orderBy('created_at', 'desc');
 
         if ($this->filterStatus !== 'all') {
@@ -97,8 +102,13 @@ class TaskManager extends Component
 
     public function getTasksByStatus($status)
     {
+        $user = Auth::user();
+        $canManageTasks = $this->userCanManageTasks($user);
+
         return Task::with(['assignedBy'])
-            ->assignedToUser(Auth::id())
+            ->when(!$canManageTasks, function ($q) use ($user) {
+                $q->assignedToUser($user->id);
+            })
             ->where('status', $status)
             ->orderBy('priority', 'desc')
             ->orderBy('due_date', 'asc')
@@ -107,8 +117,15 @@ class TaskManager extends Component
 
     public function openTask($taskId)
     {
-        $this->selectedTask = Task::with(['assignedBy', 'assignedTo', 'comments.user', 'attachments.uploadedBy', 'timeLogs.user', 'subtasks'])
+        $task = Task::with(['assignedBy', 'assignedTo', 'comments.user', 'attachments.uploadedBy', 'timeLogs.user', 'subtasks'])
             ->findOrFail($taskId);
+
+        if (!$this->canAccessTask($task)) {
+            session()->flash('error', 'غير مصرح لك بالوصول إلى هذه المهمة');
+            return;
+        }
+
+        $this->selectedTask = $task;
 
         $this->taskStatus = $this->selectedTask->status;
         $this->taskProgress = $this->selectedTask->progress;
@@ -246,7 +263,7 @@ class TaskManager extends Component
         $task = Task::findOrFail($taskId);
         $user = Auth::user();
 
-        if (!$user->hasRole('hr') && $task->assigned_to !== $user->id) {
+        if (!$this->isAdminUser($user) && $task->assigned_to !== $user->id) {
             return;
         }
 
@@ -303,6 +320,11 @@ class TaskManager extends Component
         }
 
         $task = Task::findOrFail($taskId);
+        if (!$this->canAccessTask($task)) {
+            session()->flash('error', 'غير مصرح لك بالوصول إلى هذه المهمة');
+            return;
+        }
+
         $task->update([
             'estimated_hours' => $this->estimatedHours,
             'status' => 'in_progress',
@@ -409,8 +431,8 @@ class TaskManager extends Component
         if (!$this->selectedTask || !$this->newSubtaskTitle) return;
 
         // Allow HR or the assigned employee to add subtasks
-        $user = auth()->user();
-        if (!$user->hasRole('hr') && $this->selectedTask->assigned_to !== $user->id) {
+        $user = Auth::user();
+        if (!$this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
             session()->flash('error', 'غير مصرح لك بإضافة مهام فرعية');
             return;
         }
@@ -456,8 +478,8 @@ class TaskManager extends Component
         $subtask = Subtask::find($subtaskId);
         if ($subtask && $subtask->task_id === $this->selectedTask->id) {
             // Allow HR or the assigned employee
-            $user = auth()->user();
-            if (!$user->hasRole('hr') && $this->selectedTask->assigned_to !== $user->id) {
+            $user = Auth::user();
+            if (!$this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
                 return;
             }
             $subtask->update(['is_completed' => !$subtask->is_completed]);
@@ -471,8 +493,8 @@ class TaskManager extends Component
         $subtask = Subtask::find($subtaskId);
         if ($subtask && $subtask->task_id === $this->selectedTask->id) {
             // Allow HR or the assigned employee
-            $user = auth()->user();
-            if (!$user->hasRole('hr') && $this->selectedTask->assigned_to !== $user->id) {
+            $user = Auth::user();
+            if (!$this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
                 return;
             }
             $subtask->delete();
@@ -586,8 +608,7 @@ class TaskManager extends Component
 
     public function confirmDeleteTask($taskId)
     {
-        // Check if user is HR
-        if (!auth()->user()->hasRole('hr')) {
+        if (!$this->isAdminUser()) {
             session()->flash('error', 'غير مصرح لك بحذف المهام');
             return;
         }
@@ -602,8 +623,7 @@ class TaskManager extends Component
             return;
         }
 
-        // Check if user is HR
-        if (!auth()->user()->hasRole('hr')) {
+        if (!$this->isAdminUser()) {
             session()->flash('error', 'غير مصرح لك بحذف المهام');
             $this->closeDeleteModal();
             return;
@@ -637,8 +657,7 @@ class TaskManager extends Component
 
     public function createTask()
     {
-        // Check if user is HR
-        if (!auth()->user()->hasRole('hr')) {
+        if (!$this->isAdminUser()) {
             session()->flash('error', 'غير مصرح لك بإنشاء المهام');
             return;
         }
@@ -663,7 +682,7 @@ class TaskManager extends Component
             'priority' => $this->taskPriority,
             'due_date' => $this->taskDueDate,
             'assigned_to' => $this->taskAssignedTo,
-            'assigned_by' => auth()->id(),
+            'assigned_by' => Auth::id(),
             'status' => 'todo',
             'progress' => 0,
         ]);
@@ -686,8 +705,7 @@ class TaskManager extends Component
     // Edit Task Methods
     public function openEditModal($taskId)
     {
-        // Check if user is HR
-        if (!auth()->user()->hasRole('hr')) {
+        if (!$this->isAdminUser()) {
             session()->flash('error', 'غير مصرح لك بتعديل المهام');
             return;
         }
@@ -738,8 +756,7 @@ class TaskManager extends Component
 
     public function updateTask()
     {
-        // Check if user is HR
-        if (!auth()->user()->hasRole('hr')) {
+        if (!$this->isAdminUser()) {
             session()->flash('error', 'غير مصرح لك بتعديل المهام');
             return;
         }
@@ -843,11 +860,33 @@ class TaskManager extends Component
         $this->resetPage();
     }
 
-    private function makeTaskScope(bool $isHR, int $userId)
+    private function makeTaskScope(bool $isAdmin, int $userId)
     {
-        return $isHR
+        return $isAdmin
             ? Task::query()
             : Task::query()->assignedToUser($userId);
+    }
+
+    private function isAdminUser($user = null): bool
+    {
+        $user = $user ?? Auth::user();
+
+        if (!$user instanceof \App\Models\User) {
+            return false;
+        }
+
+        return $user->hasRole('admin');
+    }
+
+    private function canAccessTask(Task $task, $user = null): bool
+    {
+        $user = $user ?? Auth::user();
+
+        if (!$user instanceof \App\Models\User) {
+            return false;
+        }
+
+        return $this->isAdminUser($user) || (int) $task->assigned_to === (int) $user->id;
     }
 
     private function calculateRecordedSummarySeconds($tasks): int
@@ -872,12 +911,11 @@ class TaskManager extends Component
     {
         $user = Auth::user();
 
-        // Check if user has HR role
-        $isHR = $user->hasRole('hr');
+        $isAdmin = $this->isAdminUser($user);
 
-        // Build base query - HR sees all tasks, others see only their assigned tasks
-        $baseQuery = $this->makeTaskScope($isHR, $user->id)
-            ->with($isHR ? ['assignedBy', 'assignedTo', 'subtasks'] : ['assignedBy', 'subtasks']);
+        // Build base query: admin sees all tasks, others only their own tasks.
+        $baseQuery = $this->makeTaskScope($isAdmin, $user->id)
+            ->with($isAdmin ? ['assignedBy', 'assignedTo', 'subtasks'] : ['assignedBy', 'subtasks']);
 
         // Apply priority filter
         if ($this->filterPriority !== 'all') {
@@ -912,15 +950,15 @@ class TaskManager extends Component
             $task->autoStopTimerIfNeeded();
         }
 
-        $summaryTasks = $this->makeTaskScope($isHR, $user->id)
+        $summaryTasks = $this->makeTaskScope($isAdmin, $user->id)
             ->select(['id', 'title', 'status', 'assigned_to', 'estimated_hours', 'total_time_seconds', 'timer_running', 'timer_started_at'])
             ->get();
 
         $activeSummaryTask = $summaryTasks->firstWhere('timer_running', true);
         $recordedTotalSeconds = $this->calculateRecordedSummarySeconds($summaryTasks);
 
-        // Get stats - HR sees all tasks stats, others see only their tasks
-        if ($isHR) {
+        // Get stats - admin sees all tasks stats, others see only their tasks.
+        if ($isAdmin) {
             $stats = [
                 'total' => Task::count(),
                 'todo' => Task::where('status', 'todo')->count(),
@@ -943,7 +981,7 @@ class TaskManager extends Component
         return view('livewire.task-manager', [
             'tasks' => $tasks,
             'stats' => $stats,
-            'isHR' => $isHR,
+            'isHR' => $isAdmin,
             'activeSummaryTask' => $activeSummaryTask,
             'recordedTotalSeconds' => $recordedTotalSeconds,
         ]);

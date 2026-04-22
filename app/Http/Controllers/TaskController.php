@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Task;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class TaskController extends Controller
 {
@@ -23,7 +24,7 @@ class TaskController extends Controller
             'subtasks.*' => 'nullable|string|max:255',
         ]);
 
-        $validated['assigned_by'] = auth()->id();
+        $validated['assigned_by'] = Auth::id();
         $validated['status'] = 'todo';
         $validated['progress'] = 0;
 
@@ -84,5 +85,30 @@ class TaskController extends Controller
         }
 
         return redirect()->route('dashboard.jobs')->with('success', __('tasks.task_updated_successfully'));
+    }
+
+    /**
+     * Remove the specified task.
+     */
+    public function destroy(Task $task)
+    {
+        $user = Auth::user();
+
+        if (!$user instanceof \App\Models\User) {
+            abort(403, 'غير مصرح لك بحذف المهام');
+        }
+
+        if (!$user->hasRole('admin')) {
+            abort(403, 'غير مصرح لك بحذف المهام');
+        }
+
+        // Protect against cross-company deletion.
+        if ($user->company_id && $task->assignedTo && $task->assignedTo->company_id !== $user->company_id) {
+            abort(403, 'غير مصرح لك بحذف هذه المهمة');
+        }
+
+        $task->delete();
+
+        return redirect()->route('dashboard.jobs')->with('success', __('tasks.task_deleted_successfully'));
     }
 }
