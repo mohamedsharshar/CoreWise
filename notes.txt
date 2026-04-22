@@ -1,6 +1,9 @@
 php artisan serv
 php artisan reverb:start
 php artisan queue:work
+php artisan attendance:auto-checkout --force
+php artisan schedule:run
+php artisan schedule:work
 
 1- notification in calender (✅)
 2- gmail in calender (✅)

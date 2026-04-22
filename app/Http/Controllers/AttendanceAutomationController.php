@@ -6,6 +6,7 @@ use App\Helpers\NotificationHelper;
 use App\Mail\MonthlyAttendanceInsightMail;
 use App\Models\Attendance;
 use App\Models\User;
+use App\Support\MonthlyAttendanceReportExporter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -73,6 +74,7 @@ class AttendanceAutomationController extends Controller
         $workingDays = $this->countWorkingDaysInRange($startDate->copy(), $effectiveEndDate->copy());
         $processed = 0;
         $summary = [];
+        $archive = null;
 
         foreach ($users as $user) {
             $attendances = $attendancesByUser->get($user->id, collect());
@@ -136,6 +138,28 @@ class AttendanceAutomationController extends Controller
             ];
         }
 
+        if ($companyId) {
+            $reportData = MonthlyAttendanceReportExporter::collect((int) $companyId, $month);
+            $archive = MonthlyAttendanceReportExporter::storeForArchive($reportData);
+
+            $adminUsers = User::query()
+                ->where('company_id', $companyId)
+                ->where('employment_status', 'active')
+                ->get()
+                ->filter(fn (User $candidate) => $candidate->hasRole('admin'));
+
+            foreach ($adminUsers as $admin) {
+                NotificationHelper::create(
+                    $admin->id,
+                    'info',
+                    'Monthly attendance archive ready',
+                    "Monthly attendance files for {$month} are ready (CSV/PDF).",
+                    'fa-solid fa-file-arrow-down',
+                    route('admin.attendance.monthly-export', ['month' => $month, 'format' => 'csv'])
+                );
+            }
+        }
+
         return response()->json([
             'success' => true,
             'processed' => $processed,
@@ -143,6 +167,7 @@ class AttendanceAutomationController extends Controller
             'month' => $month,
             'trigger_source' => $validated['trigger_source'] ?? 'n8n',
             'summary' => $summary,
+            'archive' => $archive,
         ]);
     }
 

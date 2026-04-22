@@ -55,6 +55,8 @@ N8N_AUTOMATION_TOKEN=your-secret-token
 - تحديد حالة الأداء (ممتاز / جيد جدًا / مقبول / يحتاج تحسين).
 - إنشاء Notification داخل الداشبورد لكل موظف.
 - إرسال Email تلقائي للتنبيه أو التقدير حسب الأداء.
+- إنشاء أرشيف شهري للمدير بصيغتي `CSV` و`PDF` داخل:
+  - `storage/app/public/reports/attendance/{company_id}/{month}/`
 
 الهيدر المستخدم للتحقق:
 - `X-Automation-Token` ويطابق `N8N_AUTOMATION_TOKEN`.
@@ -64,3 +66,6 @@ N8N_AUTOMATION_TOKEN=your-secret-token
 - التقرير داخل لوحة HR Genie سيظل يظهر فورًا من Laravel كما هو.
 - استدعاء n8n يتم في الخلفية (non-blocking) حتى لا يعطّل واجهة المستخدم.
 - snapshot ما زال يُحفظ في `n8n_attendance_monthly_reports` بالإضافة إلى إرسال الإيميل والإشعارات.
+- يمكن تحميل التقرير يدويًا من واجهة الإدارة عبر:
+  - `/dashboard/admin/attendance/export/monthly?month=YYYY-MM&format=csv`
+  - `/dashboard/admin/attendance/export/monthly?month=YYYY-MM&format=pdf`

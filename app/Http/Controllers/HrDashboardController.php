@@ -7,6 +7,7 @@ use App\Models\Attendance;
 use App\Models\LeaveRequest;
 use App\Models\Document;
 use App\Models\EmployeeDocument;
+use App\Support\MonthlyAttendanceReportExporter;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -465,5 +466,44 @@ class HrDashboardController extends Controller
             'stats' => $stats,
             'month' => $month,
         ]);
+    }
+
+    public function exportMonthlyReport(Request $request)
+    {
+        $validated = $request->validate([
+            'month' => ['required', 'date_format:Y-m'],
+            'format' => ['nullable', 'in:csv,pdf'],
+            'user_id' => ['nullable', 'integer'],
+        ]);
+
+        $companyId = (int) auth()->user()->company_id;
+        $format = $validated['format'] ?? 'csv';
+        $month = $validated['month'];
+        $userId = $validated['user_id'] ?? null;
+
+        $reportData = MonthlyAttendanceReportExporter::collect($companyId, $month, $userId);
+        $stamp = now()->format('Ymd-His');
+        $scope = $userId ? "user-{$userId}" : 'company';
+        $baseFileName = "attendance-report-{$month}-{$scope}-{$stamp}";
+
+        if ($format === 'pdf') {
+            return response(
+                MonthlyAttendanceReportExporter::buildPdf($reportData),
+                200,
+                [
+                    'Content-Type' => 'application/pdf',
+                    'Content-Disposition' => "attachment; filename=\"{$baseFileName}.pdf\"",
+                ]
+            );
+        }
+
+        return response(
+            MonthlyAttendanceReportExporter::buildCsv($reportData),
+            200,
+            [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => "attachment; filename=\"{$baseFileName}.csv\"",
+            ]
+        );
     }
 }

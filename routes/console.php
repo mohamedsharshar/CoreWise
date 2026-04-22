@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use App\Models\AttendanceSetting;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -13,6 +14,20 @@ Schedule::command('ocr:cleanup')->daily()->at('02:00');
 
 // Auto check-out for employees who forgot - runs daily at 1 AM
 Schedule::command('attendance:auto-checkout')->daily()->at('01:00');
+
+// Auto check-out at end of work day (closes attendance window automatically)
+// Uses current AttendanceSetting work_end_time when available.
+try {
+    $workEndTime = (string) AttendanceSetting::getValue('work_end_time', '17:00');
+    Schedule::command('attendance:auto-checkout --force')
+        ->dailyAt($workEndTime)
+        ->withoutOverlapping();
+} catch (\Throwable $e) {
+    // If DB isn't ready (e.g. during first install), fall back safely.
+    Schedule::command('attendance:auto-checkout --force')
+        ->dailyAt('17:00')
+        ->withoutOverlapping();
+}
 
 // Calculate attendance from task hours for employees who forgot to check in - runs daily at 1:30 AM
 Schedule::command('attendance:calculate-missing')->daily()->at('01:30');

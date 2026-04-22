@@ -591,6 +591,14 @@
                         <i class="fa-solid fa-search ml-2"></i>
                         عرض
                     </button>
+                    <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'csv']) }}" class="btn-action bg-emerald-100 text-emerald-700 hover:bg-emerald-200" title="تحميل التقرير الشهري CSV">
+                        <i class="fa-solid fa-file-csv ml-2"></i>
+                        CSV
+                    </a>
+                    <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'pdf']) }}" class="btn-action bg-red-100 text-red-700 hover:bg-red-200" title="تحميل التقرير الشهري PDF">
+                        <i class="fa-solid fa-file-pdf ml-2"></i>
+                        PDF
+                    </a>
                 </form>
             </div>
 
@@ -724,9 +732,17 @@
     <div class="bg-white rounded-2xl p-6 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between mb-6">
             <h3 class="text-lg font-bold text-gray-800">التقرير الشهري</h3>
-            <button onclick="closeMonthlyReportModal()" class="text-gray-400 hover:text-gray-600">
-                <i class="fa-solid fa-times text-xl"></i>
-            </button>
+            <div class="flex items-center gap-2">
+                <a id="monthlyExportCsvBtn" href="#" target="_blank" class="btn-action bg-emerald-100 text-emerald-700 hover:bg-emerald-200 hidden" title="تحميل CSV">
+                    <i class="fa-solid fa-file-csv"></i>
+                </a>
+                <a id="monthlyExportPdfBtn" href="#" target="_blank" class="btn-action bg-red-100 text-red-700 hover:bg-red-200 hidden" title="تحميل PDF">
+                    <i class="fa-solid fa-file-pdf"></i>
+                </a>
+                <button onclick="closeMonthlyReportModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
         </div>
 
         <div id="reportContent" class="space-y-6">
@@ -789,6 +805,7 @@
 <script>
 const attendanceManagementUrl = @json(route('admin.attendance.management'));
 const monthlyReportUrlTemplate = @json(route('admin.attendance.monthly-report', ['userId' => '__USER_ID__']));
+const monthlyExportRoute = @json(route('admin.attendance.monthly-export'));
 const n8nAttendanceReportWebhook = @json(config('services.n8n.attendance_report_webhook'));
 const monthlyInsightsWebhookUrl = @json(route('attendance.webhook.monthly-insights'));
 const authUserId = @json(auth()->id());
@@ -1079,7 +1096,9 @@ function viewDetails(attendanceId) {
 async function viewMonthlyReport(userId, userName) {
     document.getElementById('monthlyReportModal').style.display = 'flex';
 
-    const currentMonth = new Date().toISOString().slice(0, 7);
+    const monthFromUrl = new URLSearchParams(window.location.search).get('month');
+    const currentMonth = monthFromUrl || new Date().toISOString().slice(0, 7);
+    setMonthlyExportLinks(currentMonth, userId);
     triggerN8nMonthlyReport(userId, userName, currentMonth);
     const reportUrl = monthlyReportUrlTemplate.replace('__USER_ID__', userId);
 
@@ -1150,6 +1169,30 @@ async function viewMonthlyReport(userId, userName) {
         showErrorModal('حدث خطأ في الاتصال بالخادم');
         closeMonthlyReportModal();
     }
+}
+
+function setMonthlyExportLinks(month, userId = null) {
+    const csvBtn = document.getElementById('monthlyExportCsvBtn');
+    const pdfBtn = document.getElementById('monthlyExportPdfBtn');
+
+    const csvUrl = new URL(monthlyExportRoute, window.location.origin);
+    csvUrl.searchParams.set('month', month);
+    csvUrl.searchParams.set('format', 'csv');
+    if (userId) {
+        csvUrl.searchParams.set('user_id', userId);
+    }
+
+    const pdfUrl = new URL(monthlyExportRoute, window.location.origin);
+    pdfUrl.searchParams.set('month', month);
+    pdfUrl.searchParams.set('format', 'pdf');
+    if (userId) {
+        pdfUrl.searchParams.set('user_id', userId);
+    }
+
+    csvBtn.href = csvUrl.toString();
+    pdfBtn.href = pdfUrl.toString();
+    csvBtn.classList.remove('hidden');
+    pdfBtn.classList.remove('hidden');
 }
 
 async function triggerN8nMonthlyReport(userId, userName, month) {

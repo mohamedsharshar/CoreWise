@@ -144,6 +144,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // Attendance Management - Admin Only
             Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
             Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');
+            Route::get('/admin/attendance/export/monthly', [HrDashboardController::class, 'exportMonthlyReport'])->name('admin.attendance.monthly-export');
 
             // Task CRUD - Admin Only
             Route::get('/tasks/create', function () {
