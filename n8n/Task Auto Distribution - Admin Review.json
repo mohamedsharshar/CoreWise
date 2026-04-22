@@ -1,0 +1,387 @@
+{
+  "name": "Task Auto Distribution - Admin Review",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "task-auto-distribute",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8e8b7f4f-8f38-4e91-a1c6-3f8d5a8b0f11",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? {};\nconst tasks = Array.isArray(body.tasks) ? body.tasks : [];\n\nif (!body.company_id) {\n  throw new Error('company_id is required');\n}\nif (!body.admin_id) {\n  throw new Error('admin_id is required');\n}\nif (tasks.length === 0) {\n  throw new Error('tasks[] is required and cannot be empty');\n}\n\nconst targetRoles = Array.isArray(body.target_roles) && body.target_roles.length\n  ? body.target_roles\n  : ['employee', 'hr'];\n\nconst normalizedTasks = tasks.map((task, idx) => ({\n  idx,\n  title: String(task.title ?? '').trim(),\n  description: String(task.description ?? ''),\n  priority: String(task.priority ?? 'medium').toLowerCase(),\n  category: String(task.category ?? 'automation').toLowerCase(),\n  due_date: task.due_date ? String(task.due_date) : null,\n  preferred_role: String(task.preferred_role ?? 'any').toLowerCase(),\n  estimated_hours: Number(task.estimated_hours ?? 0) || null,\n  weight: Number(task.weight ?? 1) || 1\n})).filter(t => t.title);\n\nif (!normalizedTasks.length) {\n  throw new Error('tasks[] must contain at least one valid title');\n}\n\nreturn [{\n  json: {\n    company_id: Number(body.company_id),\n    admin_id: Number(body.admin_id),\n    approved: Boolean(body.approved),\n    dry_run: body.dry_run !== false,\n    target_roles: targetRoles,\n    tasks: normalizedTasks\n  }\n}];"
+      },
+      "id": "0b8f7f11-646f-4f6f-a0ff-313921f7833d",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  u.id,\n  u.name,\n  COALESCE(r.name, 'employee') AS role,\n  SUM(CASE WHEN t.status IN ('todo', 'in_progress', 'review') THEN 1 ELSE 0 END) AS open_tasks\nFROM users u\nLEFT JOIN model_has_roles mhr\n  ON mhr.model_id = u.id\n  AND mhr.model_type = 'App\\\\Models\\\\User'\nLEFT JOIN roles r\n  ON r.id = mhr.role_id\nLEFT JOIN tasks t\n  ON t.assigned_to = u.id\n  AND t.status IN ('todo', 'in_progress', 'review')\nWHERE u.company_id = $1\n  AND u.id <> $2\n  AND (\n    r.name IN ('employee', 'hr')\n    OR r.name IS NULL\n  )\nGROUP BY u.id, u.name, r.name\nORDER BY open_tasks ASC, u.id ASC;",
+        "options": {
+          "queryReplacement": "={{ [ $('Normalize Input').item.json.company_id, $('Normalize Input').item.json.admin_id ] }}"
+        }
+      },
+      "id": "1a6acfd3-7fb2-4de7-946f-43de35bc8f0a",
+      "name": "Get Eligible Users",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        700,
+        300
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_YOUR_MYSQL_CREDENTIAL_ID",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "8cb8f1af-f6f8-4e7f-9c66-c2fea8f20e39",
+      "name": "Merge Input + Users",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $('Normalize Input').item.json;\nconst usersRaw = $input.all().map(i => i.json).filter(u => u && u.id);\n\nconst targetRoles = new Set((payload.target_roles || []).map(r => String(r).toLowerCase()));\nconst users = usersRaw\n  .map(u => ({\n    id: Number(u.id),\n    name: String(u.name || ''),\n    role: String(u.role || 'employee').toLowerCase(),\n    open_tasks: Number(u.open_tasks || 0)\n  }))\n  .filter(u => targetRoles.has(u.role));\n\nif (!users.length) {\n  throw new Error('No eligible users found for assignment');\n}\n\nconst rolePools = {\n  hr: users.filter(u => u.role === 'hr'),\n  employee: users.filter(u => u.role === 'employee')\n};\n\nconst byId = new Map(users.map(u => [u.id, { ...u, assigned_now: 0 }]));\n\nfunction pickCandidate(task) {\n  const pref = task.preferred_role;\n  let candidates = [];\n\n  if (pref === 'hr') {\n    candidates = rolePools.hr;\n  } else if (pref === 'employee' || pref === 'client') {\n    candidates = rolePools.employee;\n  } else {\n    candidates = users;\n  }\n\n  if (!candidates.length) {\n    candidates = users;\n  }\n\n  candidates = candidates.map(c => byId.get(c.id));\n  candidates.sort((a, b) => {\n    const loadA = a.open_tasks + a.assigned_now;\n    const loadB = b.open_tasks + b.assigned_now;\n    if (loadA !== loadB) return loadA - loadB;\n    return a.id - b.id;\n  });\n\n  return candidates[0];\n}\n\nconst assignments = [];\nfor (const task of payload.tasks) {\n  const chosen = pickCandidate(task);\n  chosen.assigned_now += 1;\n  assignments.push({\n    title: task.title,\n    description: task.description,\n    priority: ['low','medium','high','urgent'].includes(task.priority) ? task.priority : 'medium',\n    category: task.category || 'automation',\n    due_date: task.due_date,\n    estimated_hours: task.estimated_hours,\n    assigned_to: chosen.id,\n    assigned_to_name: chosen.name,\n    assigned_to_role: chosen.role,\n    assigned_by: payload.admin_id,\n    status: 'todo',\n    progress: 0\n  });\n}\n\nconst distribution = Array.from(byId.values()).map(u => ({\n  user_id: u.id,\n  name: u.name,\n  role: u.role,\n  open_tasks_before: u.open_tasks,\n  newly_assigned: u.assigned_now,\n  open_tasks_after: u.open_tasks + u.assigned_now\n})).sort((a,b) => a.open_tasks_after - b.open_tasks_after || a.user_id - b.user_id);\n\nreturn [{\n  json: {\n    approved: payload.approved,\n    dry_run: payload.dry_run,\n    company_id: payload.company_id,\n    admin_id: payload.admin_id,\n    assignments,\n    distribution,\n    summary: {\n      total_tasks: assignments.length,\n      total_assignees: distribution.filter(d => d.newly_assigned > 0).length,\n      fairness_note: 'Balanced by current open tasks + new assignments'\n    }\n  }\n}];"
+      },
+      "id": "01a9932f-7d4d-4d5f-83d9-2676f53e10e8",
+      "name": "Build Fair Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dce6f9d4-53ea-4901-b1b8-c462ca11e3b7",
+              "leftValue": "={{ $json.approved && !$json.dry_run }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5e90b4f0-f0c4-4c0f-b2bb-ea0f6a7dc8f4",
+      "name": "Approved To Execute?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8a02f43c-6d49-4e57-b290-7f417bf1b5fe",
+              "name": "status",
+              "value": "preview",
+              "type": "string"
+            },
+            {
+              "id": "fd5110a3-fa17-4f3f-b635-1ba9050e01dc",
+              "name": "message",
+              "value": "Plan generated. Review this distribution, then call same webhook with approved=true and dry_run=false to execute.",
+              "type": "string"
+            },
+            {
+              "id": "67baa617-9d7c-4a6d-b01f-61849cbf8ed6",
+              "name": "summary",
+              "value": "={{ $json.summary }}",
+              "type": "object"
+            },
+            {
+              "id": "9f971c5d-f657-4301-956f-b7cb1fc9018a",
+              "name": "distribution",
+              "value": "={{ $json.distribution }}",
+              "type": "array"
+            },
+            {
+              "id": "f920b3f1-13ee-4c9f-a2f0-34f670744f8b",
+              "name": "assignments",
+              "value": "={{ $json.assignments }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "890442a9-f73a-44d6-8f51-a703d0db2a2c",
+      "name": "Prepare Preview Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1660,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { assignments } = $json;\nif (!Array.isArray(assignments) || !assignments.length) {\n  throw new Error('No assignments to insert');\n}\n\nreturn assignments.map(a => ({ json: a }));"
+      },
+      "id": "36743846-b95f-4cbc-ad7d-e8e5295b3f95",
+      "name": "Expand Assignments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1660,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO tasks (\n  title,\n  description,\n  assigned_to,\n  assigned_by,\n  priority,\n  status,\n  due_date,\n  estimated_hours,\n  progress,\n  category,\n  created_at,\n  updated_at\n) VALUES (\n  $1,\n  $2,\n  $3,\n  $4,\n  $5,\n  'todo',\n  $6,\n  $7,\n  0,\n  $8,\n  NOW(),\n  NOW()\n);",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.title,\n  $json.description,\n  $json.assigned_to,\n  $json.assigned_by,\n  $json.priority,\n  $json.due_date,\n  $json.estimated_hours,\n  $json.category\n] }}"
+        }
+      },
+      "id": "bc6f2f18-dffd-425f-9b94-c5e3d5f8ec85",
+      "name": "Insert Tasks",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1900,
+        180
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_YOUR_MYSQL_CREDENTIAL_ID",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9fd5fd66-3f4d-42f3-958b-18e384609967",
+              "name": "status",
+              "value": "executed",
+              "type": "string"
+            },
+            {
+              "id": "8a4b5af6-1451-4c34-bf31-5d4be191be68",
+              "name": "message",
+              "value": "Tasks distributed and inserted successfully.",
+              "type": "string"
+            },
+            {
+              "id": "4fdc3f6b-2f57-4c3f-a35e-4ec1c9068078",
+              "name": "inserted_count",
+              "value": "={{ $items('Expand Assignments').length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "0ea99e10-1b09-4029-b36b-72f58498cf74",
+      "name": "Prepare Execute Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2140,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "f2f2d917-9492-4f6d-b42b-1faa4992ad4c",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2380,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Get Eligible Users",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Input + Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Eligible Users": {
+      "main": [
+        [
+          {
+            "node": "Merge Input + Users",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Input + Users": {
+      "main": [
+        [
+          {
+            "node": "Build Fair Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Fair Plan": {
+      "main": [
+        [
+          {
+            "node": "Approved To Execute?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved To Execute?": {
+      "main": [
+        [
+          {
+            "node": "Expand Assignments",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Preview Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Assignments": {
+      "main": [
+        [
+          {
+            "node": "Insert Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Tasks": {
+      "main": [
+        [
+          {
+            "node": "Prepare Execute Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Execute Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Preview Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0f90c9aa-0f5d-4e4f-9236-bafbb5e70a9a",
+  "meta": {
+    "instanceId": "hr-genie-task-distribution"
+  },
+  "pinData": {}
+}

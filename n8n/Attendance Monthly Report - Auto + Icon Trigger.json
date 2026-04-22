@@ -1,0 +1,418 @@
+{
+  "name": "Attendance Monthly Report - Auto + Icon Trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "0 8 1 * *"
+            }
+          ]
+        }
+      },
+      "id": "8a1f52b1-e7ba-45be-b6d8-2cd18f0a8b9f",
+      "name": "Monthly Cron",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "attendance/monthly-report",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c1bb3276-7f07-491f-9a72-e3f11a163df1",
+      "name": "Icon Trigger Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "20a17f7f-48e4-42b4-9ddf-1f7a5cec9864",
+      "name": "Merge Triggers",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        460,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? {};\n\nconst now = new Date();\nconst defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;\n\nconst mode = body.trigger_source === 'icon_click' ? 'icon_click' : 'monthly_cron';\n\nconst month = String(body.month ?? defaultMonth);\nconst [year, monthNum] = month.split('-').map(Number);\nif (!year || !monthNum) {\n  throw new Error('Invalid month format. Expected YYYY-MM');\n}\n\nconst result = {\n  mode,\n  month,\n  company_id: body.company_id ? Number(body.company_id) : null,\n  admin_id: body.admin_id ? Number(body.admin_id) : null,\n  user_id: body.user_id ? Number(body.user_id) : null,\n  user_name: body.user_name ? String(body.user_name) : null,\n  approved: body.approved !== false,\n  dry_run: body.dry_run === true,\n  notify_url: String(body.notify_url ?? 'http://127.0.0.1:8000/webhook/attendance/monthly-insights'),\n  automation_token: String(body.automation_token ?? 'local-n8n-token'),\n  start_date: `${month}-01`\n};\n\nreturn [{ json: result }];"
+      },
+      "id": "52fbb8f2-4e7e-4668-82d6-14fce8e5f094",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  u.id AS user_id,\n  u.name,\n  COALESCE(u.job_title, 'Employee') AS job_title,\n  COUNT(a.id) AS total_days,\n  SUM(CASE WHEN a.status IN ('present','late','partial','half_day','full_day') THEN 1 ELSE 0 END) AS present_days,\n  SUM(CASE WHEN a.is_late = 1 THEN 1 ELSE 0 END) AS late_days,\n  SUM(COALESCE(a.total_hours, 0)) AS total_hours,\n  SUM(COALESCE(a.late_minutes, 0)) AS late_minutes,\n  SUM(COALESCE(a.early_leave_minutes, 0)) AS early_leave_minutes,\n  SUM(COALESCE(a.overtime_hours, 0)) AS overtime_hours\nFROM users u\nLEFT JOIN attendances a\n  ON a.user_id = u.id\n  AND DATE_FORMAT(a.date, '%Y-%m') = $1\nWHERE ($2 IS NULL OR u.company_id = $2)\nGROUP BY u.id, u.name, u.job_title\nORDER BY total_hours DESC, u.id ASC;",
+        "options": {
+          "queryReplacement": "={{ [ $('Normalize Input').item.json.month, $('Normalize Input').item.json.company_id ] }}"
+        }
+      },
+      "id": "6feccf68-d49c-4c51-bb30-7dbdce30645c",
+      "name": "Get Monthly Attendance",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        940,
+        320
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_YOUR_MYSQL_CREDENTIAL_ID",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const normalized = $('Normalize Input').item.json;\nconst rows = $input.all().map(i => i.json);\n\nconst reportRows = rows.map(r => ({\n  user_id: Number(r.user_id),\n  name: r.name,\n  job_title: r.job_title,\n  total_days: Number(r.total_days || 0),\n  present_days: Number(r.present_days || 0),\n  late_days: Number(r.late_days || 0),\n  total_hours: Number(r.total_hours || 0),\n  late_minutes: Number(r.late_minutes || 0),\n  early_leave_minutes: Number(r.early_leave_minutes || 0),\n  overtime_hours: Number(r.overtime_hours || 0)\n}));\n\nconst totals = reportRows.reduce((acc, row) => {\n  acc.total_employees += 1;\n  acc.total_days += row.total_days;\n  acc.present_days += row.present_days;\n  acc.late_days += row.late_days;\n  acc.total_hours += row.total_hours;\n  return acc;\n}, {\n  total_employees: 0,\n  total_days: 0,\n  present_days: 0,\n  late_days: 0,\n  total_hours: 0\n});\n\nconst attendance_rate = totals.total_days > 0\n  ? Math.round((totals.present_days / totals.total_days) * 100)\n  : 0;\n\nreturn [{\n  json: {\n    ...normalized,\n    report: {\n      month: normalized.month,\n      generated_at: new Date().toISOString(),\n      totals: {\n        ...totals,\n        attendance_rate\n      },\n      employees: reportRows\n    }\n  }\n}];"
+      },
+      "id": "6cf8fddf-3a5e-45cc-a506-27f5c4769914",
+      "name": "Build Report JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "83f00872-4f83-4d36-b830-cf5efc3f4f3b",
+              "leftValue": "={{ $json.approved && !$json.dry_run }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a6ef5088-8c03-4fac-a955-2f77de802f0b",
+      "name": "Approved To Save?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1420,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE TABLE IF NOT EXISTS n8n_attendance_monthly_reports (\n  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  company_id BIGINT UNSIGNED NULL,\n  admin_id BIGINT UNSIGNED NULL,\n  month VARCHAR(7) NOT NULL,\n  trigger_source VARCHAR(30) NOT NULL,\n  report_json JSON NOT NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  INDEX idx_company_month (company_id, month)\n) ENGINE=InnoDB;\n\nINSERT INTO n8n_attendance_monthly_reports (\n  company_id,\n  admin_id,\n  month,\n  trigger_source,\n  report_json\n) VALUES (\n  $1,\n  $2,\n  $3,\n  $4,\n  $5\n);",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.company_id,\n  $json.admin_id,\n  $json.month,\n  $json.mode,\n  JSON.stringify($json.report)\n] }}"
+        }
+      },
+      "id": "8f6fe4f0-ec47-4e7f-b49f-b7de128fecf4",
+      "name": "Save Report Snapshot",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1660,
+        240
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "REPLACE_WITH_YOUR_MYSQL_CREDENTIAL_ID",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Normalize Input').item.json.notify_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Automation-Token",
+              "value": "={{ $('Normalize Input').item.json.automation_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ {\n  company_id: $('Build Report JSON').item.json.company_id,\n  month: $('Build Report JSON').item.json.month,\n  user_id: $('Build Report JSON').item.json.user_id,\n  trigger_source: $('Build Report JSON').item.json.mode\n} }}",
+        "options": {}
+      },
+      "id": "9e237b0d-c47d-4ee8-8929-b6f8098f871a",
+      "name": "Notify Laravel Insights",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1900,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f6ecf7c6-6e4f-44ca-8543-f6382b1550ee",
+              "name": "status",
+              "value": "saved",
+              "type": "string"
+            },
+            {
+              "id": "e1fbbef0-85c9-4f95-9695-2614d27098f6",
+              "name": "message",
+              "value": "Monthly attendance report generated and saved successfully.",
+              "type": "string"
+            },
+            {
+              "id": "157a6801-704e-4924-969a-a6300d8d5f37",
+              "name": "report",
+              "value": "={{ $json.report }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5602dc15-5fbf-4f29-a1f5-c9f44f414851",
+      "name": "Prepare Success Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2140,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aa00d8ca-3ba2-4f71-8f90-a59fbd8f6058",
+              "name": "status",
+              "value": "preview",
+              "type": "string"
+            },
+            {
+              "id": "f5f2f4f2-6560-4ef5-893c-6f8300c366f2",
+              "name": "message",
+              "value": "Monthly attendance report generated (preview mode).",
+              "type": "string"
+            },
+            {
+              "id": "f79ef80f-00a5-4f31-a79d-1cd3f2b84aad",
+              "name": "report",
+              "value": "={{ $json.report }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "4319eb08-ebf8-4f6a-adc8-41ce75535b0e",
+      "name": "Prepare Preview Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1660,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "d4a7a95f-5f16-45ca-ad65-c20f11cecd8d",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2380,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Monthly Cron": {
+      "main": [
+        [
+          {
+            "node": "Merge Triggers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Icon Trigger Webhook": {
+      "main": [
+        [
+          {
+            "node": "Merge Triggers",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Triggers": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Get Monthly Attendance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Monthly Attendance": {
+      "main": [
+        [
+          {
+            "node": "Build Report JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Report JSON": {
+      "main": [
+        [
+          {
+            "node": "Approved To Save?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved To Save?": {
+      "main": [
+        [
+          {
+            "node": "Save Report Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Preview Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Report Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Notify Laravel Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Laravel Insights": {
+      "main": [
+        [
+          {
+            "node": "Prepare Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Success Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Preview Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e2965512-c2d7-43cb-a1ea-8f99eb116793",
+  "meta": {
+    "instanceId": "hr-genie-attendance-monthly-report"
+  },
+  "pinData": {}
+}

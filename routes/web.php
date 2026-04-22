@@ -12,6 +12,7 @@ use App\Http\Controllers\HrDashboardController;
 use App\Http\Controllers\PortalPageController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\ChatbotProxyController;
+use App\Http\Controllers\AttendanceAutomationController;
 
 // Sitemap
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
@@ -64,6 +65,8 @@ Route::get('/refresh-csrf', function () {
 Route::post('/webhook-test/ats/apply', [\App\Http\Controllers\AtsController::class, 'webhookApply'])->name('ats.webhook.apply');
 Route::post('/webhook/ats/apply', [\App\Http\Controllers\AtsController::class, 'webhookApply'])->name('ats.webhook.n8n');
 Route::post('/webhook/ats/update-scores', [\App\Http\Controllers\AtsController::class, 'updateScores'])->name('ats.webhook.scores');
+Route::post('/webhook/attendance/monthly-insights', [AttendanceAutomationController::class, 'processMonthlyInsights'])
+    ->name('attendance.webhook.monthly-insights');
 
 Route::get('/', function () {
     return view('welcome');

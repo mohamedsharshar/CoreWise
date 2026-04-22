@@ -41,4 +41,9 @@ return [
         'timeout' => (int) env('HR_GENIE_RAG_API_TIMEOUT', 45),
     ],
 
+    'n8n' => [
+        'attendance_report_webhook' => env('N8N_ATTENDANCE_REPORT_WEBHOOK'),
+        'automation_token' => env('N8N_AUTOMATION_TOKEN'),
+    ],
+
 ];

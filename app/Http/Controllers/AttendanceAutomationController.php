@@ -1,0 +1,186 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Helpers\NotificationHelper;
+use App\Mail\MonthlyAttendanceInsightMail;
+use App\Models\Attendance;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+
+class AttendanceAutomationController extends Controller
+{
+    public function processMonthlyInsights(Request $request)
+    {
+        $token = (string) config('services.n8n.automation_token', '');
+        if ($token !== '' && $request->header('X-Automation-Token') !== $token) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        $validated = $request->validate([
+            'company_id' => ['nullable', 'integer'],
+            'admin_id' => ['nullable', 'integer'],
+            'month' => ['nullable', 'date_format:Y-m'],
+            'user_id' => ['nullable', 'integer'],
+            'trigger_source' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $month = $validated['month'] ?? now()->format('Y-m');
+        $startDate = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
+        $endDate = Carbon::createFromFormat('Y-m', $month)->endOfMonth();
+        $effectiveEndDate = $endDate->isFuture() ? now()->endOfDay() : $endDate->copy()->endOfDay();
+        $monthLabel = $startDate->translatedFormat('F Y');
+
+        $companyId = $validated['company_id'] ?? null;
+
+        // If company_id is missing in payload (common in manual/cron runs),
+        // infer it from user_id or admin_id when available.
+        if (!$companyId && !empty($validated['user_id'])) {
+            $companyId = User::query()->whereKey($validated['user_id'])->value('company_id');
+        }
+        if (!$companyId && !empty($validated['admin_id'])) {
+            $companyId = User::query()->whereKey($validated['admin_id'])->value('company_id');
+        }
+
+        $usersQuery = User::query()
+            ->where('employment_status', 'active');
+
+        if ($companyId) {
+            $usersQuery->where('company_id', $companyId);
+        }
+
+        if (!empty($validated['user_id'])) {
+            $usersQuery->where('id', $validated['user_id']);
+        }
+
+        $users = $usersQuery->get();
+        if ($users->isEmpty()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'No active users found for this company.',
+                'processed' => 0,
+            ]);
+        }
+
+        $attendancesByUser = Attendance::query()
+            ->whereIn('user_id', $users->pluck('id'))
+            ->whereBetween('date', [$startDate, $effectiveEndDate])
+            ->get()
+            ->groupBy('user_id');
+
+        $workingDays = $this->countWorkingDaysInRange($startDate->copy(), $effectiveEndDate->copy());
+        $processed = 0;
+        $summary = [];
+
+        foreach ($users as $user) {
+            $attendances = $attendancesByUser->get($user->id, collect());
+            $presentDays = $attendances->whereIn('status', Attendance::ATTENDED_STATUSES)->count();
+            $lateDays = $attendances->where('is_late', true)->count();
+            $absentDays = max(0, $workingDays - $presentDays);
+
+            $attendanceRate = $workingDays > 0 ? round(($presentDays / $workingDays) * 100) : 0;
+            $punctualityScore = $presentDays > 0
+                ? max(0, 100 - round(($lateDays / $presentDays) * 100))
+                : 0;
+            $efficiencyScore = (int) round(($attendanceRate * 0.7) + ($punctualityScore * 0.3));
+
+            [$performanceStatus, $recommendation, $notificationType] = $this->buildPerformanceInsight(
+                $attendanceRate,
+                $efficiencyScore,
+                $absentDays,
+                $lateDays
+            );
+
+            $message = sprintf(
+                'تقرير %s: نسبة الحضور %s%%، الكفاءة %s/100 (%s). %s',
+                $monthLabel,
+                $attendanceRate,
+                $efficiencyScore,
+                $performanceStatus,
+                $recommendation
+            );
+
+            NotificationHelper::create(
+                $user->id,
+                $notificationType,
+                'تقرير الحضور الشهري',
+                $message,
+                'fa-solid fa-chart-line',
+                route('dashboard.attendance')
+            );
+
+            if (!empty($user->email)) {
+                Mail::to($user->email)->queue(new MonthlyAttendanceInsightMail([
+                    'employee_name' => $user->name,
+                    'month' => $month,
+                    'month_label' => $monthLabel,
+                    'attendance_rate' => $attendanceRate,
+                    'efficiency_score' => $efficiencyScore,
+                    'performance_status' => $performanceStatus,
+                    'present_days' => $presentDays,
+                    'late_days' => $lateDays,
+                    'absent_days' => $absentDays,
+                    'recommendation' => $recommendation,
+                ]));
+            }
+
+            $processed++;
+            $summary[] = [
+                'user_id' => $user->id,
+                'name' => $user->name,
+                'attendance_rate' => $attendanceRate,
+                'efficiency_score' => $efficiencyScore,
+                'performance_status' => $performanceStatus,
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'processed' => $processed,
+            'company_id' => $companyId,
+            'month' => $month,
+            'trigger_source' => $validated['trigger_source'] ?? 'n8n',
+            'summary' => $summary,
+        ]);
+    }
+
+    private function countWorkingDaysInRange(Carbon $startDate, Carbon $endDate): int
+    {
+        $workingDays = 0;
+        $current = $startDate->copy()->startOfDay();
+        $last = $endDate->copy()->startOfDay();
+
+        while ($current->lte($last)) {
+            if (!in_array($current->dayOfWeek, [5, 6], true)) {
+                $workingDays++;
+            }
+            $current->addDay();
+        }
+
+        return $workingDays;
+    }
+
+    private function buildPerformanceInsight(int $attendanceRate, int $efficiencyScore, int $absentDays, int $lateDays): array
+    {
+        if ($efficiencyScore >= 90) {
+            return ['ممتاز', 'استمر على نفس المستوى المميز.', 'success'];
+        }
+
+        if ($efficiencyScore >= 75) {
+            return ['جيد جدًا', 'أداء جيد، حاول تقليل التأخير للوصول للممتاز.', 'info'];
+        }
+
+        if ($efficiencyScore >= 60) {
+            return ['مقبول', 'يرجى تحسين الالتزام بالحضور والانصراف في الشهر القادم.', 'warning'];
+        }
+
+        $recommendation = 'يوجد انخفاض واضح في الالتزام. يرجى تجنب تكرار الغياب والتأخير.';
+        if ($absentDays >= 3 || $lateDays >= 4 || $attendanceRate < 60) {
+            $recommendation = 'تنبيه: تكرار الغياب/التأخير مرتفع هذا الشهر. مطلوب تحسين فوري لتجنب أي إجراءات لاحقة.';
+        }
+
+        return ['يحتاج تحسين', $recommendation, 'warning'];
+    }
+}

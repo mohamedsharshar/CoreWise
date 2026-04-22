@@ -38,7 +38,7 @@ class SecurityHeaders
             "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
             "img-src 'self' data: blob: https: http:",
             "media-src 'self' blob: data: https://ux4x.com",
-            "connect-src 'self' ws://127.0.0.1:* wss://127.0.0.1:* ws://localhost:* wss://localhost:* wss://*.pusher.com https://*.pusher.com https://emkc.org https://cdnjs.cloudflare.com",
+            "connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* wss://127.0.0.1:* ws://localhost:* wss://localhost:* wss://*.pusher.com https://*.pusher.com https://emkc.org https://cdnjs.cloudflare.com",
             "worker-src 'self' blob: data:",
             "frame-ancestors 'none'",
             "base-uri 'self'",

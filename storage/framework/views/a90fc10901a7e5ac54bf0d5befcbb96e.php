@@ -796,6 +796,10 @@
 <script>
 const attendanceManagementUrl = <?php echo json_encode(route('admin.attendance.management'), 15, 512) ?>;
 const monthlyReportUrlTemplate = <?php echo json_encode(route('admin.attendance.monthly-report', ['userId' => '__USER_ID__']), 512) ?>;
+const n8nAttendanceReportWebhook = <?php echo json_encode(config('services.n8n.attendance_report_webhook'), 15, 512) ?>;
+const monthlyInsightsWebhookUrl = <?php echo json_encode(route('attendance.webhook.monthly-insights'), 15, 512) ?>;
+const authUserId = <?php echo json_encode(auth()->id(), 15, 512) ?>;
+const authCompanyId = <?php echo json_encode(auth()->user()->company_id, 15, 512) ?>;
 
 // Tab Switching
 function switchTab(tabName) {
@@ -910,7 +914,7 @@ function renderMonthlyData(data) {
 
                 <div class="text-xs text-gray-500 mt-3">
                     <i class="fa-solid fa-clock ml-1"></i>
-                    إجمالي الساعات: <span class="font-bold num-font">${emp.total_hours}</span>
+                    إجمالي الساعات: <span class="font-bold num-font">${Number(emp.total_hours || 0).toFixed(2)}</span>
                 </div>
             </div>
         `;
@@ -1083,6 +1087,7 @@ async function viewMonthlyReport(userId, userName) {
     document.getElementById('monthlyReportModal').style.display = 'flex';
 
     const currentMonth = new Date().toISOString().slice(0, 7);
+    triggerN8nMonthlyReport(userId, userName, currentMonth);
     const reportUrl = monthlyReportUrlTemplate.replace('__USER_ID__', userId);
 
     try {
@@ -1112,7 +1117,7 @@ async function viewMonthlyReport(userId, userName) {
                     </div>
                     <div class="bg-teal-50 rounded-xl p-4 border border-teal-100">
                         <p class="text-sm text-teal-600 mb-1">إجمالي الساعات</p>
-                        <p class="text-2xl font-bold text-teal-600 num-font">${data.stats.total_hours}</p>
+                        <p class="text-2xl font-bold text-teal-600 num-font">${Number(data.stats.total_hours || 0).toFixed(2)}</p>
                     </div>
                 </div>
 
@@ -1133,7 +1138,7 @@ async function viewMonthlyReport(userId, userName) {
                                     <td class="px-4 py-3 text-right num-font">${att.date}</td>
                                     <td class="px-4 py-3 text-center num-font">${att.check_in_time ? new Date(att.check_in_time).toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'}) : '-'}</td>
                                     <td class="px-4 py-3 text-center num-font">${att.check_out_time ? new Date(att.check_out_time).toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'}) : '-'}</td>
-                                    <td class="px-4 py-3 text-center num-font">${att.total_hours ? att.total_hours.toFixed(2) : '-'}</td>
+                                    <td class="px-4 py-3 text-center num-font">${att.total_hours !== null && att.total_hours !== undefined ? Number(att.total_hours).toFixed(2) : '-'}</td>
                                     <td class="px-4 py-3 text-center">
                                         <span class="status-badge status-${att.status}">${getStatusLabel(att.status)}</span>
                                     </td>
@@ -1151,6 +1156,36 @@ async function viewMonthlyReport(userId, userName) {
         console.error('Error:', error);
         showErrorModal('حدث خطأ في الاتصال بالخادم');
         closeMonthlyReportModal();
+    }
+}
+
+async function triggerN8nMonthlyReport(userId, userName, month) {
+    if (!n8nAttendanceReportWebhook) {
+        return;
+    }
+
+    const payload = {
+        trigger_source: 'icon_click',
+        company_id: authCompanyId,
+        admin_id: authUserId,
+        user_id: userId,
+        user_name: userName,
+        month,
+        notify_url: monthlyInsightsWebhookUrl,
+        approved: true,
+        dry_run: false
+    };
+
+    try {
+        await fetch(n8nAttendanceReportWebhook, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+    } catch (error) {
+        console.warn('n8n monthly report automation failed:', error);
     }
 }
 
