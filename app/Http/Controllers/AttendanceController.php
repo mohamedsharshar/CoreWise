@@ -759,25 +759,15 @@ class AttendanceController extends Controller
 
     private function redirectAdminToAttendanceManagement()
     {
-        if (!$this->isAdminUser()) {
-            return null;
-        }
-
-        return redirect()->route('admin.attendance.management')
-            ->with('info', __('attendance.admin_use_management_page'));
+        // Keep attendance pages separated:
+        // admins can access personal attendance page and management page independently.
+        return null;
     }
 
     private function ensureRegularAttendanceAccess()
     {
-        if (!$this->isAdminUser()) {
-            return null;
-        }
-
-        return response()->json([
-            'success' => false,
-            'message' => __('attendance.admin_use_management_page'),
-            'redirect_url' => route('admin.attendance.management'),
-        ], 403);
+        // Allow all authenticated users (including admins) to use personal attendance actions.
+        return null;
     }
 
     private function isAdminUser(): bool

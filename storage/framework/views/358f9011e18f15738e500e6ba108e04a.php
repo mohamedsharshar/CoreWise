@@ -303,8 +303,9 @@
         <!-- Menu -->
         <nav class="dashboard-sidebar-menu flex-1 flex flex-col gap-2 overflow-y-auto sidebar-scroll <?php echo e(app()->getLocale() == 'ar' ? 'pl-2' : 'pr-2'); ?> pb-4">
             <?php
+                $isAdmin = Auth::check() && Auth::user()->hasRole('admin');
                 $canAccessAdminDashboard = Auth::check() && (
-                    Auth::user()->hasRole('admin') || Auth::user()->can('access-admin-dashboard')
+                    $isAdmin || Auth::user()->can('access-admin-dashboard')
                 );
             ?>
 
@@ -326,15 +327,19 @@
                 </a>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canAccessAdminDashboard): ?>
-            <a href="<?php echo e(route('admin.attendance.management')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('admin.attendance.*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.attendance_management')); ?>">
-                <i class="fa-solid fa-clipboard-user text-lg"></i>
-                <span><?php echo e(__('dashboard.nav.attendance_management')); ?></span>
-            </a>
-            <?php else: ?>
-            <a href="<?php echo e(route('dashboard.attendance')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.attendance*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.attendance')); ?>">
+            <a href="<?php echo e(route('dashboard.attendance')); ?>"
+               class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.attendance*') ? 'active' : ''); ?>"
+               title="<?php echo e(__('dashboard.attendance')); ?>">
                 <i class="fa-regular fa-clock text-lg"></i>
                 <span><?php echo e(__('dashboard.attendance')); ?></span>
+            </a>
+
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isAdmin): ?>
+            <a href="<?php echo e(route('admin.attendance.management')); ?>"
+               class="sidebar-item-text <?php echo e(request()->routeIs('admin.attendance.*') ? 'active' : ''); ?>"
+               title="<?php echo e(__('dashboard.nav.attendance_management')); ?>">
+                <i class="fa-solid fa-clipboard-user text-lg"></i>
+                <span><?php echo e(__('dashboard.nav.attendance_management')); ?></span>
             </a>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 

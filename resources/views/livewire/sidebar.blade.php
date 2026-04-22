@@ -302,8 +302,9 @@
         <!-- Menu -->
         <nav class="dashboard-sidebar-menu flex-1 flex flex-col gap-2 overflow-y-auto sidebar-scroll {{ app()->getLocale() == 'ar' ? 'pl-2' : 'pr-2' }} pb-4">
             @php
+                $isAdmin = Auth::check() && Auth::user()->hasRole('admin');
                 $canAccessAdminDashboard = Auth::check() && (
-                    Auth::user()->hasRole('admin') || Auth::user()->can('access-admin-dashboard')
+                    $isAdmin || Auth::user()->can('access-admin-dashboard')
                 );
             @endphp
 
@@ -325,15 +326,19 @@
                 </a>
             @endif
 
-            @if($canAccessAdminDashboard)
-            <a href="{{ route('admin.attendance.management') }}" class="sidebar-item-text {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.attendance_management') }}">
-                <i class="fa-solid fa-clipboard-user text-lg"></i>
-                <span>{{ __('dashboard.nav.attendance_management') }}</span>
-            </a>
-            @else
-            <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
+            <a href="{{ route('dashboard.attendance') }}"
+               class="sidebar-item-text {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}"
+               title="{{ __('dashboard.attendance') }}">
                 <i class="fa-regular fa-clock text-lg"></i>
                 <span>{{ __('dashboard.attendance') }}</span>
+            </a>
+
+            @if($isAdmin)
+            <a href="{{ route('admin.attendance.management') }}"
+               class="sidebar-item-text {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}"
+               title="{{ __('dashboard.nav.attendance_management') }}">
+                <i class="fa-solid fa-clipboard-user text-lg"></i>
+                <span>{{ __('dashboard.nav.attendance_management') }}</span>
             </a>
             @endif
 
