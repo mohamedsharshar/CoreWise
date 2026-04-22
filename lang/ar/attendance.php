@@ -6,7 +6,7 @@ return [
     'all_attendance' => 'جميع سجلات الحضور',
     'view_all_records' => 'عرض سجل الحضور الكامل',
     'back_to_attendance' => 'العودة للحضور',
-    
+
     // Status
     'check_in' => 'تسجيل حضور',
     'check_out' => 'تسجيل انصراف',
@@ -26,14 +26,15 @@ return [
     'cancel_checkout_info_title' => 'معلومات مهمة:',
     'cancel_checkout_info_1' => 'سيتم إلغاء وقت الانصراف المسجل',
     'cancel_checkout_info_2' => 'يمكنك تسجيل انصراف جديد لاحقاً',
-    
+
     // Messages
     'check_in_success' => 'تم تسجيل الحضور بنجاح',
     'check_out_success' => 'تم تسجيل الانصراف بنجاح',
+    'admin_use_management_page' => 'هذا المسار مخصص للموظفين وHR. الأدمن يستخدم صفحة إدارة الحضور.',
     'you_are_late' => 'أنت متأخر',
     'minutes_late' => 'دقيقة تأخير',
     'on_time' => 'في الموعد',
-    
+
     // Today's Status
     'todays_status' => 'حالة اليوم',
     'check_in_time' => 'وقت الحضور',
@@ -53,7 +54,7 @@ return [
     'work_hours' => 'ساعات العمل',
     'hours' => 'ساعة',
     'minutes' => 'دقيقة',
-    
+
     // Statistics
     'monthly_statistics' => 'إحصائيات الشهر',
     'present_days' => 'أيام الحضور',
@@ -65,7 +66,7 @@ return [
     'average_hours' => 'متوسط الساعات',
     'bonus_hours' => 'ساعات إضافية',
     'days' => 'يوم',
-    
+
     // History
     'attendance_history' => 'سجل الحضور',
     'recent_attendance' => 'الحضور الأخير',
@@ -74,7 +75,7 @@ return [
     'hours_worked' => 'ساعات العمل',
     'no_records' => 'لا توجد سجلات',
     'view_all' => 'عرض الكل',
-    
+
     // Status Types
     'present' => 'حاضر',
     'absent' => 'غائب',
@@ -83,22 +84,22 @@ return [
     'half_day' => 'نصف يوم',
     'full_day' => 'يوم كامل',
     'on_leave' => 'في إجازة',
-    
+
     // Work Schedule
     'work_schedule' => 'جدول العمل',
     'start_time' => 'وقت البدء',
     'end_time' => 'وقت الانتهاء',
     'expected_hours' => 'الساعات المتوقعة',
-    
+
     // Actions
     'refresh' => 'تحديث',
     'export' => 'تصدير',
     'filter' => 'تصفية',
-    
+
     // Current Time
     'current_time' => 'الوقت الحالي',
     'today' => 'اليوم',
-    
+
     // Leave Request Modal
     'processing' => 'جاري المعالجة',
     'fill_leave_details' => 'املأ تفاصيل طلب الإجازة',
@@ -121,7 +122,7 @@ return [
     'insufficient_leave_balance' => 'رصيد الإجازة غير كافٍ',
     'error_occurred' => 'حدث خطأ، يرجى المحاولة مرة أخرى',
     'min_10_chars' => 'الحد الأدنى 10 أحرف',
-    
+
     // Auto Check-out & Manual Management
     'auto_checkout_applied' => 'تم تطبيق تسجيل خروج تلقائي',
     'manual_checkout_by_hr' => 'تم تسجيل الخروج يدوياً بواسطة HR',
@@ -130,7 +131,7 @@ return [
     'checkout_after_checkin' => 'وقت الانصراف يجب أن يكون بعد وقت الحضور',
     'hours_from_tasks' => 'الساعات محسوبة من المهام (لم يتم تسجيل الحضور)',
     'calculated_from_tasks' => 'محسوب من المهام',
-    
+
     // Attendance Metrics
     'metrics' => 'المقاييس',
     'early' => 'مبكر',

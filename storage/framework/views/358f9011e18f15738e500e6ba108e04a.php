@@ -302,45 +302,41 @@
 
         <!-- Menu -->
         <nav class="dashboard-sidebar-menu flex-1 flex flex-col gap-2 overflow-y-auto sidebar-scroll <?php echo e(app()->getLocale() == 'ar' ? 'pl-2' : 'pr-2'); ?> pb-4">
+            <?php
+                $canAccessAdminDashboard = Auth::check() && (
+                    Auth::user()->hasRole('admin') || Auth::user()->can('access-admin-dashboard')
+                );
+            ?>
+
             <a href="<?php echo e(route('home')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('home') ? 'active' : ''); ?>" title="<?php echo e(__('navbar.home')); ?>">
                 <i class="fa-solid fa-house text-lg"></i>
                 <span><?php echo e(__('navbar.home')); ?></span>
             </a>
 
             
-            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-admin-dashboard')): ?>
-                <a href="<?php echo e(route('dashboard.admin')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.admin') || request()->routeIs('admin.*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.admin_dashboard')); ?>">
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canAccessAdminDashboard): ?>
+                <a href="<?php echo e(route('dashboard.admin')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.admin') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.admin_dashboard')); ?>">
                     <i class="fa-solid fa-shield-halved text-lg"></i>
                     <span><?php echo e(__('dashboard.admin_dashboard')); ?></span>
                 </a>
-            <?php endif; ?>
-
-            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-hr-dashboard')): ?>
-                <a href="<?php echo e(route('dashboard.hr')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.hr') || (request()->routeIs('dashboard') && !request()->routeIs('dashboard.admin')) ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.hr_dashboard')); ?>">
-                    <i class="fa-solid fa-table-columns text-lg"></i>
-                    <span><?php echo e(__('dashboard.hr_dashboard')); ?></span>
-                </a>
             <?php else: ?>
-                <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->denies('access-admin-dashboard')): ?>
                 <a href="<?php echo e(route('dashboard')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.dashboard')); ?>">
                     <i class="fa-solid fa-table-columns text-lg"></i>
                     <span><?php echo e(__('dashboard.nav.dashboard')); ?></span>
                 </a>
-                <?php endif; ?>
-            <?php endif; ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
-            <a href="<?php echo e(route('dashboard.attendance')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.attendance*') && !request()->routeIs('hr.attendance.*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.attendance')); ?>">
-                <i class="fa-regular fa-clock text-lg"></i>
-                <span><?php echo e(__('dashboard.attendance')); ?></span>
-            </a>
-
-            
-            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-admin-dashboard')): ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canAccessAdminDashboard): ?>
             <a href="<?php echo e(route('admin.attendance.management')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('admin.attendance.*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.attendance_management')); ?>">
                 <i class="fa-solid fa-clipboard-user text-lg"></i>
                 <span><?php echo e(__('dashboard.nav.attendance_management')); ?></span>
             </a>
-            <?php endif; ?>
+            <?php else: ?>
+            <a href="<?php echo e(route('dashboard.attendance')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.attendance*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.attendance')); ?>">
+                <i class="fa-regular fa-clock text-lg"></i>
+                <span><?php echo e(__('dashboard.attendance')); ?></span>
+            </a>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             <a href="<?php echo e(route('dashboard.jobs')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.jobs*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.jobs')); ?>">
                 <i class="fa-solid fa-list-check text-lg"></i>
@@ -400,12 +396,12 @@
             </a>
 
             
-            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('access-admin-dashboard')): ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canAccessAdminDashboard): ?>
             <a href="<?php echo e(route('admin.payroll.transactions')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('admin.payroll.*') ? 'active' : ''); ?>" title="<?php echo e(__('payroll.payroll_management')); ?>">
                 <i class="fa-solid fa-money-check-dollar text-lg"></i>
                 <span><?php echo e(__('payroll.payroll_management')); ?></span>
             </a>
-            <?php endif; ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             <a href="<?php echo e(route('dashboard.ocr')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.ocr*') ? 'active' : ''); ?>" title="OCR">
                 <i class="fa-solid fa-file-image text-lg"></i>

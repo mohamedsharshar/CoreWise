@@ -301,45 +301,41 @@
 
         <!-- Menu -->
         <nav class="dashboard-sidebar-menu flex-1 flex flex-col gap-2 overflow-y-auto sidebar-scroll {{ app()->getLocale() == 'ar' ? 'pl-2' : 'pr-2' }} pb-4">
+            @php
+                $canAccessAdminDashboard = Auth::check() && (
+                    Auth::user()->hasRole('admin') || Auth::user()->can('access-admin-dashboard')
+                );
+            @endphp
+
             <a href="{{ route('home') }}" class="sidebar-item-text {{ request()->routeIs('home') ? 'active' : '' }}" title="{{ __('navbar.home') }}">
                 <i class="fa-solid fa-house text-lg"></i>
                 <span>{{ __('navbar.home') }}</span>
             </a>
 
-            {{-- Dashboard - Show Admin Dashboard for Admin, HR Dashboard for HR users, regular Dashboard for others --}}
-            @can('access-admin-dashboard')
-                <a href="{{ route('dashboard.admin') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.admin') || request()->routeIs('admin.*') ? 'active' : '' }}" title="{{ __('dashboard.admin_dashboard') }}">
+            {{-- Dashboard - Show Admin Dashboard for Admin, regular Dashboard for others --}}
+            @if($canAccessAdminDashboard)
+                <a href="{{ route('dashboard.admin') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.admin') ? 'active' : '' }}" title="{{ __('dashboard.admin_dashboard') }}">
                     <i class="fa-solid fa-shield-halved text-lg"></i>
                     <span>{{ __('dashboard.admin_dashboard') }}</span>
                 </a>
-            @endcan
-
-            @can('access-hr-dashboard')
-                <a href="{{ route('dashboard.hr') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.hr') || (request()->routeIs('dashboard') && !request()->routeIs('dashboard.admin')) ? 'active' : '' }}" title="{{ __('dashboard.hr_dashboard') }}">
-                    <i class="fa-solid fa-table-columns text-lg"></i>
-                    <span>{{ __('dashboard.hr_dashboard') }}</span>
-                </a>
             @else
-                @cannot('access-admin-dashboard')
                 <a href="{{ route('dashboard') }}" class="sidebar-item-text {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
                     <i class="fa-solid fa-table-columns text-lg"></i>
                     <span>{{ __('dashboard.nav.dashboard') }}</span>
                 </a>
-                @endcannot
-            @endcan
+            @endif
 
-            <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.attendance*') && !request()->routeIs('hr.attendance.*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
-                <i class="fa-regular fa-clock text-lg"></i>
-                <span>{{ __('dashboard.attendance') }}</span>
-            </a>
-
-            {{-- Attendance Management - Only for Admin --}}
-            @can('access-admin-dashboard')
+            @if($canAccessAdminDashboard)
             <a href="{{ route('admin.attendance.management') }}" class="sidebar-item-text {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.attendance_management') }}">
                 <i class="fa-solid fa-clipboard-user text-lg"></i>
                 <span>{{ __('dashboard.nav.attendance_management') }}</span>
             </a>
-            @endcan
+            @else
+            <a href="{{ route('dashboard.attendance') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}" title="{{ __('dashboard.attendance') }}">
+                <i class="fa-regular fa-clock text-lg"></i>
+                <span>{{ __('dashboard.attendance') }}</span>
+            </a>
+            @endif
 
             <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
                 <i class="fa-solid fa-list-check text-lg"></i>
@@ -399,12 +395,12 @@
             </a>
 
             {{-- Payroll Management - Only for Admin --}}
-            @can('access-admin-dashboard')
+            @if($canAccessAdminDashboard)
             <a href="{{ route('admin.payroll.transactions') }}" class="sidebar-item-text {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.payroll_management') }}">
                 <i class="fa-solid fa-money-check-dollar text-lg"></i>
                 <span>{{ __('payroll.payroll_management') }}</span>
             </a>
-            @endcan
+            @endif
 
             <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}" title="OCR">
                 <i class="fa-solid fa-file-image text-lg"></i>

@@ -142,6 +142,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
             Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');
 
+            // Task CRUD - Admin Only
+            Route::get('/tasks/create', function () {
+                return view('jobs.create');
+            })->name('tasks.create');
+
+            Route::post('/tasks', [\App\Http\Controllers\TaskController::class, 'store'])->name('tasks.store');
+
+            Route::get('/tasks/{task}/edit', function ($taskId) {
+                $task = \App\Models\Task::findOrFail($taskId);
+                return view('jobs.edit', compact('task'));
+            })->name('tasks.edit');
+
+            Route::put('/tasks/{task}', [\App\Http\Controllers\TaskController::class, 'update'])->name('tasks.update');
+
             // Payroll Management - Admin Only
             Route::prefix('admin/payroll')->name('admin.payroll.')->group(function () {
                 // Employee Salaries Management
@@ -251,29 +265,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             // Regular Documents Audit - HR Only
             Route::get('/hr/document-logs', [DocumentController::class, 'hrLogs'])->name('hr.document-logs');
-        });
-
-        // Admin Dashboard - Protected by Admin session middleware
-        Route::middleware(['admin.session'])->group(function () {
-            Route::get('/admin', [\App\Http\Controllers\AdminDashboardController::class, 'index'])->name('dashboard.admin');
-
-            // Attendance Management - Admin Only
-            Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
-            Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');
-
-            // Task CRUD - Admin Only
-            Route::get('/tasks/create', function () {
-                return view('jobs.create');
-            })->name('tasks.create');
-
-            Route::post('/tasks', [\App\Http\Controllers\TaskController::class, 'store'])->name('tasks.store');
-
-            Route::get('/tasks/{task}/edit', function ($taskId) {
-                $task = \App\Models\Task::findOrFail($taskId);
-                return view('jobs.edit', compact('task'));
-            })->name('tasks.edit');
-
-            Route::put('/tasks/{task}', [\App\Http\Controllers\TaskController::class, 'update'])->name('tasks.update');
         });
 
         // Jobs - Available to all authenticated users

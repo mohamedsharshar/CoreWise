@@ -17,6 +17,10 @@ class AttendanceController extends Controller
      */
     public function index()
     {
+        if ($adminRedirect = $this->redirectAdminToAttendanceManagement()) {
+            return $adminRedirect;
+        }
+
         $user = Auth::user();
         $today = today();
 
@@ -84,6 +88,10 @@ class AttendanceController extends Controller
      */
     public function checkIn(Request $request)
     {
+        if ($guardError = $this->ensureRegularAttendanceAccess()) {
+            return $guardError;
+        }
+
         $user = Auth::user();
         $today = today();
 
@@ -170,6 +178,10 @@ class AttendanceController extends Controller
      */
     public function checkOut(Request $request)
     {
+        if ($guardError = $this->ensureRegularAttendanceAccess()) {
+            return $guardError;
+        }
+
         $user = Auth::user();
         $today = today();
 
@@ -223,6 +235,10 @@ class AttendanceController extends Controller
      */
     public function cancelCheckOut(Request $request)
     {
+        if ($guardError = $this->ensureRegularAttendanceAccess()) {
+            return $guardError;
+        }
+
         $user = Auth::user();
         $today = today();
 
@@ -366,6 +382,10 @@ class AttendanceController extends Controller
      */
     public function history(Request $request)
     {
+        if ($guardError = $this->ensureRegularAttendanceAccess()) {
+            return $guardError;
+        }
+
         $user = Auth::user();
         $perPage = $request->input('per_page', 15);
 
@@ -387,6 +407,10 @@ class AttendanceController extends Controller
      */
     public function all()
     {
+        if ($adminRedirect = $this->redirectAdminToAttendanceManagement()) {
+            return $adminRedirect;
+        }
+
         $user = Auth::user();
 
         // Get all attendance records with pagination
@@ -428,6 +452,10 @@ class AttendanceController extends Controller
      */
     public function submitLeaveRequest(Request $request)
     {
+        if ($guardError = $this->ensureRegularAttendanceAccess()) {
+            return $guardError;
+        }
+
         $request->validate([
             'leave_type' => 'required|in:annual,sick,personal,travel',
             'start_date' => 'required|date|after_or_equal:today',
@@ -482,7 +510,7 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Manual check-out by HR (for employees who forgot)
+     * Manual check-out by admin (for employees who forgot)
      */
     public function manualCheckOut(Request $request)
     {
@@ -532,7 +560,7 @@ class AttendanceController extends Controller
         }
 
         $attendance->check_out_time = $checkOutTime;
-        $hrNote = 'Manual check-out by HR: ' . Auth::user()->name;
+        $hrNote = 'Manual check-out by admin: ' . Auth::user()->name;
         if ($request->notes) {
             $hrNote .= ' - ' . $request->notes;
         }
@@ -549,7 +577,7 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Update check-out time by HR
+     * Update check-out time by admin
      */
     public function updateCheckOut(Request $request)
     {
@@ -592,7 +620,7 @@ class AttendanceController extends Controller
         }
 
         $attendance->check_out_time = $checkOutTime;
-        $hrNote = 'Check-out time updated by HR: ' . Auth::user()->name;
+        $hrNote = 'Check-out time updated by admin: ' . Auth::user()->name;
         if ($request->notes) {
             $hrNote .= ' - ' . $request->notes;
         }
@@ -727,6 +755,37 @@ class AttendanceController extends Controller
         }
 
         return null;
+    }
+
+    private function redirectAdminToAttendanceManagement()
+    {
+        if (!$this->isAdminUser()) {
+            return null;
+        }
+
+        return redirect()->route('admin.attendance.management')
+            ->with('info', __('attendance.admin_use_management_page'));
+    }
+
+    private function ensureRegularAttendanceAccess()
+    {
+        if (!$this->isAdminUser()) {
+            return null;
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => __('attendance.admin_use_management_page'),
+            'redirect_url' => route('admin.attendance.management'),
+        ], 403);
+    }
+
+    private function isAdminUser(): bool
+    {
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+
+        return $user?->hasRole('admin') ?? false;
     }
 
     private function canManageAttendanceRecord(Attendance $attendance): bool

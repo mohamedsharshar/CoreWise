@@ -351,11 +351,19 @@ class PortalPageController extends Controller
             ];
         }
 
+        $isAdmin = $user->hasRole('admin');
+        $attendanceTitle = $isAdmin
+            ? __('dashboard.nav.attendance_management')
+            : __('dashboard.attendance');
+        $attendanceHref = $isAdmin
+            ? route('admin.attendance.management')
+            : route('dashboard.attendance');
+
         $links = [
             [
-                'title' => __('dashboard.attendance'),
+                'title' => $attendanceTitle,
                 'description' => __('pages.help.links.attendance'),
-                'href' => route('dashboard.attendance'),
+                'href' => $attendanceHref,
                 'icon' => 'fa-calendar-check',
             ],
             [

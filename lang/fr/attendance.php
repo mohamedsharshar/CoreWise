@@ -23,6 +23,7 @@ return array (
   'cancel_checkout_info_2' => 'Vous pourrez pointer à nouveau plus tard',
   'check_in_success' => 'Arrivée pointée avec succès',
   'check_out_success' => 'Départ pointé avec succès',
+  'admin_use_management_page' => 'Cette section de présence est réservée aux employés et au RH. Les administrateurs doivent utiliser la page de gestion de présence.',
   'you_are_late' => 'Vous êtes en retard',
   'minutes_late' => 'minutes de retard',
   'on_time' => 'À l\'heure',

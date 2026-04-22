@@ -330,7 +330,7 @@
     <div id="dashboard-sidebar-overlay" class="fixed inset-0 z-30 hidden bg-slate-950/35 backdrop-blur-[2px] lg:hidden"></div>
 
     <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 min-w-0 flex flex-col h-screen overflow-y-auto px-3 py-4 sm:px-4 lg:px-6 lg:py-6 scroll-smooth">
+    <main class="flex-1 min-w-0 flex flex-col h-screen overflow-y-auto px-3 py-4 sm:px-4 lg:px-6 lg:py-6 scroll-smooth relative z-10">
 
         <!-- HEADER -->
         <header class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 lg:gap-6 mb-6 lg:mb-8">

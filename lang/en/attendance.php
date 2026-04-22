@@ -6,7 +6,7 @@ return [
     'all_attendance' => 'All Attendance Records',
     'view_all_records' => 'View complete attendance history',
     'back_to_attendance' => 'Back to Attendance',
-    
+
     // Status
     'check_in' => 'Check In',
     'check_out' => 'Check Out',
@@ -27,14 +27,15 @@ return [
     'cancel_checkout_info_title' => 'Important Information:',
     'cancel_checkout_info_1' => 'Your check-out time will be cancelled',
     'cancel_checkout_info_2' => 'You can check out again later',
-    
+
     // Messages
     'check_in_success' => 'Checked in successfully',
     'check_out_success' => 'Checked out successfully',
+    'admin_use_management_page' => 'This attendance area is for employees and HR. Admin users should use Attendance Management.',
     'you_are_late' => 'You are late',
     'minutes_late' => 'minutes late',
     'on_time' => 'On time',
-    
+
     // Today's Status
     'todays_status' => 'Today\'s Status',
     'check_in_time' => 'Check-in Time',
@@ -50,7 +51,7 @@ return [
     'work_hours' => 'Work Hours',
     'hours' => 'hours',
     'minutes' => 'minutes',
-    
+
     // Statistics
     'monthly_statistics' => 'Monthly Statistics',
     'present_days' => 'Present Days',
@@ -62,7 +63,7 @@ return [
     'average_hours' => 'Average Hours',
     'bonus_hours' => 'Bonus Hours',
     'days' => 'days',
-    
+
     // History
     'attendance_history' => 'Attendance History',
     'recent_attendance' => 'Recent Attendance',
@@ -71,7 +72,7 @@ return [
     'hours_worked' => 'Hours Worked',
     'no_records' => 'No records found',
     'view_all' => 'View All',
-    
+
     // Status Types
     'present' => 'Present',
     'absent' => 'Absent',
@@ -80,23 +81,23 @@ return [
     'half_day' => 'Half Day',
     'full_day' => 'Full Day',
     'on_leave' => 'On Leave',
-    
+
     // Work Schedule
     'work_schedule' => 'Work Schedule',
     'start_time' => 'Start Time',
     'end_time' => 'End Time',
     'expected_hours' => 'Expected Hours',
-    
+
     // Actions
     'refresh' => 'Refresh',
     'export' => 'Export',
     'filter' => 'Filter',
-    
+
     // Current Time
     'current_time' => 'Current Time',
     'today' => 'Today',
     'counting_live' => 'Counting live',
-    
+
     // Leave Request Modal
     'processing' => 'Processing',
     'fill_leave_details' => 'Fill in leave request details',
@@ -119,7 +120,7 @@ return [
     'insufficient_leave_balance' => 'Insufficient leave balance',
     'error_occurred' => 'An error occurred, please try again',
     'min_10_chars' => 'Minimum 10 characters',
-    
+
     // Auto Check-out & Manual Management
     'auto_checkout_applied' => 'Auto check-out applied',
     'manual_checkout_by_hr' => 'Manual check-out by HR',
@@ -128,7 +129,7 @@ return [
     'checkout_after_checkin' => 'Check-out time must be after check-in time',
     'hours_from_tasks' => 'Hours calculated from tasks (no check-in recorded)',
     'calculated_from_tasks' => 'Calculated from tasks',
-    
+
     // Attendance Metrics
     'metrics' => 'Metrics',
     'late' => 'Late',

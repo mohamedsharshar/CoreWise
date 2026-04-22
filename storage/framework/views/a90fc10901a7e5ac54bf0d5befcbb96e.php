@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('title', 'إدارة حضور الموظفين'); ?>
 <?php $__env->startSection('page_title', 'إدارة حضور الموظفين'); ?>
 
@@ -463,20 +461,20 @@
                                     ?>
                                     <div class="flex items-center justify-center gap-2">
                                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$attendance->check_out_time): ?>
-                                        <button 
+                                        <button
                                             onclick="openManualCheckoutModal(<?php echo e($attendance->id); ?>, '<?php echo e($attendance->user->name); ?>', '<?php echo e($attendance->date->format('Y-m-d')); ?>')"
                                             class="text-teal-600 hover:bg-teal-50 p-2 rounded-lg transition"
                                             title="تسجيل انصراف يدوي">
                                             <i class="fa-solid fa-right-from-bracket text-sm"></i>
                                         </button>
                                         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                                        <button 
+                                        <button
                                             onclick="viewMonthlyReport(<?php echo e($attendance->user_id); ?>, '<?php echo e($attendance->user->name); ?>')"
                                             class="text-purple-600 hover:bg-purple-50 p-2 rounded-lg transition"
                                             title="التقرير الشهري">
                                             <i class="fa-solid fa-chart-line text-sm"></i>
                                         </button>
-                                        <button 
+                                        <button
                                             onclick='viewDetails(<?php echo json_encode($attendanceDetails, 15, 512) ?>)'
                                             class="text-blue-600 hover:bg-blue-50 p-2 rounded-lg transition"
                                             title="عرض التفاصيل">
@@ -690,11 +688,11 @@
 <div id="manualCheckoutModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
     <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
         <h3 class="text-lg font-bold text-gray-800 mb-4">تسجيل انصراف يدوي</h3>
-        
+
         <form id="manualCheckoutForm" method="POST">
             <?php echo csrf_field(); ?>
             <input type="hidden" id="attendance_id" name="attendance_id">
-            
+
             <div class="mb-4">
                 <label class="block text-sm font-semibold text-gray-700 mb-2">الموظف</label>
                 <p id="employee_name" class="text-gray-800 font-medium"></p>
@@ -737,7 +735,7 @@
                 <i class="fa-solid fa-times text-xl"></i>
             </button>
         </div>
-        
+
         <div id="reportContent" class="space-y-6">
             <div class="flex items-center justify-center py-8">
                 <i class="fa-solid fa-spinner fa-spin text-3xl text-teal-600"></i>
@@ -805,12 +803,12 @@ function switchTab(tabName) {
     document.querySelectorAll('.tab-content').forEach(tab => {
         tab.classList.remove('active');
     });
-    
+
     // Remove active class from all buttons
     document.querySelectorAll('.tab-button').forEach(btn => {
         btn.classList.remove('active');
     });
-    
+
     // Show selected tab
     if (tabName === 'daily') {
         document.getElementById('dailyTab').classList.add('active');
@@ -818,7 +816,7 @@ function switchTab(tabName) {
     } else if (tabName === 'monthly') {
         document.getElementById('monthlyTab').classList.add('active');
         document.querySelectorAll('.tab-button')[1].classList.add('active');
-        
+
         // Load monthly data if not loaded
         const urlParams = new URLSearchParams(window.location.search);
         const month = urlParams.get('month') || new Date().toISOString().slice(0, 7);
@@ -836,11 +834,11 @@ async function loadMonthlyData(month) {
             <i class="fa-solid fa-spinner fa-spin text-3xl text-teal-600"></i>
         </div>
     `;
-    
+
     try {
         const response = await fetch(`${attendanceManagementUrl}?tab=monthly&month=${month}&ajax=1`);
         const data = await response.json();
-        
+
         if (data.success) {
             renderMonthlyData(data);
         } else {
@@ -859,15 +857,15 @@ async function loadMonthlyData(month) {
 
 function renderMonthlyData(data) {
     const content = document.getElementById('monthlyContent');
-    
+
     let html = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">';
-    
+
     data.employees.forEach(emp => {
         const percentage = typeof emp.attendance_percentage === 'number'
             ? emp.attendance_percentage
             : (emp.working_days > 0 ? Math.round((emp.present_days / emp.working_days) * 100) : 0);
         const statusColor = percentage >= 90 ? 'emerald' : percentage >= 75 ? 'blue' : percentage >= 60 ? 'orange' : 'red';
-        
+
         html += `
             <div class="employee-card">
                 <div class="flex items-start justify-between mb-4">
@@ -884,7 +882,7 @@ function renderMonthlyData(data) {
                         <i class="fa-solid fa-chart-line"></i>
                     </button>
                 </div>
-                
+
                 <div class="grid grid-cols-3 gap-3 mb-3">
                     <div class="text-center">
                         <p class="text-xs text-gray-500 mb-1">أيام الحضور</p>
@@ -899,7 +897,7 @@ function renderMonthlyData(data) {
                         <p class="text-lg font-bold text-red-500 num-font">${emp.absent_days}</p>
                     </div>
                 </div>
-                
+
                 <div class="mb-2">
                     <div class="flex items-center justify-between text-xs mb-1">
                         <span class="text-gray-500">نسبة الحضور</span>
@@ -909,7 +907,7 @@ function renderMonthlyData(data) {
                         <div class="bg-${statusColor}-500 h-2 rounded-full transition-all" style="width: ${percentage}%"></div>
                     </div>
                 </div>
-                
+
                 <div class="text-xs text-gray-500 mt-3">
                     <i class="fa-solid fa-clock ml-1"></i>
                     إجمالي الساعات: <span class="font-bold num-font">${emp.total_hours}</span>
@@ -917,9 +915,9 @@ function renderMonthlyData(data) {
             </div>
         `;
     });
-    
+
     html += '</div>';
-    
+
     if (data.employees.length === 0) {
         html = `
             <div class="text-center py-16">
@@ -928,7 +926,7 @@ function renderMonthlyData(data) {
             </div>
         `;
     }
-    
+
     content.innerHTML = html;
 }
 
@@ -936,7 +934,7 @@ function renderMonthlyData(data) {
 document.addEventListener('DOMContentLoaded', function() {
     const urlParams = new URLSearchParams(window.location.search);
     const tab = urlParams.get('tab');
-    
+
     if (tab === 'monthly') {
         switchTab('monthly');
         const month = urlParams.get('month') || new Date().toISOString().slice(0, 7);
@@ -977,7 +975,7 @@ function openManualCheckoutModal(attendanceId, employeeName, date) {
     document.getElementById('attendance_id').value = attendanceId;
     document.getElementById('employee_name').textContent = employeeName;
     document.getElementById('attendance_date').textContent = date;
-    
+
     // Set default checkout time to now
     const now = new Date();
     const year = now.getFullYear();
@@ -986,7 +984,7 @@ function openManualCheckoutModal(attendanceId, employeeName, date) {
     const hours = String(now.getHours()).padStart(2, '0');
     const minutes = String(now.getMinutes()).padStart(2, '0');
     document.getElementById('check_out_time').value = `${year}-${month}-${day}T${hours}:${minutes}`;
-    
+
     document.getElementById('manualCheckoutModal').style.display = 'flex';
 }
 
@@ -996,18 +994,18 @@ function closeManualCheckoutModal() {
 
 document.getElementById('manualCheckoutForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-    
+
     const formData = new FormData(this);
     const data = Object.fromEntries(formData);
-    
+
     // Convert datetime-local to Y-m-d H:i:s format
     const checkoutDateTime = new Date(data.check_out_time);
-    data.check_out_time = checkoutDateTime.getFullYear() + '-' + 
-        String(checkoutDateTime.getMonth() + 1).padStart(2, '0') + '-' + 
-        String(checkoutDateTime.getDate()).padStart(2, '0') + ' ' + 
-        String(checkoutDateTime.getHours()).padStart(2, '0') + ':' + 
+    data.check_out_time = checkoutDateTime.getFullYear() + '-' +
+        String(checkoutDateTime.getMonth() + 1).padStart(2, '0') + '-' +
+        String(checkoutDateTime.getDate()).padStart(2, '0') + ' ' +
+        String(checkoutDateTime.getHours()).padStart(2, '0') + ':' +
         String(checkoutDateTime.getMinutes()).padStart(2, '0') + ':00';
-    
+
     try {
         const response = await fetch('<?php echo e(route("dashboard.attendance.manual.checkout")); ?>', {
             method: 'POST',
@@ -1017,11 +1015,11 @@ document.getElementById('manualCheckoutForm').addEventListener('submit', async f
             },
             body: JSON.stringify(data)
         });
-        
+
         const result = await response.json();
-        
+
         closeManualCheckoutModal();
-        
+
         if (result.success) {
             showSuccessModal('تم تسجيل الانصراف بنجاح');
         } else {
@@ -1083,14 +1081,14 @@ function viewDetails(attendanceId) {
 
 async function viewMonthlyReport(userId, userName) {
     document.getElementById('monthlyReportModal').style.display = 'flex';
-    
+
     const currentMonth = new Date().toISOString().slice(0, 7);
     const reportUrl = monthlyReportUrlTemplate.replace('__USER_ID__', userId);
-    
+
     try {
         const response = await fetch(`${reportUrl}?month=${currentMonth}`);
         const data = await response.json();
-        
+
         if (data.success) {
             const reportContent = document.getElementById('reportContent');
             reportContent.innerHTML = `
@@ -1098,7 +1096,7 @@ async function viewMonthlyReport(userId, userName) {
                     <h4 class="text-xl font-bold text-gray-800 mb-2">${userName}</h4>
                     <p class="text-gray-500">${data.user.job_title || 'موظف'}</p>
                 </div>
-                
+
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                     <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
                         <p class="text-sm text-gray-500 mb-1">إجمالي الأيام</p>
@@ -1117,7 +1115,7 @@ async function viewMonthlyReport(userId, userName) {
                         <p class="text-2xl font-bold text-teal-600 num-font">${data.stats.total_hours}</p>
                     </div>
                 </div>
-                
+
                 <div class="overflow-x-auto rounded-xl border border-gray-100">
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50">

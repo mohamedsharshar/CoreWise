@@ -26,10 +26,11 @@ class AdminDashboardController extends Controller
 
         // إحصائيات الحضور
         $today = Carbon::today();
-        $presentToday = Attendance::whereDate('check_in', $today)
+        $presentToday = Attendance::where('date', $today->toDateString())
             ->whereHas('user', function ($q) use ($companyId) {
                 $q->where('company_id', $companyId);
             })
+            ->whereNotNull('check_in_time')
             ->distinct('user_id')
             ->count('user_id');
 
@@ -42,15 +43,32 @@ class AdminDashboardController extends Controller
             ->count();
 
         // إحصائيات الرواتب
-        $totalPayrollRuns = PayrollRun::where('company_id', $companyId)->count();
-        $pendingPayrollRuns = PayrollRun::where('company_id', $companyId)
+        // نحصل على جميع الـ payroll runs ثم نفلترها بناءً على الموظفين في الشركة
+        $companyUserIds = User::where('company_id', $companyId)->pluck('id');
+        
+        $totalPayrollRuns = PayrollRun::whereHas('payslips', function ($q) use ($companyUserIds) {
+            $q->whereIn('user_id', $companyUserIds);
+        })->distinct()->count();
+        
+        $pendingPayrollRuns = PayrollRun::whereHas('payslips', function ($q) use ($companyUserIds) {
+            $q->whereIn('user_id', $companyUserIds);
+        })
             ->where('status', 'draft')
+            ->distinct()
             ->count();
         
-        $currentMonthPayroll = PayrollRun::where('company_id', $companyId)
-            ->whereYear('period_start', Carbon::now()->year)
-            ->whereMonth('period_start', Carbon::now()->month)
-            ->sum('total_amount');
+        $currentMonthPayroll = PayrollRun::whereHas('payslips', function ($q) use ($companyUserIds) {
+            $q->whereIn('user_id', $companyUserIds);
+        })
+            ->whereYear('start_date', Carbon::now()->year)
+            ->whereMonth('start_date', Carbon::now()->month)
+            ->with(['payslips' => function ($q) use ($companyUserIds) {
+                $q->whereIn('user_id', $companyUserIds);
+            }])
+            ->get()
+            ->sum(function ($run) {
+                return $run->payslips->sum('net_salary');
+            });
 
         // إحصائيات المعاملات المالية
         $totalTransactions = FinancialTransaction::whereHas('user', function ($q) use ($companyId) {
@@ -122,6 +140,7 @@ class AdminDashboardController extends Controller
             $q->where('company_id', $companyId);
         })
             ->with('user')
+            ->whereNotNull('check_in_time')
             ->latest()
             ->take(3)
             ->get()
@@ -129,7 +148,7 @@ class AdminDashboardController extends Controller
                 return (object) [
                     'type' => 'attendance',
                     'title' => 'تسجيل حضور',
-                    'description' => $att->user->name . ' - ' . $att->check_in->format('H:i'),
+                    'description' => $att->user->name . ' - ' . \Carbon\Carbon::parse($att->check_in_time)->format('H:i'),
                     'created_at' => $att->created_at,
                 ];
             });
