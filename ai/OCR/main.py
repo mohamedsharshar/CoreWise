@@ -578,8 +578,13 @@ async def ocr_image(
 @app.post("/ocr-pdf")
 async def ocr_pdf(
     file: UploadFile = File(...),
-    dpi: int = Query(default=300, ge=72, le=600),
+    # DPI أقل = أسرع + مناسب لمعظم الـ CVs
+    dpi: int = Query(default=200, ge=72, le=600),
     min_conf: float = Query(default=0.0, ge=0.0, le=1.0),
+    # Limit للصفحات لتفادي timeouts في n8n/clients
+    max_pages: int = Query(default=2, ge=1, le=20),
+    # لو محتاج النص فقط (أسرع وأخف في الشبكة)
+    text_only: bool = Query(default=True),
 ):
     if not PDF_AVAILABLE:
         raise HTTPException(
@@ -589,7 +594,8 @@ async def ocr_pdf(
 
     try:
         contents = await file.read()
-        pages = convert_from_bytes(contents, dpi=dpi)
+        # pdf2image: تحديد عدد صفحات أقل يقلل الزمن جدًا
+        pages = convert_from_bytes(contents, dpi=dpi, first_page=1, last_page=max_pages)
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Invalid PDF file: {str(e)}")
 
@@ -628,10 +634,19 @@ async def ocr_pdf(
                 }
             )
 
+    joined_text = "\n\n".join(all_text)
+
+    if text_only:
+        return {
+            "pages": len(pages),
+            "text": joined_text,
+            "filename": file.filename,
+        }
+
     return {
         "pages": len(pages),
         "items": all_results,
-        "text": "\n\n".join(all_text),
+        "text": joined_text,
         "total_boxes": len(all_results),
         "filename": file.filename,
     }

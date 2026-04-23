@@ -14,10 +14,10 @@ if (key) {
         broadcaster: 'reverb',
         key: key,
         wsHost: host,
-        wsPort: port,
-        wssPort: port,
+        wsPort: scheme === 'https' ? 443 : port,
+        wssPort: scheme === 'https' ? 443 : port,
         forceTLS: scheme === 'https',
-        enabledTransports: ['ws', 'wss'],
+        enabledTransports: scheme === 'https' ? ['wss'] : ['ws', 'wss'],
         authEndpoint: '/broadcasting/auth',
         auth: {
             headers: {

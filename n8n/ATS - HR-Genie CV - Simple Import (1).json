@@ -5,7 +5,8 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "ats/apply",
-        "responseMode": "responseNode",
+        "responseMode": "onReceived",
+        "responseData": "={{ { success: true, message: 'Application received. Processing started.' } }}",
         "options": {
           "binaryPropertyName": "resume"
         }
@@ -13,10 +14,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        1776,
-        992
+        2448,
+        1568
       ],
-      "id": "e0ae8a32-1429-422f-b3f4-28e7d071b6b2",
+      "id": "2e9f730e-6637-4a45-94da-18568e1df08c",
       "name": "Webhook",
       "webhookId": "188f69b2-cde3-44fe-ae57-e7d64c7cede2"
     },
@@ -62,10 +63,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2368,
-        1024
+        3040,
+        1600
       ],
-      "id": "2533e55e-ec36-4401-9090-606e95e165b8",
+      "id": "53edb065-79f3-47a2-bd0a-e0f99831413c",
       "name": "Edit Fields"
     },
     {
@@ -77,10 +78,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        2208,
-        1024
+        2880,
+        1600
       ],
-      "id": "88e264f8-c656-4591-83f1-7c784c34e95d",
+      "id": "f7557b82-a221-4326-be3d-432b12f045a5",
       "name": "Merge"
     },
     {
@@ -92,10 +93,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2480,
-        736
+        3152,
+        1312
       ],
-      "id": "554e3cec-2d76-40da-905f-9fe5700db128",
+      "id": "6b31b8f0-50ad-44c2-b322-cb7df5447af6",
       "name": "Create Tables",
       "alwaysOutputData": true,
       "credentials": {
@@ -116,10 +117,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2464,
-        1200
+        3136,
+        1776
       ],
-      "id": "de8042f7-0138-4e39-9354-e6858f2b655c",
+      "id": "f99298ca-69f2-4730-a057-df03410154b7",
       "name": "Upsert Candidate",
       "credentials": {
         "mySql": {
@@ -139,10 +140,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2688,
-        736
+        3360,
+        1312
       ],
-      "id": "4c28912b-d58e-4062-9a83-30a233f68a3e",
+      "id": "21f71a97-c858-441b-afa8-a27805dcb1ca",
       "name": "Get Candidate ID",
       "alwaysOutputData": true,
       "credentials": {
@@ -163,10 +164,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2672,
-        1200
+        3344,
+        1776
       ],
-      "id": "f10f1845-9a96-480b-9378-669f6b51863c",
+      "id": "34a231e5-3389-47f8-84df-7ec3220b7ba2",
       "name": "Insert Application",
       "alwaysOutputData": false,
       "credentials": {
@@ -176,19 +177,7 @@
         }
       }
     },
-    {
-      "parameters": {
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        4224,
-        1120
-      ],
-      "id": "4f4add4f-528c-41a1-ba9d-1efe1d26a32f",
-      "name": "Respond to Webhook"
-    },
+    
     {
       "parameters": {
         "assignments": {
@@ -254,10 +243,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3648,
-        752
+        4320,
+        1328
       ],
-      "id": "03d9f545-583e-4b90-844a-0d5852291b42",
+      "id": "3d70adc6-5529-48a5-8061-e89cc7913223",
       "name": "Build Response"
     },
     {
@@ -271,10 +260,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2880,
-        736
+        3552,
+        1312
       ],
-      "id": "af1e4b79-0cd9-4273-8852-ccba679d91da",
+      "id": "c0445407-ad81-481a-bc86-c1f1bc229ae0",
       "name": "Get Job Details",
       "credentials": {
         "mySql": {
@@ -290,7 +279,7 @@
             {
               "id": "fa2cf094-b9d2-4b72-9a0f-20615b8b72b1",
               "name": "prompt",
-              "value": "={{ `\nYou are an ATS (Applicant Tracking System) evaluator.\n\nIMPORTANT OUTPUT RULES:\n- Return ONLY valid JSON (no markdown, no extra text).\n- Scores must be integers from 0 to 100.\n- Extract skills explicitly mentioned in the resume.\n- Estimate total years_of_experience as a number.\n\nJOB:\n- job_id: ${$node[\"Get Job Details\"].json.id}\n- title: ${$node[\"Get Job Details\"].json.title}\n- description: ${$node[\"Get Job Details\"].json.description || \"\"}\n- requirements: ${$node[\"Get Job Details\"].json.requirements || \"\"}\n\nCANDIDATE:\n- full_name: ${$node[\"Edit Fields\"].json.full_name}\n- phone: ${$node[\"Edit Fields\"].json.phone}\n- candidate_id: ${$node[\"Get Candidate ID\"].json.id}\n- application_id: ${$node[\"Insert Application\"].json.application_id}\n\nRESUME TEXT:\n${$node[\"Edit Fields\"].json.text}\n\nReturn JSON using EXACTLY this schema:\n{\n  \"overall_score\": 0,\n  \"skills_score\": 0,\n  \"experience_score\": 0,\n  \"education_score\": 0,\n  \"language_score\": 0,\n  \"recommendation\": \"strong_yes|yes|maybe|no\",\n  \"strengths\": [],\n  \"gaps\": [],\n  \"suggested_questions\": [],\n  \"summary\": \"\",\n  \"extracted_skills\": [],\n  \"years_of_experience\": 0\n}\n` }}",
+              "value": "={{ `\nYou are an ATS (Applicant Tracking System) evaluator.\n\nIMPORTANT OUTPUT RULES:\n- Return ONLY valid JSON (no markdown, no extra text).\n- Scores must be integers from 0 to 100.\n- Extract skills explicitly mentioned in the resume.\n- Estimate total years_of_experience as a number.\n\nJOB:\n- job_id: ${$node[\"Get Job Details\"].json.id}\n- title: ${$node[\"Get Job Details\"].json.title}\n- description: ${$node[\"Get Job Details\"].json.description || \"\"}\n- requirements: ${$node[\"Get Job Details\"].json.requirements || \"\"}\n\nCANDIDATE:\n- full_name: ${$node[\"Edit Fields\"].json.full_name}\n- phone: ${$node[\"Edit Fields\"].json.phone}\n- candidate_id: ${$node[\"Get Candidate ID\"].json.id}\n- application_id: ${$node[\"Insert Application\"].json.application_id}\n\nRESUME TEXT:\n${String($node[\"Edit Fields\"].json.text || \"\").replace(/\\s+/g, \" \").slice(0, 6000)}\n\nReturn JSON using EXACTLY this schema:\n{\n  \"overall_score\": 0,\n  \"skills_score\": 0,\n  \"experience_score\": 0,\n  \"education_score\": 0,\n  \"language_score\": 0,\n  \"recommendation\": \"strong_yes|yes|maybe|no\",\n  \"strengths\": [],\n  \"gaps\": [],\n  \"suggested_questions\": [],\n  \"summary\": \"\",\n  \"extracted_skills\": [],\n  \"years_of_experience\": 0\n}\n` }}",
               "type": "string"
             }
           ]
@@ -300,10 +289,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2864,
-        1200
+        3536,
+        1776
       ],
-      "id": "47f7a963-c1a6-4aa2-b679-ca4b30032d50",
+      "id": "14370896-51b1-47cb-b197-50de5a1a0e8c",
       "name": "Build ATS Prompt"
     },
     {
@@ -315,7 +304,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "Bearer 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"
+              "value": "Bearer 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"
             },
             {
               "name": "Content-Type",
@@ -333,16 +322,21 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{\n  {\n    \"model\": \"openai/gpt-4o-mini\",\n    \"temperature\": 0.2,\n    \"max_tokens\": 900,\n    \"messages\": [\n      {\n        \"role\": \"system\",\n        \"content\": \"You are a strict ATS evaluator. Return ONLY valid JSON. No markdown.\"\n      },\n      {\n        \"role\": \"user\",\n        \"content\": $json.prompt\n      }\n    ]\n  }\n}}",
-        "options": {}
+        "jsonBody": "={{\n  {\n    \"model\": \"openai/gpt-4o-mini\",\n    \"temperature\": 0.2,\n    \"max_tokens\": 650,\n    \"messages\": [\n      {\n        \"role\": \"system\",\n        \"content\": \"You are a strict ATS evaluator. Return ONLY valid JSON. No markdown.\"\n      },\n      {\n        \"role\": \"user\",\n        \"content\": $json.prompt\n      }\n    ]\n  }\n}}",
+        "options": {
+          "timeout": 120000,
+          "retry": {
+            "maxTries": 2
+          }
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        3072,
-        752
+        3744,
+        1328
       ],
-      "id": "09dcd0e4-b35d-49a3-999a-7f9ad985f011",
+      "id": "c2e188ce-aed7-48c5-a15b-806277fbabca",
       "name": "ATS Model"
     },
     {
@@ -352,10 +346,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3248,
-        784
+        3920,
+        1360
       ],
-      "id": "085e36ad-eb63-44e6-81bd-a3a6fa1bf294",
+      "id": "8cf29dff-2874-4818-b7c7-b78c734c86e2",
       "name": "Parse ATS JSON"
     },
     {
@@ -369,10 +363,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        3504,
-        1200
+        4176,
+        1776
       ],
-      "id": "0cc55d53-082e-4899-80f6-ed9e60274a3b",
+      "id": "4c0e1963-35c9-49fe-b600-f9b749658462",
       "name": "Save ATS Result",
       "credentials": {
         "mySql": {
@@ -392,10 +386,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        3456,
-        752
+        4128,
+        1328
       ],
-      "id": "3c622432-89ff-4e0f-9bbe-21b05be0fdf2",
+      "id": "dc7a4895-7790-45b4-a6eb-4b8b9074325c",
       "name": "Update Application",
       "credentials": {
         "mySql": {
@@ -407,7 +401,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://sharshar1-ocr.hf.space/ocr-pdf",
+        "url": "https://sharshar1-ocr.hf.space/ocr-pdf?dpi=200&max_pages=2&text_only=true",
         "sendBody": true,
         "contentType": "multipart-form-data",
         "bodyParameters": {
@@ -419,15 +413,20 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "timeout": 180000,
+          "retry": {
+            "maxTries": 2
+          }
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        2000,
-        1200
+        2672,
+        1776
       ],
-      "id": "e2290600-a865-4dba-9df3-94133c63291c",
+      "id": "c280ffa3-d47e-45bd-8cbb-dbc63c2bc598",
       "name": "HTTP Request"
     },
     {
@@ -446,15 +445,20 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{\n  {\n    \"email\": $node[\"Webhook\"].json.body.email || null,\n    \"phone\": $node[\"Edit Fields\"].json.phone,\n    \"ats_score\": $node[\"Rule Engine\"].json.final_score,\n    \"recommendation\": $node[\"Parse ATS JSON\"].json.recommendation,\n    \"summary\": $node[\"Parse ATS JSON\"].json.summary\n  }\n}}",
-        "options": {}
+        "options": {
+          "timeout": 30000,
+          "retry": {
+            "maxTries": 2
+          }
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        3520,
-        944
+        4192,
+        1520
       ],
-      "id": "5c9dbbdd-63f3-477b-9e84-be2b672ac029",
+      "id": "3de050aa-37c5-48a0-99ad-e1b827e28c12",
       "name": "Send to Laravel"
     },
     {
@@ -464,10 +468,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3216,
-        1120
+        3888,
+        1696
       ],
-      "id": "d5636aa4-93fd-493f-9c0e-46ab9c055cf0",
+      "id": "dbfdb0a1-4f8f-4e9e-a170-e6fe8c34b0f2",
       "name": "Rule Engine"
     },
     {
@@ -497,10 +501,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        3792,
-        1136
+        4464,
+        1712
       ],
-      "id": "4930011a-ae5b-41c3-904b-fbd4c56a8fd0",
+      "id": "677dbda9-871e-4e4b-a9da-6f44582a19f4",
       "name": "If"
     },
     {
@@ -515,10 +519,10 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        4000,
-        1040
+        4672,
+        1616
       ],
-      "id": "873ad560-c530-461f-a71c-17186d321c79",
+      "id": "8a5ae918-da30-43e5-a13d-4d0b3ce24349",
       "name": "Send email",
       "webhookId": "2f883309-343a-47c0-b4e0-7d164cd2c045",
       "credentials": {
@@ -540,10 +544,10 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        4000,
-        1232
+        4672,
+        1808
       ],
-      "id": "f06a6085-ee1d-4d58-b48f-853b4e5643f5",
+      "id": "70e5b5b7-ade9-425a-aa0e-080b6da84072",
       "name": "Send email1",
       "webhookId": "9e2e58e0-b36f-43ba-b959-41ae22af3084",
       "credentials": {
@@ -576,7 +580,7 @@
       "main": [
         [
           {
-            "node": "Create Tables",
+            "node": "Upsert Candidate",
             "type": "main",
             "index": 0
           }
@@ -769,22 +773,14 @@
     "Send email": {
       "main": [
         [
-          {
-            "node": "Respond to Webhook",
-            "type": "main",
-            "index": 0
-          }
+          
         ]
       ]
     },
     "Send email1": {
       "main": [
         [
-          {
-            "node": "Respond to Webhook",
-            "type": "main",
-            "index": 0
-          }
+          
         ]
       ]
     }
@@ -792,12 +788,13 @@
   "active": true,
   "settings": {
     "executionOrder": "v1",
+    "binaryMode": "separate",
     "availableInMCP": false,
     "timeSavedMode": "fixed",
     "timezone": "Africa/Cairo",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "51d63915-27f7-4d70-a799-98a5b0fada15",
+  "versionId": "0303553f-4775-4235-b2a6-01eda5f88514",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "d807b32761233d8c8799bc6e6fb068d4fde7233d934f8ff95fc14d31fc390fe0"
