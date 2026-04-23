@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Applicant;
 use App\Models\EmployeeDocument;
 use App\Models\Document;
+use App\Models\N8nJob;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Services\FileSecurityService;
@@ -36,7 +40,7 @@ class EmployeeDocumentController extends Controller
     private function groupedView(Request $request)
     {
         $companyId = Auth::user()->company_id;
-        
+
         $query = User::where('company_id', $companyId)
             ->with([
                 'employeeDocuments' => function ($q) {
@@ -71,11 +75,11 @@ class EmployeeDocumentController extends Controller
         $employeeDocsCount = EmployeeDocument::whereHas('employee', function($q) use ($companyId) {
             $q->where('company_id', $companyId);
         })->count();
-        
+
         $regularDocsCount = Document::whereHas('user', function($q) use ($companyId) {
             $q->where('company_id', $companyId);
         })->count();
-        
+
         $stats = [
             'total' => $employeeDocsCount + $regularDocsCount,
             'pending' => EmployeeDocument::where('status', 'pending')
@@ -119,10 +123,14 @@ class EmployeeDocumentController extends Controller
             'other' => 'أخرى',
         ];
 
+        $atsJobs = N8nJob::orderBy('title')
+            ->get(['id', 'title']);
+
         return view('hr.documents.grouped', compact(
             'employees',
             'stats',
-            'documentTypes'
+            'documentTypes',
+            'atsJobs'
         ));
     }
 
@@ -132,7 +140,7 @@ class EmployeeDocumentController extends Controller
     private function listView(Request $request)
     {
         $companyId = Auth::user()->company_id;
-        
+
         // Get employee documents
         $employeeDocuments = EmployeeDocument::with(['employee', 'uploadedBy', 'reviewedBy'])
             ->whereHas('employee', function($q) use ($companyId) {
@@ -171,7 +179,7 @@ class EmployeeDocumentController extends Controller
                         $q->where('name', 'LIKE', "%{$search}%");
                     });
             });
-            
+
             $regularDocuments->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
                     ->orWhere('description', 'LIKE', "%{$search}%")
@@ -253,15 +261,18 @@ class EmployeeDocumentController extends Controller
             'other' => 'أخرى',
         ];
 
+        $atsJobs = N8nJob::orderBy('title')
+            ->get(['id', 'title']);
+
         // Get statistics filtered by company
         $employeeDocsCount = EmployeeDocument::whereHas('employee', function($q) use ($companyId) {
             $q->where('company_id', $companyId);
         })->count();
-        
+
         $regularDocsCount = Document::whereHas('user', function($q) use ($companyId) {
             $q->where('company_id', $companyId);
         })->count();
-        
+
         $stats = [
             'total' => $employeeDocsCount + $regularDocsCount,
             'pending' => EmployeeDocument::where('status', 'pending')
@@ -293,7 +304,8 @@ class EmployeeDocumentController extends Controller
             'documents',
             'employees',
             'documentTypes',
-            'stats'
+            'stats',
+            'atsJobs'
         ));
     }
 
@@ -303,7 +315,7 @@ class EmployeeDocumentController extends Controller
     public function store(FileUploadRequest $request, FileSecurityService $securityService): JsonResponse
     {
         $companyId = Auth::user()->company_id;
-        
+
         $request->validate([
             'employee_id' => [
                 'required',
@@ -378,7 +390,7 @@ class EmployeeDocumentController extends Controller
                 'document' => $document->load(['employee', 'uploadedBy']),
             ]);
         } catch (\Exception $e) {
-            \Log::error('Employee document upload error: ' . $e->getMessage());
+            Log::error('Employee document upload error: ' . $e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -394,7 +406,7 @@ class EmployeeDocumentController extends Controller
     public function show(EmployeeDocument $document): JsonResponse
     {
         $companyId = Auth::user()->company_id;
-        
+
         // Check if document belongs to user's company
         if (!$document->belongsToCompany($companyId)) {
             return response()->json([
@@ -402,7 +414,7 @@ class EmployeeDocumentController extends Controller
                 'message' => __('hr_documents.unauthorized'),
             ], 403);
         }
-        
+
         $document->load(['employee', 'uploadedBy', 'reviewedBy', 'logs.user', 'accessPermissions.user']);
 
         return response()->json([
@@ -417,7 +429,7 @@ class EmployeeDocumentController extends Controller
     public function update(Request $request, EmployeeDocument $document): JsonResponse
     {
         $companyId = Auth::user()->company_id;
-        
+
         // Check if document belongs to user's company
         if (!$document->belongsToCompany($companyId)) {
             return response()->json([
@@ -425,7 +437,7 @@ class EmployeeDocumentController extends Controller
                 'message' => __('hr_documents.unauthorized'),
             ], 403);
         }
-        
+
         $request->validate([
             'title' => 'sometimes|required|string|max:255',
             'document_type' => 'sometimes|required|string',
@@ -469,7 +481,7 @@ class EmployeeDocumentController extends Controller
     public function approve(EmployeeDocument $document): JsonResponse
     {
         $companyId = Auth::user()->company_id;
-        
+
         // Check if document belongs to user's company
         if (!$document->belongsToCompany($companyId)) {
             return response()->json([
@@ -477,7 +489,7 @@ class EmployeeDocumentController extends Controller
                 'message' => __('hr_documents.unauthorized'),
             ], 403);
         }
-        
+
         try {
             $document->update([
                 'status' => 'approved',
@@ -508,7 +520,7 @@ class EmployeeDocumentController extends Controller
     public function reject(Request $request, EmployeeDocument $document): JsonResponse
     {
         $companyId = Auth::user()->company_id;
-        
+
         // Check if document belongs to user's company
         if (!$document->belongsToCompany($companyId)) {
             return response()->json([
@@ -516,7 +528,7 @@ class EmployeeDocumentController extends Controller
                 'message' => __('hr_documents.unauthorized'),
             ], 403);
         }
-        
+
         $request->validate([
             'reason' => 'required|string|max:1000',
         ]);
@@ -551,7 +563,7 @@ class EmployeeDocumentController extends Controller
     public function grantAccess(Request $request, EmployeeDocument $document): JsonResponse
     {
         $companyId = Auth::user()->company_id;
-        
+
         // Check if document belongs to user's company
         if (!$document->belongsToCompany($companyId)) {
             return response()->json([
@@ -559,7 +571,7 @@ class EmployeeDocumentController extends Controller
                 'message' => __('hr_documents.unauthorized'),
             ], 403);
         }
-        
+
         $request->validate([
             'email' => 'required|email|exists:users,email',
             'permission' => 'required|in:view,edit,delete',
@@ -567,7 +579,7 @@ class EmployeeDocumentController extends Controller
 
         try {
             $user = User::where('email', $request->email)->firstOrFail();
-            
+
             // Check if user belongs to same company
             if ($user->company_id !== $companyId) {
                 return response()->json([
@@ -610,7 +622,7 @@ class EmployeeDocumentController extends Controller
     public function revokeAccess(Request $request, EmployeeDocument $document): JsonResponse
     {
         $companyId = Auth::user()->company_id;
-        
+
         // Check if document belongs to user's company
         if (!$document->belongsToCompany($companyId)) {
             return response()->json([
@@ -618,7 +630,7 @@ class EmployeeDocumentController extends Controller
                 'message' => __('hr_documents.unauthorized'),
             ], 403);
         }
-        
+
         $request->validate([
             'user_id' => 'required|exists:users,id',
             'permission' => 'nullable|in:view,edit,delete',
@@ -646,7 +658,7 @@ class EmployeeDocumentController extends Controller
     public function logs(EmployeeDocument $document): JsonResponse
     {
         $companyId = Auth::user()->company_id;
-        
+
         // Check if document belongs to user's company
         if (!$document->belongsToCompany($companyId)) {
             return response()->json([
@@ -654,7 +666,7 @@ class EmployeeDocumentController extends Controller
                 'message' => __('hr_documents.unauthorized'),
             ], 403);
         }
-        
+
         $logs = $document->logs()
             ->with('user')
             ->latest()
@@ -672,12 +684,12 @@ class EmployeeDocumentController extends Controller
     public function download(EmployeeDocument $document, FileSecurityService $securityService)
     {
         $companyId = Auth::user()->company_id;
-        
+
         // Check if document belongs to user's company
         if (!$document->belongsToCompany($companyId)) {
             abort(403, __('hr_documents.unauthorized'));
         }
-        
+
         // Check if user has access
         if (!$document->userHasAccess(Auth::id(), 'view')) {
             abort(403, __('hr_documents.unauthorized'));
@@ -700,12 +712,179 @@ class EmployeeDocumentController extends Controller
     }
 
     /**
+     * Send employee document CV to ATS AI analysis pipeline.
+     */
+    public function analyzeResume(Request $request, EmployeeDocument $document): JsonResponse
+    {
+        $companyId = Auth::user()->company_id;
+
+        if (!$document->belongsToCompany($companyId)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('hr_documents.unauthorized'),
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'job_id' => 'nullable|integer|exists:n8n_jobs,id',
+            'target_position' => 'nullable|string|max:255',
+        ]);
+
+        $employee = $document->employee;
+        if (!$employee || empty($employee->email)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لا يمكن تحليل هذا المستند: البريد الإلكتروني للموظف غير متوفر.',
+            ], 422);
+        }
+
+        if (!Storage::disk('private')->exists($document->file_path)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('hr_documents.file_not_found'),
+            ], 404);
+        }
+
+        $extension = strtolower(pathinfo($document->file_name, PATHINFO_EXTENSION));
+        if (empty($extension) && !empty($document->file_type)) {
+            $extension = strtolower((string) $document->file_type);
+        }
+
+        if (!in_array($extension, ['pdf', 'doc', 'docx'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'تحليل الـ AI يدعم ملفات CV من نوع PDF أو DOC أو DOCX فقط.',
+            ], 422);
+        }
+
+        $job = $this->resolveTargetJob($validated, $employee->job_title ?? null);
+        if (!$job) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لا توجد وظيفة مناسبة للتحليل. اختر وظيفة من قائمة الوظائف المتاحة أولاً.',
+            ], 422);
+        }
+
+        try {
+            $privateContent = Storage::disk('private')->get($document->file_path);
+            $publicResumePath = 'resumes/employee-doc-' . $document->id . '-' . Str::uuid() . '.' . $extension;
+            Storage::disk('public')->put($publicResumePath, $privateContent);
+
+            $applicant = Applicant::updateOrCreate(
+                [
+                    'company_id' => $companyId,
+                    'email' => $employee->email,
+                    'position' => $job->title,
+                    'source' => 'employee_document',
+                ],
+                [
+                    'name' => $employee->name,
+                    'phone' => $employee->phone,
+                    'resume_path' => $publicResumePath,
+                    'status' => 'reviewing',
+                    'applied_at' => now(),
+                    'notes' => 'Generated from employee document #' . $document->id,
+                ]
+            );
+
+            $webhookUrl = config('n8n.webhook_url');
+
+            try {
+                Http::timeout(10)
+                    ->connectTimeout(5)
+                    ->attach('resume', $privateContent, basename($publicResumePath))
+                    ->post($webhookUrl, [
+                        'job_id' => $job->id,
+                        'job_position' => $job->title,
+                        'applicant_id' => $applicant->id,
+                        'company_id' => $applicant->company_id,
+                        'full_name' => $applicant->name,
+                        'phone' => $applicant->phone ?: $applicant->email,
+                        'email' => $applicant->email,
+                        'source' => 'employee_document',
+                        'employee_document_id' => $document->id,
+                    ]);
+            } catch (\Illuminate\Http\Client\ConnectionException $e) {
+                Log::info('n8n document analysis request timed out (expected - processing in background)', [
+                    'document_id' => $document->id,
+                    'applicant_id' => $applicant->id,
+                ]);
+            }
+
+            $document->logAction('ats_analyzed', 'Document sent to ATS AI analysis for job: ' . $job->title);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم إرسال السيرة للتحليل بنجاح على وظيفة: ' . $job->title,
+                'applicant_id' => $applicant->id,
+                'job_title' => $job->title,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Employee document ATS analysis error', [
+                'document_id' => $document->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ أثناء إرسال المستند للتحليل.',
+            ], 500);
+        }
+    }
+
+    /**
+     * Resolve ATS job from explicit job_id, target_position, employee job title, then fallback.
+     */
+    private function resolveTargetJob(array $validated, ?string $employeeJobTitle): ?N8nJob
+    {
+        if (!empty($validated['job_id'])) {
+            return N8nJob::find((int) $validated['job_id']);
+        }
+
+        if (!empty($validated['target_position'])) {
+            $position = trim((string) $validated['target_position']);
+
+            $exact = N8nJob::where('title', $position)->first();
+            if ($exact) {
+                return $exact;
+            }
+
+            $like = N8nJob::where('title', 'like', "%{$position}%")
+                ->orWhere('description', 'like', "%{$position}%")
+                ->first();
+
+            if ($like) {
+                return $like;
+            }
+        }
+
+        if (!empty($employeeJobTitle)) {
+            $employeePosition = trim((string) $employeeJobTitle);
+
+            $exactEmployee = N8nJob::where('title', $employeePosition)->first();
+            if ($exactEmployee) {
+                return $exactEmployee;
+            }
+
+            $likeEmployee = N8nJob::where('title', 'like', "%{$employeePosition}%")
+                ->orWhere('description', 'like', "%{$employeePosition}%")
+                ->first();
+
+            if ($likeEmployee) {
+                return $likeEmployee;
+            }
+        }
+
+        return N8nJob::orderBy('id')->first();
+    }
+
+    /**
      * Delete document
      */
     public function destroy(EmployeeDocument $document): JsonResponse
     {
         $companyId = Auth::user()->company_id;
-        
+
         // Check if document belongs to user's company
         if (!$document->belongsToCompany($companyId)) {
             return response()->json([
@@ -713,7 +892,7 @@ class EmployeeDocumentController extends Controller
                 'message' => __('hr_documents.unauthorized'),
             ], 403);
         }
-        
+
         try {
             // Delete file from storage
             if (Storage::disk('private')->exists($document->file_path)) {

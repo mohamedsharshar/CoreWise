@@ -265,6 +265,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/{document}/access/revoke', [\App\Http\Controllers\EmployeeDocumentController::class, 'revokeAccess'])->name('access.revoke');
                 Route::get('/{document}/logs', [\App\Http\Controllers\EmployeeDocumentController::class, 'logs'])->name('logs');
                 Route::get('/{document}/download', [\App\Http\Controllers\EmployeeDocumentController::class, 'download'])->name('download');
+                Route::post('/{document}/analyze-resume', [\App\Http\Controllers\EmployeeDocumentController::class, 'analyzeResume'])->name('analyze-resume');
                 Route::delete('/{document}', [\App\Http\Controllers\EmployeeDocumentController::class, 'destroy'])->name('destroy');
             });
 

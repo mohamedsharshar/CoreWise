@@ -221,6 +221,15 @@ class AtsController extends Controller
             // Update status to reviewing before sending
             $applicant->update(['status' => 'reviewing']);
 
+            $jobId = $this->resolveJobIdForPosition($applicant->position);
+
+            if (!$jobId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'لا توجد وظائف متاحة للتحليل. أضف وظيفة أولاً.',
+                ], 422);
+            }
+
             // Send request to n8n - fire and forget
             // n8n takes 1-2 minutes to process, so we don't wait for the full response.
             // n8n will call back via updateScores webhook when done.
@@ -229,7 +238,10 @@ class AtsController extends Controller
                     ->connectTimeout(5)
                     ->attach('resume', file_get_contents($resumePath), basename($resumePath))
                     ->post($webhookUrl, [
-                        'job_id' => 1,
+                        'job_id' => $jobId,
+                        'job_position' => $applicant->position,
+                        'applicant_id' => $applicant->id,
+                        'company_id' => $applicant->company_id,
                         'full_name' => $applicant->name,
                         'phone' => $applicant->phone ?? $applicant->email,
                         'email' => $applicant->email,
@@ -265,28 +277,86 @@ class AtsController extends Controller
             Log::info('Received n8n response', $request->all());
 
             $validated = $request->validate([
+                'applicant_id' => 'nullable|integer|exists:applicants,id',
+                'company_id' => 'nullable|integer',
                 'phone' => 'nullable|string',
                 'email' => 'nullable|email',
+                'job_id' => 'nullable|integer',
+                'job_position' => 'nullable|string|max:255',
                 'ats_score' => 'required|numeric|min:0|max:100',
                 'recommendation' => 'required|string',
                 'summary' => 'nullable|string',
             ]);
 
-            // Find applicant in hr_genie by email first, then phone
+            // Find applicant by explicit ID first. Fallback to contact info.
             $applicant = null;
 
-            if (!empty($validated['email'])) {
-                $applicant = Applicant::where('email', $validated['email'])->first();
+            if (!empty($validated['applicant_id'])) {
+                $applicant = Applicant::find($validated['applicant_id']);
             }
 
-            if (!$applicant && !empty($validated['phone'])) {
-                $applicant = Applicant::where('phone', $validated['phone'])->first();
+            if (!$applicant) {
+                if (empty($validated['email']) && empty($validated['phone']) && empty($validated['applicant_id'])) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'بيانات التتبع غير كافية لتحديد المتقدم (applicant_id أو email أو phone مطلوب).',
+                    ], 422);
+                }
+
+                $jobTitle = $validated['job_position'] ?? null;
+
+                if (!$jobTitle && !empty($validated['job_id'])) {
+                    $jobTitle = N8nJob::where('id', $validated['job_id'])->value('title');
+                }
+
+                $query = Applicant::query();
+
+                if (!empty($validated['company_id'])) {
+                    $query->where('company_id', (int) $validated['company_id']);
+                }
+
+                if (!empty($validated['email']) || !empty($validated['phone'])) {
+                    $query->where(function ($q) use ($validated) {
+                        if (!empty($validated['email'])) {
+                            $q->where('email', $validated['email']);
+                        }
+
+                        if (!empty($validated['phone'])) {
+                            if (!empty($validated['email'])) {
+                                $q->orWhere('phone', $validated['phone']);
+                            } else {
+                                $q->where('phone', $validated['phone']);
+                            }
+                        }
+                    });
+                }
+
+                if (!empty($jobTitle)) {
+                    $applicant = (clone $query)
+                        ->where('position', $jobTitle)
+                        ->orderByRaw("CASE WHEN status = 'reviewing' THEN 0 ELSE 1 END")
+                        ->orderByDesc('applied_at')
+                        ->orderByDesc('id')
+                        ->first();
+                }
+
+                if (!$applicant) {
+                    $applicant = $query
+                        ->orderByRaw("CASE WHEN status = 'reviewing' THEN 0 ELSE 1 END")
+                        ->orderByDesc('applied_at')
+                        ->orderByDesc('id')
+                        ->first();
+                }
             }
 
             if (!$applicant) {
                 Log::error('Applicant not found', [
+                    'applicant_id' => $validated['applicant_id'] ?? null,
+                    'company_id' => $validated['company_id'] ?? null,
                     'email' => $validated['email'] ?? null,
                     'phone' => $validated['phone'] ?? null,
+                    'job_id' => $validated['job_id'] ?? null,
+                    'job_position' => $validated['job_position'] ?? null,
                 ]);
 
                 return response()->json([
@@ -319,6 +389,7 @@ class AtsController extends Controller
             Log::info('Applicant updated successfully', [
                 'applicant_id' => $applicant->id,
                 'email' => $applicant->email,
+                'position' => $applicant->position,
             ]);
 
             return response()->json([
@@ -502,5 +573,31 @@ class AtsController extends Controller
                 'message' => 'حدث خطأ في جدولة المقابلة',
             ], 500);
         }
+    }
+
+    /**
+     * Resolve an ATS job ID based on applicant position with safe fallbacks.
+     */
+    private function resolveJobIdForPosition(?string $position): ?int
+    {
+        if (!empty($position)) {
+            $normalized = trim($position);
+
+            $exactMatch = N8nJob::where('title', $normalized)->value('id');
+            if ($exactMatch) {
+                return (int) $exactMatch;
+            }
+
+            $likeMatch = N8nJob::where('title', 'like', "%{$normalized}%")
+                ->orWhere('description', 'like', "%{$normalized}%")
+                ->value('id');
+
+            if ($likeMatch) {
+                return (int) $likeMatch;
+            }
+        }
+
+        $fallbackId = N8nJob::orderBy('id')->value('id');
+        return $fallbackId ? (int) $fallbackId : null;
     }
 }

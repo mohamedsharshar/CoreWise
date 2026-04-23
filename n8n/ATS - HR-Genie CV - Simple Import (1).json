@@ -5,8 +5,6 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "ats/apply",
-        "responseMode": "onReceived",
-        "responseData": "={{ { success: true, message: 'Application received. Processing started.' } }}",
         "options": {
           "binaryPropertyName": "resume"
         }
@@ -14,10 +12,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        2448,
-        1568
+        2464,
+        2032
       ],
-      "id": "2e9f730e-6637-4a45-94da-18568e1df08c",
+      "id": "1e36f1c4-cd2b-478d-8900-a9f8e005c580",
       "name": "Webhook",
       "webhookId": "188f69b2-cde3-44fe-ae57-e7d64c7cede2"
     },
@@ -63,10 +61,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3040,
-        1600
+        3056,
+        2064
       ],
-      "id": "53edb065-79f3-47a2-bd0a-e0f99831413c",
+      "id": "8fbe2607-e30d-4d7e-a954-c78f9885e30b",
       "name": "Edit Fields"
     },
     {
@@ -78,10 +76,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        2880,
-        1600
+        2896,
+        2064
       ],
-      "id": "f7557b82-a221-4326-be3d-432b12f045a5",
+      "id": "bd73e330-785c-4784-b7f3-69868651d57b",
       "name": "Merge"
     },
     {
@@ -93,10 +91,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        3152,
-        1312
+        3168,
+        1776
       ],
-      "id": "6b31b8f0-50ad-44c2-b322-cb7df5447af6",
+      "id": "39a727af-61b8-4bbd-ad2c-d5d90e663756",
       "name": "Create Tables",
       "alwaysOutputData": true,
       "credentials": {
@@ -117,10 +115,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        3136,
-        1776
+        3152,
+        2240
       ],
-      "id": "f99298ca-69f2-4730-a057-df03410154b7",
+      "id": "c76ca182-6f36-4a7e-bf06-e415db2f97d9",
       "name": "Upsert Candidate",
       "credentials": {
         "mySql": {
@@ -140,10 +138,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        3360,
-        1312
+        3376,
+        1776
       ],
-      "id": "21f71a97-c858-441b-afa8-a27805dcb1ca",
+      "id": "ca2254eb-f98f-44ab-9676-8de8db818263",
       "name": "Get Candidate ID",
       "alwaysOutputData": true,
       "credentials": {
@@ -164,10 +162,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        3344,
-        1776
+        3360,
+        2240
       ],
-      "id": "34a231e5-3389-47f8-84df-7ec3220b7ba2",
+      "id": "bb1658b8-8fb8-424f-9078-127880780580",
       "name": "Insert Application",
       "alwaysOutputData": false,
       "credentials": {
@@ -177,7 +175,6 @@
         }
       }
     },
-    
     {
       "parameters": {
         "assignments": {
@@ -243,10 +240,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4320,
-        1328
+        4336,
+        1792
       ],
-      "id": "3d70adc6-5529-48a5-8061-e89cc7913223",
+      "id": "44d7b77b-8819-4949-b1f9-20f820b7f044",
       "name": "Build Response"
     },
     {
@@ -260,10 +257,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        3552,
-        1312
+        3568,
+        1776
       ],
-      "id": "c0445407-ad81-481a-bc86-c1f1bc229ae0",
+      "id": "b85e9148-262f-409b-96a7-ebe1bc4f9326",
       "name": "Get Job Details",
       "credentials": {
         "mySql": {
@@ -289,10 +286,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3536,
-        1776
+        3552,
+        2240
       ],
-      "id": "14370896-51b1-47cb-b197-50de5a1a0e8c",
+      "id": "abea7c1a-7440-4b55-b11e-8a296e7b8fde",
       "name": "Build ATS Prompt"
     },
     {
@@ -304,7 +301,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "Bearer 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"
+              "value": "=Bearer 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"
             },
             {
               "name": "Content-Type",
@@ -324,19 +321,16 @@
         "specifyBody": "json",
         "jsonBody": "={{\n  {\n    \"model\": \"openai/gpt-4o-mini\",\n    \"temperature\": 0.2,\n    \"max_tokens\": 650,\n    \"messages\": [\n      {\n        \"role\": \"system\",\n        \"content\": \"You are a strict ATS evaluator. Return ONLY valid JSON. No markdown.\"\n      },\n      {\n        \"role\": \"user\",\n        \"content\": $json.prompt\n      }\n    ]\n  }\n}}",
         "options": {
-          "timeout": 120000,
-          "retry": {
-            "maxTries": 2
-          }
+          "timeout": 120000
         }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        3744,
-        1328
+        3760,
+        1792
       ],
-      "id": "c2e188ce-aed7-48c5-a15b-806277fbabca",
+      "id": "84df124f-20c5-4c46-8fc1-1aa0b2aa4e70",
       "name": "ATS Model"
     },
     {
@@ -346,10 +340,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3920,
-        1360
+        3936,
+        1824
       ],
-      "id": "8cf29dff-2874-4818-b7c7-b78c734c86e2",
+      "id": "7795e837-2aa5-4483-9571-c343afc1f112",
       "name": "Parse ATS JSON"
     },
     {
@@ -363,10 +357,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        4176,
-        1776
+        4192,
+        2240
       ],
-      "id": "4c0e1963-35c9-49fe-b600-f9b749658462",
+      "id": "03677c05-4307-48fe-af13-63c66b2a5a49",
       "name": "Save ATS Result",
       "credentials": {
         "mySql": {
@@ -386,10 +380,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        4128,
-        1328
+        4144,
+        1792
       ],
-      "id": "dc7a4895-7790-45b4-a6eb-4b8b9074325c",
+      "id": "7ae35596-9edb-4f70-bdad-553f0ae04f0b",
       "name": "Update Application",
       "credentials": {
         "mySql": {
@@ -414,19 +408,16 @@
           ]
         },
         "options": {
-          "timeout": 180000,
-          "retry": {
-            "maxTries": 2
-          }
+          "timeout": 180000
         }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        2672,
-        1776
+        2688,
+        2240
       ],
-      "id": "c280ffa3-d47e-45bd-8cbb-dbc63c2bc598",
+      "id": "09ee2067-9b4e-4046-bfef-33c0bc939ff9",
       "name": "HTTP Request"
     },
     {
@@ -446,19 +437,16 @@
         "specifyBody": "json",
         "jsonBody": "={{\n  {\n    \"email\": $node[\"Webhook\"].json.body.email || null,\n    \"phone\": $node[\"Edit Fields\"].json.phone,\n    \"ats_score\": $node[\"Rule Engine\"].json.final_score,\n    \"recommendation\": $node[\"Parse ATS JSON\"].json.recommendation,\n    \"summary\": $node[\"Parse ATS JSON\"].json.summary\n  }\n}}",
         "options": {
-          "timeout": 30000,
-          "retry": {
-            "maxTries": 2
-          }
+          "timeout": 30000
         }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        4192,
-        1520
+        4208,
+        1984
       ],
-      "id": "3de050aa-37c5-48a0-99ad-e1b827e28c12",
+      "id": "b267b96b-584c-4c93-8a89-37fec37e55d6",
       "name": "Send to Laravel"
     },
     {
@@ -468,10 +456,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3888,
-        1696
+        3904,
+        2160
       ],
-      "id": "dbfdb0a1-4f8f-4e9e-a170-e6fe8c34b0f2",
+      "id": "a89c961c-5286-4b36-89d5-dbe01e965380",
       "name": "Rule Engine"
     },
     {
@@ -501,10 +489,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        4464,
-        1712
+        4480,
+        2176
       ],
-      "id": "677dbda9-871e-4e4b-a9da-6f44582a19f4",
+      "id": "b2351520-4d9d-4150-ab76-eb33b05f7ebf",
       "name": "If"
     },
     {
@@ -519,10 +507,10 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        4672,
-        1616
+        4688,
+        2080
       ],
-      "id": "8a5ae918-da30-43e5-a13d-4d0b3ce24349",
+      "id": "3b13a0cd-cf6b-4cac-ac1c-45387fc25692",
       "name": "Send email",
       "webhookId": "2f883309-343a-47c0-b4e0-7d164cd2c045",
       "credentials": {
@@ -539,15 +527,17 @@
         "subject": "=نتيجة تقديمك لوظيفة {{ $node[\"Get Job Details\"].json.title }}",
         "emailFormat": "text",
         "text": "=عزيزي/عزيزتي {{ $node[\"Edit Fields\"].json.full_name }}،\n\nنشكرك على وقتك واهتمامك بالانضمام إلى فريقنا في وظيفة {{ $node[\"Get Job Details\"].json.title }}.\n\nبعد المراجعة الدقيقة لسيرتك الذاتية، نعتذر عن إبلاغك بأننا قررنا المضي قدماً مع مرشحين آخرين تتطابق خبراتهم بشكل أقرب مع احتياجاتنا الحالية. \n\nنتمنى لك كل التوفيق في مسيرتك المهنية، وسنحتفظ ببياناتك للفرص المستقبلية.\n\nأطيب التحيات،\nفريق التوظيف",
-        "options": {}
+        "options": {
+          "appendAttribution": false
+        }
       },
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        4672,
-        1808
+        4688,
+        2272
       ],
-      "id": "70e5b5b7-ade9-425a-aa0e-080b6da84072",
+      "id": "0c8b1efa-8a14-4d9e-9d7e-4a8c6b54e8b2",
       "name": "Send email1",
       "webhookId": "9e2e58e0-b36f-43ba-b959-41ae22af3084",
       "credentials": {
@@ -769,20 +759,6 @@
           }
         ]
       ]
-    },
-    "Send email": {
-      "main": [
-        [
-          
-        ]
-      ]
-    },
-    "Send email1": {
-      "main": [
-        [
-          
-        ]
-      ]
     }
   },
   "active": true,
@@ -794,7 +770,7 @@
     "timezone": "Africa/Cairo",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "0303553f-4775-4235-b2a6-01eda5f88514",
+  "versionId": "34686704-0be0-4368-b776-75fa1c69653d",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "d807b32761233d8c8799bc6e6fb068d4fde7233d934f8ff95fc14d31fc390fe0"

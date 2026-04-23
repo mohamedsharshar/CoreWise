@@ -197,7 +197,7 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
         <form method="GET" action="{{ route('hr.documents.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <input type="hidden" name="view" value="list">
-            
+
             <div>
                 <label class="block text-sm font-bold text-gray-700 mb-2">
                     <i class="fa-solid fa-search text-[#00838f] mr-1"></i>
@@ -336,6 +336,9 @@
                         <div class="flex items-center gap-2 shrink-0">
                             @if(is_array($document))
                                 @if($document['type'] === 'employee_document')
+                                    <button onclick="analyzeEmployeeDocument({{ $document['id'] }}, '{{ addslashes($document['employee']->name) }}')" class="w-10 h-10 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition flex items-center justify-center" title="تحليل AI">
+                                        <i class="fa-solid fa-robot"></i>
+                                    </button>
                                     <a href="{{ route('hr.documents.download', $document['id']) }}" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.download') }}">
                                         <i class="fa-solid fa-download"></i>
                                     </a>
@@ -353,6 +356,9 @@
                                     </button>
                                 @endif
                             @else
+                                <button onclick="analyzeEmployeeDocument({{ $document->id }}, '{{ addslashes($document->employee->name) }}')" class="w-10 h-10 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition flex items-center justify-center" title="تحليل AI">
+                                    <i class="fa-solid fa-robot"></i>
+                                </button>
                                 <a href="{{ route('hr.documents.download', $document) }}" class="w-10 h-10 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition flex items-center justify-center" title="{{ __('hr_documents.download') }}">
                                     <i class="fa-solid fa-download"></i>
                                 </a>
@@ -382,12 +388,12 @@
                         <span class="font-bold text-gray-800">{{ $documents->total() }}</span>
                         {{ __('hr_documents.documents') }}
                     </div>
-                    
+
                     <!-- Pagination Links -->
                     <div class="flex items-center gap-2">
                         {{ $documents->links() }}
                     </div>
-                    
+
                     <!-- Per Page Selector -->
                     <div class="flex items-center gap-2">
                         <label class="text-sm text-gray-600 font-bold">{{ __('hr_documents.show') }}</label>
@@ -526,7 +532,10 @@ const translations = {
     reject_reason_prompt: '{{ __("hr_documents.reject_reason_prompt") }}',
     reject_reason_placeholder: '{{ __("hr_documents.reject_reason_placeholder") }}',
     reject_document: '{{ __("hr_documents.reject_document") }}',
-    reject_reason_required: '{{ __("hr_documents.reject_reason_required") }}'
+    reject_reason_required: '{{ __("hr_documents.reject_reason_required") }}',
+    analyze_prompt: 'اكتب اسم الوظيفة المستهدفة للتحليل (اختياري). لو سيبتها فاضية هيستخدم وظيفة الموظف الحالية أو أول وظيفة متاحة.',
+    analyze_sending: 'جاري إرسال السيرة للتحليل...',
+    analyze_failed: 'فشل إرسال السيرة للتحليل'
 };
 
 // Change Per Page
@@ -541,7 +550,7 @@ function changePerPage(perPage) {
 function showToast(message, type = 'success') {
     const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
     const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-info-circle';
-    
+
     const toast = document.createElement('div');
     toast.className = `toast ${bgColor} text-white px-4 py-3 rounded-lg shadow-2xl flex items-center gap-2`;
     toast.innerHTML = `
@@ -549,7 +558,7 @@ function showToast(message, type = 'success') {
         <span class="font-bold text-sm">${message}</span>
     `;
     document.body.appendChild(toast);
-    
+
     setTimeout(() => {
         toast.style.animation = 'slideInRight 0.3s ease-out reverse';
         setTimeout(() => toast.remove(), 300);
@@ -569,13 +578,13 @@ function closeUploadModal() {
 // Upload Form Submit
 document.getElementById('uploadForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-    
+
     const formData = new FormData(this);
     const submitBtn = this.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>' + translations.uploading;
-    
+
     try {
         const response = await fetch('{{ route("hr.documents.store") }}', {
             method: 'POST',
@@ -584,9 +593,9 @@ document.getElementById('uploadForm').addEventListener('submit', async function(
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
             }
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             showToast(data.message, 'success');
             setTimeout(() => {
@@ -622,9 +631,9 @@ async function approveDocument(documentId) {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                     }
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (data.success) {
                     showToast(data.message, 'success');
                     setTimeout(() => location.reload(), 1500);
@@ -642,6 +651,44 @@ async function approveDocument(documentId) {
 // Reject Document
 async function rejectDocument(documentId) {
     showRejectPopup(documentId);
+}
+
+async function analyzeEmployeeDocument(documentId, employeeName = '') {
+    const targetPositionInput = prompt(
+        `${translations.analyze_prompt}${employeeName ? `\nالموظف: ${employeeName}` : ''}`,
+        ''
+    );
+
+    if (targetPositionInput === null) {
+        return;
+    }
+
+    showToast(translations.analyze_sending, 'info');
+
+    try {
+        const response = await fetch(`/dashboard/hr/documents/${documentId}/analyze-resume`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({
+                target_position: targetPositionInput.trim() || null
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            showToast(data.message, 'success');
+            return;
+        }
+
+        showToast(data.message || translations.analyze_failed, 'error');
+    } catch (error) {
+        console.error('Analyze document error:', error);
+        showToast(translations.analyze_failed, 'error');
+    }
 }
 
 // Show Confirm Popup
@@ -670,7 +717,7 @@ function showConfirmPopup(title, message, confirmText, cancelText, onConfirm) {
         </div>
     `;
     document.body.appendChild(popup);
-    
+
     popup.querySelector('#confirmBtn').addEventListener('click', () => {
         popup.remove();
         onConfirm();
@@ -704,16 +751,16 @@ function showRejectPopup(documentId) {
         </div>
     `;
     document.body.appendChild(popup);
-    
+
     popup.querySelector('#rejectBtn').addEventListener('click', async () => {
         const reason = popup.querySelector('#rejectReason').value.trim();
         if (!reason) {
             showToast(translations.reject_reason_required, 'error');
             return;
         }
-        
+
         popup.remove();
-        
+
         try {
             const response = await fetch(`/dashboard/hr/documents/${documentId}/reject`, {
                 method: 'POST',
@@ -723,9 +770,9 @@ function showRejectPopup(documentId) {
                 },
                 body: JSON.stringify({ reason: reason })
             });
-            
+
             const data = await response.json();
-            
+
             if (data.success) {
                 showToast(data.message, 'success');
                 setTimeout(() => location.reload(), 1500);

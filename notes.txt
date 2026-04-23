@@ -5,14 +5,11 @@ php artisan attendance:auto-checkout --force
 php artisan schedule:run
 php artisan schedule:work
 
-1- notification in calender (✅)
-2- gmail in calender (✅)
-3- record in chatting & sharing (✅)
-4- we need to make a RAG chatbot to answer the question of the user (✅)
 
 
 api key openrouter:
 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
+
 stricter grounding
 
 better filtering

@@ -221,7 +221,7 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
         <form method="GET" action="{{ route('hr.documents.index') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <input type="hidden" name="view" value="grouped">
-            
+
             <div class="md:col-span-2">
                 <label class="block text-sm font-bold text-gray-700 mb-2">
                     <i class="fa-solid fa-search text-[#00838f] mr-1"></i>
@@ -287,7 +287,7 @@
                     <div class="p-6">
                         @php
                             $allDocuments = collect();
-                            
+
                             // Add employee documents
                             foreach($employee->employeeDocuments as $doc) {
                                 $allDocuments->push([
@@ -303,7 +303,7 @@
                                     'original' => $doc
                                 ]);
                             }
-                            
+
                             // Add regular documents
                             foreach($employee->documents as $doc) {
                                 $allDocuments->push([
@@ -319,12 +319,12 @@
                                     'original' => $doc
                                 ]);
                             }
-                            
+
                             $allDocuments = $allDocuments->sortByDesc('created_at');
                             $totalDocs = $allDocuments->count();
                             $visibleDocs = 6;
                         @endphp
-                        
+
                         @if($totalDocs > 0)
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" id="docs-container-{{ $employee->id }}">
                                 @foreach($allDocuments->take($visibleDocs) as $document)
@@ -339,7 +339,7 @@
                                                     <p class="text-xs text-gray-600 truncate">{{ $documentTypes[$document['document_type']] ?? $document['document_type'] }}</p>
                                                 </div>
                                             </div>
-                                            
+
                                             <!-- Status Badge -->
                                             @if($document['status'] === 'pending')
                                                 <span class="bg-orange-100 text-orange-700 text-[10px] px-2 py-1 rounded-full font-bold shrink-0">
@@ -375,6 +375,9 @@
                                                 <button onclick="viewDocument({{ $document['id'] }})" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-bold transition">
                                                     <i class="fa-solid fa-eye mr-1"></i>{{ __('hr_documents.view') }}
                                                 </button>
+                                                <button onclick="analyzeEmployeeDocument({{ $document['id'] }}, '{{ addslashes($employee->name) }}')" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded text-xs font-bold transition">
+                                                    <i class="fa-solid fa-robot mr-1"></i>تحليل AI
+                                                </button>
                                                 <a href="{{ route('hr.documents.download', $document['original']) }}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-xs font-bold transition text-center">
                                                     <i class="fa-solid fa-download mr-1"></i>{{ __('hr_documents.download') }}
                                                 </a>
@@ -398,7 +401,7 @@
                                     </div>
                                 @endforeach
                             </div>
-                            
+
                             <!-- Hidden Documents -->
                             @if($totalDocs > $visibleDocs)
                                 <div class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-3" id="hidden-docs-{{ $employee->id }}">
@@ -414,7 +417,7 @@
                                                         <p class="text-xs text-gray-600 truncate">{{ $documentTypes[$document['document_type']] ?? $document['document_type'] }}</p>
                                                     </div>
                                                 </div>
-                                                
+
                                                 <!-- Status Badge -->
                                                 @if($document['status'] === 'pending')
                                                     <span class="bg-orange-100 text-orange-700 text-[10px] px-2 py-1 rounded-full font-bold shrink-0">
@@ -450,6 +453,9 @@
                                                     <button onclick="viewDocument({{ $document['id'] }})" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-bold transition">
                                                         <i class="fa-solid fa-eye mr-1"></i>{{ __('hr_documents.view') }}
                                                     </button>
+                                                    <button onclick="analyzeEmployeeDocument({{ $document['id'] }}, '{{ addslashes($employee->name) }}')" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded text-xs font-bold transition">
+                                                        <i class="fa-solid fa-robot mr-1"></i>تحليل AI
+                                                    </button>
                                                     <a href="{{ route('hr.documents.download', $document['original']) }}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-xs font-bold transition text-center">
                                                         <i class="fa-solid fa-download mr-1"></i>{{ __('hr_documents.download') }}
                                                     </a>
@@ -473,7 +479,7 @@
                                         </div>
                                     @endforeach
                                 </div>
-                                
+
                                 <!-- Show More Button -->
                                 <div class="mt-4 text-center">
                                     <button onclick="toggleDocuments({{ $employee->id }})" id="toggle-btn-{{ $employee->id }}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-bold text-sm transition inline-flex items-center gap-2">
@@ -511,12 +517,12 @@
                         <span class="font-bold text-gray-800">{{ $employees->total() }}</span>
                         {{ __('hr_documents.employees') }}
                     </div>
-                    
+
                     <!-- Pagination Links -->
                     <div class="flex items-center gap-2">
                         {{ $employees->links() }}
                     </div>
-                    
+
                     <!-- Per Page Selector -->
                     <div class="flex items-center gap-2">
                         <label class="text-sm text-gray-600 font-bold">{{ __('hr_documents.show') }}</label>
@@ -596,7 +602,7 @@
             <form id="uploadForm" class="p-6 space-y-4">
                 @csrf
                 <input type="hidden" name="employee_id" id="uploadEmployeeId">
-                
+
                 <div id="employeeSelectDiv">
                     <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('hr_documents.employee') }} *</label>
                     <select name="employee_id_select" id="employeeSelect" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent">
@@ -606,7 +612,7 @@
                         @endforeach
                     </select>
                 </div>
-                
+
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">{{ __('hr_documents.document_title') }} *</label>
                     <input type="text" name="title" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-transparent" placeholder="{{ __('hr_documents.document_title_placeholder') }}">
@@ -680,7 +686,10 @@ const trans = {
     show_more: "{{ __('hr_documents.show_more') }}",
     show_less: "{{ __('hr_documents.show_less') }}",
     documents_count: "{{ __('hr_documents.documents_count_label') }}",
-    uploading: "{{ __('hr_documents.uploading') }}"
+    uploading: "{{ __('hr_documents.uploading') }}",
+    analyze_prompt: "اكتب اسم الوظيفة المستهدفة للتحليل (اختياري). لو سيبتها فاضية هيستخدم وظيفة الموظف الحالية أو أول وظيفة متاحة.",
+    analyze_sending: "جاري إرسال السيرة للتحليل...",
+    analyze_failed: "فشل إرسال السيرة للتحليل"
 };
 
 let selectedEmployeeId = null;
@@ -699,7 +708,7 @@ function toggleDocuments(employeeId) {
     const toggleBtn = document.getElementById(`toggle-btn-${employeeId}`);
     const icon = toggleBtn.querySelector('i');
     const text = toggleBtn.querySelector('span');
-    
+
     if (hiddenDocs.classList.contains('hidden')) {
         hiddenDocs.classList.remove('hidden');
         icon.classList.remove('fa-chevron-down');
@@ -718,7 +727,7 @@ function toggleDocuments(employeeId) {
 function showToast(message, type = 'success') {
     const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
     const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-info-circle';
-    
+
     const toast = document.createElement('div');
     toast.className = `toast ${bgColor} text-white px-4 py-3 rounded-lg shadow-2xl flex items-center gap-2`;
     toast.innerHTML = `
@@ -726,7 +735,7 @@ function showToast(message, type = 'success') {
         <span class="font-bold text-sm">${message}</span>
     `;
     document.body.appendChild(toast);
-    
+
     setTimeout(() => {
         toast.style.animation = 'slideInRight 0.3s ease-out reverse';
         setTimeout(() => toast.remove(), 300);
@@ -758,9 +767,9 @@ function closeUploadModal() {
 // Upload Form Submit
 document.getElementById('uploadForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-    
+
     const formData = new FormData(this);
-    
+
     // Use selected employee from dropdown if no specific employee was selected
     if (!selectedEmployeeId) {
         const employeeSelect = document.getElementById('employeeSelect');
@@ -770,12 +779,12 @@ document.getElementById('uploadForm').addEventListener('submit', async function(
     } else {
         formData.set('employee_id', selectedEmployeeId);
     }
-    
+
     const submitBtn = this.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
     submitBtn.disabled = true;
     submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i>${trans.uploading}`;
-    
+
     try {
         const response = await fetch('{{ route("hr.documents.store") }}', {
             method: 'POST',
@@ -784,9 +793,9 @@ document.getElementById('uploadForm').addEventListener('submit', async function(
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
             }
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             showToast(data.message, 'success');
             setTimeout(() => {
@@ -827,9 +836,9 @@ async function approveDocument(documentId) {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                     }
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (data.success) {
                     showToast(data.message, 'success');
                     setTimeout(() => location.reload(), 1500);
@@ -847,6 +856,44 @@ async function approveDocument(documentId) {
 // Reject Document
 async function rejectDocument(documentId) {
     showRejectPopup(documentId);
+}
+
+async function analyzeEmployeeDocument(documentId, employeeName = '') {
+    const targetPositionInput = prompt(
+        `${trans.analyze_prompt}${employeeName ? `\nالموظف: ${employeeName}` : ''}`,
+        ''
+    );
+
+    if (targetPositionInput === null) {
+        return;
+    }
+
+    showToast(trans.analyze_sending, 'info');
+
+    try {
+        const response = await fetch(`/dashboard/hr/documents/${documentId}/analyze-resume`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({
+                target_position: targetPositionInput.trim() || null
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            showToast(data.message, 'success');
+            return;
+        }
+
+        showToast(data.message || trans.analyze_failed, 'error');
+    } catch (error) {
+        console.error('Analyze document error:', error);
+        showToast(trans.analyze_failed, 'error');
+    }
 }
 
 // Show Confirm Popup
@@ -875,7 +922,7 @@ function showConfirmPopup(title, message, confirmText, cancelText, onConfirm) {
         </div>
     `;
     document.body.appendChild(popup);
-    
+
     popup.querySelector('#confirmBtn').addEventListener('click', () => {
         popup.remove();
         onConfirm();
@@ -909,16 +956,16 @@ function showRejectPopup(documentId) {
         </div>
     `;
     document.body.appendChild(popup);
-    
+
     popup.querySelector('#rejectBtn').addEventListener('click', async () => {
         const reason = popup.querySelector('#rejectReason').value.trim();
         if (!reason) {
             showToast(trans.reject_reason_required, 'error');
             return;
         }
-        
+
         popup.remove();
-        
+
         try {
             const response = await fetch(`/dashboard/hr/documents/${documentId}/reject`, {
                 method: 'POST',
@@ -928,9 +975,9 @@ function showRejectPopup(documentId) {
                 },
                 body: JSON.stringify({ reason: reason })
             });
-            
+
             const data = await response.json();
-            
+
             if (data.success) {
                 showToast(data.message, 'success');
                 setTimeout(() => location.reload(), 1500);
