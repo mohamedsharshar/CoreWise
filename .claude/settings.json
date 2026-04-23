@@ -1,0 +1,7 @@
+{
+    "env": {
+        "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
+        "ANTHROPIC_API_KEY": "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",
+        "ANTHROPIC_MODEL": "z-ai/glm-4.5-air:free"
+    }
+}

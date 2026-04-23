@@ -1,10 +1,14 @@
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 
-const key = import.meta.env.VITE_REVERB_APP_KEY;
-const host = import.meta.env.VITE_REVERB_HOST ?? '127.0.0.1';
-const port = Number(import.meta.env.VITE_REVERB_PORT ?? 8080);
-const scheme = import.meta.env.VITE_REVERB_SCHEME ?? 'http';
+// Prefer server-side injected config (from Blade) over Vite build-time env vars.
+// This ensures production deployments use correct values even when JS was built locally.
+const serverConfig = typeof window !== 'undefined' ? window.__reverbConfig : null;
+
+const key = serverConfig?.key || import.meta.env.VITE_REVERB_APP_KEY;
+const host = serverConfig?.host || import.meta.env.VITE_REVERB_HOST || '127.0.0.1';
+const port = Number(serverConfig?.port || import.meta.env.VITE_REVERB_PORT || 8080);
+const scheme = serverConfig?.scheme || import.meta.env.VITE_REVERB_SCHEME || 'http';
 const csrfToken = document.head.querySelector('meta[name="csrf-token"]')?.content;
 
 if (key) {
