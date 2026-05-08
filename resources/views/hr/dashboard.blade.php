@@ -335,7 +335,7 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
         </h3>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            <a href="{{ route('dashboard.candidates') }}" class="quick-action">
+            <a href="{{ route('hr.candidates') }}" class="quick-action">
                 <div class="qa-icon bg-purple-100 text-purple-600">
                     <i class="fa-solid fa-user-plus"></i>
                 </div>
@@ -395,18 +395,6 @@ $recentEmployees = \App\Models\User::where('company_id', auth()->user()->company
                 <i class="fa-solid fa-arrow-left arrow"></i>
             </a>
 
-            @if(Route::has('admin.payroll.transactions'))
-            <a href="{{ route('admin.payroll.transactions') }}" class="quick-action">
-                <div class="qa-icon bg-emerald-100 text-emerald-600">
-                    <i class="fa-solid fa-money-bill-wave"></i>
-                </div>
-                <div class="qa-info flex-1 min-w-0">
-                    <h4>الرواتب</h4>
-                    <p class="qa-sub" style="margin-top: 4px;">إدارة الرواتب والمعاملات</p>
-                </div>
-                <i class="fa-solid fa-arrow-left arrow"></i>
-            </a>
-            @endif
         </div>
     </div>
 

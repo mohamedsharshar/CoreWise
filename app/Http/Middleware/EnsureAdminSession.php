@@ -17,10 +17,12 @@ class EnsureAdminSession
             return redirect()->route('login');
         }
 
-        // Check if user has admin role
-        if (!auth()->user()->hasRole('admin') && !auth()->user()->hasRole('super-admin')) {
-            abort(403, 'غير مصرح لك بالوصول إلى لوحة تحكم المدير');
+        if (!auth()->user()->hasRole(['admin', 'super-admin'])) {
+            abort(403, 'This page is available to admin users only.');
         }
+
+        $request->session()->forget(['is_hr_session', 'is_employee_session']);
+        $request->session()->put('is_admin_session', true);
 
         return $next($request);
     }

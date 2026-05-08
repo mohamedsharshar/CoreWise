@@ -3,6 +3,54 @@
 @tailwind utilities;
 
 /* ============================================
+   DASHBOARD LAYOUT FIX - PREVENT SIDEBAR OVERLAP
+   ============================================ */
+
+@layer base {
+    /* Ensure proper layout on desktop */
+    @media (min-width: 1024px) {
+        body.dashboard-layout {
+            display: flex;
+            flex-direction: row;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        body.dashboard-layout #dashboard-sidebar {
+            flex-shrink: 0;
+            width: 16rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        body.dashboard-layout main {
+            flex: 1;
+            min-width: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+    }
+    
+    /* Mobile layout */
+    @media (max-width: 1023px) {
+        body.dashboard-layout {
+            display: block;
+        }
+        
+        body.dashboard-layout #dashboard-sidebar {
+            position: fixed;
+            z-index: 40;
+        }
+        
+        body.dashboard-layout main {
+            width: 100%;
+        }
+    }
+}
+
+/* ============================================
    CUSTOM ANIMATIONS
    ============================================ */
 

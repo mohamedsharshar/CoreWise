@@ -26,7 +26,7 @@
 
     {{-- ───── Toolbar ───── --}}
     <div class="kb-toolbar">
-        <form method="GET" action="{{ route('dashboard.candidates') }}" class="kb-toolbar__filters">
+        <form method="GET" action="{{ route('hr.candidates') }}" class="kb-toolbar__filters">
             <div class="kb-select-wrap">
                 <select name="job_id" onchange="this.form.submit()" class="kb-select">
                     <option value="">جميع الوظائف</option>
@@ -37,7 +37,7 @@
                 <i class="fa-solid fa-chevron-down kb-select-wrap__icon"></i>
             </div>
             @if($selectedJobId)
-                <a href="{{ route('dashboard.candidates') }}" class="kb-clear-filter">
+                <a href="{{ route('hr.candidates') }}" class="kb-clear-filter">
                     <i class="fa-solid fa-xmark"></i> إلغاء الفلتر
                 </a>
             @endif

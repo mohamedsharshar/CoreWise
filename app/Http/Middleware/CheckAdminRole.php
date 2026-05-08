@@ -19,8 +19,8 @@ class CheckAdminRole
             return redirect()->route('login');
         }
 
-        if (!auth()->user()->hasRole('admin')) {
-            abort(403, 'غير مصرح لك بالوصول إلى هذه الصفحة - صلاحيات المدير فقط');
+        if (!auth()->user()->hasRole(['admin', 'super-admin'])) {
+            abort(403, 'This page is available to admin users only.');
         }
 
         return $next($request);

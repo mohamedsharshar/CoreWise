@@ -16,28 +16,23 @@ class EnsureHrSession
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Check if user is authenticated
         if (!Auth::check()) {
             return redirect()->route('hr.login');
         }
 
         $user = Auth::user();
 
-        // Check if user has HR role
-        if (!$user->hasRole('hr') && !$user->hasRole('admin') && !$user->hasRole('super-admin')) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            
-            return redirect()->route('login')->withErrors([
-                'email' => 'ليس لديك صلاحية للوصول إلى هذه الصفحة.'
-            ]);
+        // HR pages are for HR users only. Admin users have their own dashboard/routes.
+        if ($user->hasRole(['admin', 'super-admin'])) {
+            return redirect()->route('dashboard.admin');
         }
 
-        // Ensure this is an HR session
-        if (!$request->session()->has('is_hr_session')) {
-            $request->session()->put('is_hr_session', true);
+        if (!$user->hasRole('hr')) {
+            abort(403, 'This page is available to HR users only.');
         }
+
+        $request->session()->forget(['is_admin_session', 'is_employee_session']);
+        $request->session()->put('is_hr_session', true);
 
         return $next($request);
     }

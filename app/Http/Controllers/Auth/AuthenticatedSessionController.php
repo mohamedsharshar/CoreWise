@@ -41,6 +41,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         // Mark this as employee session
+        $request->session()->forget(['is_admin_session', 'is_hr_session']);
         $request->session()->put('is_employee_session', true);
 
         // Redirect to the authenticated home page by default.

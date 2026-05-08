@@ -73,9 +73,19 @@
                 <span class="font-bold text-xl">HR Genie</span>
             </div>
             <nav class="px-2 space-y-1">
-                <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.dashboard') }}</a>
+                @php
+                    $layoutUser = Auth::user();
+                    $layoutIsAdmin = $layoutUser?->hasRole(['admin', 'super-admin']) ?? false;
+                    $layoutIsHr = !$layoutIsAdmin && ($layoutUser?->hasRole('hr') ?? false);
+                    $layoutDashboardRoute = $layoutIsAdmin
+                        ? route('dashboard.admin')
+                        : ($layoutIsHr ? route('dashboard.hr') : route('dashboard'));
+                @endphp
+                <a href="{{ $layoutDashboardRoute }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.dashboard') }}</a>
                 <a href="{{ route('dashboard.jobs') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.jobs') }}</a>
-                <a href="{{ route('dashboard.candidates') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.candidates') }}</a>
+                @if($layoutIsHr)
+                <a href="{{ route('hr.candidates') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.candidates') }}</a>
+                @endif
                 <a href="{{ route('dashboard.chat') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.chat') }}</a>
                 <a href="{{ route('dashboard.settings') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.settings') }}</a>
             </nav>

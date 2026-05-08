@@ -27,12 +27,10 @@ class SetupAdminPermissions extends Command
      */
     public function handle()
     {
-        // Reset cached roles and permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $this->info('Setting up admin permissions...');
 
-        // Create new admin permissions
         $adminPermissions = [
             'access-admin-dashboard' => 'Access admin dashboard',
             'manage-payroll' => 'Manage payroll',
@@ -42,45 +40,50 @@ class SetupAdminPermissions extends Command
         ];
 
         foreach ($adminPermissions as $name => $description) {
-            $permission = Permission::firstOrCreate(['name' => $name]);
-            $this->info("✓ Permission created/found: {$name}");
+            Permission::firstOrCreate(['name' => $name]);
+            $this->info("Permission created/found: {$name}");
         }
 
-        // Get or create admin role
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
-        $this->info('✓ Admin role created/found');
+        $this->info('Admin role created/found');
 
-        // Give admin all permissions
-        $adminRole->syncPermissions(Permission::all());
-        $this->info('✓ All permissions assigned to admin role');
+        $adminRole->syncPermissions(Permission::whereIn('name', [
+            'access-admin-dashboard',
+            'manage-payroll',
+            'manage-attendance',
+            'approve-leaves',
+            'manage-tasks',
+            'view-reports',
+            'view-own-profile',
+            'edit-own-profile',
+            'view-own-documents',
+            'upload-documents',
+        ])->get());
+        $this->info('Admin permissions assigned without HR-only permissions');
 
-        // Update HR role - remove payroll, attendance, leaves approval, and tasks management
         $hrRole = Role::where('name', 'hr')->first();
         if ($hrRole) {
-            // Get current HR permissions
             $hrPermissions = $hrRole->permissions->pluck('name')->toArray();
-            
-            // Remove admin-only permissions
+
             $hrPermissions = array_diff($hrPermissions, [
-                'manage-payroll', 
-                'manage-attendance', 
+                'manage-payroll',
+                'manage-attendance',
                 'approve-leaves',
-                'manage-tasks'
+                'manage-tasks',
             ]);
-            
-            // Sync updated permissions
+
             $hrRole->syncPermissions($hrPermissions);
-            $this->info('✓ Removed admin-only permissions from HR role');
+            $this->info('Removed admin-only permissions from HR role');
         }
 
         $this->info('');
-        $this->info('Admin permissions setup completed successfully!');
+        $this->info('Admin permissions setup completed successfully.');
         $this->info('Admin role now has exclusive access to:');
         $this->info('  - Payroll Management');
         $this->info('  - Attendance Management');
         $this->info('  - Leave Approvals');
         $this->info('  - Task Management');
-        
+
         return 0;
     }
 }

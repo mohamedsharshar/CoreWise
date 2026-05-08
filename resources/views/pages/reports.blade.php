@@ -201,15 +201,15 @@
             </form>
 
             <div class="reports-admin-actions mt-5">
-                <a href="{{ route('dashboard.reports.attendance.export', array_merge($exportParams, ['format' => 'csv'])) }}" class="reports-admin-btn reports-admin-btn--csv">
+                <a href="{{ route('admin.reports.attendance.export', array_merge($exportParams, ['format' => 'csv'])) }}" class="reports-admin-btn reports-admin-btn--csv">
                     <i class="fa-solid fa-file-csv"></i>
                     تحميل CSV
                 </a>
-                <a href="{{ route('dashboard.reports.attendance.export', array_merge($exportParams, ['format' => 'pdf'])) }}" class="reports-admin-btn reports-admin-btn--pdf">
+                <a href="{{ route('admin.reports.attendance.export', array_merge($exportParams, ['format' => 'pdf'])) }}" class="reports-admin-btn reports-admin-btn--pdf">
                     <i class="fa-solid fa-file-pdf"></i>
                     تحميل PDF
                 </a>
-                <a href="{{ route('dashboard.reports.attendance.print', $exportParams) }}" target="_blank" class="reports-admin-btn reports-admin-btn--print">
+                <a href="{{ route('admin.reports.attendance.print', $exportParams) }}" target="_blank" class="reports-admin-btn reports-admin-btn--print">
                     <i class="fa-solid fa-print"></i>
                     طباعة
                 </a>

@@ -24,7 +24,7 @@
 
     
     <div class="kb-toolbar">
-        <form method="GET" action="<?php echo e(route('dashboard.candidates')); ?>" class="kb-toolbar__filters">
+        <form method="GET" action="<?php echo e(route('hr.candidates')); ?>" class="kb-toolbar__filters">
             <div class="kb-select-wrap">
                 <select name="job_id" onchange="this.form.submit()" class="kb-select">
                     <option value="">جميع الوظائف</option>
@@ -35,7 +35,7 @@
                 <i class="fa-solid fa-chevron-down kb-select-wrap__icon"></i>
             </div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($selectedJobId): ?>
-                <a href="<?php echo e(route('dashboard.candidates')); ?>" class="kb-clear-filter">
+                <a href="<?php echo e(route('hr.candidates')); ?>" class="kb-clear-filter">
                     <i class="fa-solid fa-xmark"></i> إلغاء الفلتر
                 </a>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>

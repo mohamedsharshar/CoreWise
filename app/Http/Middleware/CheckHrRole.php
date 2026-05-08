@@ -19,8 +19,14 @@ class CheckHrRole
             return redirect()->route('login');
         }
 
-        if (!auth()->user()->hasRole(['hr', 'admin'])) {
-            abort(403, 'غير مصرح لك بالوصول إلى هذه الصفحة');
+        $user = auth()->user();
+
+        if ($user->hasRole(['admin', 'super-admin'])) {
+            return redirect()->route('dashboard.admin');
+        }
+
+        if (!$user->hasRole('hr')) {
+            abort(403, 'This page is available to HR users only.');
         }
 
         return $next($request);

@@ -48,8 +48,13 @@ class HrLoginController extends Controller
             if ($user->hasRole('hr') || $user->hasRole('admin') || $user->hasRole('super-admin')) {
                 $request->session()->regenerate();
 
-                // Mark this session as HR session
-                $request->session()->put('is_hr_session', true);
+                if ($user->hasRole(['admin', 'super-admin'])) {
+                    $request->session()->forget(['is_hr_session', 'is_employee_session']);
+                    $request->session()->put('is_admin_session', true);
+                } else {
+                    $request->session()->forget(['is_admin_session', 'is_employee_session']);
+                    $request->session()->put('is_hr_session', true);
+                }
 
                 // Log the login attempt
                 \Log::info('HR/Admin login successful', [

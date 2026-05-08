@@ -35,13 +35,13 @@ class HrDashboardTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_admin_user_can_access_hr_dashboard(): void
+    public function test_admin_user_is_redirected_from_hr_dashboard(): void
     {
         $user = User::factory()->create();
         $user->assignRole('admin');
 
         $response = $this->actingAs($user)->get('/dashboard/hr');
-        $response->assertOk();
+        $response->assertRedirect(route('dashboard.admin'));
     }
 
     public function test_regular_user_cannot_access_hr_dashboard(): void
@@ -58,7 +58,7 @@ class HrDashboardTest extends TestCase
         $user = User::factory()->create();
         $user->assignRole('hr');
 
-        $response = $this->actingAs($user)->get('/dashboard/candidates');
+        $response = $this->actingAs($user)->get('/dashboard/hr/candidates');
         $response->assertOk();
     }
 
@@ -67,7 +67,7 @@ class HrDashboardTest extends TestCase
         $user = User::factory()->create();
         $user->assignRole('employee');
 
-        $response = $this->actingAs($user)->get('/dashboard/candidates');
+        $response = $this->actingAs($user)->get('/dashboard/hr/candidates');
         $response->assertStatus(403);
     }
 }

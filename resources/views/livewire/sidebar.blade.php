@@ -1,4 +1,4 @@
-<aside id="dashboard-sidebar" class="dashboard-sidebar-shell fixed lg:relative inset-y-0 lg:inset-auto {{ app()->getLocale() == 'ar' ? 'right-0 lg:right-auto' : 'left-0 lg:left-auto' }} flex flex-col py-5 lg:py-6 shrink-0 z-40 lg:z-20 transition-all duration-300 ease-out h-screen overflow-visible w-[min(82vw,18rem)] px-4 {{ app()->getLocale() == 'ar' ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0' }} lg:w-64 lg:px-4" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<aside id="dashboard-sidebar" class="dashboard-sidebar-shell fixed lg:sticky inset-y-0 lg:inset-auto lg:top-0 {{ app()->getLocale() == 'ar' ? 'right-0 lg:right-auto' : 'left-0 lg:left-auto' }} flex flex-col py-5 lg:py-6 shrink-0 z-40 lg:z-20 transition-all duration-300 ease-out h-screen overflow-visible w-[min(82vw,18rem)] px-4 {{ app()->getLocale() == 'ar' ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0' }} lg:w-64 lg:px-4" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
     <style>
         .dashboard-sidebar-shell {
             background:
@@ -8,6 +8,25 @@
             box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
+            border-radius: 32px;
+        }
+
+        @media (min-width: 1024px) {
+            .dashboard-sidebar-shell {
+                border-radius: 0;
+                border-left: 1px solid rgba(226, 232, 240, 0.7);
+                border-right: 1px solid rgba(226, 232, 240, 0.7);
+            }
+            
+            [dir="rtl"] .dashboard-sidebar-shell {
+                border-left: 1px solid rgba(226, 232, 240, 0.7);
+                border-right: none;
+            }
+            
+            [dir="ltr"] .dashboard-sidebar-shell {
+                border-right: 1px solid rgba(226, 232, 240, 0.7);
+                border-left: none;
+            }
         }
 
         .dashboard-sidebar-shell::before {
@@ -56,12 +75,13 @@
 
         @media (min-width: 1024px) {
             .dashboard-sidebar-shell {
-                position: relative !important;
-                top: auto !important;
+                position: sticky !important;
+                top: 0 !important;
                 right: auto !important;
                 bottom: auto !important;
                 left: auto !important;
                 transform: translateX(0) !important;
+                height: 100vh !important;
             }
         }
 
@@ -302,10 +322,10 @@
         <!-- Menu -->
         <nav class="dashboard-sidebar-menu flex-1 flex flex-col gap-2 overflow-y-auto sidebar-scroll {{ app()->getLocale() == 'ar' ? 'pl-2' : 'pr-2' }} pb-4">
             @php
-                $isAdmin = Auth::check() && Auth::user()->hasRole('admin');
-                $canAccessAdminDashboard = Auth::check() && (
-                    $isAdmin || Auth::user()->can('access-admin-dashboard')
-                );
+                $sidebarUser = Auth::user();
+                $isAdmin = $sidebarUser?->hasRole(['admin', 'super-admin']) ?? false;
+                $isHr = !$isAdmin && ($sidebarUser?->hasRole('hr') ?? false);
+                $isEmployee = $sidebarUser && !$isAdmin && !$isHr;
             @endphp
 
             <a href="{{ route('home') }}" class="sidebar-item-text {{ request()->routeIs('home') ? 'active' : '' }}" title="{{ __('navbar.home') }}">
@@ -313,11 +333,16 @@
                 <span>{{ __('navbar.home') }}</span>
             </a>
 
-            {{-- Dashboard - Show Admin Dashboard for Admin, regular Dashboard for others --}}
-            @if($canAccessAdminDashboard)
+            {{-- Dashboard - each role goes to its own dashboard --}}
+            @if($isAdmin)
                 <a href="{{ route('dashboard.admin') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.admin') ? 'active' : '' }}" title="{{ __('dashboard.admin_dashboard') }}">
                     <i class="fa-solid fa-shield-halved text-lg"></i>
                     <span>{{ __('dashboard.admin_dashboard') }}</span>
+                </a>
+            @elseif($isHr)
+                <a href="{{ route('dashboard.hr') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.hr') ? 'active' : '' }}" title="{{ __('dashboard.hr_dashboard') }}">
+                    <i class="fa-solid fa-briefcase text-lg"></i>
+                    <span>{{ __('dashboard.hr_dashboard') }}</span>
                 </a>
             @else
                 <a href="{{ route('dashboard') }}" class="sidebar-item-text {{ request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.dashboard') }}">
@@ -326,12 +351,14 @@
                 </a>
             @endif
 
+            @if(!$isAdmin)
             <a href="{{ route('dashboard.attendance') }}"
                class="sidebar-item-text {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}"
                title="{{ __('dashboard.attendance') }}">
                 <i class="fa-regular fa-clock text-lg"></i>
                 <span>{{ __('dashboard.attendance') }}</span>
             </a>
+            @endif
 
             @if($isAdmin)
             <a href="{{ route('admin.attendance.management') }}"
@@ -348,21 +375,28 @@
                 <span>{{ __('dashboard.nav.jobs') }}</span>
             </a>
 
+            @if($isEmployee)
+            <a href="{{ route('employee.ats.apply') }}" class="sidebar-item-text {{ request()->routeIs('employee.ats.*') ? 'active' : '' }}" title="{{ __('ats.available_jobs') }}">
+                <i class="fa-solid fa-briefcase text-lg"></i>
+                <span>{{ __('ats.available_jobs') }}</span>
+            </a>
+            @endif
+
             {{-- Candidates - Only for HR --}}
-            @can('manage-candidates')
-            <a href="{{ route('dashboard.candidates') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
+            @if($isHr)
+            <a href="{{ route('hr.candidates') }}" class="sidebar-item-text {{ request()->routeIs('hr.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
                 <i class="fa-regular fa-user text-lg"></i>
                 <span>{{ __('dashboard.nav.candidates') }}</span>
             </a>
-            @endcan
+            @endif
 
             {{-- ATS - Only for HR --}}
-            @can('manage-candidates')
+            @if($isHr)
             <a href="{{ route('hr.ats.index') }}" class="sidebar-item-text {{ request()->routeIs('hr.ats.*') ? 'active' : '' }}" title="{{ __('ats.sidebar_label') }}">
                 <i class="fa-solid fa-user-check text-lg"></i>
                 <span>{{ __('ats.sidebar_label') }}</span>
             </a>
-            @endcan
+            @endif
 
             <a href="{{ route('dashboard.chat') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }} relative" title="{{ __('navbar.chat') }}">
                 <i class="fa-solid fa-comments text-lg"></i>
@@ -387,21 +421,23 @@
             </a>
 
             {{-- Employee Documents - Only for HR --}}
-            @can('manage-employees')
+            @if($isHr)
             <a href="{{ route('hr.documents.index') }}" class="sidebar-item-text {{ request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
                 <i class="fa-solid fa-file-contract text-lg"></i>
                 <span>{{ __('dashboard.employee_documents') }}</span>
             </a>
-            @endcan
+            @endif
 
-            {{-- Payroll - For all employees --}}
+            {{-- Payroll - Employee Only --}}
+            @if($isEmployee)
             <a href="{{ route('payroll.index') }}" class="sidebar-item-text {{ request()->routeIs('payroll.*') && !request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.my_salary') }}">
                 <i class="fa-solid fa-money-bill-wave text-lg"></i>
                 <span>{{ __('payroll.my_salary') }}</span>
             </a>
+            @endif
 
             {{-- Payroll Management - Only for Admin --}}
-            @if($canAccessAdminDashboard)
+            @if($isAdmin)
             <a href="{{ route('admin.payroll.transactions') }}" class="sidebar-item-text {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.payroll_management') }}">
                 <i class="fa-solid fa-money-check-dollar text-lg"></i>
                 <span>{{ __('payroll.payroll_management') }}</span>
@@ -413,13 +449,18 @@
                 <span>OCR</span>
             </a>
 
-            {{-- Reports - Only for HR --}}
-            @can('view-reports')
+            {{-- Reports - role-specific routes --}}
+            @if($isAdmin)
+            <a href="{{ route('admin.reports.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" title="{{ __('dashboard.reports') }}">
+                <i class="fa-solid fa-chart-pie text-lg"></i>
+                <span>{{ __('dashboard.reports') }}</span>
+            </a>
+            @elseif($isHr)
             <a href="{{ route('dashboard.reports') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.reports') ? 'active' : '' }}" title="{{ __('dashboard.reports') }}">
                 <i class="fa-solid fa-chart-pie text-lg"></i>
                 <span>{{ __('dashboard.reports') }}</span>
             </a>
-            @endcan
+            @endif
         </nav>
 
         <!-- Bottom Actions -->

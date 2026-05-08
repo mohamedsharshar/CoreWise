@@ -32,10 +32,8 @@ class EnsureEmployeeSession
             return redirect()->route('dashboard.hr');
         }
 
-        // Ensure this is an employee session
-        if (!$request->session()->has('is_employee_session')) {
-            $request->session()->put('is_employee_session', true);
-        }
+        $request->session()->forget(['is_admin_session', 'is_hr_session']);
+        $request->session()->put('is_employee_session', true);
 
         return $next($request);
     }

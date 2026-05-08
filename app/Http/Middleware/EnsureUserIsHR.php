@@ -21,8 +21,11 @@ class EnsureUserIsHR
 
         $user = auth()->user();
 
-        // Check if user has HR, admin, or super-admin role
-        if (!$user->hasRole('hr') && !$user->hasRole('admin') && !$user->hasRole('super-admin')) {
+        if ($user->hasRole(['admin', 'super-admin'])) {
+            return redirect()->route('dashboard.admin');
+        }
+
+        if (!$user->hasRole('hr')) {
             \Log::warning('Unauthorized access attempt to HR area', [
                 'user_id' => $user->id,
                 'email' => $user->email,
@@ -30,10 +33,7 @@ class EnsureUserIsHR
                 'url' => $request->fullUrl(),
             ]);
 
-            auth()->logout();
-            
-            return redirect()->route('hr.login')
-                ->with('error', 'غير مصرح لك بالوصول لهذه الصفحة');
+            abort(403, 'This page is available to HR users only.');
         }
 
         return $next($request);

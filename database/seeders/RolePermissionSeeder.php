@@ -82,9 +82,23 @@ class RolePermissionSeeder extends Seeder
         ])->where('guard_name', $guardName)->get();
         $hrRole->syncPermissions($hrPermissions);
 
-        // Admin Role (has all permissions)
+        // Admin Role
         $adminRole = Role::findOrCreate('admin', $guardName);
-        $adminRole->syncPermissions(Permission::where('guard_name', $guardName)->get());
+        $adminPermissions = Permission::whereIn('name', [
+            'access-admin-dashboard',
+            'manage-payroll',
+            'manage-attendance',
+            'approve-leaves',
+            'manage-tasks',
+            'manage-roles',
+            'manage-permissions',
+            'view-reports',
+            'view-own-profile',
+            'edit-own-profile',
+            'view-own-documents',
+            'upload-documents',
+        ])->where('guard_name', $guardName)->get();
+        $adminRole->syncPermissions($adminPermissions);
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 

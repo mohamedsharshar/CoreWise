@@ -1,4 +1,4 @@
-<aside id="dashboard-sidebar" class="dashboard-sidebar-shell fixed lg:relative inset-y-0 lg:inset-auto <?php echo e(app()->getLocale() == 'ar' ? 'right-0 lg:right-auto' : 'left-0 lg:left-auto'); ?> flex flex-col py-5 lg:py-6 shrink-0 z-40 lg:z-20 transition-all duration-300 ease-out h-screen overflow-visible w-[min(82vw,18rem)] px-4 <?php echo e(app()->getLocale() == 'ar' ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0'); ?> lg:w-64 lg:px-4" dir="<?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>">
+<aside id="dashboard-sidebar" class="dashboard-sidebar-shell fixed lg:sticky inset-y-0 lg:inset-auto lg:top-0 <?php echo e(app()->getLocale() == 'ar' ? 'right-0 lg:right-auto' : 'left-0 lg:left-auto'); ?> flex flex-col py-5 lg:py-6 shrink-0 z-40 lg:z-20 transition-all duration-300 ease-out h-screen overflow-visible w-[min(82vw,18rem)] px-4 <?php echo e(app()->getLocale() == 'ar' ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0'); ?> lg:w-64 lg:px-4" dir="<?php echo e(app()->getLocale() == 'ar' ? 'rtl' : 'ltr'); ?>">
     <style>
         .dashboard-sidebar-shell {
             background:
@@ -8,6 +8,25 @@
             box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
+            border-radius: 32px;
+        }
+
+        @media (min-width: 1024px) {
+            .dashboard-sidebar-shell {
+                border-radius: 0;
+                border-left: 1px solid rgba(226, 232, 240, 0.7);
+                border-right: 1px solid rgba(226, 232, 240, 0.7);
+            }
+            
+            [dir="rtl"] .dashboard-sidebar-shell {
+                border-left: 1px solid rgba(226, 232, 240, 0.7);
+                border-right: none;
+            }
+            
+            [dir="ltr"] .dashboard-sidebar-shell {
+                border-right: 1px solid rgba(226, 232, 240, 0.7);
+                border-left: none;
+            }
         }
 
         .dashboard-sidebar-shell::before {
@@ -56,12 +75,13 @@
 
         @media (min-width: 1024px) {
             .dashboard-sidebar-shell {
-                position: relative !important;
-                top: auto !important;
+                position: sticky !important;
+                top: 0 !important;
                 right: auto !important;
                 bottom: auto !important;
                 left: auto !important;
                 transform: translateX(0) !important;
+                height: 100vh !important;
             }
         }
 
@@ -303,10 +323,10 @@
         <!-- Menu -->
         <nav class="dashboard-sidebar-menu flex-1 flex flex-col gap-2 overflow-y-auto sidebar-scroll <?php echo e(app()->getLocale() == 'ar' ? 'pl-2' : 'pr-2'); ?> pb-4">
             <?php
-                $isAdmin = Auth::check() && Auth::user()->hasRole('admin');
-                $canAccessAdminDashboard = Auth::check() && (
-                    $isAdmin || Auth::user()->can('access-admin-dashboard')
-                );
+                $sidebarUser = Auth::user();
+                $isAdmin = $sidebarUser?->hasRole(['admin', 'super-admin']) ?? false;
+                $isHr = !$isAdmin && ($sidebarUser?->hasRole('hr') ?? false);
+                $isEmployee = $sidebarUser && !$isAdmin && !$isHr;
             ?>
 
             <a href="<?php echo e(route('home')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('home') ? 'active' : ''); ?>" title="<?php echo e(__('navbar.home')); ?>">
@@ -315,10 +335,15 @@
             </a>
 
             
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canAccessAdminDashboard): ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isAdmin): ?>
                 <a href="<?php echo e(route('dashboard.admin')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.admin') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.admin_dashboard')); ?>">
                     <i class="fa-solid fa-shield-halved text-lg"></i>
                     <span><?php echo e(__('dashboard.admin_dashboard')); ?></span>
+                </a>
+            <?php elseif($isHr): ?>
+                <a href="<?php echo e(route('dashboard.hr')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.hr') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.hr_dashboard')); ?>">
+                    <i class="fa-solid fa-briefcase text-lg"></i>
+                    <span><?php echo e(__('dashboard.hr_dashboard')); ?></span>
                 </a>
             <?php else: ?>
                 <a href="<?php echo e(route('dashboard')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard') && !request()->routeIs('dashboard.*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.dashboard')); ?>">
@@ -327,12 +352,14 @@
                 </a>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$isAdmin): ?>
             <a href="<?php echo e(route('dashboard.attendance')); ?>"
                class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.attendance*') ? 'active' : ''); ?>"
                title="<?php echo e(__('dashboard.attendance')); ?>">
                 <i class="fa-regular fa-clock text-lg"></i>
                 <span><?php echo e(__('dashboard.attendance')); ?></span>
             </a>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isAdmin): ?>
             <a href="<?php echo e(route('admin.attendance.management')); ?>"
@@ -349,21 +376,28 @@
                 <span><?php echo e(__('dashboard.nav.jobs')); ?></span>
             </a>
 
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isEmployee): ?>
+            <a href="<?php echo e(route('employee.ats.apply')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('employee.ats.*') ? 'active' : ''); ?>" title="<?php echo e(__('ats.available_jobs')); ?>">
+                <i class="fa-solid fa-briefcase text-lg"></i>
+                <span><?php echo e(__('ats.available_jobs')); ?></span>
+            </a>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
             
-            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('manage-candidates')): ?>
-            <a href="<?php echo e(route('dashboard.candidates')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.candidates*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.candidates')); ?>">
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHr): ?>
+            <a href="<?php echo e(route('hr.candidates')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('hr.candidates*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.candidates')); ?>">
                 <i class="fa-regular fa-user text-lg"></i>
                 <span><?php echo e(__('dashboard.nav.candidates')); ?></span>
             </a>
-            <?php endif; ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             
-            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('manage-candidates')): ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHr): ?>
             <a href="<?php echo e(route('hr.ats.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('hr.ats.*') ? 'active' : ''); ?>" title="<?php echo e(__('ats.sidebar_label')); ?>">
                 <i class="fa-solid fa-user-check text-lg"></i>
                 <span><?php echo e(__('ats.sidebar_label')); ?></span>
             </a>
-            <?php endif; ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             <a href="<?php echo e(route('dashboard.chat')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.chat*') ? 'active' : ''); ?> relative" title="<?php echo e(__('navbar.chat')); ?>">
                 <i class="fa-solid fa-comments text-lg"></i>
@@ -388,21 +422,23 @@
             </a>
 
             
-            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('manage-employees')): ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHr): ?>
             <a href="<?php echo e(route('hr.documents.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('hr.documents*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.employee_documents')); ?>">
                 <i class="fa-solid fa-file-contract text-lg"></i>
                 <span><?php echo e(__('dashboard.employee_documents')); ?></span>
             </a>
-            <?php endif; ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isEmployee): ?>
             <a href="<?php echo e(route('payroll.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('payroll.*') && !request()->routeIs('admin.payroll.*') ? 'active' : ''); ?>" title="<?php echo e(__('payroll.my_salary')); ?>">
                 <i class="fa-solid fa-money-bill-wave text-lg"></i>
                 <span><?php echo e(__('payroll.my_salary')); ?></span>
             </a>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canAccessAdminDashboard): ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isAdmin): ?>
             <a href="<?php echo e(route('admin.payroll.transactions')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('admin.payroll.*') ? 'active' : ''); ?>" title="<?php echo e(__('payroll.payroll_management')); ?>">
                 <i class="fa-solid fa-money-check-dollar text-lg"></i>
                 <span><?php echo e(__('payroll.payroll_management')); ?></span>
@@ -415,12 +451,17 @@
             </a>
 
             
-            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('view-reports')): ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isAdmin): ?>
+            <a href="<?php echo e(route('admin.reports.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('admin.reports.*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.reports')); ?>">
+                <i class="fa-solid fa-chart-pie text-lg"></i>
+                <span><?php echo e(__('dashboard.reports')); ?></span>
+            </a>
+            <?php elseif($isHr): ?>
             <a href="<?php echo e(route('dashboard.reports')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.reports') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.reports')); ?>">
                 <i class="fa-solid fa-chart-pie text-lg"></i>
                 <span><?php echo e(__('dashboard.reports')); ?></span>
             </a>
-            <?php endif; ?>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </nav>
 
         <!-- Bottom Actions -->

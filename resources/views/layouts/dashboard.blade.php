@@ -131,12 +131,31 @@
             --color-text-sub: #64748b;
             --color-active: #1e293b;
             --color-accent: #00cba9;
+            --sidebar-width: 16rem;
         }
 
         body {
             font-family: 'Almarai', sans-serif;
             background-color: var(--color-bg-body);
             color: var(--color-text-main);
+        }
+
+        /* Layout Fix - Prevent Sidebar Overlap */
+        @media (min-width: 1024px) {
+            body {
+                display: flex;
+                flex-direction: row;
+            }
+            
+            #dashboard-sidebar {
+                flex-shrink: 0;
+            }
+            
+            main {
+                flex: 1;
+                min-width: 0;
+                overflow-x: hidden;
+            }
         }
 
         /* RTL Support */
@@ -332,7 +351,7 @@
     @stack('styles')
 </head>
 
-<body class="flex h-screen overflow-hidden" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<body class="flex h-screen overflow-hidden bg-[#f3f6fc] dashboard-layout" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 
     <!-- SIDEBAR (Livewire Component) -->
     @livewire('sidebar')
@@ -340,7 +359,7 @@
     <div id="dashboard-sidebar-overlay" class="fixed inset-0 z-30 hidden bg-slate-950/35 backdrop-blur-[2px] lg:hidden"></div>
 
     <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 min-w-0 flex flex-col h-screen overflow-y-auto px-3 py-4 sm:px-4 lg:px-6 lg:py-6 scroll-smooth relative z-10">
+    <main class="flex-1 min-w-0 flex flex-col h-screen overflow-y-auto px-3 py-4 sm:px-4 lg:px-6 lg:py-6 scroll-smooth relative z-10 w-full">
 
         <!-- HEADER -->
         <header class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 lg:gap-6 mb-6 lg:mb-8">

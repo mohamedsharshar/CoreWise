@@ -333,11 +333,11 @@ class PortalPageController extends Controller
             return null;
         }
 
-        if ($user->hasRole('admin') || $user->can('access-admin-dashboard')) {
+        if ($user->hasRole(['admin', 'super-admin'])) {
             return route('dashboard.admin');
         }
 
-        if ($user->hasRole(['hr', 'super-admin'])) {
+        if ($user->hasRole('hr')) {
             return route('dashboard.hr');
         }
 
@@ -375,7 +375,7 @@ class PortalPageController extends Controller
             ];
         }
 
-        $isAdmin = $user->hasRole('admin');
+        $isAdmin = $user->hasRole(['admin', 'super-admin']);
         $attendanceTitle = $isAdmin
             ? __('dashboard.nav.attendance_management')
             : __('dashboard.attendance');
@@ -422,7 +422,14 @@ class PortalPageController extends Controller
             ],
         ];
 
-        if ($user->can('view-reports')) {
+        if ($user->hasRole(['admin', 'super-admin'])) {
+            $links[] = [
+                'title' => __('dashboard.reports'),
+                'description' => __('pages.help.links.reports'),
+                'href' => route('admin.reports.index'),
+                'icon' => 'fa-chart-pie',
+            ];
+        } elseif ($user->hasRole('hr')) {
             $links[] = [
                 'title' => __('dashboard.reports'),
                 'description' => __('pages.help.links.reports'),
