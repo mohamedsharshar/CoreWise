@@ -9,6 +9,7 @@ use App\Http\Controllers\DocumentFolderController;
 use App\Http\Controllers\OcrController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\HrDashboardController;
+use App\Http\Controllers\AdminReportsController;
 use App\Http\Controllers\PortalPageController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\ChatbotProxyController;
@@ -145,6 +146,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
             Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');
             Route::get('/admin/attendance/export/monthly', [HrDashboardController::class, 'exportMonthlyReport'])->name('admin.attendance.monthly-export');
+
+            // Reports Management - Admin Only (redirect to unified reports page)
+            Route::get('/admin/reports', function () {
+                return redirect()->route('dashboard.reports', request()->query());
+            })->name('admin.reports.index');
 
             // Task CRUD - Admin Only
             Route::get('/tasks/create', function () {
@@ -348,6 +354,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/reports', [PortalPageController::class, 'reports'])
             ->middleware('can:view-reports')
             ->name('dashboard.reports');
+
+        Route::middleware(['admin.session'])->group(function () {
+            Route::get('/reports/attendance/export', [AdminReportsController::class, 'exportAttendance'])
+                ->name('dashboard.reports.attendance.export');
+            Route::get('/reports/attendance/print', [AdminReportsController::class, 'printAttendance'])
+                ->name('dashboard.reports.attendance.print');
+        });
 
         // File Manager
         Route::get('/file-manager', [DocumentFolderController::class, 'index'])->name('dashboard.file-manager');

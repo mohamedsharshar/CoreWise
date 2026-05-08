@@ -8,7 +8,7 @@ php artisan schedule:work
 
 
 api key openrouter:
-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
+[redacted - keep outside git]
 
 stricter grounding
 
@@ -24,4 +24,4 @@ policy-safe fallback
 
 
 api key langflow:
-sk-MKiXdUoYAQae9spdzQxofWFNflsSjRtqhH62ghm_9MI
+[redacted - keep outside git]

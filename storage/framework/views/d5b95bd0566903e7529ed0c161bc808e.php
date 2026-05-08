@@ -1,0 +1,1 @@
+task-modal-redesign-<?php echo e($selectedTask->id); ?><?php /**PATH C:\laragon_old\www\HR-Genie\web\storage\framework\views/a674b265e3147de0bb6d5c24af4ffb39.blade.php ENDPATH**/ ?>

@@ -14,9 +14,17 @@ class HrLoginController extends Controller
      */
     public function showLoginForm()
     {
-        // If already logged in as HR, redirect to HR dashboard
-        if (Auth::check() && Auth::user()->hasRole('hr')) {
-            return redirect()->route('dashboard.hr');
+        // If already logged in as HR/Admin, redirect to the right dashboard
+        if (Auth::check()) {
+            $user = Auth::user();
+
+            if ($user->hasRole('admin') || $user->hasRole('super-admin')) {
+                return redirect()->route('dashboard.admin');
+            }
+
+            if ($user->hasRole('hr')) {
+                return redirect()->route('dashboard.hr');
+            }
         }
 
         return view('auth.hr-login');
@@ -39,7 +47,7 @@ class HrLoginController extends Controller
             // Check if user has HR or admin role
             if ($user->hasRole('hr') || $user->hasRole('admin') || $user->hasRole('super-admin')) {
                 $request->session()->regenerate();
-                
+
                 // Mark this session as HR session
                 $request->session()->put('is_hr_session', true);
 
@@ -51,13 +59,17 @@ class HrLoginController extends Controller
                     'user_agent' => $request->userAgent(),
                 ]);
 
-                // Redirect to HR dashboard (home page for HR)
+                // Redirect to the right dashboard based on role
+                if ($user->hasRole('admin') || $user->hasRole('super-admin')) {
+                    return redirect()->route('dashboard.admin');
+                }
+
                 return redirect()->route('dashboard.hr');
             }
 
             // User doesn't have HR/Admin role
             Auth::logout();
-            
+
             \Log::warning('Unauthorized HR login attempt', [
                 'email' => $request->email,
                 'ip' => $request->ip(),

@@ -86,6 +86,26 @@ class PortalPageController extends Controller
         $user = Auth::user();
         $companyId = $user->company_id;
 
+        $canManageReports = $user->hasRole('admin') || $user->hasRole('super-admin');
+        $allowedScopes = ['employees', 'hr', 'user'];
+        $reportScope = $request->input('scope', 'employees');
+        if (!in_array($reportScope, $allowedScopes, true)) {
+            $reportScope = 'employees';
+        }
+        $reportUserId = $request->input('user_id');
+        $reportUsers = collect();
+
+        if ($canManageReports) {
+            $reportUsers = User::query()
+                ->where('company_id', $companyId)
+                ->where('employment_status', 'active')
+                ->whereDoesntHave('roles', function ($query) {
+                    $query->whereIn('name', ['candidate', 'admin', 'super-admin']);
+                })
+                ->orderBy('name')
+                ->get(['id', 'name', 'job_title']);
+        }
+
         $employeesQuery = User::query()
             ->where('company_id', $companyId)
             ->whereDoesntHave('roles', function ($query) {
@@ -241,6 +261,10 @@ class PortalPageController extends Controller
 
         return $this->renderPageView('reports', [
             'month' => $month,
+            'canManageReports' => $canManageReports,
+            'reportScope' => $reportScope,
+            'reportUserId' => $reportUserId,
+            'reportUsers' => $reportUsers,
             'overview' => $overview,
             'attendanceMetrics' => $attendanceMetrics,
             'leaveMetrics' => $leaveMetrics,

@@ -60,10 +60,62 @@
         background: rgba(255, 255, 255, 0.12);
         border: 1px solid rgba(255, 255, 255, 0.14);
     }
+
+    .reports-admin-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .reports-admin-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+    }
+
+    .reports-admin-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+    }
+
+    .reports-admin-btn--csv {
+        background: #eef2ff;
+        color: #4338ca;
+        border-color: #c7d2fe;
+    }
+
+    .reports-admin-btn--pdf {
+        background: #ecfeff;
+        color: #0e7490;
+        border-color: #a5f3fc;
+    }
+
+    .reports-admin-btn--print {
+        background: #fef9c3;
+        color: #854d0e;
+        border-color: #fde68a;
+    }
 </style>
 @endpush
 
 @section('content')
+@php
+    $exportParams = [
+        'month' => $month,
+        'scope' => $reportScope ?? 'employees',
+    ];
+    if (($reportScope ?? '') === 'user' && !empty($reportUserId)) {
+        $exportParams['user_id'] = $reportUserId;
+    }
+@endphp
+
 <div class="reports-shell">
     <section class="reports-hero">
         <div class="relative z-10 flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
@@ -94,6 +146,76 @@
             </form>
         </div>
     </section>
+
+    @if(!empty($canManageReports))
+        <section class="reports-card p-6">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">إدارة تقارير الحضور</h2>
+                    <p class="mt-1 text-sm text-slate-500">اختار نطاق التقرير وحدد الشهر علشان تنزله أو تطبعه.</p>
+                </div>
+            </div>
+
+            <form method="GET" action="{{ route('dashboard.reports') }}" class="mt-5 grid gap-4 md:grid-cols-4 md:items-end">
+                <label class="flex flex-col gap-2 text-sm font-semibold text-slate-600">
+                    الشهر
+                    <input
+                        type="month"
+                        name="month"
+                        value="{{ $month }}"
+                        class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:border-slate-300 focus:outline-none"
+                    >
+                </label>
+
+                <label class="flex flex-col gap-2 text-sm font-semibold text-slate-600">
+                    نطاق التقرير
+                    <select
+                        name="scope"
+                        id="admin-report-scope"
+                        class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:border-slate-300 focus:outline-none"
+                    >
+                        <option value="employees" {{ ($reportScope ?? 'employees') === 'employees' ? 'selected' : '' }}>كل الموظفين</option>
+                        <option value="hr" {{ ($reportScope ?? '') === 'hr' ? 'selected' : '' }}>كل HR</option>
+                        <option value="user" {{ ($reportScope ?? '') === 'user' ? 'selected' : '' }}>موظف/HR محدد</option>
+                    </select>
+                </label>
+
+                <label id="admin-report-user" class="flex flex-col gap-2 text-sm font-semibold text-slate-600">
+                    اختيار موظف
+                    <select
+                        name="user_id"
+                        class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-slate-900 shadow-sm focus:border-slate-300 focus:outline-none"
+                    >
+                        <option value="">اختر موظف</option>
+                        @foreach($reportUsers ?? [] as $reportUser)
+                            <option value="{{ $reportUser->id }}" {{ (string) ($reportUserId ?? '') === (string) $reportUser->id ? 'selected' : '' }}>
+                                {{ $reportUser->name }}{{ $reportUser->job_title ? ' - ' . $reportUser->job_title : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
+
+                <button type="submit" class="rounded-2xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-slate-800">
+                    تحديث التقرير
+                </button>
+            </form>
+
+            <div class="reports-admin-actions mt-5">
+                <a href="{{ route('dashboard.reports.attendance.export', array_merge($exportParams, ['format' => 'csv'])) }}" class="reports-admin-btn reports-admin-btn--csv">
+                    <i class="fa-solid fa-file-csv"></i>
+                    تحميل CSV
+                </a>
+                <a href="{{ route('dashboard.reports.attendance.export', array_merge($exportParams, ['format' => 'pdf'])) }}" class="reports-admin-btn reports-admin-btn--pdf">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    تحميل PDF
+                </a>
+                <a href="{{ route('dashboard.reports.attendance.print', $exportParams) }}" target="_blank" class="reports-admin-btn reports-admin-btn--print">
+                    <i class="fa-solid fa-print"></i>
+                    طباعة
+                </a>
+            </div>
+        </section>
+    @endif
 
     <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <article class="reports-metric">
@@ -133,247 +255,112 @@
         </article>
     </section>
 
-    <section class="grid gap-6 xl:grid-cols-[1.35fr,0.95fr]">
-        <article class="reports-card p-6">
-            <div class="flex items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-xl font-black text-slate-900">{{ __('pages.reports.sections.attendance') }}</h2>
-                    <p class="mt-1 text-sm text-slate-500">{{ __('pages.reports.attendance_caption') }}</p>
-                </div>
-                <div class="rounded-2xl bg-[#eef9fb] px-4 py-2 text-sm font-bold text-[#0b7d88]">
-                    {{ __('pages.reports.average_hours') }}: {{ number_format($attendanceMetrics['average_hours'], 1) }}
-                </div>
+    <section class="reports-card p-6">
+        <div class="flex items-center justify-between gap-3">
+            <div>
+                <h2 class="text-xl font-black text-slate-900">معلومات التقرير</h2>
+                <p class="mt-1 text-sm text-slate-500">ملخص سريع للشهر المحدد.</p>
             </div>
-
-            <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <div class="rounded-2xl bg-emerald-50 p-4">
-                    <p class="text-sm font-semibold text-emerald-700">{{ __('pages.reports.present_days') }}</p>
-                    <p class="mt-2 text-3xl font-black text-emerald-900">{{ number_format($attendanceMetrics['present_days']) }}</p>
-                </div>
-                <div class="rounded-2xl bg-amber-50 p-4">
-                    <p class="text-sm font-semibold text-amber-700">{{ __('pages.reports.late_days') }}</p>
-                    <p class="mt-2 text-3xl font-black text-amber-900">{{ number_format($attendanceMetrics['late_days']) }}</p>
-                </div>
-                <div class="rounded-2xl bg-rose-50 p-4">
-                    <p class="text-sm font-semibold text-rose-700">{{ __('pages.reports.absent_days') }}</p>
-                    <p class="mt-2 text-3xl font-black text-rose-900">{{ number_format($attendanceMetrics['absent_days']) }}</p>
-                </div>
-                <div class="rounded-2xl bg-sky-50 p-4">
-                    <p class="text-sm font-semibold text-sky-700">{{ __('pages.reports.total_hours') }}</p>
-                    <p class="mt-2 text-3xl font-black text-sky-900">{{ number_format($attendanceMetrics['total_hours'], 1) }}</p>
-                </div>
-                <div class="rounded-2xl bg-violet-50 p-4">
-                    <p class="text-sm font-semibold text-violet-700">{{ __('pages.reports.overtime_hours') }}</p>
-                    <p class="mt-2 text-3xl font-black text-violet-900">{{ number_format($attendanceMetrics['overtime_hours'], 1) }}</p>
-                </div>
-                <div class="rounded-2xl bg-slate-50 p-4">
-                    <p class="text-sm font-semibold text-slate-700">{{ __('pages.reports.summary.tracked_hours') }}</p>
-                    <p class="mt-2 text-3xl font-black text-slate-900">{{ number_format($overview['tracked_hours'], 1) }}</p>
-                </div>
+        </div>
+        @php
+            $scopeLabel = ($reportScope ?? 'employees') === 'hr'
+                ? 'كل HR'
+                : (($reportScope ?? 'employees') === 'user' ? 'موظف محدد' : 'كل الموظفين');
+            $reportMonthLabel = \Carbon\Carbon::createFromFormat('Y-m', $month)->translatedFormat('F Y');
+        @endphp
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="text-sm font-semibold text-slate-500">الشهر</p>
+                <p class="mt-2 text-lg font-black text-slate-900 num-font">{{ $reportMonthLabel }}</p>
             </div>
-        </article>
-
-        <article class="reports-card p-6">
-            <div class="flex items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-xl font-black text-slate-900">{{ __('pages.reports.sections.documents') }}</h2>
-                    <p class="mt-1 text-sm text-slate-500">{{ __('pages.reports.documents_caption') }}</p>
-                </div>
-                <i class="fa-solid fa-folder-tree text-2xl text-[#0b7d88]"></i>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="text-sm font-semibold text-slate-500">نطاق التقرير</p>
+                <p class="mt-2 text-lg font-black text-slate-900">{{ $scopeLabel }}</p>
             </div>
-
-            <div class="mt-6 grid gap-4">
-                <div class="rounded-2xl border border-slate-200 p-4">
-                    <div class="flex items-center justify-between text-sm font-semibold text-slate-500">
-                        <span>{{ __('pages.reports.documents_uploaded') }}</span>
-                        <span>{{ number_format($documentMetrics['documents_uploaded']) }}</span>
-                    </div>
-                    <div class="mt-3 h-2 rounded-full bg-slate-100">
-                        <div class="h-2 rounded-full bg-[#0b7d88]" style="width: {{ min(100, max(12, $documentMetrics['documents_uploaded'] * 8)) }}%"></div>
-                    </div>
-                </div>
-                <div class="rounded-2xl border border-slate-200 p-4">
-                    <div class="flex items-center justify-between text-sm font-semibold text-slate-500">
-                        <span>{{ __('pages.reports.pending_documents') }}</span>
-                        <span>{{ number_format($documentMetrics['pending_documents']) }}</span>
-                    </div>
-                    <div class="mt-3 h-2 rounded-full bg-slate-100">
-                        <div class="h-2 rounded-full bg-amber-400" style="width: {{ min(100, max(12, $documentMetrics['pending_documents'] * 12)) }}%"></div>
-                    </div>
-                </div>
-                <div class="rounded-2xl border border-slate-200 p-4">
-                    <div class="flex items-center justify-between text-sm font-semibold text-slate-500">
-                        <span>{{ __('pages.reports.expiring_documents') }}</span>
-                        <span>{{ number_format($documentMetrics['expiring_documents']) }}</span>
-                    </div>
-                    <div class="mt-3 h-2 rounded-full bg-slate-100">
-                        <div class="h-2 rounded-full bg-rose-400" style="width: {{ min(100, max(12, $documentMetrics['expiring_documents'] * 15)) }}%"></div>
-                    </div>
-                </div>
-
-                <div class="mt-2 rounded-3xl bg-slate-950 p-5 text-white">
-                    <p class="text-sm font-semibold text-slate-300">{{ __('pages.reports.net_payroll') }}</p>
-                    <p class="mt-3 text-3xl font-black">{{ number_format($documentMetrics['net_payroll'], 0) }} {{ $documentMetrics['currency'] }}</p>
-                    <p class="mt-2 text-sm text-slate-400">{{ __('pages.reports.gross_payroll') }}: {{ number_format($documentMetrics['gross_payroll'], 0) }} {{ $documentMetrics['currency'] }}</p>
-                </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="text-sm font-semibold text-slate-500">الموظفون النشطون</p>
+                <p class="mt-2 text-lg font-black text-slate-900 num-font">{{ number_format($overview['active_employees']) }}</p>
             </div>
-        </article>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="text-sm font-semibold text-slate-500">أيام العمل</p>
+                <p class="mt-2 text-lg font-black text-slate-900 num-font">{{ number_format($overview['working_days']) }}</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="text-sm font-semibold text-slate-500">نسبة الحضور</p>
+                <p class="mt-2 text-lg font-black text-slate-900 num-font">{{ number_format($overview['attendance_rate'], 1) }}%</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                <p class="text-sm font-semibold text-slate-500">الحضور / التأخير / الغياب</p>
+                <p class="mt-2 text-lg font-black text-slate-900 num-font">
+                    {{ number_format($attendanceMetrics['present_days']) }} / {{ number_format($attendanceMetrics['late_days']) }} / {{ number_format($attendanceMetrics['absent_days']) }}
+                </p>
+            </div>
+        </div>
     </section>
 
-    <section class="grid gap-6 xl:grid-cols-2">
-        <article class="reports-card p-6">
-            <div class="flex items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-xl font-black text-slate-900">{{ __('pages.reports.sections.leave') }}</h2>
-                    <p class="mt-1 text-sm text-slate-500">{{ __('pages.reports.leave_caption') }}</p>
-                </div>
-                <i class="fa-solid fa-umbrella-beach text-2xl text-[#0b7d88]"></i>
+    <section class="reports-card p-6">
+        <div class="flex items-center justify-between gap-3">
+            <div>
+                <h2 class="text-xl font-black text-slate-900">{{ __('pages.reports.sections.attendance') }}</h2>
+                <p class="mt-1 text-sm text-slate-500">{{ __('pages.reports.attendance_caption') }}</p>
             </div>
-
-            <div class="mt-6 grid gap-4 sm:grid-cols-3">
-                <div class="rounded-2xl bg-amber-50 p-4">
-                    <p class="text-sm font-semibold text-amber-700">{{ __('pages.reports.pending_requests') }}</p>
-                    <p class="mt-2 text-3xl font-black text-amber-900">{{ number_format($leaveMetrics['pending_requests']) }}</p>
-                </div>
-                <div class="rounded-2xl bg-emerald-50 p-4">
-                    <p class="text-sm font-semibold text-emerald-700">{{ __('pages.reports.approved_requests') }}</p>
-                    <p class="mt-2 text-3xl font-black text-emerald-900">{{ number_format($leaveMetrics['approved_requests']) }}</p>
-                </div>
-                <div class="rounded-2xl bg-rose-50 p-4">
-                    <p class="text-sm font-semibold text-rose-700">{{ __('pages.reports.rejected_requests') }}</p>
-                    <p class="mt-2 text-3xl font-black text-rose-900">{{ number_format($leaveMetrics['rejected_requests']) }}</p>
-                </div>
+            <div class="rounded-2xl bg-[#eef9fb] px-4 py-2 text-sm font-bold text-[#0b7d88]">
+                {{ __('pages.reports.average_hours') }}: {{ number_format($attendanceMetrics['average_hours'], 1) }}
             </div>
+        </div>
 
-            <div class="mt-6">
-                <h3 class="text-sm font-black uppercase tracking-[0.18em] text-slate-400">{{ __('pages.reports.top_leave_types') }}</h3>
-                @if($leaveTypes->isEmpty())
-                    <div class="mt-4 rounded-2xl border border-dashed border-slate-300 p-6 text-sm text-slate-500">
-                        {{ __('pages.reports.no_leave_data') }}
-                    </div>
-                @else
-                    <div class="mt-4 space-y-3">
-                        @foreach($leaveTypes as $leaveType)
-                            <div class="rounded-2xl border border-slate-200 p-4">
-                                <div class="flex items-center justify-between gap-3">
-                                    <p class="font-semibold text-slate-900">{{ $leaveType['label'] }}</p>
-                                    <p class="text-sm font-black text-[#0b7d88]">{{ number_format($leaveType['days'], 1) }} {{ __('dashboard.days') }}</p>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
+        <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div class="rounded-2xl bg-emerald-50 p-4">
+                <p class="text-sm font-semibold text-emerald-700">{{ __('pages.reports.present_days') }}</p>
+                <p class="mt-2 text-3xl font-black text-emerald-900">{{ number_format($attendanceMetrics['present_days']) }}</p>
             </div>
-        </article>
-
-        <article class="reports-card p-6">
-            <div class="flex items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-xl font-black text-slate-900">{{ __('pages.reports.sections.tasks') }}</h2>
-                    <p class="mt-1 text-sm text-slate-500">{{ __('pages.reports.tasks_caption') }}</p>
-                </div>
-                <i class="fa-solid fa-list-check text-2xl text-[#0b7d88]"></i>
+            <div class="rounded-2xl bg-amber-50 p-4">
+                <p class="text-sm font-semibold text-amber-700">{{ __('pages.reports.late_days') }}</p>
+                <p class="mt-2 text-3xl font-black text-amber-900">{{ number_format($attendanceMetrics['late_days']) }}</p>
             </div>
-
-            <div class="mt-6 grid gap-4 sm:grid-cols-2">
-                <div class="rounded-2xl border border-slate-200 p-4">
-                    <p class="text-sm font-semibold text-slate-500">{{ __('pages.reports.open_tasks_label') }}</p>
-                    <p class="mt-2 text-3xl font-black text-slate-900">{{ number_format($taskMetrics['open_tasks']) }}</p>
-                </div>
-                <div class="rounded-2xl border border-slate-200 p-4">
-                    <p class="text-sm font-semibold text-slate-500">{{ __('pages.reports.overdue_tasks') }}</p>
-                    <p class="mt-2 text-3xl font-black text-slate-900">{{ number_format($taskMetrics['overdue_tasks']) }}</p>
-                </div>
-                <div class="rounded-2xl border border-slate-200 p-4">
-                    <p class="text-sm font-semibold text-slate-500">{{ __('pages.reports.completed_tasks') }}</p>
-                    <p class="mt-2 text-3xl font-black text-slate-900">{{ number_format($taskMetrics['completed_tasks']) }}</p>
-                </div>
-                <div class="rounded-2xl border border-slate-200 p-4">
-                    <p class="text-sm font-semibold text-slate-500">{{ __('pages.reports.tracked_hours_label') }}</p>
-                    <p class="mt-2 text-3xl font-black text-slate-900">{{ number_format($taskMetrics['tracked_hours'], 1) }}</p>
-                </div>
+            <div class="rounded-2xl bg-rose-50 p-4">
+                <p class="text-sm font-semibold text-rose-700">{{ __('pages.reports.absent_days') }}</p>
+                <p class="mt-2 text-3xl font-black text-rose-900">{{ number_format($attendanceMetrics['absent_days']) }}</p>
             </div>
-        </article>
-    </section>
-
-    <section class="grid gap-6 xl:grid-cols-[1.25fr,0.95fr]">
-        <article class="reports-card overflow-hidden">
-            <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-5">
-                <div>
-                    <h2 class="text-xl font-black text-slate-900">{{ __('pages.reports.sections.departments') }}</h2>
-                    <p class="mt-1 text-sm text-slate-500">{{ __('pages.reports.departments_caption') }}</p>
-                </div>
+            <div class="rounded-2xl bg-sky-50 p-4">
+                <p class="text-sm font-semibold text-sky-700">{{ __('pages.reports.total_hours') }}</p>
+                <p class="mt-2 text-3xl font-black text-sky-900">{{ number_format($attendanceMetrics['total_hours'], 1) }}</p>
             </div>
-
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
-                    <thead class="bg-slate-50 text-slate-500">
-                        <tr>
-                            <th class="px-6 py-4 text-start font-black">{{ __('pages.reports.department') }}</th>
-                            <th class="px-6 py-4 text-start font-black">{{ __('pages.reports.employees') }}</th>
-                            <th class="px-6 py-4 text-start font-black">{{ __('pages.reports.open_tasks') }}</th>
-                            <th class="px-6 py-4 text-start font-black">{{ __('pages.reports.late_days') }}</th>
-                            <th class="px-6 py-4 text-start font-black">{{ __('pages.reports.attendance_rate') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 bg-white">
-                        @forelse($departmentBreakdown as $department)
-                            <tr class="hover:bg-slate-50/80">
-                                <td class="px-6 py-4 font-semibold text-slate-900">{{ $department['name'] }}</td>
-                                <td class="px-6 py-4 text-slate-600">{{ number_format($department['employees']) }}</td>
-                                <td class="px-6 py-4 text-slate-600">{{ number_format($department['open_tasks']) }}</td>
-                                <td class="px-6 py-4 text-slate-600">{{ number_format($department['late_days']) }}</td>
-                                <td class="px-6 py-4 font-black text-[#0b7d88]">{{ number_format($department['attendance_rate'], 1) }}%</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="px-6 py-10 text-center text-slate-500">{{ __('pages.reports.no_department_data') }}</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="rounded-2xl bg-violet-50 p-4">
+                <p class="text-sm font-semibold text-violet-700">{{ __('pages.reports.overtime_hours') }}</p>
+                <p class="mt-2 text-3xl font-black text-violet-900">{{ number_format($attendanceMetrics['overtime_hours'], 1) }}</p>
             </div>
-        </article>
-
-        <article class="reports-card p-6">
-            <div class="flex items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-xl font-black text-slate-900">{{ __('pages.reports.sections.attention') }}</h2>
-                    <p class="mt-1 text-sm text-slate-500">{{ __('pages.reports.attention_caption') }}</p>
-                </div>
-                <i class="fa-solid fa-triangle-exclamation text-2xl text-amber-500"></i>
+            <div class="rounded-2xl bg-slate-50 p-4">
+                <p class="text-sm font-semibold text-slate-700">{{ __('pages.reports.summary.tracked_hours') }}</p>
+                <p class="mt-2 text-3xl font-black text-slate-900">{{ number_format($overview['tracked_hours'], 1) }}</p>
             </div>
-
-            @if($attentionItems->isEmpty())
-                <div class="mt-6 rounded-2xl border border-dashed border-slate-300 p-6 text-sm text-slate-500">
-                    {{ __('pages.reports.empty_attention') }}
-                </div>
-            @else
-                <div class="mt-6 space-y-4">
-                    @foreach($attentionItems as $item)
-                        <div class="rounded-2xl border border-slate-200 p-4">
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <p class="font-black text-slate-900">{{ $item['name'] }}</p>
-                                    <p class="mt-1 text-sm text-slate-500">{{ $item['job_title'] ?: __('pages.reports.job_title_missing') }}</p>
-                                </div>
-                                <span class="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700">
-                                    {{ number_format($item['absent_days']) }} {{ __('pages.reports.absent_days') }}
-                                </span>
-                            </div>
-                            <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                                <div class="rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
-                                    {{ __('pages.reports.late_days') }}: {{ number_format($item['late_days']) }}
-                                </div>
-                                <div class="rounded-2xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900">
-                                    {{ __('pages.reports.late_minutes') }}: {{ number_format($item['late_minutes']) }}
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-        </article>
+        </div>
     </section>
 </div>
+
+@if(!empty($canManageReports))
+@push('scripts')
+<script>
+    (function () {
+        const scopeSelect = document.getElementById('admin-report-scope');
+        const userField = document.getElementById('admin-report-user');
+
+        function toggleUserField() {
+            if (!scopeSelect || !userField) {
+                return;
+            }
+
+            userField.style.display = scopeSelect.value === 'user' ? 'flex' : 'none';
+        }
+
+        if (scopeSelect) {
+            scopeSelect.addEventListener('change', toggleUserField);
+        }
+
+        toggleUserField();
+    })();
+</script>
+@endpush
+@endif
+
 @endsection

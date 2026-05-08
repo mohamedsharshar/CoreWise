@@ -90,6 +90,16 @@
         })();
     </script>
 
+    <!-- Server-side Reverb config: ensures correct values in production regardless of Vite build environment -->
+    <script>
+        window.__reverbConfig = {
+            key: <?php echo json_encode(config('broadcasting.connections.reverb.key', ''), 512) ?>,
+            host: <?php echo json_encode(config('broadcasting.connections.reverb.options.host', '127.0.0.1'), 512) ?>,
+            port: <?php echo json_encode((int) config('broadcasting.connections.reverb.options.port', 443), 512) ?>,
+            scheme: <?php echo json_encode(config('broadcasting.connections.reverb.options.scheme', 'https'), 512) ?>,
+        };
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="<?php echo e(asset('images/logo.svg')); ?>">
     <title><?php echo $__env->yieldContent('title', 'Dashboard'); ?> - HR Genie</title>
 
@@ -684,7 +694,7 @@ if (isset($__slots)) unset($__slots);
                     forceTLS: reverbScheme === 'https',
                     encrypted: false,
                     enableStats: false,
-                    enabledTransports: ['ws', 'wss'],
+                    enabledTransports: reverbScheme === 'https' ? ['wss'] : ['ws', 'wss'],
                     authEndpoint: '/broadcasting/auth',
                     auth: {
                         headers: {

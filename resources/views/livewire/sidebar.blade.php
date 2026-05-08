@@ -342,6 +342,7 @@
             </a>
             @endif
 
+
             <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
                 <i class="fa-solid fa-list-check text-lg"></i>
                 <span>{{ __('dashboard.nav.jobs') }}</span>

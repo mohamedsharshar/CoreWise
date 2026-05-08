@@ -12,10 +12,6 @@ class MonthlyAttendanceReportExporter
 {
     public static function collect(int $companyId, string $month, ?int $userId = null): array
     {
-        $startDate = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
-        $endDate = Carbon::createFromFormat('Y-m', $month)->endOfMonth();
-        $effectiveEndDate = $endDate->isFuture() ? now()->endOfDay() : $endDate->copy()->endOfDay();
-
         $usersQuery = User::query()
             ->where('company_id', $companyId)
             ->where('employment_status', 'active')
@@ -24,6 +20,31 @@ class MonthlyAttendanceReportExporter
         if ($userId) {
             $usersQuery->whereKey($userId);
         }
+
+        return self::collectFromUsersQuery($usersQuery, $companyId, $month);
+    }
+
+    public static function collectForUsers(int $companyId, string $month, array $userIds): array
+    {
+        $usersQuery = User::query()
+            ->where('company_id', $companyId)
+            ->where('employment_status', 'active')
+            ->orderBy('name');
+
+        if (empty($userIds)) {
+            $usersQuery->whereRaw('1 = 0');
+        } else {
+            $usersQuery->whereIn('id', $userIds);
+        }
+
+        return self::collectFromUsersQuery($usersQuery, $companyId, $month);
+    }
+
+    private static function collectFromUsersQuery($usersQuery, int $companyId, string $month): array
+    {
+        $startDate = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
+        $endDate = Carbon::createFromFormat('Y-m', $month)->endOfMonth();
+        $effectiveEndDate = $endDate->isFuture() ? now()->endOfDay() : $endDate->copy()->endOfDay();
 
         $users = $usersQuery->get();
         $workingDays = self::countWorkingDaysInRange($startDate->copy(), $effectiveEndDate->copy());

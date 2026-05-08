@@ -18,7 +18,7 @@ class EnsureAdminSession
         }
 
         // Check if user has admin role
-        if (!auth()->user()->hasRole('admin')) {
+        if (!auth()->user()->hasRole('admin') && !auth()->user()->hasRole('super-admin')) {
             abort(403, 'غير مصرح لك بالوصول إلى لوحة تحكم المدير');
         }
 

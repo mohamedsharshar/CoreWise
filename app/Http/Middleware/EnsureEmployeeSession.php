@@ -22,9 +22,13 @@ class EnsureEmployeeSession
         }
 
         $user = Auth::user();
-        
-        // If user has HR role, they should not access employee dashboard
-        if ($user->hasRole('hr') || $user->hasRole('admin') || $user->hasRole('super-admin')) {
+
+        // If user has HR/Admin role, they should not access employee dashboard
+        if ($user->hasRole('admin') || $user->hasRole('super-admin')) {
+            return redirect()->route('dashboard.admin');
+        }
+
+        if ($user->hasRole('hr')) {
             return redirect()->route('dashboard.hr');
         }
 
