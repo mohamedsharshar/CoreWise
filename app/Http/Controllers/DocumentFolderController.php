@@ -8,12 +8,68 @@ use App\Services\CodeExecutionService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentFolderController extends Controller
 {
+    private function canManageCompanyDocuments(): bool
+    {
+        $user = Auth::user();
+        return (bool) ($user?->hasRole(['hr', 'file_manager']) ?? false);
+    }
+
+    private function ensureSameCompanyUser(?\App\Models\User $owner): void
+    {
+        $current = Auth::user();
+        if (!$owner || !$current || empty($current->company_id) || $owner->company_id !== $current->company_id) {
+            abort(403, __('documents.unauthorized'));
+        }
+    }
+
+    private function canAccessFolder(DocumentFolder $folder): bool
+    {
+        if ($this->canManageCompanyDocuments()) {
+            $this->ensureSameCompanyUser($folder->user);
+            return true;
+        }
+
+        return $folder->user_id === Auth::id()
+            || $folder->accessPermissions()->where('user_id', Auth::id())->exists();
+    }
+
+    private function canAccessDocument(Document $document): bool
+    {
+        if ($this->canManageCompanyDocuments()) {
+            $this->ensureSameCompanyUser($document->user);
+            return true;
+        }
+
+        return $document->user_id === Auth::id()
+            || $document->accessPermissions()->where('user_id', Auth::id())->exists();
+    }
+
+    private function canEditFolder(DocumentFolder $folder): bool
+    {
+        if ($this->canManageCompanyDocuments()) {
+            $this->ensureSameCompanyUser($folder->user);
+            return true;
+        }
+
+        return $folder->user_id === Auth::id();
+    }
+
+    private function canEditDocument(Document $document): bool
+    {
+        if ($this->canManageCompanyDocuments()) {
+            $this->ensureSameCompanyUser($document->user);
+            return true;
+        }
+
+        return $document->user_id === Auth::id();
+    }
     /**
      * Display the documents page.
      */
@@ -25,12 +81,11 @@ class DocumentFolderController extends Controller
         $currentFolder = null;
         $breadcrumbs = [];
 
-        // Check if user is HR
-        $isHR = $user->hasRole('hr');
+        $canManageCompanyDocs = $this->canManageCompanyDocuments();
 
         if ($folderId) {
-            if ($isHR) {
-                // HR can access any folder in the same company
+            if ($canManageCompanyDocs) {
+                // HR/File manager can access any folder in the same company
                 $currentFolder = DocumentFolder::whereHas('user', function($q) use ($user) {
                     $q->where('company_id', $user->company_id);
                 })->findOrFail($folderId);
@@ -64,10 +119,10 @@ class DocumentFolderController extends Controller
                 break;
         }
 
-        // Get folders - owned by user OR user has access to OR all if HR
+        // Get folders - owned by user OR user has access to OR all if HR/File manager
         $foldersQuery = DocumentFolder::query();
         
-        if (!$isHR) {
+        if (!$canManageCompanyDocs) {
             $foldersQuery->where(function($query) use ($user) {
                 $query->where('user_id', $user->id)
                       ->orWhereHas('accessPermissions', function($q) use ($user) {
@@ -75,7 +130,7 @@ class DocumentFolderController extends Controller
                       });
             });
         } else {
-            // HR can see all folders in the same company
+            // HR/File manager can see all folders in the same company
             $foldersQuery->whereHas('user', function($q) use ($user) {
                 $q->where('company_id', $user->company_id);
             });
@@ -86,10 +141,10 @@ class DocumentFolderController extends Controller
             ->orderBy($sortColumn, $sortDirection)
             ->get();
 
-        // Get documents - owned by user OR user has access to OR all if HR
+        // Get documents - owned by user OR user has access to OR all if HR/File manager
         $documentsQuery = Document::query();
         
-        if (!$isHR) {
+        if (!$canManageCompanyDocs) {
             $documentsQuery->where(function($query) use ($user) {
                 $query->where('user_id', $user->id)
                       ->orWhereHas('accessPermissions', function($q) use ($user) {
@@ -97,7 +152,7 @@ class DocumentFolderController extends Controller
                       });
             });
         } else {
-            // HR can see all documents in the same company
+            // HR/File manager can see all documents in the same company
             $documentsQuery->whereHas('user', function($q) use ($user) {
                 $q->where('company_id', $user->company_id);
             });
@@ -110,7 +165,7 @@ class DocumentFolderController extends Controller
         // Get uncategorized files count
         $uncategorizedQuery = Document::query();
         
-        if (!$isHR) {
+        if (!$canManageCompanyDocs) {
             $uncategorizedQuery->where(function($query) use ($user) {
                 $query->where('user_id', $user->id)
                       ->orWhereHas('accessPermissions', function($q) use ($user) {
@@ -118,7 +173,7 @@ class DocumentFolderController extends Controller
                       });
             });
         } else {
-            // HR can see all uncategorized documents in the same company
+            // HR/File manager can see all uncategorized documents in the same company
             $uncategorizedQuery->whereHas('user', function($q) use ($user) {
                 $q->where('company_id', $user->company_id);
             });
@@ -153,12 +208,23 @@ class DocumentFolderController extends Controller
 
             // Verify parent belongs to user
             if ($request->parent_id) {
-                $parent = DocumentFolder::where('user_id', $user->id)
-                    ->findOrFail($request->parent_id);
+                if ($this->canManageCompanyDocuments()) {
+                    $parent = DocumentFolder::whereHas('user', function ($q) use ($user) {
+                        $q->where('company_id', $user->company_id);
+                    })->findOrFail($request->parent_id);
+                } else {
+                    $parent = DocumentFolder::where('user_id', $user->id)
+                        ->findOrFail($request->parent_id);
+                }
+            }
+
+            $folderOwnerId = $user->id;
+            if (!empty($parent) && $this->canManageCompanyDocuments()) {
+                $folderOwnerId = $parent->user_id;
             }
 
             $folder = DocumentFolder::create([
-                'user_id' => $user->id,
+                'user_id' => $folderOwnerId,
                 'parent_id' => $request->parent_id,
                 'created_by' => $user->id,
                 'name' => $request->name,
@@ -191,7 +257,7 @@ class DocumentFolderController extends Controller
      */
     public function update(Request $request, DocumentFolder $folder): JsonResponse
     {
-        if ($folder->user_id !== Auth::id()) {
+        if (!$this->canEditFolder($folder)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -241,7 +307,7 @@ class DocumentFolderController extends Controller
      */
     public function destroy(DocumentFolder $folder): JsonResponse
     {
-        if ($folder->user_id !== Auth::id()) {
+        if (!$this->canEditFolder($folder)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -288,11 +354,7 @@ class DocumentFolderController extends Controller
      */
     public function show(DocumentFolder $folder): JsonResponse
     {
-        // Check if user owns the folder OR has access to it
-        $hasAccess = $folder->user_id === Auth::id() || 
-                     $folder->accessPermissions()->where('user_id', Auth::id())->exists();
-
-        if (!$hasAccess) {
+        if (!$this->canAccessFolder($folder)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -339,8 +401,23 @@ class DocumentFolderController extends Controller
 
             // Verify folder belongs to user
             if ($request->folder_id) {
-                DocumentFolder::where('user_id', $user->id)
-                    ->findOrFail($request->folder_id);
+                if ($this->canManageCompanyDocuments()) {
+                    $folder = DocumentFolder::with('user')
+                        ->whereHas('user', function ($q) use ($user) {
+                            $q->where('company_id', $user->company_id);
+                        })->findOrFail($request->folder_id);
+                } else {
+                    $folder = DocumentFolder::with('user')
+                        ->where('user_id', $user->id)
+                        ->findOrFail($request->folder_id);
+                }
+            } else {
+                if ($this->canManageCompanyDocuments()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => __('documents.unauthorized'),
+                    ], 422);
+                }
             }
 
             // Generate unique filename
@@ -354,8 +431,13 @@ class DocumentFolderController extends Controller
             );
 
             // Create document record
+            $ownerId = $user->id;
+            if (!empty($folder) && $this->canManageCompanyDocuments()) {
+                $ownerId = $folder->user_id;
+            }
+
             $document = Document::create([
-                'user_id' => $user->id,
+                'user_id' => $ownerId,
                 'folder_id' => $request->folder_id,
                 'name' => $request->title ?? $file->getClientOriginalName(),
                 'description' => $request->description,
@@ -381,7 +463,7 @@ class DocumentFolderController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
-            \Log::error('Document upload error: ' . $e->getMessage(), [
+            Log::error('Document upload error: ' . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString()
@@ -400,11 +482,7 @@ class DocumentFolderController extends Controller
      */
     public function showDocument(Document $document): JsonResponse
     {
-        // Check if user owns the document OR has access to it
-        $hasAccess = $document->user_id === Auth::id() || 
-                     $document->accessPermissions()->where('user_id', Auth::id())->exists();
-
-        if (!$hasAccess) {
+        if (!$this->canAccessDocument($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -434,7 +512,7 @@ class DocumentFolderController extends Controller
      */
     public function moveDocument(Request $request, Document $document): JsonResponse
     {
-        if ($document->user_id !== Auth::id()) {
+        if (!$this->canEditDocument($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -448,8 +526,14 @@ class DocumentFolderController extends Controller
         try {
             // Verify folder belongs to user
             if ($request->folder_id) {
-                DocumentFolder::where('user_id', Auth::id())
-                    ->findOrFail($request->folder_id);
+                if ($this->canManageCompanyDocuments()) {
+                    DocumentFolder::whereHas('user', function ($q) {
+                        $q->where('company_id', Auth::user()->company_id);
+                    })->findOrFail($request->folder_id);
+                } else {
+                    DocumentFolder::where('user_id', Auth::id())
+                        ->findOrFail($request->folder_id);
+                }
             }
 
             $document->update(['folder_id' => $request->folder_id]);
@@ -471,7 +555,7 @@ class DocumentFolderController extends Controller
      */
     public function moveFolder(Request $request, DocumentFolder $folder): JsonResponse
     {
-        if ($folder->user_id !== Auth::id()) {
+        if (!$this->canEditFolder($folder)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -494,8 +578,14 @@ class DocumentFolderController extends Controller
 
             // Verify new parent folder belongs to user
             if ($newParentId) {
-                $newParent = DocumentFolder::where('user_id', Auth::id())
-                    ->findOrFail($newParentId);
+                if ($this->canManageCompanyDocuments()) {
+                    $newParent = DocumentFolder::whereHas('user', function ($q) {
+                        $q->where('company_id', Auth::user()->company_id);
+                    })->findOrFail($newParentId);
+                } else {
+                    $newParent = DocumentFolder::where('user_id', Auth::id())
+                        ->findOrFail($newParentId);
+                }
 
                 // Check for circular reference (can't move folder into itself or its children)
                 if ($this->isCircularReference($folder->id, $newParentId)) {
@@ -547,7 +637,7 @@ class DocumentFolderController extends Controller
      */
     public function destroyDocument(Document $document): JsonResponse
     {
-        if ($document->user_id !== Auth::id()) {
+        if (!$this->canEditDocument($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -580,7 +670,7 @@ class DocumentFolderController extends Controller
      */
     public function downloadDocument(Document $document)
     {
-        if ($document->user_id !== Auth::id()) {
+        if (!$this->canAccessDocument($document)) {
             abort(403);
         }
 
@@ -599,11 +689,7 @@ class DocumentFolderController extends Controller
      */
     public function getFolderAccess(DocumentFolder $folder): JsonResponse
     {
-        // Check if user owns the folder OR has access to it
-        $hasAccess = $folder->user_id === Auth::id() || 
-                     $folder->accessPermissions()->where('user_id', Auth::id())->exists();
-
-        if (!$hasAccess) {
+        if (!$this->canAccessFolder($folder)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -611,7 +697,7 @@ class DocumentFolderController extends Controller
         }
 
         // Only owner can see/manage access list
-        if ($folder->user_id !== Auth::id()) {
+        if (!$this->canEditFolder($folder)) {
             return response()->json([
                 'success' => true,
                 'access' => [],
@@ -645,7 +731,7 @@ class DocumentFolderController extends Controller
      */
     public function updateFolderAccess(Request $request, DocumentFolder $folder): JsonResponse
     {
-        if ($folder->user_id !== Auth::id()) {
+        if (!$this->canEditFolder($folder)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -705,7 +791,7 @@ class DocumentFolderController extends Controller
      */
     private function shareFolderDocuments(DocumentFolder $folder, array $users): void
     {
-        \Log::info('Sharing folder documents', [
+        Log::info('Sharing folder documents', [
             'folder_id' => $folder->id,
             'folder_name' => $folder->name,
             'users_count' => count($users)
@@ -713,7 +799,7 @@ class DocumentFolderController extends Controller
 
         // Share all documents in this folder
         $documents = $folder->documents()->get();
-        \Log::info('Documents in folder', ['count' => $documents->count()]);
+        Log::info('Documents in folder', ['count' => $documents->count()]);
         
         foreach ($documents as $document) {
             // Remove existing access for this document
@@ -728,12 +814,12 @@ class DocumentFolderController extends Controller
                     'permission' => $userData['permission'],
                 ]);
             }
-            \Log::info('Shared document', ['document_id' => $document->id, 'document_name' => $document->name]);
+            Log::info('Shared document', ['document_id' => $document->id, 'document_name' => $document->name]);
         }
 
         // Recursively share documents in subfolders
         $children = $folder->children()->get();
-        \Log::info('Subfolders', ['count' => $children->count()]);
+        Log::info('Subfolders', ['count' => $children->count()]);
         
         foreach ($children as $child) {
             // Share the subfolder itself
@@ -822,7 +908,7 @@ class DocumentFolderController extends Controller
         $result = $zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
 
         if ($result !== true) {
-            \Log::error('Failed to create ZIP file', ['error_code' => $result, 'path' => $zipPath]);
+            Log::error('Failed to create ZIP file', ['error_code' => $result, 'path' => $zipPath]);
             return back()->with('error', __('documents.zip_create_error'));
         }
 
@@ -903,13 +989,28 @@ class DocumentFolderController extends Controller
 
             // Verify folder belongs to user
             if ($request->folder_id) {
-                DocumentFolder::where('user_id', $user->id)
-                    ->findOrFail($request->folder_id);
+                if ($this->canManageCompanyDocuments()) {
+                    $folder = DocumentFolder::with('user')
+                        ->whereHas('user', function ($q) use ($user) {
+                            $q->where('company_id', $user->company_id);
+                        })->findOrFail($request->folder_id);
+                } else {
+                    $folder = DocumentFolder::with('user')
+                        ->where('user_id', $user->id)
+                        ->findOrFail($request->folder_id);
+                }
+            } else {
+                if ($this->canManageCompanyDocuments()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => __('documents.unauthorized'),
+                    ], 422);
+                }
             }
 
             // Create file
             $fileName = Str::uuid() . '.' . $request->type;
-            $content = $request->content ?? '';
+            $content = (string) $request->input('content', '');
 
             // Set default content based on type
             if (empty($content)) {
@@ -929,8 +1030,13 @@ class DocumentFolderController extends Controller
             Storage::disk('public')->put($path, $content);
 
             // Create document record
+            $ownerId = $user->id;
+            if (!empty($folder) && $this->canManageCompanyDocuments()) {
+                $ownerId = $folder->user_id;
+            }
+
             $document = Document::create([
-                'user_id' => $user->id,
+                'user_id' => $ownerId,
                 'folder_id' => $request->folder_id,
                 'name' => $request->name . '.' . $request->type,
                 'file_path' => $path,
@@ -990,7 +1096,7 @@ class DocumentFolderController extends Controller
      */
     public function previewDocument(Document $document)
     {
-        if ($document->user_id !== Auth::id()) {
+        if (!$this->canAccessDocument($document)) {
             abort(403);
         }
 
@@ -1012,7 +1118,7 @@ class DocumentFolderController extends Controller
      */
     public function getDocumentContent(Document $document): JsonResponse
     {
-        if ($document->user_id !== Auth::id()) {
+        if (!$this->canEditDocument($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -1049,7 +1155,7 @@ class DocumentFolderController extends Controller
      */
     public function saveDocumentContent(Request $request, Document $document): JsonResponse
     {
-        if ($document->user_id !== Auth::id()) {
+        if (!$this->canEditDocument($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -1061,10 +1167,11 @@ class DocumentFolderController extends Controller
         ]);
 
         try {
-            Storage::disk('public')->put($document->file_path, $request->content);
+            $content = (string) $request->input('content');
+            Storage::disk('public')->put($document->file_path, $content);
 
             $document->update([
-                'file_size' => strlen($request->content),
+                'file_size' => strlen($content),
                 'updated_at' => now(),
             ]);
 
@@ -1085,11 +1192,7 @@ class DocumentFolderController extends Controller
      */
     public function getDocumentAccess(Document $document): JsonResponse
     {
-        // Check if user owns the document OR has access to it
-        $hasAccess = $document->user_id === Auth::id() || 
-                     $document->accessPermissions()->where('user_id', Auth::id())->exists();
-
-        if (!$hasAccess) {
+        if (!$this->canAccessDocument($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -1097,7 +1200,7 @@ class DocumentFolderController extends Controller
         }
 
         // Only owner can see/manage access list
-        if ($document->user_id !== Auth::id()) {
+        if (!$this->canEditDocument($document)) {
             return response()->json([
                 'success' => true,
                 'users' => [],
@@ -1131,7 +1234,7 @@ class DocumentFolderController extends Controller
      */
     public function updateDocumentAccess(Request $request, Document $document): JsonResponse
     {
-        if ($document->user_id !== Auth::id()) {
+        if (!$this->canEditDocument($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('documents.unauthorized'),
@@ -1203,7 +1306,7 @@ class DocumentFolderController extends Controller
                 'message' => $exception->getMessage(),
             ], 422);
         } catch (\Throwable $exception) {
-            \Log::error('Code execution failed', [
+            Log::error('Code execution failed', [
                 'message' => $exception->getMessage(),
                 'trace' => $exception->getTraceAsString(),
             ]);

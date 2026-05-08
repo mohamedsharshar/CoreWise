@@ -547,6 +547,7 @@
 
 @section('content')
 @php
+    $isAdminUser = Auth::user()?->hasRole(['admin', 'super-admin']) ?? false;
     $allDocuments = $documents->flatten();
     $totalDocuments = $allDocuments->count();
     $categoryCount = $documents->filter(fn ($group) => $group->count() > 0)->count();
@@ -595,10 +596,12 @@
             </div>
 
             <div class="documents-actions">
-                <button onclick="openUploadModal()" class="documents-upload-btn">
-                    <i class="fa-solid fa-upload"></i>
-                    {{ __('profile.upload_document') }}
-                </button>
+                @if(!$isAdminUser)
+                    <button onclick="openUploadModal()" class="documents-upload-btn">
+                        <i class="fa-solid fa-upload"></i>
+                        {{ __('profile.upload_document') }}
+                    </button>
+                @endif
 
                 @if($documents->count() > 0)
                 <div class="documents-quick-links">
@@ -613,10 +616,12 @@
                     @endforeach
                 </div>
                 @else
-                <button onclick="openUploadModal()" class="documents-upload-btn secondary compact">
-                    <i class="fa-solid fa-circle-plus"></i>
-                    {{ __('profile.upload_first_document') }}
-                </button>
+                    @if(!$isAdminUser)
+                        <button onclick="openUploadModal()" class="documents-upload-btn secondary compact">
+                            <i class="fa-solid fa-circle-plus"></i>
+                            {{ __('profile.upload_first_document') }}
+                        </button>
+                    @endif
                 @endif
             </div>
         </div>
@@ -694,10 +699,12 @@
         </div>
         <h3 class="text-2xl font-black text-slate-900 mb-2">{{ __('profile.no_documents') }}</h3>
         <p class="text-slate-600 mb-6 max-w-xl mx-auto leading-8">{{ __('profile.no_documents_description') }}</p>
-        <button onclick="openUploadModal()" class="documents-upload-btn mx-auto">
-            <i class="fa-solid fa-upload"></i>
-            {{ __('profile.upload_first_document') }}
-        </button>
+        @if(!$isAdminUser)
+            <button onclick="openUploadModal()" class="documents-upload-btn mx-auto">
+                <i class="fa-solid fa-upload"></i>
+                {{ __('profile.upload_first_document') }}
+            </button>
+        @endif
     </div>
     @endif
 </div>

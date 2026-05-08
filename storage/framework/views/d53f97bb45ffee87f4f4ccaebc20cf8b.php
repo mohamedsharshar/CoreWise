@@ -547,6 +547,7 @@
 
 <?php $__env->startSection('content'); ?>
 <?php
+    $isAdminUser = Auth::user()?->hasRole(['admin', 'super-admin']) ?? false;
     $allDocuments = $documents->flatten();
     $totalDocuments = $allDocuments->count();
     $categoryCount = $documents->filter(fn ($group) => $group->count() > 0)->count();
@@ -595,11 +596,13 @@
             </div>
 
             <div class="documents-actions">
-                <button onclick="openUploadModal()" class="documents-upload-btn">
-                    <i class="fa-solid fa-upload"></i>
-                    <?php echo e(__('profile.upload_document')); ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$isAdminUser): ?>
+                    <button onclick="openUploadModal()" class="documents-upload-btn">
+                        <i class="fa-solid fa-upload"></i>
+                        <?php echo e(__('profile.upload_document')); ?>
 
-                </button>
+                    </button>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($documents->count() > 0): ?>
                 <div class="documents-quick-links">
@@ -615,11 +618,13 @@
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
                 </div>
                 <?php else: ?>
-                <button onclick="openUploadModal()" class="documents-upload-btn secondary compact">
-                    <i class="fa-solid fa-circle-plus"></i>
-                    <?php echo e(__('profile.upload_first_document')); ?>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$isAdminUser): ?>
+                        <button onclick="openUploadModal()" class="documents-upload-btn secondary compact">
+                            <i class="fa-solid fa-circle-plus"></i>
+                            <?php echo e(__('profile.upload_first_document')); ?>
 
-                </button>
+                        </button>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
         </div>
@@ -699,11 +704,13 @@
         </div>
         <h3 class="text-2xl font-black text-slate-900 mb-2"><?php echo e(__('profile.no_documents')); ?></h3>
         <p class="text-slate-600 mb-6 max-w-xl mx-auto leading-8"><?php echo e(__('profile.no_documents_description')); ?></p>
-        <button onclick="openUploadModal()" class="documents-upload-btn mx-auto">
-            <i class="fa-solid fa-upload"></i>
-            <?php echo e(__('profile.upload_first_document')); ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$isAdminUser): ?>
+            <button onclick="openUploadModal()" class="documents-upload-btn mx-auto">
+                <i class="fa-solid fa-upload"></i>
+                <?php echo e(__('profile.upload_first_document')); ?>
 
-        </button>
+            </button>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div>

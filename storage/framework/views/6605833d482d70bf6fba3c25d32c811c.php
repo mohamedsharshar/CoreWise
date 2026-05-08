@@ -326,6 +326,7 @@
                 $sidebarUser = Auth::user();
                 $isAdmin = $sidebarUser?->hasRole(['admin', 'super-admin']) ?? false;
                 $isHr = !$isAdmin && ($sidebarUser?->hasRole('hr') ?? false);
+                $isFileManager = !$isAdmin && !$isHr && ($sidebarUser?->hasRole('file_manager') ?? false);
                 $isEmployee = $sidebarUser && !$isAdmin && !$isHr;
             ?>
 
@@ -410,23 +411,32 @@
                 <span><?php echo e(__('calendar.title')); ?></span>
             </a>
 
-            <a href="<?php echo e(route('dashboard.file-manager')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.file_manager')); ?>">
-                <i class="fa-regular fa-folder text-lg"></i>
-                <span><?php echo e(__('dashboard.file_manager')); ?></span>
-            </a>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(!$isAdmin): ?>
+                <a href="<?php echo e(route('dashboard.file-manager')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.file_manager')); ?>">
+                    <i class="fa-regular fa-folder text-lg"></i>
+                    <span><?php echo e(__('dashboard.file_manager')); ?></span>
+                </a>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             
-            <a href="<?php echo e(route('documents.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('documents.index') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.my_documents')); ?>">
-                <i class="fa-solid fa-file-lines text-lg"></i>
-                <span><?php echo e(__('dashboard.my_documents')); ?></span>
-            </a>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isAdmin): ?>
+                <a href="<?php echo e(route('dashboard.employee-documents.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.employee-documents*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.employee_documents')); ?>">
+                    <i class="fa-solid fa-file-contract text-lg"></i>
+                    <span><?php echo e(__('dashboard.employee_documents')); ?></span>
+                </a>
+            <?php else: ?>
+                <a href="<?php echo e(route('documents.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('documents.index') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.my_documents')); ?>">
+                    <i class="fa-solid fa-file-lines text-lg"></i>
+                    <span><?php echo e(__('dashboard.my_documents')); ?></span>
+                </a>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHr): ?>
-            <a href="<?php echo e(route('hr.documents.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('hr.documents*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.employee_documents')); ?>">
-                <i class="fa-solid fa-file-contract text-lg"></i>
-                <span><?php echo e(__('dashboard.employee_documents')); ?></span>
-            </a>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHr || $isFileManager): ?>
+                <a href="<?php echo e(route('dashboard.employee-documents.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.employee-documents*') || request()->routeIs('hr.documents*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.employee_documents')); ?>">
+                    <i class="fa-solid fa-file-contract text-lg"></i>
+                    <span><?php echo e(__('dashboard.employee_documents')); ?></span>
+                </a>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             

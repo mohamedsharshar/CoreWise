@@ -130,6 +130,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/documents/{document}/replace', [DocumentController::class, 'replace'])->name('documents.replace');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 
+    // Employee Documents Management (HR / File Manager / Admin)
+    Route::middleware(['role:hr|file_manager|admin|super-admin'])
+        ->prefix('dashboard/employee-documents')
+        ->name('dashboard.employee-documents.')
+        ->group(function () {
+            Route::get('/', [\App\Http\Controllers\EmployeeDocumentController::class, 'index'])->name('index');
+            Route::post('/', [\App\Http\Controllers\EmployeeDocumentController::class, 'store'])->name('store');
+            Route::get('/{document}', [\App\Http\Controllers\EmployeeDocumentController::class, 'show'])->name('show');
+            Route::patch('/{document}', [\App\Http\Controllers\EmployeeDocumentController::class, 'update'])->name('update');
+            Route::post('/{document}/approve', [\App\Http\Controllers\EmployeeDocumentController::class, 'approve'])->name('approve');
+            Route::post('/{document}/reject', [\App\Http\Controllers\EmployeeDocumentController::class, 'reject'])->name('reject');
+            Route::post('/{document}/access/grant', [\App\Http\Controllers\EmployeeDocumentController::class, 'grantAccess'])->name('access.grant');
+            Route::post('/{document}/access/revoke', [\App\Http\Controllers\EmployeeDocumentController::class, 'revokeAccess'])->name('access.revoke');
+            Route::get('/{document}/logs', [\App\Http\Controllers\EmployeeDocumentController::class, 'logs'])->name('logs');
+            Route::get('/{document}/download', [\App\Http\Controllers\EmployeeDocumentController::class, 'download'])->name('download');
+            Route::post('/{document}/analyze-resume', [\App\Http\Controllers\EmployeeDocumentController::class, 'analyzeResume'])->name('analyze-resume');
+            Route::delete('/{document}', [\App\Http\Controllers\EmployeeDocumentController::class, 'destroy'])->name('destroy');
+        });
+
     // Dashboard Routes Group
     Route::prefix('dashboard')->group(function () {
 
@@ -325,33 +344,36 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::view('/settings', 'settings.index')->name('dashboard.settings');
 
         // File Manager
-        Route::get('/file-manager', [DocumentFolderController::class, 'index'])->name('dashboard.file-manager');
-        Route::post('/file-manager/execute', [DocumentFolderController::class, 'executeCode'])->name('dashboard.file-manager.execute');
-        Route::post('/file-manager/upload', [DocumentFolderController::class, 'uploadDocument'])->name('dashboard.file-manager.upload');
-        Route::post('/file-manager/create', [DocumentFolderController::class, 'createDocument'])->name('dashboard.file-manager.create');
-        Route::get('/file-manager/{document}/details', [DocumentFolderController::class, 'showDocument'])->name('dashboard.file-manager.details');
-        Route::get('/file-manager/{document}/preview', [DocumentFolderController::class, 'previewDocument'])->name('dashboard.file-manager.preview');
-        Route::get('/file-manager/{document}/content', [DocumentFolderController::class, 'getDocumentContent'])->name('dashboard.file-manager.content');
-        Route::post('/file-manager/{document}/save', [DocumentFolderController::class, 'saveDocumentContent'])->name('dashboard.file-manager.save');
-        Route::patch('/file-manager/{document}/move', [DocumentFolderController::class, 'moveDocument'])->name('dashboard.file-manager.move');
-        Route::get('/file-manager/{document}/access', [DocumentFolderController::class, 'getDocumentAccess'])->name('dashboard.file-manager.access');
-        Route::post('/file-manager/{document}/access', [DocumentFolderController::class, 'updateDocumentAccess'])->name('dashboard.file-manager.access.update');
-        Route::delete('/file-manager/{document}', [DocumentFolderController::class, 'destroyDocument'])->name('dashboard.file-manager.destroy');
-        Route::get('/file-manager/{document}/download', [DocumentFolderController::class, 'downloadDocument'])->name('dashboard.file-manager.download');
+        Route::middleware(['block.admin.employee-tools'])
+            ->group(function () {
+                Route::get('/file-manager', [DocumentFolderController::class, 'index'])->name('dashboard.file-manager');
+                Route::post('/file-manager/execute', [DocumentFolderController::class, 'executeCode'])->name('dashboard.file-manager.execute');
+                Route::post('/file-manager/upload', [DocumentFolderController::class, 'uploadDocument'])->name('dashboard.file-manager.upload');
+                Route::post('/file-manager/create', [DocumentFolderController::class, 'createDocument'])->name('dashboard.file-manager.create');
+                Route::get('/file-manager/{document}/details', [DocumentFolderController::class, 'showDocument'])->name('dashboard.file-manager.details');
+                Route::get('/file-manager/{document}/preview', [DocumentFolderController::class, 'previewDocument'])->name('dashboard.file-manager.preview');
+                Route::get('/file-manager/{document}/content', [DocumentFolderController::class, 'getDocumentContent'])->name('dashboard.file-manager.content');
+                Route::post('/file-manager/{document}/save', [DocumentFolderController::class, 'saveDocumentContent'])->name('dashboard.file-manager.save');
+                Route::patch('/file-manager/{document}/move', [DocumentFolderController::class, 'moveDocument'])->name('dashboard.file-manager.move');
+                Route::get('/file-manager/{document}/access', [DocumentFolderController::class, 'getDocumentAccess'])->name('dashboard.file-manager.access');
+                Route::post('/file-manager/{document}/access', [DocumentFolderController::class, 'updateDocumentAccess'])->name('dashboard.file-manager.access.update');
+                Route::delete('/file-manager/{document}', [DocumentFolderController::class, 'destroyDocument'])->name('dashboard.file-manager.destroy');
+                Route::get('/file-manager/{document}/download', [DocumentFolderController::class, 'downloadDocument'])->name('dashboard.file-manager.download');
 
-        // Folders
-        Route::post('/folders', [DocumentFolderController::class, 'store'])->name('dashboard.folders.store');
-        Route::get('/folders/{folder}', [DocumentFolderController::class, 'show'])->name('dashboard.folders.show');
-        Route::get('/folders/{folder}/details', [DocumentFolderController::class, 'show'])->name('dashboard.folders.details');
-        Route::patch('/folders/{folder}', [DocumentFolderController::class, 'update'])->name('dashboard.folders.update');
-        Route::patch('/folders/{folder}/move', [DocumentFolderController::class, 'moveFolder'])->name('dashboard.folders.move');
-        Route::delete('/folders/{folder}', [DocumentFolderController::class, 'destroy'])->name('dashboard.folders.destroy');
-        Route::get('/folders/{folder}/download', [DocumentFolderController::class, 'downloadFolder'])->name('dashboard.folders.download');
-        Route::get('/folders/{folder}/access', [DocumentFolderController::class, 'getFolderAccess'])->name('dashboard.folders.access');
-        Route::post('/folders/{folder}/access', [DocumentFolderController::class, 'updateFolderAccess'])->name('dashboard.folders.access.update');
+                // Folders
+                Route::post('/folders', [DocumentFolderController::class, 'store'])->name('dashboard.folders.store');
+                Route::get('/folders/{folder}', [DocumentFolderController::class, 'show'])->name('dashboard.folders.show');
+                Route::get('/folders/{folder}/details', [DocumentFolderController::class, 'show'])->name('dashboard.folders.details');
+                Route::patch('/folders/{folder}', [DocumentFolderController::class, 'update'])->name('dashboard.folders.update');
+                Route::patch('/folders/{folder}/move', [DocumentFolderController::class, 'moveFolder'])->name('dashboard.folders.move');
+                Route::delete('/folders/{folder}', [DocumentFolderController::class, 'destroy'])->name('dashboard.folders.destroy');
+                Route::get('/folders/{folder}/download', [DocumentFolderController::class, 'downloadFolder'])->name('dashboard.folders.download');
+                Route::get('/folders/{folder}/access', [DocumentFolderController::class, 'getFolderAccess'])->name('dashboard.folders.access');
+                Route::post('/folders/{folder}/access', [DocumentFolderController::class, 'updateFolderAccess'])->name('dashboard.folders.access.update');
 
-        // User Search for Sharing
-        Route::get('/users/search', [DocumentFolderController::class, 'searchUsers'])->name('dashboard.users.search');
+                // User Search for Sharing
+                Route::get('/users/search', [DocumentFolderController::class, 'searchUsers'])->name('dashboard.users.search');
+            });
 
         // Company Information
         Route::get('/company', [\App\Http\Controllers\CompanyController::class, 'index'])->name('dashboard.company');

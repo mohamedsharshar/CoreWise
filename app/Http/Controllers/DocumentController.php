@@ -8,6 +8,7 @@ use App\Models\DocumentLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -22,6 +23,12 @@ class DocumentController extends Controller
     public function index()
     {
         $user = Auth::user();
+
+        // Admin users should not have personal document uploads.
+        // Redirect them to employee documents management.
+        if ($user?->hasRole(['admin', 'super-admin'])) {
+            return redirect()->route('dashboard.employee-documents.index');
+        }
 
         // Get or create "Documents" folder
         $documentsFolder = DocumentFolder::firstOrCreate(
@@ -54,6 +61,13 @@ class DocumentController extends Controller
      */
     public function show(Document $document): JsonResponse
     {
+        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
+            return response()->json([
+                'success' => false,
+                'message' => __('profile.unauthorized'),
+            ], 403);
+        }
+
         // Check if user owns the document
         if ($document->user_id !== Auth::id()) {
             return response()->json([
@@ -84,6 +98,13 @@ class DocumentController extends Controller
      */
     public function store(FileUploadRequest $request, FileSecurityService $securityService): JsonResponse
     {
+        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
+            return response()->json([
+                'success' => false,
+                'message' => __('profile.unauthorized'),
+            ], 403);
+        }
+
         $request->merge(['category' => $request->input('category', 'document')]);
 
         try {
@@ -167,7 +188,7 @@ class DocumentController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
-            \Log::error('Document upload error: ' . $e->getMessage(), [
+            Log::error('Document upload error: ' . $e->getMessage(), [
                 'user_id' => Auth::id(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
@@ -187,6 +208,10 @@ class DocumentController extends Controller
      */
     public function download(Document $document, FileSecurityService $securityService): StreamedResponse
     {
+        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
+            abort(403, __('profile.unauthorized'));
+        }
+
         // Check if user owns the document
         if ($document->user_id !== Auth::id()) {
             abort(403, __('profile.unauthorized'));
@@ -216,6 +241,13 @@ class DocumentController extends Controller
      */
     public function destroy(Document $document): JsonResponse
     {
+        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
+            return response()->json([
+                'success' => false,
+                'message' => __('profile.unauthorized'),
+            ], 403);
+        }
+
         // Check if user owns the document
         if ($document->user_id !== Auth::id()) {
             return response()->json([
@@ -255,6 +287,13 @@ class DocumentController extends Controller
      */
     public function update(Request $request, Document $document): JsonResponse
     {
+        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
+            return response()->json([
+                'success' => false,
+                'message' => __('profile.unauthorized'),
+            ], 403);
+        }
+
         // Check if user owns the document
         if ($document->user_id !== Auth::id()) {
             return response()->json([
@@ -318,6 +357,13 @@ class DocumentController extends Controller
      */
     public function replace(Request $request, Document $document): JsonResponse
     {
+        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
+            return response()->json([
+                'success' => false,
+                'message' => __('profile.unauthorized'),
+            ], 403);
+        }
+
         // Check if user owns the document
         if ($document->user_id !== Auth::id()) {
             return response()->json([
@@ -404,7 +450,7 @@ class DocumentController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
-            \Log::error('Document replace error: ' . $e->getMessage(), [
+            Log::error('Document replace error: ' . $e->getMessage(), [
                 'user_id' => Auth::id(),
                 'document_id' => $document->id,
                 'trace' => $e->getTraceAsString()

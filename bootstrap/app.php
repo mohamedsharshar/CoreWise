@@ -41,6 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.session' => \App\Http\Middleware\EnsureAdminSession::class,
             'employee.session' => \App\Http\Middleware\EnsureEmployeeSession::class,
             'monitor.uploads' => \App\Http\Middleware\MonitorFileUploads::class,
+            'block.admin.employee-tools' => \App\Http\Middleware\BlockAdminFromEmployeeTools::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

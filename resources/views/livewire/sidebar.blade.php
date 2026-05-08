@@ -325,6 +325,7 @@
                 $sidebarUser = Auth::user();
                 $isAdmin = $sidebarUser?->hasRole(['admin', 'super-admin']) ?? false;
                 $isHr = !$isAdmin && ($sidebarUser?->hasRole('hr') ?? false);
+                $isFileManager = !$isAdmin && !$isHr && ($sidebarUser?->hasRole('file_manager') ?? false);
                 $isEmployee = $sidebarUser && !$isAdmin && !$isHr;
             @endphp
 
@@ -409,23 +410,32 @@
                 <span>{{ __('calendar.title') }}</span>
             </a>
 
-            <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
-                <i class="fa-regular fa-folder text-lg"></i>
-                <span>{{ __('dashboard.file_manager') }}</span>
-            </a>
+            @if(!$isAdmin)
+                <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
+                    <i class="fa-regular fa-folder text-lg"></i>
+                    <span>{{ __('dashboard.file_manager') }}</span>
+                </a>
+            @endif
 
-            {{-- My Documents - For all users --}}
-            <a href="{{ route('documents.index') }}" class="sidebar-item-text {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
-                <i class="fa-solid fa-file-lines text-lg"></i>
-                <span>{{ __('dashboard.my_documents') }}</span>
-            </a>
+            {{-- Documents --}}
+            @if($isAdmin)
+                <a href="{{ route('dashboard.employee-documents.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.employee-documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
+                    <i class="fa-solid fa-file-contract text-lg"></i>
+                    <span>{{ __('dashboard.employee_documents') }}</span>
+                </a>
+            @else
+                <a href="{{ route('documents.index') }}" class="sidebar-item-text {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
+                    <i class="fa-solid fa-file-lines text-lg"></i>
+                    <span>{{ __('dashboard.my_documents') }}</span>
+                </a>
+            @endif
 
-            {{-- Employee Documents - Only for HR --}}
-            @if($isHr)
-            <a href="{{ route('hr.documents.index') }}" class="sidebar-item-text {{ request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
-                <i class="fa-solid fa-file-contract text-lg"></i>
-                <span>{{ __('dashboard.employee_documents') }}</span>
-            </a>
+            {{-- Employee Documents Management - HR / File Manager --}}
+            @if($isHr || $isFileManager)
+                <a href="{{ route('dashboard.employee-documents.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.employee-documents*') || request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
+                    <i class="fa-solid fa-file-contract text-lg"></i>
+                    <span>{{ __('dashboard.employee_documents') }}</span>
+                </a>
             @endif
 
             {{-- Payroll - Employee Only --}}
