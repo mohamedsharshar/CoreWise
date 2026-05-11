@@ -134,7 +134,7 @@
             <!-- Attendance -->
             <div class="dash-card flex-1">
                 <h3 class="font-bold text-gray-700 mb-4">{{ __('dashboard.todays_movements') }}</h3>
-                
+
                 @if($todayAttendance)
                 <div class="space-y-4">
                     <!-- Check In -->
@@ -151,7 +151,7 @@
                             </p>
                         </div>
                     </div>
-                    
+
                     @if($todayAttendance->check_out_time)
                     <!-- Check Out -->
                     <div class="bg-white border border-gray-100 rounded-xl p-4 flex items-center justify-between shadow-sm">
@@ -193,7 +193,7 @@
                         $colors = ['teal-600', 'green-400', 'purple-400', 'orange-400', 'blue-400', 'pink-400'];
                         $colorIndex = 0;
                     @endphp
-                    
+
                     @foreach($todayTasks as $task)
                     <div class="relative">
                         <div class="absolute top-1.5 {{ app()->getLocale() == 'ar' ? '-right-[21px]' : '-left-[21px]' }} w-3 h-3 bg-{{ $colors[$colorIndex % count($colors)] }} rounded-full border-2 border-white ring-1 ring-gray-100"></div>
@@ -243,7 +243,7 @@
                     $daysInMonth = $endOfMonth->day;
                     $today = $now->day;
                 @endphp
-                
+
                 <div class="flex justify-between items-center mb-4">
                     <button class="w-6 h-6 flex items-center justify-center text-gray-400 hover:bg-gray-100 rounded-full">
                         <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px]"></i>
@@ -268,7 +268,7 @@
                     @for($i = 0; $i < $startDay; $i++)
                         <span class="text-gray-300"></span>
                     @endfor
-                    
+
                     @for($day = 1; $day <= $daysInMonth; $day++)
                         <span class="calendar-day {{ $day == $today ? 'active' : '' }}">{{ $day }}</span>
                     @endfor
@@ -286,7 +286,7 @@
                         </div>
                         <span class="font-bold text-teal-600 num-font">{{ $tasks->count() }}</span>
                     </div>
-                    
+
                     <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-bell text-blue-600"></i>
@@ -294,7 +294,7 @@
                         </div>
                         <span class="font-bold text-blue-600 num-font">{{ $unreadNotifications }}</span>
                     </div>
-                    
+
                     <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-comments text-green-600"></i>

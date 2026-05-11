@@ -17,12 +17,12 @@
                 border-left: 1px solid rgba(226, 232, 240, 0.7);
                 border-right: 1px solid rgba(226, 232, 240, 0.7);
             }
-            
+
             [dir="rtl"] .dashboard-sidebar-shell {
                 border-left: 1px solid rgba(226, 232, 240, 0.7);
                 border-right: none;
             }
-            
+
             [dir="ltr"] .dashboard-sidebar-shell {
                 border-right: 1px solid rgba(226, 232, 240, 0.7);
                 border-left: none;
@@ -370,18 +370,10 @@
             </a>
             @endif
 
-
             <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
                 <i class="fa-solid fa-list-check text-lg"></i>
                 <span>{{ __('dashboard.nav.jobs') }}</span>
             </a>
-
-            @if($isEmployee)
-            <a href="{{ route('employee.ats.apply') }}" class="sidebar-item-text {{ request()->routeIs('employee.ats.*') ? 'active' : '' }}" title="{{ __('ats.available_jobs') }}">
-                <i class="fa-solid fa-briefcase text-lg"></i>
-                <span>{{ __('ats.available_jobs') }}</span>
-            </a>
-            @endif
 
             {{-- Candidates - Only for HR --}}
             @if($isHr)

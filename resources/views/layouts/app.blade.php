@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    
+
     {{-- Favicon --}}
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
     <link rel="shortcut icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
@@ -32,7 +32,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
-    
+
     {{-- Custom Scrollbar Styles --}}
     <style>
         /* For Webkit browsers (Chrome, Safari, Edge) */
