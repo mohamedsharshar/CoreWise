@@ -204,4 +204,18 @@ return [
     'selected' => 'Selected',
     'select_items_error' => 'Please select at least one file or folder',
     'select_users_error' => 'Please select at least one user',
+
+    // New view
+    'page_description' => 'Organize and manage your documents and files',
+    'total_folders' => 'Folders',
+    'items' => 'items',
+    'start_by_creating' => 'Start by creating a folder or uploading a file',
+    'information' => 'Information',
+    'created' => 'Created',
+    'actions' => 'Actions',
+    'open' => 'Open',
+    'uploaded' => 'Uploaded',
+    'creating' => 'Creating...',
+    'language' => 'Language',
+    'delete_confirm' => 'Are you sure you want to delete',
 ];

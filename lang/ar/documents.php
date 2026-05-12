@@ -208,4 +208,18 @@ return [
     'search_files_folders' => 'ابحث عن ملفات أو مجلدات...',
     'items_selected' => 'عنصر محدد',
     'no_users_selected' => 'لم يتم اختيار مستخدمين بعد',
+
+    // New view
+    'page_description' => 'نظم وإدارة مستنداتك وملفاتك',
+    'total_folders' => 'المجلدات',
+    'items' => 'عناصر',
+    'start_by_creating' => 'ابدأ بإنشاء مجلد أو رفع ملف',
+    'information' => 'المعلومات',
+    'created' => 'تم الإنشاء',
+    'actions' => 'الإجراءات',
+    'open' => 'فتح',
+    'uploaded' => 'تم الرفع',
+    'creating' => 'جاري الإنشاء...',
+    'language' => 'اللغة',
+    'delete_confirm' => 'هل أنت متأكد من حذف',
 ];

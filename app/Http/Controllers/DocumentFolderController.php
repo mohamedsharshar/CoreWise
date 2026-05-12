@@ -121,7 +121,7 @@ class DocumentFolderController extends Controller
 
         // Get folders - owned by user OR user has access to OR all if HR/File manager
         $foldersQuery = DocumentFolder::query();
-        
+
         if (!$canManageCompanyDocs) {
             $foldersQuery->where(function($query) use ($user) {
                 $query->where('user_id', $user->id)
@@ -135,7 +135,7 @@ class DocumentFolderController extends Controller
                 $q->where('company_id', $user->company_id);
             });
         }
-        
+
         $folders = $foldersQuery->where('parent_id', $folderId)
             ->orderBy('is_system', 'desc')
             ->orderBy($sortColumn, $sortDirection)
@@ -143,7 +143,7 @@ class DocumentFolderController extends Controller
 
         // Get documents - owned by user OR user has access to OR all if HR/File manager
         $documentsQuery = Document::query();
-        
+
         if (!$canManageCompanyDocs) {
             $documentsQuery->where(function($query) use ($user) {
                 $query->where('user_id', $user->id)
@@ -157,14 +157,14 @@ class DocumentFolderController extends Controller
                 $q->where('company_id', $user->company_id);
             });
         }
-        
+
         $documents = $documentsQuery->where('folder_id', $folderId)
             ->orderBy($sortColumn, $sortDirection)
             ->get();
 
         // Get uncategorized files count
         $uncategorizedQuery = Document::query();
-        
+
         if (!$canManageCompanyDocs) {
             $uncategorizedQuery->where(function($query) use ($user) {
                 $query->where('user_id', $user->id)
@@ -178,7 +178,7 @@ class DocumentFolderController extends Controller
                 $q->where('company_id', $user->company_id);
             });
         }
-        
+
         $uncategorizedCount = $uncategorizedQuery->whereNull('folder_id')->count();
 
         return view('file-manager.index', compact(
@@ -759,7 +759,7 @@ class DocumentFolderController extends Controller
                     'granted_by' => Auth::id(),
                     'permission' => $userData['permission'],
                 ]);
-                
+
                 // Create notification for user
                 \App\Helpers\NotificationHelper::create(
                     $userData['user_id'],
@@ -800,11 +800,11 @@ class DocumentFolderController extends Controller
         // Share all documents in this folder
         $documents = $folder->documents()->get();
         Log::info('Documents in folder', ['count' => $documents->count()]);
-        
+
         foreach ($documents as $document) {
             // Remove existing access for this document
             $document->accessPermissions()->delete();
-            
+
             // Add new access
             foreach ($users as $userData) {
                 \App\Models\DocumentAccess::create([
@@ -820,7 +820,7 @@ class DocumentFolderController extends Controller
         // Recursively share documents in subfolders
         $children = $folder->children()->get();
         Log::info('Subfolders', ['count' => $children->count()]);
-        
+
         foreach ($children as $child) {
             // Share the subfolder itself
             $child->accessPermissions()->delete();
@@ -832,7 +832,7 @@ class DocumentFolderController extends Controller
                     'permission' => $userData['permission'],
                 ]);
             }
-            
+
             // Share documents in subfolder
             $this->shareFolderDocuments($child, $users);
         }
