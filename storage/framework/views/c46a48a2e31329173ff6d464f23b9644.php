@@ -242,31 +242,32 @@
         color: #1d4ed8;
     }
     .file-manager-layout {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
+        width: 100%;
+        max-width: 100%;
     }
-
-    .file-manager-layout-ltr {}
-
-    .file-manager-layout-rtl {}
 
     .file-manager-main {
         min-width: 0;
+        width: 100%;
     }
 
     .file-manager-details-panel {
         width: 100%;
+        min-width: 0;
     }
 
     .file-manager-hero {
         padding: 1rem;
-        border-radius: 1.5rem;
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        border-radius: 20px;
     }
 
     .file-manager-toolbar {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
     }
 
@@ -275,6 +276,7 @@
         align-items: center;
         gap: 0.5rem;
         min-width: 0;
+        max-width: 100%;
         overflow-x: auto;
         overflow-y: hidden;
         white-space: nowrap;
@@ -289,22 +291,23 @@
 
     .file-manager-actions {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.75rem;
         width: 100%;
     }
 
     .file-manager-action {
         width: 100%;
+        min-height: 44px;
         justify-content: center;
+        line-height: 1.2;
+        white-space: normal;
     }
 
+    .file-manager-sort,
     .file-manager-sort-button {
         width: 100%;
-    }
-
-    .file-manager-sort {
-        grid-column: 1 / -1;
+        min-width: 0;
     }
 
     .file-manager-card-title {
@@ -314,7 +317,211 @@
         white-space: nowrap;
     }
 
-    @media (min-width: 640px) {
+    #items-grid {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 0.875rem;
+        min-width: 0;
+    }
+
+    #bulk-access-modal .grid.grid-cols-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .file-editor-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        isolation: isolate;
+    }
+
+    .file-editor-modal.hidden {
+        display: none !important;
+    }
+
+    body.file-editor-open {
+        overflow: hidden;
+    }
+
+    .file-editor-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background: rgba(15, 23, 42, 0.78);
+        backdrop-filter: blur(2px);
+    }
+
+    .file-editor-panel {
+        position: absolute;
+        inset: clamp(8px, 1.4vw, 18px);
+        z-index: 1;
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        background: #1e1e1e;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+    }
+
+    .file-editor-modal.is-fullscreen .file-editor-panel {
+        inset: 0;
+        border-radius: 0;
+    }
+
+    .file-editor-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        align-items: center;
+        padding: 0.625rem 0.75rem;
+        background: #252526;
+        border-bottom: 1px solid #3c3c3c;
+    }
+
+    .file-editor-controls,
+    .file-editor-actions {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .file-editor-actions {
+        justify-content: flex-end;
+    }
+
+    .file-editor-title {
+        flex: 0 0 auto;
+        min-height: 36px;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    #edit-file-name {
+        display: block;
+        min-width: 0;
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .file-editor-field,
+    .file-editor-select {
+        min-width: 0;
+        height: 36px;
+        border-radius: 8px;
+    }
+
+    .file-editor-field {
+        flex: 1 1 180px;
+        max-width: 260px;
+    }
+
+    .file-editor-select {
+        flex: 0 1 150px;
+    }
+
+    .file-editor-font-size {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 36px;
+        padding: 0 0.25rem;
+    }
+
+    .file-editor-action-button,
+    .file-editor-icon-button {
+        min-height: 36px;
+        border-radius: 8px;
+    }
+
+    .file-editor-icon-button {
+        width: 36px;
+        padding: 0;
+    }
+
+    .file-editor-body {
+        display: flex;
+        flex: 1 1 auto;
+        min-height: 0;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .file-editor-canvas {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #monaco-create-editor,
+    #monaco-edit-editor {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .file-editor-fallback {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 1rem;
+        resize: none;
+        border: 0;
+        outline: none;
+        background: #1e1e1e;
+        color: #d4d4d4;
+        direction: ltr;
+        text-align: left;
+        font-family: Consolas, Monaco, 'Courier New', monospace;
+        font-size: 14px;
+        line-height: 1.6;
+        box-sizing: border-box;
+    }
+
+    .file-editor-output {
+        flex: 0 0 min(200px, 32vh);
+        min-height: 120px;
+    }
+
+    .file-editor-preview {
+        position: absolute;
+        top: 4.25rem;
+        bottom: 1rem;
+        z-index: 30;
+        width: min(50%, 720px);
+        overflow: hidden;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    [dir="ltr"] .file-editor-preview {
+        right: 1rem;
+    }
+
+    [dir="rtl"] .file-editor-preview {
+        left: 1rem;
+    }
+
+    @media (min-width: 520px) {
+        .file-manager-actions {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 720px) {
         .file-manager-layout {
             gap: 1.5rem;
         }
@@ -327,27 +534,37 @@
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
-        .file-manager-sort {
-            grid-column: auto;
+        #items-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+    }
+
+    @media (min-width: 900px) {
+        #bulk-access-modal .grid.grid-cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
     @media (min-width: 1024px) {
         .file-manager-layout.file-manager-layout-ltr {
-            flex-direction: row;
+            grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem);
+            grid-template-areas: "main details";
+            align-items: start;
         }
 
         .file-manager-layout.file-manager-layout-rtl {
-            flex-direction: row-reverse;
+            grid-template-columns: minmax(17rem, 20rem) minmax(0, 1fr);
+            grid-template-areas: "details main";
+            align-items: start;
         }
 
         .file-manager-main {
-            flex: 1 1 auto;
+            grid-area: main;
         }
 
         .file-manager-details-panel {
-            width: 18rem;
-            flex: 0 0 18rem;
+            grid-area: details;
         }
 
         .file-manager-hero {
@@ -355,9 +572,8 @@
         }
 
         .file-manager-toolbar {
-            flex-direction: row;
+            grid-template-columns: minmax(0, 1fr) auto;
             align-items: center;
-            justify-content: space-between;
         }
 
         .file-manager-breadcrumbs {
@@ -369,11 +585,77 @@
             flex-wrap: wrap;
             justify-content: flex-end;
             width: auto;
+            max-width: 100%;
         }
 
         .file-manager-action,
         .file-manager-sort-button {
             width: auto;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .file-editor-panel {
+            inset: 0;
+            border-radius: 0;
+        }
+
+        .file-editor-header {
+            grid-template-columns: minmax(0, 1fr);
+            max-height: 44vh;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+
+        .file-editor-controls,
+        .file-editor-actions {
+            width: 100%;
+            justify-content: stretch;
+        }
+
+        .file-editor-title,
+        .file-editor-field,
+        #edit-file-name {
+            flex-basis: 100%;
+            max-width: none;
+        }
+
+        .file-editor-select {
+            flex: 1 1 calc(50% - 0.5rem);
+        }
+
+        .file-editor-font-size {
+            flex: 1 1 100%;
+            justify-content: space-between;
+        }
+
+        .file-editor-font-size input {
+            flex: 1 1 auto;
+            min-width: 120px;
+        }
+
+        .file-editor-action-button {
+            flex: 1 1 auto;
+        }
+
+        .file-editor-preview {
+            top: auto;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: min(48vh, 360px);
+            border-radius: 12px 12px 0 0;
+        }
+    }
+
+    @media (max-width: 420px) {
+        #items-grid {
+            grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        }
+
+        .file-editor-select {
+            flex-basis: 100%;
         }
     }
 </style>
@@ -1034,24 +1316,24 @@
 </div>
 
 
-<div id="create-file-modal" class="fixed inset-0 z-50 hidden">
-    <div class="fixed inset-0 bg-gray-900 bg-opacity-80 z-0"></div>
-    <div class="fixed inset-4 bg-[#1e1e1e] rounded-xl shadow-2xl z-10 flex flex-col overflow-hidden" id="create-file-modal-content">
+<div id="create-file-modal" class="file-editor-modal hidden" role="dialog" aria-modal="true" aria-labelledby="create-file-modal-title">
+    <div class="file-editor-backdrop" onclick="closeCreateFileModal()"></div>
+    <div class="file-editor-panel" id="create-file-modal-content">
         
-        <div class="flex items-center justify-between px-4 py-2 bg-[#252526] border-b border-[#3c3c3c]">
-            <div class="flex items-center gap-4">
-                <h3 class="text-white font-semibold flex items-center gap-2">
+        <div class="file-editor-header">
+            <div class="file-editor-controls">
+                <h3 id="create-file-modal-title" class="file-editor-title text-white font-semibold flex items-center gap-2">
                     <i class="fa-solid fa-code text-purple-400"></i>
                     <?php echo e(__('documents.create_file')); ?>
 
                 </h3>
                 
                 <input type="text" name="name" id="file-name-input" form="create-file-form"
-                    class="px-3 py-1.5 bg-[#3c3c3c] border border-[#555] rounded text-white text-sm w-48 focus:outline-none focus:border-purple-500"
+                    class="file-editor-field px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none focus:border-purple-500"
                     placeholder="<?php echo e(__('documents.file_name_placeholder')); ?>" required>
                 
                 <select id="language-select" name="type" form="create-file-form"
-                    class="px-3 py-1.5 bg-[#3c3c3c] border border-[#555] rounded text-white text-sm focus:outline-none focus:border-purple-500"
+                    class="file-editor-select px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none focus:border-purple-500"
                     onchange="changeEditorLanguage(this.value)">
                     <optgroup label="Web">
                         <option value="html">HTML</option>
@@ -1079,55 +1361,55 @@
                     </optgroup>
                 </select>
                 
-                <select id="theme-select" class="px-3 py-1.5 bg-[#3c3c3c] border border-[#555] rounded text-white text-sm focus:outline-none" onchange="changeEditorTheme(this.value)">
+                <select id="theme-select" class="file-editor-select px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none" onchange="changeEditorTheme(this.value)">
                     <option value="custom-dark" selected>Dark</option>
                     <option value="custom-light">Light</option>
                     <option value="hc-black">High Contrast</option>
                 </select>
                 
-                <div class="flex items-center gap-2">
+                <div class="file-editor-font-size">
                     <label class="text-white text-xs">Size:</label>
                     <input type="range" id="font-size-slider" min="12" max="28" value="18" step="2"
                         class="w-20" onchange="changeEditorFontSize(this.value)">
                     <span id="font-size-label" class="text-white text-xs w-8">18px</span>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="file-editor-actions">
                 
-                <button type="button" id="run-code-btn" onclick="runCode()" class="hidden px-4 py-1.5 bg-green-600 text-white rounded hover:bg-green-700 transition text-sm font-semibold">
+                <button type="button" id="run-code-btn" onclick="runCode()" class="file-editor-action-button hidden px-4 py-1.5 bg-green-600 text-white hover:bg-green-700 transition text-sm font-semibold">
                     <i class="fa-solid fa-play mr-1"></i> Run
                 </button>
                 
-                <button type="button" id="preview-html-btn" onclick="toggleHTMLPreview()" class="hidden px-4 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition text-sm font-semibold">
+                <button type="button" id="preview-html-btn" onclick="toggleHTMLPreview()" class="file-editor-action-button hidden px-4 py-1.5 bg-blue-600 text-white hover:bg-blue-700 transition text-sm font-semibold">
                     <i class="fa-solid fa-eye mr-1"></i> Preview
                 </button>
                 
-                <button type="submit" form="create-file-form" class="px-4 py-1.5 bg-purple-600 text-white rounded hover:bg-purple-700 transition text-sm font-semibold">
+                <button type="submit" form="create-file-form" class="file-editor-action-button px-4 py-1.5 bg-purple-600 text-white hover:bg-purple-700 transition text-sm font-semibold">
                     <i class="fa-solid fa-save mr-1"></i> <?php echo e(__('documents.create')); ?>
 
                 </button>
                 
-                <button type="button" onclick="toggleFullscreenModal()" class="text-gray-400 hover:text-white p-2 rounded hover:bg-[#3c3c3c] transition">
+                <button type="button" onclick="toggleFullscreenModal()" class="file-editor-icon-button text-gray-400 hover:text-white hover:bg-[#3c3c3c] transition" title="Fullscreen">
                     <i class="fa-solid fa-expand" id="fullscreen-icon"></i>
                 </button>
                 
-                <button type="button" onclick="closeCreateFileModal()" class="text-gray-400 hover:text-white p-2 rounded hover:bg-[#3c3c3c] transition">
+                <button type="button" onclick="closeCreateFileModal()" class="file-editor-icon-button text-gray-400 hover:text-white hover:bg-[#3c3c3c] transition" title="<?php echo e(__('documents.cancel')); ?>">
                     <i class="fa-solid fa-times"></i>
                 </button>
             </div>
         </div>
 
-        <form id="create-file-form" class="flex-1 flex flex-col overflow-hidden">
+        <form id="create-file-form" class="file-editor-body">
             <?php echo csrf_field(); ?>
             <input type="hidden" name="folder_id" id="create-file-folder-id" value="<?php echo e($currentFolder?->id); ?>">
 
             
-            <div class="flex-1 relative">
-                <div id="monaco-create-editor" dir="ltr" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0;"></div>
+            <div class="file-editor-canvas">
+                <div id="monaco-create-editor" dir="ltr"></div>
             </div>
 
             
-            <div id="output-console-container" class="hidden border-t border-[#3c3c3c]" style="height: 200px;">
+            <div id="output-console-container" class="file-editor-output hidden border-t border-[#3c3c3c]">
                 <div class="flex items-center justify-between px-4 py-2 bg-[#252526] text-white text-sm">
                     <span class="font-semibold">Output</span>
                     <button type="button" onclick="clearOutput()" class="text-gray-400 hover:text-white text-xs">
@@ -1141,7 +1423,7 @@
         </form>
 
         
-        <div id="html-preview-panel" class="hidden absolute top-14 right-4 bottom-4 w-1/2 bg-white rounded-lg shadow-2xl overflow-hidden z-30">
+        <div id="html-preview-panel" class="file-editor-preview hidden">
             <div class="flex items-center justify-between px-4 py-2 bg-gray-100 border-b">
                 <span class="text-sm font-semibold text-gray-700">Live Preview</span>
                 <div class="flex gap-2">
@@ -1374,13 +1656,13 @@
 </style>
 
 
-<div id="edit-modal" class="fixed inset-0 z-50 hidden">
-    <div class="fixed inset-0 bg-gray-900 bg-opacity-80 z-0"></div>
-    <div class="fixed inset-4 bg-[#1e1e1e] rounded-xl shadow-2xl z-10 flex flex-col overflow-hidden" id="edit-modal-content">
+<div id="edit-modal" class="file-editor-modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="file-editor-backdrop" onclick="closeEditModal()"></div>
+    <div class="file-editor-panel" id="edit-modal-content">
         
-        <div class="flex items-center justify-between px-4 py-2 bg-[#252526] border-b border-[#3c3c3c]">
-            <div class="flex items-center gap-4">
-                <h3 class="text-white font-semibold flex items-center gap-2">
+        <div class="file-editor-header">
+            <div class="file-editor-controls">
+                <h3 id="edit-modal-title" class="file-editor-title text-white font-semibold flex items-center gap-2">
                     <i class="fa-solid fa-edit text-teal-400"></i>
                     <?php echo e(__('documents.edit')); ?>
 
@@ -1388,7 +1670,7 @@
                 
                 <span id="edit-file-name" class="text-gray-400 text-sm"></span>
                 
-                <select id="edit-language-select" class="px-3 py-1.5 bg-[#3c3c3c] border border-[#555] rounded text-white text-sm focus:outline-none focus:border-teal-500" onchange="changeEditLanguage(this.value)">
+                <select id="edit-language-select" class="file-editor-select px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none focus:border-teal-500" onchange="changeEditLanguage(this.value)">
                     <optgroup label="Web">
                         <option value="html">HTML</option>
                         <option value="css">CSS</option>
@@ -1407,44 +1689,44 @@
                     </optgroup>
                 </select>
                 
-                <select id="edit-theme-select" class="px-3 py-1.5 bg-[#3c3c3c] border border-[#555] rounded text-white text-sm focus:outline-none" onchange="changeEditTheme(this.value)">
+                <select id="edit-theme-select" class="file-editor-select px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none" onchange="changeEditTheme(this.value)">
                     <option value="custom-dark" selected>Dark</option>
                     <option value="custom-light">Light</option>
                     <option value="hc-black">High Contrast</option>
                 </select>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="file-editor-actions">
                 
-                <button type="button" id="edit-run-btn" onclick="runEditCode()" class="hidden px-4 py-1.5 bg-green-600 text-white rounded hover:bg-green-700 transition text-sm font-semibold">
+                <button type="button" id="edit-run-btn" onclick="runEditCode()" class="file-editor-action-button hidden px-4 py-1.5 bg-green-600 text-white hover:bg-green-700 transition text-sm font-semibold">
                     <i class="fa-solid fa-play mr-1"></i> Run
                 </button>
                 
-                <button type="button" id="toggle-edit-preview-btn" onclick="toggleEditPreview()" class="hidden px-4 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition text-sm font-semibold">
+                <button type="button" id="toggle-edit-preview-btn" onclick="toggleEditPreview()" class="file-editor-action-button hidden px-4 py-1.5 bg-blue-600 text-white hover:bg-blue-700 transition text-sm font-semibold">
                     <i class="fa-solid fa-eye mr-1"></i> Preview
                 </button>
                 
-                <button type="button" onclick="saveEditedDocument()" class="px-4 py-1.5 bg-teal-600 text-white rounded hover:bg-teal-700 transition text-sm font-semibold">
+                <button type="button" onclick="saveEditedDocument()" class="file-editor-action-button px-4 py-1.5 bg-teal-600 text-white hover:bg-teal-700 transition text-sm font-semibold">
                     <i class="fa-solid fa-save mr-1"></i> <?php echo e(__('documents.save')); ?>
 
                 </button>
                 
-                <button type="button" onclick="toggleEditFullscreen()" class="text-gray-400 hover:text-white p-2 rounded hover:bg-[#3c3c3c] transition">
+                <button type="button" onclick="toggleEditFullscreen()" class="file-editor-icon-button text-gray-400 hover:text-white hover:bg-[#3c3c3c] transition" title="Fullscreen">
                     <i class="fa-solid fa-expand" id="edit-fullscreen-icon"></i>
                 </button>
                 
-                <button type="button" onclick="closeEditModal()" class="text-gray-400 hover:text-white p-2 rounded hover:bg-[#3c3c3c] transition">
+                <button type="button" onclick="closeEditModal()" class="file-editor-icon-button text-gray-400 hover:text-white hover:bg-[#3c3c3c] transition" title="<?php echo e(__('documents.cancel')); ?>">
                     <i class="fa-solid fa-times"></i>
                 </button>
             </div>
         </div>
 
         
-        <div class="flex-1 relative">
-            <div id="monaco-edit-editor" dir="ltr" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0;"></div>
+        <div class="file-editor-canvas">
+            <div id="monaco-edit-editor" dir="ltr"></div>
         </div>
 
         
-        <div id="edit-output-container" class="hidden border-t border-[#3c3c3c]" style="height: 200px;">
+        <div id="edit-output-container" class="file-editor-output hidden border-t border-[#3c3c3c]">
             <div class="flex items-center justify-between px-4 py-2 bg-[#252526] text-white text-sm">
                 <span class="font-semibold">Output</span>
                 <button type="button" onclick="clearEditOutput()" class="text-gray-400 hover:text-white text-xs">
@@ -1457,7 +1739,7 @@
         </div>
 
         
-        <div id="edit-preview-panel" class="hidden absolute top-12 right-4 bottom-4 w-1/2 bg-white rounded-lg shadow-2xl overflow-hidden z-20">
+        <div id="edit-preview-panel" class="file-editor-preview hidden">
             <div class="bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 flex items-center justify-between">
                 <span>Live Preview</span>
                 <div class="flex gap-2">
@@ -1558,12 +1840,6 @@
 <?php $__env->stopPush(); ?>
 
 <?php $__env->stopSection(); ?>
-
-
-
-
-
-
 
 
 

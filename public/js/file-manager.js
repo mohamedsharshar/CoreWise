@@ -1,4 +1,4 @@
-﻿// File Manager Page JavaScript with Monaco Editor
+// File Manager Page JavaScript with Monaco Editor
 // ========== GLOBAL VARIABLES ==========
 let selectedItem = { type: null, id: null };
 let currentEditDocId = null;
@@ -113,6 +113,20 @@ const extToLanguage = {
     txt: "plaintext",
     sh: "shell",
 };
+
+function normalizeFileBaseName(fileName, extension) {
+    const cleaned = (fileName || "")
+        .trim()
+        .replace(/[\\/:*?"<>|]/g, "-")
+        .replace(/\s+/g, " ");
+
+    const suffix = `.${extension}`.toLowerCase();
+    if (cleaned.toLowerCase().endsWith(suffix)) {
+        return cleaned.slice(0, -suffix.length).trim();
+    }
+
+    return cleaned;
+}
 
 function normalizeExecutableLanguage(language) {
     const normalized = (language || "").toLowerCase().trim();
@@ -336,6 +350,47 @@ function createMonacoEditor(containerId, options = {}) {
 
 // ========== MODAL FUNCTIONS ==========
 
+function closeDashboardSidebarIfMobile() {
+    if (window.innerWidth >= 1024) return;
+
+    const maybeClose = window.closeDashboardSidebar;
+    if (typeof maybeClose === "function") {
+        maybeClose();
+    }
+}
+
+function layoutEditorSoon(editor) {
+    if (!editor) return;
+
+    requestAnimationFrame(() => {
+        editor.layout();
+    });
+}
+
+function resetCreateFullscreenState() {
+    const modal = document.getElementById("create-file-modal");
+    const fullscreenIcon = document.getElementById("fullscreen-icon");
+
+    isFullscreen = false;
+    if (modal) modal.classList.remove("is-fullscreen");
+    if (fullscreenIcon) {
+        fullscreenIcon.classList.remove("fa-compress");
+        fullscreenIcon.classList.add("fa-expand");
+    }
+}
+
+function resetEditFullscreenState() {
+    const modal = document.getElementById("edit-modal");
+    const fullscreenIcon = document.getElementById("edit-fullscreen-icon");
+
+    isEditFullscreen = false;
+    if (modal) modal.classList.remove("is-fullscreen");
+    if (fullscreenIcon) {
+        fullscreenIcon.classList.remove("fa-compress");
+        fullscreenIcon.classList.add("fa-expand");
+    }
+}
+
 // Folder Modal
 function openCreateFolderModal() {
     document.getElementById("create-folder-modal").classList.remove("hidden");
@@ -348,8 +403,12 @@ function closeCreateFolderModal() {
 
 // Create File Modal with Monaco
 function openCreateFileModal() {
+    closeDashboardSidebarIfMobile();
+
     const modal = document.getElementById("create-file-modal");
+    resetCreateFullscreenState();
     modal.classList.remove("hidden");
+    document.body.classList.add("file-editor-open");
 
     // Update folder_id from URL
     const urlParams = new URLSearchParams(window.location.search);
@@ -357,73 +416,125 @@ function openCreateFileModal() {
     const folderIdInput = document.getElementById("create-file-folder-id");
     if (folderIdInput) {
         folderIdInput.value = folderId || "";
-        console.log("Create file modal opened - folder_id set to:", folderId);
     }
 
-    // Wait a bit for modal to be visible, then initialize Monaco
-    setTimeout(function () {
-        initMonaco(function () {
-            const container = document.getElementById("monaco-create-editor");
+    let monacoAttempts = 0;
+    const maxAttempts = 3;
 
-            if (!container) {
-                console.error("Monaco container not found!");
-                return;
-            }
+    function tryInitMonaco() {
+        monacoAttempts++;
 
-            // Dispose old editor if exists
-            if (createEditor) {
-                createEditor.dispose();
-                createEditor = null;
-            }
+        setTimeout(function () {
+            initMonaco(function () {
+                const container = document.getElementById("monaco-create-editor");
+                if (!container) return;
 
-            // Clear container
-            container.innerHTML = "";
+                if (createEditor) {
+                    createEditor.dispose();
+                    createEditor = null;
+                }
 
-            // Ensure container has dimensions
-            container.style.width = "100%";
-            container.style.height = "100%";
-            container.style.minHeight = "400px";
+                container.innerHTML = "";
+                container.style.width = "100%";
+                container.style.height = "100%";
+                container.style.minHeight = "0";
+                container.style.display = "block";
 
-            // Get selected language or default to plaintext
-            const langSelect = document.getElementById("language-select");
-            const initialLang = langSelect ? langSelect.value : "plaintext";
+                const langSelect = document.getElementById("language-select");
+                const initialLang = langSelect ? langSelect.value : "plaintext";
 
-            // Create new editor
-            createEditor = createMonacoEditor("monaco-create-editor", {
-                language: monacoLanguages[initialLang] || "plaintext",
-                theme: "vs-dark",
-                value: "",
+                try {
+                    createEditor = createMonacoEditor("monaco-create-editor", {
+                        language: monacoLanguages[initialLang] || "plaintext",
+                        theme: "vs-dark",
+                        value: "",
+                    });
+
+                    if (createEditor) {
+                        createEditor.addCommand(
+                            monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS,
+                            function () {
+                                const submitBtn = document.querySelector('button[form="create-file-form"]');
+                                if (submitBtn) submitBtn.click();
+                            },
+                        );
+
+                        setTimeout(() => {
+                            createEditor.layout();
+                            createEditor.focus();
+                            setDefaultContent("plaintext");
+                            if (langSelect) langSelect.value = "plaintext";
+                            // Hide fallback textarea if Monaco loaded successfully
+                            const fallback = document.getElementById("create-file-fallback-textarea");
+                            if (fallback) fallback.style.display = "none";
+                        }, 100);
+                    }
+                } catch (e) {
+                    console.error("Monaco failed:", e);
+                    showFallbackTextarea();
+                }
             });
 
-            if (createEditor) {
-                // Ctrl+S to save
-                createEditor.addCommand(
-                    monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS,
-                    function () {
-                        const submitBtn = document.querySelector(
-                            'button[form="create-file-form"]',
-                        );
-                        if (submitBtn) submitBtn.click();
-                    },
-                );
+            // If Monaco still not loaded after timeout, show fallback
+            setTimeout(() => {
+                if (!createEditor && monacoAttempts < maxAttempts) {
+                    tryInitMonaco();
+                } else if (!createEditor) {
+                    showFallbackTextarea();
+                }
+            }, 3000);
 
-                // Force layout after creation
-                setTimeout(() => {
-                    createEditor.layout();
-                    createEditor.focus();
-                    setDefaultContent("plaintext");
-                }, 100);
+        }, monacoAttempts === 1 ? 150 : 1000);
+    }
+
+    function showFallbackTextarea() {
+        const container = document.getElementById("monaco-create-editor");
+        if (container) container.style.display = "none";
+
+        let fallback = document.getElementById("create-file-fallback-textarea");
+        if (!fallback) {
+            fallback = document.createElement("textarea");
+            fallback.id = "create-file-fallback-textarea";
+            fallback.className = "file-editor-fallback";
+            fallback.placeholder = "اكتب محتوى الملف هنا...";
+
+            // البحث عن المكان المناسب لإدراج textarea
+            const editorWrapper = container ? container.parentElement : null;
+            if (editorWrapper) {
+                // ابحث عن آخر عنصر في الـ wrapper
+                const lastChild = editorWrapper.lastElementChild;
+                if (lastChild) {
+                    lastChild.after(fallback);
+                } else {
+                    editorWrapper.appendChild(fallback);
+                }
+            } else {
+                // إذا لم نجد wrapper، أضفه مباشرة بعد container
+                if (container && container.parentNode) {
+                    container.parentNode.insertBefore(fallback, container.nextSibling);
+                }
             }
+        }
 
-            // Reset language selector to plaintext
-            if (langSelect) langSelect.value = "plaintext";
-        });
-    }, 150);
+        fallback.className = "file-editor-fallback";
+        fallback.style.display = "block";
+        fallback.focus();
+    }
+
+    tryInitMonaco();
 }
 
 function closeCreateFileModal() {
-    document.getElementById("create-file-modal").classList.add("hidden");
-    document.getElementById("create-file-form").reset();
+    const modal = document.getElementById("create-file-modal");
+    const form = document.getElementById("create-file-form");
+    const container = document.getElementById("monaco-create-editor");
+    const fallback = document.getElementById("create-file-fallback-textarea");
+
+    if (modal) modal.classList.add("hidden");
+    if (form) form.reset();
+    if (container) container.style.display = "block";
+    if (fallback) fallback.style.display = "none";
+    document.body.classList.remove("file-editor-open");
 
     // Reset Monaco editor
     if (createEditor) {
@@ -441,11 +552,7 @@ function closeCreateFileModal() {
     if (runBtn) runBtn.classList.add("hidden");
     if (previewBtn) previewBtn.classList.add("hidden");
 
-    // Reset fullscreen
-    if (isFullscreen) {
-        toggleFullscreenModal();
-    }
-    isFullscreen = false;
+    resetCreateFullscreenState();
 }
 
 // Upload Modal
@@ -473,60 +580,134 @@ function closeUploadModal() {
 
 // Edit Modal with Monaco
 function openEditModal() {
+    closeDashboardSidebarIfMobile();
+
     const modal = document.getElementById("edit-modal");
+    resetEditFullscreenState();
     modal.classList.remove("hidden");
+    document.body.classList.add("file-editor-open");
 
-    setTimeout(function () {
-        initMonaco(function () {
-            const container = document.getElementById("monaco-edit-editor");
+    let monacoAttempts = 0;
+    const maxAttempts = 3;
 
-            // Dispose old editor if exists
-            if (editEditor) {
-                editEditor.dispose();
-                editEditor = null;
-            }
+    function tryInitMonaco() {
+        monacoAttempts++;
 
-            // Clear container
-            if (container) {
-                container.innerHTML = "";
-            }
-
-            // Create new editor
-            editEditor = createMonacoEditor("monaco-edit-editor", {
-                language: "plaintext",
-                theme: "vs-dark",
-                value: "",
-            });
-
-            if (editEditor) {
-                // Ctrl+S to save
-                editEditor.addCommand(
-                    monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS,
-                    function () {
-                        saveEditedDocument();
-                    },
-                );
-
-                // Add click listener to ensure focus
+        setTimeout(function () {
+            initMonaco(function () {
                 const container = document.getElementById("monaco-edit-editor");
-                if (container) {
-                    container.addEventListener("click", function () {
-                        if (editEditor) editEditor.focus();
-                    });
+
+                // Dispose old editor if exists
+                if (editEditor) {
+                    editEditor.dispose();
+                    editEditor = null;
                 }
 
-                // Force layout and focus
-                setTimeout(() => {
-                    editEditor.layout();
-                    editEditor.focus();
-                }, 100);
+                // Clear container
+                if (container) {
+                    container.innerHTML = "";
+                }
+
+                container.style.width = "100%";
+                container.style.height = "100%";
+                container.style.minHeight = "0";
+                container.style.display = "block";
+
+                // Create new editor
+                try {
+                    editEditor = createMonacoEditor("monaco-edit-editor", {
+                        language: "plaintext",
+                        theme: "vs-dark",
+                        value: "",
+                    });
+
+                    if (editEditor) {
+                        // Ctrl+S to save
+                        editEditor.addCommand(
+                            monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS,
+                            function () {
+                                saveEditedDocument();
+                            },
+                        );
+
+                        // Add click listener to ensure focus
+                        if (container) {
+                            container.addEventListener("click", function () {
+                                if (editEditor) editEditor.focus();
+                            });
+                        }
+
+                        // Force layout and focus
+                        setTimeout(() => {
+                            editEditor.layout();
+                            editEditor.focus();
+                            // Hide fallback textarea if Monaco loaded successfully
+                            const fallback = document.getElementById("edit-file-fallback-textarea");
+                            if (fallback) fallback.style.display = "none";
+                        }, 100);
+                    }
+                } catch (e) {
+                    console.error("Monaco failed:", e);
+                    showEditFallbackTextarea();
+                }
+            });
+
+            // If Monaco still not loaded after timeout, show fallback
+            setTimeout(() => {
+                if (!editEditor && monacoAttempts < maxAttempts) {
+                    tryInitMonaco();
+                } else if (!editEditor) {
+                    showEditFallbackTextarea();
+                }
+            }, 3000);
+
+        }, monacoAttempts === 1 ? 150 : 1000);
+    }
+
+    function showEditFallbackTextarea() {
+        const container = document.getElementById("monaco-edit-editor");
+        if (container) container.style.display = "none";
+
+        let fallback = document.getElementById("edit-file-fallback-textarea");
+        if (!fallback) {
+            fallback = document.createElement("textarea");
+            fallback.id = "edit-file-fallback-textarea";
+            fallback.className = "file-editor-fallback";
+            fallback.placeholder = "محتوى الملف...";
+
+            // البحث عن المكان المناسب لإدراج textarea
+            const editorWrapper = container ? container.parentElement : null;
+            if (editorWrapper) {
+                const lastChild = editorWrapper.lastElementChild;
+                if (lastChild) {
+                    lastChild.after(fallback);
+                } else {
+                    editorWrapper.appendChild(fallback);
+                }
+            } else {
+                if (container && container.parentNode) {
+                    container.parentNode.insertBefore(fallback, container.nextSibling);
+                }
             }
-        });
-    }, 100);
+        }
+
+        fallback.className = "file-editor-fallback";
+        fallback.style.display = "block";
+        fallback.focus();
+    }
+
+    tryInitMonaco();
 }
 
 function closeEditModal() {
-    document.getElementById("edit-modal").classList.add("hidden");
+    const modal = document.getElementById("edit-modal");
+    const container = document.getElementById("monaco-edit-editor");
+    const fallback = document.getElementById("edit-file-fallback-textarea");
+
+    if (modal) modal.classList.add("hidden");
+    if (container) container.style.display = "block";
+    if (fallback) fallback.style.display = "none";
+    document.body.classList.remove("file-editor-open");
 
     if (editEditor) {
         editEditor.setValue("");
@@ -543,11 +724,7 @@ function closeEditModal() {
     if (previewPanel) previewPanel.classList.add("hidden");
     if (outputContainer) outputContainer.classList.add("hidden");
 
-    // Reset fullscreen
-    if (isEditFullscreen) {
-        toggleEditFullscreen();
-    }
-    isEditFullscreen = false;
+    resetEditFullscreenState();
 }
 
 // Delete Confirmation Modal
@@ -1037,7 +1214,12 @@ function changeEditLanguage(language) {
 
 async function runCode() {
     const language = document.getElementById("language-select").value;
-    const code = createEditor ? createEditor.getValue() : "";
+
+    // Get code from Monaco editor or fallback textarea
+    const fallbackTextarea = document.getElementById("create-file-fallback-textarea");
+    const code = createEditor
+        ? createEditor.getValue()
+        : (fallbackTextarea ? fallbackTextarea.value : "");
 
     if (!code.trim()) {
         showOutput("No code to run!", "error");
@@ -1073,7 +1255,12 @@ async function runCode() {
 
 async function runEditCode() {
     const language = document.getElementById("edit-language-select").value;
-    const code = editEditor ? editEditor.getValue() : "";
+
+    // Get code from Monaco editor or fallback textarea
+    const fallbackTextarea = document.getElementById("edit-file-fallback-textarea");
+    const code = editEditor
+        ? editEditor.getValue()
+        : (fallbackTextarea ? fallbackTextarea.value : "");
 
     if (!code.trim()) {
         showEditOutput("No code to run!", "error");
@@ -1162,7 +1349,12 @@ function toggleHTMLPreview() {
 }
 
 function refreshHTMLPreview() {
-    const content = createEditor ? createEditor.getValue() : "";
+    // Get content from Monaco editor or fallback textarea
+    const fallbackTextarea = document.getElementById("create-file-fallback-textarea");
+    const content = createEditor
+        ? createEditor.getValue()
+        : (fallbackTextarea ? fallbackTextarea.value : "");
+
     const iframe = document.getElementById("html-preview-iframe");
     if (!iframe) return;
 
@@ -1191,7 +1383,11 @@ function toggleEditPreview() {
 }
 
 function refreshEditPreview() {
-    const content = editEditor ? editEditor.getValue() : "";
+    // Get content from Monaco editor or fallback textarea
+    const fallbackTextarea = document.getElementById("edit-file-fallback-textarea");
+    const content = editEditor
+        ? editEditor.getValue()
+        : (fallbackTextarea ? fallbackTextarea.value : "");
 
     if (currentEditFileType === "html") {
         const iframe = document.getElementById("edit-preview-iframe");
@@ -1286,35 +1482,23 @@ function convertMarkdownToHTML(markdown) {
 
 function toggleFullscreenModal() {
     const modal = document.getElementById("create-file-modal");
-    const modalContent = document.getElementById("create-file-modal-content");
     const fullscreenIcon = document.getElementById("fullscreen-icon");
 
-    if (!modal || !modalContent || !fullscreenIcon) return;
+    if (!modal || !fullscreenIcon) return;
 
     isFullscreen = !isFullscreen;
+    modal.classList.toggle("is-fullscreen", isFullscreen);
+    fullscreenIcon.classList.toggle("fa-expand", !isFullscreen);
+    fullscreenIcon.classList.toggle("fa-compress", isFullscreen);
 
-    if (isFullscreen) {
-        // Fullscreen mode
-        modal.classList.remove("px-4", "py-4");
-        modalContent.classList.remove("inset-4", "rounded-xl");
-        modalContent.style.position = "fixed";
-        modalContent.style.inset = "0";
-        fullscreenIcon.classList.remove("fa-expand");
-        fullscreenIcon.classList.add("fa-compress");
-    } else {
-        // Normal mode
-        modal.classList.add("px-4", "py-4");
-        modalContent.classList.add("inset-4", "rounded-xl");
-        modalContent.style.position = "";
-        modalContent.style.inset = "";
-        fullscreenIcon.classList.remove("fa-compress");
-        fullscreenIcon.classList.add("fa-expand");
+    const editorContainer = document.getElementById("monaco-create-editor");
+    if (editorContainer) {
+        editorContainer.style.height = "100%";
     }
 
-    // Resize Monaco editor and refocus
     if (createEditor) {
         setTimeout(() => {
-            createEditor.layout();
+            layoutEditorSoon(createEditor);
             createEditor.focus();
         }, 100);
     }
@@ -1322,33 +1506,23 @@ function toggleFullscreenModal() {
 
 function toggleEditFullscreen() {
     const modal = document.getElementById("edit-modal");
-    const modalContent = document.getElementById("edit-modal-content");
     const fullscreenIcon = document.getElementById("edit-fullscreen-icon");
 
-    if (!modal || !modalContent || !fullscreenIcon) return;
+    if (!modal || !fullscreenIcon) return;
 
     isEditFullscreen = !isEditFullscreen;
+    modal.classList.toggle("is-fullscreen", isEditFullscreen);
+    fullscreenIcon.classList.toggle("fa-expand", !isEditFullscreen);
+    fullscreenIcon.classList.toggle("fa-compress", isEditFullscreen);
 
-    if (isEditFullscreen) {
-        // Fullscreen mode
-        modalContent.classList.remove("inset-4", "rounded-xl");
-        modalContent.style.position = "fixed";
-        modalContent.style.inset = "0";
-        fullscreenIcon.classList.remove("fa-expand");
-        fullscreenIcon.classList.add("fa-compress");
-    } else {
-        // Normal mode
-        modalContent.classList.add("inset-4", "rounded-xl");
-        modalContent.style.position = "";
-        modalContent.style.inset = "";
-        fullscreenIcon.classList.remove("fa-compress");
-        fullscreenIcon.classList.add("fa-expand");
+    const editEditorContainer = document.getElementById("monaco-edit-editor");
+    if (editEditorContainer) {
+        editEditorContainer.style.height = "100%";
     }
 
-    // Resize Monaco editor and refocus
     if (editEditor) {
         setTimeout(() => {
-            editEditor.layout();
+            layoutEditorSoon(editEditor);
             editEditor.focus();
         }, 100);
     }
@@ -1465,8 +1639,8 @@ async function loadItemDetails(type, id) {
                             .map(
                                 (user) => `
                             <div class="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-                                <img src="${user.avatar || "/images/default-avatar.png"}" 
-                                     alt="${user.name}" 
+                                <img src="${user.avatar || "/images/default-avatar.png"}"
+                                     alt="${user.name}"
                                      class="w-6 h-6 rounded-full border border-gray-200">
                                 <span class="text-xs text-gray-700">${user.name}</span>
                             </div>
@@ -1568,8 +1742,8 @@ async function loadItemDetails(type, id) {
                             .map(
                                 (user) => `
                             <div class="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-                                <img src="${user.avatar || "/images/default-avatar.png"}" 
-                                     alt="${user.name}" 
+                                <img src="${user.avatar || "/images/default-avatar.png"}"
+                                     alt="${user.name}"
                                      class="w-6 h-6 rounded-full border border-gray-200">
                                 <span class="text-xs text-gray-700">${user.name}</span>
                             </div>
@@ -2138,9 +2312,14 @@ function togglePreviewFullscreen() {
 }
 
 async function saveEditedDocument() {
-    if (!currentEditDocId || !editEditor) return;
+    if (!currentEditDocId) return;
 
-    const content = editEditor.getValue();
+    // Get content from Monaco editor or fallback textarea
+    const fallbackTextarea = document.getElementById("edit-file-fallback-textarea");
+    const content = editEditor
+        ? editEditor.getValue()
+        : (fallbackTextarea ? fallbackTextarea.value : "");
+
     const btn = document.querySelector(
         '#edit-modal button[onclick="saveEditedDocument()"]',
     );
@@ -3209,7 +3388,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    window.addEventListener("resize", hideContextMenu);
+    window.addEventListener("resize", () => {
+        hideContextMenu();
+        layoutEditorSoon(createEditor);
+        layoutEditorSoon(editEditor);
+    });
     window.addEventListener("scroll", hideContextMenu, true);
 
     // Create Folder Form
@@ -3322,7 +3505,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const langSelect = document.getElementById("language-select");
         const selectedType = langSelect ? langSelect.value : "plaintext";
-        const content = createEditor ? createEditor.getValue() : "";
+
+        // Get content from Monaco or fallback textarea
+        const fallbackTextarea = document.getElementById("create-file-fallback-textarea");
+        const content = createEditor
+            ? createEditor.getValue()
+            : (fallbackTextarea ? fallbackTextarea.value : "");
+
         const fileNameInput = document.getElementById("file-name-input");
         const fileNameValue = fileNameInput
             ? fileNameInput.value.trim()
@@ -3360,10 +3549,21 @@ document.addEventListener("DOMContentLoaded", function () {
         };
 
         const fileType = langToExt[selectedType] || "txt";
+        const normalizedName = normalizeFileBaseName(fileNameValue, fileType);
+
+        if (!normalizedName) {
+            showNotification(
+                "error",
+                window.translations?.enter_file_name ||
+                    "Please enter a file name",
+            );
+            if (fileNameInput) fileNameInput.focus();
+            return;
+        }
 
         const formData = new FormData();
         formData.append("_token", window.csrfToken);
-        formData.append("name", fileNameValue);
+        formData.append("name", normalizedName);
         formData.append("type", fileType);
         formData.append("content", content);
 
@@ -3854,4 +4054,3 @@ async function saveBulkAccess() {
         );
     }
 }
-

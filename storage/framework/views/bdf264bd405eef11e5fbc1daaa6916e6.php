@@ -132,7 +132,7 @@
             <!-- Attendance -->
             <div class="dash-card flex-1">
                 <h3 class="font-bold text-gray-700 mb-4"><?php echo e(__('dashboard.todays_movements')); ?></h3>
-                
+
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($todayAttendance): ?>
                 <div class="space-y-4">
                     <!-- Check In -->
@@ -149,7 +149,7 @@
                             </p>
                         </div>
                     </div>
-                    
+
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($todayAttendance->check_out_time): ?>
                     <!-- Check Out -->
                     <div class="bg-white border border-gray-100 rounded-xl p-4 flex items-center justify-between shadow-sm">
@@ -192,7 +192,7 @@
                         $colors = ['teal-600', 'green-400', 'purple-400', 'orange-400', 'blue-400', 'pink-400'];
                         $colorIndex = 0;
                     ?>
-                    
+
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = $todayTasks; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $task): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoop($loop->index); ?><?php endif; ?>
                     <div class="relative">
                         <div class="absolute top-1.5 <?php echo e(app()->getLocale() == 'ar' ? '-right-[21px]' : '-left-[21px]'); ?> w-3 h-3 bg-<?php echo e($colors[$colorIndex % count($colors)]); ?> rounded-full border-2 border-white ring-1 ring-gray-100"></div>
@@ -246,7 +246,7 @@
                     $daysInMonth = $endOfMonth->day;
                     $today = $now->day;
                 ?>
-                
+
                 <div class="flex justify-between items-center mb-4">
                     <button class="w-6 h-6 flex items-center justify-center text-gray-400 hover:bg-gray-100 rounded-full">
                         <i class="fa-solid fa-chevron-<?php echo e(app()->getLocale() == 'ar' ? 'right' : 'left'); ?> text-[10px]"></i>
@@ -271,7 +271,7 @@
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($i = 0; $i < $startDay; $i++): ?>
                         <span class="text-gray-300"></span>
                     <?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                    
+
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($day = 1; $day <= $daysInMonth; $day++): ?>
                         <span class="calendar-day <?php echo e($day == $today ? 'active' : ''); ?>"><?php echo e($day); ?></span>
                     <?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -289,7 +289,7 @@
                         </div>
                         <span class="font-bold text-teal-600 num-font"><?php echo e($tasks->count()); ?></span>
                     </div>
-                    
+
                     <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-bell text-blue-600"></i>
@@ -297,7 +297,7 @@
                         </div>
                         <span class="font-bold text-blue-600 num-font"><?php echo e($unreadNotifications); ?></span>
                     </div>
-                    
+
                     <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-comments text-green-600"></i>

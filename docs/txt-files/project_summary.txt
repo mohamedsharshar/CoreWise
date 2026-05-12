@@ -1,0 +1,328 @@
+================================================================
+ملخص المشروع - HR Genie
+================================================================
+
+الاسم: HR Genie
+النوع: نظام إدارة موارد بشرية متكامل (HRMS)
+إطار العمل: Laravel 12 / PHP 8.3+
+قاعدة البيانات: MySQL
+الواجهة الأمامية: Livewire 4 + Tailwind CSS 3
+الاتصال الفوري: Laravel Reverb (WebSocket)
+الذكاء الاصطناعي: N8n Automation
+اللغات المدعومة: العربية، الإنجليزية، الفرنسية
+
+----------------------------------------------------------------
+نظرة عامة
+----------------------------------------------------------------
+HR Genie هو نظام شامل لإدارة الموارد البشرية مصمم للشركات
+الصغيرة والمتوسطة. يوفر حلاً متكاملاً يغطي دورة حياة الموظف
+كاملة من التوظيف حتى الرواتب، مع دعم الذكاء الاصطناعي
+وتعدد اللغات وقوانين الضرائب لـ 7 دول عربية.
+
+----------------------------------------------------------------
+الأنظمة الرئيسية
+----------------------------------------------------------------
+
+1. نظام التوظيف الذكي (ATS)
+   - نشر الوظائف وصفحة تقديم عامة (/careers)
+   - تحليل السير الذاتية تلقائياً بالذكاء الاصطناعي عبر N8n
+   - تقييم وترتيب المتقدمين (AI Score + Ranking Score)
+   - إدارة مراحل التوظيف: جديد → مراجعة → قائمة مختصرة → مقابلة → قرار
+
+2. نظام الحضور والانصراف
+   - تسجيل الحضور مع تتبع GPS وعنوان IP
+   - حساب تلقائي للتأخير، المغادرة المبكرة، الوقت الإضافي، الغياب
+   - جداول عمل مرنة وورديات متعددة
+   - Geo-fencing لمواقع العمل
+   - إدارة طلبات الإجازات وأرصدتها
+
+3. نظام الرواتب
+   - قوالب رواتب قابلة للتخصيص (بدلات + خصومات)
+   - حساب تلقائي للضرائب والتأمينات الاجتماعية
+   - دعم قوانين ضريبية لـ 7 دول عربية
+   - معاملات مالية (مكافآت، جزاءات، سلف)
+   - كشوف رواتب تفصيلية قابلة للتحميل PDF وإرسالها بالبريد
+   - دورات رواتب شهرية: مسودة → معتمد → مدفوع
+
+4. إدارة المستندات
+   - هيكل هرمي (مجلدات ومجلدات فرعية)
+   - إصدارات المستندات مع سجل التغييرات
+   - تحكم دقيق في الصلاحيات (عرض / تعديل / حذف / مشاركة)
+   - استخراج النصوص (OCR) من الصور وملفات PDF
+   - سجل تدقيق كامل لكل عملية
+
+5. إدارة المهام
+   - تعيين المهام مع الأولوية والموعد النهائي
+   - مؤقت مدمج لتتبع الوقت الفعلي
+   - مهام فرعية وتعليقات ومرفقات
+   - طلبات تمديد الوقت مع موافقة المدير
+   - تقارير إنتاجية مقارنة بالوقت المقدر
+
+6. الاتصالات
+   - دردشة فورية بين الموظفين (Real-time WebSocket)
+   - نظام إشعارات متعدد القنوات (داخل النظام + بريد إلكتروني)
+   - تقويم الشركة مع دعوة الحضور والتذكيرات
+
+7. الذكاء الاصطناعي
+   - تحليل السير الذاتية بـ N8n + نماذج LLM
+   - RAG Chatbot للإجابة على أسئلة الموارد البشرية
+   - OCR لاستخراج البيانات من المستندات
+
+----------------------------------------------------------------
+التقنيات المستخدمة
+----------------------------------------------------------------
+
+Backend:
+  - Laravel 12 (PHP 8.3+)
+  - Spatie Laravel Permission (RBAC)
+  - Spatie Laravel Translatable (تعدد اللغات)
+  - Smalot PDF Parser (تحليل PDF)
+  - Laravel Reverb (WebSocket)
+  - Laravel Breeze (المصادقة)
+
+Frontend:
+  - Livewire 4.1 (واجهات تفاعلية)
+  - Tailwind CSS 3
+  - Alpine.js
+  - Vite 7 (أداة البناء)
+  - Laravel Echo + Pusher JS
+
+قاعدة البيانات:
+  - MySQL (48+ جدول)
+  - DECIMAL للأموال (دقة عالية)
+  - Transactions للمعاملات المالية
+  - Indexes للأداء
+
+الذكاء الاصطناعي:
+  - N8n (أتمتة تحليل السير الذاتية)
+  - RAG (Retrieval-Augmented Generation)
+  - Fine-tuning Llama 3.1 / DeepSeek / Qwen
+  - OCR لاستخراج النصوص
+
+الأمان:
+  - Bcrypt (تشفير كلمات المرور)
+  - CSRF Protection
+  - XSS Protection (SanitizeInput Middleware)
+  - SQL Injection Prevention (Eloquent ORM)
+  - Security Headers Middleware
+  - Rate Limiting
+  - عزل بيانات الشركات
+  - OTP للتحقق الثنائي
+
+----------------------------------------------------------------
+هيكل قاعدة البيانات (48+ جدول)
+----------------------------------------------------------------
+
+وحدة المستخدمين والمصادقة (7 جداول):
+  users, companies, otps, sessions,
+  password_reset_tokens, permissions, roles
+
+وحدة المستندات (8 جداول):
+  document_folders, documents, document_access,
+  document_logs, employee_documents,
+  employee_document_access, employee_document_logs, ocr_history
+
+وحدة الحضور (6 جداول):
+  attendances, leave_requests, leave_balances,
+  work_schedules, attendance_settings, work_locations
+
+وحدة المهام (6 جداول):
+  tasks, subtasks, task_comments,
+  task_attachments, task_time_logs, time_extension_requests
+
+وحدة الاتصالات (4 جداول):
+  chat_messages, notifications,
+  calendar_events, calendar_event_user
+
+وحدة الرواتب (16 جدول):
+  salary_templates, salary_allowances, salary_deductions,
+  country_tax_rules, employee_salaries, employee_allowances,
+  employee_deductions, payroll_runs, payslips,
+  financial_transactions, overtime_records,
+  payroll_calculations, payroll_adjustments,
+  payslip_approvals, payroll_run_employees, ...
+
+وحدة التوظيف ATS (4 جداول):
+  applicants, n8n_jobs, n8n_candidates,
+  n8n_applications, n8n_ats_evaluations
+
+----------------------------------------------------------------
+الأدوار والصلاحيات
+----------------------------------------------------------------
+  - Admin: مدير النظام (صلاحيات كاملة)
+  - HR: موارد بشرية (إدارة الموظفين والرواتب)
+  - Employee: موظف (بوابة ذاتية محدودة)
+
+----------------------------------------------------------------
+النشر
+----------------------------------------------------------------
+  - يدعم Railway (ملف railway.json + Procfile موجودان)
+  - يدعم VPS (Ubuntu + Nginx/Apache)
+  - يدعم الاستضافة المشتركة (PHP 8.3+)
+  - متغيرات البيئة في .env
+
+================================================================
+Project Summary - HR Genie (English)
+================================================================
+
+Name: HR Genie
+Type: Comprehensive Human Resource Management System (HRMS)
+Framework: Laravel 12 / PHP 8.3+
+Database: MySQL
+Frontend: Livewire 4 + Tailwind CSS 3
+Real-time: Laravel Reverb (WebSocket)
+AI/Automation: N8n
+Supported Languages: Arabic, English, French
+
+----------------------------------------------------------------
+Overview
+----------------------------------------------------------------
+HR Genie is a full-featured HRMS designed for small and medium
+enterprises. It covers the complete employee lifecycle from
+recruitment to payroll, with AI-powered features, multilingual
+support, and tax law compliance for 7 Arab countries.
+
+----------------------------------------------------------------
+Core Modules
+----------------------------------------------------------------
+
+1. Applicant Tracking System (ATS)
+   - Job posting with a public careers page (/careers)
+   - AI-powered resume analysis via N8n automation
+   - Candidate scoring and ranking (AI Score + Ranking Score)
+   - Hiring pipeline: New → Reviewing → Shortlisted → Interview → Decision
+
+2. Attendance Management
+   - Check-in/check-out with GPS tracking and IP logging
+   - Automatic calculation of late minutes, early leave,
+     overtime hours, and absences
+   - Flexible work schedules and shift support
+   - Geo-fencing for work locations
+   - Leave requests and balance management
+
+3. Payroll Processing
+   - Customizable salary templates (allowances + deductions)
+   - Automatic tax and social insurance calculation
+   - Tax law support for 7 Arab countries
+   - Financial transactions (bonuses, penalties, advances)
+   - Detailed payslips (PDF download + email delivery)
+   - Monthly payroll runs: Draft → Approved → Paid
+
+4. Document Management
+   - Hierarchical folder structure (nested folders)
+   - Document versioning with change history
+   - Granular access control (view / edit / delete / share)
+   - OCR text extraction from images and PDFs
+   - Full audit log for every operation
+
+5. Task Management
+   - Task assignment with priority and due date
+   - Built-in timer for actual time tracking
+   - Subtasks, comments, and file attachments
+   - Time extension requests with manager approval
+   - Productivity reports comparing estimated vs actual time
+
+6. Communications
+   - Real-time 1-on-1 chat (WebSocket)
+   - Multi-channel notification system (in-app + email)
+   - Company calendar with attendee invitations and reminders
+
+7. Artificial Intelligence
+   - Resume analysis with N8n + LLM models
+   - RAG Chatbot for HR-related Q&A
+   - OCR for automated data extraction from documents
+
+----------------------------------------------------------------
+Technology Stack
+----------------------------------------------------------------
+
+Backend:
+  - Laravel 12 (PHP 8.3+)
+  - Spatie Laravel Permission (RBAC)
+  - Spatie Laravel Translatable (multilingual)
+  - Smalot PDF Parser
+  - Laravel Reverb (WebSocket server)
+  - Laravel Breeze (authentication)
+
+Frontend:
+  - Livewire 4.1 (reactive UI without complex JS)
+  - Tailwind CSS 3
+  - Alpine.js
+  - Vite 7 (build tool)
+  - Laravel Echo + Pusher JS
+
+Database:
+  - MySQL (48+ tables)
+  - DECIMAL type for financial precision
+  - Transactions for financial integrity
+  - Indexes for query performance
+
+AI:
+  - N8n (resume analysis automation)
+  - RAG (Retrieval-Augmented Generation chatbot)
+  - Fine-tuned models: Llama 3.1, DeepSeek, Qwen
+  - OCR for text extraction
+
+Security:
+  - Bcrypt password hashing (12 rounds)
+  - CSRF Protection
+  - XSS Protection (SanitizeInput Middleware)
+  - SQL Injection Prevention (Eloquent ORM)
+  - Security Headers Middleware
+  - Rate Limiting
+  - Company-level data isolation
+  - OTP two-factor verification
+
+----------------------------------------------------------------
+Database Structure (48+ Tables)
+----------------------------------------------------------------
+
+Users & Auth (7 tables):
+  users, companies, otps, sessions,
+  password_reset_tokens, permissions, roles
+
+Documents (8 tables):
+  document_folders, documents, document_access,
+  document_logs, employee_documents,
+  employee_document_access, employee_document_logs, ocr_history
+
+Attendance (6 tables):
+  attendances, leave_requests, leave_balances,
+  work_schedules, attendance_settings, work_locations
+
+Tasks (6 tables):
+  tasks, subtasks, task_comments,
+  task_attachments, task_time_logs, time_extension_requests
+
+Communications (4 tables):
+  chat_messages, notifications,
+  calendar_events, calendar_event_user
+
+Payroll (16 tables):
+  salary_templates, salary_allowances, salary_deductions,
+  country_tax_rules, employee_salaries, employee_allowances,
+  employee_deductions, payroll_runs, payslips,
+  financial_transactions, overtime_records,
+  payroll_calculations, payroll_adjustments,
+  payslip_approvals, ...
+
+ATS (5 tables):
+  applicants, n8n_jobs, n8n_candidates,
+  n8n_applications, n8n_ats_evaluations
+
+----------------------------------------------------------------
+Roles & Permissions
+----------------------------------------------------------------
+  - Admin: Full system access
+  - HR: Manage employees, payroll, documents, attendance
+  - Employee: Self-service portal (limited access)
+
+----------------------------------------------------------------
+Deployment
+----------------------------------------------------------------
+  - Railway (railway.json + Procfile included)
+  - VPS (Ubuntu + Nginx/Apache)
+  - Shared Hosting (PHP 8.3+ required)
+  - Environment configuration via .env
+
+================================================================

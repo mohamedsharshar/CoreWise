@@ -141,17 +141,28 @@
             color: var(--color-text-main);
         }
 
+        /*
+           Ensure full-viewport fixed modals (e.g. Monaco editor) can overlay the sidebar.
+           Some global GPU-acceleration transforms can create a containing block/stacking context
+           and cause fixed overlays to render under the sidebar.
+        */
+        body.dashboard-layout {
+            -webkit-transform: none !important;
+            transform: none !important;
+            will-change: auto !important;
+        }
+
         /* Layout Fix - Prevent Sidebar Overlap */
         @media (min-width: 1024px) {
             body {
                 display: flex;
                 flex-direction: row;
             }
-            
+
             #dashboard-sidebar {
                 flex-shrink: 0;
             }
-            
+
             main {
                 flex: 1;
                 min-width: 0;
@@ -381,7 +392,7 @@ if (isset($__slots)) unset($__slots);
     <div id="dashboard-sidebar-overlay" class="fixed inset-0 z-30 hidden bg-slate-950/35 backdrop-blur-[2px] lg:hidden"></div>
 
     <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 min-w-0 flex flex-col h-screen overflow-y-auto px-3 py-4 sm:px-4 lg:px-6 lg:py-6 scroll-smooth relative z-10 w-full">
+    <main class="flex-1 min-w-0 flex flex-col h-screen overflow-y-auto px-3 py-4 sm:px-4 lg:px-6 lg:py-6 scroll-smooth relative w-full">
 
         <!-- HEADER -->
         <header class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 lg:gap-6 mb-6 lg:mb-8">
