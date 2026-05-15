@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'إدارة التقارير')
-@section('page_title', 'إدارة التقارير')
+@section('title', __('admin.reports_title'))
+@section('page_title', __('admin.reports_page_title'))
 
 @push('styles')
 <style>
@@ -134,30 +134,30 @@
     <section class="admin-reports-card">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="admin-reports-title">تقارير الحضور الشهرية</h2>
-                <p class="admin-reports-subtitle">اختار نطاق التقرير وحدد الشهر علشان تنزله أو تطبعه.</p>
+                <h2 class="admin-reports-title">{{ __('admin.monthly_attendance_reports') }}</h2>
+                <p class="admin-reports-subtitle">{{ __('admin.reports_description') }}</p>
             </div>
         </div>
 
         <form method="GET" action="{{ route('admin.reports.index') }}" class="admin-reports-form mt-5">
             <label>
-                الشهر
+                {{ __('admin.month') }}
                 <input type="month" name="month" value="{{ $month }}">
             </label>
 
             <label>
-                نطاق التقرير
+                {{ __('admin.report_scope') }}
                 <select name="scope" id="report-scope">
-                    <option value="employees" {{ $scope === 'employees' ? 'selected' : '' }}>كل الموظفين</option>
-                    <option value="hr" {{ $scope === 'hr' ? 'selected' : '' }}>كل HR</option>
-                    <option value="user" {{ $scope === 'user' ? 'selected' : '' }}>موظف/HR محدد</option>
+                    <option value="employees" {{ $scope === 'employees' ? 'selected' : '' }}>{{ __('admin.all_employees') }}</option>
+                    <option value="hr" {{ $scope === 'hr' ? 'selected' : '' }}>{{ __('admin.all_hr') }}</option>
+                    <option value="user" {{ $scope === 'user' ? 'selected' : '' }}>{{ __('admin.specific_employee') }}</option>
                 </select>
             </label>
 
             <label id="report-user-field">
-                اختيار موظف
+                {{ __('admin.select_employee') }}
                 <select name="user_id">
-                    <option value="">اختر موظف</option>
+                    <option value="">{{ __('admin.choose_employee') }}</option>
                     @foreach($users as $user)
                         <option value="{{ $user->id }}" {{ (string) $userId === (string) $user->id ? 'selected' : '' }}>
                             {{ $user->name }}{{ $user->job_title ? ' - ' . $user->job_title : '' }}
@@ -166,31 +166,31 @@
                 </select>
             </label>
 
-            <button type="submit">تحديث التقرير</button>
+            <button type="submit">{{ __('admin.update_report') }}</button>
         </form>
 
         <div class="admin-reports-actions mt-5">
             <a href="{{ route('admin.reports.attendance.export', array_merge($exportParams, ['format' => 'csv'])) }}" class="admin-reports-btn admin-reports-btn--csv">
                 <i class="fa-solid fa-file-csv"></i>
-                تحميل CSV
+                {{ __('admin.download_csv') }}
             </a>
             <a href="{{ route('admin.reports.attendance.export', array_merge($exportParams, ['format' => 'pdf'])) }}" class="admin-reports-btn admin-reports-btn--pdf">
                 <i class="fa-solid fa-file-pdf"></i>
-                تحميل PDF
+                {{ __('admin.download_pdf') }}
             </a>
             <a href="{{ route('admin.reports.attendance.print', $exportParams) }}" target="_blank" class="admin-reports-btn admin-reports-btn--print">
                 <i class="fa-solid fa-print"></i>
-                طباعة
+                {{ __('admin.print') }}
             </a>
         </div>
     </section>
 
     <section class="admin-reports-card">
-        <h3 class="admin-reports-title">ملاحظات سريعة</h3>
+        <h3 class="admin-reports-title">{{ __('admin.quick_notes') }}</h3>
         <div class="admin-reports-note mt-3">
-            <p>تقرير الموظفين بيستبعد حسابات الإدارة تلقائيا.</p>
-            <p>تقرير HR بيعرض كل حسابات الـ HR المسجلة في الشركة.</p>
-            <p>للطباعة، التقرير هيتفتح في تبويب جديد وتقدر تطبعه مباشرة.</p>
+            <p>{{ __('admin.note_employees_exclude_admin') }}</p>
+            <p>{{ __('admin.note_hr_shows_all') }}</p>
+            <p>{{ __('admin.note_print_opens_new_tab') }}</p>
         </div>
     </section>
 </div>

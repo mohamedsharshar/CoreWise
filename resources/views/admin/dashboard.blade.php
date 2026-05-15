@@ -233,9 +233,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
         <div class="stat-card">
             <div class="flex items-center justify-between gap-2">
                 <div>
-                    <p class="text-[11px] text-gray-500 font-bold mb-1">إجمالي الموظفين</p>
+                    <p class="text-[11px] text-gray-500 font-bold mb-1">{{ __('admin.total_employees') }}</p>
                     <p class="number text-gray-800 num-font">{{ $totalEmployees }}</p>
-                    <p class="text-[10px] text-gray-400 mt-1">داخل الشركة</p>
+                    <p class="text-[10px] text-gray-400 mt-1">{{ __('admin.inside_company') }}</p>
                 </div>
                 <div class="icon-box bg-gradient-to-br from-purple-500 to-purple-600 text-white">
                     <i class="fa-solid fa-users"></i>
@@ -246,9 +246,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
         <div class="stat-card">
             <div class="flex items-center justify-between gap-2">
                 <div>
-                    <p class="text-[11px] text-gray-500 font-bold mb-1">حاضر اليوم</p>
+                    <p class="text-[11px] text-gray-500 font-bold mb-1">{{ __('admin.present_today') }}</p>
                     <p class="number text-teal-600 num-font">{{ $presentToday }}</p>
-                    <p class="text-[10px] text-gray-400 mt-1">{{ $attendanceRate }}% نسبة الحضور</p>
+                    <p class="text-[10px] text-gray-400 mt-1">{{ $attendanceRate }}% {{ __('admin.attendance_rate') }}</p>
                 </div>
                 <div class="icon-box bg-gradient-to-br from-teal-500 to-teal-600 text-white">
                     <i class="fa-solid fa-clipboard-check"></i>
@@ -259,9 +259,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
         <div class="stat-card">
             <div class="flex items-center justify-between gap-2">
                 <div>
-                    <p class="text-[11px] text-gray-500 font-bold mb-1">الرواتب هذا الشهر</p>
+                    <p class="text-[11px] text-gray-500 font-bold mb-1">{{ __('admin.payroll_this_month') }}</p>
                     <p class="number text-emerald-600 num-font">{{ number_format($currentMonthPayroll, 0) }}</p>
-                    <p class="text-[10px] text-gray-400 mt-1">جنيه مصري</p>
+                    <p class="text-[10px] text-gray-400 mt-1">{{ __('admin.egyptian_pound') }}</p>
                 </div>
                 <div class="icon-box bg-gradient-to-br from-emerald-500 to-emerald-600 text-white">
                     <i class="fa-solid fa-money-bill-wave"></i>
@@ -272,9 +272,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
         <div class="stat-card">
             <div class="flex items-center justify-between gap-2">
                 <div>
-                    <p class="text-[11px] text-gray-500 font-bold mb-1">طلبات معلقة</p>
+                    <p class="text-[11px] text-gray-500 font-bold mb-1">{{ __('admin.pending_requests') }}</p>
                     <p class="number text-orange-500 num-font">{{ $pendingTotal }}</p>
-                    <p class="text-[10px] text-gray-400 mt-1">بانتظار المراجعة</p>
+                    <p class="text-[10px] text-gray-400 mt-1">{{ __('admin.awaiting_review') }}</p>
                 </div>
                 <div class="icon-box bg-gradient-to-br from-orange-400 to-orange-500 text-white">
                     <i class="fa-solid fa-hourglass-half"></i>
@@ -297,10 +297,10 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                 <div class="card-header">
                     <h3>
                         <span class="dot bg-gradient-to-b from-purple-500 to-violet-500"></span>
-                        اختصارات المدير
+                        {{ __('admin.manager_shortcuts') }}
                     </h3>
                     <span class="text-[11px] font-bold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full">
-                        {{ $totalEmployees }} موظف
+                        {{ $totalEmployees }} {{ __('admin.employee_count') }}
                     </span>
                 </div>
 
@@ -312,9 +312,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                                 <i class="fa-solid fa-clipboard-user"></i>
                             </div>
                             <div class="qa-info flex-1 min-w-0">
-                                <h4>إدارة الحضور</h4>
+                                <h4>{{ __('admin.attendance_management') }}</h4>
                                 <p class="qa-num text-teal-600 num-font">{{ $presentToday }}</p>
-                                <p class="qa-sub">حاضر اليوم</p>
+                                <p class="qa-sub">{{ __('admin.present_today') }}</p>
                             </div>
                             <i class="fa-solid fa-arrow-left arrow"></i>
                         </a>
@@ -324,9 +324,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                                 <i class="fa-solid fa-money-check-dollar"></i>
                             </div>
                             <div class="qa-info flex-1 min-w-0">
-                                <h4>إدارة الرواتب</h4>
+                                <h4>{{ __('admin.payroll_management') }}</h4>
                                 <p class="qa-num text-emerald-600 num-font">{{ $totalPayrollRuns }}</p>
-                                <p class="qa-sub">دورة رواتب</p>
+                                <p class="qa-sub">{{ __('admin.payroll_cycle') }}</p>
                             </div>
                             <i class="fa-solid fa-arrow-left arrow"></i>
                         </a>
@@ -336,9 +336,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                                 <i class="fa-solid fa-wallet"></i>
                             </div>
                             <div class="qa-info flex-1 min-w-0">
-                                <h4>رواتب الموظفين</h4>
+                                <h4>{{ __('admin.employee_salaries') }}</h4>
                                 <p class="qa-num text-blue-600 num-font">{{ $totalEmployees }}</p>
-                                <p class="qa-sub">موظف</p>
+                                <p class="qa-sub">{{ __('admin.employee_count') }}</p>
                             </div>
                             <i class="fa-solid fa-arrow-left arrow"></i>
                         </a>
@@ -348,8 +348,8 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                                 <i class="fa-solid fa-clock"></i>
                             </div>
                             <div class="qa-info flex-1 min-w-0">
-                                <h4>ساعات إضافية</h4>
-                                <p class="qa-sub" style="margin-top: 4px;">إدارة الساعات الإضافية</p>
+                                <h4>{{ __('admin.overtime_hours') }}</h4>
+                                <p class="qa-sub" style="margin-top: 4px;">{{ __('admin.overtime_management') }}</p>
                             </div>
                             <i class="fa-solid fa-arrow-left arrow"></i>
                         </a>
@@ -359,9 +359,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                                 <i class="fa-solid fa-calculator"></i>
                             </div>
                             <div class="qa-info flex-1 min-w-0">
-                                <h4>حساب الرواتب</h4>
+                                <h4>{{ __('admin.calculate_payroll') }}</h4>
                                 <p class="qa-num text-purple-600 num-font">{{ $pendingPayrollRuns }}</p>
-                                <p class="qa-sub">معلق</p>
+                                <p class="qa-sub">{{ __('admin.pending') }}</p>
                             </div>
                             <i class="fa-solid fa-arrow-left arrow"></i>
                         </a>
@@ -371,9 +371,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                                 <i class="fa-solid fa-file-invoice-dollar"></i>
                             </div>
                             <div class="qa-info flex-1 min-w-0">
-                                <h4>دورات الرواتب</h4>
+                                <h4>{{ __('admin.payroll_runs') }}</h4>
                                 <p class="qa-num text-pink-600 num-font">{{ $totalPayrollRuns }}</p>
-                                <p class="qa-sub">دورة</p>
+                                <p class="qa-sub">{{ __('admin.cycle') }}</p>
                             </div>
                             <i class="fa-solid fa-arrow-left arrow"></i>
                         </a>
@@ -387,9 +387,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                 <div class="card-header">
                     <h3>
                         <span class="dot bg-gradient-to-b from-purple-500 to-violet-500"></span>
-                        النشاطات الأخيرة
+                        {{ __('admin.recent_activities') }}
                     </h3>
-                    <span class="text-[11px] font-bold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full">آخر 7 أيام</span>
+                    <span class="text-[11px] font-bold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full">{{ __('admin.last_7_days') }}</span>
                 </div>
 
                 <div class="card-body">
@@ -397,9 +397,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                     <div class="compact-scroll nice-scroll">
                         @php
                         $actConfig = [
-                        'attendance' => ['color' => 'text-emerald-600', 'bg' => 'bg-emerald-50', 'icon' => 'fa-clock',        'label' => 'حضور'],
-                        'leave'      => ['color' => 'text-orange-600',  'bg' => 'bg-orange-50',  'icon' => 'fa-calendar-xmark','label' => 'إجازة'],
-                        'document'   => ['color' => 'text-blue-600',    'bg' => 'bg-blue-50',    'icon' => 'fa-file-alt',      'label' => 'مستند'],
+                        'attendance' => ['color' => 'text-emerald-600', 'bg' => 'bg-emerald-50', 'icon' => 'fa-clock',        'label' => __('admin.attendance')],
+                        'leave'      => ['color' => 'text-orange-600',  'bg' => 'bg-orange-50',  'icon' => 'fa-calendar-xmark','label' => __('admin.leave')],
+                        'document'   => ['color' => 'text-blue-600',    'bg' => 'bg-blue-50',    'icon' => 'fa-file-alt',      'label' => __('admin.document')],
                         ];
                         @endphp
 
@@ -426,8 +426,8 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                         <div class="w-14 h-14 rounded-xl bg-gray-50 flex items-center justify-center mb-3">
                             <i class="fa-solid fa-clock-rotate-left text-2xl text-gray-200"></i>
                         </div>
-                        <p class="font-bold text-gray-600 text-sm mb-1">لا توجد نشاطات حديثة</p>
-                        <p class="text-xs text-gray-400">ستظهر هنا عند إضافة أي نشاط جديد</p>
+                        <p class="font-bold text-gray-600 text-sm mb-1">{{ __('admin.no_recent_activities') }}</p>
+                        <p class="text-xs text-gray-400">{{ __('admin.no_recent_activities_desc') }}</p>
                     </div>
                     @endif
                 </div>
@@ -443,7 +443,7 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                 <div class="card-header">
                     <h3>
                         <span class="dot bg-gradient-to-b from-red-400 to-orange-500"></span>
-                        تحتاج مراجعة
+                        {{ __('admin.needs_review') }}
                     </h3>
                     <span class="text-sm font-extrabold num-font {{ $pendingTotal > 0 ? 'text-red-500' : 'text-emerald-500' }}">
                         {{ $pendingTotal }}
@@ -456,7 +456,7 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                             <div class="ss-icon bg-orange-100 text-orange-600">
                                 <i class="fa-solid fa-calendar-xmark"></i>
                             </div>
-                            <span class="text-xs text-gray-600">طلبات الإجازة المعلقة</span>
+                            <span class="text-xs text-gray-600">{{ __('admin.pending_leave_requests') }}</span>
                         </div>
                         <span class="font-extrabold text-orange-600 num-font text-sm">{{ $pendingLeaveRequests }}</span>
                     </div>
@@ -466,7 +466,7 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                             <div class="ss-icon bg-blue-100 text-blue-600">
                                 <i class="fa-solid fa-file-circle-exclamation"></i>
                             </div>
-                            <span class="text-xs text-gray-600">مستندات معلقة</span>
+                            <span class="text-xs text-gray-600">{{ __('admin.pending_documents') }}</span>
                         </div>
                         <span class="font-extrabold text-blue-600 num-font text-sm">{{ $pendingDocuments }}</span>
                     </div>
@@ -476,7 +476,7 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                             <div class="ss-icon bg-red-100 text-red-600">
                                 <i class="fa-solid fa-file-invoice"></i>
                             </div>
-                            <span class="text-xs text-gray-600">معاملات مالية معلقة</span>
+                            <span class="text-xs text-gray-600">{{ __('admin.pending_transactions') }}</span>
                         </div>
                         <span class="font-extrabold text-red-600 num-font text-sm">{{ $pendingTransactions }}</span>
                     </div>
@@ -488,7 +488,7 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                 <div class="card-header">
                     <h3>
                         <span class="dot bg-gradient-to-b from-emerald-500 to-cyan-500"></span>
-                        ملخص سريع
+                        {{ __('admin.quick_summary') }}
                     </h3>
                 </div>
 
@@ -498,7 +498,7 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                             <div class="ss-icon bg-emerald-100 text-emerald-600">
                                 <i class="fa-solid fa-money-bill-wave"></i>
                             </div>
-                            <span class="text-xs text-gray-600">دورات الرواتب</span>
+                            <span class="text-xs text-gray-600">{{ __('admin.payroll_runs') }}</span>
                         </div>
                         <span class="font-extrabold text-emerald-600 num-font text-sm">{{ $totalPayrollRuns }}</span>
                     </div>
@@ -508,7 +508,7 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                             <div class="ss-icon bg-purple-100 text-purple-600">
                                 <i class="fa-solid fa-chart-line"></i>
                             </div>
-                            <span class="text-xs text-gray-600">نسبة الحضور</span>
+                            <span class="text-xs text-gray-600">{{ __('admin.attendance_rate_label') }}</span>
                         </div>
                         <span class="font-extrabold text-purple-600 num-font text-sm">{{ $attendanceRate }}%</span>
                     </div>
@@ -518,7 +518,7 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                             <div class="ss-icon bg-cyan-100 text-cyan-600">
                                 <i class="fa-solid fa-exchange-alt"></i>
                             </div>
-                            <span class="text-xs text-gray-600">إجمالي المعاملات المالية</span>
+                            <span class="text-xs text-gray-600">{{ __('admin.total_transactions') }}</span>
                         </div>
                         <span class="font-extrabold text-cyan-600 num-font text-sm">{{ $totalTransactions }}</span>
                     </div>

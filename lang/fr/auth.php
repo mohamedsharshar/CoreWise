@@ -65,6 +65,15 @@ return [
     'confirm_password_text' => 'Ceci est une zone sécurisée de l\'application. Veuillez confirmer votre mot de passe avant de continuer.',
     'confirm' => 'Confirmer',
 
+    // HR Login Page
+    'hr_login_title' => 'Connexion Administration - HR Genie',
+    'hr_access_only' => 'ACCÈS RH ET ADMIN UNIQUEMENT',
+    'authorized_personnel_only' => 'Personnel autorisé uniquement',
+    'hr_admin_portal' => 'Portail RH et Admin',
+    'admin_login' => 'Connexion Administration',
+    'security_warning' => 'Avertissement de sécurité',
+    'security_warning_text' => 'Toutes les tentatives de connexion sont enregistrées et surveillées. Tout accès non autorisé constitue une violation de sécurité.',
+
     // Footer
     'terms' => 'Conditions',
     'privacy' => 'Confidentialité',

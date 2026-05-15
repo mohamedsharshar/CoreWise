@@ -27,6 +27,11 @@ return [
     'devops' => 'DevOps',
     'documentation' => 'Documentation',
     'category' => 'Category',
+    'security' => 'Security',
+    'database' => 'Database',
+    'api' => 'API',
+    'deployment' => 'Deployment',
+    'other' => 'Other',
 
     'task_details' => 'Task Details',
     'description' => 'Description',

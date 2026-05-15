@@ -23,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Set the correct lang path for Laravel 11
+        $this->app->useLangPath(base_path('lang'));
+        
         // Exclude locale cookie from encryption so it can be read easily
         EncryptCookies::except(['locale']);
 

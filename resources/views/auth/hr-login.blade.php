@@ -3,142 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HR & Admin Login - HR Genie</title>
+    <title>{{ __('auth.hr_login_title') }}</title>
     
-    {{-- Favicon --}}
     <link rel="icon" type="image/png" href="{{ asset('images/logo2.png') }}">
     <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo2.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Google Fonts - Almarai -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
-
-    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        body {
-            font-family: 'Almarai', sans-serif;
-        }
-        .custom-bg {
-            background: #defbfd;
-            min-height: 100vh;
-        }
-
-        .security-badge {
-            background: linear-gradient(135deg, #00838f 0%, #006064 100%);
-            box-shadow: 0 4px 15px rgba(0, 131, 143, 0.3);
-        }
-
-        .hr-card {
-            background: white;
-            border: 2px solid #0d7e8c;
-        }
-
-        .input-field {
-            background: white;
-            border: 1px solid #cbd5e1;
-            color: #1f2937;
-        }
-
-        .input-field:focus {
-            border-color: #0d7e8c;
-            box-shadow: 0 0 0 3px rgba(13, 126, 140, 0.1);
-        }
-
-        .btn-hr {
-            background: linear-gradient(135deg, #0d7e8c 0%, #0a6270 100%);
-            box-shadow: 0 4px 15px rgba(13, 126, 140, 0.3);
-        }
-
-        .btn-hr:hover {
-            background: linear-gradient(135deg, #0a6270 0%, #006064 100%);
-            box-shadow: 0 6px 20px rgba(13, 126, 140, 0.4);
-        }
-
-        .warning-text {
-            color: #00838f;
-        }
-
-        .icon-glow {
-            filter: drop-shadow(0 0 8px rgba(0, 131, 143, 0.4));
-        }
-
-        /* Disable right-click */
-        body {
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
+        body { font-family: 'Almarai', sans-serif; }
+        .custom-bg { background: #defbfd; min-height: 100vh; }
+        .security-badge { background: linear-gradient(135deg, #00838f 0%, #006064 100%); box-shadow: 0 4px 15px rgba(0, 131, 143, 0.3); }
+        .hr-card { background: white; border: 2px solid #0d7e8c; }
+        .input-field { background: white; border: 1px solid #cbd5e1; color: #1f2937; }
+        .input-field:focus { border-color: #0d7e8c; box-shadow: 0 0 0 3px rgba(13, 126, 140, 0.1); }
+        .btn-hr { background: linear-gradient(135deg, #0d7e8c 0%, #0a6270 100%); box-shadow: 0 4px 15px rgba(13, 126, 140, 0.3); }
+        .btn-hr:hover { background: linear-gradient(135deg, #0a6270 0%, #006064 100%); box-shadow: 0 6px 20px rgba(13, 126, 140, 0.4); }
+        .warning-text { color: #00838f; }
+        .icon-glow { filter: drop-shadow(0 0 8px rgba(0, 131, 143, 0.4)); }
+        body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
     </style>
 
     <script>
-        // Disable F12, Ctrl+Shift+I, Ctrl+U
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'F12' || 
-                (e.ctrlKey && e.shiftKey && e.key === 'I') ||
-                (e.ctrlKey && e.key === 'u')) {
-                e.preventDefault();
-                return false;
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I') || (e.ctrlKey && e.key === 'u')) {
+                e.preventDefault(); return false;
             }
         });
-
-        // Disable right-click
-        document.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
-            return false;
-        });
+        document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; });
     </script>
 </head>
 <body class="custom-bg flex items-center justify-center p-4 relative overflow-x-hidden">
 
-    <!-- Main Card Container -->
     <div class="w-full max-w-[550px] my-8">
 
-        <!-- Security Badge -->
         <div class="security-badge text-white text-center py-3 px-6 rounded-t-[30px] mb-0">
             <div class="flex items-center justify-center gap-2">
                 <i class="fa-solid fa-shield-halved text-2xl icon-glow"></i>
                 <div>
-                    <p class="font-bold text-lg">HR & ADMIN ACCESS ONLY</p>
-                    <p class="text-xs opacity-90">Authorized Personnel Only</p>
+                    <p class="font-bold text-lg">{{ __('auth.hr_access_only') }}</p>
+                    <p class="text-xs opacity-90">{{ __('auth.authorized_personnel_only') }}</p>
                 </div>
             </div>
         </div>
 
-        <!-- Main Card -->
         <div class="hr-card rounded-b-[30px] shadow-2xl p-8">
 
-            <!-- Logo Section -->
             <div class="flex justify-center mb-6">
                 <div class="text-center">
                     <img src="{{ asset('images/logo2.png') }}" alt="HR Genie" class="h-16 w-16 rounded-full object-contain mx-auto">
                 </div>
             </div>
 
-            <!-- Title -->
             <div class="text-center mb-6">
-                <h1 class="text-2xl font-bold text-[#006064] mb-1">تسجيل دخول الإدارة</h1>
-                <p class="text-sm text-[#00838f] font-medium">HR & Admin Portal</p>
+                <h1 class="text-2xl font-bold text-[#006064] mb-1">{{ __('auth.admin_login') }}</h1>
+                <p class="text-sm text-[#00838f] font-medium">{{ __('auth.hr_admin_portal') }}</p>
             </div>
 
-            <!-- Warning Message -->
             <div class="bg-[#e0f2f1] border border-[#00838f] rounded-lg p-3 mb-6">
                 <div class="flex items-start gap-2">
                     <i class="fa-solid fa-triangle-exclamation text-[#00838f] mt-1"></i>
                     <div class="text-xs text-[#006064]">
-                        <p class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation ml-1"></i> تحذير أمني</p>
-                        <p>جميع محاولات الدخول يتم تسجيلها ومراقبتها. الوصول غير المصرح به يعتبر انتهاكاً أمنياً.</p>
+                        <p class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation ml-1"></i> {{ __('auth.security_warning') }}</p>
+                        <p>{{ __('auth.security_warning_text') }}</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Session Status -->
             @if (session('status'))
                 <div class="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg text-sm">
                     {{ session('status') }}
@@ -151,7 +88,6 @@
                 </div>
             @endif
 
-            <!-- Error Messages -->
             @if ($errors->any())
                 <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
                     @foreach ($errors->all() as $error)
@@ -160,53 +96,39 @@
                 </div>
             @endif
 
-            <!-- Login Form -->
             <form method="POST" action="{{ route('hr.login.submit') }}">
                 @csrf
 
-                <!-- Email -->
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-semibold text-[#00695c] mb-1">
                         <i class="fa-regular fa-envelope {{ app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1' }}"></i>
-                        البريد الإلكتروني
+                        {{ __('auth.email') }}
                     </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3' }} flex items-center pointer-events-none">
                             <i class="fa-regular fa-envelope text-[#00838f]"></i>
                         </div>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value="{{ old('email') }}"
+                        <input type="email" id="email" name="email" value="{{ old('email') }}"
                             class="input-field block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-3' : 'pl-10 pr-3' }} py-2.5 rounded-lg focus:outline-none transition text-sm"
-                            placeholder="admin@company.com"
-                            required
-                            autofocus>
+                            placeholder="admin@company.com" required autofocus>
                     </div>
                     @error('email')
                         <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
                     @enderror
                 </div>
 
-                <!-- Password -->
                 <div class="mb-2">
                     <label for="password" class="block text-sm font-semibold text-[#00695c] mb-1">
                         <i class="fa-solid fa-lock {{ app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1' }}"></i>
-                        كلمة المرور
+                        {{ __('auth.password') }}
                     </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3' : 'left-0 pl-3' }} flex items-center pointer-events-none">
                             <i class="fa-solid fa-lock text-[#00838f]"></i>
                         </div>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
+                        <input type="password" id="password" name="password"
                             class="input-field block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-10' : 'pl-10 pr-10' }} py-2.5 rounded-lg focus:outline-none transition text-sm"
-                            placeholder="********"
-                            required>
-                        <!-- Eye Toggle -->
+                            placeholder="********" required>
                         <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'left-0 pl-3' : 'right-0 pr-3' }} flex items-center cursor-pointer" onclick="togglePassword()">
                             <i class="fa-regular fa-eye-slash text-[#006064]" id="password-eye"></i>
                         </div>
@@ -216,22 +138,18 @@
                     @enderror
                 </div>
 
-                <!-- Remember Me -->
                 <div class="flex items-center mb-6">
                     <input type="checkbox" name="remember" id="remember" class="rounded border-gray-300 text-[#0d7e8c] focus:ring-[#0d7e8c]">
-                    <label for="remember" class="{{ app()->getLocale() == 'ar' ? 'mr-2' : 'ml-2' }} text-sm text-gray-600">تذكرني</label>
+                    <label for="remember" class="{{ app()->getLocale() == 'ar' ? 'mr-2' : 'ml-2' }} text-sm text-gray-600">{{ __('auth.remember_me') }}</label>
                 </div>
 
-                <!-- Submit Button -->
-                <button
-                    type="submit"
+                <button type="submit"
                     class="btn-hr w-full text-white font-bold py-3 px-4 rounded-lg transition duration-200 ease-in-out mb-4">
                     <i class="fa-solid fa-right-to-bracket {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                    تسجيل الدخول
+                    {{ __('auth.login_button') }}
                 </button>
             </form>
 
-            <!-- Security Info -->
             <div class="mt-6 pt-6 border-t border-gray-200">
                 <div class="text-xs text-gray-500 space-y-2">
                     <div class="flex items-center gap-2">
@@ -247,24 +165,20 @@
 
         </div>
 
-        <!-- Card Footer -->
         <div class="bg-[#e0f2f1] border-t border-gray-200 px-6 py-3 rounded-b-[30px] flex flex-wrap justify-between items-center text-xs text-gray-500">
-            <!-- Left Links -->
             <div class="flex gap-3 mb-2 sm:mb-0">
-                <a href="{{ route('terms') }}" class="hover:text-[#0d7e8c]">الشروط</a>
+                <a href="{{ route('terms') }}" class="hover:text-[#0d7e8c]">{{ __('auth.terms') }}</a>
                 <span>&bull;</span>
-                <a href="{{ route('privacy') }}" class="hover:text-[#0d7e8c]">الخصوصية</a>
+                <a href="{{ route('privacy') }}" class="hover:text-[#0d7e8c]">{{ __('auth.privacy') }}</a>
                 <span>&bull;</span>
-                <a href="{{ route('help') }}" class="hover:text-[#0d7e8c]">المساعدة</a>
+                <a href="{{ route('help') }}" class="hover:text-[#0d7e8c]">{{ __('auth.help') }}</a>
             </div>
 
-            <!-- Right Controls -->
             <div class="flex items-center gap-4">
-                <!-- Language Selector -->
                 <div class="flex items-center gap-1 cursor-pointer hover:text-[#0d7e8c]">
                     <i class="fa-solid fa-globe"></i>
                     <select onchange="window.location.href='/locale/' + this.value" class="bg-transparent border-none text-xs cursor-pointer focus:outline-none">
-                        <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>العربية</option>
+                        <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>{{ __('auth.arabic') }}</option>
                         <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
                         <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
                     </select>
@@ -272,9 +186,8 @@
             </div>
         </div>
 
-        <!-- Copyright Footer -->
         <div class="bg-[#e0f2f1] text-[9px] text-center text-gray-400 pb-2 rounded-b-[30px]">
-            © 2026 HR Genie. جميع الحقوق محفوظة.
+            {{ __('auth.copyright') }}
         </div>
     </div>
 
@@ -282,7 +195,6 @@
         function togglePassword() {
             const field = document.getElementById('password');
             const eye = document.getElementById('password-eye');
-
             if (field.type === 'password') {
                 field.type = 'text';
                 eye.classList.remove('fa-eye-slash');
@@ -297,5 +209,3 @@
 
 </body>
 </html>
-
-

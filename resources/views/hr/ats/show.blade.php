@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'تفاصيل المتقدم')
-@section('page_title', 'تفاصيل المتقدم')
+@section('title', __('ats.details'))
+@section('page_title', __('ats.page_title_details'))
 
 @section('content')
 @php
@@ -13,7 +13,7 @@
     <div class="ats-back-nav">
         <a href="{{ route($atsRoutePrefix . '.index') }}" class="ats-back-link">
             <i class="fa-solid fa-arrow-right"></i>
-            <span>العودة لقائمة المتقدمين</span>
+            <span>{{ __('ats.back_to_list') }}</span>
         </a>
     </div>
 
@@ -36,22 +36,22 @@
                 <span class="ats-status-badge ats-status-{{ $applicant->status }}">
                     @switch($applicant->status)
                     @case('new')
-                    <i class="fa-solid fa-circle-dot"></i> جديد
+                    <i class="fa-solid fa-circle-dot"></i> {{ __('ats.statuses.new') }}
                     @break
                     @case('reviewing')
-                    <i class="fa-solid fa-eye"></i> قيد المراجعة
+                    <i class="fa-solid fa-eye"></i> {{ __('ats.statuses.reviewing') }}
                     @break
                     @case('shortlisted')
-                    <i class="fa-solid fa-star"></i> القائمة المختصرة
+                    <i class="fa-solid fa-star"></i> {{ __('ats.statuses.shortlisted') }}
                     @break
                     @case('interview')
-                    <i class="fa-solid fa-calendar"></i> مقابلة
+                    <i class="fa-solid fa-calendar"></i> {{ __('ats.statuses.interview') }}
                     @break
                     @case('rejected')
-                    <i class="fa-solid fa-times"></i> مرفوض
+                    <i class="fa-solid fa-times"></i> {{ __('ats.statuses.rejected') }}
                     @break
                     @case('hired')
-                    <i class="fa-solid fa-check-circle"></i> تم التوظيف
+                    <i class="fa-solid fa-check-circle"></i> {{ __('ats.statuses.hired') }}
                     @break
                     @endswitch
                 </span>
@@ -62,16 +62,16 @@
             @if($applicant->resume_path)
             <a href="{{ route($atsRoutePrefix . '.resume', $applicant->id) }}" class="ats-btn ats-btn-primary">
                 <i class="fa-solid fa-download"></i>
-                تحميل السيرة الذاتية
+                {{ __('ats.download_resume') }}
             </a>
             @endif
             <button onclick="sendToAnalysis()" class="ats-btn ats-btn-purple">
                 <i class="fa-solid fa-robot"></i>
-                تحليل بالـ ATS
+                {{ __('ats.analyze_by_ai') }}
             </button>
             <button onclick="updateStatus()" class="ats-btn ats-btn-accent">
                 <i class="fa-solid fa-pen-to-square"></i>
-                تحديث الحالة
+                {{ __('ats.update_status') }}
             </button>
         </div>
     </div>
@@ -85,13 +85,13 @@
                 <div class="ats-detail-header-icon ats-header-icon-contact">
                     <i class="fa-solid fa-address-book"></i>
                 </div>
-                <h3 class="ats-detail-title">معلومات الاتصال</h3>
+                <h3 class="ats-detail-title">{{ __('ats.contact_info') }}</h3>
             </div>
             <div class="ats-detail-body">
                 <div class="ats-info-item">
                     <div class="ats-info-icon"><i class="fa-regular fa-envelope"></i></div>
                     <div class="ats-info-content">
-                        <span class="ats-info-label">البريد الإلكتروني</span>
+                        <span class="ats-info-label">{{ __('ats.applicant_email') }}</span>
                         <a href="mailto:{{ $applicant->email }}" class="ats-info-value ats-info-link">
                             {{ $applicant->email }}
                         </a>
@@ -100,13 +100,13 @@
                 <div class="ats-info-item">
                     <div class="ats-info-icon"><i class="fa-solid fa-phone"></i></div>
                     <div class="ats-info-content">
-                        <span class="ats-info-label">الهاتف</span>
+                        <span class="ats-info-label">{{ __('ats.applicant_phone') }}</span>
                         @if($applicant->phone)
                         <a href="tel:{{ $applicant->phone }}" class="ats-info-value ats-info-link num-font">
                             {{ $applicant->phone }}
                         </a>
                         @else
-                        <span class="ats-info-value ats-info-na">غير متوفر</span>
+                        <span class="ats-info-value ats-info-na">{{ __('ats.not_available') }}</span>
                         @endif
                     </div>
                 </div>
@@ -119,20 +119,20 @@
                 <div class="ats-detail-header-icon ats-header-icon-app">
                     <i class="fa-solid fa-file-lines"></i>
                 </div>
-                <h3 class="ats-detail-title">معلومات التقديم</h3>
+                <h3 class="ats-detail-title">{{ __('ats.application_info') }}</h3>
             </div>
             <div class="ats-detail-body">
                 <div class="ats-info-item">
                     <div class="ats-info-icon"><i class="fa-solid fa-briefcase"></i></div>
                     <div class="ats-info-content">
-                        <span class="ats-info-label">الوظيفة المتقدم لها</span>
+                        <span class="ats-info-label">{{ __('ats.position') }}</span>
                         <span class="ats-info-value ats-info-bold">{{ $applicant->position }}</span>
                     </div>
                 </div>
                 <div class="ats-info-item">
                     <div class="ats-info-icon"><i class="fa-regular fa-calendar"></i></div>
                     <div class="ats-info-content">
-                        <span class="ats-info-label">تاريخ التقديم</span>
+                        <span class="ats-info-label">{{ __('ats.applied_date') }}</span>
                         <span class="ats-info-value num-font">
                             {{ $applicant->applied_at ? $applicant->applied_at->format('d/m/Y h:i A') : '-' }}
                         </span>
@@ -141,7 +141,7 @@
                 <div class="ats-info-item">
                     <div class="ats-info-icon"><i class="fa-solid fa-link"></i></div>
                     <div class="ats-info-content">
-                        <span class="ats-info-label">المصدر</span>
+                        <span class="ats-info-label">{{ __('ats.source') }}</span>
                         <span class="ats-source-tag">{{ $applicant->source }}</span>
                     </div>
                 </div>
@@ -149,7 +149,7 @@
                 <div class="ats-info-item">
                     <div class="ats-info-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
                     <div class="ats-info-content">
-                        <span class="ats-info-label">تاريخ المراجعة</span>
+                        <span class="ats-info-label">{{ __('ats.reviewed_date') }}</span>
                         <span class="ats-info-value num-font">
                             {{ $applicant->reviewed_at->format('d/m/Y h:i A') }}
                         </span>
@@ -160,7 +160,7 @@
                 <div class="ats-info-item">
                     <div class="ats-info-icon"><i class="fa-solid fa-user-check"></i></div>
                     <div class="ats-info-content">
-                        <span class="ats-info-label">تمت المراجعة بواسطة</span>
+                        <span class="ats-info-label">{{ __('ats.reviewed_by') }}</span>
                         <span class="ats-info-value">{{ $applicant->reviewer->name }}</span>
                     </div>
                 </div>
@@ -176,7 +176,7 @@
             <div class="ats-detail-header-icon ats-header-icon-ai">
                 <i class="fa-solid fa-robot"></i>
             </div>
-            <h3 class="ats-detail-title">تحليل الذكاء الاصطناعي</h3>
+            <h3 class="ats-detail-title">{{ __('ats.ai_analysis_title') }}</h3>
         </div>
         <div class="ats-detail-body">
             {{-- AI Metrics --}}
@@ -185,15 +185,15 @@
                     <div class="ats-metric-ring {{ $applicant->ai_score >= 80 ? 'ats-ring-high' : ($applicant->ai_score >= 60 ? 'ats-ring-mid' : 'ats-ring-low') }}">
                         <span class="ats-metric-number num-font">{{ $applicant->ai_score }}</span>
                     </div>
-                    <p class="ats-metric-label">التقييم العام</p>
-                    <p class="ats-metric-sub">من 100</p>
+                    <p class="ats-metric-label">{{ __('ats.ai_score') }}</p>
+                    <p class="ats-metric-sub">{{ __('ats.out_of_100') }}</p>
                 </div>
 
                 <div class="ats-ai-metric-card ats-metric-match">
                     <div class="ats-metric-ring ats-ring-match">
                         <span class="ats-metric-number num-font">{{ $applicant->match_percentage }}%</span>
                     </div>
-                    <p class="ats-metric-label">نسبة التطابق</p>
+                    <p class="ats-metric-label">{{ __('ats.match_percentage') }}</p>
                     <div class="ats-match-bar-lg">
                         <div class="ats-match-fill-lg" style="width: {{ $applicant->match_percentage }}%"></div>
                     </div>
@@ -203,8 +203,8 @@
                     <div class="ats-metric-ring ats-ring-exp">
                         <span class="ats-metric-number num-font">{{ $applicant->experience_years }}</span>
                     </div>
-                    <p class="ats-metric-label">سنوات الخبرة</p>
-                    <p class="ats-metric-sub">سنة</p>
+                    <p class="ats-metric-label">{{ __('ats.experience_years') }}</p>
+                    <p class="ats-metric-sub">{{ __('ats.years_label') }}</p>
                 </div>
             </div>
 
@@ -213,7 +213,7 @@
             <div class="ats-skills-section">
                 <h4 class="ats-skills-title">
                     <i class="fa-solid fa-tools"></i>
-                    المهارات المكتشفة
+                    {{ __('ats.detected_skills') }}
                 </h4>
                 <div class="ats-skills-grid">
                     @foreach($applicant->skills as $skill)
@@ -229,7 +229,7 @@
                 <div class="ats-info-item">
                     <div class="ats-info-icon"><i class="fa-solid fa-graduation-cap"></i></div>
                     <div class="ats-info-content">
-                        <span class="ats-info-label">المؤهل التعليمي</span>
+                        <span class="ats-info-label">{{ __('ats.education') }}</span>
                         <span class="ats-info-value ats-info-bold">{{ $applicant->education }}</span>
                     </div>
                 </div>
@@ -241,7 +241,7 @@
             <div class="ats-analysis-box">
                 <div class="ats-analysis-header">
                     <i class="fa-solid fa-chart-bar"></i>
-                    <span>تفاصيل التحليل</span>
+                    <span>{{ __('ats.analysis_details') }}</span>
                 </div>
                 <pre class="ats-analysis-content">{{ json_encode($applicant->ai_analysis, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
             </div>
@@ -257,7 +257,7 @@
             <div class="ats-detail-header-icon ats-header-icon-letter">
                 <i class="fa-solid fa-envelope-open-text"></i>
             </div>
-            <h3 class="ats-detail-title">رسالة التغطية</h3>
+            <h3 class="ats-detail-title">{{ __('ats.cover_letter') }}</h3>
         </div>
         <div class="ats-detail-body">
             <div class="ats-text-content">
@@ -274,7 +274,7 @@
             <div class="ats-detail-header-icon ats-header-icon-notes">
                 <i class="fa-solid fa-sticky-note"></i>
             </div>
-            <h3 class="ats-detail-title">ملاحظات</h3>
+            <h3 class="ats-detail-title">{{ __('ats.notes') }}</h3>
         </div>
         <div class="ats-detail-body">
             <div class="ats-text-content">
@@ -291,34 +291,34 @@
     <div class="ats-modal-backdrop" onclick="closeModal()"></div>
     <div class="ats-modal-content">
         <div class="ats-modal-header">
-            <h3>تحديث حالة المتقدم</h3>
+            <h3>{{ __('ats.update_applicant_status') }}</h3>
             <button onclick="closeModal()" class="ats-modal-close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
         <form id="statusForm" class="ats-modal-body">
             <div class="ats-form-group">
-                <label class="ats-form-label">الحالة</label>
+                <label class="ats-form-label">{{ __('ats.status') }}</label>
                 <select id="newStatus" class="ats-form-input">
-                    <option value="new" {{ $applicant->status == 'new' ? 'selected' : '' }}>جديد</option>
-                    <option value="reviewing" {{ $applicant->status == 'reviewing' ? 'selected' : '' }}>قيد المراجعة</option>
-                    <option value="shortlisted" {{ $applicant->status == 'shortlisted' ? 'selected' : '' }}>القائمة المختصرة</option>
-                    <option value="interview" {{ $applicant->status == 'interview' ? 'selected' : '' }}>مقابلة</option>
-                    <option value="rejected" {{ $applicant->status == 'rejected' ? 'selected' : '' }}>مرفوض</option>
-                    <option value="hired" {{ $applicant->status == 'hired' ? 'selected' : '' }}>تم التوظيف</option>
+                    <option value="new" {{ $applicant->status == 'new' ? 'selected' : '' }}>{{ __('ats.statuses.new') }}</option>
+                    <option value="reviewing" {{ $applicant->status == 'reviewing' ? 'selected' : '' }}>{{ __('ats.statuses.reviewing') }}</option>
+                    <option value="shortlisted" {{ $applicant->status == 'shortlisted' ? 'selected' : '' }}>{{ __('ats.statuses.shortlisted') }}</option>
+                    <option value="interview" {{ $applicant->status == 'interview' ? 'selected' : '' }}>{{ __('ats.statuses.interview') }}</option>
+                    <option value="rejected" {{ $applicant->status == 'rejected' ? 'selected' : '' }}>{{ __('ats.statuses.rejected') }}</option>
+                    <option value="hired" {{ $applicant->status == 'hired' ? 'selected' : '' }}>{{ __('ats.statuses.hired') }}</option>
                 </select>
             </div>
             <div class="ats-form-group">
-                <label class="ats-form-label">ملاحظات</label>
+                <label class="ats-form-label">{{ __('ats.notes') }}</label>
                 <textarea id="notes" rows="3" class="ats-form-input ats-form-textarea">{{ $applicant->notes }}</textarea>
             </div>
             <div class="ats-modal-footer">
                 <button type="submit" class="ats-submit-btn">
                     <i class="fa-solid fa-save"></i>
-                    حفظ
+                    {{ __('ats.save') }}
                 </button>
                 <button type="button" onclick="closeModal()" class="ats-cancel-btn">
-                    إلغاء
+                    {{ __('ats.cancel') }}
                 </button>
             </div>
         </form>

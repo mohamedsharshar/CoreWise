@@ -6,12 +6,12 @@
 @php
     $user = auth()->user()?->loadMissing('company', 'manager');
     $company = $user?->company;
-    $isArabic = app()->getLocale() === 'ar';
     $documentCount = $user?->documents()->count() ?? 0;
     $ocrHistoryCount = \App\Models\OcrHistory::where('user_id', $user?->id)->count();
     $unreadNotifications = \App\Models\Notification::forUser($user?->id)->unread()->count();
     $workStartTime = \App\Models\AttendanceSetting::getValue('work_start_time', '09:00');
     $workEndTime = \App\Models\AttendanceSetting::getValue('work_end_time', '17:00');
+    $langNames = ['ar' => __('profile.arabic'), 'en' => 'English', 'fr' => 'Français'];
 @endphp
 
 @push('styles')
@@ -414,7 +414,7 @@
         <div class="space-y-4">
             <span class="settings-hero-badge">
                 <i class="fa-solid fa-sliders"></i>
-                {{ $isArabic ? 'مركز التحكم الشخصي' : 'Personal Control Center' }}
+                {{ __('settings.control_center') }}
             </span>
 
             <div class="settings-user-summary">
@@ -422,7 +422,7 @@
                     <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="settings-user-avatar">
                     <div class="min-w-0">
                         <h2 class="text-3xl font-black text-slate-900 truncate">{{ $user->name }}</h2>
-                        <p class="mt-1 text-sm text-slate-500">{{ $user->job_title ?: ($isArabic ? 'بدون مسمى وظيفي' : 'No job title yet') }}</p>
+                        <p class="mt-1 text-sm text-slate-500">{{ $user->job_title ?: __('settings.no_job_title') }}</p>
                         <div class="settings-chip-row mt-3">
                             <span class="settings-chip">
                                 <i class="fa-solid fa-envelope"></i>
@@ -430,7 +430,7 @@
                             </span>
                             <span class="settings-chip">
                                 <i class="fa-solid fa-building"></i>
-                                <span>{{ $company?->name ?: ($isArabic ? 'بدون شركة' : 'No company') }}</span>
+                                <span>{{ $company?->name ?: __('settings.no_company') }}</span>
                             </span>
                             <span class="settings-chip">
                                 <i class="fa-solid fa-id-badge"></i>
@@ -441,24 +441,22 @@
                 </div>
 
                 <p class="max-w-3xl text-sm leading-7 text-slate-500 sm:text-base">
-                    {{ $isArabic
-                        ? 'من هنا تراجع بياناتك الأساسية، تغيّر كلمة المرور، وتصل سريعًا إلى الصفحات المرتبطة بحسابك وشركتك.'
-                        : 'Review your core account details, update your password, and jump quickly to the pages tied to your profile and company.' }}
+                    {{ __('settings.hero_description') }}
                 </p>
             </div>
         </div>
 
         <div class="settings-hero-stats">
             <div class="settings-hero-stat">
-                <p>{{ $isArabic ? 'المستندات' : 'Documents' }}</p>
+                <p>{{ __('documents.documents') }}</p>
                 <strong>{{ number_format($documentCount) }}</strong>
             </div>
             <div class="settings-hero-stat">
-                <p>{{ $isArabic ? 'نتائج OCR' : 'OCR Records' }}</p>
+                <p>{{ __('settings.ocr_records') }}</p>
                 <strong>{{ number_format($ocrHistoryCount) }}</strong>
             </div>
             <div class="settings-hero-stat">
-                <p>{{ $isArabic ? 'إشعارات غير مقروءة' : 'Unread Alerts' }}</p>
+                <p>{{ __('settings.unread_alerts') }}</p>
                 <strong>{{ number_format($unreadNotifications) }}</strong>
             </div>
         </div>
@@ -469,54 +467,52 @@
             <section class="settings-card">
                 <div class="settings-card__header">
                     <div>
-                        <h3 class="settings-card__title">{{ $isArabic ? 'معلومات الحساب' : 'Account Overview' }}</h3>
+                        <h3 class="settings-card__title">{{ __('settings.account_overview') }}</h3>
                         <p class="settings-card__subtitle">
-                            {{ $isArabic
-                                ? 'ملخص سريع لبياناتك الشخصية والوظيفية الحالية مع روابط التعديل المباشر.'
-                                : 'A quick summary of your personal and work details with direct edit access.' }}
+                            {{ __('settings.account_overview_desc') }}
                         </p>
                     </div>
                     <a href="{{ route('profile.edit') }}" class="settings-language-link is-active" style="min-height: 44px; padding: 0.65rem 1rem;">
                         <i class="fa-solid fa-pen"></i>
-                        <span>{{ $isArabic ? 'تعديل' : 'Edit' }}</span>
+                        <span>{{ __('profile.edit') }}</span>
                     </a>
                 </div>
                 <div class="settings-card__body">
                     <div class="settings-grid">
                         <div class="settings-field">
-                            <span class="settings-field__label">{{ $isArabic ? 'الاسم' : 'Name' }}</span>
+                            <span class="settings-field__label">{{ __('settings.name') }}</span>
                             <p class="settings-field__value">{{ $user->name }}</p>
                         </div>
                         <div class="settings-field">
-                            <span class="settings-field__label">{{ $isArabic ? 'المسمى الوظيفي' : 'Job Title' }}</span>
-                            <p class="settings-field__value">{{ $user->job_title ?: ($isArabic ? 'غير محدد' : 'Not set') }}</p>
+                            <span class="settings-field__label">{{ __('profile.job_title') }}</span>
+                            <p class="settings-field__value">{{ $user->job_title ?: __('settings.not_set') }}</p>
                         </div>
                         <div class="settings-field">
-                            <span class="settings-field__label">{{ $isArabic ? 'البريد الإلكتروني' : 'Email' }}</span>
+                            <span class="settings-field__label">{{ __('profile.email') }}</span>
                             <p class="settings-field__value num-font">{{ $user->email }}</p>
                         </div>
                         <div class="settings-field">
-                            <span class="settings-field__label">{{ $isArabic ? 'الهاتف' : 'Phone' }}</span>
-                            <p class="settings-field__value num-font">{{ $user->phone ?: ($isArabic ? 'غير مضاف' : 'Not added') }}</p>
+                            <span class="settings-field__label">{{ __('settings.phone') }}</span>
+                            <p class="settings-field__value num-font">{{ $user->phone ?: __('settings.not_added') }}</p>
                         </div>
                         <div class="settings-field">
-                            <span class="settings-field__label">{{ $isArabic ? 'القسم' : 'Department' }}</span>
-                            <p class="settings-field__value">{{ $user->department ?: ($isArabic ? 'غير محدد' : 'Not set') }}</p>
+                            <span class="settings-field__label">{{ __('profile.department') }}</span>
+                            <p class="settings-field__value">{{ $user->department ?: __('settings.not_set') }}</p>
                         </div>
                         <div class="settings-field">
-                            <span class="settings-field__label">{{ $isArabic ? 'المدير المباشر' : 'Manager' }}</span>
-                            <p class="settings-field__value">{{ $user->manager?->name ?: ($isArabic ? 'غير محدد' : 'Not assigned') }}</p>
+                            <span class="settings-field__label">{{ __('profile.direct_manager') }}</span>
+                            <p class="settings-field__value">{{ $user->manager?->name ?: __('settings.not_assigned') }}</p>
                         </div>
                     </div>
 
                     <div class="settings-chip-row mt-5">
                         <a href="{{ route('profile.index') }}" class="settings-chip">
                             <i class="fa-solid fa-id-card"></i>
-                            <span>{{ $isArabic ? 'عرض الملف الشخصي' : 'View profile' }}</span>
+                            <span>{{ __('settings.view_profile') }}</span>
                         </a>
                         <a href="{{ route('profile.edit') }}" class="settings-chip">
                             <i class="fa-solid fa-user-pen"></i>
-                            <span>{{ $isArabic ? 'تعديل البيانات' : 'Edit details' }}</span>
+                            <span>{{ __('settings.edit_details') }}</span>
                         </a>
                     </div>
                 </div>
@@ -525,16 +521,14 @@
             <section class="settings-card">
                 <div class="settings-card__header">
                     <div>
-                        <h3 class="settings-card__title">{{ $isArabic ? 'الأمان وكلمة المرور' : 'Security & Password' }}</h3>
+                        <h3 class="settings-card__title">{{ __('settings.security_password') }}</h3>
                         <p class="settings-card__subtitle">
-                            {{ $isArabic
-                                ? 'حدّث كلمة المرور الخاصة بك من هنا باستخدام كلمة المرور الحالية.'
-                                : 'Update your password here using your current password.' }}
+                            {{ __('settings.security_password_desc') }}
                         </p>
                     </div>
                     <span class="settings-chip">
                         <i class="fa-solid fa-lock"></i>
-                        <span>{{ $isArabic ? 'محمي' : 'Protected' }}</span>
+                        <span>{{ __('settings.protected') }}</span>
                     </span>
                 </div>
                 <div class="settings-card__body">
@@ -583,11 +577,9 @@
             <section class="settings-card">
                 <div class="settings-card__header">
                     <div>
-                        <h3 class="settings-card__title">{{ $isArabic ? 'الوصول السريع' : 'Quick Access' }}</h3>
+                        <h3 class="settings-card__title">{{ __('settings.quick_access') }}</h3>
                         <p class="settings-card__subtitle">
-                            {{ $isArabic
-                                ? 'اختصارات مباشرة لأكثر الصفحات المرتبطة بحسابك واستخدامك اليومي.'
-                                : 'Direct shortcuts to the pages most tied to your account and daily use.' }}
+                            {{ __('settings.quick_access_desc') }}
                         </p>
                     </div>
                 </div>
@@ -596,47 +588,47 @@
                         <a href="{{ route('profile.edit') }}" class="settings-action">
                             <span class="settings-action__icon"><i class="fa-solid fa-user-pen"></i></span>
                             <span class="settings-action__meta">
-                                <span class="settings-action__title">{{ $isArabic ? 'تعديل الملف الشخصي' : 'Edit profile' }}</span>
-                                <span class="settings-action__caption">{{ $isArabic ? 'تحديث بياناتك الأساسية ومعلومات التواصل.' : 'Update your core profile and contact details.' }}</span>
+                                <span class="settings-action__title">{{ __('profile.edit_profile') }}</span>
+                                <span class="settings-action__caption">{{ __('settings.edit_profile_desc') }}</span>
                             </span>
-                            <i class="fa-solid fa-chevron-{{ $isArabic ? 'left' : 'right' }} text-slate-400"></i>
+                            <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }} text-slate-400"></i>
                         </a>
 
                         <a href="{{ route('notifications.index') }}" class="settings-action">
                             <span class="settings-action__icon"><i class="fa-solid fa-bell"></i></span>
                             <span class="settings-action__meta">
-                                <span class="settings-action__title">{{ $isArabic ? 'الإشعارات' : 'Notifications' }}</span>
-                                <span class="settings-action__caption">{{ $isArabic ? 'لديك ' . $unreadNotifications . ' إشعار غير مقروء.' : $unreadNotifications . ' unread notifications waiting for review.' }}</span>
+                                <span class="settings-action__title">{{ __('dashboard.notifications') }}</span>
+                                <span class="settings-action__caption">{{ __('settings.unread_notifications_count', ['count' => $unreadNotifications]) }}</span>
                             </span>
-                            <i class="fa-solid fa-chevron-{{ $isArabic ? 'left' : 'right' }} text-slate-400"></i>
+                            <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }} text-slate-400"></i>
                         </a>
 
                         <a href="{{ route('documents.index') }}" class="settings-action">
                             <span class="settings-action__icon"><i class="fa-solid fa-folder-open"></i></span>
                             <span class="settings-action__meta">
-                                <span class="settings-action__title">{{ $isArabic ? 'مستنداتي' : 'My documents' }}</span>
-                                <span class="settings-action__caption">{{ $isArabic ? 'الوصول السريع إلى الملفات والمستندات الشخصية.' : 'Quick access to your personal files and documents.' }}</span>
+                                <span class="settings-action__title">{{ __('dashboard.my_documents') }}</span>
+                                <span class="settings-action__caption">{{ __('settings.my_documents_desc') }}</span>
                             </span>
-                            <i class="fa-solid fa-chevron-{{ $isArabic ? 'left' : 'right' }} text-slate-400"></i>
+                            <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }} text-slate-400"></i>
                         </a>
 
                         <a href="{{ route('dashboard.ocr') }}" class="settings-action">
                             <span class="settings-action__icon"><i class="fa-solid fa-file-waveform"></i></span>
                             <span class="settings-action__meta">
-                                <span class="settings-action__title">{{ $isArabic ? 'استخراج النصوص OCR' : 'OCR workspace' }}</span>
-                                <span class="settings-action__caption">{{ $isArabic ? 'مراجعة سجل OCR ورفع ملفات جديدة.' : 'Review OCR history and upload new files.' }}</span>
+                                <span class="settings-action__title">{{ __('ocr.workspace') }}</span>
+                                <span class="settings-action__caption">{{ __('settings.ocr_workspace_desc') }}</span>
                             </span>
-                            <i class="fa-solid fa-chevron-{{ $isArabic ? 'left' : 'right' }} text-slate-400"></i>
+                            <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }} text-slate-400"></i>
                         </a>
 
                         @if($company)
                             <a href="{{ route('dashboard.company') }}" class="settings-action">
                                 <span class="settings-action__icon"><i class="fa-solid fa-building"></i></span>
                                 <span class="settings-action__meta">
-                                    <span class="settings-action__title">{{ $isArabic ? 'بيانات الشركة' : 'Company profile' }}</span>
-                                    <span class="settings-action__caption">{{ $isArabic ? 'عرض معلومات الشركة ورمز الانضمام الحالي.' : 'View company information and the current join code.' }}</span>
+                                    <span class="settings-action__title">{{ __('settings.company_profile') }}</span>
+                                    <span class="settings-action__caption">{{ __('settings.company_profile_desc') }}</span>
                                 </span>
-                                <i class="fa-solid fa-chevron-{{ $isArabic ? 'left' : 'right' }} text-slate-400"></i>
+                                <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }} text-slate-400"></i>
                             </a>
                         @endif
                     </div>
@@ -646,21 +638,19 @@
             <section class="settings-card">
                 <div class="settings-card__header">
                     <div>
-                        <h3 class="settings-card__title">{{ $isArabic ? 'التفضيلات' : 'Preferences' }}</h3>
+                        <h3 class="settings-card__title">{{ __('settings.preferences') }}</h3>
                         <p class="settings-card__subtitle">
-                            {{ $isArabic
-                                ? 'بدّل لغة الواجهة بسرعة من هنا.'
-                                : 'Switch the interface language quickly from here.' }}
+                            {{ __('settings.preferences_desc') }}
                         </p>
                     </div>
                 </div>
                 <div class="settings-card__body">
                     <div class="settings-language-grid">
-                        <a href="{{ route('locale.switch', 'ar') }}" class="settings-language-link {{ $isArabic ? 'is-active' : '' }}">
+                        <a href="{{ route('locale.switch', 'ar') }}" class="settings-language-link {{ app()->getLocale() == 'ar' ? 'is-active' : '' }}">
                             <i class="fa-solid fa-language"></i>
                             <span>العربية</span>
                         </a>
-                        <a href="{{ route('locale.switch', 'en') }}" class="settings-language-link {{ !$isArabic ? 'is-active' : '' }}">
+                        <a href="{{ route('locale.switch', 'en') }}" class="settings-language-link {{ app()->getLocale() != 'ar' ? 'is-active' : '' }}">
                             <i class="fa-solid fa-globe"></i>
                             <span>English</span>
                         </a>
@@ -668,14 +658,14 @@
                     <div class="settings-mini-list mt-4">
                         <div class="settings-mini-item">
                             <div>
-                                <p class="text-sm font-semibold text-slate-500">{{ $isArabic ? 'اللغة الحالية' : 'Current language' }}</p>
-                                <strong>{{ $isArabic ? 'العربية' : 'English' }}</strong>
+                                <p class="text-sm font-semibold text-slate-500">{{ __('settings.current_language') }}</p>
+                                <strong>{{ $langNames[app()->getLocale()] ?? 'English' }}</strong>
                             </div>
                             <i class="fa-solid fa-check text-emerald-500 mt-1"></i>
                         </div>
                         <div class="settings-mini-item">
                             <div>
-                                <p class="text-sm font-semibold text-slate-500">{{ $isArabic ? 'تنسيق الوقت' : 'Work hours' }}</p>
+                                <p class="text-sm font-semibold text-slate-500">{{ __('dashboard.work_hours') }}</p>
                                 <strong class="num-font">{{ $workStartTime }} - {{ $workEndTime }}</strong>
                             </div>
                             <i class="fa-solid fa-clock text-[#00838f] mt-1"></i>
@@ -687,11 +677,9 @@
             <section class="settings-card">
                 <div class="settings-card__header">
                     <div>
-                        <h3 class="settings-card__title">{{ $isArabic ? 'الشركة والدوام' : 'Company & Work' }}</h3>
+                        <h3 class="settings-card__title">{{ __('settings.company_work') }}</h3>
                         <p class="settings-card__subtitle">
-                            {{ $isArabic
-                                ? 'معلومات سريعة عن شركتك الحالية والبيانات التشغيلية المرتبطة بك.'
-                                : 'Quick details about your current company and work context.' }}
+                            {{ __('settings.company_work_desc') }}
                         </p>
                     </div>
                 </div>
@@ -699,28 +687,28 @@
                     <div class="settings-mini-list">
                         <div class="settings-mini-item">
                             <div>
-                                <p class="text-sm font-semibold text-slate-500">{{ $isArabic ? 'الشركة' : 'Company' }}</p>
-                                <strong>{{ $company?->name ?: ($isArabic ? 'غير متاحة' : 'Unavailable') }}</strong>
+                                <p class="text-sm font-semibold text-slate-500">{{ __('settings.company') }}</p>
+                                <strong>{{ $company?->name ?: __('settings.unavailable') }}</strong>
                             </div>
                             <i class="fa-solid fa-building text-[#00838f] mt-1"></i>
                         </div>
                         <div class="settings-mini-item">
                             <div>
-                                <p class="text-sm font-semibold text-slate-500">{{ $isArabic ? 'رمز الانضمام' : 'Join code' }}</p>
+                                <p class="text-sm font-semibold text-slate-500">{{ __('settings.join_code') }}</p>
                                 <strong class="num-font">{{ $company?->join_code ?: 'N/A' }}</strong>
                             </div>
                             <i class="fa-solid fa-hashtag text-[#00838f] mt-1"></i>
                         </div>
                         <div class="settings-mini-item">
                             <div>
-                                <p class="text-sm font-semibold text-slate-500">{{ $isArabic ? 'تاريخ التعيين' : 'Hire date' }}</p>
+                                <p class="text-sm font-semibold text-slate-500">{{ __('profile.hire_date') }}</p>
                                 <strong class="num-font">{{ $user->hire_date?->format('Y-m-d') ?: 'N/A' }}</strong>
                             </div>
                             <i class="fa-solid fa-calendar-check text-[#00838f] mt-1"></i>
                         </div>
                         <div class="settings-mini-item">
                             <div>
-                                <p class="text-sm font-semibold text-slate-500">{{ $isArabic ? 'سنوات الخدمة' : 'Years of service' }}</p>
+                                <p class="text-sm font-semibold text-slate-500">{{ __('settings.years_of_service') }}</p>
                                 <strong class="num-font">{{ $user->years_of_service ?? 0 }}</strong>
                             </div>
                             <i class="fa-solid fa-briefcase text-[#00838f] mt-1"></i>

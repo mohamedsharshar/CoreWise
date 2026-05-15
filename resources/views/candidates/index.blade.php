@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'نظام تتبع المرشحين - ATS')
-@section('page_title', 'نظام تتبع المرشحين (ATS)')
+@section('title', __('ats.title_ats'))
+@section('page_title', __('ats.page_title_ats'))
 
 @section('content')
 @php
@@ -14,17 +14,17 @@
     {{-- ───── Header Bar ───── --}}
     <div class="kb-header">
         <div class="kb-header__start">
-            <h2 class="kb-header__title">نظام تتبع المرشحين (ATS)</h2>
+            <h2 class="kb-header__title">{{ __('ats.page_title_ats') }}</h2>
             <span class="kb-ai-badge">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> تحليل الذكاء الاصطناعي مفعل
+                <i class="fa-solid fa-wand-magic-sparkles"></i> {{ __('ats.ai_analysis_active') }}
             </span>
         </div>
         <div class="kb-header__end">
-            <button onclick="location.reload()" class="kb-btn kb-btn--ghost" title="تحديث">
-                <i class="fa-solid fa-refresh"></i> تحديث
+            <button onclick="location.reload()" class="kb-btn kb-btn--ghost" title="{{ __('ats.refresh') }}">
+                <i class="fa-solid fa-refresh"></i> {{ __('ats.refresh') }}
             </button>
             <button onclick="openAddCandidateModal()" class="kb-btn kb-btn--primary">
-                <i class="fa-solid fa-plus"></i> إضافة مرشح
+                <i class="fa-solid fa-plus"></i> {{ __('ats.add_candidate') }}
             </button>
         </div>
     </div>
@@ -34,7 +34,7 @@
         <form method="GET" action="{{ route($candidatesRouteName) }}" class="kb-toolbar__filters">
             <div class="kb-select-wrap">
                 <select name="job_id" onchange="this.form.submit()" class="kb-select">
-                    <option value="">جميع الوظائف</option>
+                    <option value="">{{ __('ats.all_jobs') }}</option>
                     @foreach($jobs as $job)
                         <option value="{{ $job->id }}" {{ $selectedJobId == $job->id ? 'selected' : '' }}>{{ $job->title }}</option>
                     @endforeach
@@ -43,7 +43,7 @@
             </div>
             @if($selectedJobId)
                 <a href="{{ route($candidatesRouteName) }}" class="kb-clear-filter">
-                    <i class="fa-solid fa-xmark"></i> إلغاء الفلتر
+                    <i class="fa-solid fa-xmark"></i> {{ __('ats.clear_filter') }}
                 </a>
             @endif
         </form>
@@ -59,7 +59,7 @@
                 @foreach($hrUsers as $hrUser)
                 <img class="kb-avatars__img" src="{{ $hrUser->avatar_url }}" alt="{{ $hrUser->name }}" title="{{ $hrUser->name }}">
                 @endforeach
-                <button class="kb-avatars__add" title="إضافة مستخدم">
+                <button class="kb-avatars__add" title="{{ __('ats.add_user') }}">
                     <i class="fa-solid fa-plus"></i>
                 </button>
             </div>
@@ -68,10 +68,10 @@
 
             {{-- View Toggle --}}
             <div class="kb-view-toggle">
-                <button class="kb-view-toggle__btn active" id="viewBoard" onclick="setView('board')" title="عرض لوحة">
+                <button class="kb-view-toggle__btn active" id="viewBoard" onclick="setView('board')" title="{{ __('ats.board_view') }}">
                     <i class="fa-solid fa-border-all"></i>
                 </button>
-                <button class="kb-view-toggle__btn" id="viewList" onclick="setView('list')" title="عرض قائمة">
+                <button class="kb-view-toggle__btn" id="viewList" onclick="setView('list')" title="{{ __('ats.list_view') }}">
                     <i class="fa-solid fa-list"></i>
                 </button>
             </div>
@@ -82,11 +82,11 @@
     <div class="kb-board" id="kanbanBoard">
         @php
         $columns = [
-            ['key' => 'new', 'label' => 'متقدم جديد', 'color' => 'blue', 'icon' => 'fa-user-plus'],
-            ['key' => 'reviewing', 'label' => 'فرز ذكي (AI Screening)', 'color' => 'purple', 'icon' => 'fa-robot'],
-            ['key' => 'interview', 'label' => 'مقابلة أولية', 'color' => 'orange', 'icon' => 'fa-calendar-check'],
-            ['key' => 'shortlisted', 'label' => 'عرض عمل', 'color' => 'teal', 'icon' => 'fa-file-contract'],
-            ['key' => 'hired', 'label' => 'تم التعيين', 'color' => 'green', 'icon' => 'fa-circle-check'],
+            ['key' => 'new', 'label' => __('ats.statuses.new'), 'color' => 'blue', 'icon' => 'fa-user-plus'],
+            ['key' => 'reviewing', 'label' => __('ats.column_reviewing'), 'color' => 'purple', 'icon' => 'fa-robot'],
+            ['key' => 'interview', 'label' => __('ats.column_interview'), 'color' => 'orange', 'icon' => 'fa-calendar-check'],
+            ['key' => 'shortlisted', 'label' => __('ats.statuses.shortlisted'), 'color' => 'teal', 'icon' => 'fa-file-contract'],
+            ['key' => 'hired', 'label' => __('ats.statuses.hired'), 'color' => 'green', 'icon' => 'fa-circle-check'],
         ];
         @endphp
 
@@ -98,13 +98,13 @@
                     <h3 class="kb-col__title">{{ $col['label'] }}</h3>
                     <span class="kb-col__count">{{ $candidates[$col['key']]->count() }}</span>
                 </div>
-                <button class="kb-col__menu" onclick="toggleColMenu(this)" title="خيارات">
+                <button class="kb-col__menu" onclick="toggleColMenu(this)" title="{{ __('ats.options') }}">
                     <i class="fa-solid fa-ellipsis"></i>
                 </button>
                 <div class="kb-col__dropdown hidden">
-                    <button onclick="collapseCol(this)"><i class="fa-solid fa-compress"></i> تصغير</button>
-                    <button onclick="sortCol(this, 'date')"><i class="fa-solid fa-arrow-down-short-wide"></i> ترتيب بالتاريخ</button>
-                    <button onclick="sortCol(this, 'score')"><i class="fa-solid fa-star"></i> ترتيب بالتقييم</button>
+                    <button onclick="collapseCol(this)"><i class="fa-solid fa-compress"></i> {{ __('ats.collapse') }}</button>
+                    <button onclick="sortCol(this, 'date')"><i class="fa-solid fa-arrow-down-short-wide"></i> {{ __('ats.sort_by_date') }}</button>
+                    <button onclick="sortCol(this, 'score')"><i class="fa-solid fa-star"></i> {{ __('ats.sort_by_score') }}</button>
                 </div>
             </div>
 
@@ -160,45 +160,45 @@
                     <div class="kb-card__interview">
                         <div class="kb-card__interview-date">
                             <i class="fa-regular fa-calendar"></i>
-                            <span class="num-font">{{ $candidate->reviewed_at ? $candidate->reviewed_at->format('d/m/Y H:i') : 'لم يتم الجدولة' }}</span>
+                            <span class="num-font">{{ $candidate->reviewed_at ? $candidate->reviewed_at->format('d/m/Y H:i') : __('ats.not_scheduled') }}</span>
                         </div>
                         <p class="kb-card__interview-status">
-                            {{ $candidate->reviewed_at ? 'مقابلة مجدولة' : 'في انتظار جدولة المقابلة' }}
+                            {{ $candidate->reviewed_at ? __('ats.interview_scheduled') : __('ats.awaiting_schedule') }}
                         </p>
                     </div>
                     <button onclick="scheduleInterview({{ $candidate->id }}, '{{ addslashes($candidate->name) }}')" class="kb-card__action-btn kb-card__action-btn--orange">
-                        <i class="fa-solid fa-calendar-plus"></i> جدولة مقابلة
+                        <i class="fa-solid fa-calendar-plus"></i> {{ __('ats.schedule_interview') }}
                     </button>
                     @endif
 
                     {{-- Offer Info (shortlisted column) --}}
                     @if($col['key'] === 'shortlisted' && $candidate->ai_score)
                     <div class="kb-card__offer-score">
-                        <span>تقييم AI</span>
+                        <span>{{ __('ats.ai_score') }}</span>
                         <span class="num-font">{{ $candidate->ai_score }}%</span>
                     </div>
                     @endif
 
                     {{-- Hired badge --}}
                     @if($col['key'] === 'hired')
-                    <span class="kb-card__hired-badge">موظف جديد</span>
+                    <span class="kb-card__hired-badge">{{ __('ats.new_employee') }}</span>
                     <button class="kb-card__action-btn kb-card__action-btn--green">
-                        بدء تهيئة الموظف (Onboarding)
+                        {{ __('ats.start_onboarding') }}
                     </button>
                     @endif
 
                     {{-- Footer --}}
                     <div class="kb-card__foot">
-                        <span class="kb-card__date num-font">{{ $candidate->applied_at ? $candidate->applied_at->diffForHumans() : ($candidate->created_at ? $candidate->created_at->diffForHumans() : 'منذ يوم') }}</span>
+                        <span class="kb-card__date num-font">{{ $candidate->applied_at ? $candidate->applied_at->diffForHumans() : ($candidate->created_at ? $candidate->created_at->diffForHumans() : __('ats.one_day_ago')) }}</span>
                         <div class="kb-card__foot-actions">
                             @if($col['key'] === 'reviewing')
-                            <button onclick="viewAnalysis({{ $candidate->id }})" class="kb-card__link kb-card__link--purple">عرض التحليل</button>
+                            <button onclick="viewAnalysis({{ $candidate->id }})" class="kb-card__link kb-card__link--purple">{{ __('ats.view_analysis') }}</button>
                             @else
-                            <button onclick="viewCandidate({{ $candidate->id }})" class="kb-card__foot-btn" title="عرض التفاصيل">
+                            <button onclick="viewCandidate({{ $candidate->id }})" class="kb-card__foot-btn" title="{{ __('ats.view_details') }}">
                                 <i class="fa-regular fa-eye"></i>
                             </button>
                             @if($candidate->resume_path)
-                            <a href="{{ route($atsRoutePrefix . '.resume', $candidate->id) }}" class="kb-card__foot-btn" title="تحميل السيرة الذاتية">
+                            <a href="{{ route($atsRoutePrefix . '.resume', $candidate->id) }}" class="kb-card__foot-btn" title="{{ __('ats.download_resume') }}">
                                 <i class="fa-solid fa-file-pdf"></i>
                             </a>
                             @endif
@@ -211,16 +211,16 @@
                     @if($col['key'] === 'shortlisted')
                     <div class="kb-col__drop-zone">
                         <i class="fa-solid fa-arrows-up-down-left-right"></i>
-                        <p>اسحب هنا</p>
+                        <p>{{ __('ats.drag_here') }}</p>
                     </div>
                     @else
                     <i class="fa-solid fa-inbox"></i>
                     <p>
                         @switch($col['key'])
-                            @case('new') لا يوجد متقدمين جدد @break
-                            @case('reviewing') لا يوجد مرشحين قيد المراجعة @break
-                            @case('interview') لا يوجد مقابلات مجدولة @break
-                            @case('hired') لا يوجد موظفين جدد @break
+                            @case('new') {{ __('ats.no_new_applicants') }} @break
+                            @case('reviewing') {{ __('ats.no_reviewing_candidates') }} @break
+                            @case('interview') {{ __('ats.no_scheduled_interviews') }} @break
+                            @case('hired') {{ __('ats.no_new_employees') }} @break
                         @endswitch
                     </p>
                     @endif
@@ -237,12 +237,12 @@
             <table class="kb-list__table">
                 <thead>
                     <tr>
-                        <th class="text-right">المرشح</th>
-                        <th>الوظيفة</th>
-                        <th>الحالة</th>
-                        <th>تقييم AI</th>
-                        <th>تاريخ التقديم</th>
-                        <th>إجراءات</th>
+                        <th class="text-right">{{ __('ats.candidate') }}</th>
+                        <th>{{ __('ats.position') }}</th>
+                        <th>{{ __('ats.status') }}</th>
+                        <th>{{ __('ats.ai_score') }}</th>
+                        <th>{{ __('ats.applied_date') }}</th>
+                        <th>{{ __('ats.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -266,11 +266,11 @@
                         <td>
                             <span class="kb-badge kb-badge--{{ $candidate->status }}">
                                 @switch($candidate->status)
-                                    @case('new') <i class="fa-solid fa-circle-dot"></i> متقدم جديد @break
-                                    @case('reviewing') <i class="fa-solid fa-robot"></i> فرز ذكي @break
-                                    @case('interview') <i class="fa-solid fa-calendar"></i> مقابلة @break
-                                    @case('shortlisted') <i class="fa-solid fa-star"></i> عرض عمل @break
-                                    @case('hired') <i class="fa-solid fa-check-circle"></i> تم التعيين @break
+                                    @case('new') <i class="fa-solid fa-circle-dot"></i> {{ __('ats.statuses.new') }} @break
+                                    @case('reviewing') <i class="fa-solid fa-robot"></i> {{ __('ats.statuses.reviewing') }} @break
+                                    @case('interview') <i class="fa-solid fa-calendar"></i> {{ __('ats.statuses.interview') }} @break
+                                    @case('shortlisted') <i class="fa-solid fa-star"></i> {{ __('ats.statuses.shortlisted') }} @break
+                                    @case('hired') <i class="fa-solid fa-check-circle"></i> {{ __('ats.statuses.hired') }} @break
                                 @endswitch
                             </span>
                         </td>
@@ -286,16 +286,16 @@
                         <td><span class="kb-list__date num-font">{{ $candidate->applied_at ? $candidate->applied_at->format('d/m/Y') : '-' }}</span></td>
                         <td>
                             <div class="kb-list__actions">
-                                <button onclick="viewCandidate({{ $candidate->id }})" class="kb-icon-btn kb-icon-btn--view" title="عرض"><i class="fa-regular fa-eye"></i></button>
+                                <button onclick="viewCandidate({{ $candidate->id }})" class="kb-icon-btn kb-icon-btn--view" title="{{ __('ats.view') }}"><i class="fa-regular fa-eye"></i></button>
                                 @if($candidate->resume_path)
-                                <a href="{{ route($atsRoutePrefix . '.resume', $candidate->id) }}" class="kb-icon-btn kb-icon-btn--info" title="تحميل"><i class="fa-solid fa-download"></i></a>
+                                <a href="{{ route($atsRoutePrefix . '.resume', $candidate->id) }}" class="kb-icon-btn kb-icon-btn--info" title="{{ __('ats.download') }}"><i class="fa-solid fa-download"></i></a>
                                 @endif
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-8 text-gray-400">لا يوجد مرشحين</td>
+                        <td colspan="6" class="text-center py-8 text-gray-400">{{ __('ats.no_applicants') }}</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -309,45 +309,45 @@
     <div class="kb-modal__backdrop" onclick="closeAddCandidateModal()"></div>
     <div class="kb-modal__panel" style="max-width: 560px;">
         <div class="kb-modal__head">
-            <h3><i class="fa-solid fa-user-plus"></i> إضافة مرشح جديد</h3>
+            <h3><i class="fa-solid fa-user-plus"></i> {{ __('ats.add_candidate_title') }}</h3>
             <button onclick="closeAddCandidateModal()" class="kb-modal__close"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="addCandidateForm" class="kb-modal__body">
             <div class="kb-field">
-                <label class="kb-field__label">الاسم الكامل *</label>
-                <input type="text" id="candidateName" class="kb-field__input" required placeholder="أدخل اسم المرشح">
+                <label class="kb-field__label">{{ __('ats.applicant_name') }} *</label>
+                <input type="text" id="candidateName" class="kb-field__input" required placeholder="{{ __('ats.candidate_name_placeholder') }}">
             </div>
             <div class="kb-field-row">
                 <div class="kb-field">
-                    <label class="kb-field__label">البريد الإلكتروني *</label>
+                    <label class="kb-field__label">{{ __('ats.applicant_email') }} *</label>
                     <input type="email" id="candidateEmail" class="kb-field__input" required placeholder="example@email.com" dir="ltr">
                 </div>
                 <div class="kb-field">
-                    <label class="kb-field__label">رقم الهاتف</label>
+                    <label class="kb-field__label">{{ __('ats.applicant_phone') }}</label>
                     <input type="tel" id="candidatePhone" class="kb-field__input" placeholder="01xxxxxxxxx" dir="ltr">
                 </div>
             </div>
             <div class="kb-field">
-                <label class="kb-field__label">الوظيفة المتقدم لها *</label>
+                <label class="kb-field__label">{{ __('ats.applied_position') }} *</label>
                 <select id="candidatePosition" class="kb-field__input" required>
-                    <option value="">اختر الوظيفة</option>
+                    <option value="">{{ __('ats.select_job_placeholder') }}</option>
                     @foreach($jobs as $job)
                     <option value="{{ $job->title }}">{{ $job->title }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="kb-field">
-                <label class="kb-field__label">السيرة الذاتية (PDF)</label>
+                <label class="kb-field__label">{{ __('ats.resume_label') }}</label>
                 <div class="kb-file-upload" id="resumeDropZone">
                     <i class="fa-solid fa-cloud-arrow-up"></i>
-                    <p>اسحب الملف هنا أو <span>اختر ملف</span></p>
+                    <p>{{ __('ats.drag_file_here') }} <span>{{ __('ats.choose_file') }}</span></p>
                     <input type="file" id="candidateResume" accept=".pdf,.doc,.docx" style="display:none">
                     <p class="kb-file-upload__name" id="resumeFileName"></p>
                 </div>
             </div>
             <div class="kb-modal__foot">
-                <button type="submit" class="kb-btn kb-btn--primary"><i class="fa-solid fa-save"></i> حفظ المرشح</button>
-                <button type="button" onclick="closeAddCandidateModal()" class="kb-btn kb-btn--ghost">إلغاء</button>
+                <button type="submit" class="kb-btn kb-btn--primary"><i class="fa-solid fa-save"></i> {{ __('ats.save_candidate') }}</button>
+                <button type="button" onclick="closeAddCandidateModal()" class="kb-btn kb-btn--ghost">{{ __('ats.cancel') }}</button>
             </div>
         </form>
     </div>
@@ -358,7 +358,7 @@
     <div class="kb-modal__backdrop" onclick="closeIV()"></div>
     <div class="kb-modal__panel" style="max-width: 440px;">
         <div class="kb-modal__head kb-modal__head--teal">
-            <h3><i class="fa-solid fa-calendar-check"></i> جدولة مقابلة</h3>
+            <h3><i class="fa-solid fa-calendar-check"></i> {{ __('ats.schedule_interview_title') }}</h3>
             <button onclick="closeIV()" class="kb-modal__close kb-modal__close--light"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="kb-modal__body">
@@ -374,20 +374,20 @@
                 <button class="kb-cal-nav__btn" onclick="calNav(1)"><i class="fa-solid fa-chevron-left"></i></button>
             </div>
             <div class="kb-cal-weekdays">
-                <div>أحد</div><div>إثن</div><div>ثلا</div><div>أربع</div><div>خمي</div><div>جمع</div><div>سبت</div>
+                <div>{{ __('ats.sun_abbr') }}</div><div>{{ __('ats.mon_abbr') }}</div><div>{{ __('ats.tue_abbr') }}</div><div>{{ __('ats.wed_abbr') }}</div><div>{{ __('ats.thu_abbr') }}</div><div>{{ __('ats.fri_abbr') }}</div><div>{{ __('ats.sat_abbr') }}</div>
             </div>
             <div class="kb-cal-grid" id="calGrid"></div>
 
             {{-- Time Picker --}}
             <div class="kb-time-section">
-                <div class="kb-time-label"><i class="fa-regular fa-clock"></i> اختر الوقت</div>
+                <div class="kb-time-label"><i class="fa-regular fa-clock"></i> {{ __('ats.choose_time') }}</div>
                 <div class="kb-time-row">
                     <div class="kb-period-toggle">
-                        <button class="kb-period-btn active" id="pAM" onclick="setP('AM')">ص</button>
-                        <button class="kb-period-btn" id="pPM" onclick="setP('PM')">م</button>
+                        <button class="kb-period-btn active" id="pAM" onclick="setP('AM')">{{ __('ats.am') }}</button>
+                        <button class="kb-period-btn" id="pPM" onclick="setP('PM')">{{ __('ats.pm') }}</button>
                     </div>
                     <div class="kb-time-group">
-                        <label>دقيقة</label>
+                        <label>{{ __('ats.minutes') }}</label>
                         <div class="kb-time-spin">
                             <button class="kb-spin-btn" onclick="chMin(1)"><i class="fa-solid fa-chevron-up"></i></button>
                             <div class="kb-spin-val" id="minVal">00</div>
@@ -396,7 +396,7 @@
                     </div>
                     <span class="kb-time-colon">:</span>
                     <div class="kb-time-group">
-                        <label>ساعة</label>
+                        <label>{{ __('ats.hours') }}</label>
                         <div class="kb-time-spin">
                             <button class="kb-spin-btn" onclick="chHr(1)"><i class="fa-solid fa-chevron-up"></i></button>
                             <div class="kb-spin-val" id="hrVal">09</div>
@@ -412,9 +412,9 @@
             </div>
         </div>
         <div class="kb-modal__foot-bar">
-            <button class="kb-btn kb-btn--ghost" onclick="closeIV()"><i class="fa-solid fa-xmark"></i> إلغاء</button>
+            <button class="kb-btn kb-btn--ghost" onclick="closeIV()"><i class="fa-solid fa-xmark"></i> {{ __('ats.cancel') }}</button>
             <button class="kb-btn kb-btn--primary" id="ivConfirmBtn" onclick="confirmIV()" disabled>
-                <i class="fa-solid fa-check"></i> تأكيد الموعد
+                <i class="fa-solid fa-check"></i> {{ __('ats.confirm_appointment') }}
             </button>
         </div>
     </div>
@@ -1334,6 +1334,7 @@
         cursor: pointer;
         transition: all 0.15s;
     }
+
     .kb-period-btn.active { background: var(--kb-primary); color: #fff; border-color: var(--kb-primary); }
 
     .kb-iv-summary {
@@ -1368,6 +1369,22 @@
 @push('scripts')
 <script>
     const atsBaseUrl = @json($isAdmin ? '/dashboard/admin/ats' : '/dashboard/hr/ats');
+    const i18n = @json([
+        'status_updated' => __('ats.status_updated'),
+        'status_update_error' => __('ats.status_update_error'),
+        'sorted_success' => __('ats.sorted_success'),
+        'saving' => __('ats.saving'),
+        'candidate_added_success' => __('ats.candidate_added_success'),
+        'error_occurred' => __('ats.error_occurred'),
+        'add_candidate_error' => __('ats.add_candidate_error'),
+        'interview_scheduled_success' => __('ats.interview_scheduled_success'),
+        'schedule_interview_error' => __('ats.schedule_interview_error'),
+        'confirm_appointment' => __('ats.confirm_appointment'),
+        'save_candidate' => __('ats.save_candidate'),
+        'am_text' => __('ats.am_text'),
+        'pm_text' => __('ats.pm_text'),
+        'at_time' => __('ats.at_time'),
+    ]);
     /* ═══ DRAG & DROP ═══ */
     let draggedElement = null;
     let draggedCandidateId = null;
@@ -1424,15 +1441,15 @@
             });
             const data = await res.json();
             if (data.success) {
-                showToast('تم تحديث حالة المرشح بنجاح', 'success');
+                showToast(i18n.status_updated, 'success');
                 setTimeout(() => location.reload(), 800);
             } else {
-                showToast('حدث خطأ في تحديث الحالة', 'error');
+                showToast(i18n.status_update_error, 'error');
                 location.reload();
             }
         } catch (err) {
             console.error(err);
-            showToast('حدث خطأ في تحديث الحالة', 'error');
+            showToast(i18n.status_update_error, 'error');
             location.reload();
         }
     }
@@ -1503,7 +1520,7 @@
 
         cards.forEach(card => body.appendChild(card));
         btn.closest('.kb-col__dropdown').classList.add('hidden');
-        showToast('تم الترتيب', 'success');
+        showToast(i18n.sorted_success, 'success');
     }
 
     /* ═══ ADD CANDIDATE MODAL ═══ */
@@ -1547,7 +1564,7 @@
 
         const submitBtn = this.querySelector('button[type="submit"]');
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + i18n.saving;
 
         try {
             const res = await fetch(`${atsBaseUrl}/store`, {
@@ -1558,17 +1575,17 @@
             const data = await res.json();
             if (data.success) {
                 closeAddCandidateModal();
-                showToast('تم إضافة المرشح بنجاح', 'success');
+                showToast(i18n.candidate_added_success, 'success');
                 setTimeout(() => location.reload(), 1000);
             } else {
-                showToast(data.message || 'حدث خطأ', 'error');
+                showToast(data.message || i18n.error_occurred, 'error');
             }
         } catch (err) {
             console.error(err);
-            showToast('حدث خطأ في إضافة المرشح', 'error');
+            showToast(i18n.add_candidate_error, 'error');
         } finally {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fa-solid fa-save"></i> حفظ المرشح';
+            submitBtn.innerHTML = '<i class="fa-solid fa-save"></i> ' + i18n.save_candidate;
         }
     });
 
@@ -1679,9 +1696,9 @@
         const s = document.getElementById('ivSummary'), btn = document.getElementById('ivConfirmBtn');
         if (!selDate) { s.style.display = 'none'; btn.disabled = true; return; }
         const dn = arDays[selDate.getDay()], d = selDate.getDate(), mo = arMonths[selDate.getMonth()], y = selDate.getFullYear();
-        const per = selPer === 'AM' ? 'صباحاً' : 'مساءً';
+        const per = selPer === 'AM' ? i18n.am_text : i18n.pm_text;
         const t = `${String(selHr).padStart(2,'0')}:${String(selMin).padStart(2,'0')}`;
-        document.getElementById('ivSummaryText').textContent = `${dn} ${d} ${mo} ${y} - الساعة ${t} ${per}`;
+        document.getElementById('ivSummaryText').textContent = `${dn} ${d} ${mo} ${y} - ${i18n.at_time} ${t} ${per}`;
         s.style.display = 'flex'; btn.disabled = false;
     }
 
@@ -1693,7 +1710,7 @@
         const dt = `${selDate.getFullYear()}-${String(selDate.getMonth()+1).padStart(2,'0')}-${String(selDate.getDate()).padStart(2,'0')} ${String(h24).padStart(2,'0')}:${String(selMin).padStart(2,'0')}`;
         const btn = document.getElementById('ivConfirmBtn');
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + i18n.saving;
         try {
             const res = await fetch(`${atsBaseUrl}/${ivId}/schedule-interview`, {
                 method: 'POST',
@@ -1703,18 +1720,18 @@
             const data = await res.json();
             if (data.success) {
                 closeIV();
-                showToast('تم جدولة المقابلة بنجاح!', 'success');
+                showToast(i18n.interview_scheduled_success, 'success');
                 setTimeout(() => location.reload(), 1000);
             } else {
-                showToast(data.message || 'حدث خطأ', 'error');
+                showToast(data.message || i18n.error_occurred, 'error');
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-check"></i> تأكيد الموعد';
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> ' + i18n.confirm_appointment;
             }
         } catch (err) {
             console.error(err);
-            showToast('حدث خطأ في جدولة المقابلة', 'error');
+            showToast(i18n.schedule_interview_error, 'error');
             btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-check"></i> تأكيد الموعد';
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> ' + i18n.confirm_appointment;
         }
     }
 

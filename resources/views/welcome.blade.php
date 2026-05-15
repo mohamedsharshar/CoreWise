@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>HR Genie - نظام إدارة الموارد البشرية الذكي | حلول HR متكاملة في مصر</title>
+    <title>{{ __('home.seo_title') }}</title>
 
     <!-- SEO Meta Tags -->
-    <meta name="description" content="نظام إدارة الموارد البشرية الذكي HR Genie - حلول متكاملة للرواتب، الحضور، والأداء مصممة لتنمو مع طموح شركتك. امتثال كامل لقوانين العمل المصرية والعربية.">
-    <meta name="keywords" content="نظام موارد بشرية, HR, إدارة الموظفين, الرواتب, الحضور والانصراف, نظام HR مصري, برنامج موارد بشرية, نظام رواتب, إدارة الحضور, تقييم الأداء, توظيف, ATS, نظام HR سحابي">
+    <meta name="description" content="{{ __('home.seo_description') }}">
+    <meta name="keywords" content="{{ __('home.seo_keywords') }}">
     <meta name="author" content="HR Genie">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="language" content="Arabic">
@@ -21,14 +21,14 @@
     <meta name="theme-color" content="#00838f">
 
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="HR Genie - نظام إدارة الموارد البشرية الذكي | حلول HR متكاملة">
-    <meta property="og:description" content="منصة الموارد البشرية الذكية التي تحقق أمنياتك الإدارية. حلول متكاملة للرواتب، الحضور، والأداء. امتثال كامل لقوانين العمل في مصر والدول العربية.">
+    <meta property="og:title" content="{{ __('home.og_title') }}">
+    <meta property="og:description" content="{{ __('home.og_description') }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url('/') }}">
     <meta property="og:image" content="{{ asset('images/og-image.jpg') }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="HR Genie - نظام إدارة الموارد البشرية">
+    <meta property="og:image:alt" content="{{ __('home.brand_name') }}">
     <meta property="og:locale" content="ar_EG">
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:site_name" content="HR Genie">
@@ -38,10 +38,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@HRGenie">
     <meta name="twitter:creator" content="@HRGenie">
-    <meta name="twitter:title" content="HR Genie - نظام إدارة الموارد البشرية الذكي">
-    <meta name="twitter:description" content="منصة الموارد البشرية الذكية التي تحقق أمنياتك الإدارية. حلول متكاملة للرواتب، الحضور، والأداء.">
+    <meta name="twitter:title" content="{{ __('home.twitter_title') }}">
+    <meta name="twitter:description" content="{{ __('home.twitter_description') }}">
     <meta name="twitter:image" content="{{ asset('images/og-image.jpg') }}">
-    <meta name="twitter:image:alt" content="HR Genie - نظام إدارة الموارد البشرية">
+    <meta name="twitter:image:alt" content="{{ __('home.brand_name') }}">
 
     <!-- Canonical URL -->
     <link rel="canonical" href="{{ url()->current() }}">
@@ -552,7 +552,7 @@
                 "bestRating": "5",
                 "worstRating": "1"
             },
-            "description": "نظام إدارة الموارد البشرية الذكي - حلول متكاملة للرواتب، الحضور، والأداء. امتثال كامل لقوانين العمل المصرية والعربية.",
+            "description": "{{ __('home.schema_description') }}",
             "url": "{{ url('/') }}",
             "image": "{{ asset('images/logo.svg') }}",
             "author": {
@@ -565,13 +565,13 @@
                 "url": "{{ url('/') }}"
             },
             "featureList": [
-                "إدارة الرواتب",
-                "نظام الحضور والانصراف",
-                "إدارة الموظفين",
-                "تقييم الأداء",
-                "نظام التوظيف ATS",
-                "التقارير والتحليلات",
-                "الامتثال القانوني"
+                "{{ __('home.schema_feature_1') }}",
+                "{{ __('home.schema_feature_2') }}",
+                "{{ __('home.schema_feature_3') }}",
+                "{{ __('home.schema_feature_4') }}",
+                "{{ __('home.schema_feature_5') }}",
+                "{{ __('home.schema_feature_6') }}",
+                "{{ __('home.schema_feature_7') }}"
             ],
             "inLanguage": ["ar", "en"],
             "availableLanguage": ["Arabic", "English"]
@@ -665,7 +665,7 @@
                     <div class="space-y-5">
                         <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.28em] text-cyan-100/80">
                             <i class="fa-solid fa-sparkles text-[11px] text-cyan-300"></i>
-                            {{ $isArabic ? 'منصة تشغيل الموارد البشرية' : 'HR Operations Platform' }}
+                            {{ __('home.hero_badge') }}
                         </span>
                         <h1 class="max-w-2xl text-5xl font-black leading-[1.02] tracking-tight text-white sm:text-6xl xl:text-7xl">
                             {{ __('home.hero.headline') }}
@@ -716,14 +716,14 @@
                                 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                                     <div class="flex items-center gap-3">
                                         <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0b7d88] shadow-lg shadow-[#0b7d88]/20">
-                                            <img src="{{ asset('images/logo2.png') }}" alt="HR Genie" class="h-7 w-7 rounded-full object-contain">
+                                            <img src="{{ asset('images/logo2.png') }}" alt="{{ __('home.brand_name') }}" class="h-7 w-7 rounded-full object-contain">
                                         </div>
                                         <div>
-                                            <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#0b7d88]/70">{{ $isArabic ? 'لوحة المنتج' : 'Product canvas' }}</p>
+                                            <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#0b7d88]/70">{{ __('home.product_canvas') }}</p>
                                             <p class="text-base font-black text-slate-900">HR Genie</p>
                                         </div>
                                     </div>
-                                    <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">{{ $isArabic ? 'تشغيل مباشر' : 'Live now' }}</span>
+                                    <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">{{ __('home.live_now') }}</span>
                                 </div>
 
                                 <div class="grid items-start gap-6 grid-cols-1">
@@ -736,26 +736,26 @@
 
                                     <div class="space-y-3 rounded-[1.75rem] border border-white/70 bg-white/90 p-3 shadow-[0_20px_50px_rgba(15,23,42,0.1)]">
                                         <div>
-                                            <p class="text-xs font-bold uppercase tracking-[0.24em] text-[#0b7d88]/60">{{ $isArabic ? 'مركز التشغيل' : 'Execution hub' }}</p>
+                                            <p class="text-xs font-bold uppercase tracking-[0.24em] text-[#0b7d88]/60">{{ __('home.execution_hub') }}</p>
                                             <h3 class="mt-1 text-[1.5rem] font-black leading-tight text-slate-900">
-                                                {{ $isArabic ? 'شغّل الرواتب والحضور من شاشة واحدة واضحة' : 'Run payroll and attendance from one clear workspace' }}
+                                                {{ __('home.execution_title') }}
                                             </h3>
                                             <p class="mt-1 text-sm leading-6 text-slate-600">
-                                                {{ $isArabic ? 'واجهة بسيطة تعطيك أهم العمليات اليومية بدون ازدحام أو تفاصيل مشتتة.' : 'A simple workspace that keeps the most important daily actions clear and visible.' }}
+                                                {{ __('home.execution_desc') }}
                                             </p>
                                         </div>
 
                                         <div class="grid grid-cols-3 gap-2">
                                             <div class="rounded-[1.1rem] bg-[#ecf8f9] p-2 text-center">
-                                                <p class="text-xs font-bold text-[#0b7d88]/70">{{ $isArabic ? 'العمليات' : 'Ops' }}</p>
+                                                <p class="text-xs font-bold text-[#0b7d88]/70">{{ __('home.metric_ops') }}</p>
                                                 <p class="mt-1 text-[1.4rem] font-black text-slate-900">94%</p>
                                             </div>
                                             <div class="rounded-[1.1rem] bg-slate-100 p-2 text-center">
-                                                <p class="text-xs font-bold text-slate-500">{{ $isArabic ? 'المهام' : 'Tasks' }}</p>
+                                                <p class="text-xs font-bold text-slate-500">{{ __('home.metric_tasks') }}</p>
                                                 <p class="mt-1 text-[1.4rem] font-black text-slate-900">18</p>
                                             </div>
                                             <div class="rounded-[1.1rem] bg-sky-50 p-2 text-center">
-                                                <p class="text-xs font-bold text-sky-700/70">{{ $isArabic ? 'الاستجابة' : 'Response' }}</p>
+                                                <p class="text-xs font-bold text-sky-700/70">{{ __('home.metric_response') }}</p>
                                                 <p class="mt-1 text-[1.4rem] font-black text-slate-900">3m</p>
                                             </div>
                                         </div>
@@ -767,7 +767,7 @@
                                                 </div>
                                                 <div>
                                                     <p class="text-[13px] font-black text-slate-900">{{ __('home.features.payroll.title') }}</p>
-                                                    <p class="text-xs leading-5 text-slate-500">{{ $isArabic ? 'رواتب وبدلات وخصومات في مسار واحد.' : 'Payroll and deductions in one flow.' }}</p>
+                                                    <p class="text-xs leading-5 text-slate-500">{{ __('home.payroll_subtitle') }}</p>
                                                 </div>
                                             </div>
 
@@ -777,7 +777,7 @@
                                                 </div>
                                                 <div>
                                                     <p class="text-[13px] font-black text-slate-900">{{ __('home.features.time.title') }}</p>
-                                                    <p class="text-xs leading-5 text-slate-500">{{ $isArabic ? 'متابعة الحضور والانصراف وساعات العمل بوضوح.' : 'Track attendance and work hours clearly.' }}</p>
+                                                    <p class="text-xs leading-5 text-slate-500">{{ __('home.time_subtitle') }}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -1082,8 +1082,8 @@
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
             <div class="border-b border-white/10 px-6 py-5 text-white">
-                <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200/70">{{ app()->getLocale() == 'ar' ? 'عرض سريع' : 'Quick Preview' }}</p>
-                <h2 class="mt-2 text-2xl font-black">{{ app()->getLocale() == 'ar' ? 'فيديو تعريفي كامل للمنصة' : 'Full platform overview video' }}</h2>
+                <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200/70">{{ __('home.quick_preview') }}</p>
+                <h2 class="mt-2 text-2xl font-black">{{ __('home.video_title') }}</h2>
             </div>
             <div class="bg-black">
                 <video id="heroVideoModalPlayer" class="aspect-video w-full bg-black" controls playsinline preload="metadata">

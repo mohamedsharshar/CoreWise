@@ -65,6 +65,15 @@ return [
     'confirm_password_text' => 'هذه منطقة آمنة من التطبيق. يرجى تأكيد كلمة المرور قبل المتابعة.',
     'confirm' => 'تأكيد',
 
+    // HR Login Page
+    'hr_login_title' => 'تسجيل دخول الإدارة - HR Genie',
+    'hr_access_only' => 'صلاحية الدخول للموارد البشرية والإدارة فقط',
+    'authorized_personnel_only' => 'للأشخاص المصرح لهم فقط',
+    'hr_admin_portal' => 'بوابة الإدارة والموارد البشرية',
+    'admin_login' => 'تسجيل دخول الإدارة',
+    'security_warning' => 'تحذير أمني',
+    'security_warning_text' => 'جميع محاولات الدخول يتم تسجيلها ومراقبتها. الوصول غير المصرح به يعتبر انتهاكاً أمنياً.',
+
     // Footer
     'terms' => 'الشروط',
     'privacy' => 'الخصوصية',

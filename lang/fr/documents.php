@@ -172,4 +172,17 @@ return array (
   'selected' => 'Sélectionné',
   'select_items_error' => 'Veuillez sélectionner au moins un fichier ou dossier',
   'select_users_error' => 'Veuillez sélectionner au moins un utilisateur',
+
+  'page_description' => 'Organisez et gérez vos documents et fichiers',
+  'total_folders' => 'Dossiers',
+  'items' => 'éléments',
+  'start_by_creating' => 'Créez un dossier ou téléchargez un fichier pour commencer',
+  'information' => 'Informations',
+  'created' => 'Créé',
+  'actions' => 'Actions',
+  'open' => 'Ouvrir',
+  'uploaded' => 'Téléchargé',
+  'creating' => 'Création en cours...',
+  'language' => 'Langue',
+  'delete_confirm' => 'Êtes-vous sûr de vouloir supprimer',
 );

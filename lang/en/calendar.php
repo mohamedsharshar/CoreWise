@@ -57,6 +57,12 @@ return [
     'task' => 'Task',
     'reminder' => 'Reminder',
     'event' => 'Event',
+
+    // Search
+    'no_users_found' => 'No users found',
+    'events' => 'Events',
+    'all_day' => 'All Day',
+    'scroll_to_work_hours' => 'Scroll to Work Hours',
     
     // Archive
     'archived_events' => 'Archived Events',

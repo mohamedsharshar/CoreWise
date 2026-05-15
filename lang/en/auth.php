@@ -60,6 +60,15 @@ return [
     'resend_verification' => 'Resend Verification Email',
     'logout' => 'Log Out',
 
+    // HR Login Page
+    'hr_login_title' => 'HR & Admin Login - HR Genie',
+    'hr_access_only' => 'HR & ADMIN ACCESS ONLY',
+    'authorized_personnel_only' => 'Authorized Personnel Only',
+    'hr_admin_portal' => 'HR & Admin Portal',
+    'admin_login' => 'Admin Login',
+    'security_warning' => 'Security Warning',
+    'security_warning_text' => 'All login attempts are logged and monitored. Unauthorized access is a security violation.',
+
     // Confirm Password Page
     'confirm_password_title' => 'Confirm Password',
     'confirm_password_text' => 'This is a secure area of the application. Please confirm your password before continuing.',

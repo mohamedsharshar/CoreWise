@@ -1,1 +1,0 @@
-task-<?php echo e($task->id); ?>-<?php echo e($task->status); ?><?php /**PATH C:\laragon_old\www\HR-Genie\web\storage\framework\views/cc06ef6f076f9e0ab5e7620f1e9ec611.blade.php ENDPATH**/ ?>

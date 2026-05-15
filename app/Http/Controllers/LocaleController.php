@@ -12,10 +12,13 @@ class LocaleController extends Controller
         $availableLocales = config('app.available_locales', ['ar', 'en', 'fr']);
 
         if (in_array($locale, $availableLocales)) {
-            // Store locale in cookie for 1 year (persists across logout)
             $cookie = Cookie::make('locale', $locale, 60 * 24 * 365, '/', null, false, false);
 
-            return redirect()->back()->withCookie($cookie);
+            $referer = $request->headers->get('referer');
+            if ($referer) {
+                return redirect()->back()->withCookie($cookie);
+            }
+            return redirect()->route('dashboard')->withCookie($cookie);
         }
 
         return redirect()->back();

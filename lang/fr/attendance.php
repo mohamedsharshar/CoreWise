@@ -86,6 +86,8 @@ return array (
   'submitting_request' => 'Soumission de la demande',
   'leave_request_submitted' => 'Demande de congé soumise avec succès',
   'insufficient_leave_balance' => 'Solde de congé insuffisant',
+  'partial' => 'Partiel',
+  'partial_days' => 'Jours partiels',
   'metrics' => 'Métriques',
   'early' => 'Tôt',
   'overtime' => 'Heures supplémentaires',
