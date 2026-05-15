@@ -426,6 +426,14 @@
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             
+            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('viewAny', \App\Models\Asset::class)): ?>
+                <a href="<?php echo e(route('admin.assets.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('admin.assets.*') ? 'active' : ''); ?>" title="<?php echo e(__('hr_assets.sidebar_label')); ?>">
+                    <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                    <span><?php echo e(__('hr_assets.sidebar_label')); ?></span>
+                </a>
+            <?php endif; ?>
+
+            
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHr || $isFileManager): ?>
                 <a href="<?php echo e(route('dashboard.employee-documents.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('dashboard.employee-documents*') || request()->routeIs('hr.documents*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.employee_documents')); ?>">
                     <i class="fa-solid fa-file-contract text-lg"></i>
