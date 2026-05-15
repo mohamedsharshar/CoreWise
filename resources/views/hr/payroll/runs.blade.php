@@ -519,9 +519,9 @@
     }
 
     function confirmDelete(runId) {
-        if (confirm('{{ __('payroll.delete_confirm') }}')) {
+        showConfirm('{{ __('payroll.delete_confirm') }}', () => {
             document.getElementById('delete-form-' + runId).submit();
-        }
+        }, { type: 'danger' });
     }
 
     @if(session('success'))

@@ -97,7 +97,7 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="px-3 py-1.5 text-xs text-red-500 hover:text-red-600 font-semibold rounded-lg hover:bg-red-50 transition"
-                                            onclick="return confirm('{{ __('dashboard.confirm_delete_notification') }}')">
+                                            onclick="event.preventDefault(); showConfirm('{{ __('dashboard.confirm_delete_notification') }}', () => this.closest('form').submit(), { type: 'danger' });">
                                         <i class="fa-solid fa-trash {{ app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1' }}"></i>
                                         {{ __('dashboard.delete') }}
                                     </button>

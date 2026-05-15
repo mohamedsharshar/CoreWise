@@ -1274,17 +1274,17 @@
             if (data.success) {
                 loadingModal.classList.add('hidden');
                 // Show success message and redirect
-                alert('تم إرسال طلبك بنجاح!');
+                showToast('{{ __("home.careers.submitted_title") }}', 'success');
                 window.location.href = '{{ route("employee.ats.my-applications") }}';
             } else {
                 loadingModal.classList.add('hidden');
-                alert(data.message || 'حدث خطأ في إرسال الطلب');
+                showToast(data.message || '{{ __("home.careers.submit_error") }}', 'error');
                 submitBtn.disabled = false;
             }
         } catch (error) {
             console.error('Error:', error);
             loadingModal.classList.add('hidden');
-            alert('حدث خطأ في إرسال الطلب');
+            showToast('{{ __("home.careers.submit_error") }}', 'error');
             submitBtn.disabled = false;
         }
     });

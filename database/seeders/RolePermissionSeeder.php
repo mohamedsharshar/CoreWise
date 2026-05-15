@@ -37,6 +37,8 @@ class RolePermissionSeeder extends Seeder
             'manage-employees',
             'view-all-attendance',
             'view-reports',
+            'manage-onboarding',
+            'manage-disciplinary',
 
             // Employee Permissions
             'view-own-profile',

@@ -1120,7 +1120,7 @@
 
             // إرسال للتحليل
             async function sendToAnalysis() {
-                if (!confirm('{{ __("ats.confirm_analyze") }}')) return;
+                showConfirm('{{ __("ats.confirm_analyze") }}', () => {
 
                 const applicantData = {
                     name: '{{ $applicant->name }}',
@@ -1152,6 +1152,7 @@
                     console.error('Error:', error);
                     showToast('{{ __("ats.analysis_connection_error") }}', 'error');
                 }
+            }, { type: 'warning' });
             }
 
             // دالة عرض Toast

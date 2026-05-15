@@ -1182,11 +1182,8 @@
     async function analyzeResumes() {
         const webhookUrl = 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply';
 
-        if (!confirm('{{ __("ats.confirm_analyze_all") }}')) {
-            return;
-        }
-
-        const btn = event.target.closest('.ats-analyze-btn');
+        showConfirm('{{ __("ats.confirm_analyze_all") }}', () => {
+            const btn = event.target.closest('.ats-analyze-btn');
         const originalText = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>{{ __("ats.analyzing") }}</span>';
@@ -1205,18 +1202,19 @@
             });
 
             if (response.ok) {
-                alert('{{ __("ats.analysis_started") }}');
+                showToast('{{ __("ats.analysis_started") }}', 'success');
                 location.reload();
             } else {
                 throw new Error('{{ __("ats.analysis_service_error") }}');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('{{ __("ats.analysis_error") }}');
+            showToast('{{ __("ats.analysis_error") }}', 'error');
         } finally {
             btn.disabled = false;
             btn.innerHTML = originalText;
         }
+    }, { type: 'warning' });
     }
 
     function showJobDetailsModal(id, position, name, email, phone, status, aiScore, matchPercentage, appliedDate, requirements) {
@@ -1324,11 +1322,11 @@
             if (data.success) {
                 location.reload();
             } else {
-                alert('{{ __("ats.status_update_error") }}');
+                showToast('{{ __("ats.status_update_error") }}', 'error');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('{{ __("ats.status_update_error") }}');
+            showToast('{{ __("ats.status_update_error") }}', 'error');
         }
     });
 

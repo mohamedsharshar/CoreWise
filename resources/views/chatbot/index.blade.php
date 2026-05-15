@@ -1254,7 +1254,7 @@
             }
 
             if (!chat.pinned && countPinnedChats() >= 3) {
-                window.alert(i18n.pinLimitReached);
+                showToast(i18n.pinLimitReached, 'warning');
                 return;
             }
 
@@ -1496,24 +1496,22 @@
         });
 
         clearHistoryBtn?.addEventListener('click', () => {
-            if (!window.confirm(i18n.clearHistoryConfirm)) {
-                return;
-            }
+            showConfirm(i18n.clearHistoryConfirm, () => {
+                const freshChat = createChatSession();
+                chats = [freshChat];
+                activeChatId = freshChat.id;
+                persistChats();
+                renderHistory();
+                renderThread();
 
-            const freshChat = createChatSession();
-            chats = [freshChat];
-            activeChatId = freshChat.id;
-            persistChats();
-            renderHistory();
-            renderThread();
+                if (input) {
+                    input.value = '';
+                    input.style.height = '';
+                    input.focus();
+                }
 
-            if (input) {
-                input.value = '';
-                input.style.height = '';
-                input.focus();
-            }
-
-            closeSettings();
+                closeSettings();
+            }, { type: 'warning' });
         });
 
         form?.addEventListener('submit', (event) => {

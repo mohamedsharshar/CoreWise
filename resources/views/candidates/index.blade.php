@@ -1369,22 +1369,22 @@
 @push('scripts')
 <script>
     const atsBaseUrl = @json($isAdmin ? '/dashboard/admin/ats' : '/dashboard/hr/ats');
-    const i18n = @json([
-        'status_updated' => __('ats.status_updated'),
-        'status_update_error' => __('ats.status_update_error'),
-        'sorted_success' => __('ats.sorted_success'),
-        'saving' => __('ats.saving'),
-        'candidate_added_success' => __('ats.candidate_added_success'),
-        'error_occurred' => __('ats.error_occurred'),
-        'add_candidate_error' => __('ats.add_candidate_error'),
-        'interview_scheduled_success' => __('ats.interview_scheduled_success'),
-        'schedule_interview_error' => __('ats.schedule_interview_error'),
-        'confirm_appointment' => __('ats.confirm_appointment'),
-        'save_candidate' => __('ats.save_candidate'),
-        'am_text' => __('ats.am_text'),
-        'pm_text' => __('ats.pm_text'),
-        'at_time' => __('ats.at_time'),
-    ]);
+    const i18n = {
+        'status_updated': '{{ __("ats.status_updated") }}',
+        'status_update_error': '{{ __("ats.status_update_error") }}',
+        'sorted_success': '{{ __("ats.sorted_success") }}',
+        'saving': '{{ __("ats.saving") }}',
+        'candidate_added_success': '{{ __("ats.candidate_added_success") }}',
+        'error_occurred': '{{ __("ats.error_occurred") }}',
+        'add_candidate_error': '{{ __("ats.add_candidate_error") }}',
+        'interview_scheduled_success': '{{ __("ats.interview_scheduled_success") }}',
+        'schedule_interview_error': '{{ __("ats.schedule_interview_error") }}',
+        'confirm_appointment': '{{ __("ats.confirm_appointment") }}',
+        'save_candidate': '{{ __("ats.save_candidate") }}',
+        'am_text': '{{ __("ats.am_text") }}',
+        'pm_text': '{{ __("ats.pm_text") }}',
+        'at_time': '{{ __("ats.at_time") }}',
+    };
     /* ═══ DRAG & DROP ═══ */
     let draggedElement = null;
     let draggedCandidateId = null;

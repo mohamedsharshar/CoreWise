@@ -256,6 +256,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/{asset}/unassign', [\App\Http\Controllers\AssetController::class, 'unassign'])->middleware('can:unassign,asset')->name('unassign');
             });
 
+            // Onboarding & Offboarding - Admin/HR
+            Route::prefix('admin/onboarding')->name('admin.onboarding.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\OnboardingController::class, 'index'])->name('index');
+                Route::post('/templates', [\App\Http\Controllers\OnboardingController::class, 'storeTemplate'])->name('templates.store');
+                Route::get('/templates/{template}', [\App\Http\Controllers\OnboardingController::class, 'showTemplate'])->name('templates.show');
+                Route::patch('/templates/{template}', [\App\Http\Controllers\OnboardingController::class, 'updateTemplate'])->name('templates.update');
+                Route::delete('/templates/{template}', [\App\Http\Controllers\OnboardingController::class, 'destroyTemplate'])->name('templates.destroy');
+                Route::post('/assign', [\App\Http\Controllers\OnboardingController::class, 'assignOnboarding'])->name('assign');
+                Route::get('/{onboarding}/tasks', [\App\Http\Controllers\OnboardingController::class, 'showTasks'])->name('tasks');
+                Route::post('/tasks/{task}/toggle', [\App\Http\Controllers\OnboardingController::class, 'toggleTask'])->name('tasks.toggle');
+                Route::post('/{onboarding}/complete', [\App\Http\Controllers\OnboardingController::class, 'completeOnboarding'])->name('complete');
+                Route::post('/{onboarding}/cancel', [\App\Http\Controllers\OnboardingController::class, 'cancelOnboarding'])->name('cancel');
+            });
+
+            // Disciplinary Actions - Admin/HR
+            Route::prefix('admin/disciplinary')->name('admin.disciplinary.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\DisciplinaryActionController::class, 'index'])->name('index');
+                Route::post('/', [\App\Http\Controllers\DisciplinaryActionController::class, 'store'])->name('store');
+                Route::get('/{action}', [\App\Http\Controllers\DisciplinaryActionController::class, 'show'])->name('show');
+                Route::post('/{action}/acknowledge', [\App\Http\Controllers\DisciplinaryActionController::class, 'acknowledge'])->name('acknowledge');
+                Route::delete('/{action}', [\App\Http\Controllers\DisciplinaryActionController::class, 'destroy'])->name('destroy');
+            });
+
         });
 
         // HR Dashboard - Protected by HR session middleware

@@ -121,7 +121,7 @@
                                 <button onclick="openEditModal({{ $transaction->id }}, {{ json_encode($transaction) }})" class="payroll-action-btn payroll-action-edit" title="{{ __('payroll.edit') }}">
                                     <i class="fa-regular fa-pen-to-square"></i>
                                 </button>
-                                <form action="{{ route('admin.payroll.transactions.delete', $transaction->id) }}" method="POST" class="inline" onsubmit="return confirm('{{ __('payroll.delete') }}?')">
+                                <form action="{{ route('admin.payroll.transactions.delete', $transaction->id) }}" method="POST" class="inline" onsubmit="event.preventDefault(); showConfirm('{{ __('payroll.delete') }}?', () => this.submit(), { type: 'danger' })">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="payroll-action-btn payroll-action-delete" title="{{ __('payroll.delete') }}">

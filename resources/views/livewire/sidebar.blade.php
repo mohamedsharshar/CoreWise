@@ -424,13 +424,23 @@
                 </a>
             @endif
 
-            {{-- Assets - Admin / HR / File Manager (policy-based) --}}
-            @can('viewAny', \App\Models\Asset::class)
-                <a href="{{ route('admin.assets.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.assets.*') ? 'active' : '' }}" title="{{ __('hr_assets.sidebar_label') }}">
-                    <i class="fa-solid fa-boxes-stacked text-lg"></i>
-                    <span>{{ __('hr_assets.sidebar_label') }}</span>
-                </a>
-            @endcan
+            {{-- Assets - Admin only --}}
+            @if($isAdmin)
+            <a href="{{ route('admin.assets.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.assets.*') ? 'active' : '' }}" title="{{ __('hr_assets.sidebar_label') }}">
+                <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                <span>{{ __('hr_assets.sidebar_label') }}</span>
+            </a>
+            @endif
+
+            {{-- Onboarding & Disciplinary - Admin/HR --}}
+            <a href="{{ route('admin.onboarding.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.onboarding.*') ? 'active' : '' }}" title="{{ __('onboarding.sidebar_label') }}">
+                <i class="fa-solid fa-user-plus text-lg"></i>
+                <span>{{ __('onboarding.sidebar_label') }}</span>
+            </a>
+            <a href="{{ route('admin.disciplinary.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.disciplinary.*') ? 'active' : '' }}" title="{{ __('disciplinary.sidebar_label') }}">
+                <i class="fa-solid fa-gavel text-lg"></i>
+                <span>{{ __('disciplinary.sidebar_label') }}</span>
+            </a>
 
             {{-- Employee Documents Management - HR / File Manager --}}
             @if($isHr || $isFileManager)

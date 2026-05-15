@@ -101,7 +101,7 @@ class AssetController extends Controller
         return redirect()->route('admin.assets.show', $asset)->with('success', __('hr_assets.asset_updated'));
     }
 
-    public function destroy(Asset $asset)
+    public function destroy(Request $request, Asset $asset)
     {
         $this->authorize('delete', $asset);
 
