@@ -11,8 +11,9 @@ class ImageOptimizer
     {
         $srcset = [];
         foreach ($sizes as $size) {
-            $srcset[] = asset($imagePath) . " {$size}w";
+            $srcset[] = asset($imagePath)." {$size}w";
         }
+
         return implode(', ', $srcset);
     }
 
@@ -36,6 +37,7 @@ class ImageOptimizer
     public static function getWebPPath($imagePath)
     {
         $pathInfo = pathinfo($imagePath);
-        return $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '.webp';
+
+        return $pathInfo['dirname'].'/'.$pathInfo['filename'].'.webp';
     }
 }

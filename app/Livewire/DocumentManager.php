@@ -2,14 +2,14 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use Livewire\WithFileUploads;
 use App\Models\Document;
-use App\Models\DocumentFolder;
 use App\Models\DocumentAccess;
+use App\Models\DocumentFolder;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class DocumentManager extends Component
 {
@@ -17,19 +17,27 @@ class DocumentManager extends Component
 
     // Modals state
     public $showCreateFolderModal = false;
+
     public $showCreateFileModal = false;
+
     public $showUploadModal = false;
+
     public $showEditModal = false;
+
     public $showDeleteModal = false;
 
     // Folder data
     public $folderName;
+
     public $folderColor = '#00838f';
+
     public $currentFolderId = null;
 
     // File data
     public $fileName;
+
     public $fileContent = '';
+
     public $fileLanguage = 'plaintext';
 
     // Upload data
@@ -37,25 +45,36 @@ class DocumentManager extends Component
 
     // Edit data
     public $editingDocument;
+
     public $editContent;
+
     public $editLanguage;
 
     // Delete data
     public $deleteType;
+
     public $deleteId;
 
     // Move data
     public $showMoveModal = false;
+
     public $movingDocumentId;
+
     public $targetFolderId;
 
     // Share/Access data
     public $showShareModal = false;
+
     public $sharingType; // 'folder' or 'document'
+
     public $sharingItemId;
+
     public $sharingItem;
+
     public $searchUserQuery = '';
+
     public $searchResults = [];
+
     public $sharedUsers = [];
 
     // Sort/Filter
@@ -63,6 +82,7 @@ class DocumentManager extends Component
 
     // Data
     public $folders;
+
     public $documents;
 
     protected $listeners = ['fileUploaded' => 'refreshData'];
@@ -179,9 +199,9 @@ class DocumentManager extends Component
         ]);
 
         $extension = pathinfo($this->fileName, PATHINFO_EXTENSION);
-        $uniqueName = Str::uuid() . '.' . $extension;
+        $uniqueName = Str::uuid().'.'.$extension;
 
-        $path = 'documents/' . auth()->id() . '/' . $uniqueName;
+        $path = 'documents/'.auth()->id().'/'.$uniqueName;
         Storage::disk('public')->put($path, $this->fileContent);
 
         Document::create([
@@ -348,8 +368,9 @@ class DocumentManager extends Component
 
     public function moveToSelectedFolder()
     {
-        if (!$this->targetFolderId) {
+        if (! $this->targetFolderId) {
             session()->flash('error', __('documents.select_folder'));
+
             return;
         }
 
@@ -397,9 +418,9 @@ class DocumentManager extends Component
             $existingUserIds[] = auth()->id(); // Exclude current user
 
             $this->searchResults = User::where(function ($query) {
-                    $query->where('name', 'like', '%' . $this->searchUserQuery . '%')
-                          ->orWhere('email', 'like', '%' . $this->searchUserQuery . '%');
-                })
+                $query->where('name', 'like', '%'.$this->searchUserQuery.'%')
+                    ->orWhere('email', 'like', '%'.$this->searchUserQuery.'%');
+            })
                 ->whereNotIn('id', $existingUserIds)
                 ->limit(10)
                 ->get();

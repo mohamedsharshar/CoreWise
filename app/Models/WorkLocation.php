@@ -34,6 +34,7 @@ class WorkLocation extends Model
     public function isWithinGeofence(float $latitude, float $longitude): bool
     {
         $distance = $this->calculateDistance($latitude, $longitude);
+
         return $distance <= $this->radius_meters;
     }
 
@@ -44,21 +45,21 @@ class WorkLocation extends Model
     public function calculateDistance(float $latitude, float $longitude): float
     {
         $earthRadius = 6371000; // Earth's radius in meters
-        
+
         $latFrom = deg2rad($this->latitude);
         $lonFrom = deg2rad($this->longitude);
         $latTo = deg2rad($latitude);
         $lonTo = deg2rad($longitude);
-        
+
         $latDelta = $latTo - $latFrom;
         $lonDelta = $lonTo - $lonFrom;
-        
+
         $a = sin($latDelta / 2) * sin($latDelta / 2) +
              cos($latFrom) * cos($latTo) *
              sin($lonDelta / 2) * sin($lonDelta / 2);
-        
+
         $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
-        
+
         return $earthRadius * $c;
     }
 
@@ -78,7 +79,7 @@ class WorkLocation extends Model
         $locations = self::getActiveLocations();
         $nearest = null;
         $minDistance = PHP_FLOAT_MAX;
-        
+
         foreach ($locations as $location) {
             $distance = $location->calculateDistance($latitude, $longitude);
             if ($distance < $minDistance) {
@@ -86,7 +87,7 @@ class WorkLocation extends Model
                 $nearest = $location;
             }
         }
-        
+
         return [
             'location' => $nearest,
             'distance' => $minDistance,

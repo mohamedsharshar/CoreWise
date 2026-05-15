@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class FileSecurityService
@@ -167,14 +167,12 @@ class FileSecurityService
     /**
      * Validate uploaded file security
      *
-     * @param UploadedFile $file
-     * @param string $category
      * @return array ['valid' => bool, 'error' => string|null]
      */
     public function validateFile(UploadedFile $file, string $category = 'document'): array
     {
         // 1. Check if file was uploaded successfully
-        if (!$file->isValid()) {
+        if (! $file->isValid()) {
             return [
                 'valid' => false,
                 'error' => 'فشل رفع الملف. الرجاء المحاولة مرة أخرى.',
@@ -183,7 +181,7 @@ class FileSecurityService
 
         // 2. Check file extension
         $extension = strtolower($file->getClientOriginalExtension());
-        if ($this->isDangerousExtension($extension) && !$this->isAllowedChatCodeExtension($extension, $category)) {
+        if ($this->isDangerousExtension($extension) && ! $this->isAllowedChatCodeExtension($extension, $category)) {
             Log::warning('Dangerous file upload attempt', [
                 'extension' => $extension,
                 'original_name' => $file->getClientOriginalName(),
@@ -199,7 +197,7 @@ class FileSecurityService
 
         // 3. Check MIME type (real, not from extension)
         $mimeType = $file->getMimeType();
-        if (!$this->isAllowedMimeType($mimeType, $category)) {
+        if (! $this->isAllowedMimeType($mimeType, $category)) {
             Log::warning('Invalid MIME type upload attempt', [
                 'mime_type' => $mimeType,
                 'extension' => $extension,
@@ -219,7 +217,7 @@ class FileSecurityService
         if ($file->getSize() > $maxSize) {
             return [
                 'valid' => false,
-                'error' => 'حجم الملف كبير جداً. الحد الأقصى: ' . $this->formatBytes($maxSize),
+                'error' => 'حجم الملف كبير جداً. الحد الأقصى: '.$this->formatBytes($maxSize),
             ];
         }
 
@@ -238,9 +236,9 @@ class FileSecurityService
         }
 
         // 6. Scan file content for malicious patterns
-        if (!$this->shouldBypassContentPatternScan($category, $extension)) {
+        if (! $this->shouldBypassContentPatternScan($category, $extension)) {
             $contentCheck = $this->scanFileContent($file);
-            if (!$contentCheck['safe']) {
+            if (! $contentCheck['safe']) {
                 return [
                     'valid' => false,
                     'error' => $contentCheck['error'],
@@ -250,7 +248,7 @@ class FileSecurityService
 
         // 7. Scan with external antivirus if configured / available
         $antivirusCheck = $this->scanWithAntivirus($file);
-        if (!$antivirusCheck['safe']) {
+        if (! $antivirusCheck['safe']) {
             return [
                 'valid' => false,
                 'error' => $antivirusCheck['error'],
@@ -258,7 +256,7 @@ class FileSecurityService
         }
 
         // 8. Check filename for malicious characters
-        if (!$this->isValidFilename($file->getClientOriginalName())) {
+        if (! $this->isValidFilename($file->getClientOriginalName())) {
             return [
                 'valid' => false,
                 'error' => 'اسم الملف يحتوي على أحرف غير مسموح بها.',
@@ -271,9 +269,6 @@ class FileSecurityService
     /**
      * Securely store uploaded file
      *
-     * @param UploadedFile $file
-     * @param string $directory
-     * @param string $disk
      * @return array ['success' => bool, 'path' => string|null, 'error' => string|null]
      */
     public function secureStore(UploadedFile $file, string $directory, string $disk = 'private'): array
@@ -284,12 +279,12 @@ class FileSecurityService
             $filename = $this->generateSecureFilename($extension);
 
             // Ensure directory exists and is secure
-            $fullPath = $directory . '/' . $filename;
+            $fullPath = $directory.'/'.$filename;
 
             // Store file
             $path = $file->storeAs($directory, $filename, $disk);
 
-            if (!$path) {
+            if (! $path) {
                 return [
                     'success' => false,
                     'path' => null,
@@ -362,6 +357,7 @@ class FileSecurityService
                     return true;
                 }
             }
+
             return false;
         }
 
@@ -418,7 +414,7 @@ class FileSecurityService
 
             // Read first 8KB of file
             $handle = fopen($file->getRealPath(), 'rb');
-            if (!$handle) {
+            if (! $handle) {
                 return ['safe' => true];
             }
 
@@ -435,7 +431,7 @@ class FileSecurityService
                 '/system\s*\(/i',
                 '/passthru\s*\(/i',
                 '/shell_exec/i',
-                '/`.*`/i', 
+                '/`.*`/i',
                 '/\$_GET/i',
                 '/\$_POST/i',
                 '/\$_REQUEST/i',
@@ -506,7 +502,7 @@ class FileSecurityService
      */
     private function generateSecureFilename(string $extension): string
     {
-        return Str::uuid() . '.' . $extension;
+        return Str::uuid().'.'.$extension;
     }
 
     /**
@@ -522,7 +518,7 @@ class FileSecurityService
             $i++;
         }
 
-        return round($bytes, 2) . ' ' . $units[$i];
+        return round($bytes, 2).' '.$units[$i];
     }
 
     /**
@@ -545,7 +541,7 @@ class FileSecurityService
      */
     public function validateImage(UploadedFile $file): array
     {
-        if (!str_starts_with($file->getMimeType(), 'image/')) {
+        if (! str_starts_with($file->getMimeType(), 'image/')) {
             return [
                 'valid' => false,
                 'error' => 'الملف ليس صورة.',
@@ -626,13 +622,13 @@ class FileSecurityService
      */
     private function scanWithAntivirus(UploadedFile $file): array
     {
-        if (!config('file_security.antivirus.enabled', true)) {
+        if (! config('file_security.antivirus.enabled', true)) {
             return ['safe' => true];
         }
 
         $scanner = $this->resolveAntivirusScanner();
 
-        if (!$scanner) {
+        if (! $scanner) {
             Log::warning('Antivirus scan skipped because no scanner was detected', [
                 'file' => $file->getClientOriginalName(),
                 'user_id' => auth()->id(),

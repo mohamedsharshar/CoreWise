@@ -15,11 +15,17 @@ class OcrProcessor extends Component
     protected string $paginationTheme = 'tailwind';
 
     public $files = [];
+
     public $extractedText = '';
+
     public $isProcessing = false;
+
     public $showResults = false;
+
     public $deleteModalId = null;
+
     public $activeTab = 'images';
+
     public $historyPerPage = 5;
 
     protected $listeners = ['fileUploaded' => 'handleFileUpload'];
@@ -35,7 +41,7 @@ class OcrProcessor extends Component
                 'files.*' => $acceptedTypes,
             ]);
         } catch (\Exception $e) {
-            $this->dispatch('showToast', message: 'Invalid file type: ' . $e->getMessage(), type: 'error');
+            $this->dispatch('showToast', message: 'Invalid file type: '.$e->getMessage(), type: 'error');
             $this->reset('files');
         }
     }
@@ -50,6 +56,7 @@ class OcrProcessor extends Component
     {
         if (empty($this->files)) {
             $this->dispatch('showToast', message: __('ocr.no_files_selected'), type: 'error');
+
             return;
         }
 
@@ -71,11 +78,11 @@ class OcrProcessor extends Component
             ]);
 
             foreach ($this->files as $index => $file) {
-                if (!$file) {
+                if (! $file) {
                     continue;
                 }
 
-                \Log::info('Processing file ' . ($index + 1), [
+                \Log::info('Processing file '.($index + 1), [
                     'name' => $file->getClientOriginalName(),
                     'size' => $file->getSize(),
                     'mime' => $file->getMimeType(),
@@ -152,7 +159,7 @@ class OcrProcessor extends Component
                 'trace' => $e->getTraceAsString(),
             ]);
             $this->isProcessing = false;
-            $this->dispatch('showToast', message: __('ocr.error_processing') . ': ' . $e->getMessage(), type: 'error');
+            $this->dispatch('showToast', message: __('ocr.error_processing').': '.$e->getMessage(), type: 'error');
         }
     }
 
@@ -171,19 +178,19 @@ class OcrProcessor extends Component
             $parts = array_filter([
                 $detail['message'] ?? null,
                 $detail['error'] ?? null,
-                isset($detail['versions']) ? 'versions=' . json_encode($detail['versions']) : null,
+                isset($detail['versions']) ? 'versions='.json_encode($detail['versions']) : null,
             ]);
 
-            if (!empty($parts)) {
-                return 'OCR API error: ' . implode(' | ', $parts);
+            if (! empty($parts)) {
+                return 'OCR API error: '.implode(' | ', $parts);
             }
         }
 
         if (is_string($detail) && $detail !== '') {
-            return 'OCR API error: ' . $detail;
+            return 'OCR API error: '.$detail;
         }
 
-        return 'Failed to process file: ' . $filename;
+        return 'Failed to process file: '.$filename;
     }
 
     public function saveToHistory()

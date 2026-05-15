@@ -41,7 +41,7 @@ class NotificationHelper
 
     private static function getDefaultIcon($type)
     {
-        return match($type) {
+        return match ($type) {
             'success' => 'fa-solid fa-check-circle',
             'error' => 'fa-solid fa-times-circle',
             'warning' => 'fa-solid fa-exclamation-triangle',

@@ -8,7 +8,7 @@ return new class extends Migration
     public function up(): void
     {
         // Add inactivity threshold setting if it doesn't exist
-        if (!DB::table('attendance_settings')->where('key', 'inactivity_threshold_minutes')->exists()) {
+        if (! DB::table('attendance_settings')->where('key', 'inactivity_threshold_minutes')->exists()) {
             DB::table('attendance_settings')->insert([
                 'key' => 'inactivity_threshold_minutes',
                 'value' => '30',
@@ -20,7 +20,7 @@ return new class extends Migration
         }
 
         // Add full_day_hours setting if it doesn't exist
-        if (!DB::table('attendance_settings')->where('key', 'full_day_hours')->exists()) {
+        if (! DB::table('attendance_settings')->where('key', 'full_day_hours')->exists()) {
             DB::table('attendance_settings')->insert([
                 'key' => 'full_day_hours',
                 'value' => '8',

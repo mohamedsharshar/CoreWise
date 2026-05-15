@@ -16,7 +16,7 @@ class EnsureHrSession
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('hr.login');
         }
 
@@ -27,7 +27,7 @@ class EnsureHrSession
             return redirect()->route('dashboard.admin');
         }
 
-        if (!$user->hasRole('hr')) {
+        if (! $user->hasRole('hr')) {
             abort(403, 'This page is available to HR users only.');
         }
 

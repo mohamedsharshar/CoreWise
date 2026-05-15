@@ -32,8 +32,9 @@ class AssignAdminRole extends Command
         // Find user by email
         $user = User::where('email', $email)->first();
 
-        if (!$user) {
+        if (! $user) {
             $this->error("User with email '{$email}' not found!");
+
             return 1;
         }
 

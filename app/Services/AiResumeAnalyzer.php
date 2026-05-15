@@ -22,15 +22,15 @@ class AiResumeAnalyzer
         try {
             // إرسال السيرة الذاتية للـ AI Model للتحليل
             $response = Http::timeout(30)
-                ->attach('resume', file_get_contents(storage_path('app/public/' . $resumePath)), basename($resumePath))
+                ->attach('resume', file_get_contents(storage_path('app/public/'.$resumePath)), basename($resumePath))
                 ->post($this->webhookUrl, [
                     'job_position' => $jobPosition,
-                    'action' => 'analyze'
+                    'action' => 'analyze',
                 ]);
 
             if ($response->successful()) {
                 $data = $response->json();
-                
+
                 return [
                     'success' => true,
                     'score' => $data['score'] ?? 0,
@@ -47,7 +47,8 @@ class AiResumeAnalyzer
             return $this->getFallbackAnalysis();
 
         } catch (\Exception $e) {
-            Log::error('AI Resume Analysis Error: ' . $e->getMessage());
+            Log::error('AI Resume Analysis Error: '.$e->getMessage());
+
             return $this->getFallbackAnalysis();
         }
     }
@@ -77,10 +78,10 @@ class AiResumeAnalyzer
     {
         $score = $analysis['score'] ?? 0;
         $matchPercentage = $analysis['match_percentage'] ?? 0;
-        
+
         // حساب الترتيب النهائي
         $finalScore = ($score * 0.6) + ($matchPercentage * 0.4);
-        
+
         // تحديد التوصية
         if ($finalScore >= 80) {
             return 'shortlisted';

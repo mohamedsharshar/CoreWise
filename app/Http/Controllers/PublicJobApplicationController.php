@@ -26,9 +26,11 @@ class PublicJobApplicationController extends Controller
     {
         try {
             $jobs = N8nJob::orderBy('created_at', 'desc')->get();
+
             return view('public.careers.index', compact('jobs'));
         } catch (\Exception $e) {
-            Log::error('Error fetching jobs: ' . $e->getMessage());
+            Log::error('Error fetching jobs: '.$e->getMessage());
+
             return view('public.careers.index', ['jobs' => collect()]);
         }
     }
@@ -40,9 +42,11 @@ class PublicJobApplicationController extends Controller
     {
         try {
             $job = N8nJob::findOrFail($id);
+
             return view('public.careers.job', compact('job'));
         } catch (\Exception $e) {
-            Log::error('Error fetching job: ' . $e->getMessage());
+            Log::error('Error fetching job: '.$e->getMessage());
+
             return redirect()->route('careers.index')->with('error', 'الوظيفة غير موجودة');
         }
     }
@@ -55,27 +59,28 @@ class PublicJobApplicationController extends Controller
         try {
             $job = N8nJob::findOrFail($jobId);
             $company = Company::first();
-            
+
             // التحقق من التقديم المسبق باستخدام البريد من الـ session أو query parameter
             $existingApplication = null;
             $canEdit = false;
             $email = $request->query('email');
-            
+
             if ($email) {
                 $existingApplication = Applicant::where('email', $email)
                     ->where('position', $job->title)
                     ->first();
-                    
+
                 if ($existingApplication) {
                     // التحقق من إمكانية التعديل
                     $editableStatuses = ['new', 'pending', 'under_review', 'reviewing'];
                     $canEdit = in_array($existingApplication->status, $editableStatuses);
                 }
             }
-            
+
             return view('public.apply', compact('job', 'company', 'existingApplication', 'canEdit'));
         } catch (\Exception $e) {
-            Log::error('Error loading application form: ' . $e->getMessage());
+            Log::error('Error loading application form: '.$e->getMessage());
+
             return redirect()->route('careers.index')->with('error', 'الوظيفة غير موجودة');
         }
     }
@@ -89,16 +94,16 @@ class PublicJobApplicationController extends Controller
             $jobId = $request->input('job_id');
             $email = $request->input('email');
             $position = $request->input('position');
-            
+
             // التحقق من وجود طلب سابق
             $existingApplication = Applicant::where('email', $email)
                 ->where('position', $position)
                 ->first();
-                
+
             if ($existingApplication) {
                 // التحقق من حالة الطلب - هل يمكن التعديل؟
                 $editableStatuses = ['new', 'pending', 'under_review'];
-                
+
                 if (in_array($existingApplication->status, $editableStatuses)) {
                     // يمكن التعديل - نحدث الطلب الموجود
                     $validated = $request->validate([
@@ -111,27 +116,27 @@ class PublicJobApplicationController extends Controller
                         'cover_letter' => 'nullable|string',
                         'company_id' => 'required|exists:companies,id',
                     ]);
-                    
+
                     // تحديث البيانات
                     $existingApplication->name = $validated['name'];
                     $existingApplication->phone = $validated['phone'];
                     $existingApplication->cover_letter = $validated['cover_letter'] ?? null;
-                    
+
                     // إذا تم رفع سيرة ذاتية جديدة
                     if ($request->hasFile('resume')) {
                         // حذف السيرة القديمة
                         if ($existingApplication->resume_path) {
                             Storage::disk('public')->delete($existingApplication->resume_path);
                         }
-                        
+
                         // رفع السيرة الجديدة
                         $resumePath = $request->file('resume')->store('resumes', 'public');
                         $existingApplication->resume_path = $resumePath;
-                        
+
                         // إعادة تحليل السيرة الذاتية
                         $analysis = $this->aiAnalyzer->analyzeResume($resumePath, $validated['position']);
                         $recommendedStatus = $this->aiAnalyzer->calculateRanking($analysis);
-                        
+
                         $existingApplication->ai_score = $analysis['score'] ?? 0;
                         $existingApplication->match_percentage = $analysis['match_percentage'] ?? 0;
                         $existingApplication->ai_analysis = $analysis;
@@ -140,16 +145,16 @@ class PublicJobApplicationController extends Controller
                         $existingApplication->education = $analysis['education'] ?? '';
                         $existingApplication->ranking_score = ($analysis['score'] ?? 0) * 0.6 + ($analysis['match_percentage'] ?? 0) * 0.4;
                     }
-                    
+
                     $existingApplication->save();
-                    
+
                     return response()->json([
                         'success' => true,
                         'message' => 'تم تحديث طلبك بنجاح! سيتم التواصل معك قريباً.',
                         'updated' => true,
                         'applicant_id' => $existingApplication->id,
                     ], 200);
-                    
+
                 } else {
                     // الطلب في مرحلة متقدمة - لا يمكن التعديل
                     $statusMessages = [
@@ -161,19 +166,19 @@ class PublicJobApplicationController extends Controller
                         'rejected' => 'تم رفض طلبك',
                         'withdrawn' => 'تم سحب طلبك',
                     ];
-                    
+
                     $statusMessage = $statusMessages[$existingApplication->status] ?? 'طلبك قيد المعالجة';
-                    
+
                     return response()->json([
                         'success' => false,
-                        'message' => 'لا يمكن تعديل الطلب. ' . $statusMessage . '.',
+                        'message' => 'لا يمكن تعديل الطلب. '.$statusMessage.'.',
                         'already_applied' => true,
                         'cannot_edit' => true,
                         'status' => $existingApplication->status,
                     ], 422);
                 }
             }
-            
+
             // طلب جديد - إنشاء طلب جديد
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
@@ -205,10 +210,10 @@ class PublicJobApplicationController extends Controller
 
             // تحليل السيرة الذاتية بالـ AI
             $analysis = $this->aiAnalyzer->analyzeResume($resumePath, $validated['position']);
-            
+
             // تحديث المتقدم بنتائج التحليل
             $recommendedStatus = $this->aiAnalyzer->calculateRanking($analysis);
-            
+
             $applicant->update([
                 'ai_score' => $analysis['score'] ?? 0,
                 'match_percentage' => $analysis['match_percentage'] ?? 0,
@@ -219,7 +224,7 @@ class PublicJobApplicationController extends Controller
                 'ranking_score' => ($analysis['score'] ?? 0) * 0.6 + ($analysis['match_percentage'] ?? 0) * 0.4,
                 'status' => $recommendedStatus,
             ]);
-            
+
             // حفظ في الـ session
             $appliedJobs = session()->get('applied_jobs', []);
             $appliedJobs[] = $jobId;
@@ -237,10 +242,10 @@ class PublicJobApplicationController extends Controller
                 'message' => 'يرجى التحقق من البيانات المدخلة',
                 'errors' => $e->errors(),
             ], 422);
-            
+
         } catch (\Exception $e) {
-            Log::error('Application Submission Error: ' . $e->getMessage());
-            
+            Log::error('Application Submission Error: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في معالجة طلبك. يرجى المحاولة مرة أخرى.',
@@ -256,15 +261,15 @@ class PublicJobApplicationController extends Controller
     {
         $email = $request->input('email');
         $position = $request->input('position');
-        
+
         $existingApplication = Applicant::where('email', $email)
             ->where('position', $position)
             ->first();
-            
+
         if ($existingApplication) {
             $editableStatuses = ['new', 'pending', 'under_review', 'reviewing'];
             $canEdit = in_array($existingApplication->status, $editableStatuses);
-            
+
             return response()->json([
                 'exists' => true,
                 'can_edit' => $canEdit,
@@ -279,7 +284,7 @@ class PublicJobApplicationController extends Controller
                 ],
             ]);
         }
-        
+
         return response()->json(['exists' => false]);
     }
 

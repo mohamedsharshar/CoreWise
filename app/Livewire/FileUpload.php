@@ -2,19 +2,21 @@
 
 namespace App\Livewire;
 
+use App\Models\Document;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use App\Models\Document;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class FileUpload extends Component
 {
     use WithFileUploads;
 
     public $file;
+
     public $folderId;
+
     public $uploading = false;
+
     public $uploadProgress = 0;
 
     protected $rules = [
@@ -40,10 +42,10 @@ class FileUpload extends Component
         try {
             $originalName = $this->file->getClientOriginalName();
             $extension = $this->file->getClientOriginalExtension();
-            $fileName = Str::uuid() . '.' . $extension;
-            
+            $fileName = Str::uuid().'.'.$extension;
+
             $path = $this->file->storeAs(
-                'documents/' . auth()->id(),
+                'documents/'.auth()->id(),
                 $fileName,
                 'public'
             );
@@ -58,7 +60,7 @@ class FileUpload extends Component
             ]);
 
             session()->flash('success', __('documents.upload_success'));
-            
+
             $this->reset(['file', 'uploading', 'uploadProgress']);
             $this->dispatch('fileUploaded');
             $this->dispatch('closeModal', 'upload-modal');

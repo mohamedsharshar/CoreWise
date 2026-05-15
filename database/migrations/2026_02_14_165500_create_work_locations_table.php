@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -18,11 +18,11 @@ return new class extends Migration
             $table->integer('radius_meters')->default(100); // Geo-fence radius in meters
             $table->boolean('is_active')->default(true);
             $table->timestamps();
-            
+
             $table->index(['latitude', 'longitude']);
             $table->index('is_active');
         });
-        
+
         // Insert default location (can be updated by admin)
         DB::table('work_locations')->insert([
             'name' => 'Main Office',

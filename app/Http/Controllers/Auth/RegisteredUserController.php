@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Otp;
+use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,10 +35,10 @@ class RegisteredUserController extends Controller
 
         // Verify join code
         $company = \App\Models\Company::verifyJoinCode($request->join_code);
-        
-        if (!$company) {
+
+        if (! $company) {
             return back()->withErrors([
-                'join_code' => 'كود الانضمام غير صحيح أو غير نشط'
+                'join_code' => 'كود الانضمام غير صحيح أو غير نشط',
             ])->withInput();
         }
 
@@ -62,7 +62,7 @@ class RegisteredUserController extends Controller
      */
     public function showVerify(): View
     {
-        if (!session('registration_email')) {
+        if (! session('registration_email')) {
             return redirect()->route('register');
         }
 
@@ -80,13 +80,13 @@ class RegisteredUserController extends Controller
 
         $email = session('registration_email');
 
-        if (!$email) {
+        if (! $email) {
             return redirect()->route('register')
                 ->with('error', 'انتهت صلاحية الجلسة. يرجى المحاولة مرة أخرى');
         }
 
         // Verify OTP
-        if (!Otp::verify($email, $request->otp, 'registration')) {
+        if (! Otp::verify($email, $request->otp, 'registration')) {
             return back()->with('error', 'كود التحقق غير صحيح أو منتهي الصلاحية');
         }
 
@@ -103,7 +103,7 @@ class RegisteredUserController extends Controller
         $email = session('registration_email');
         $companyId = session('registration_company_id');
 
-        if (!$email || !$companyId || !Otp::isValid($email, 'registration')) {
+        if (! $email || ! $companyId || ! Otp::isValid($email, 'registration')) {
             return redirect()->route('register')
                 ->with('error', 'يرجى التحقق من بريدك الإلكتروني أولاً');
         }
@@ -127,14 +127,14 @@ class RegisteredUserController extends Controller
         $companyId = session('registration_company_id');
 
         // Verify OTP is still valid and company exists
-        if (!$email || !$companyId || !Otp::isValid($email, 'registration')) {
+        if (! $email || ! $companyId || ! Otp::isValid($email, 'registration')) {
             return redirect()->route('register')
                 ->with('error', 'انتهت صلاحية التحقق. يرجى البدء من جديد');
         }
 
         $company = \App\Models\Company::find($companyId);
-        
-        if (!$company || !$company->is_active) {
+
+        if (! $company || ! $company->is_active) {
             return redirect()->route('register')
                 ->with('error', 'الشركة غير نشطة. يرجى التواصل مع الإدارة');
         }
@@ -147,7 +147,7 @@ class RegisteredUserController extends Controller
         ]);
 
         $user = User::create([
-            'name' => $request->first_name . ' ' . $request->last_name,
+            'name' => $request->first_name.' '.$request->last_name,
             'username' => $request->username,
             'email' => $email,
             'password' => Hash::make($request->password),
@@ -164,7 +164,7 @@ class RegisteredUserController extends Controller
         // Clear session
         session()->forget(['registration_email', 'registration_company_id', 'registration_join_code']);
 
-        return redirect(route('home'))->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في ' . $company->name);
+        return redirect(route('home'))->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في '.$company->name);
     }
 
     /**
@@ -174,7 +174,7 @@ class RegisteredUserController extends Controller
     {
         $email = session('registration_email');
 
-        if (!$email) {
+        if (! $email) {
             return redirect()->route('register')
                 ->with('error', 'انتهت صلاحية الجلسة');
         }

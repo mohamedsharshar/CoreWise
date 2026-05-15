@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Applicant;
 use App\Models\N8nJob;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Http;
 
 class AtsController extends Controller
 {
@@ -82,7 +82,7 @@ class AtsController extends Controller
                 'applicant_id' => $applicant->id,
             ], 201);
         } catch (\Exception $e) {
-            Log::error('ATS Webhook error: ' . $e->getMessage());
+            Log::error('ATS Webhook error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -154,7 +154,7 @@ class AtsController extends Controller
         $applicant = Applicant::where('company_id', auth()->user()->company_id)
             ->findOrFail($id);
 
-        if (!$applicant->resume_path || !Storage::disk('public')->exists($applicant->resume_path)) {
+        if (! $applicant->resume_path || ! Storage::disk('public')->exists($applicant->resume_path)) {
             abort(404, 'السيرة الذاتية غير موجودة');
         }
 
@@ -190,7 +190,7 @@ class AtsController extends Controller
         $applicant = Applicant::where('company_id', auth()->user()->company_id)
             ->findOrFail($id);
 
-        if (!$applicant->resume_path) {
+        if (! $applicant->resume_path) {
             return response()->json([
                 'success' => false,
                 'message' => 'لا توجد سيرة ذاتية لهذا المتقدم',
@@ -199,9 +199,9 @@ class AtsController extends Controller
 
         try {
             // Get resume file path
-            $resumePath = storage_path('app/public/' . $applicant->resume_path);
+            $resumePath = storage_path('app/public/'.$applicant->resume_path);
 
-            if (!file_exists($resumePath)) {
+            if (! file_exists($resumePath)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'ملف السيرة الذاتية غير موجود',
@@ -215,7 +215,7 @@ class AtsController extends Controller
                 'url' => $webhookUrl,
                 'applicant_id' => $applicant->id,
                 'applicant_email' => $applicant->email,
-                'resume_path' => $resumePath
+                'resume_path' => $resumePath,
             ]);
 
             // Update status to reviewing before sending
@@ -223,7 +223,7 @@ class AtsController extends Controller
 
             $jobId = $this->resolveJobIdForPosition($applicant->position);
 
-            if (!$jobId) {
+            if (! $jobId) {
                 return response()->json([
                     'success' => false,
                     'message' => 'لا توجد وظائف متاحة للتحليل. أضف وظيفة أولاً.',
@@ -249,7 +249,7 @@ class AtsController extends Controller
             } catch (\Illuminate\Http\Client\ConnectionException $e) {
                 // Timeout is expected - n8n is still processing in the background
                 Log::info('n8n request timed out (expected - processing in background)', [
-                    'applicant_id' => $applicant->id
+                    'applicant_id' => $applicant->id,
                 ]);
             }
 
@@ -259,7 +259,7 @@ class AtsController extends Controller
                 'message' => 'تم إرسال السيرة الذاتية للتحليل بنجاح! جاري المعالجة...',
             ]);
         } catch (\Exception $e) {
-            Log::error('Resume analysis error: ' . $e->getMessage());
+            Log::error('Resume analysis error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -291,11 +291,11 @@ class AtsController extends Controller
             // Find applicant by explicit ID first. Fallback to contact info.
             $applicant = null;
 
-            if (!empty($validated['applicant_id'])) {
+            if (! empty($validated['applicant_id'])) {
                 $applicant = Applicant::find($validated['applicant_id']);
             }
 
-            if (!$applicant) {
+            if (! $applicant) {
                 if (empty($validated['email']) && empty($validated['phone']) && empty($validated['applicant_id'])) {
                     return response()->json([
                         'success' => false,
@@ -305,24 +305,24 @@ class AtsController extends Controller
 
                 $jobTitle = $validated['job_position'] ?? null;
 
-                if (!$jobTitle && !empty($validated['job_id'])) {
+                if (! $jobTitle && ! empty($validated['job_id'])) {
                     $jobTitle = N8nJob::where('id', $validated['job_id'])->value('title');
                 }
 
                 $query = Applicant::query();
 
-                if (!empty($validated['company_id'])) {
+                if (! empty($validated['company_id'])) {
                     $query->where('company_id', (int) $validated['company_id']);
                 }
 
-                if (!empty($validated['email']) || !empty($validated['phone'])) {
+                if (! empty($validated['email']) || ! empty($validated['phone'])) {
                     $query->where(function ($q) use ($validated) {
-                        if (!empty($validated['email'])) {
+                        if (! empty($validated['email'])) {
                             $q->where('email', $validated['email']);
                         }
 
-                        if (!empty($validated['phone'])) {
-                            if (!empty($validated['email'])) {
+                        if (! empty($validated['phone'])) {
+                            if (! empty($validated['email'])) {
                                 $q->orWhere('phone', $validated['phone']);
                             } else {
                                 $q->where('phone', $validated['phone']);
@@ -331,7 +331,7 @@ class AtsController extends Controller
                     });
                 }
 
-                if (!empty($jobTitle)) {
+                if (! empty($jobTitle)) {
                     $applicant = (clone $query)
                         ->where('position', $jobTitle)
                         ->orderByRaw("CASE WHEN status = 'reviewing' THEN 0 ELSE 1 END")
@@ -340,7 +340,7 @@ class AtsController extends Controller
                         ->first();
                 }
 
-                if (!$applicant) {
+                if (! $applicant) {
                     $applicant = $query
                         ->orderByRaw("CASE WHEN status = 'reviewing' THEN 0 ELSE 1 END")
                         ->orderByDesc('applied_at')
@@ -349,7 +349,7 @@ class AtsController extends Controller
                 }
             }
 
-            if (!$applicant) {
+            if (! $applicant) {
                 Log::error('Applicant not found', [
                     'applicant_id' => $validated['applicant_id'] ?? null,
                     'company_id' => $validated['company_id'] ?? null,
@@ -398,7 +398,7 @@ class AtsController extends Controller
                 'applicant' => $applicant,
             ]);
         } catch (\Exception $e) {
-            Log::error('Update scores error: ' . $e->getMessage());
+            Log::error('Update scores error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -438,7 +438,7 @@ class AtsController extends Controller
                 'resume_path' => $path,
             ]);
         } catch (\Exception $e) {
-            Log::error('Resume upload error: ' . $e->getMessage());
+            Log::error('Resume upload error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -480,7 +480,7 @@ class AtsController extends Controller
                 'job' => $job,
             ]);
         } catch (\Exception $e) {
-            Log::error('Create job error: ' . $e->getMessage());
+            Log::error('Create job error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -510,7 +510,7 @@ class AtsController extends Controller
                 'job' => $job,
             ]);
         } catch (\Exception $e) {
-            Log::error('Update job error: ' . $e->getMessage());
+            Log::error('Update job error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -533,7 +533,7 @@ class AtsController extends Controller
                 'message' => 'تم حذف الوظيفة بنجاح',
             ]);
         } catch (\Exception $e) {
-            Log::error('Delete job error: ' . $e->getMessage());
+            Log::error('Delete job error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -566,7 +566,7 @@ class AtsController extends Controller
                 'message' => 'تم جدولة المقابلة بنجاح',
             ]);
         } catch (\Exception $e) {
-            Log::error('Schedule interview error: ' . $e->getMessage());
+            Log::error('Schedule interview error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -580,7 +580,7 @@ class AtsController extends Controller
      */
     private function resolveJobIdForPosition(?string $position): ?int
     {
-        if (!empty($position)) {
+        if (! empty($position)) {
             $normalized = trim($position);
 
             $exactMatch = N8nJob::where('title', $normalized)->value('id');
@@ -598,6 +598,7 @@ class AtsController extends Controller
         }
 
         $fallbackId = N8nJob::orderBy('id')->value('id');
+
         return $fallbackId ? (int) $fallbackId : null;
     }
 }

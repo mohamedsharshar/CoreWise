@@ -11,14 +11,15 @@ use Symfony\Component\Process\Process;
 class CodeExecutionService
 {
     private const DEFAULT_TIMEOUT = 12;
+
     private const DOTNET_TIMEOUT = 20;
 
     public function execute(string $language, string $code): array
     {
         $language = $this->normalizeLanguage($language);
         $workspace = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR)
-            . DIRECTORY_SEPARATOR . 'hr-genie-code-execution'
-            . DIRECTORY_SEPARATOR . Str::uuid();
+            .DIRECTORY_SEPARATOR.'hr-genie-code-execution'
+            .DIRECTORY_SEPARATOR.Str::uuid();
 
         File::ensureDirectoryExists($workspace);
 
@@ -73,7 +74,7 @@ class CodeExecutionService
         array $command,
         string $language
     ): array {
-        File::put($workspace . DIRECTORY_SEPARATOR . $filename, $code);
+        File::put($workspace.DIRECTORY_SEPARATOR.$filename, $code);
 
         $process = new Process($command, $workspace);
         $process->setTimeout(self::DEFAULT_TIMEOUT);
@@ -83,7 +84,7 @@ class CodeExecutionService
 
     private function executeJava(string $workspace, string $code): array
     {
-        File::put($workspace . DIRECTORY_SEPARATOR . 'Main.java', $code);
+        File::put($workspace.DIRECTORY_SEPARATOR.'Main.java', $code);
 
         $compile = new Process(['javac', 'Main.java'], $workspace);
         $compile->setTimeout(self::DEFAULT_TIMEOUT);
@@ -101,9 +102,9 @@ class CodeExecutionService
 
     private function executeCSharp(string $workspace, string $code): array
     {
-        File::put($workspace . DIRECTORY_SEPARATOR . 'Program.cs', $code);
+        File::put($workspace.DIRECTORY_SEPARATOR.'Program.cs', $code);
         File::put(
-            $workspace . DIRECTORY_SEPARATOR . 'Runner.csproj',
+            $workspace.DIRECTORY_SEPARATOR.'Runner.csproj',
             <<<'XML'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>

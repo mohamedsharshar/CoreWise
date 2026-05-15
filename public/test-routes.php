@@ -28,36 +28,36 @@
                         'path' => '/dashboard/file-manager/{document}/access',
                         'name' => 'dashboard.file-manager.access',
                         'controller' => 'DocumentFolderController@getDocumentAccess',
-                        'description' => 'Get document access list'
+                        'description' => 'Get document access list',
                     ],
                     [
                         'method' => 'POST',
                         'path' => '/dashboard/file-manager/{document}/access',
                         'name' => 'dashboard.file-manager.access.update',
                         'controller' => 'DocumentFolderController@updateDocumentAccess',
-                        'description' => 'Update document access'
+                        'description' => 'Update document access',
                     ],
                     [
                         'method' => 'GET',
                         'path' => '/dashboard/folders/{folder}/access',
                         'name' => 'dashboard.folders.access',
                         'controller' => 'DocumentFolderController@getFolderAccess',
-                        'description' => 'Get folder access list'
+                        'description' => 'Get folder access list',
                     ],
                     [
                         'method' => 'POST',
                         'path' => '/dashboard/folders/{folder}/access',
                         'name' => 'dashboard.folders.access.update',
                         'controller' => 'DocumentFolderController@updateFolderAccess',
-                        'description' => 'Update folder access'
+                        'description' => 'Update folder access',
                     ],
                     [
                         'method' => 'GET',
                         'path' => '/dashboard/users/search',
                         'name' => 'dashboard.users.search',
                         'controller' => 'DocumentFolderController@searchUsers',
-                        'description' => 'Search users for sharing'
-                    ]
+                        'description' => 'Search users for sharing',
+                    ],
                 ];
 
                 foreach ($routes as $route) {
@@ -96,7 +96,7 @@
                     'addAccessUser(user)' => 'Adds a user to the access list',
                     'removeAccessUser(userId)' => 'Removes a user from the access list',
                     'saveAccess()' => 'Saves access changes to the server',
-                    'setupUserSearch()' => 'Initializes user search functionality'
+                    'setupUserSearch()' => 'Initializes user search functionality',
                 ];
 
                 foreach ($functions as $func => $desc) {
@@ -126,16 +126,16 @@
                 $tables = [
                     'document_access' => [
                         'columns' => ['id', 'folder_id', 'document_id', 'user_id', 'granted_by', 'permission', 'created_at', 'updated_at'],
-                        'description' => 'Stores access permissions for documents and folders'
+                        'description' => 'Stores access permissions for documents and folders',
                     ],
                     'documents' => [
                         'columns' => ['id', 'user_id', 'folder_id', 'name', 'file_path', 'file_type', 'file_size', 'created_at', 'updated_at'],
-                        'description' => 'Stores document information'
+                        'description' => 'Stores document information',
                     ],
                     'users' => [
                         'columns' => ['id', 'name', 'email', 'avatar', 'created_at', 'updated_at'],
-                        'description' => 'Stores user information'
-                    ]
+                        'description' => 'Stores user information',
+                    ],
                 ];
 
                 foreach ($tables as $table => $info) {

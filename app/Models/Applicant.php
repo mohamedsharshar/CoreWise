@@ -67,8 +67,8 @@ class Applicant extends Model
             // Use the user's actual avatar
             return $this->user->avatar_url;
         }
-        
+
         // Generate avatar using ui-avatars.com with applicant name
-        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=00838f&color=fff&size=200';
+        return 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&background=00838f&color=fff&size=200';
     }
 }

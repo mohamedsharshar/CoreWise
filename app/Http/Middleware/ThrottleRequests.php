@@ -40,10 +40,10 @@ class ThrottleRequests
     protected function resolveRequestSignature(Request $request)
     {
         return sha1(
-            $request->method() .
-            '|' . $request->server('SERVER_NAME') .
-            '|' . $request->path() .
-            '|' . $request->ip()
+            $request->method().
+            '|'.$request->server('SERVER_NAME').
+            '|'.$request->path().
+            '|'.$request->ip()
         );
     }
 

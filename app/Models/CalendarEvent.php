@@ -64,4 +64,3 @@ class CalendarEvent extends Model
         return $this->date->isPast();
     }
 }
-

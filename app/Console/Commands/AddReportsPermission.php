@@ -35,7 +35,7 @@ class AddReportsPermission extends Command
 
         // Assign to HR role
         $hrRole = Role::findByName('hr');
-        if (!$hrRole->hasPermissionTo('view-reports')) {
+        if (! $hrRole->hasPermissionTo('view-reports')) {
             $hrRole->givePermissionTo('view-reports');
             $this->info('Permission assigned to HR role');
         } else {
@@ -44,7 +44,7 @@ class AddReportsPermission extends Command
 
         // Assign to Admin role
         $adminRole = Role::findByName('admin');
-        if (!$adminRole->hasPermissionTo('view-reports')) {
+        if (! $adminRole->hasPermissionTo('view-reports')) {
             $adminRole->givePermissionTo('view-reports');
             $this->info('Permission assigned to Admin role');
         } else {

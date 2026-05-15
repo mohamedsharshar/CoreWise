@@ -109,7 +109,7 @@ class MonthlyAttendanceReportExporter
     public static function buildCsv(array $reportData): string
     {
         $stream = fopen('php://temp', 'r+');
-        if (!$stream) {
+        if (! $stream) {
             return '';
         }
 
@@ -142,7 +142,7 @@ class MonthlyAttendanceReportExporter
                 $employee['absent_days'],
                 $employee['working_days'],
                 $employee['total_hours'],
-                $employee['attendance_percentage'] . '%',
+                $employee['attendance_percentage'].'%',
             ]);
         }
 
@@ -220,7 +220,7 @@ class MonthlyAttendanceReportExporter
         $last = $endDate->copy()->startOfDay();
 
         while ($current->lte($last)) {
-            if (!in_array($current->dayOfWeek, [5, 6], true)) {
+            if (! in_array($current->dayOfWeek, [5, 6], true)) {
                 $workingDays++;
             }
             $current->addDay();

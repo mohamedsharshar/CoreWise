@@ -2,16 +2,18 @@
 
 namespace App\Livewire;
 
+use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Facades\Storage;
 
 class AvatarUpload extends Component
 {
     use WithFileUploads;
 
     public $avatar;
+
     public $currentAvatar;
+
     public $uploading = false;
 
     protected $rules = [
@@ -58,7 +60,7 @@ class AvatarUpload extends Component
             $this->currentAvatar = $user->fresh()->avatar_url;
 
             session()->flash('avatar-success', __('profile.avatar_updated'));
-            
+
             // Dispatch browser event to update avatar in navbar
             $this->dispatch('avatar-updated', avatarUrl: $this->currentAvatar);
 

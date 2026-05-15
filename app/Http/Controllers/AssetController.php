@@ -125,7 +125,7 @@ class AssetController extends Controller
         ]);
 
         $user = User::find($data['user_id']);
-        if (!$user || $user->company_id !== $asset->company_id) {
+        if (! $user || $user->company_id !== $asset->company_id) {
             return response()->json(['success' => false, 'message' => __('hr_assets.user_not_in_company')], 422);
         }
 
@@ -167,7 +167,7 @@ class AssetController extends Controller
             $assignment->update([
                 'returned_at' => now(),
                 'condition_on_return' => $data['condition_on_return'] ?? null,
-                'notes' => ($assignment->notes ?? '') . '\n' . ($data['notes'] ?? ''),
+                'notes' => ($assignment->notes ?? '').'\n'.($data['notes'] ?? ''),
             ]);
         }
 

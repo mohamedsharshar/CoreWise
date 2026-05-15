@@ -87,7 +87,7 @@ class Payslip extends Model
 
     public function markAsViewed()
     {
-        if (!$this->viewed_at) {
+        if (! $this->viewed_at) {
             $this->update(['viewed_at' => now()]);
         }
     }

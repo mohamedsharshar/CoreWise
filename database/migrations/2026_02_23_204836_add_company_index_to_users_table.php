@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasIndex('users', 'users_company_id_index')) {
+        if (! Schema::hasIndex('users', 'users_company_id_index')) {
             Schema::table('users', function (Blueprint $table) {
                 $table->index('company_id');
             });

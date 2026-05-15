@@ -63,7 +63,7 @@ return [
     'events' => 'Events',
     'all_day' => 'All Day',
     'scroll_to_work_hours' => 'Scroll to Work Hours',
-    
+
     // Archive
     'archived_events' => 'Archived Events',
     'view_archived' => 'View Archived Events',

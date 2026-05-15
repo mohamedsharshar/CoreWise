@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\Company;
+use Illuminate\Console\Command;
 
 class GenerateCompanyJoinCode extends Command
 {
@@ -29,8 +29,9 @@ class GenerateCompanyJoinCode extends Command
         $companyId = $this->argument('company_id');
         $company = Company::find($companyId);
 
-        if (!$company) {
+        if (! $company) {
             $this->error('❌ الشركة غير موجودة!');
+
             return 1;
         }
 
@@ -40,9 +41,9 @@ class GenerateCompanyJoinCode extends Command
         $company->update(['join_code' => $newCode]);
 
         $this->info('✅ تم تحديث كود الانضمام بنجاح!');
-        $this->info('📌 الشركة: ' . $company->name);
-        $this->info('🔑 الكود القديم: ' . $oldCode);
-        $this->info('🔑 الكود الجديد: ' . $newCode);
+        $this->info('📌 الشركة: '.$company->name);
+        $this->info('🔑 الكود القديم: '.$oldCode);
+        $this->info('🔑 الكود الجديد: '.$newCode);
 
         return 0;
     }

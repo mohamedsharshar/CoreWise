@@ -34,9 +34,9 @@ class AuthenticatedSessionController extends Controller
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            
+
             return redirect()->route('hr.login')->withErrors([
-                'email' => 'حسابات HR والإدارة يجب أن تسجل الدخول من صفحة الإدارة الخاصة.'
+                'email' => 'حسابات HR والإدارة يجب أن تسجل الدخول من صفحة الإدارة الخاصة.',
             ]);
         }
 

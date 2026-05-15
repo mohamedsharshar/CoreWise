@@ -21,8 +21,8 @@ class AttendanceSetting extends Model
     {
         return Cache::remember("attendance_setting_{$key}", 3600, function () use ($key, $default) {
             $setting = self::where('key', $key)->first();
-            
-            if (!$setting) {
+
+            if (! $setting) {
                 return $default;
             }
 

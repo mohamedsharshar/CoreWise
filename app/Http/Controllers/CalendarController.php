@@ -177,7 +177,7 @@ class CalendarController extends Controller
         $user = Auth::user();
 
         // Only HR/Admin can view archived events
-        if (!$user->hasRole(['hr', 'admin'])) {
+        if (! $user->hasRole(['hr', 'admin'])) {
             return redirect()->route('dashboard.calendar')
                 ->with('error', 'Unauthorized access');
         }
@@ -210,7 +210,7 @@ class CalendarController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user->hasRole(['hr', 'admin'])) {
+        if (! $user->hasRole(['hr', 'admin'])) {
             return redirect()->back()->with('error', 'Unauthorized access');
         }
 
@@ -227,7 +227,7 @@ class CalendarController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user->hasRole(['hr', 'admin'])) {
+        if (! $user->hasRole(['hr', 'admin'])) {
             return redirect()->back()->with('error', 'Unauthorized access');
         }
 
@@ -246,7 +246,7 @@ class CalendarController extends Controller
 
         $creator = $event->creator;
 
-        if (!$creator) {
+        if (! $creator) {
             return;
         }
 
@@ -313,7 +313,7 @@ class CalendarController extends Controller
         string $link
     ): void {
         $recipients = $notifyUsers
-            ->filter(fn (User $user) => !empty($user->email))
+            ->filter(fn (User $user) => ! empty($user->email))
             ->unique('id')
             ->values();
 

@@ -3,8 +3,8 @@
 namespace App\Livewire;
 
 use App\Models\Document;
-use App\Models\DocumentFolder;
 use App\Models\DocumentAccess;
+use App\Models\DocumentFolder;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -16,30 +16,46 @@ class FileManager extends Component
     use WithFileUploads;
 
     public $currentFolderId = null;
+
     public $selectedType = null;
+
     public $selectedId = null;
+
     public $selectedItem = null;
+
     public $breadcrumbs = [];
+
     public $sort = 'newest';
 
     // Modals
     public $showCreateFolderModal = false;
+
     public $showUploadModal = false;
+
     public $showCreateFileModal = false;
 
     // Access Management
     public $showAccessModal = false;
+
     public $accessUsers = [];
+
     public $userSearch = '';
+
     public $searchResults = [];
+
     public $selectedFolders = [];
+
     public $selectedDocuments = [];
+
     public $allFolders = [];
+
     public $allDocuments = [];
 
     // Folder Form
     public $folderName = '';
+
     public $folderDescription = '';
+
     public $folderColor = '#00838f';
 
     // File Upload
@@ -73,6 +89,7 @@ class FileManager extends Component
                 return $this->getFolderPath($parent, $path);
             }
         }
+
         return array_reverse($path);
     }
 
@@ -118,7 +135,7 @@ class FileManager extends Component
         $this->validate([
             'folderName' => 'required|string|max:255',
             'folderDescription' => 'nullable|string|max:500',
-            'folderColor' => 'required|string'
+            'folderColor' => 'required|string',
         ]);
 
         DocumentFolder::create([
@@ -126,7 +143,7 @@ class FileManager extends Component
             'description' => $this->folderDescription,
             'color' => $this->folderColor,
             'parent_id' => $this->currentFolderId,
-            'user_id' => Auth::id()
+            'user_id' => Auth::id(),
         ]);
 
         session()->flash('success', __('documents.folder_created'));
@@ -167,7 +184,7 @@ class FileManager extends Component
         $userId = Auth::id();
         $this->allFolders = DocumentFolder::where('user_id', $userId)->get();
         $this->allDocuments = Document::where('user_id', $userId)->get();
-        
+
         // Load all users immediately when modal opens
         $this->loadAllUsers();
     }
@@ -188,6 +205,7 @@ class FileManager extends Component
     {
         if (strlen($this->userSearch) < 2) {
             $this->loadAllUsers();
+
             return;
         }
 
@@ -195,19 +213,19 @@ class FileManager extends Component
         $existingUserIds[] = Auth::id(); // Exclude current user
 
         $this->searchResults = User::where('company_id', Auth::user()->company_id)
-            ->where(function($query) {
-                $query->where('email', 'like', '%' . $this->userSearch . '%')
-                      ->orWhere('name', 'like', '%' . $this->userSearch . '%');
+            ->where(function ($query) {
+                $query->where('email', 'like', '%'.$this->userSearch.'%')
+                    ->orWhere('name', 'like', '%'.$this->userSearch.'%');
             })
             ->whereNotIn('id', $existingUserIds)
             ->orderBy('name', 'asc')
             ->get()
-            ->map(function($user) {
+            ->map(function ($user) {
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'avatar' => $user->avatar_url ?? '/images/default-avatar.png'
+                    'avatar' => $user->avatar_url ?? '/images/default-avatar.png',
                 ];
             })
             ->toArray();
@@ -222,12 +240,12 @@ class FileManager extends Component
             ->whereNotIn('id', $existingUserIds)
             ->orderBy('name', 'asc')
             ->get()
-            ->map(function($user) {
+            ->map(function ($user) {
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'avatar' => $user->avatar_url ?? '/images/default-avatar.png'
+                    'avatar' => $user->avatar_url ?? '/images/default-avatar.png',
                 ];
             })
             ->toArray();
@@ -236,7 +254,7 @@ class FileManager extends Component
     public function addUser($userId)
     {
         $user = User::find($userId);
-        if (!$user) {
+        if (! $user) {
             return;
         }
 
@@ -244,7 +262,7 @@ class FileManager extends Component
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
-            'avatar' => $user->avatar_url ?? '/images/default-avatar.png'
+            'avatar' => $user->avatar_url ?? '/images/default-avatar.png',
         ];
 
         // Reload users list to exclude the newly added user
@@ -253,11 +271,11 @@ class FileManager extends Component
 
     public function removeUser($userId)
     {
-        $this->accessUsers = array_filter($this->accessUsers, function($user) use ($userId) {
+        $this->accessUsers = array_filter($this->accessUsers, function ($user) use ($userId) {
             return $user['id'] != $userId;
         });
         $this->accessUsers = array_values($this->accessUsers);
-        
+
         // Reload users list to include the removed user
         $this->loadAllUsers();
     }
@@ -266,11 +284,13 @@ class FileManager extends Component
     {
         if (count($this->selectedFolders) == 0 && count($this->selectedDocuments) == 0) {
             session()->flash('error', __('documents.select_items_error'));
+
             return;
         }
 
         if (count($this->accessUsers) == 0) {
             session()->flash('error', __('documents.select_users_error'));
+
             return;
         }
 
@@ -289,7 +309,7 @@ class FileManager extends Component
                     DocumentAccess::create([
                         'folder_id' => $folder->id,
                         'user_id' => $userId,
-                        'granted_by' => $currentUserId
+                        'granted_by' => $currentUserId,
                     ]);
                 }
 
@@ -310,7 +330,7 @@ class FileManager extends Component
                     DocumentAccess::create([
                         'document_id' => $document->id,
                         'user_id' => $userId,
-                        'granted_by' => $currentUserId
+                        'granted_by' => $currentUserId,
                     ]);
                 }
             }
@@ -330,7 +350,7 @@ class FileManager extends Component
                 DocumentAccess::create([
                     'document_id' => $document->id,
                     'user_id' => $userId,
-                    'granted_by' => Auth::id()
+                    'granted_by' => Auth::id(),
                 ]);
             }
         }
@@ -343,7 +363,7 @@ class FileManager extends Component
                 DocumentAccess::create([
                     'folder_id' => $subfolder->id,
                     'user_id' => $userId,
-                    'granted_by' => Auth::id()
+                    'granted_by' => Auth::id(),
                 ]);
             }
             $this->shareFolderDocuments($subfolder, $userIds);
@@ -352,13 +372,14 @@ class FileManager extends Component
 
     public function deleteFolder()
     {
-        if (!$this->selectedId || $this->selectedType !== 'folder') {
+        if (! $this->selectedId || $this->selectedType !== 'folder') {
             return;
         }
 
         $folder = DocumentFolder::find($this->selectedId);
-        if (!$folder) {
+        if (! $folder) {
             session()->flash('error', __('documents.folder_delete_error'));
+
             return;
         }
 
@@ -410,13 +431,14 @@ class FileManager extends Component
 
     public function deleteDocument()
     {
-        if (!$this->selectedId || $this->selectedType !== 'document') {
+        if (! $this->selectedId || $this->selectedType !== 'document') {
             return;
         }
 
         $document = Document::find($this->selectedId);
-        if (!$document) {
+        if (! $document) {
             session()->flash('error', __('documents.file_delete_error'));
+
             return;
         }
 
@@ -443,11 +465,11 @@ class FileManager extends Component
         $userId = Auth::id();
 
         // Get folders
-        $foldersQuery = DocumentFolder::where(function($query) use ($userId) {
+        $foldersQuery = DocumentFolder::where(function ($query) use ($userId) {
             $query->where('user_id', $userId)
-                  ->orWhereHas('accessPermissions', function($q) use ($userId) {
-                      $q->where('user_id', $userId);
-                  });
+                ->orWhereHas('accessPermissions', function ($q) use ($userId) {
+                    $q->where('user_id', $userId);
+                });
         });
 
         if ($this->currentFolderId) {
@@ -457,11 +479,11 @@ class FileManager extends Component
         }
 
         // Get documents
-        $documentsQuery = Document::where(function($query) use ($userId) {
+        $documentsQuery = Document::where(function ($query) use ($userId) {
             $query->where('user_id', $userId)
-                  ->orWhereHas('accessPermissions', function($q) use ($userId) {
-                      $q->where('user_id', $userId);
-                  });
+                ->orWhereHas('accessPermissions', function ($q) use ($userId) {
+                    $q->where('user_id', $userId);
+                });
         });
 
         if ($this->currentFolderId) {
@@ -492,7 +514,7 @@ class FileManager extends Component
         return view('livewire.file-manager', [
             'folders' => $folders,
             'documents' => $documents,
-            'currentFolder' => $this->currentFolderId ? DocumentFolder::find($this->currentFolderId) : null
+            'currentFolder' => $this->currentFolderId ? DocumentFolder::find($this->currentFolderId) : null,
         ]);
     }
 }

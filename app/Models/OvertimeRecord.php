@@ -62,6 +62,7 @@ class OvertimeRecord extends Model
     public function calculateAmount()
     {
         $this->total_amount = $this->hours * $this->hourly_rate;
+
         return $this->total_amount;
     }
 }

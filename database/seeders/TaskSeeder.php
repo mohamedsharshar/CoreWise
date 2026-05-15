@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
 
 class TaskSeeder extends Seeder
 {
@@ -16,12 +16,13 @@ class TaskSeeder extends Seeder
     {
         // Get first user as manager/HR
         $manager = User::first();
-        
+
         // Get all users for assignment
         $users = User::all();
-        
+
         if ($users->isEmpty()) {
             $this->command->warn('No users found. Please create users first.');
+
             return;
         }
 
@@ -61,7 +62,7 @@ class TaskSeeder extends Seeder
                 'due_date' => Carbon::now()->addDays(1),
                 'tags' => ['Bug', 'Responsive', 'CSS'],
             ],
-            
+
             // Backend Tasks
             [
                 'title' => 'تطوير API للمهام',
@@ -95,7 +96,7 @@ class TaskSeeder extends Seeder
                 'due_date' => Carbon::now()->addDays(6),
                 'tags' => ['Notifications', 'Broadcasting', 'Pusher'],
             ],
-            
+
             // Testing Tasks
             [
                 'title' => 'كتابة Unit Tests للـ Authentication',
@@ -107,7 +108,7 @@ class TaskSeeder extends Seeder
                 'due_date' => Carbon::now()->addDays(5),
                 'tags' => ['Testing', 'PHPUnit', 'Authentication'],
             ],
-            
+
             // DevOps Tasks
             [
                 'title' => 'إعداد CI/CD Pipeline',
@@ -119,7 +120,7 @@ class TaskSeeder extends Seeder
                 'due_date' => Carbon::now()->addDays(10),
                 'tags' => ['CI/CD', 'GitHub Actions', 'Automation'],
             ],
-            
+
             // Documentation Tasks
             [
                 'title' => 'توثيق API Documentation',
@@ -134,7 +135,7 @@ class TaskSeeder extends Seeder
                 'completed_at' => Carbon::now()->subDays(1),
                 'tags' => ['Documentation', 'API', 'Swagger'],
             ],
-            
+
             // Feature Tasks
             [
                 'title' => 'إضافة ميزة التصدير إلى Excel',
@@ -151,16 +152,16 @@ class TaskSeeder extends Seeder
         foreach ($tasks as $taskData) {
             // Assign to random user
             $assignedTo = $users->random();
-            
+
             Task::create(array_merge($taskData, [
                 'assigned_to' => $assignedTo->id,
                 'assigned_by' => $manager->id,
-                'started_at' => in_array($taskData['status'], ['in_progress', 'review', 'done']) 
-                    ? Carbon::now()->subDays(rand(1, 5)) 
+                'started_at' => in_array($taskData['status'], ['in_progress', 'review', 'done'])
+                    ? Carbon::now()->subDays(rand(1, 5))
                     : null,
             ]));
         }
 
-        $this->command->info('✅ تم إنشاء ' . count($tasks) . ' مهمة تجريبية بنجاح!');
+        $this->command->info('✅ تم إنشاء '.count($tasks).' مهمة تجريبية بنجاح!');
     }
 }

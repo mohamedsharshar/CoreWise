@@ -17,14 +17,12 @@ class MessageSent implements ShouldBroadcastNow
         public ChatMessage $message,
         private string $eventName = 'message.sent',
         private ?int $targetUserId = null,
-    )
-    {
-    }
+    ) {}
 
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('chat.' . ($this->targetUserId ?? $this->message->receiver_id)),
+            new PrivateChannel('chat.'.($this->targetUserId ?? $this->message->receiver_id)),
         ];
     }
 

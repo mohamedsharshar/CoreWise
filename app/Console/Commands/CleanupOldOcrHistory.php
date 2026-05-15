@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\OcrHistory;
 use Illuminate\Console\Command;
-use Carbon\Carbon;
 
 class CleanupOldOcrHistory extends Command
 {
@@ -28,15 +27,15 @@ class CleanupOldOcrHistory extends Command
     public function handle()
     {
         $this->info('Starting OCR history cleanup...');
-        
+
         $deletedCount = OcrHistory::olderThan(7)->delete();
-        
+
         if ($deletedCount > 0) {
             $this->info("✓ Deleted {$deletedCount} old OCR history records (older than 7 days).");
         } else {
             $this->info('✓ No old records to delete.');
         }
-        
+
         return Command::SUCCESS;
     }
 }

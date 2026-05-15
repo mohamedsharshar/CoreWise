@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class N8nAtsEvaluation extends Model
 {
     protected $table = 'n8n_ats_evaluations';
-    
+
     public $timestamps = false;
-    
+
     protected $fillable = [
         'application_id',
         'candidate_id',
@@ -27,7 +27,7 @@ class N8nAtsEvaluation extends Model
         'summary',
         'raw_json',
     ];
-    
+
     protected $casts = [
         'strengths' => 'array',
         'gaps' => 'array',
@@ -35,17 +35,17 @@ class N8nAtsEvaluation extends Model
         'raw_json' => 'array',
         'created_at' => 'datetime',
     ];
-    
+
     public function application()
     {
         return $this->belongsTo(N8nApplication::class, 'application_id');
     }
-    
+
     public function candidate()
     {
         return $this->belongsTo(N8nCandidate::class, 'candidate_id');
     }
-    
+
     public function job()
     {
         return $this->belongsTo(N8nJob::class, 'job_id');

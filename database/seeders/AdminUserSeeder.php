@@ -16,7 +16,7 @@ class AdminUserSeeder extends Seeder
     {
         $company = Company::first();
 
-        if (!$company) {
+        if (! $company) {
             $this->command->warn('No company found. Admin user will be created without a company.');
         }
 
@@ -38,7 +38,7 @@ class AdminUserSeeder extends Seeder
             'email_verified_at' => $adminUser->email_verified_at ?: now(),
         ])->save();
 
-        if (!$adminUser->hasRole('admin')) {
+        if (! $adminUser->hasRole('admin')) {
             $adminUser->assignRole('admin');
         }
 

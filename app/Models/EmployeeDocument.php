@@ -104,8 +104,8 @@ class EmployeeDocument extends Model
      */
     public function isExpiringSoon(): bool
     {
-        return $this->expiry_date && 
-               $this->expiry_date->isFuture() && 
+        return $this->expiry_date &&
+               $this->expiry_date->isFuture() &&
                $this->expiry_date->diffInDays(now()) <= 30;
     }
 
@@ -164,11 +164,11 @@ class EmployeeDocument extends Model
     public function revokeAccess(int $userId, ?string $permission = null): void
     {
         $query = $this->accessPermissions()->where('user_id', $userId);
-        
+
         if ($permission) {
             $query->where('permission', $permission);
         }
-        
+
         $query->delete();
 
         $this->logAction('access_revoked', "Access revoked from user #{$userId}");

@@ -15,15 +15,14 @@ class MonthlyAttendanceInsightMail extends Mailable
 
     public function __construct(
         public array $payload
-    ) {
-    }
+    ) {}
 
     public function envelope(): Envelope
     {
         $month = $this->payload['month_label'] ?? ($this->payload['month'] ?? '');
 
         return new Envelope(
-            subject: 'Monthly attendance report - ' . $month,
+            subject: 'Monthly attendance report - '.$month,
         );
     }
 

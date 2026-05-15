@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -51,16 +51,16 @@ class ProfileController extends Controller
         // Handle skills - ensure it's an array or null
         if ($request->has('skills')) {
             $skills = $request->input('skills');
-            
+
             if (is_array($skills)) {
                 // Filter out empty values
-                $skills = array_filter($skills, function($skill) {
-                    return !empty(trim($skill));
+                $skills = array_filter($skills, function ($skill) {
+                    return ! empty(trim($skill));
                 });
-                $validated['skills'] = !empty($skills) ? array_values($skills) : null;
+                $validated['skills'] = ! empty($skills) ? array_values($skills) : null;
             } elseif (is_string($skills)) {
                 // If comma-separated string
-                $validated['skills'] = !empty($skills)
+                $validated['skills'] = ! empty($skills)
                     ? array_map('trim', explode(',', $skills))
                     : null;
             } else {
@@ -106,7 +106,7 @@ class ProfileController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => __('profile.avatar_updated'),
-                'avatar_url' => $user->avatar_url
+                'avatar_url' => $user->avatar_url,
             ]);
         }
 
@@ -128,7 +128,7 @@ class ProfileController extends Controller
             $skills = $request->input('skills', []);
 
             // Filter out empty skills
-            $skills = array_filter($skills, fn($skill) => !empty(trim($skill)));
+            $skills = array_filter($skills, fn ($skill) => ! empty(trim($skill)));
             $skills = array_values($skills); // Re-index array
 
             $user->skills = empty($skills) ? null : $skills;
@@ -137,12 +137,12 @@ class ProfileController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => __('profile.skills_updated'),
-                'skills' => $user->fresh()->skills
+                'skills' => $user->fresh()->skills,
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class HrUserSeeder extends Seeder
@@ -15,8 +15,8 @@ class HrUserSeeder extends Seeder
     {
         // Create HR User
         $company = \App\Models\Company::first();
-        
-        if (!$company) {
+
+        if (! $company) {
             $this->command->warn('⚠️  لا توجد شركة. سيتم إنشاء المستخدم بدون شركة.');
         }
 
@@ -33,7 +33,7 @@ class HrUserSeeder extends Seeder
         );
 
         // Assign HR role
-        if (!$hrUser->hasRole('hr')) {
+        if (! $hrUser->hasRole('hr')) {
             $hrUser->assignRole('hr');
         }
 

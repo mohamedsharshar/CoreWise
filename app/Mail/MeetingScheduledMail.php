@@ -20,13 +20,12 @@ class MeetingScheduledMail extends Mailable
         public User $creator,
         public string $calendarLink,
         public ?User $recipient = null
-    ) {
-    }
+    ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New meeting scheduled: ' . $this->event->title,
+            subject: 'New meeting scheduled: '.$this->event->title,
         );
     }
 

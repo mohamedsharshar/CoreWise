@@ -74,7 +74,7 @@ class PortalPageController extends Controller
     {
         $month = $request->input('month');
 
-        if (!is_string($month) || !preg_match('/^\d{4}-\d{2}$/', $month)) {
+        if (! is_string($month) || ! preg_match('/^\d{4}-\d{2}$/', $month)) {
             $month = now()->format('Y-m');
         }
 
@@ -89,7 +89,7 @@ class PortalPageController extends Controller
         $canManageReports = $user->hasRole('admin') || $user->hasRole('super-admin');
         $allowedScopes = ['employees', 'hr', 'user'];
         $reportScope = $request->input('scope', 'employees');
-        if (!in_array($reportScope, $allowedScopes, true)) {
+        if (! in_array($reportScope, $allowedScopes, true)) {
             $reportScope = 'employees';
         }
         $reportUserId = $request->input('user_id');
@@ -244,7 +244,7 @@ class PortalPageController extends Controller
             ->get()
             ->map(function ($row) {
                 return [
-                    'label' => __('attendance.' . $row->leave_type),
+                    'label' => __('attendance.'.$row->leave_type),
                     'days' => (float) $row->total_days,
                 ];
             })
@@ -278,9 +278,9 @@ class PortalPageController extends Controller
 
     private function renderPolicyPage(string $key)
     {
-        $policy = trans('pages.policies.' . $key);
+        $policy = trans('pages.policies.'.$key);
 
-        abort_unless(is_array($policy) && !empty($policy), 404);
+        abort_unless(is_array($policy) && ! empty($policy), 404);
 
         return $this->renderPageView('policy', [
             'policy' => $policy,
@@ -293,13 +293,13 @@ class PortalPageController extends Controller
         $pages = PortalMarketingPages::make();
         $page = $pages[$group][$slug] ?? null;
 
-        abort_unless(is_array($page) && !empty($page), 404);
+        abort_unless(is_array($page) && ! empty($page), 404);
 
-        $exactViewName = "marketing_{$group}_" . str_replace('-', '_', $slug);
-        $exactPath = resource_path('views/pages/' . $exactViewName . '.blade.php');
+        $exactViewName = "marketing_{$group}_".str_replace('-', '_', $slug);
+        $exactPath = resource_path('views/pages/'.$exactViewName.'.blade.php');
 
         $groupViewName = "marketing_{$group}";
-        $groupPath = resource_path('views/pages/' . $groupViewName . '.blade.php');
+        $groupPath = resource_path('views/pages/'.$groupViewName.'.blade.php');
 
         if (is_file($exactPath)) {
             $viewName = $exactViewName;
@@ -320,7 +320,7 @@ class PortalPageController extends Controller
 
     private function renderPageView(string $name, array $data = [])
     {
-        $path = resource_path('views/pages/' . $name . '.blade.php');
+        $path = resource_path('views/pages/'.$name.'.blade.php');
 
         abort_unless(is_file($path), 404);
 
@@ -329,7 +329,7 @@ class PortalPageController extends Controller
 
     private function dashboardHomeUrl(?User $user): ?string
     {
-        if (!$user) {
+        if (! $user) {
             return null;
         }
 
@@ -346,7 +346,7 @@ class PortalPageController extends Controller
 
     private function buildHelpQuickLinks(?User $user): array
     {
-        if (!$user) {
+        if (! $user) {
             return [
                 [
                     'title' => __('auth.login'),
@@ -449,13 +449,13 @@ class PortalPageController extends Controller
             [
                 'title' => __('pages.help.channels.help_center.title'),
                 'description' => __('pages.help.channels.help_center.description'),
-                'href' => route('help') . '#guides',
+                'href' => route('help').'#guides',
                 'icon' => 'fa-book-open',
             ],
             [
                 'title' => __('pages.help.channels.email.title'),
                 'description' => __('pages.help.channels.email.description', ['email' => $email]),
-                'href' => 'mailto:' . $email,
+                'href' => 'mailto:'.$email,
                 'icon' => 'fa-envelope',
             ],
         ];
@@ -574,7 +574,7 @@ class PortalPageController extends Controller
         $lastDay = $endDate->copy()->startOfDay();
 
         while ($cursor->lte($lastDay)) {
-            if (!in_array($cursor->dayOfWeek, [5, 6], true)) {
+            if (! in_array($cursor->dayOfWeek, [5, 6], true)) {
                 $workingDays++;
             }
 

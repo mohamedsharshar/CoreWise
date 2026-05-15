@@ -16,7 +16,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->timestamps();
         });
-        
+
         // Insert default settings
         DB::table('attendance_settings')->insert([
             [

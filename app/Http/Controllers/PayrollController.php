@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\EmployeeSalary;
-use App\Models\PayrollRun;
-use App\Models\Payslip;
-use App\Models\FinancialTransaction;
-use App\Models\OvertimeRecord;
 use App\Models\Attendance;
 use App\Models\CountryTaxRule;
+use App\Models\EmployeeSalary;
+use App\Models\FinancialTransaction;
+use App\Models\OvertimeRecord;
+use App\Models\PayrollRun;
+use App\Models\Payslip;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Carbon\Carbon;
 
 class PayrollController extends Controller
 {
@@ -27,7 +27,7 @@ class PayrollController extends Controller
             ->with('employeeSalary');
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->where('name', 'like', '%'.$request->search.'%');
         }
 
         $perPage = $request->get('per_page', 20);
@@ -97,8 +97,9 @@ class PayrollController extends Controller
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {
-            \Log::error('Error creating salary: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'حدث خطأ: ' . $e->getMessage())->withInput();
+            \Log::error('Error creating salary: '.$e->getMessage());
+
+            return redirect()->back()->with('error', 'حدث خطأ: '.$e->getMessage())->withInput();
         }
     }
 
@@ -452,19 +453,19 @@ class PayrollController extends Controller
 
         // Get employees
         $query = User::where('company_id', auth()->user()->company_id)
-            ->whereHas('employeeSalary', function($q) {
+            ->whereHas('employeeSalary', function ($q) {
                 $q->where('is_active', true);
             });
 
-        if (!empty($validated['user_ids'])) {
+        if (! empty($validated['user_ids'])) {
             $query->whereIn('id', $validated['user_ids']);
         }
 
-        if (!empty($validated['branch_id'])) {
+        if (! empty($validated['branch_id'])) {
             $query->where('branch_id', $validated['branch_id']);
         }
 
-        if (!empty($validated['department'])) {
+        if (! empty($validated['department'])) {
             $query->where('department', $validated['department']);
         }
 
@@ -652,13 +653,13 @@ class PayrollController extends Controller
     {
         $taxRule = CountryTaxRule::where('country_code', $countryCode)->first();
 
-        if (!$taxRule || !$taxRule->tax_brackets) {
+        if (! $taxRule || ! $taxRule->tax_brackets) {
             return 0;
         }
 
         $brackets = is_array($taxRule->tax_brackets) ? $taxRule->tax_brackets : json_decode($taxRule->tax_brackets, true);
 
-        if (!is_array($brackets)) {
+        if (! is_array($brackets)) {
             return 0;
         }
 
@@ -685,7 +686,7 @@ class PayrollController extends Controller
     {
         $taxRule = CountryTaxRule::where('country_code', $countryCode)->first();
 
-        if (!$taxRule || !$taxRule->social_insurance_employee) {
+        if (! $taxRule || ! $taxRule->social_insurance_employee) {
             return 0;
         }
 
@@ -835,7 +836,7 @@ class PayrollController extends Controller
             ? $run->calculation_summary
             : $run->buildAccountingSummary();
 
-        $fileName = 'payroll-register-' . $run->period . '.csv';
+        $fileName = 'payroll-register-'.$run->period.'.csv';
 
         return response()->streamDownload(function () use ($run, $summary): void {
             $handle = fopen('php://output', 'w');

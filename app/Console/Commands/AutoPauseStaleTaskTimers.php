@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\Task;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
 
 class AutoPauseStaleTaskTimers extends Command
 {
@@ -41,12 +41,13 @@ class AutoPauseStaleTaskTimers extends Command
                     /** @var Task $task */
                     if ($task->autoStopTimerIfNeeded()) {
                         $pausedByEstimate++;
+
                         continue;
                     }
 
                     $task->refresh();
 
-                    if (!$task->timer_running || !$task->timer_started_at) {
+                    if (! $task->timer_running || ! $task->timer_started_at) {
                         continue;
                     }
 
@@ -67,6 +68,7 @@ class AutoPauseStaleTaskTimers extends Command
 
         if ($totalPaused === 0) {
             $this->info('No running timers required auto pause.');
+
             return Command::SUCCESS;
         }
 

@@ -30,7 +30,7 @@ class AutoPauseEndOfDayTaskTimers extends Command
             ->chunkById($chunkSize, function (Collection $tasks) use (&$pausedCount, $now): void {
                 foreach ($tasks as $task) {
                     /** @var Task $task */
-                    if (!$task->timer_running || !$task->timer_started_at) {
+                    if (! $task->timer_running || ! $task->timer_started_at) {
                         continue;
                     }
 
@@ -41,6 +41,7 @@ class AutoPauseEndOfDayTaskTimers extends Command
 
         if ($pausedCount === 0) {
             $this->info('No running timers found for end-of-day pause.');
+
             return Command::SUCCESS;
         }
 

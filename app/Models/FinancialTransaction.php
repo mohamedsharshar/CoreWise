@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class FinancialTransaction extends Model
 {
     public const INCOME_TYPES = ['income', 'allowance', 'bonus'];
+
     public const DEDUCTION_TYPES = ['deduction', 'penalty'];
 
     protected $fillable = [

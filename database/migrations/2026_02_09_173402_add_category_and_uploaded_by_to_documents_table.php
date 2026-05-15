@@ -9,10 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('documents', function (Blueprint $table) {
-            if (!Schema::hasColumn('documents', 'uploaded_by')) {
+            if (! Schema::hasColumn('documents', 'uploaded_by')) {
                 $table->foreignId('uploaded_by')->nullable()->after('user_id')->constrained('users')->onDelete('set null');
             }
-            if (!Schema::hasColumn('documents', 'file_name')) {
+            if (! Schema::hasColumn('documents', 'file_name')) {
                 $table->string('file_name')->nullable()->after('name');
             }
         });

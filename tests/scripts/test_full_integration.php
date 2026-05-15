@@ -29,10 +29,10 @@ curl_setopt($ch, CURLOPT_TIMEOUT, 10);
 curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
     'job_id' => 1,
     'full_name' => 'Test User',
-    'phone' => '01000000000'
+    'phone' => '01000000000',
 ]));
 curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'Content-Type: application/json'
+    'Content-Type: application/json',
 ]);
 
 curl_exec($ch);
@@ -60,10 +60,10 @@ curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
     'phone' => '01012345678',
     'ats_score' => 85,
     'recommendation' => 'yes',
-    'summary' => 'Test summary'
+    'summary' => 'Test summary',
 ]));
 curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'Content-Type: application/json'
+    'Content-Type: application/json',
 ]);
 
 $response = curl_exec($ch);

@@ -15,11 +15,11 @@ class CheckAdminRole
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return redirect()->route('login');
         }
 
-        if (!auth()->user()->hasRole(['admin', 'super-admin'])) {
+        if (! auth()->user()->hasRole(['admin', 'super-admin'])) {
             abort(403, 'This page is available to admin users only.');
         }
 

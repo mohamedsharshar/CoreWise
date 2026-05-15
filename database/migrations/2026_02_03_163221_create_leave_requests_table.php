@@ -21,7 +21,7 @@ return new class extends Migration
             $table->timestamp('approved_at')->nullable();
             $table->text('rejection_reason')->nullable();
             $table->timestamps();
-            
+
             // Indexes
             $table->index(['user_id', 'status']);
             $table->index('start_date');

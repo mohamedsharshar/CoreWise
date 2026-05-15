@@ -1,19 +1,19 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminReportsController;
+use App\Http\Controllers\AttendanceAutomationController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\ChatbotProxyController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentFolderController;
-use App\Http\Controllers\OcrController;
-use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\HrDashboardController;
-use App\Http\Controllers\AdminReportsController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\OcrController;
 use App\Http\Controllers\PortalPageController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
-use App\Http\Controllers\ChatbotProxyController;
-use App\Http\Controllers\AttendanceAutomationController;
+use Illuminate\Support\Facades\Route;
 
 // Sitemap
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
@@ -21,7 +21,7 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 // Robots.txt
 Route::get('/robots.txt', function () {
     $content = "# Robots.txt for HR Genie - Smart HR Management System\n";
-    $content .= "# Website: " . url('/') . "\n\n";
+    $content .= '# Website: '.url('/')."\n\n";
     $content .= "User-agent: *\n";
     $content .= "Allow: /\n";
     $content .= "Crawl-delay: 10\n\n";
@@ -45,9 +45,9 @@ Route::get('/robots.txt', function () {
     $content .= "Disallow: /*?*\n";
     $content .= "Allow: /*?lang=*\n\n";
     $content .= "# Sitemap\n";
-    $content .= "Sitemap: " . url('/sitemap.xml') . "\n\n";
+    $content .= 'Sitemap: '.url('/sitemap.xml')."\n\n";
     $content .= "# Host (preferred domain)\n";
-    $content .= "Host: " . parse_url(url('/'), PHP_URL_HOST) . "\n";
+    $content .= 'Host: '.parse_url(url('/'), PHP_URL_HOST)."\n";
 
     return response($content)
         ->header('Content-Type', 'text/plain')
@@ -203,6 +203,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::get('/admin/tasks/{task}/edit', function ($taskId) {
                 $task = \App\Models\Task::findOrFail($taskId);
+
                 return view('jobs.edit', compact('task'));
             })->name('tasks.edit');
 
@@ -243,17 +244,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::delete('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteRun'])->name('runs.delete');
             });
 
-        // Assets Management - Policy-based roles: admin, super-admin, hr, file_manager
-        Route::prefix('admin/assets')->name('admin.assets.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\AssetController::class, 'index'])->middleware('can:viewAny,App\\Models\\Asset')->name('index');
-            Route::post('/', [\App\Http\Controllers\AssetController::class, 'store'])->middleware('can:create,App\\Models\\Asset')->name('store');
-            Route::get('/{asset}', [\App\Http\Controllers\AssetController::class, 'show'])->middleware('can:view,asset')->name('show');
-            Route::get('/{asset}/edit', [\App\Http\Controllers\AssetController::class, 'edit'])->middleware('can:update,asset')->name('edit');
-            Route::patch('/{asset}', [\App\Http\Controllers\AssetController::class, 'update'])->middleware('can:update,asset')->name('update');
-            Route::delete('/{asset}', [\App\Http\Controllers\AssetController::class, 'destroy'])->middleware('can:delete,asset')->name('destroy');
-            Route::post('/{asset}/assign', [\App\Http\Controllers\AssetController::class, 'assign'])->middleware('can:assign,asset')->name('assign');
-            Route::post('/{asset}/unassign', [\App\Http\Controllers\AssetController::class, 'unassign'])->middleware('can:unassign,asset')->name('unassign');
-        });
+            // Assets Management - Policy-based roles: admin, super-admin, hr, file_manager
+            Route::prefix('admin/assets')->name('admin.assets.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\AssetController::class, 'index'])->middleware('can:viewAny,App\\Models\\Asset')->name('index');
+                Route::post('/', [\App\Http\Controllers\AssetController::class, 'store'])->middleware('can:create,App\\Models\\Asset')->name('store');
+                Route::get('/{asset}', [\App\Http\Controllers\AssetController::class, 'show'])->middleware('can:view,asset')->name('show');
+                Route::get('/{asset}/edit', [\App\Http\Controllers\AssetController::class, 'edit'])->middleware('can:update,asset')->name('edit');
+                Route::patch('/{asset}', [\App\Http\Controllers\AssetController::class, 'update'])->middleware('can:update,asset')->name('update');
+                Route::delete('/{asset}', [\App\Http\Controllers\AssetController::class, 'destroy'])->middleware('can:delete,asset')->name('destroy');
+                Route::post('/{asset}/assign', [\App\Http\Controllers\AssetController::class, 'assign'])->middleware('can:assign,asset')->name('assign');
+                Route::post('/{asset}/unassign', [\App\Http\Controllers\AssetController::class, 'unassign'])->middleware('can:unassign,asset')->name('unassign');
+            });
 
         });
 
@@ -432,4 +433,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

@@ -7,7 +7,9 @@ use Livewire\Component;
 class Modal extends Component
 {
     public $show = false;
+
     public $name;
+
     public $maxWidth = '2xl';
 
     protected $listeners = ['openModal', 'closeModal'];

@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Carbon\Carbon;
 
 class TaskTimeLog extends Model
 {
@@ -44,13 +43,13 @@ class TaskTimeLog extends Model
      */
     public function getDurationHumanAttribute(): string
     {
-        if (!$this->duration_seconds) {
+        if (! $this->duration_seconds) {
             return '0h 0m';
         }
-        
+
         $hours = floor($this->duration_seconds / 3600);
         $minutes = floor(($this->duration_seconds % 3600) / 60);
-        
+
         return "{$hours}h {$minutes}m";
     }
 

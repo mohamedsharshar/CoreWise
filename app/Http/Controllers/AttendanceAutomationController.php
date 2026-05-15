@@ -38,10 +38,10 @@ class AttendanceAutomationController extends Controller
 
         // If company_id is missing in payload (common in manual/cron runs),
         // infer it from user_id or admin_id when available.
-        if (!$companyId && !empty($validated['user_id'])) {
+        if (! $companyId && ! empty($validated['user_id'])) {
             $companyId = User::query()->whereKey($validated['user_id'])->value('company_id');
         }
-        if (!$companyId && !empty($validated['admin_id'])) {
+        if (! $companyId && ! empty($validated['admin_id'])) {
             $companyId = User::query()->whereKey($validated['admin_id'])->value('company_id');
         }
 
@@ -52,7 +52,7 @@ class AttendanceAutomationController extends Controller
             $usersQuery->where('company_id', $companyId);
         }
 
-        if (!empty($validated['user_id'])) {
+        if (! empty($validated['user_id'])) {
             $usersQuery->where('id', $validated['user_id']);
         }
 
@@ -113,7 +113,7 @@ class AttendanceAutomationController extends Controller
                 route('dashboard.attendance')
             );
 
-            if (!empty($user->email)) {
+            if (! empty($user->email)) {
                 Mail::to($user->email)->queue(new MonthlyAttendanceInsightMail([
                     'employee_name' => $user->name,
                     'month' => $month,
@@ -178,7 +178,7 @@ class AttendanceAutomationController extends Controller
         $last = $endDate->copy()->startOfDay();
 
         while ($current->lte($last)) {
-            if (!in_array($current->dayOfWeek, [5, 6], true)) {
+            if (! in_array($current->dayOfWeek, [5, 6], true)) {
                 $workingDays++;
             }
             $current->addDay();

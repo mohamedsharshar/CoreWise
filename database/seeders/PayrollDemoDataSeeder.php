@@ -25,6 +25,7 @@ class PayrollDemoDataSeeder extends Seeder
 
         if ($users->isEmpty()) {
             $this->command->warn('No users found for payroll demo data.');
+
             return;
         }
 
@@ -53,8 +54,8 @@ class PayrollDemoDataSeeder extends Seeder
                     'currency' => 'EGP',
                     'payment_method' => 'bank_transfer',
                     'bank_name' => 'National Bank of Egypt',
-                    'bank_account' => 'ACC-' . str_pad((string) $user->id, 6, '0', STR_PAD_LEFT),
-                    'iban' => 'EG' . str_pad((string) (1000000000000000 + $user->id), 27, '0', STR_PAD_LEFT),
+                    'bank_account' => 'ACC-'.str_pad((string) $user->id, 6, '0', STR_PAD_LEFT),
+                    'iban' => 'EG'.str_pad((string) (1000000000000000 + $user->id), 27, '0', STR_PAD_LEFT),
                     'effective_date' => now()->startOfYear(),
                     'is_active' => true,
                 ]
@@ -173,9 +174,9 @@ class PayrollDemoDataSeeder extends Seeder
         }
 
         $this->command->info('Payroll demo data created successfully!');
-        $this->command->info('- Employee Salaries: ' . EmployeeSalary::count());
-        $this->command->info('- Payroll Runs: ' . PayrollRun::count());
-        $this->command->info('- Payslips: ' . Payslip::count());
+        $this->command->info('- Employee Salaries: '.EmployeeSalary::count());
+        $this->command->info('- Payroll Runs: '.PayrollRun::count());
+        $this->command->info('- Payslips: '.Payslip::count());
     }
 
     private function seedTransactionsForUser(User $user, ?User $hrUser, Carbon $periodStart, int $index): void

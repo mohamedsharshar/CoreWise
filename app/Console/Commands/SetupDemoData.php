@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Models\AttendanceSetting;
 use App\Models\Company;
 use App\Models\User;
-use App\Models\AttendanceSetting;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -12,16 +12,18 @@ use Spatie\Permission\Models\Role;
 class SetupDemoData extends Command
 {
     protected $signature = 'demo:setup {--fresh : Drop all data and start fresh}';
+
     protected $description = 'Setup demo data for testing';
 
     public function handle()
     {
         if ($this->option('fresh')) {
-            if (!$this->confirm('This will delete all existing data. Are you sure?')) {
+            if (! $this->confirm('This will delete all existing data. Are you sure?')) {
                 $this->info('Operation cancelled.');
+
                 return Command::SUCCESS;
             }
-            
+
             $this->info('Clearing existing data...');
             \DB::statement('SET FOREIGN_KEY_CHECKS=0;');
             User::truncate();
@@ -95,7 +97,7 @@ class SetupDemoData extends Command
                     'name' => $employeeData['name'],
                     'password' => Hash::make('password123'),
                     'company_id' => $company->id,
-                    'phone' => '+20 100 000 000' . ($index + 2),
+                    'phone' => '+20 100 000 000'.($index + 2),
                     'hire_date' => now()->subMonths(rand(6, 24)),
                     'department' => $employeeData['department'],
                     'position' => $employeeData['position'],

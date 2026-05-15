@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Spatie\Permission\PermissionRegistrar;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolePermissionSeeder extends Seeder
 {
@@ -30,14 +30,14 @@ class RolePermissionSeeder extends Seeder
             'manage-roles',
             'manage-permissions',
             'access-all-features',
-            
+
             // HR Permissions
             'access-hr-dashboard',
             'manage-candidates',
             'manage-employees',
             'view-all-attendance',
             'view-reports',
-            
+
             // Employee Permissions
             'view-own-profile',
             'edit-own-profile',
@@ -52,7 +52,7 @@ class RolePermissionSeeder extends Seeder
         }
 
         // Create Roles and Assign Permissions
-        
+
         // Employee Role
         $employeeRole = Role::findOrCreate('employee', $guardName);
         $employeePermissions = Permission::whereIn('name', [

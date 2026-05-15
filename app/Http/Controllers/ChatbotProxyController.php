@@ -37,7 +37,7 @@ class ChatbotProxyController extends Controller
             }
 
             /** @var Response $response */
-            $response = $http->post($apiBaseUrl . '/chat', [
+            $response = $http->post($apiBaseUrl.'/chat', [
                 'message' => $validated['message'],
                 'session_id' => $validated['chat_id'] ?? null,
                 'user_id' => Auth::id(),

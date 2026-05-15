@@ -22,7 +22,7 @@ class PortalMarketingPages
 
     private static function mailTo(): string
     {
-        return 'mailto:' . (config('mail.from.address') ?: 'support@hrgenie.local');
+        return 'mailto:'.(config('mail.from.address') ?: 'support@hrgenie.local');
     }
 
     private static function solutions(): array
@@ -496,15 +496,15 @@ class PortalMarketingPages
     {
         return [
             'eyebrow' => self::t('الأسواق والتنظيم', 'Markets and compliance'),
-            'title' => __('navbar.countries.' . $market),
+            'title' => __('navbar.countries.'.$market),
             'subtitle' => self::t(
                 'صفحة مستقلة توضّح كيف يقدّم HR Genie نفسه لهذا السوق ولماذا يعد مناسبًا لاحتياجاته التشغيلية.',
                 'A dedicated page showing how HR Genie fits this market and its operational needs.'
             ),
             'bullets' => [
-                __('home.compliance.' . $market . '.feature1'),
-                __('home.compliance.' . $market . '.feature2'),
-                __('home.compliance.' . $market . '.feature3'),
+                __('home.compliance.'.$market.'.feature1'),
+                __('home.compliance.'.$market.'.feature2'),
+                __('home.compliance.'.$market.'.feature3'),
             ],
             'stats' => [
                 ['value' => 'Local', 'label' => self::t('سياق تشغيلي', 'Operational context')],
@@ -514,7 +514,7 @@ class PortalMarketingPages
             'cards' => [
                 [
                     'title' => self::t('التغطية', 'Coverage'),
-                    'text' => __('home.compliance.' . $market . '.feature4'),
+                    'text' => __('home.compliance.'.$market.'.feature4'),
                 ],
                 [
                     'title' => self::t('قيمة الصفحة المنفصلة', 'Value of a dedicated page'),

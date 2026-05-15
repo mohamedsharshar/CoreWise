@@ -41,8 +41,9 @@ class LeaveBalance extends Model
      */
     public function getRemaining(string $type): float
     {
-        $total = $this->{$type . '_leave'} ?? $this->{$type . '_allowance'} ?? 0;
-        $used = $this->{$type . '_used'} ?? 0;
+        $total = $this->{$type.'_leave'} ?? $this->{$type.'_allowance'} ?? 0;
+        $used = $this->{$type.'_used'} ?? 0;
+
         return max(0, $total - $used);
     }
 
@@ -51,31 +52,31 @@ class LeaveBalance extends Model
      */
     public function useLeave(string $type, float $days): bool
     {
-        $usedField = $type . '_used';
-        
-        if (!in_array($usedField, $this->getFillable(), true)) {
+        $usedField = $type.'_used';
+
+        if (! in_array($usedField, $this->getFillable(), true)) {
             return false;
         }
-        
+
         $remaining = $this->getRemaining($type);
-        
+
         if ($days > $remaining) {
             return false;
         }
-        
+
         $this->$usedField += $days;
         $this->save();
-        
+
         return true;
     }
 
     /**
      * Get or create balance for user and year
      */
-    public static function getOrCreateForUser(int $userId, int $year = null): self
+    public static function getOrCreateForUser(int $userId, ?int $year = null): self
     {
         $year = $year ?? date('Y');
-        
+
         return self::firstOrCreate(
             ['user_id' => $userId, 'year' => $year],
             [

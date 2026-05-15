@@ -18,6 +18,7 @@ class LocaleController extends Controller
             if ($referer) {
                 return redirect()->back()->withCookie($cookie);
             }
+
             return redirect()->route('dashboard')->withCookie($cookie);
         }
 

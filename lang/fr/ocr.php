@@ -30,7 +30,7 @@ return [
     'text_extracted_success' => 'Texte extrait avec succès!',
     'no_text_to_copy' => 'Aucun texte à copier',
     'download_started' => 'Téléchargement commencé!',
-    
+
     // History
     'history' => 'Historique',
     'recent_extractions' => 'Extractions récentes',

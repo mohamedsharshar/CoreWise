@@ -31,7 +31,7 @@ return new class extends Migration
             $table->timestamp('reviewed_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
-            
+
             $table->index(['employee_id', 'status']);
             $table->index('document_type');
             $table->index('expiry_date');
@@ -45,7 +45,7 @@ return new class extends Migration
             $table->enum('permission', ['view', 'edit', 'delete'])->default('view');
             $table->foreignId('granted_by')->constrained('users');
             $table->timestamps();
-            
+
             $table->unique(['document_id', 'user_id', 'permission']);
         });
 
@@ -61,7 +61,7 @@ return new class extends Migration
             $table->string('ip_address')->nullable();
             $table->string('user_agent')->nullable();
             $table->timestamps();
-            
+
             $table->index(['document_id', 'created_at']);
             $table->index('user_id');
         });

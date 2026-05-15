@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Mail;
-use Carbon\Carbon;
 
 class Otp extends Model
 {
@@ -59,6 +59,7 @@ class Otp extends Model
 
         if ($otpRecord) {
             $otpRecord->update(['verified' => true]);
+
             return true;
         }
 
@@ -82,7 +83,7 @@ class Otp extends Model
      */
     public static function sendEmail(string $email, string $otp, string $type = 'registration'): void
     {
-        $subject = match($type) {
+        $subject = match ($type) {
             'registration' => 'كود التحقق - تسجيل حساب جديد',
             'password_reset' => 'كود التحقق - إعادة تعيين كلمة المرور',
             'login' => 'كود التحقق - تسجيل الدخول',
@@ -91,7 +92,7 @@ class Otp extends Model
 
         Mail::send('emails.otp', ['otp' => $otp, 'type' => $type], function ($message) use ($email, $subject) {
             $message->to($email)
-                    ->subject($subject);
+                ->subject($subject);
         });
     }
 

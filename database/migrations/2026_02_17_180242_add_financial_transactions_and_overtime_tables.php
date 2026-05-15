@@ -33,7 +33,7 @@ return new class extends Migration
             $table->foreignId('approved_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamp('approved_at')->nullable();
             $table->timestamps();
-            
+
             $table->index(['user_id', 'effective_date']);
             $table->index(['status', 'calculation_type']);
         });
@@ -58,7 +58,7 @@ return new class extends Migration
             $table->foreignId('approved_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamp('approved_at')->nullable();
             $table->timestamps();
-            
+
             $table->index(['user_id', 'overtime_date']);
             $table->index('status');
         });

@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\ChatMessage;
 use App\Models\Company;
 use App\Models\User;
-use App\Models\ChatMessage;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -536,7 +536,7 @@ class ChatControllerTest extends TestCase
         $this->assertInstanceOf(\Illuminate\Contracts\Broadcasting\ShouldBroadcastNow::class, $event);
         $this->assertCount(1, $channels);
         $this->assertInstanceOf(PrivateChannel::class, $channels[0]);
-        $this->assertSame('private-chat.' . $receiver->id, $channels[0]->name);
+        $this->assertSame('private-chat.'.$receiver->id, $channels[0]->name);
         $this->assertSame('message.sent', $event->broadcastAs());
         $this->assertSame('Realtime payload', $event->broadcastWith()['message']);
     }
@@ -663,7 +663,7 @@ class ChatControllerTest extends TestCase
     private function createCompany(): Company
     {
         return Company::create([
-            'name' => 'Test Company ' . fake()->unique()->company(),
+            'name' => 'Test Company '.fake()->unique()->company(),
             'join_code' => Company::generateJoinCode(),
             'is_active' => true,
         ]);

@@ -3,7 +3,7 @@
 // Script to apply translations to HR documents views
 $files = [
     'resources/views/hr/documents/grouped.blade.php',
-    'resources/views/hr/documents/index.blade.php'
+    'resources/views/hr/documents/index.blade.php',
 ];
 
 $replacements = [
@@ -11,18 +11,18 @@ $replacements = [
     'مستند' => "{{ __('hr_documents.documents_count_label') }}",
     'إضافة مستند' => "{{ __('hr_documents.add_document') }}",
     'لا يوجد قسم' => "{{ __('hr_documents.no_department') }}",
-    
+
     // Actions
     'عرض' => "{{ __('hr_documents.view') }}",
     'تحميل' => "{{ __('hr_documents.download') }}",
     'قبول' => "{{ __('hr_documents.approve') }}",
     'رفض' => "{{ __('hr_documents.reject') }}",
     'مراجعة' => "{{ __('hr_documents.review') }}",
-    
+
     // Toggle button
     'عرض المزيد' => "{{ __('hr_documents.show_more') }}",
     'عرض أقل' => "{{ __('hr_documents.show_less') }}",
-    
+
     // Empty states
     'لا توجد مستندات لهذا الموظف' => "{{ __('hr_documents.no_employee_documents') }}",
     'ابدأ برفع المستندات الخاصة بهذا الموظف' => "{{ __('hr_documents.start_uploading_employee') }}",
@@ -38,12 +38,12 @@ $replacements = [
     'لم نجد أي موظفين يطابقون البحث' => "{{ __('hr_documents.no_employees_match') }}",
     'جرب البحث بكلمات مختلفة أو تحقق من الإملاء' => "{{ __('hr_documents.try_different_search') }}",
     'لا يوجد موظفين' => "{{ __('hr_documents.no_employees') }}",
-    
+
     // Pagination
     'عرض:' => "{{ __('hr_documents.show') }}",
     'من أصل' => "{{ __('hr_documents.of') }}",
     'موظف' => "{{ __('hr_documents.employees') }}",
-    
+
     // Upload modal
     'عنوان المستند' => "{{ __('hr_documents.document_title') }}",
     'اختر موظف' => "{{ __('hr_documents.select_employee') }}",
@@ -62,7 +62,7 @@ $replacements = [
 ];
 
 echo "Translation replacement mappings created.\n";
-echo "Total replacements: " . count($replacements) . "\n";
+echo 'Total replacements: '.count($replacements)."\n";
 echo "\nTo apply, manually replace each Arabic text with its translation key in:\n";
 foreach ($files as $file) {
     echo "- $file\n";

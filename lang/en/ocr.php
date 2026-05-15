@@ -30,7 +30,7 @@ return [
     'text_extracted_success' => 'Text extracted successfully!',
     'no_text_to_copy' => 'No text to copy',
     'download_started' => 'Download started!',
-    
+
     // History
     'history' => 'History',
     'recent_extractions' => 'Recent Extractions',

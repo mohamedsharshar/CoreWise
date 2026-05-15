@@ -13,7 +13,7 @@ class OcrController extends Controller
         $history = OcrHistory::where('user_id', Auth::id())
             ->orderBy('created_at', 'desc')
             ->paginate(10);
-            
+
         return view('ocr.index', compact('history'));
     }
 
@@ -55,7 +55,7 @@ class OcrController extends Controller
     {
         $history = OcrHistory::where('user_id', Auth::id())
             ->findOrFail($id);
-            
+
         $history->delete();
 
         return response()->json([
@@ -63,15 +63,15 @@ class OcrController extends Controller
             'message' => __('ocr.history_deleted'),
         ]);
     }
-    
+
     public function paginate(Request $request)
     {
         $page = $request->get('page', 1);
-        
+
         $history = OcrHistory::where('user_id', Auth::id())
             ->orderBy('created_at', 'desc')
             ->paginate(10, ['*'], 'page', $page);
-            
+
         return response()->json([
             'success' => true,
             'history' => $history->items(),

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use App\Services\FileSecurityService;
+use Illuminate\Foundation\Http\FormRequest;
 
 class FileUploadRequest extends FormRequest
 {
@@ -26,14 +26,14 @@ class FileUploadRequest extends FormRequest
                 'file',
                 'max:10240', // 10MB default
                 function ($attribute, $value, $fail) {
-                    if (!$value) {
+                    if (! $value) {
                         return;
                     }
 
                     $securityService = app(FileSecurityService::class);
                     $validation = $securityService->validateFile($value, $this->input('category', 'document'));
 
-                    if (!$validation['valid']) {
+                    if (! $validation['valid']) {
                         $fail($validation['error']);
                     }
                 },
@@ -67,14 +67,14 @@ class FileUploadRequest extends FormRequest
         $validator->after(function ($validator) {
             if ($this->hasFile('file')) {
                 $file = $this->file('file');
-                
+
                 // Additional security checks
                 $securityService = app(FileSecurityService::class);
-                
+
                 // If it's an image, validate it properly
                 if (str_starts_with($file->getMimeType(), 'image/')) {
                     $imageValidation = $securityService->validateImage($file);
-                    if (!$imageValidation['valid']) {
+                    if (! $imageValidation['valid']) {
                         $validator->errors()->add('file', $imageValidation['error']);
                     }
                 }

@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Mail\MeetingScheduledMail;
-use App\Models\User;
 use App\Models\CalendarEvent;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;

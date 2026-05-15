@@ -12,8 +12,9 @@ class ApplicantSeeder extends Seeder
     {
         $company = Company::first();
 
-        if (!$company) {
+        if (! $company) {
             $this->command->warn('No company found. Please create a company first.');
+
             return;
         }
 
@@ -85,6 +86,6 @@ class ApplicantSeeder extends Seeder
             );
         }
 
-        $this->command->info('Created ' . count($applicants) . ' test applicants.');
+        $this->command->info('Created '.count($applicants).' test applicants.');
     }
 }

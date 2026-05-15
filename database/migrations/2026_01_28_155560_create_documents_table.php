@@ -19,7 +19,7 @@ return new class extends Migration
             $table->integer('file_size'); // in KB
             $table->text('description')->nullable();
             $table->timestamps();
-            
+
             $table->index(['user_id', 'folder_id']);
         });
     }

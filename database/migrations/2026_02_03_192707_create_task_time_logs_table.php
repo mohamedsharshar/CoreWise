@@ -20,7 +20,7 @@ return new class extends Migration
             $table->integer('duration_seconds')->nullable(); // Duration in seconds
             $table->text('note')->nullable(); // Optional note about what was done
             $table->timestamps();
-            
+
             // Indexes
             $table->index('task_id');
             $table->index('user_id');

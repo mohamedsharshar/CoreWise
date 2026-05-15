@@ -21,7 +21,7 @@ return new class extends Migration
             $table->decimal('personal_used', 5, 2)->default(0);
             $table->decimal('travel_used', 5, 2)->default(0);
             $table->timestamps();
-            
+
             $table->unique(['user_id', 'year']);
             $table->index('user_id');
         });

@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\Company;
+use Illuminate\Console\Command;
 
 class CreateCompany extends Command
 {
@@ -58,8 +58,9 @@ class CreateCompany extends Command
             ]
         );
 
-        if (!$this->confirm('هل تريد إنشاء الشركة؟', true)) {
+        if (! $this->confirm('هل تريد إنشاء الشركة؟', true)) {
             $this->warn('❌ تم إلغاء العملية');
+
             return 1;
         }
 
@@ -80,11 +81,11 @@ class CreateCompany extends Command
         $this->info('');
         $this->info('✅ تم إنشاء الشركة بنجاح!');
         $this->info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        $this->info('🆔 معرف الشركة: ' . $company->id);
-        $this->info('🏢 اسم الشركة: ' . $company->name);
-        $this->info('🔑 كود الانضمام: ' . $company->join_code);
+        $this->info('🆔 معرف الشركة: '.$company->id);
+        $this->info('🏢 اسم الشركة: '.$company->name);
+        $this->info('🔑 كود الانضمام: '.$company->join_code);
         $this->info('');
-        $this->info('💡 يمكن للموظفين الآن التسجيل باستخدام كود الانضمام: ' . $company->join_code);
+        $this->info('💡 يمكن للموظفين الآن التسجيل باستخدام كود الانضمام: '.$company->join_code);
 
         return 0;
     }

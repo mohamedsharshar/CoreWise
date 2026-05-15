@@ -47,21 +47,21 @@ class SitemapController extends Controller
 
         foreach ($urls as $entry) {
             $sitemap .= '<url>';
-            $sitemap .= '<loc>' . $entry['loc'] . '</loc>';
-            $sitemap .= '<lastmod>' . $lastmod . '</lastmod>';
-            $sitemap .= '<changefreq>' . $entry['changefreq'] . '</changefreq>';
-            $sitemap .= '<priority>' . $entry['priority'] . '</priority>';
+            $sitemap .= '<loc>'.$entry['loc'].'</loc>';
+            $sitemap .= '<lastmod>'.$lastmod.'</lastmod>';
+            $sitemap .= '<changefreq>'.$entry['changefreq'].'</changefreq>';
+            $sitemap .= '<priority>'.$entry['priority'].'</priority>';
 
             if ($entry['loc'] === route('home')) {
-                $sitemap .= '<xhtml:link rel="alternate" hreflang="ar" href="' . route('home') . '"/>';
-                $sitemap .= '<xhtml:link rel="alternate" hreflang="en" href="' . route('home', ['lang' => 'en']) . '"/>';
+                $sitemap .= '<xhtml:link rel="alternate" hreflang="ar" href="'.route('home').'"/>';
+                $sitemap .= '<xhtml:link rel="alternate" hreflang="en" href="'.route('home', ['lang' => 'en']).'"/>';
             }
 
             $sitemap .= '</url>';
         }
 
         $sitemap .= '</urlset>';
-        
+
         return response($sitemap, 200)
             ->header('Content-Type', 'application/xml')
             ->header('Cache-Control', 'public, max-age=3600');

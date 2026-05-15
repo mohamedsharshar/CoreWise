@@ -7,18 +7,19 @@ use Livewire\Component;
 class HeaderDropdowns extends Component
 {
     public $langMenuOpen = false;
+
     public $profileMenuOpen = false;
 
     public function toggleLangMenu()
     {
         $this->profileMenuOpen = false;
-        $this->langMenuOpen = !$this->langMenuOpen;
+        $this->langMenuOpen = ! $this->langMenuOpen;
     }
 
     public function toggleProfileMenu()
     {
         $this->langMenuOpen = false;
-        $this->profileMenuOpen = !$this->profileMenuOpen;
+        $this->profileMenuOpen = ! $this->profileMenuOpen;
     }
 
     public function closeMenus()

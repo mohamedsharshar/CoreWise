@@ -69,7 +69,7 @@ class ChatController extends Controller
 
     public function getMessages(User $user): JsonResponse
     {
-        if (!$this->canChatWith($user)) {
+        if (! $this->canChatWith($user)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
@@ -121,7 +121,7 @@ class ChatController extends Controller
             ->whereKey($request->receiver_id)
             ->first();
 
-        if (!$receiver) {
+        if (! $receiver) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
@@ -130,7 +130,7 @@ class ChatController extends Controller
 
         $messageText = trim((string) $request->input('message', ''));
 
-        if ($messageText === '' && !$request->hasFile('attachment')) {
+        if ($messageText === '' && ! $request->hasFile('attachment')) {
             return response()->json([
                 'success' => false,
                 'message' => 'Message or attachment is required',
@@ -143,7 +143,7 @@ class ChatController extends Controller
             (int) $receiver->id
         );
 
-        if ($request->filled('reply_to_id') && !$replyMessage) {
+        if ($request->filled('reply_to_id') && ! $replyMessage) {
             return response()->json([
                 'success' => false,
                 'message' => 'Reply target is invalid',
@@ -159,7 +159,7 @@ class ChatController extends Controller
             $file = $request->file('attachment');
             $validation = $securityService->validateFile($file, 'chat_attachment');
 
-            if (!$validation['valid']) {
+            if (! $validation['valid']) {
                 return response()->json([
                     'success' => false,
                     'message' => $validation['error'],
@@ -169,7 +169,7 @@ class ChatController extends Controller
             if (str_starts_with((string) $file->getMimeType(), 'image/')) {
                 $imageValidation = $securityService->validateImage($file);
 
-                if (!$imageValidation['valid']) {
+                if (! $imageValidation['valid']) {
                     return response()->json([
                         'success' => false,
                         'message' => $imageValidation['error'],
@@ -188,7 +188,7 @@ class ChatController extends Controller
 
             $storeResult = $securityService->secureStore($file, 'chat_attachments', 'private');
 
-            if (!$storeResult['success']) {
+            if (! $storeResult['success']) {
                 return response()->json([
                     'success' => false,
                     'message' => $storeResult['error'],
@@ -229,7 +229,7 @@ class ChatController extends Controller
             ], 403);
         }
 
-        if (!$this->canAccessMessage($message)) {
+        if (! $this->canAccessMessage($message)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
@@ -266,7 +266,7 @@ class ChatController extends Controller
             'receiver_id' => 'required|exists:users,id',
         ]);
 
-        if (!$this->canAccessMessage($message)) {
+        if (! $this->canAccessMessage($message)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
@@ -291,7 +291,7 @@ class ChatController extends Controller
             ->whereKey($request->receiver_id)
             ->first();
 
-        if (!$receiver) {
+        if (! $receiver) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
@@ -300,7 +300,7 @@ class ChatController extends Controller
 
         $attachment = $this->duplicateAttachment($message);
 
-        if ($message->attachment_path && !$attachment['attachment_path']) {
+        if ($message->attachment_path && ! $attachment['attachment_path']) {
             return response()->json([
                 'success' => false,
                 'message' => 'Attachment is no longer available',
@@ -331,7 +331,7 @@ class ChatController extends Controller
 
     public function deleteForMe(ChatMessage $message): JsonResponse
     {
-        if (!$this->canAccessMessage($message)) {
+        if (! $this->canAccessMessage($message)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
@@ -348,14 +348,14 @@ class ChatController extends Controller
 
     public function deleteForEveryone(ChatMessage $message): JsonResponse
     {
-        if (!$this->canAccessMessage($message)) {
+        if (! $this->canAccessMessage($message)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
             ], 403);
         }
 
-        if (!$message->canDeleteForEveryone(Auth::id())) {
+        if (! $message->canDeleteForEveryone(Auth::id())) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
@@ -375,17 +375,17 @@ class ChatController extends Controller
 
     public function showAttachment(ChatMessage $message): StreamedResponse
     {
-        if (!$this->canAccessMessage($message)) {
+        if (! $this->canAccessMessage($message)) {
             abort(403);
         }
 
-        if (!$message->attachment_path || $message->isDeletedFor(Auth::id())) {
+        if (! $message->attachment_path || $message->isDeletedFor(Auth::id())) {
             abort(404);
         }
 
         $disk = $this->resolveAttachmentDisk($message);
 
-        if (!$disk) {
+        if (! $disk) {
             abort(404);
         }
 
@@ -412,7 +412,7 @@ class ChatController extends Controller
             return __('messages.deleted_message');
         }
 
-        if (!empty($message->message)) {
+        if (! empty($message->message)) {
             return $message->message;
         }
 
@@ -420,8 +420,8 @@ class ChatController extends Controller
             return __('messages.voice_note');
         }
 
-        if (!empty($message->attachment_name)) {
-            return __('messages.attachment') . ' ' . $message->attachment_name;
+        if (! empty($message->attachment_name)) {
+            return __('messages.attachment').' '.$message->attachment_name;
         }
 
         return '';
@@ -429,14 +429,14 @@ class ChatController extends Controller
 
     private function isVoiceNoteUpload(?string $attachmentName, ?string $attachmentType): bool
     {
-        if (!$attachmentName) {
+        if (! $attachmentName) {
             return false;
         }
 
         $normalizedName = strtolower($attachmentName);
         $isVoiceNoteName = str_starts_with($normalizedName, 'voice-note-') && str_ends_with($normalizedName, '.webm');
 
-        if (!$isVoiceNoteName) {
+        if (! $isVoiceNoteName) {
             return false;
         }
 
@@ -445,14 +445,14 @@ class ChatController extends Controller
 
     private function resolveReplyMessage(?int $replyToId, int $currentUserId, int $chatPartnerId): ?ChatMessage
     {
-        if (!$replyToId) {
+        if (! $replyToId) {
             return null;
         }
 
         $replyMessage = ChatMessage::with(['user:id,name,avatar', 'replyTo.user:id,name,avatar'])
             ->find($replyToId);
 
-        if (!$replyMessage || !$this->canAccessMessage($replyMessage)) {
+        if (! $replyMessage || ! $this->canAccessMessage($replyMessage)) {
             return null;
         }
 
@@ -460,7 +460,7 @@ class ChatController extends Controller
             ->whereKey($replyMessage->id)
             ->exists();
 
-        if (!$inConversation || $replyMessage->isDeletedFor($currentUserId)) {
+        if (! $inConversation || $replyMessage->isDeletedFor($currentUserId)) {
             return null;
         }
 
@@ -478,10 +478,10 @@ class ChatController extends Controller
     {
         $attachmentPreview = $message->isAudio() ? '[Voice note]' : '[Attachment]';
         $notificationMessage = $message->attachment_path
-            ? Auth::user()->name . ': ' . ($message->message !== ''
-                ? Str::limit($message->message, 30) . ' ' . $attachmentPreview
-                : $attachmentPreview . ' ' . $message->attachment_name)
-            : Auth::user()->name . ': ' . Str::limit($message->message, 50);
+            ? Auth::user()->name.': '.($message->message !== ''
+                ? Str::limit($message->message, 30).' '.$attachmentPreview
+                : $attachmentPreview.' '.$message->attachment_name)
+            : Auth::user()->name.': '.Str::limit($message->message, 50);
 
         \App\Helpers\NotificationHelper::create(
             $receiverId,
@@ -503,7 +503,7 @@ class ChatController extends Controller
 
     private function duplicateAttachment(ChatMessage $message): array
     {
-        if (!$message->attachment_path) {
+        if (! $message->attachment_path) {
             return [
                 'attachment_path' => null,
                 'attachment_type' => null,
@@ -514,7 +514,7 @@ class ChatController extends Controller
 
         $disk = $this->resolveAttachmentDisk($message);
 
-        if (!$disk) {
+        if (! $disk) {
             return [
                 'attachment_path' => null,
                 'attachment_type' => null,
@@ -526,9 +526,9 @@ class ChatController extends Controller
         $directory = trim(str_replace('\\', '/', dirname($message->attachment_path)), './');
         $directory = $directory !== '' ? $directory : 'chat_attachments';
         $extension = pathinfo((string) $message->attachment_name, PATHINFO_EXTENSION);
-        $targetPath = $directory . '/' . (string) Str::uuid() . ($extension !== '' ? '.' . $extension : '');
+        $targetPath = $directory.'/'.(string) Str::uuid().($extension !== '' ? '.'.$extension : '');
 
-        if (!Storage::disk($disk)->copy($message->attachment_path, $targetPath)) {
+        if (! Storage::disk($disk)->copy($message->attachment_path, $targetPath)) {
             return [
                 'attachment_path' => null,
                 'attachment_type' => null,
@@ -556,7 +556,7 @@ class ChatController extends Controller
     {
         $currentUser = Auth::user();
 
-        if (!in_array($currentUser->id, [$message->user_id, $message->receiver_id], true)) {
+        if (! in_array($currentUser->id, [$message->user_id, $message->receiver_id], true)) {
             return false;
         }
 
@@ -584,6 +584,6 @@ class ChatController extends Controller
 
     private function shouldForceAttachmentDownload(ChatMessage $message): bool
     {
-        return !$message->isImage() && !$message->isAudio();
+        return ! $message->isImage() && ! $message->isAudio();
     }
 }

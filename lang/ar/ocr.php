@@ -30,7 +30,7 @@ return [
     'text_extracted_success' => 'تم استخراج النص بنجاح!',
     'no_text_to_copy' => 'لا يوجد نص للنسخ',
     'download_started' => 'بدأ التحميل!',
-    
+
     // History
     'history' => 'السجل',
     'recent_extractions' => 'عمليات الاستخراج الأخيرة',

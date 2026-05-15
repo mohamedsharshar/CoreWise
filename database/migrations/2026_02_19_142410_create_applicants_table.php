@@ -34,7 +34,7 @@ return new class extends Migration
             $table->string('education')->nullable();
             $table->decimal('ranking_score', 8, 2)->default(0);
             $table->timestamps();
-            
+
             $table->index(['company_id', 'status']);
             $table->index('email');
         });

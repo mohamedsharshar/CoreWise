@@ -42,7 +42,7 @@ return new class extends Migration
             $table->dropForeign(['company_id']);
             $table->dropColumn('company_id');
         });
-        
+
         Schema::dropIfExists('companies');
     }
 };

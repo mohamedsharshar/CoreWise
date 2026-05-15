@@ -91,7 +91,7 @@ class ChatMessage extends Model
 
     public function markAsRead(): void
     {
-        if (!$this->is_read) {
+        if (! $this->is_read) {
             $this->update([
                 'is_read' => true,
                 'read_at' => now(),
@@ -110,7 +110,7 @@ class ChatMessage extends Model
 
     public function isImage(): bool
     {
-        if (!$this->attachment_type) {
+        if (! $this->attachment_type) {
             return false;
         }
 
@@ -119,7 +119,7 @@ class ChatMessage extends Model
 
     public function isAudio(): bool
     {
-        if (!$this->attachment_type && !$this->attachment_name) {
+        if (! $this->attachment_type && ! $this->attachment_name) {
             return false;
         }
 
@@ -168,13 +168,14 @@ class ChatMessage extends Model
 
     public function canDeleteForEveryone(int $viewerId): bool
     {
-        return (int) $viewerId === (int) $this->user_id && !$this->isDeletedForEveryone();
+        return (int) $viewerId === (int) $this->user_id && ! $this->isDeletedForEveryone();
     }
 
     public function deleteForUser(int $viewerId): void
     {
         if ((int) $viewerId === (int) $this->user_id && $this->deleted_by_sender_at === null) {
             $this->forceFill(['deleted_by_sender_at' => now()])->save();
+
             return;
         }
 
@@ -193,7 +194,7 @@ class ChatMessage extends Model
 
     public function hasRenderableAttachmentFor(int $viewerId): bool
     {
-        return !$this->isDeletedFor($viewerId) && !empty($this->attachment_path);
+        return ! $this->isDeletedFor($viewerId) && ! empty($this->attachment_path);
     }
 
     public function toChatPayloadFor(int $viewerId): array
@@ -214,8 +215,8 @@ class ChatMessage extends Model
             'is_mine' => (int) $this->user_id === (int) $viewerId,
             'is_read' => $this->is_read,
             'is_deleted_for_everyone' => $isDeletedForEveryone,
-            'can_reply' => !$isDeletedForEveryone,
-            'can_forward' => !$isDeletedForEveryone,
+            'can_reply' => ! $isDeletedForEveryone,
+            'can_forward' => ! $isDeletedForEveryone,
             'can_delete_for_me' => true,
             'can_delete_for_everyone' => $this->canDeleteForEveryone($viewerId),
             'is_forwarded' => $this->forwarded_from_message_id !== null,
@@ -241,7 +242,7 @@ class ChatMessage extends Model
         $this->loadMissing('user:id,name,avatar');
 
         $isDeleted = $this->isDeletedFor($viewerId);
-        $hasAttachment = !$isDeleted && $this->hasRenderableAttachmentFor($viewerId);
+        $hasAttachment = ! $isDeleted && $this->hasRenderableAttachmentFor($viewerId);
 
         return [
             'id' => $this->id,
@@ -263,7 +264,7 @@ class ChatMessage extends Model
             return '';
         }
 
-        if (!empty($this->message)) {
+        if (! empty($this->message)) {
             return Str::limit($this->message, 90);
         }
 
@@ -271,7 +272,7 @@ class ChatMessage extends Model
             return 'voice_note';
         }
 
-        if (!empty($this->attachment_name)) {
+        if (! empty($this->attachment_name)) {
             return $this->attachment_name;
         }
 
@@ -280,7 +281,7 @@ class ChatMessage extends Model
 
     public function getFormattedSizeAttribute(): ?string
     {
-        if (!$this->attachment_size) {
+        if (! $this->attachment_size) {
             return null;
         }
 
@@ -293,6 +294,6 @@ class ChatMessage extends Model
             $i++;
         }
 
-        return round($size, 2) . ' ' . $units[$i];
+        return round($size, 2).' '.$units[$i];
     }
 }

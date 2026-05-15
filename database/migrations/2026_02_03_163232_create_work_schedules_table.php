@@ -16,7 +16,7 @@ return new class extends Migration
             $table->time('end_time');
             $table->boolean('is_working_day')->default(true);
             $table->timestamps();
-            
+
             // Indexes
             $table->index(['user_id', 'day_of_week']);
         });

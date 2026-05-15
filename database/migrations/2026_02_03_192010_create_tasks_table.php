@@ -28,7 +28,7 @@ return new class extends Migration
             $table->timestamp('started_at')->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
-            
+
             // Indexes
             $table->index('assigned_to');
             $table->index('assigned_by');

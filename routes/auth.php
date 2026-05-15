@@ -83,7 +83,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
-    
+
     // HR/Admin Logout
     Route::post('hr-logout', [\App\Http\Controllers\Auth\HrLoginController::class, 'logout'])
         ->name('hr.logout');

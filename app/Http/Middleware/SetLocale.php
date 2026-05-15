@@ -4,9 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cookie;
+use Symfony\Component\HttpFoundation\Response;
 
 class SetLocale
 {
@@ -24,10 +24,10 @@ class SetLocale
             $locale = $request->cookie('locale');
             if (in_array($locale, $availableLocales)) {
                 App::setLocale($locale);
-                
+
                 // Keep session alive on every request
                 $request->session()->put('last_activity', now());
-                
+
                 return $next($request);
             }
         }
@@ -35,7 +35,7 @@ class SetLocale
         // Default to configured locale (Arabic)
         $locale = config('app.locale', 'ar');
         App::setLocale($locale);
-        
+
         // Keep session alive on every request
         $request->session()->put('last_activity', now());
 

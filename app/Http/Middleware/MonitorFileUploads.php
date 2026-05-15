@@ -4,9 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\Response;
 
 class MonitorFileUploads
 {
@@ -26,7 +26,7 @@ class MonitorFileUploads
     public function handle(Request $request, Closure $next): Response
     {
         // Only monitor file upload requests
-        if (!$request->hasFile('file') && !$request->hasFile('document') && !$request->hasFile('attachment')) {
+        if (! $request->hasFile('file') && ! $request->hasFile('document') && ! $request->hasFile('attachment')) {
             return $next($request);
         }
 
@@ -115,7 +115,7 @@ class MonitorFileUploads
         foreach ($fileInputs as $input) {
             if ($request->hasFile($input)) {
                 $file = $request->file($input);
-                
+
                 // Handle array of files
                 if (is_array($file)) {
                     $files = array_merge($files, $file);

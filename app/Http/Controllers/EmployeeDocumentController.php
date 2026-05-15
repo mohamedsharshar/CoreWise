@@ -2,20 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FileUploadRequest;
 use App\Models\Applicant;
-use App\Models\EmployeeDocument;
 use App\Models\Document;
+use App\Models\EmployeeDocument;
 use App\Models\N8nJob;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Services\FileSecurityService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use App\Services\FileSecurityService;
-use App\Http\Requests\FileUploadRequest;
 
 class EmployeeDocumentController extends Controller
 {
@@ -48,7 +48,7 @@ class EmployeeDocumentController extends Controller
                 },
                 'documents' => function ($q) {
                     $q->latest();
-                }
+                },
             ]);
 
         // Filter by search
@@ -62,9 +62,9 @@ class EmployeeDocumentController extends Controller
 
         // Only employees with documents or all employees
         if ($request->get('has_documents') === '1') {
-            $query->where(function($q) {
+            $query->where(function ($q) {
                 $q->has('employeeDocuments')
-                  ->orHas('documents');
+                    ->orHas('documents');
             });
         }
 
@@ -72,43 +72,43 @@ class EmployeeDocumentController extends Controller
         $employees = $query->orderBy('name')->paginate($perPage)->appends($request->except('page'));
 
         // Get statistics filtered by company
-        $employeeDocsCount = EmployeeDocument::whereHas('employee', function($q) use ($companyId) {
+        $employeeDocsCount = EmployeeDocument::whereHas('employee', function ($q) use ($companyId) {
             $q->where('company_id', $companyId);
         })->count();
 
-        $regularDocsCount = Document::whereHas('user', function($q) use ($companyId) {
+        $regularDocsCount = Document::whereHas('user', function ($q) use ($companyId) {
             $q->where('company_id', $companyId);
         })->count();
 
         $stats = [
             'total' => $employeeDocsCount + $regularDocsCount,
             'pending' => EmployeeDocument::where('status', 'pending')
-                ->whereHas('employee', function($q) use ($companyId) {
+                ->whereHas('employee', function ($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })->count(),
             'approved' => EmployeeDocument::where('status', 'approved')
-                ->whereHas('employee', function($q) use ($companyId) {
+                ->whereHas('employee', function ($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })->count(),
             'rejected' => EmployeeDocument::where('status', 'rejected')
-                ->whereHas('employee', function($q) use ($companyId) {
+                ->whereHas('employee', function ($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })->count(),
             'expired' => EmployeeDocument::whereNotNull('expiry_date')
                 ->whereDate('expiry_date', '<', now())
-                ->whereHas('employee', function($q) use ($companyId) {
+                ->whereHas('employee', function ($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })->count(),
             'expiring_soon' => EmployeeDocument::whereNotNull('expiry_date')
                 ->whereDate('expiry_date', '>', now())
                 ->whereDate('expiry_date', '<=', now()->addDays(30))
-                ->whereHas('employee', function($q) use ($companyId) {
+                ->whereHas('employee', function ($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })->count(),
             'employees_with_docs' => User::where('company_id', $companyId)
-                ->where(function($q) {
+                ->where(function ($q) {
                     $q->has('employeeDocuments')
-                      ->orHas('documents');
+                        ->orHas('documents');
                 })->count(),
         ];
 
@@ -143,13 +143,13 @@ class EmployeeDocumentController extends Controller
 
         // Get employee documents
         $employeeDocuments = EmployeeDocument::with(['employee', 'uploadedBy', 'reviewedBy'])
-            ->whereHas('employee', function($q) use ($companyId) {
+            ->whereHas('employee', function ($q) use ($companyId) {
                 $q->where('company_id', $companyId);
             });
 
         // Get regular documents
         $regularDocuments = Document::with(['user', 'uploader'])
-            ->whereHas('user', function($q) use ($companyId) {
+            ->whereHas('user', function ($q) use ($companyId) {
                 $q->where('company_id', $companyId);
             });
 
@@ -190,7 +190,7 @@ class EmployeeDocumentController extends Controller
         }
 
         // Combine both collections
-        $employeeDocs = $employeeDocuments->get()->map(function($doc) {
+        $employeeDocs = $employeeDocuments->get()->map(function ($doc) {
             return [
                 'id' => $doc->id,
                 'type' => 'employee_document',
@@ -210,7 +210,7 @@ class EmployeeDocumentController extends Controller
             ];
         });
 
-        $regularDocs = $regularDocuments->get()->map(function($doc) {
+        $regularDocs = $regularDocuments->get()->map(function ($doc) {
             return [
                 'id' => $doc->id,
                 'type' => 'document',
@@ -265,37 +265,37 @@ class EmployeeDocumentController extends Controller
             ->get(['id', 'title']);
 
         // Get statistics filtered by company
-        $employeeDocsCount = EmployeeDocument::whereHas('employee', function($q) use ($companyId) {
+        $employeeDocsCount = EmployeeDocument::whereHas('employee', function ($q) use ($companyId) {
             $q->where('company_id', $companyId);
         })->count();
 
-        $regularDocsCount = Document::whereHas('user', function($q) use ($companyId) {
+        $regularDocsCount = Document::whereHas('user', function ($q) use ($companyId) {
             $q->where('company_id', $companyId);
         })->count();
 
         $stats = [
             'total' => $employeeDocsCount + $regularDocsCount,
             'pending' => EmployeeDocument::where('status', 'pending')
-                ->whereHas('employee', function($q) use ($companyId) {
+                ->whereHas('employee', function ($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })->count(),
             'approved' => EmployeeDocument::where('status', 'approved')
-                ->whereHas('employee', function($q) use ($companyId) {
+                ->whereHas('employee', function ($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })->count(),
             'rejected' => EmployeeDocument::where('status', 'rejected')
-                ->whereHas('employee', function($q) use ($companyId) {
+                ->whereHas('employee', function ($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })->count(),
             'expired' => EmployeeDocument::whereNotNull('expiry_date')
                 ->whereDate('expiry_date', '<', now())
-                ->whereHas('employee', function($q) use ($companyId) {
+                ->whereHas('employee', function ($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })->count(),
             'expiring_soon' => EmployeeDocument::whereNotNull('expiry_date')
                 ->whereDate('expiry_date', '>', now())
                 ->whereDate('expiry_date', '<=', now()->addDays(30))
-                ->whereHas('employee', function($q) use ($companyId) {
+                ->whereHas('employee', function ($q) use ($companyId) {
                     $q->where('company_id', $companyId);
                 })->count(),
         ];
@@ -322,7 +322,7 @@ class EmployeeDocumentController extends Controller
                 'exists:users,id',
                 function ($attribute, $value, $fail) use ($companyId) {
                     $user = User::find($value);
-                    if (!$user || $user->company_id !== $companyId) {
+                    if (! $user || $user->company_id !== $companyId) {
                         $fail(__('hr_documents.employee_not_in_company'));
                     }
                 },
@@ -339,7 +339,7 @@ class EmployeeDocumentController extends Controller
 
             // Additional security validation
             $validation = $securityService->validateFile($file, 'document');
-            if (!$validation['valid']) {
+            if (! $validation['valid']) {
                 return response()->json([
                     'success' => false,
                     'message' => $validation['error'],
@@ -353,7 +353,7 @@ class EmployeeDocumentController extends Controller
                 'private'
             );
 
-            if (!$storeResult['success']) {
+            if (! $storeResult['success']) {
                 return response()->json([
                     'success' => false,
                     'message' => $storeResult['error'],
@@ -382,7 +382,7 @@ class EmployeeDocumentController extends Controller
             ]);
 
             // Log the upload
-            $document->logAction('uploaded', 'Document uploaded by ' . Auth::user()->name);
+            $document->logAction('uploaded', 'Document uploaded by '.Auth::user()->name);
 
             return response()->json([
                 'success' => true,
@@ -390,7 +390,7 @@ class EmployeeDocumentController extends Controller
                 'document' => $document->load(['employee', 'uploadedBy']),
             ]);
         } catch (\Exception $e) {
-            Log::error('Employee document upload error: ' . $e->getMessage());
+            Log::error('Employee document upload error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -408,7 +408,7 @@ class EmployeeDocumentController extends Controller
         $companyId = Auth::user()->company_id;
 
         // Check if document belongs to user's company
-        if (!$document->belongsToCompany($companyId)) {
+        if (! $document->belongsToCompany($companyId)) {
             return response()->json([
                 'success' => false,
                 'message' => __('hr_documents.unauthorized'),
@@ -431,7 +431,7 @@ class EmployeeDocumentController extends Controller
         $companyId = Auth::user()->company_id;
 
         // Check if document belongs to user's company
-        if (!$document->belongsToCompany($companyId)) {
+        if (! $document->belongsToCompany($companyId)) {
             return response()->json([
                 'success' => false,
                 'message' => __('hr_documents.unauthorized'),
@@ -483,7 +483,7 @@ class EmployeeDocumentController extends Controller
         $companyId = Auth::user()->company_id;
 
         // Check if document belongs to user's company
-        if (!$document->belongsToCompany($companyId)) {
+        if (! $document->belongsToCompany($companyId)) {
             return response()->json([
                 'success' => false,
                 'message' => __('hr_documents.unauthorized'),
@@ -499,7 +499,7 @@ class EmployeeDocumentController extends Controller
             ]);
 
             // Log the approval
-            $document->logAction('approved', 'Document approved by ' . Auth::user()->name);
+            $document->logAction('approved', 'Document approved by '.Auth::user()->name);
 
             return response()->json([
                 'success' => true,
@@ -522,7 +522,7 @@ class EmployeeDocumentController extends Controller
         $companyId = Auth::user()->company_id;
 
         // Check if document belongs to user's company
-        if (!$document->belongsToCompany($companyId)) {
+        if (! $document->belongsToCompany($companyId)) {
             return response()->json([
                 'success' => false,
                 'message' => __('hr_documents.unauthorized'),
@@ -542,7 +542,7 @@ class EmployeeDocumentController extends Controller
             ]);
 
             // Log the rejection
-            $document->logAction('rejected', 'Document rejected by ' . Auth::user()->name . '. Reason: ' . $request->reason);
+            $document->logAction('rejected', 'Document rejected by '.Auth::user()->name.'. Reason: '.$request->reason);
 
             return response()->json([
                 'success' => true,
@@ -565,7 +565,7 @@ class EmployeeDocumentController extends Controller
         $companyId = Auth::user()->company_id;
 
         // Check if document belongs to user's company
-        if (!$document->belongsToCompany($companyId)) {
+        if (! $document->belongsToCompany($companyId)) {
             return response()->json([
                 'success' => false,
                 'message' => __('hr_documents.unauthorized'),
@@ -624,7 +624,7 @@ class EmployeeDocumentController extends Controller
         $companyId = Auth::user()->company_id;
 
         // Check if document belongs to user's company
-        if (!$document->belongsToCompany($companyId)) {
+        if (! $document->belongsToCompany($companyId)) {
             return response()->json([
                 'success' => false,
                 'message' => __('hr_documents.unauthorized'),
@@ -660,7 +660,7 @@ class EmployeeDocumentController extends Controller
         $companyId = Auth::user()->company_id;
 
         // Check if document belongs to user's company
-        if (!$document->belongsToCompany($companyId)) {
+        if (! $document->belongsToCompany($companyId)) {
             return response()->json([
                 'success' => false,
                 'message' => __('hr_documents.unauthorized'),
@@ -686,21 +686,21 @@ class EmployeeDocumentController extends Controller
         $companyId = Auth::user()->company_id;
 
         // Check if document belongs to user's company
-        if (!$document->belongsToCompany($companyId)) {
+        if (! $document->belongsToCompany($companyId)) {
             abort(403, __('hr_documents.unauthorized'));
         }
 
         // Check if user has access
-        if (!$document->userHasAccess(Auth::id(), 'view')) {
+        if (! $document->userHasAccess(Auth::id(), 'view')) {
             abort(403, __('hr_documents.unauthorized'));
         }
 
-        if (!Storage::disk('private')->exists($document->file_path)) {
+        if (! Storage::disk('private')->exists($document->file_path)) {
             abort(404, __('hr_documents.file_not_found'));
         }
 
         // Log the download
-        $document->logAction('downloaded', 'Document downloaded by ' . Auth::user()->name);
+        $document->logAction('downloaded', 'Document downloaded by '.Auth::user()->name);
 
         // Sanitize filename before download
         $safeFilename = $securityService->sanitizeFilename($document->file_name);
@@ -718,7 +718,7 @@ class EmployeeDocumentController extends Controller
     {
         $companyId = Auth::user()->company_id;
 
-        if (!$document->belongsToCompany($companyId)) {
+        if (! $document->belongsToCompany($companyId)) {
             return response()->json([
                 'success' => false,
                 'message' => __('hr_documents.unauthorized'),
@@ -731,14 +731,14 @@ class EmployeeDocumentController extends Controller
         ]);
 
         $employee = $document->employee;
-        if (!$employee || empty($employee->email)) {
+        if (! $employee || empty($employee->email)) {
             return response()->json([
                 'success' => false,
                 'message' => 'لا يمكن تحليل هذا المستند: البريد الإلكتروني للموظف غير متوفر.',
             ], 422);
         }
 
-        if (!Storage::disk('private')->exists($document->file_path)) {
+        if (! Storage::disk('private')->exists($document->file_path)) {
             return response()->json([
                 'success' => false,
                 'message' => __('hr_documents.file_not_found'),
@@ -746,11 +746,11 @@ class EmployeeDocumentController extends Controller
         }
 
         $extension = strtolower(pathinfo($document->file_name, PATHINFO_EXTENSION));
-        if (empty($extension) && !empty($document->file_type)) {
+        if (empty($extension) && ! empty($document->file_type)) {
             $extension = strtolower((string) $document->file_type);
         }
 
-        if (!in_array($extension, ['pdf', 'doc', 'docx'], true)) {
+        if (! in_array($extension, ['pdf', 'doc', 'docx'], true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'تحليل الـ AI يدعم ملفات CV من نوع PDF أو DOC أو DOCX فقط.',
@@ -758,7 +758,7 @@ class EmployeeDocumentController extends Controller
         }
 
         $job = $this->resolveTargetJob($validated, $employee->job_title ?? null);
-        if (!$job) {
+        if (! $job) {
             return response()->json([
                 'success' => false,
                 'message' => 'لا توجد وظيفة مناسبة للتحليل. اختر وظيفة من قائمة الوظائف المتاحة أولاً.',
@@ -767,7 +767,7 @@ class EmployeeDocumentController extends Controller
 
         try {
             $privateContent = Storage::disk('private')->get($document->file_path);
-            $publicResumePath = 'resumes/employee-doc-' . $document->id . '-' . Str::uuid() . '.' . $extension;
+            $publicResumePath = 'resumes/employee-doc-'.$document->id.'-'.Str::uuid().'.'.$extension;
             Storage::disk('public')->put($publicResumePath, $privateContent);
 
             $applicant = Applicant::updateOrCreate(
@@ -783,7 +783,7 @@ class EmployeeDocumentController extends Controller
                     'resume_path' => $publicResumePath,
                     'status' => 'reviewing',
                     'applied_at' => now(),
-                    'notes' => 'Generated from employee document #' . $document->id,
+                    'notes' => 'Generated from employee document #'.$document->id,
                 ]
             );
 
@@ -811,11 +811,11 @@ class EmployeeDocumentController extends Controller
                 ]);
             }
 
-            $document->logAction('ats_analyzed', 'Document sent to ATS AI analysis for job: ' . $job->title);
+            $document->logAction('ats_analyzed', 'Document sent to ATS AI analysis for job: '.$job->title);
 
             return response()->json([
                 'success' => true,
-                'message' => 'تم إرسال السيرة للتحليل بنجاح على وظيفة: ' . $job->title,
+                'message' => 'تم إرسال السيرة للتحليل بنجاح على وظيفة: '.$job->title,
                 'applicant_id' => $applicant->id,
                 'job_title' => $job->title,
             ]);
@@ -837,11 +837,11 @@ class EmployeeDocumentController extends Controller
      */
     private function resolveTargetJob(array $validated, ?string $employeeJobTitle): ?N8nJob
     {
-        if (!empty($validated['job_id'])) {
+        if (! empty($validated['job_id'])) {
             return N8nJob::find((int) $validated['job_id']);
         }
 
-        if (!empty($validated['target_position'])) {
+        if (! empty($validated['target_position'])) {
             $position = trim((string) $validated['target_position']);
 
             $exact = N8nJob::where('title', $position)->first();
@@ -858,7 +858,7 @@ class EmployeeDocumentController extends Controller
             }
         }
 
-        if (!empty($employeeJobTitle)) {
+        if (! empty($employeeJobTitle)) {
             $employeePosition = trim((string) $employeeJobTitle);
 
             $exactEmployee = N8nJob::where('title', $employeePosition)->first();
@@ -886,7 +886,7 @@ class EmployeeDocumentController extends Controller
         $companyId = Auth::user()->company_id;
 
         // Check if document belongs to user's company
-        if (!$document->belongsToCompany($companyId)) {
+        if (! $document->belongsToCompany($companyId)) {
             return response()->json([
                 'success' => false,
                 'message' => __('hr_documents.unauthorized'),
@@ -900,7 +900,7 @@ class EmployeeDocumentController extends Controller
             }
 
             // Log before deletion
-            $document->logAction('deleted', 'Document deleted by ' . Auth::user()->name);
+            $document->logAction('deleted', 'Document deleted by '.Auth::user()->name);
 
             // Soft delete
             $document->delete();

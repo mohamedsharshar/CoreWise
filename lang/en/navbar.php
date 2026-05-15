@@ -35,7 +35,7 @@ return [
         'demo' => 'Request Demo',
     ],
     'careers' => 'Careers',
-    
+
     // Programs Dropdown
     'programs_menu' => [
         'hr_system' => 'HR Management System',
@@ -45,7 +45,7 @@ return [
         'attendance' => 'Attendance System',
         'attendance_desc' => 'Track attendance and time',
     ],
-    
+
     // Resources Dropdown
     'resources_menu' => [
         'blog' => 'Blog',
@@ -55,7 +55,7 @@ return [
         'videos' => 'Videos',
         'videos_desc' => 'Visual system tutorials',
     ],
-    
+
     // About Dropdown
     'about_menu' => [
         'company' => 'About Company',
@@ -65,7 +65,7 @@ return [
         'contact' => 'Contact Us',
         'contact_desc' => 'Get in touch',
     ],
-    
+
     // Market Dropdown
     'market_menu' => [
         'pricing' => 'Pricing',

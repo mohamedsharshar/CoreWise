@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class SecurityTest extends TestCase
 {
@@ -44,7 +43,7 @@ class SecurityTest extends TestCase
     public function test_sql_injection_protection()
     {
         $response = $this->get('/?id=1\' OR \'1\'=\'1');
-        
+
         $response->assertStatus(200);
         // Should not cause any SQL errors
     }
@@ -55,7 +54,7 @@ class SecurityTest extends TestCase
     public function test_xss_protection()
     {
         $response = $this->get('/?search=<script>alert("XSS")</script>');
-        
+
         $response->assertStatus(200);
         // Check that the malicious script is escaped, not that all scripts are removed
         $response->assertDontSee('<script>alert("XSS")</script>', false);
@@ -68,7 +67,7 @@ class SecurityTest extends TestCase
     public function test_directory_traversal_protection()
     {
         $response = $this->get('/../../etc/passwd');
-        
+
         $response->assertStatus(404);
     }
 

@@ -33,7 +33,7 @@ class TaskController extends Controller
         // Create subtasks if provided
         if ($request->has('subtasks') && is_array($request->subtasks)) {
             foreach ($request->subtasks as $index => $subtaskTitle) {
-                if (!empty($subtaskTitle)) {
+                if (! empty($subtaskTitle)) {
                     $task->subtasks()->create([
                         'title' => $subtaskTitle,
                         'order' => $index,
@@ -69,11 +69,11 @@ class TaskController extends Controller
         if ($request->has('subtasks')) {
             // Delete existing subtasks
             $task->subtasks()->delete();
-            
+
             // Create new subtasks
             if (is_array($request->subtasks)) {
                 foreach ($request->subtasks as $index => $subtaskTitle) {
-                    if (!empty($subtaskTitle)) {
+                    if (! empty($subtaskTitle)) {
                         $task->subtasks()->create([
                             'title' => $subtaskTitle,
                             'order' => $index,
@@ -94,11 +94,11 @@ class TaskController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user instanceof \App\Models\User) {
+        if (! $user instanceof \App\Models\User) {
             abort(403, 'غير مصرح لك بحذف المهام');
         }
 
-        if (!$user->hasRole('admin')) {
+        if (! $user->hasRole('admin')) {
             abort(403, 'غير مصرح لك بحذف المهام');
         }
 

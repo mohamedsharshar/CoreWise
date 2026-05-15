@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\User;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 
 class CreateHrUser extends Command
@@ -32,23 +32,24 @@ class CreateHrUser extends Command
         if ($email) {
             // Convert existing user to HR
             $user = User::where('email', $email)->first();
-            
-            if (!$user) {
+
+            if (! $user) {
                 $this->error("User with email {$email} not found!");
+
                 return;
             }
 
             $user->update(['role' => 'hr']);
             $user->syncRoles(['hr']);
-            
+
             $this->info("✅ User {$user->name} ({$user->email}) is now HR!");
-            $this->info("You can login with:");
+            $this->info('You can login with:');
             $this->info("Email: {$user->email}");
-            
+
         } else {
             // Create new HR user
             $this->info('Creating new HR user...');
-            
+
             $name = $this->ask('Name', 'HR Manager');
             $email = $this->ask('Email', 'hr@hrgenie.com');
             $password = $this->secret('Password (leave empty for default: password)') ?: 'password';
@@ -57,15 +58,17 @@ class CreateHrUser extends Command
             if (User::where('email', $email)->exists()) {
                 $this->error("User with email {$email} already exists!");
                 $convert = $this->confirm('Do you want to convert this user to HR?', true);
-                
+
                 if ($convert) {
                     $user = User::where('email', $email)->first();
                     $user->update(['role' => 'hr']);
                     $user->syncRoles(['hr']);
-                    
+
                     $this->info("✅ User {$user->name} is now HR!");
+
                     return;
                 }
+
                 return;
             }
 

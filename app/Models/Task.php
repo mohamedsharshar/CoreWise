@@ -136,9 +136,12 @@ class Task extends Model
     public function calculateSubtaskProgress(): int
     {
         $total = $this->subtasks()->count();
-        if ($total === 0) return 0;
+        if ($total === 0) {
+            return 0;
+        }
 
         $completed = $this->subtasks()->where('is_completed', true)->count();
+
         return (int) round(($completed / $total) * 100);
     }
 
@@ -174,7 +177,7 @@ class Task extends Model
     public function scopeOverdue($query)
     {
         return $query->where('due_date', '<', now())
-                     ->whereNotIn('status', ['done', 'cancelled']);
+            ->whereNotIn('status', ['done', 'cancelled']);
     }
 
     /**
@@ -184,7 +187,7 @@ class Task extends Model
     {
         return $this->due_date &&
                $this->due_date->isPast() &&
-               !in_array($this->status, ['done', 'cancelled']);
+               ! in_array($this->status, ['done', 'cancelled']);
     }
 
     /**
@@ -192,7 +195,7 @@ class Task extends Model
      */
     public function getPriorityColorAttribute(): string
     {
-        return match($this->priority) {
+        return match ($this->priority) {
             'urgent' => 'red',
             'high' => 'orange',
             'medium' => 'yellow',
@@ -206,7 +209,7 @@ class Task extends Model
      */
     public function getStatusColorAttribute(): string
     {
-        return match($this->status) {
+        return match ($this->status) {
             'todo' => 'gray',
             'in_progress' => 'blue',
             'review' => 'purple',
@@ -238,7 +241,7 @@ class Task extends Model
      */
     public function getCurrentTimerDuration(): int
     {
-        if (!$this->timer_running || !$this->timer_started_at) {
+        if (! $this->timer_running || ! $this->timer_started_at) {
             return 0;
         }
 
@@ -292,7 +295,7 @@ class Task extends Model
      */
     public function pauseTimerAt($stoppedAt = null, ?string $note = null): void
     {
-        if (!$this->timer_running) {
+        if (! $this->timer_running) {
             return; // Not running
         }
 
@@ -321,7 +324,7 @@ class Task extends Model
             if ($note !== null && trim($note) !== '') {
                 $existingNote = trim((string) $activeLog->note);
                 $updates['note'] = $existingNote !== ''
-                    ? $existingNote . ' | ' . trim($note)
+                    ? $existingNote.' | '.trim($note)
                     : trim($note);
             }
 
@@ -346,13 +349,14 @@ class Task extends Model
      */
     public function autoStopTimerIfNeeded(): bool
     {
-        if (!$this->timer_running) {
+        if (! $this->timer_running) {
             return false;
         }
 
         // Stop if task is done
         if ($this->status === 'done') {
             $this->pauseTimer();
+
             return true;
         }
 
@@ -375,6 +379,7 @@ class Task extends Model
             }
 
             $this->pauseTimerAt($stoppedAt, 'Auto-stopped when estimated time was reached.');
+
             return true;
         }
 

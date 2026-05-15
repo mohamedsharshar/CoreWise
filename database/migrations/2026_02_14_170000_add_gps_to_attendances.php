@@ -14,7 +14,7 @@ return new class extends Migration
             $table->decimal('check_out_latitude', 10, 8)->nullable()->after('check_out_location');
             $table->decimal('check_out_longitude', 11, 8)->nullable()->after('check_out_latitude');
             $table->unsignedBigInteger('work_location_id')->nullable()->after('check_out_longitude');
-            
+
             $table->index('work_location_id');
         });
     }
@@ -27,7 +27,7 @@ return new class extends Migration
                 'check_in_longitude',
                 'check_out_latitude',
                 'check_out_longitude',
-                'work_location_id'
+                'work_location_id',
             ]);
         });
     }

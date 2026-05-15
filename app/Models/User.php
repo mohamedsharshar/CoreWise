@@ -11,7 +11,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -119,6 +119,7 @@ class User extends Authenticatable
         foreach (array_slice($names, 0, 2) as $name) {
             $initials .= mb_substr($name, 0, 1);
         }
+
         return $initials;
     }
 
@@ -128,9 +129,10 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): string
     {
         if ($this->avatar) {
-            return asset('storage/' . $this->avatar);
+            return asset('storage/'.$this->avatar);
         }
-        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=00838f&color=fff&size=200';
+
+        return 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&background=00838f&color=fff&size=200';
     }
 
     /**
@@ -141,6 +143,7 @@ class User extends Authenticatable
         if ($this->hire_date) {
             return $this->hire_date->diffInYears(now());
         }
+
         return null;
     }
 

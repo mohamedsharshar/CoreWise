@@ -14,13 +14,13 @@ class CompanyController extends Controller
     public function index()
     {
         $user = Auth::user();
-        
-        if (!$user->company_id) {
+
+        if (! $user->company_id) {
             return redirect()->route('dashboard')
                 ->with('error', 'أنت غير مرتبط بأي شركة');
         }
 
-        $company = Company::with(['users' => function($query) {
+        $company = Company::with(['users' => function ($query) {
             $query->orderBy('created_at', 'desc');
         }])->findOrFail($user->company_id);
 
@@ -33,8 +33,8 @@ class CompanyController extends Controller
     public function settings()
     {
         $user = Auth::user();
-        
-        if (!$user->hasRole('hr')) {
+
+        if (! $user->hasRole('hr')) {
             return redirect()->route('dashboard')
                 ->with('error', 'غير مصرح لك بالوصول لهذه الصفحة');
         }
@@ -50,8 +50,8 @@ class CompanyController extends Controller
     public function update(Request $request)
     {
         $user = Auth::user();
-        
-        if (!$user->hasRole('hr')) {
+
+        if (! $user->hasRole('hr')) {
             return back()->with('error', 'غير مصرح لك بتحديث بيانات الشركة');
         }
 
@@ -86,8 +86,8 @@ class CompanyController extends Controller
     public function regenerateCode()
     {
         $user = Auth::user();
-        
-        if (!$user->hasRole('hr')) {
+
+        if (! $user->hasRole('hr')) {
             return back()->with('error', 'غير مصرح لك بتجديد كود الانضمام');
         }
 
@@ -97,7 +97,7 @@ class CompanyController extends Controller
 
         $company->update(['join_code' => $newCode]);
 
-        return back()->with('success', 'تم تجديد كود الانضمام بنجاح. الكود الجديد: ' . $newCode);
+        return back()->with('success', 'تم تجديد كود الانضمام بنجاح. الكود الجديد: '.$newCode);
     }
 
     /**

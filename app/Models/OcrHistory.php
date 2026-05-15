@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Builder;
-use Carbon\Carbon;
 
 class OcrHistory extends Model
 {
     protected $table = 'ocr_history';
-    
+
     protected $fillable = [
         'user_id',
         'file_name',
@@ -28,7 +28,7 @@ class OcrHistory extends Model
     {
         return $this->belongsTo(User::class);
     }
-    
+
     /**
      * Scope to get records older than specified days
      */
@@ -36,7 +36,7 @@ class OcrHistory extends Model
     {
         return $query->where('created_at', '<', Carbon::now()->subDays($days));
     }
-    
+
     /**
      * Scope to get recent records
      */
@@ -45,4 +45,3 @@ class OcrHistory extends Model
         return $query->orderBy('created_at', 'desc');
     }
 }
-

@@ -27,7 +27,7 @@ return new class extends Migration
 
         // Get or create admin role
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
-        
+
         // Give admin all permissions
         $adminRole->syncPermissions(Permission::all());
 

@@ -8,14 +8,14 @@ $app->make('Illuminate\Contracts\Console\Kernel')->bootstrap();
 // Get applicant #2
 $applicant = App\Models\Applicant::find(2);
 
-if (!$applicant || !$applicant->resume_path) {
-    die("Applicant #2 not found or no resume\n");
+if (! $applicant || ! $applicant->resume_path) {
+    exit("Applicant #2 not found or no resume\n");
 }
 
-$resumePath = storage_path('app/public/' . $applicant->resume_path);
+$resumePath = storage_path('app/public/'.$applicant->resume_path);
 
-if (!file_exists($resumePath)) {
-    die("Resume file not found: $resumePath\n");
+if (! file_exists($resumePath)) {
+    exit("Resume file not found: $resumePath\n");
 }
 
 echo "Sending applicant #2 to n8n...\n";
@@ -32,7 +32,7 @@ $postData = [
     'job_id' => 1,
     'full_name' => $applicant->name,
     'phone' => $applicant->phone,
-    'resume' => new CURLFile($resumePath, mime_content_type($resumePath), basename($resumePath))
+    'resume' => new CURLFile($resumePath, mime_content_type($resumePath), basename($resumePath)),
 ];
 
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

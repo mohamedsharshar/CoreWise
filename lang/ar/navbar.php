@@ -7,7 +7,7 @@ return [
     'resources' => 'الموارد',
     'about' => 'من نحن',
     'market' => 'السوق',
-    
+
     // Programs Dropdown
     'programs_menu' => [
         'hr_system' => 'نظام الموارد البشرية',
@@ -23,7 +23,7 @@ return [
         'recruitment' => 'التوظيف',
         'recruitment_desc' => 'إدارة عملية التوظيف',
     ],
-    
+
     // Resources Dropdown
     'resources_menu' => [
         'blog' => 'المدونة',
@@ -39,7 +39,7 @@ return [
         'downloads' => 'التحميلات',
         'downloads_desc' => 'نماذج ومستندات جاهزة',
     ],
-    
+
     // About Dropdown
     'about_menu' => [
         'company' => 'عن الشركة',
@@ -55,7 +55,7 @@ return [
         'testimonials' => 'آراء العملاء',
         'testimonials_desc' => 'ماذا يقول عملاؤنا',
     ],
-    
+
     // Market Dropdown
     'market_menu' => [
         'pricing' => 'الأسعار',
@@ -71,7 +71,7 @@ return [
         'integrations' => 'التكاملات',
         'integrations_desc' => 'تكامل مع أنظمتك الحالية',
     ],
-    
+
     'lets_meet' => 'لنلتقي!',
     'language' => 'العربية',
     'change_country' => 'تغيير الدولة',

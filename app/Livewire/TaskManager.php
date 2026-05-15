@@ -2,66 +2,90 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use Livewire\WithPagination;
+use App\Models\Subtask;
 use App\Models\Task;
 use App\Models\TaskComment;
-use App\Models\Subtask;
 use App\Models\TimeExtensionRequest;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
+use Livewire\WithPagination;
 
 class TaskManager extends Component
 {
     use WithPagination;
 
     public $selectedTask = null;
+
     public $showTaskModal = false;
+
     public $filterStatus = 'all';
+
     public $filterPriority = 'all';
+
     public $searchTerm = '';
+
     public $perPage = 3;
 
     // Task update properties
     public $taskStatus;
+
     public $taskProgress;
+
     public $actualHours;
+
     public $newComment = '';
 
     // Task CRUD properties
     public $showCreateModal = false;
+
     public $showEditModal = false;
+
     public $taskTitle = '';
+
     public $taskDescription = '';
+
     public $taskPriority = 'medium';
+
     public $taskDueDate = '';
+
     public $taskAssignedTo = null;
+
     public $editingTaskId = null;
 
     // Timer
     public $timerRunning = false;
+
     public $timerSeconds = 0;
+
     public $estimatedHours = null;
+
     public $taskEstimatedHours = null; // For modal
 
     // Subtasks
     public $newSubtaskTitle = '';
+
     public $subtasks = [];
 
     // Create modal subtasks
     public $createSubtasks = [];
+
     public $newCreateSubtaskTitle = '';
 
     // Edit modal subtasks
     public $editSubtasks = [];
+
     public $newEditSubtaskTitle = '';
 
     // Extension request
     public $extensionMinutes = 30;
+
     public $extensionReason = '';
+
     public $showExtensionModal = false;
 
     // Delete confirmation
     public $showDeleteModal = false;
+
     public $taskToDelete = null;
 
     protected $listeners = ['refreshTasks' => '$refresh', 'updateTimer' => 'updateTimerDisplay'];
@@ -77,7 +101,7 @@ class TaskManager extends Component
         $canManageTasks = $this->userCanManageTasks($user);
 
         $query = Task::with(['assignedBy', 'comments', 'attachments'])
-            ->when(!$canManageTasks, function ($q) use ($user) {
+            ->when(! $canManageTasks, function ($q) use ($user) {
                 $q->assignedToUser($user->id);
             })
             ->orderBy('created_at', 'desc');
@@ -92,8 +116,8 @@ class TaskManager extends Component
 
         if ($this->searchTerm) {
             $query->where(function ($q) {
-                $q->where('title', 'like', '%' . $this->searchTerm . '%')
-                    ->orWhere('description', 'like', '%' . $this->searchTerm . '%');
+                $q->where('title', 'like', '%'.$this->searchTerm.'%')
+                    ->orWhere('description', 'like', '%'.$this->searchTerm.'%');
             });
         }
 
@@ -106,7 +130,7 @@ class TaskManager extends Component
         $canManageTasks = $this->userCanManageTasks($user);
 
         return Task::with(['assignedBy'])
-            ->when(!$canManageTasks, function ($q) use ($user) {
+            ->when(! $canManageTasks, function ($q) use ($user) {
                 $q->assignedToUser($user->id);
             })
             ->where('status', $status)
@@ -120,8 +144,9 @@ class TaskManager extends Component
         $task = Task::with(['assignedBy', 'assignedTo', 'comments.user', 'attachments.uploadedBy', 'timeLogs.user', 'subtasks'])
             ->findOrFail($taskId);
 
-        if (!$this->canAccessTask($task)) {
+        if (! $this->canAccessTask($task)) {
             session()->flash('error', 'غير مصرح لك بالوصول إلى هذه المهمة');
+
             return;
         }
 
@@ -150,11 +175,14 @@ class TaskManager extends Component
 
     public function updateTaskStatus()
     {
-        if (!$this->selectedTask) return;
+        if (! $this->selectedTask) {
+            return;
+        }
 
         // Validate status is selected
-        if (!$this->taskStatus) {
+        if (! $this->taskStatus) {
             session()->flash('error', 'يرجى اختيار حالة المهمة');
+
             return;
         }
 
@@ -167,7 +195,7 @@ class TaskManager extends Component
             'status' => $this->taskStatus,
             'progress' => $this->taskProgress,
             'actual_hours' => $this->actualHours,
-            'started_at' => $this->taskStatus === 'in_progress' && !$this->selectedTask->started_at
+            'started_at' => $this->taskStatus === 'in_progress' && ! $this->selectedTask->started_at
                 ? now()
                 : $this->selectedTask->started_at,
             'completed_at' => $this->taskStatus === 'done'
@@ -187,7 +215,9 @@ class TaskManager extends Component
 
     public function addComment()
     {
-        if (!$this->selectedTask || !$this->newComment) return;
+        if (! $this->selectedTask || ! $this->newComment) {
+            return;
+        }
 
         $this->validate([
             'newComment' => 'required|string|min:3|max:1000',
@@ -210,11 +240,14 @@ class TaskManager extends Component
 
     public function startTimer()
     {
-        if (!$this->selectedTask) return;
+        if (! $this->selectedTask) {
+            return;
+        }
 
         // Validate that estimated hours is set
-        if (!$this->taskEstimatedHours || $this->taskEstimatedHours <= 0) {
+        if (! $this->taskEstimatedHours || $this->taskEstimatedHours <= 0) {
             session()->flash('error', __('tasks.estimation_required'));
+
             return;
         }
 
@@ -237,13 +270,15 @@ class TaskManager extends Component
 
     public function pauseTimer()
     {
-        if (!$this->selectedTask) return;
+        if (! $this->selectedTask) {
+            return;
+        }
 
         // Refresh to get latest data
         $this->selectedTask->refresh();
 
         // Only pause if actually running
-        if (!$this->selectedTask->timer_running) {
+        if (! $this->selectedTask->timer_running) {
             return;
         }
 
@@ -263,11 +298,11 @@ class TaskManager extends Component
         $task = Task::findOrFail($taskId);
         $user = Auth::user();
 
-        if (!$this->isAdminUser($user) && $task->assigned_to !== $user->id) {
+        if (! $this->isAdminUser($user) && $task->assigned_to !== $user->id) {
             return;
         }
 
-        if (!$task->timer_running) {
+        if (! $task->timer_running) {
             return;
         }
 
@@ -314,14 +349,16 @@ class TaskManager extends Component
 
     public function startTaskWithEstimation($taskId)
     {
-        if (!$this->estimatedHours || $this->estimatedHours <= 0) {
+        if (! $this->estimatedHours || $this->estimatedHours <= 0) {
             session()->flash('error', __('tasks.estimation_required'));
+
             return;
         }
 
         $task = Task::findOrFail($taskId);
-        if (!$this->canAccessTask($task)) {
+        if (! $this->canAccessTask($task)) {
             session()->flash('error', 'غير مصرح لك بالوصول إلى هذه المهمة');
+
             return;
         }
 
@@ -340,8 +377,9 @@ class TaskManager extends Component
 
     public function updateEstimatedHours()
     {
-        if (!$this->selectedTask || !$this->taskEstimatedHours || $this->taskEstimatedHours <= 0) {
+        if (! $this->selectedTask || ! $this->taskEstimatedHours || $this->taskEstimatedHours <= 0) {
             session()->flash('error', __('tasks.invalid_estimation'));
+
             return;
         }
 
@@ -368,7 +406,9 @@ class TaskManager extends Component
     public function incrementHours()
     {
         $this->taskEstimatedHours = ($this->taskEstimatedHours ?? 0) + 1;
-        if ($this->taskEstimatedHours > 24) $this->taskEstimatedHours = 24;
+        if ($this->taskEstimatedHours > 24) {
+            $this->taskEstimatedHours = 24;
+        }
         $this->saveEstimatedHours();
     }
 
@@ -428,12 +468,15 @@ class TaskManager extends Component
     // Subtask methods
     public function addSubtask()
     {
-        if (!$this->selectedTask || !$this->newSubtaskTitle) return;
+        if (! $this->selectedTask || ! $this->newSubtaskTitle) {
+            return;
+        }
 
         // Allow HR or the assigned employee to add subtasks
         $user = Auth::user();
-        if (!$this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
+        if (! $this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
             session()->flash('error', 'غير مصرح لك بإضافة مهام فرعية');
+
             return;
         }
 
@@ -458,7 +501,9 @@ class TaskManager extends Component
     // Add subtask to create modal list (before task is created)
     public function addCreateSubtask()
     {
-        if (!$this->newCreateSubtaskTitle || strlen(trim($this->newCreateSubtaskTitle)) < 2) return;
+        if (! $this->newCreateSubtaskTitle || strlen(trim($this->newCreateSubtaskTitle)) < 2) {
+            return;
+        }
 
         $this->createSubtasks[] = [
             'title' => trim($this->newCreateSubtaskTitle),
@@ -479,10 +524,10 @@ class TaskManager extends Component
         if ($subtask && $subtask->task_id === $this->selectedTask->id) {
             // Allow HR or the assigned employee
             $user = Auth::user();
-            if (!$this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
+            if (! $this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
                 return;
             }
-            $subtask->update(['is_completed' => !$subtask->is_completed]);
+            $subtask->update(['is_completed' => ! $subtask->is_completed]);
             $this->refreshSubtasks();
             $this->updateProgressFromSubtasks();
         }
@@ -494,7 +539,7 @@ class TaskManager extends Component
         if ($subtask && $subtask->task_id === $this->selectedTask->id) {
             // Allow HR or the assigned employee
             $user = Auth::user();
-            if (!$this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
+            if (! $this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
                 return;
             }
             $subtask->delete();
@@ -511,7 +556,9 @@ class TaskManager extends Component
 
     private function updateProgressFromSubtasks()
     {
-        if (!$this->selectedTask) return;
+        if (! $this->selectedTask) {
+            return;
+        }
 
         $progress = $this->selectedTask->calculateSubtaskProgress();
         $this->selectedTask->update(['progress' => $progress]);
@@ -545,8 +592,9 @@ class TaskManager extends Component
 
     public function requestTimeExtension()
     {
-        if (!$this->selectedTask) {
+        if (! $this->selectedTask) {
             session()->flash('error', 'لم يتم تحديد مهمة');
+
             return;
         }
 
@@ -562,6 +610,7 @@ class TaskManager extends Component
         // Check if there's already a pending request
         if ($this->selectedTask->hasPendingExtensionRequest()) {
             session()->flash('error', 'يوجد طلب تمديد قيد المراجعة بالفعل');
+
             return;
         }
 
@@ -582,13 +631,15 @@ class TaskManager extends Component
             session()->flash('success', 'تم إرسال طلب التمديد بنجاح وسيتم مراجعته من قبل الإدارة');
             $this->dispatch('refreshTasks');
         } catch (\Exception $e) {
-            session()->flash('error', 'حدث خطأ أثناء إرسال الطلب: ' . $e->getMessage());
+            session()->flash('error', 'حدث خطأ أثناء إرسال الطلب: '.$e->getMessage());
         }
     }
 
     public function getRemainingTime()
     {
-        if (!$this->selectedTask) return null;
+        if (! $this->selectedTask) {
+            return null;
+        }
 
         $estimatedSeconds = ($this->selectedTask->estimated_hours ?? 0) * 3600;
         $spentSeconds = $this->selectedTask->total_time_seconds ?? 0;
@@ -608,8 +659,9 @@ class TaskManager extends Component
 
     public function confirmDeleteTask($taskId)
     {
-        if (!$this->isAdminUser()) {
+        if (! $this->isAdminUser()) {
             session()->flash('error', 'غير مصرح لك بحذف المهام');
+
             return;
         }
 
@@ -619,13 +671,14 @@ class TaskManager extends Component
 
     public function deleteTask()
     {
-        if (!$this->taskToDelete) {
+        if (! $this->taskToDelete) {
             return;
         }
 
-        if (!$this->isAdminUser()) {
+        if (! $this->isAdminUser()) {
             session()->flash('error', 'غير مصرح لك بحذف المهام');
             $this->closeDeleteModal();
+
             return;
         }
 
@@ -657,8 +710,9 @@ class TaskManager extends Component
 
     public function createTask()
     {
-        if (!$this->isAdminUser()) {
+        if (! $this->isAdminUser()) {
             session()->flash('error', 'غير مصرح لك بإنشاء المهام');
+
             return;
         }
 
@@ -705,8 +759,9 @@ class TaskManager extends Component
     // Edit Task Methods
     public function openEditModal($taskId)
     {
-        if (!$this->isAdminUser()) {
+        if (! $this->isAdminUser()) {
             session()->flash('error', 'غير مصرح لك بتعديل المهام');
+
             return;
         }
 
@@ -731,7 +786,9 @@ class TaskManager extends Component
     // Edit modal subtask methods
     public function addEditSubtask()
     {
-        if (!$this->newEditSubtaskTitle || strlen(trim($this->newEditSubtaskTitle)) < 2) return;
+        if (! $this->newEditSubtaskTitle || strlen(trim($this->newEditSubtaskTitle)) < 2) {
+            return;
+        }
 
         $this->editSubtasks[] = [
             'id' => null,
@@ -756,8 +813,9 @@ class TaskManager extends Component
 
     public function updateTask()
     {
-        if (!$this->isAdminUser()) {
+        if (! $this->isAdminUser()) {
             session()->flash('error', 'غير مصرح لك بتعديل المهام');
+
             return;
         }
 
@@ -799,7 +857,7 @@ class TaskManager extends Component
         // Add new subtasks
         $maxOrder = Subtask::where('task_id', $task->id)->max('order') ?? 0;
         foreach ($this->editSubtasks as $sub) {
-            if (!empty($sub['is_new']) && $sub['is_new']) {
+            if (! empty($sub['is_new']) && $sub['is_new']) {
                 $maxOrder++;
                 Subtask::create([
                     'task_id' => $task->id,
@@ -871,7 +929,7 @@ class TaskManager extends Component
     {
         $user = $user ?? Auth::user();
 
-        if (!$user instanceof \App\Models\User) {
+        if (! $user instanceof \App\Models\User) {
             return false;
         }
 
@@ -882,7 +940,7 @@ class TaskManager extends Component
     {
         $user = $user ?? Auth::user();
 
-        if (!$user instanceof \App\Models\User) {
+        if (! $user instanceof \App\Models\User) {
             return false;
         }
 
@@ -925,8 +983,8 @@ class TaskManager extends Component
         // Apply search filter
         if ($this->searchTerm) {
             $baseQuery->where(function ($q) {
-                $q->where('title', 'like', '%' . $this->searchTerm . '%')
-                    ->orWhere('description', 'like', '%' . $this->searchTerm . '%');
+                $q->where('title', 'like', '%'.$this->searchTerm.'%')
+                    ->orWhere('description', 'like', '%'.$this->searchTerm.'%');
             });
         }
 

@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\Document;
 use App\Models\EmployeeDocument;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ScanUploadedFiles extends Command
 {
@@ -66,7 +66,7 @@ class ScanUploadedFiles extends Command
 
         foreach ($documents as $document) {
             $documentIssues = $this->checkDocument($document, $fix);
-            if (!empty($documentIssues)) {
+            if (! empty($documentIssues)) {
                 $issues[] = [
                     'type' => 'document',
                     'id' => $document->id,
@@ -98,7 +98,7 @@ class ScanUploadedFiles extends Command
 
         foreach ($documents as $document) {
             $documentIssues = $this->checkEmployeeDocument($document, $fix);
-            if (!empty($documentIssues)) {
+            if (! empty($documentIssues)) {
                 $issues[] = [
                     'type' => 'employee_document',
                     'id' => $document->id,
@@ -123,19 +123,19 @@ class ScanUploadedFiles extends Command
         $issues = [];
 
         // Check if file exists
-        $disk = Storage::disk('private')->exists($document->file_path) ? 'private' : 
+        $disk = Storage::disk('private')->exists($document->file_path) ? 'private' :
                 (Storage::disk('public')->exists($document->file_path) ? 'public' : null);
 
-        if (!$disk) {
+        if (! $disk) {
             $issues[] = 'File not found in storage';
-            
+
             if ($fix) {
                 Log::warning('Missing file detected', [
                     'document_id' => $document->id,
                     'file_path' => $document->file_path,
                 ]);
             }
-            
+
             return $issues;
         }
 
@@ -143,7 +143,7 @@ class ScanUploadedFiles extends Command
         $actualSize = Storage::disk($disk)->size($document->file_path);
         if ($actualSize !== $document->file_size) {
             $issues[] = "File size mismatch (DB: {$document->file_size}, Actual: {$actualSize})";
-            
+
             if ($fix) {
                 $document->update(['file_size' => $actualSize]);
                 $issues[] = '✓ Fixed file size';
@@ -153,8 +153,8 @@ class ScanUploadedFiles extends Command
         // Check for dangerous extensions
         $dangerousExtensions = ['php', 'exe', 'sh', 'bat', 'cmd'];
         if (in_array(strtolower($document->file_type), $dangerousExtensions)) {
-            $issues[] = 'Dangerous file extension detected: ' . $document->file_type;
-            
+            $issues[] = 'Dangerous file extension detected: '.$document->file_type;
+
             Log::warning('Dangerous file extension', [
                 'document_id' => $document->id,
                 'extension' => $document->file_type,
@@ -165,7 +165,7 @@ class ScanUploadedFiles extends Command
         // Check if file is in public disk (should be private)
         if ($disk === 'public') {
             $issues[] = 'File stored in public disk (security risk)';
-            
+
             if ($fix) {
                 $this->moveToPrivateDisk($document, 'public');
                 $issues[] = '✓ Moved to private disk';
@@ -179,7 +179,7 @@ class ScanUploadedFiles extends Command
                 $perms = substr(sprintf('%o', fileperms($fullPath)), -4);
                 if ($perms !== '0640' && $perms !== '0644') {
                     $issues[] = "Insecure file permissions: {$perms}";
-                    
+
                     if ($fix) {
                         chmod($fullPath, 0640);
                         $issues[] = '✓ Fixed file permissions';
@@ -199,16 +199,16 @@ class ScanUploadedFiles extends Command
         $issues = [];
 
         // Check if file exists
-        if (!Storage::disk('private')->exists($document->file_path)) {
+        if (! Storage::disk('private')->exists($document->file_path)) {
             $issues[] = 'File not found in storage';
-            
+
             if ($fix) {
                 Log::warning('Missing employee document file', [
                     'document_id' => $document->id,
                     'file_path' => $document->file_path,
                 ]);
             }
-            
+
             return $issues;
         }
 
@@ -216,7 +216,7 @@ class ScanUploadedFiles extends Command
         $actualSize = Storage::disk('private')->size($document->file_path);
         if ($actualSize !== $document->file_size) {
             $issues[] = "File size mismatch (DB: {$document->file_size}, Actual: {$actualSize})";
-            
+
             if ($fix) {
                 $document->update(['file_size' => $actualSize]);
                 $issues[] = '✓ Fixed file size';
@@ -226,8 +226,8 @@ class ScanUploadedFiles extends Command
         // Check for dangerous extensions
         $dangerousExtensions = ['php', 'exe', 'sh', 'bat', 'cmd'];
         if (in_array(strtolower($document->file_type), $dangerousExtensions)) {
-            $issues[] = 'Dangerous file extension detected: ' . $document->file_type;
-            
+            $issues[] = 'Dangerous file extension detected: '.$document->file_type;
+
             Log::warning('Dangerous employee document extension', [
                 'document_id' => $document->id,
                 'extension' => $document->file_type,
@@ -241,7 +241,7 @@ class ScanUploadedFiles extends Command
             $perms = substr(sprintf('%o', fileperms($fullPath)), -4);
             if ($perms !== '0640' && $perms !== '0644') {
                 $issues[] = "Insecure file permissions: {$perms}";
-                
+
                 if ($fix) {
                     chmod($fullPath, 0640);
                     $issues[] = '✓ Fixed file permissions';
@@ -261,7 +261,7 @@ class ScanUploadedFiles extends Command
             $content = Storage::disk($fromDisk)->get($document->file_path);
             Storage::disk('private')->put($document->file_path, $content);
             Storage::disk($fromDisk)->delete($document->file_path);
-            
+
             Log::info('Document moved to private disk', [
                 'document_id' => $document->id,
                 'from' => $fromDisk,
@@ -282,14 +282,15 @@ class ScanUploadedFiles extends Command
     {
         if (empty($issues)) {
             $this->info('✅ No issues found! All files are secure.');
+
             return;
         }
 
-        $this->error("⚠️  Found issues in " . count($issues) . " file(s):");
+        $this->error('⚠️  Found issues in '.count($issues).' file(s):');
         $this->newLine();
 
         foreach ($issues as $item) {
-            $this->warn("📁 {$item['type']} #{$item['id']}: " . ($item['name'] ?? $item['title']));
+            $this->warn("📁 {$item['type']} #{$item['id']}: ".($item['name'] ?? $item['title']));
             foreach ($item['issues'] as $issue) {
                 if (str_starts_with($issue, '✓')) {
                     $this->info("   {$issue}");
@@ -300,7 +301,7 @@ class ScanUploadedFiles extends Command
             $this->newLine();
         }
 
-        if (!$this->option('fix')) {
+        if (! $this->option('fix')) {
             $this->info('💡 Run with --fix option to automatically fix some issues.');
         }
     }

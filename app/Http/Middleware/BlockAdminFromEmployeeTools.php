@@ -11,7 +11,7 @@ class BlockAdminFromEmployeeTools
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('login');
         }
 
@@ -23,4 +23,3 @@ class BlockAdminFromEmployeeTools
         return $next($request);
     }
 }
-

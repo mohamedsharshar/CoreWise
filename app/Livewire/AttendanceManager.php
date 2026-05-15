@@ -2,18 +2,21 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Attendance;
 use App\Models\TaskTimeLog;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
 
 class AttendanceManager extends Component
 {
     public $todayAttendance;
+
     public $todayLoggedTime = 0; // Total seconds logged on tasks today
+
     public $completedTasksCount = 0; // Number of completed task logs today
+
     public $activeTasksCount = 0; // Number of active task timers
-    
+
     protected $listeners = [
         'timerStarted' => 'loadAttendance',
         'refreshTasks' => 'loadAttendance',
@@ -28,35 +31,35 @@ class AttendanceManager extends Component
     {
         $user = Auth::user();
         $today = today();
-        
+
         $this->todayAttendance = Attendance::forUser($user->id)
             ->whereDate('date', $today)
             ->first();
-        
+
         // Calculate today's logged time from tasks (completed logs)
         $completedLogs = TaskTimeLog::where('user_id', $user->id)
             ->whereDate('started_at', $today)
             ->whereNotNull('ended_at')
             ->get();
-        
+
         $this->completedTasksCount = $completedLogs->count();
         $completedLoggedTime = $completedLogs->sum('duration_seconds');
-        
+
         // Add time from active timers (currently running)
         $activeTimerTime = 0;
         $activeLogs = TaskTimeLog::where('user_id', $user->id)
             ->whereDate('started_at', $today)
             ->whereNull('ended_at')
             ->get();
-        
+
         $this->activeTasksCount = $activeLogs->count();
-        
+
         foreach ($activeLogs as $log) {
             if ($log->started_at) {
                 $activeTimerTime += $log->started_at->diffInSeconds(now());
             }
         }
-        
+
         $this->todayLoggedTime = $completedLoggedTime + $activeTimerTime;
     }
 
@@ -64,35 +67,36 @@ class AttendanceManager extends Component
     {
         $user = Auth::user();
         $today = today();
-        
+
         // Check if already checked in today
         $existing = Attendance::forUser($user->id)
             ->whereDate('date', $today)
             ->first();
-        
+
         if ($existing && $existing->check_in_time) {
             session()->flash('error', __('attendance.already_checked_in'));
+
             return;
         }
-        
+
         $checkInTime = now();
-        
+
         // Get GPS coordinates from parameter
         $locationData = [];
         if ($gpsData && isset($gpsData['latitude']) && isset($gpsData['longitude'])) {
             $latitude = (float) $gpsData['latitude'];
             $longitude = (float) $gpsData['longitude'];
-            
+
             $locationData['check_in_latitude'] = $latitude;
             $locationData['check_in_longitude'] = $longitude;
-            
+
             // Find nearest work location
             $locationResult = \App\Models\WorkLocation::findNearest($latitude, $longitude);
             if ($locationResult['location']) {
                 $locationData['work_location_id'] = $locationResult['location']->id;
             }
         }
-        
+
         // Create or update attendance
         Attendance::updateOrCreate(
             [
@@ -104,7 +108,7 @@ class AttendanceManager extends Component
                 'check_in_ip' => request()->ip(),
             ], $locationData)
         );
-        
+
         $this->loadAttendance();
         session()->flash('success', __('attendance.check_in_success'));
     }
@@ -113,48 +117,50 @@ class AttendanceManager extends Component
     {
         $user = Auth::user();
         $today = today();
-        
+
         $attendance = Attendance::forUser($user->id)
             ->whereDate('date', $today)
             ->first();
-        
-        if (!$attendance || !$attendance->check_in_time) {
+
+        if (! $attendance || ! $attendance->check_in_time) {
             session()->flash('error', __('attendance.not_checked_in'));
+
             return;
         }
-        
+
         if ($attendance->check_out_time) {
             session()->flash('error', __('attendance.already_checked_out'));
+
             return;
         }
-        
+
         $checkOutTime = now();
         // Update check out time
         $attendance->check_out_time = $checkOutTime;
         $attendance->check_out_ip = request()->ip();
-        
+
         // Add GPS coordinates if available
         if ($gpsData && isset($gpsData['latitude']) && isset($gpsData['longitude'])) {
             $attendance->check_out_latitude = (float) $gpsData['latitude'];
             $attendance->check_out_longitude = (float) $gpsData['longitude'];
         }
-        
+
         // Don't manually calculate - let the model's boot method handle it
         // But we need to set status before save to avoid the boot method overriding it
         // Actually, the boot method calls calculateAttendanceMetrics which sets total_hours
         // So we just need to save and let it calculate
-        
+
         $attendance->save();
-        
+
         // Reload to get the calculated values
         $attendance->refresh();
 
         $this->loadAttendance();
-        
+
         $totalHours = $attendance->total_hours;
         $hours = floor($totalHours);
         $minutes = round(($totalHours - $hours) * 60);
-        session()->flash('success', __('attendance.check_out_success') . " - {$hours}h {$minutes}m");
+        session()->flash('success', __('attendance.check_out_success')." - {$hours}h {$minutes}m");
     }
 
     public function render()

@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Attendance;
-use App\Models\LeaveRequest;
-use App\Models\EmployeeDocument;
 use App\Models\Applicant;
-use App\Models\PayrollRun;
+use App\Models\Attendance;
+use App\Models\EmployeeDocument;
 use App\Models\FinancialTransaction;
-use Illuminate\Http\Request;
+use App\Models\LeaveRequest;
+use App\Models\PayrollRun;
+use App\Models\User;
 use Carbon\Carbon;
 
 class AdminDashboardController extends Controller
@@ -45,18 +44,18 @@ class AdminDashboardController extends Controller
         // إحصائيات الرواتب
         // نحصل على جميع الـ payroll runs ثم نفلترها بناءً على الموظفين في الشركة
         $companyUserIds = User::where('company_id', $companyId)->pluck('id');
-        
+
         $totalPayrollRuns = PayrollRun::whereHas('payslips', function ($q) use ($companyUserIds) {
             $q->whereIn('user_id', $companyUserIds);
         })->distinct()->count();
-        
+
         $pendingPayrollRuns = PayrollRun::whereHas('payslips', function ($q) use ($companyUserIds) {
             $q->whereIn('user_id', $companyUserIds);
         })
             ->where('status', 'draft')
             ->distinct()
             ->count();
-        
+
         $currentMonthPayroll = PayrollRun::whereHas('payslips', function ($q) use ($companyUserIds) {
             $q->whereIn('user_id', $companyUserIds);
         })
@@ -113,7 +112,7 @@ class AdminDashboardController extends Controller
                 return (object) [
                     'type' => 'leave',
                     'title' => 'طلب إجازة جديد',
-                    'description' => $leave->user->name . ' - ' . $leave->leave_type,
+                    'description' => $leave->user->name.' - '.$leave->leave_type,
                     'created_at' => $leave->created_at,
                 ];
             });
@@ -130,7 +129,7 @@ class AdminDashboardController extends Controller
                 return (object) [
                     'type' => 'document',
                     'title' => 'مستند جديد',
-                    'description' => $doc->employee->name . ' - ' . $doc->document_type,
+                    'description' => $doc->employee->name.' - '.$doc->document_type,
                     'created_at' => $doc->created_at,
                 ];
             });
@@ -148,7 +147,7 @@ class AdminDashboardController extends Controller
                 return (object) [
                     'type' => 'attendance',
                     'title' => 'تسجيل حضور',
-                    'description' => $att->user->name . ' - ' . \Carbon\Carbon::parse($att->check_in_time)->format('H:i'),
+                    'description' => $att->user->name.' - '.\Carbon\Carbon::parse($att->check_in_time)->format('H:i'),
                     'created_at' => $att->created_at,
                 ];
             });

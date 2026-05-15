@@ -6,9 +6,9 @@ use App\Models\Attendance;
 use App\Models\AttendanceSetting;
 use App\Models\LeaveBalance;
 use App\Models\TaskTimeLog;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 
 class AttendanceController extends Controller
 {
@@ -195,7 +195,7 @@ class AttendanceController extends Controller
             ->whereDate('date', $today)
             ->first();
 
-        if (!$attendance || !$attendance->check_in_time) {
+        if (! $attendance || ! $attendance->check_in_time) {
             return response()->json([
                 'success' => false,
                 'message' => __('attendance.not_checked_in'),
@@ -246,7 +246,7 @@ class AttendanceController extends Controller
             ->whereDate('date', $today)
             ->first();
 
-        if (!$attendance || !$attendance->check_out_time) {
+        if (! $attendance || ! $attendance->check_out_time) {
             return response()->json([
                 'success' => false,
                 'message' => __('attendance.no_checkout_to_cancel'),
@@ -364,7 +364,7 @@ class AttendanceController extends Controller
 
         while ($current <= $countUntil) {
             // Skip weekends (Friday & Saturday - Egypt)
-            if (!in_array($current->dayOfWeek, [5, 6])) {
+            if (! in_array($current->dayOfWeek, [5, 6])) {
                 $workingDays++;
             }
             $current->addDay();
@@ -527,14 +527,14 @@ class AttendanceController extends Controller
 
         $attendance = Attendance::findOrFail($request->attendance_id);
 
-        if (!$this->canManageAttendanceRecord($attendance)) {
+        if (! $this->canManageAttendanceRecord($attendance)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
             ], 403);
         }
 
-        if (!$attendance->check_in_time) {
+        if (! $attendance->check_in_time) {
             return response()->json([
                 'success' => false,
                 'message' => __('attendance.not_checked_in'),
@@ -560,11 +560,11 @@ class AttendanceController extends Controller
         }
 
         $attendance->check_out_time = $checkOutTime;
-        $hrNote = 'Manual check-out by admin: ' . Auth::user()->name;
+        $hrNote = 'Manual check-out by admin: '.Auth::user()->name;
         if ($request->notes) {
-            $hrNote .= ' - ' . $request->notes;
+            $hrNote .= ' - '.$request->notes;
         }
-        $attendance->notes = ($attendance->notes ? $attendance->notes . ' | ' : '') . $hrNote;
+        $attendance->notes = ($attendance->notes ? $attendance->notes.' | ' : '').$hrNote;
 
         $attendance->save();
         $attendance->refresh();
@@ -594,14 +594,14 @@ class AttendanceController extends Controller
 
         $attendance = Attendance::findOrFail($request->attendance_id);
 
-        if (!$this->canManageAttendanceRecord($attendance)) {
+        if (! $this->canManageAttendanceRecord($attendance)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
             ], 403);
         }
 
-        if (!$attendance->check_in_time) {
+        if (! $attendance->check_in_time) {
             return response()->json([
                 'success' => false,
                 'message' => __('attendance.not_checked_in'),
@@ -620,11 +620,11 @@ class AttendanceController extends Controller
         }
 
         $attendance->check_out_time = $checkOutTime;
-        $hrNote = 'Check-out time updated by admin: ' . Auth::user()->name;
+        $hrNote = 'Check-out time updated by admin: '.Auth::user()->name;
         if ($request->notes) {
-            $hrNote .= ' - ' . $request->notes;
+            $hrNote .= ' - '.$request->notes;
         }
-        $attendance->notes = ($attendance->notes ? $attendance->notes . ' | ' : '') . $hrNote;
+        $attendance->notes = ($attendance->notes ? $attendance->notes.' | ' : '').$hrNote;
 
         $attendance->save();
         $attendance->refresh();
@@ -658,7 +658,7 @@ class AttendanceController extends Controller
         $companyId = Auth::user()->company_id;
         $targetUser = \App\Models\User::where('company_id', $companyId)->find($userId);
 
-        if (!$targetUser) {
+        if (! $targetUser) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
@@ -675,7 +675,7 @@ class AttendanceController extends Controller
                 return [
                     'type' => 'task',
                     'time' => $log->ended_at,
-                    'description' => 'Task: ' . ($log->task->title ?? 'N/A'),
+                    'description' => 'Task: '.($log->task->title ?? 'N/A'),
                 ];
             });
 
@@ -689,7 +689,7 @@ class AttendanceController extends Controller
                 return [
                     'type' => 'document',
                     'time' => $log->created_at,
-                    'description' => 'Document: ' . $log->action,
+                    'description' => 'Document: '.$log->action,
                 ];
             });
 
@@ -703,7 +703,7 @@ class AttendanceController extends Controller
                 return [
                     'type' => 'employee_document',
                     'time' => $log->created_at,
-                    'description' => 'Employee Document: ' . $log->action,
+                    'description' => 'Employee Document: '.$log->action,
                 ];
             });
 
@@ -747,7 +747,7 @@ class AttendanceController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized',
@@ -782,11 +782,10 @@ class AttendanceController extends Controller
     {
         $manager = Auth::user();
 
-        if (!$manager || !$manager->company_id) {
+        if (! $manager || ! $manager->company_id) {
             return false;
         }
 
         return $attendance->user()->where('company_id', $manager->company_id)->exists();
     }
 }
-

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->text('extracted_text');
             $table->integer('file_size')->nullable(); // in KB
             $table->timestamps();
-            
+
             $table->index(['user_id', 'created_at']);
         });
     }

@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\User;
 use App\Models\EmployeeSalary;
+use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class EmployeeSalarySeeder extends Seeder
 {
@@ -14,17 +14,17 @@ class EmployeeSalarySeeder extends Seeder
     public function run(): void
     {
         $users = User::whereDoesntHave('employeeSalary')->get();
-        
+
         foreach ($users as $user) {
             // راتب أساسي عشوائي بين 5000 و 20000
             $basicSalary = rand(5000, 20000);
             $allowances = $basicSalary * 0.3; // 30% بدلات
             $grossSalary = $basicSalary + $allowances;
-            
+
             // حساب الضرائب والتأمينات (مصر كمثال)
             $socialInsurance = min($basicSalary, 10900) * 0.14; // 14% تأمينات
             $annualTaxable = $grossSalary * 12;
-            
+
             // حساب الضريبة التصاعدية
             $incomeTax = 0;
             if ($annualTaxable > 15000) {
@@ -43,10 +43,10 @@ class EmployeeSalarySeeder extends Seeder
                 }
             }
             $monthlyTax = $incomeTax / 12;
-            
+
             $deductions = 0; // خصومات أخرى
             $netSalary = $grossSalary - $monthlyTax - $socialInsurance - $deductions;
-            
+
             EmployeeSalary::create([
                 'user_id' => $user->id,
                 'basic_salary' => $basicSalary,
@@ -62,7 +62,7 @@ class EmployeeSalarySeeder extends Seeder
                 'is_active' => true,
             ]);
         }
-        
+
         $this->command->info('Employee salaries created successfully!');
     }
 }

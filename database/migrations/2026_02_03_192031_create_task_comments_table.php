@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->text('comment');
             $table->timestamps();
-            
+
             // Indexes
             $table->index('task_id');
             $table->index('user_id');

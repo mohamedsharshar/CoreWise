@@ -92,7 +92,7 @@ class AdminReportsController extends Controller
 
     private function normalizeMonth(?string $month): string
     {
-        if (!is_string($month) || !preg_match('/^\d{4}-\d{2}$/', $month)) {
+        if (! is_string($month) || ! preg_match('/^\d{4}-\d{2}$/', $month)) {
             return now()->format('Y-m');
         }
 
@@ -115,6 +115,7 @@ class AdminReportsController extends Controller
     {
         if ($scope === 'user' && $userId) {
             $this->assertUserInCompany($companyId, $userId);
+
             return MonthlyAttendanceReportExporter::collect($companyId, $month, $userId);
         }
 
@@ -154,7 +155,7 @@ class AdminReportsController extends Controller
             ->whereKey($userId)
             ->exists();
 
-        if (!$exists) {
+        if (! $exists) {
             abort(404);
         }
     }

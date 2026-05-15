@@ -40,7 +40,7 @@ return new class extends Migration
             $table->timestamp('created_at')->useCurrent();
             $table->integer('ats_score')->default(0);
             $table->string('status', 50)->default('pending');
-            
+
             $table->index('candidate_id');
             $table->index('job_id');
         });
@@ -64,7 +64,7 @@ return new class extends Migration
             $table->text('summary')->nullable();
             $table->json('raw_json')->nullable();
             $table->timestamp('created_at')->useCurrent();
-            
+
             $table->index('application_id');
             $table->index('candidate_id');
             $table->index('job_id');

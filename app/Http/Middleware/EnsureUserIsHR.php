@@ -15,7 +15,7 @@ class EnsureUserIsHR
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return redirect()->route('hr.login');
         }
 
@@ -25,7 +25,7 @@ class EnsureUserIsHR
             return redirect()->route('dashboard.admin');
         }
 
-        if (!$user->hasRole('hr')) {
+        if (! $user->hasRole('hr')) {
             \Log::warning('Unauthorized access attempt to HR area', [
                 'user_id' => $user->id,
                 'email' => $user->email,

@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FileUploadRequest;
 use App\Models\Document;
 use App\Models\DocumentFolder;
 use App\Models\DocumentLog;
-use Illuminate\Http\Request;
+use App\Services\FileSecurityService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use App\Services\FileSecurityService;
-use App\Http\Requests\FileUploadRequest;
 
 class DocumentController extends Controller
 {
@@ -113,7 +113,7 @@ class DocumentController extends Controller
 
             // Additional security validation
             $validation = $securityService->validateFile($file, 'document');
-            if (!$validation['valid']) {
+            if (! $validation['valid']) {
                 return response()->json([
                     'success' => false,
                     'message' => $validation['error'],
@@ -137,11 +137,11 @@ class DocumentController extends Controller
             // Securely store file
             $storeResult = $securityService->secureStore(
                 $file,
-                'documents/' . $user->id,
+                'documents/'.$user->id,
                 'private' // Store in private disk for security
             );
 
-            if (!$storeResult['success']) {
+            if (! $storeResult['success']) {
                 return response()->json([
                     'success' => false,
                     'message' => $storeResult['error'],
@@ -169,7 +169,7 @@ class DocumentController extends Controller
             ]);
 
             // Log the upload
-            $document->logAction('created', 'Document uploaded by ' . $user->name);
+            $document->logAction('created', 'Document uploaded by '.$user->name);
 
             return response()->json([
                 'success' => true,
@@ -188,16 +188,16 @@ class DocumentController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
-            Log::error('Document upload error: ' . $e->getMessage(), [
+            Log::error('Document upload error: '.$e->getMessage(), [
                 'user_id' => Auth::id(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => __('profile.document_upload_error') . ': ' . $e->getMessage(),
+                'message' => __('profile.document_upload_error').': '.$e->getMessage(),
                 'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
             ], 500);
         }
@@ -220,12 +220,12 @@ class DocumentController extends Controller
         // Try both disks (for backward compatibility)
         $disk = Storage::disk('private')->exists($document->file_path) ? 'private' : 'public';
 
-        if (!Storage::disk($disk)->exists($document->file_path)) {
+        if (! Storage::disk($disk)->exists($document->file_path)) {
             abort(404, __('profile.file_not_found'));
         }
 
         // Log the download
-        $document->logAction('downloaded', 'Document downloaded by ' . Auth::user()->name);
+        $document->logAction('downloaded', 'Document downloaded by '.Auth::user()->name);
 
         // Sanitize filename before download
         $safeFilename = $securityService->sanitizeFilename($document->file_name);
@@ -258,7 +258,7 @@ class DocumentController extends Controller
 
         try {
             // Log before deletion
-            $document->logAction('deleted', 'Document deleted by ' . Auth::user()->name);
+            $document->logAction('deleted', 'Document deleted by '.Auth::user()->name);
 
             // Delete file from storage (try both disks)
             if (Storage::disk('private')->exists($document->file_path)) {
@@ -331,7 +331,7 @@ class DocumentController extends Controller
             ];
 
             // Log the update
-            $document->logAction('updated', 'Document updated by ' . Auth::user()->name, $oldValues, $newValues);
+            $document->logAction('updated', 'Document updated by '.Auth::user()->name, $oldValues, $newValues);
 
             return response()->json([
                 'success' => true,
@@ -398,11 +398,11 @@ class DocumentController extends Controller
             $newVersion = $document->version + 1;
 
             // Generate unique filename
-            $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+            $fileName = Str::uuid().'.'.$file->getClientOriginalExtension();
 
             // Store new file
             $path = $file->storeAs(
-                'documents/' . $user->id,
+                'documents/'.$user->id,
                 $fileName,
                 'public'
             );
@@ -426,10 +426,10 @@ class DocumentController extends Controller
             ];
 
             // Log the replacement
-            $changeNotes = $request->change_notes ? ' - ' . $request->change_notes : '';
+            $changeNotes = $request->change_notes ? ' - '.$request->change_notes : '';
             $document->logAction(
                 'replaced',
-                'File replaced by ' . $user->name . ' (v' . $oldValues['version'] . ' → v' . $newVersion . ')' . $changeNotes,
+                'File replaced by '.$user->name.' (v'.$oldValues['version'].' → v'.$newVersion.')'.$changeNotes,
                 $oldValues,
                 $newValues
             );
@@ -450,10 +450,10 @@ class DocumentController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
-            Log::error('Document replace error: ' . $e->getMessage(), [
+            Log::error('Document replace error: '.$e->getMessage(), [
                 'user_id' => Auth::id(),
                 'document_id' => $document->id,
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json([

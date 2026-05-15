@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('check_out_location')->nullable(); // JSON: {lat, lng, address}
             $table->text('notes')->nullable();
             $table->timestamps();
-            
+
             // Indexes
             $table->unique(['user_id', 'date']);
             $table->index(['date', 'status']);

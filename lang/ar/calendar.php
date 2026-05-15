@@ -57,13 +57,13 @@ return [
     'task' => 'مهمة',
     'reminder' => 'تذكير',
     'event' => 'حدث',
-    
+
     // Search
     'no_users_found' => 'لم يتم العثور على مستخدمين',
     'events' => 'أحداث',
     'all_day' => 'طوال اليوم',
     'scroll_to_work_hours' => 'الانتقال لساعات العمل',
-    
+
     // Archive
     'archived_events' => 'الأحداث المؤرشفة',
     'view_archived' => 'عرض الأحداث المؤرشفة',

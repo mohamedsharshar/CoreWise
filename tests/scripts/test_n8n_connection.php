@@ -32,5 +32,5 @@ if ($error) {
     echo "3. Webhook URL is incorrect\n";
 } else {
     echo "✅ Connection successful!\n";
-    echo "Response: " . substr($response, 0, 200) . "...\n";
+    echo 'Response: '.substr($response, 0, 200)."...\n";
 }

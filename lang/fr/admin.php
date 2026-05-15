@@ -1,6 +1,6 @@
 <?php
 
-return array (
+return [
     'dashboard_title' => 'Tableau de bord admin',
     'total_employees' => 'Total des employés',
     'inside_company' => 'Dans l\'entreprise',
@@ -56,4 +56,4 @@ return array (
     'note_employees_exclude_admin' => 'Le rapport employé exclut automatiquement les comptes admin.',
     'note_hr_shows_all' => 'Le rapport RH affiche tous les comptes RH enregistrés dans l\'entreprise.',
     'note_print_opens_new_tab' => 'Pour l\'impression, le rapport s\'ouvre dans un nouvel onglet.',
-);
+];

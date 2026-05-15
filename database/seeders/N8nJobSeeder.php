@@ -34,6 +34,6 @@ class N8nJobSeeder extends Seeder
             );
         }
 
-        $this->command->info('Created ' . count($jobs) . ' test jobs.');
+        $this->command->info('Created '.count($jobs).' test jobs.');
     }
 }

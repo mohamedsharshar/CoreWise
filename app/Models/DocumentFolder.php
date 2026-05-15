@@ -34,7 +34,7 @@ class DocumentFolder extends Model
 
         static::creating(function ($folder) {
             if (empty($folder->slug)) {
-                $folder->slug = Str::slug($folder->name) . '-' . Str::random(6);
+                $folder->slug = Str::slug($folder->name).'-'.Str::random(6);
             }
         });
     }
@@ -116,6 +116,7 @@ class DocumentFolder extends Model
         foreach ($this->children as $child) {
             $count += $child->total_files;
         }
+
         return $count;
     }
 
@@ -128,6 +129,7 @@ class DocumentFolder extends Model
         foreach ($this->children as $child) {
             $size += $child->total_size;
         }
+
         return $size;
     }
 
@@ -138,13 +140,13 @@ class DocumentFolder extends Model
     {
         $bytes = $this->total_size;
         if ($bytes >= 1073741824) {
-            return number_format($bytes / 1073741824, 1) . ' GB';
+            return number_format($bytes / 1073741824, 1).' GB';
         } elseif ($bytes >= 1048576) {
-            return number_format($bytes / 1048576, 1) . ' MB';
+            return number_format($bytes / 1048576, 1).' MB';
         } elseif ($bytes >= 1024) {
-            return number_format($bytes / 1024, 1) . ' KB';
+            return number_format($bytes / 1024, 1).' KB';
         } else {
-            return $bytes . ' B';
+            return $bytes.' B';
         }
     }
 
@@ -164,6 +166,7 @@ class DocumentFolder extends Model
             }
             $types = array_unique($childTypes);
         }
+
         return strtoupper(implode(', ', array_slice($types, 0, 3)));
     }
 

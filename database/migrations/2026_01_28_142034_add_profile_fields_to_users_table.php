@@ -73,7 +73,7 @@ return new class extends Migration
                 'zip_code', 'country', 'job_title', 'job_title_en', 'department',
                 'employee_id', 'hire_date', 'employment_type', 'employment_status',
                 'manager_id', 'salary', 'salary_currency', 'vacation_balance',
-                'skills', 'bio'
+                'skills', 'bio',
             ]);
         });
     }

@@ -1,6 +1,6 @@
 <?php
 
-return array (
+return [
     'dashboard_title' => 'لوحة تحكم المدير',
     'total_employees' => 'إجمالي الموظفين',
     'inside_company' => 'داخل الشركة',
@@ -56,4 +56,4 @@ return array (
     'note_employees_exclude_admin' => 'تقرير الموظفين بيستبعد حسابات الإدارة تلقائيا.',
     'note_hr_shows_all' => 'تقرير HR بيعرض كل حسابات الـ HR المسجلة في الشركة.',
     'note_print_opens_new_tab' => 'للطباعة، التقرير هيتفتح في تبويب جديد وتقدر تطبعه مباشرة.',
-);
+];

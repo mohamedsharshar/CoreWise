@@ -2,14 +2,16 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Notification;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
 
 class NotificationDropdown extends Component
 {
     public $isOpen = false;
+
     public $notifications = [];
+
     public $unreadCount = 0;
 
     protected $listeners = ['notificationAdded' => 'loadNotifications'];
@@ -25,7 +27,7 @@ class NotificationDropdown extends Component
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
-        
+
         $this->unreadCount = Notification::forUser(Auth::id())
             ->unread()
             ->count();
@@ -33,7 +35,7 @@ class NotificationDropdown extends Component
 
     public function toggle()
     {
-        $this->isOpen = !$this->isOpen;
+        $this->isOpen = ! $this->isOpen;
     }
 
     public function markAsRead($notificationId)
@@ -53,7 +55,7 @@ class NotificationDropdown extends Component
                 'is_read' => true,
                 'read_at' => now(),
             ]);
-        
+
         $this->loadNotifications();
     }
 
