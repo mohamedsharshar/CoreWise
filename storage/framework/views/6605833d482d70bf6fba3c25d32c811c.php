@@ -328,6 +328,8 @@
                 $isHr = !$isAdmin && ($sidebarUser?->hasRole('hr') ?? false);
                 $isFileManager = !$isAdmin && !$isHr && ($sidebarUser?->hasRole('file_manager') ?? false);
                 $isEmployee = $sidebarUser && !$isAdmin && !$isHr;
+                $atsRoutePrefix = $isAdmin ? 'admin.ats' : 'hr.ats';
+                $candidatesRoute = $isAdmin ? 'admin.candidates' : 'hr.candidates';
             ?>
 
             <a href="<?php echo e(route('home')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('home') ? 'active' : ''); ?>" title="<?php echo e(__('navbar.home')); ?>">
@@ -377,16 +379,16 @@
             </a>
 
             
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHr): ?>
-            <a href="<?php echo e(route('hr.candidates')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('hr.candidates*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.candidates')); ?>">
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHr || $isAdmin): ?>
+            <a href="<?php echo e(route($candidatesRoute)); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('hr.candidates*') || request()->routeIs('admin.candidates*') ? 'active' : ''); ?>" title="<?php echo e(__('dashboard.nav.candidates')); ?>">
                 <i class="fa-regular fa-user text-lg"></i>
                 <span><?php echo e(__('dashboard.nav.candidates')); ?></span>
             </a>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
             
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHr): ?>
-            <a href="<?php echo e(route('hr.ats.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('hr.ats.*') ? 'active' : ''); ?>" title="<?php echo e(__('ats.sidebar_label')); ?>">
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($isHr || $isAdmin): ?>
+            <a href="<?php echo e(route($atsRoutePrefix . '.index')); ?>" class="sidebar-item-text <?php echo e(request()->routeIs('hr.ats.*') || request()->routeIs('admin.ats.*') ? 'active' : ''); ?>" title="<?php echo e(__('ats.sidebar_label')); ?>">
                 <i class="fa-solid fa-user-check text-lg"></i>
                 <span><?php echo e(__('ats.sidebar_label')); ?></span>
             </a>

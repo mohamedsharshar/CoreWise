@@ -327,6 +327,8 @@
                 $isHr = !$isAdmin && ($sidebarUser?->hasRole('hr') ?? false);
                 $isFileManager = !$isAdmin && !$isHr && ($sidebarUser?->hasRole('file_manager') ?? false);
                 $isEmployee = $sidebarUser && !$isAdmin && !$isHr;
+                $atsRoutePrefix = $isAdmin ? 'admin.ats' : 'hr.ats';
+                $candidatesRoute = $isAdmin ? 'admin.candidates' : 'hr.candidates';
             @endphp
 
             <a href="{{ route('home') }}" class="sidebar-item-text {{ request()->routeIs('home') ? 'active' : '' }}" title="{{ __('navbar.home') }}">
@@ -375,17 +377,17 @@
                 <span>{{ __('dashboard.nav.jobs') }}</span>
             </a>
 
-            {{-- Candidates - Only for HR --}}
-            @if($isHr)
-            <a href="{{ route('hr.candidates') }}" class="sidebar-item-text {{ request()->routeIs('hr.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
+            {{-- Candidates - HR / Admin --}}
+            @if($isHr || $isAdmin)
+            <a href="{{ route($candidatesRoute) }}" class="sidebar-item-text {{ request()->routeIs('hr.candidates*') || request()->routeIs('admin.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
                 <i class="fa-regular fa-user text-lg"></i>
                 <span>{{ __('dashboard.nav.candidates') }}</span>
             </a>
             @endif
 
-            {{-- ATS - Only for HR --}}
-            @if($isHr)
-            <a href="{{ route('hr.ats.index') }}" class="sidebar-item-text {{ request()->routeIs('hr.ats.*') ? 'active' : '' }}" title="{{ __('ats.sidebar_label') }}">
+            {{-- ATS - HR / Admin --}}
+            @if($isHr || $isAdmin)
+            <a href="{{ route($atsRoutePrefix . '.index') }}" class="sidebar-item-text {{ request()->routeIs('hr.ats.*') || request()->routeIs('admin.ats.*') ? 'active' : '' }}" title="{{ __('ats.sidebar_label') }}">
                 <i class="fa-solid fa-user-check text-lg"></i>
                 <span>{{ __('ats.sidebar_label') }}</span>
             </a>

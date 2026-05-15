@@ -1,0 +1,186 @@
+{
+  "name": "HR Salary Calculator",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1c51d47b-50ce-43cf-99b1-1863482c6668",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "employee_name",
+              "name": "employee_name",
+              "value": "Ahmed",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "60227f73-7d5a-41dc-af5c-3c8c42ca0e27",
+      "name": "Set Employee Name",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1mnZ3_wgU2yEZRnkXtNTj8-HAsCgdY9TLSHFg1C-xNkE",
+          "mode": "list",
+          "cachedResultName": "Employees_tasks_Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mnZ3_wgU2yEZRnkXtNTj8-HAsCgdY9TLSHFg1C-xNkE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 388029651,
+          "mode": "list",
+          "cachedResultName": "Payroll",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mnZ3_wgU2yEZRnkXtNTj8-HAsCgdY9TLSHFg1C-xNkE/edit#gid=388029651"
+        },
+        "options": {}
+      },
+      "id": "b38f8bcd-8f51-455b-9c36-20071a010cf7",
+      "name": "Read Employee Data",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fVrlcSsIec5jzirS",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Salary rates by role\nconst rates = {\n  'Developer': { hourly: 45, task: 20 },\n  'HR': { hourly: 60, task: 30 },\n  'Designer': { hourly: 40, task: 15 },\n  'Sales': { hourly: 25, task: 5 },\n  'Content Creator': { hourly: 30, task: 10 }\n};\n\n// Get employee data\nconst name = $input.item.json.Name;\nconst role = $input.item.json.Role;\nconst hoursAttended = $input.item.json.Hours_Attended;\nconst hoursDeducted = $input.item.json.Hours_Deducted;\nconst tasksCompleted = $input.item.json.Tasks_Completed;\n\n// Calculate net hours\nconst netHours = hoursAttended - hoursDeducted;\n\n// Get role rates\nconst roleRate = rates[role] || { hourly: 0, task: 0 };\n\n// Calculate payments\nconst hourlyPay = netHours * roleRate.hourly;\nconst taskPay = tasksCompleted * roleRate.task;\nconst totalSalary = hourlyPay + taskPay;\n\n// Return result\nreturn {\n  name: name,\n  role: role,\n  net_hours: netHours,\n  hourly_pay: hourlyPay,\n  task_pay: taskPay,\n  total_salary: totalSalary\n};"
+      },
+      "id": "83c8fb38-18e8-4b3b-a652-7af917845b93",
+      "name": "Calculate Salary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "employee",
+              "name": "employee",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "role",
+              "name": "role",
+              "value": "={{ $json.role }}",
+              "type": "string"
+            },
+            {
+              "id": "breakdown",
+              "name": "breakdown",
+              "value": "={{ { \"hours_payment\": $json.hourly_pay, \"tasks_payment\": $json.task_pay } }}",
+              "type": "object"
+            },
+            {
+              "id": "total_salary",
+              "name": "total_salary",
+              "value": "={{ $json.total_salary }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f6edf6a3-d25e-4233-af5b-247623729f9f",
+      "name": "Format Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1136,
+        304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Set Employee Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Employee Name": {
+      "main": [
+        [
+          {
+            "node": "Read Employee Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Employee Data": {
+      "main": [
+        [
+          {
+            "node": "Calculate Salary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Salary": {
+      "main": [
+        [
+          {
+            "node": "Format Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "21d9a62b-3334-40ae-9daf-faa4e096bf87",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3fec968594b4f1dd1ae2ffcbc2beb0f3f29f3bf679939cb549b35ed35c12650f"
+  },
+  "id": "1SyF6aTO4vpGcDRD",
+  "tags": []
+}

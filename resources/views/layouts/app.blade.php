@@ -80,11 +80,14 @@
                     $layoutDashboardRoute = $layoutIsAdmin
                         ? route('dashboard.admin')
                         : ($layoutIsHr ? route('dashboard.hr') : route('dashboard'));
+                    $layoutCandidatesRoute = $layoutIsAdmin
+                        ? route('admin.candidates')
+                        : route('hr.candidates');
                 @endphp
                 <a href="{{ $layoutDashboardRoute }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.dashboard') }}</a>
                 <a href="{{ route('dashboard.jobs') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.jobs') }}</a>
-                @if($layoutIsHr)
-                <a href="{{ route('hr.candidates') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.candidates') }}</a>
+                @if($layoutIsHr || $layoutIsAdmin)
+                <a href="{{ $layoutCandidatesRoute }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.candidates') }}</a>
                 @endif
                 <a href="{{ route('dashboard.chat') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.chat') }}</a>
                 <a href="{{ route('dashboard.settings') }}" class="block px-3 py-2 rounded hover:bg-gray-100">{{ __('dashboard.nav.settings') }}</a>

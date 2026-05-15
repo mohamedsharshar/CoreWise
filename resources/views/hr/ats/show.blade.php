@@ -4,11 +4,14 @@
 @section('page_title', 'تفاصيل المتقدم')
 
 @section('content')
+@php
+    $atsRoutePrefix = auth()->user()?->hasRole(['admin', 'super-admin']) ? 'admin.ats' : 'hr.ats';
+@endphp
 <div class="ats-show-wrapper">
 
     {{-- Back Navigation --}}
     <div class="ats-back-nav">
-        <a href="{{ route('hr.ats.index') }}" class="ats-back-link">
+        <a href="{{ route($atsRoutePrefix . '.index') }}" class="ats-back-link">
             <i class="fa-solid fa-arrow-right"></i>
             <span>العودة لقائمة المتقدمين</span>
         </a>
@@ -57,7 +60,7 @@
 
         <div class="ats-profile-actions">
             @if($applicant->resume_path)
-            <a href="{{ route('hr.ats.resume', $applicant->id) }}" class="ats-btn ats-btn-primary">
+            <a href="{{ route($atsRoutePrefix . '.resume', $applicant->id) }}" class="ats-btn ats-btn-primary">
                 <i class="fa-solid fa-download"></i>
                 تحميل السيرة الذاتية
             </a>

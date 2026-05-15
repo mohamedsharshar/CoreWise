@@ -161,6 +161,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::middleware(['admin.session'])->group(function () {
             Route::get('/admin', [\App\Http\Controllers\AdminDashboardController::class, 'index'])->name('dashboard.admin');
 
+            // ATS - Admin Only
+            Route::prefix('admin/ats')->name('admin.ats.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\AtsController::class, 'index'])->name('index');
+                Route::get('/{id}', [\App\Http\Controllers\AtsController::class, 'show'])->name('show');
+                Route::post('/{id}/status', [\App\Http\Controllers\AtsController::class, 'updateStatus'])->name('status');
+                Route::post('/{id}/schedule-interview', [\App\Http\Controllers\AtsController::class, 'scheduleInterview'])->name('schedule-interview');
+                Route::get('/{id}/resume', [\App\Http\Controllers\AtsController::class, 'downloadResume'])->name('resume');
+                Route::post('/{id}/upload-resume', [\App\Http\Controllers\AtsController::class, 'uploadResume'])->name('upload-resume');
+                Route::post('/{id}/analyze', [\App\Http\Controllers\AtsController::class, 'analyzeResume'])->name('analyze');
+                Route::delete('/{id}', [\App\Http\Controllers\AtsController::class, 'destroy'])->name('destroy');
+
+                // Jobs CRUD
+                Route::get('/jobs/list', [\App\Http\Controllers\AtsController::class, 'jobsList'])->name('jobs.list');
+                Route::post('/jobs/create', [\App\Http\Controllers\AtsController::class, 'createJob'])->name('jobs.create');
+                Route::put('/jobs/{jobId}', [\App\Http\Controllers\AtsController::class, 'updateJob'])->name('jobs.update');
+                Route::delete('/jobs/{jobId}', [\App\Http\Controllers\AtsController::class, 'deleteJob'])->name('jobs.delete');
+            });
+
+            // Candidates - Admin Only
+            Route::get('/admin/candidates', [\App\Http\Controllers\CandidatesController::class, 'index'])->name('admin.candidates');
+
             // Attendance Management - Admin Only
             Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
             Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');

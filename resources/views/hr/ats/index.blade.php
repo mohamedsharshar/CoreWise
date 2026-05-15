@@ -4,6 +4,9 @@
 @section('page_title', __('ats.page_title_ats'))
 
 @section('content')
+@php
+    $atsRoutePrefix = auth()->user()?->hasRole(['admin', 'super-admin']) ? 'admin.ats' : 'hr.ats';
+@endphp
 <div class="ats-page">
 
     {{-- ───── Stats Row ───── --}}
@@ -208,7 +211,7 @@
                                     <i class="fa-regular fa-eye"></i>
                                 </button>
                                 @if($applicant->resume_path)
-                                <a href="{{ route('hr.ats.resume', $applicant->id) }}" class="ats-icon-btn ats-icon-btn--info" title="{{ __('ats.download_resume') }}">
+                                <a href="{{ route($atsRoutePrefix . '.resume', $applicant->id) }}" class="ats-icon-btn ats-icon-btn--info" title="{{ __('ats.download_resume') }}">
                                     <i class="fa-solid fa-download"></i>
                                 </a>
                                 @else
@@ -1174,6 +1177,7 @@
 
 @push('scripts')
 <script>
+    const atsBaseUrl = @json(auth()->user()?->hasRole(['admin', 'super-admin']) ? '/dashboard/admin/ats' : '/dashboard/hr/ats');
     // Analyze Resumes with AI
     async function analyzeResumes() {
         const webhookUrl = 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply';
@@ -1303,7 +1307,7 @@
         const notes = document.getElementById('notes').value;
 
         try {
-            const response = await fetch(`/dashboard/hr/ats/${applicantId}/status`, {
+            const response = await fetch(`${atsBaseUrl}/${applicantId}/status`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1338,7 +1342,7 @@
                 showLoadingPopup('{{ __("ats.analyzing_loading") }}', '{{ __("ats.analyzing_loading_desc") }}');
 
                 try {
-                    const response = await fetch(`/dashboard/hr/ats/${applicantId}/analyze`, {
+                    const response = await fetch(`${atsBaseUrl}/${applicantId}/analyze`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -1358,7 +1362,7 @@
                             attempts++;
 
                             try {
-                                const checkResponse = await fetch(`/dashboard/hr/ats/${applicantId}`, {
+                                const checkResponse = await fetch(`${atsBaseUrl}/${applicantId}`, {
                                     headers: {
                                         'Accept': 'application/json',
                                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
@@ -1414,7 +1418,7 @@
             formData.append('resume', file);
 
             try {
-                const response = await fetch(`/dashboard/hr/ats/${applicantId}/upload-resume`, {
+                const response = await fetch(`${atsBaseUrl}/${applicantId}/upload-resume`, {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
@@ -1446,7 +1450,7 @@
             '{{ __("ats.delete") }}',
             async () => {
                 try {
-                    const response = await fetch(`/dashboard/hr/ats/${applicantId}`, {
+                    const response = await fetch(`${atsBaseUrl}/${applicantId}`, {
                         method: 'DELETE',
                         headers: {
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
@@ -1651,7 +1655,7 @@
         const description = document.getElementById('jobDescription').value;
         const requirements = document.getElementById('jobRequirements').value;
 
-        const url = jobId ? `/dashboard/hr/ats/jobs/${jobId}` : '/dashboard/hr/ats/jobs/create';
+        const url = jobId ? `${atsBaseUrl}/jobs/${jobId}` : `${atsBaseUrl}/jobs/create`;
         const method = jobId ? 'PUT' : 'POST';
 
         showLoadingPopup('{{ __("ats.saving_job") }}', '{{ __("ats.saving_job_desc") }}');
@@ -1690,7 +1694,7 @@
             '{{ __("ats.delete") }}',
             async () => {
                 try {
-                    const response = await fetch(`/dashboard/hr/ats/jobs/${jobId}`, {
+                    const response = await fetch(`${atsBaseUrl}/jobs/${jobId}`, {
                         method: 'DELETE',
                         headers: {
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content

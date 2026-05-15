@@ -4,6 +4,11 @@
 @section('page_title', 'نظام تتبع المرشحين (ATS)')
 
 @section('content')
+@php
+    $isAdmin = auth()->user()?->hasRole(['admin', 'super-admin']) ?? false;
+    $candidatesRouteName = $isAdmin ? 'admin.candidates' : 'hr.candidates';
+    $atsRoutePrefix = $isAdmin ? 'admin.ats' : 'hr.ats';
+@endphp
 <div class="kb-wrap">
 
     {{-- ───── Header Bar ───── --}}
@@ -26,7 +31,7 @@
 
     {{-- ───── Toolbar ───── --}}
     <div class="kb-toolbar">
-        <form method="GET" action="{{ route('hr.candidates') }}" class="kb-toolbar__filters">
+        <form method="GET" action="{{ route($candidatesRouteName) }}" class="kb-toolbar__filters">
             <div class="kb-select-wrap">
                 <select name="job_id" onchange="this.form.submit()" class="kb-select">
                     <option value="">جميع الوظائف</option>
@@ -37,7 +42,7 @@
                 <i class="fa-solid fa-chevron-down kb-select-wrap__icon"></i>
             </div>
             @if($selectedJobId)
-                <a href="{{ route('hr.candidates') }}" class="kb-clear-filter">
+                <a href="{{ route($candidatesRouteName) }}" class="kb-clear-filter">
                     <i class="fa-solid fa-xmark"></i> إلغاء الفلتر
                 </a>
             @endif
@@ -193,7 +198,7 @@
                                 <i class="fa-regular fa-eye"></i>
                             </button>
                             @if($candidate->resume_path)
-                            <a href="{{ route('hr.ats.resume', $candidate->id) }}" class="kb-card__foot-btn" title="تحميل السيرة الذاتية">
+                            <a href="{{ route($atsRoutePrefix . '.resume', $candidate->id) }}" class="kb-card__foot-btn" title="تحميل السيرة الذاتية">
                                 <i class="fa-solid fa-file-pdf"></i>
                             </a>
                             @endif
@@ -283,7 +288,7 @@
                             <div class="kb-list__actions">
                                 <button onclick="viewCandidate({{ $candidate->id }})" class="kb-icon-btn kb-icon-btn--view" title="عرض"><i class="fa-regular fa-eye"></i></button>
                                 @if($candidate->resume_path)
-                                <a href="{{ route('hr.ats.resume', $candidate->id) }}" class="kb-icon-btn kb-icon-btn--info" title="تحميل"><i class="fa-solid fa-download"></i></a>
+                                <a href="{{ route($atsRoutePrefix . '.resume', $candidate->id) }}" class="kb-icon-btn kb-icon-btn--info" title="تحميل"><i class="fa-solid fa-download"></i></a>
                                 @endif
                             </div>
                         </td>
@@ -1362,6 +1367,7 @@
 
 @push('scripts')
 <script>
+    const atsBaseUrl = @json($isAdmin ? '/dashboard/admin/ats' : '/dashboard/hr/ats');
     /* ═══ DRAG & DROP ═══ */
     let draggedElement = null;
     let draggedCandidateId = null;
@@ -1408,7 +1414,7 @@
         updateColCounts();
 
         try {
-            const res = await fetch(`/dashboard/hr/ats/${draggedCandidateId}/status`, {
+            const res = await fetch(`${atsBaseUrl}/${draggedCandidateId}/status`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1544,7 +1550,7 @@
         submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
 
         try {
-            const res = await fetch('/dashboard/hr/ats/store', {
+            const res = await fetch(`${atsBaseUrl}/store`, {
                 method: 'POST',
                 headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                 body: formData
@@ -1689,7 +1695,7 @@
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
         try {
-            const res = await fetch(`/dashboard/hr/ats/${ivId}/schedule-interview`, {
+            const res = await fetch(`${atsBaseUrl}/${ivId}/schedule-interview`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                 body: JSON.stringify({ interview_datetime: dt })
@@ -1712,7 +1718,7 @@
         }
     }
 
-    function viewCandidate(id) { window.location.href = `/dashboard/hr/ats/${id}`; }
-    function viewAnalysis(id) { window.location.href = `/dashboard/hr/ats/${id}`; }
+    function viewCandidate(id) { window.location.href = `${atsBaseUrl}/${id}`; }
+    function viewAnalysis(id) { window.location.href = `${atsBaseUrl}/${id}`; }
 </script>
 @endpush

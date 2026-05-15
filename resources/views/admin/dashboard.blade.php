@@ -87,7 +87,7 @@
         padding: 12px;
         border-radius: 12px;
         border: 1px solid #eceaf8;
-        background: #fff;
+        background: #fafafa;
         text-decoration: none;
         transition: all 0.2s ease;
     }
@@ -96,6 +96,7 @@
         transform: translateY(-1px);
         box-shadow: 0 8px 20px rgba(139, 92, 246, 0.1);
         border-color: #dfd2ff;
+        background: #fff;
     }
 
     .admin-dashboard-compact .quick-action .qa-icon {
@@ -136,7 +137,7 @@
     }
 
     .admin-dashboard-compact .compact-scroll {
-        max-height: 300px;
+        max-height: 280px;
         overflow-y: auto;
     }
 
@@ -204,6 +205,15 @@
         scrollbar-width: thin;
         scrollbar-color: #ddd6fe transparent;
     }
+
+    /* Sidebar sticky height on xl */
+    @media (min-width: 1280px) {
+        .admin-sidebar-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+    }
 </style>
 @endpush
 
@@ -215,7 +225,11 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
 
 <div class="admin-page admin-dashboard-compact px-2 sm:px-3 py-2">
 
+    {{-- ═══════════════════════════════════
+         ROW 1 — إحصائيات سريعة (4 كروت)
+    ═══════════════════════════════════ --}}
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+
         <div class="stat-card">
             <div class="flex items-center justify-between gap-2">
                 <div>
@@ -267,153 +281,181 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                 </div>
             </div>
         </div>
+
     </div>
 
-    <div>
-        <h3 class="text-sm font-extrabold text-gray-800 mb-2.5 flex items-center gap-2">
-            <span class="w-1 h-4 rounded-full bg-gradient-to-b from-purple-500 to-violet-500 inline-block"></span>
-            اختصارات المدير
-        </h3>
+    {{-- ═══════════════════════════════════════════════════════════
+         ROW 2 — شبكة رئيسية: عمود رئيسي (2/3) + شريط جانبي (1/3)
+    ═══════════════════════════════════════════════════════════ --}}
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-3 items-start">
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            <a href="{{ route('admin.attendance.management') }}" class="quick-action">
-                <div class="qa-icon bg-teal-100 text-teal-600">
-                    <i class="fa-solid fa-clipboard-user"></i>
-                </div>
-                <div class="qa-info flex-1 min-w-0">
-                    <h4>إدارة الحضور</h4>
-                    <p class="qa-num text-teal-600 num-font">{{ $presentToday }}</p>
-                    <p class="qa-sub">حاضر اليوم</p>
-                </div>
-                <i class="fa-solid fa-arrow-left arrow"></i>
-            </a>
+        {{-- ── العمود الرئيسي (2/3): اختصارات + نشاطات ── --}}
+        <div class="xl:col-span-2 flex flex-col gap-3">
 
-            <a href="{{ route('admin.payroll.transactions') }}" class="quick-action">
-                <div class="qa-icon bg-emerald-100 text-emerald-600">
-                    <i class="fa-solid fa-money-check-dollar"></i>
+            {{-- اختصارات المدير — داخل كارد بهيدر --}}
+            <div class="white-card">
+                <div class="card-header">
+                    <h3>
+                        <span class="dot bg-gradient-to-b from-purple-500 to-violet-500"></span>
+                        اختصارات المدير
+                    </h3>
+                    <span class="text-[11px] font-bold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full">
+                        {{ $totalEmployees }} موظف
+                    </span>
                 </div>
-                <div class="qa-info flex-1 min-w-0">
-                    <h4>إدارة الرواتب</h4>
-                    <p class="qa-num text-emerald-600 num-font">{{ $totalPayrollRuns }}</p>
-                    <p class="qa-sub">دورة رواتب</p>
-                </div>
-                <i class="fa-solid fa-arrow-left arrow"></i>
-            </a>
 
-            <a href="{{ route('admin.payroll.salaries') }}" class="quick-action">
-                <div class="qa-icon bg-blue-100 text-blue-600">
-                    <i class="fa-solid fa-wallet"></i>
-                </div>
-                <div class="qa-info flex-1 min-w-0">
-                    <h4>رواتب الموظفين</h4>
-                    <p class="qa-num text-blue-600 num-font">{{ $totalEmployees }}</p>
-                    <p class="qa-sub">موظف</p>
-                </div>
-                <i class="fa-solid fa-arrow-left arrow"></i>
-            </a>
+                <div class="card-body">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
 
-            <a href="{{ route('admin.payroll.overtime') }}" class="quick-action">
-                <div class="qa-icon bg-indigo-100 text-indigo-600">
-                    <i class="fa-solid fa-clock"></i>
-                </div>
-                <div class="qa-info flex-1 min-w-0">
-                    <h4>ساعات إضافية</h4>
-                    <p class="qa-sub" style="margin-top: 4px;">إدارة الساعات الإضافية</p>
-                </div>
-                <i class="fa-solid fa-arrow-left arrow"></i>
-            </a>
+                        <a href="{{ route('admin.attendance.management') }}" class="quick-action">
+                            <div class="qa-icon bg-teal-100 text-teal-600">
+                                <i class="fa-solid fa-clipboard-user"></i>
+                            </div>
+                            <div class="qa-info flex-1 min-w-0">
+                                <h4>إدارة الحضور</h4>
+                                <p class="qa-num text-teal-600 num-font">{{ $presentToday }}</p>
+                                <p class="qa-sub">حاضر اليوم</p>
+                            </div>
+                            <i class="fa-solid fa-arrow-left arrow"></i>
+                        </a>
 
-            <a href="{{ route('admin.payroll.calculate') }}" class="quick-action">
-                <div class="qa-icon bg-purple-100 text-purple-600">
-                    <i class="fa-solid fa-calculator"></i>
-                </div>
-                <div class="qa-info flex-1 min-w-0">
-                    <h4>حساب الرواتب</h4>
-                    <p class="qa-num text-purple-600 num-font">{{ $pendingPayrollRuns }}</p>
-                    <p class="qa-sub">معلق</p>
-                </div>
-                <i class="fa-solid fa-arrow-left arrow"></i>
-            </a>
+                        <a href="{{ route('admin.payroll.transactions') }}" class="quick-action">
+                            <div class="qa-icon bg-emerald-100 text-emerald-600">
+                                <i class="fa-solid fa-money-check-dollar"></i>
+                            </div>
+                            <div class="qa-info flex-1 min-w-0">
+                                <h4>إدارة الرواتب</h4>
+                                <p class="qa-num text-emerald-600 num-font">{{ $totalPayrollRuns }}</p>
+                                <p class="qa-sub">دورة رواتب</p>
+                            </div>
+                            <i class="fa-solid fa-arrow-left arrow"></i>
+                        </a>
 
-            <a href="{{ route('admin.payroll.runs') }}" class="quick-action">
-                <div class="qa-icon bg-pink-100 text-pink-600">
-                    <i class="fa-solid fa-file-invoice-dollar"></i>
-                </div>
-                <div class="qa-info flex-1 min-w-0">
-                    <h4>دورات الرواتب</h4>
-                    <p class="qa-num text-pink-600 num-font">{{ $totalPayrollRuns }}</p>
-                    <p class="qa-sub">دورة</p>
-                </div>
-                <i class="fa-solid fa-arrow-left arrow"></i>
-            </a>
-        </div>
-    </div>
+                        <a href="{{ route('admin.payroll.salaries') }}" class="quick-action">
+                            <div class="qa-icon bg-blue-100 text-blue-600">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <div class="qa-info flex-1 min-w-0">
+                                <h4>رواتب الموظفين</h4>
+                                <p class="qa-num text-blue-600 num-font">{{ $totalEmployees }}</p>
+                                <p class="qa-sub">موظف</p>
+                            </div>
+                            <i class="fa-solid fa-arrow-left arrow"></i>
+                        </a>
 
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
-        <div class="xl:col-span-2 white-card">
-            <div class="card-header">
-                <h3>
-                    <span class="dot bg-gradient-to-b from-purple-500 to-violet-500"></span>
-                    النشاطات الأخيرة
-                </h3>
-                <span class="text-[11px] font-bold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full">آخر 7 أيام</span>
+                        <a href="{{ route('admin.payroll.overtime') }}" class="quick-action">
+                            <div class="qa-icon bg-indigo-100 text-indigo-600">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div class="qa-info flex-1 min-w-0">
+                                <h4>ساعات إضافية</h4>
+                                <p class="qa-sub" style="margin-top: 4px;">إدارة الساعات الإضافية</p>
+                            </div>
+                            <i class="fa-solid fa-arrow-left arrow"></i>
+                        </a>
+
+                        <a href="{{ route('admin.payroll.calculate') }}" class="quick-action">
+                            <div class="qa-icon bg-purple-100 text-purple-600">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <div class="qa-info flex-1 min-w-0">
+                                <h4>حساب الرواتب</h4>
+                                <p class="qa-num text-purple-600 num-font">{{ $pendingPayrollRuns }}</p>
+                                <p class="qa-sub">معلق</p>
+                            </div>
+                            <i class="fa-solid fa-arrow-left arrow"></i>
+                        </a>
+
+                        <a href="{{ route('admin.payroll.runs') }}" class="quick-action">
+                            <div class="qa-icon bg-pink-100 text-pink-600">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                            </div>
+                            <div class="qa-info flex-1 min-w-0">
+                                <h4>دورات الرواتب</h4>
+                                <p class="qa-num text-pink-600 num-font">{{ $totalPayrollRuns }}</p>
+                                <p class="qa-sub">دورة</p>
+                            </div>
+                            <i class="fa-solid fa-arrow-left arrow"></i>
+                        </a>
+
+                    </div>
+                </div>
             </div>
 
-            <div class="card-body">
-                @if($recentActivities->count() > 0)
-                <div class="compact-scroll nice-scroll">
-                    @php
-                    $actConfig = [
-                    'attendance' => ['color' => 'text-emerald-600', 'bg' => 'bg-emerald-50', 'icon' => 'fa-clock', 'label' => 'حضور'],
-                    'leave' => ['color' => 'text-orange-600', 'bg' => 'bg-orange-50', 'icon' => 'fa-calendar-xmark', 'label' => 'إجازة'],
-                    'document' => ['color' => 'text-blue-600', 'bg' => 'bg-blue-50', 'icon' => 'fa-file-alt', 'label' => 'مستند'],
-                    ];
-                    @endphp
+            {{-- النشاطات الأخيرة --}}
+            <div class="white-card">
+                <div class="card-header">
+                    <h3>
+                        <span class="dot bg-gradient-to-b from-purple-500 to-violet-500"></span>
+                        النشاطات الأخيرة
+                    </h3>
+                    <span class="text-[11px] font-bold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full">آخر 7 أيام</span>
+                </div>
 
-                    @foreach($recentActivities as $activity)
-                    @php $ac = $actConfig[$activity->type] ?? ['color'=>'text-gray-600','bg'=>'bg-gray-50','icon'=>'fa-circle','label'=>$activity->type]; @endphp
-                    <div class="activity-item">
-                        <div class="activity-icon {{ $ac['bg'] }} {{ $ac['color'] }}">
-                            <i class="fa-solid {{ $ac['icon'] }}"></i>
+                <div class="card-body">
+                    @if($recentActivities->count() > 0)
+                    <div class="compact-scroll nice-scroll">
+                        @php
+                        $actConfig = [
+                        'attendance' => ['color' => 'text-emerald-600', 'bg' => 'bg-emerald-50', 'icon' => 'fa-clock',        'label' => 'حضور'],
+                        'leave'      => ['color' => 'text-orange-600',  'bg' => 'bg-orange-50',  'icon' => 'fa-calendar-xmark','label' => 'إجازة'],
+                        'document'   => ['color' => 'text-blue-600',    'bg' => 'bg-blue-50',    'icon' => 'fa-file-alt',      'label' => 'مستند'],
+                        ];
+                        @endphp
+
+                        @foreach($recentActivities as $activity)
+                        @php $ac = $actConfig[$activity->type] ?? ['color'=>'text-gray-600','bg'=>'bg-gray-50','icon'=>'fa-circle','label'=>$activity->type]; @endphp
+                        <div class="activity-item">
+                            <div class="activity-icon {{ $ac['bg'] }} {{ $ac['color'] }}">
+                                <i class="fa-solid {{ $ac['icon'] }}"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs sm:text-sm font-bold text-gray-800 mb-0.5">{{ $activity->title }}</p>
+                                <p class="text-[11px] text-gray-500 leading-relaxed">{{ $activity->description }}</p>
+                                <p class="text-[10px] text-gray-400 num-font mt-1">
+                                    <i class="fa-regular fa-clock ml-1"></i>
+                                    {{ $activity->created_at->diffForHumans() }}
+                                </p>
+                            </div>
+                            <span class="activity-badge {{ $ac['bg'] }} {{ $ac['color'] }}">{{ $ac['label'] }}</span>
                         </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs sm:text-sm font-bold text-gray-800 mb-0.5">{{ $activity->title }}</p>
-                            <p class="text-[11px] text-gray-500 leading-relaxed">{{ $activity->description }}</p>
-                            <p class="text-[10px] text-gray-400 num-font mt-1">
-                                <i class="fa-regular fa-clock ml-1"></i>
-                                {{ $activity->created_at->diffForHumans() }}
-                            </p>
+                        @endforeach
+                    </div>
+                    @else
+                    <div class="flex flex-col items-center justify-center py-8 text-center">
+                        <div class="w-14 h-14 rounded-xl bg-gray-50 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-clock-rotate-left text-2xl text-gray-200"></i>
                         </div>
-                        <span class="activity-badge {{ $ac['bg'] }} {{ $ac['color'] }}">{{ $ac['label'] }}</span>
+                        <p class="font-bold text-gray-600 text-sm mb-1">لا توجد نشاطات حديثة</p>
+                        <p class="text-xs text-gray-400">ستظهر هنا عند إضافة أي نشاط جديد</p>
                     </div>
-                    @endforeach
+                    @endif
                 </div>
-                @else
-                <div class="flex flex-col items-center justify-center py-8 text-center">
-                    <div class="w-14 h-14 rounded-xl bg-gray-50 flex items-center justify-center mb-3">
-                        <i class="fa-solid fa-clock-rotate-left text-2xl text-gray-200"></i>
-                    </div>
-                    <p class="font-bold text-gray-600 text-sm mb-1">لا توجد نشاطات حديثة</p>
-                    <p class="text-xs text-gray-400">ستظهر هنا عند إضافة أي نشاط جديد</p>
-                </div>
-                @endif
             </div>
-        </div>
 
-        <div class="xl:col-span-1 flex flex-col gap-3">
+        </div>{{-- end xl:col-span-2 --}}
+
+        {{-- ── الشريط الجانبي (1/3): مراجعة + ملخص ── --}}
+        <div class="admin-sidebar-col xl:col-span-1">
+
+            {{-- عناصر تحتاج مراجعة --}}
             <div class="white-card">
                 <div class="card-header">
                     <h3>
                         <span class="dot bg-gradient-to-b from-red-400 to-orange-500"></span>
-                        عناصر تحتاج مراجعة
+                        تحتاج مراجعة
                     </h3>
-                    <span class="text-sm font-extrabold num-font {{ $pendingTotal > 0 ? 'text-red-500' : 'text-emerald-500' }}">{{ $pendingTotal }}</span>
+                    <span class="text-sm font-extrabold num-font {{ $pendingTotal > 0 ? 'text-red-500' : 'text-emerald-500' }}">
+                        {{ $pendingTotal }}
+                    </span>
                 </div>
 
                 <div class="card-body space-y-2.5">
                     <div class="summary-row bg-orange-50/60">
                         <div class="flex items-center gap-2.5">
-                            <div class="ss-icon bg-orange-100 text-orange-600"><i class="fa-solid fa-calendar-xmark"></i></div>
+                            <div class="ss-icon bg-orange-100 text-orange-600">
+                                <i class="fa-solid fa-calendar-xmark"></i>
+                            </div>
                             <span class="text-xs text-gray-600">طلبات الإجازة المعلقة</span>
                         </div>
                         <span class="font-extrabold text-orange-600 num-font text-sm">{{ $pendingLeaveRequests }}</span>
@@ -421,7 +463,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
 
                     <div class="summary-row bg-blue-50/60">
                         <div class="flex items-center gap-2.5">
-                            <div class="ss-icon bg-blue-100 text-blue-600"><i class="fa-solid fa-file-circle-exclamation"></i></div>
+                            <div class="ss-icon bg-blue-100 text-blue-600">
+                                <i class="fa-solid fa-file-circle-exclamation"></i>
+                            </div>
                             <span class="text-xs text-gray-600">مستندات معلقة</span>
                         </div>
                         <span class="font-extrabold text-blue-600 num-font text-sm">{{ $pendingDocuments }}</span>
@@ -429,7 +473,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
 
                     <div class="summary-row bg-red-50/60">
                         <div class="flex items-center gap-2.5">
-                            <div class="ss-icon bg-red-100 text-red-600"><i class="fa-solid fa-file-invoice"></i></div>
+                            <div class="ss-icon bg-red-100 text-red-600">
+                                <i class="fa-solid fa-file-invoice"></i>
+                            </div>
                             <span class="text-xs text-gray-600">معاملات مالية معلقة</span>
                         </div>
                         <span class="font-extrabold text-red-600 num-font text-sm">{{ $pendingTransactions }}</span>
@@ -437,6 +483,7 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                 </div>
             </div>
 
+            {{-- ملخص سريع --}}
             <div class="white-card">
                 <div class="card-header">
                     <h3>
@@ -448,7 +495,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                 <div class="card-body space-y-2.5">
                     <div class="summary-row bg-emerald-50/60">
                         <div class="flex items-center gap-2.5">
-                            <div class="ss-icon bg-emerald-100 text-emerald-600"><i class="fa-solid fa-money-bill-wave"></i></div>
+                            <div class="ss-icon bg-emerald-100 text-emerald-600">
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                            </div>
                             <span class="text-xs text-gray-600">دورات الرواتب</span>
                         </div>
                         <span class="font-extrabold text-emerald-600 num-font text-sm">{{ $totalPayrollRuns }}</span>
@@ -456,7 +505,9 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
 
                     <div class="summary-row bg-purple-50/60">
                         <div class="flex items-center gap-2.5">
-                            <div class="ss-icon bg-purple-100 text-purple-600"><i class="fa-solid fa-chart-line"></i></div>
+                            <div class="ss-icon bg-purple-100 text-purple-600">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
                             <span class="text-xs text-gray-600">نسبة الحضور</span>
                         </div>
                         <span class="font-extrabold text-purple-600 num-font text-sm">{{ $attendanceRate }}%</span>
@@ -464,15 +515,19 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
 
                     <div class="summary-row bg-cyan-50/60">
                         <div class="flex items-center gap-2.5">
-                            <div class="ss-icon bg-cyan-100 text-cyan-600"><i class="fa-solid fa-exchange-alt"></i></div>
+                            <div class="ss-icon bg-cyan-100 text-cyan-600">
+                                <i class="fa-solid fa-exchange-alt"></i>
+                            </div>
                             <span class="text-xs text-gray-600">إجمالي المعاملات المالية</span>
                         </div>
                         <span class="font-extrabold text-cyan-600 num-font text-sm">{{ $totalTransactions }}</span>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+
+        </div>{{-- end sidebar --}}
+
+    </div>{{-- end main grid --}}
 
 </div>
 @endsection
