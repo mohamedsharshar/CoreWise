@@ -1,0 +1,101 @@
+<?php
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication Language Lines
+    |--------------------------------------------------------------------------
+    */
+
+    // Login Page
+    'login' => 'تسجيل الدخول',
+    'login_title' => 'تسجيل الدخول - HR Genie',
+    'welcome_back' => 'مرحباً بعودتك!',
+    'login_subtitle' => 'سجل دخولك للوصول إلى حسابك',
+    'email' => 'البريد الإلكتروني',
+    'email_placeholder' => 'البريد الإلكتروني',
+    'password' => 'كلمة المرور',
+    'password_placeholder' => 'كلمة المرور',
+    'remember_me' => 'تذكرني',
+    'forgot_password' => 'نسيت كلمة المرور؟',
+    'login_button' => 'تسجيل الدخول',
+    'no_account' => 'ليس لديك حساب؟',
+    'create_account' => 'إنشاء حساب جديد',
+
+    // Register Page
+    'register' => 'التسجيل',
+    'register_title' => 'التسجيل - HR Genie',
+    'welcome_new' => 'مرحباً بك في HR Genie!',
+    'register_subtitle' => 'الوصول إلى أدوات الموارد البشرية والمساعد الذكي في مكان واحد',
+    'welcome_user' => 'مرحباً :name!',
+    'happy_to_have_you' => 'سعداء بوجودك معنا في HR Genie',
+    'first_name' => 'الاسم الأول',
+    'first_name_placeholder' => 'الاسم الأول',
+    'last_name' => 'الاسم الأخير',
+    'last_name_placeholder' => 'الاسم الأخير',
+    'username' => 'اسم المستخدم',
+    'username_placeholder' => 'اسم المستخدم',
+    'join_code' => 'كود الانضمام (اختياري - إذا كان لديك دعوة)',
+    'join_code_placeholder' => 'كود الانضمام',
+    'password_min_length' => 'الحد الأدنى للطول 8 أحرف',
+    'create_account_button' => 'إنشاء حساب',
+    'terms_agreement' => 'بإنشاء حساب، أنت توافق على',
+    'terms_of_service' => 'شروط الخدمة',
+    'have_account' => 'لديك حساب بالفعل؟',
+
+    // Forgot Password Page
+    'forgot_password_title' => 'نسيت كلمة المرور',
+    'forgot_password_text' => 'نسيت كلمة المرور؟ لا مشكلة. فقط أخبرنا بعنوان بريدك الإلكتروني وسنرسل لك رابط إعادة تعيين كلمة المرور الذي سيسمح لك باختيار كلمة مرور جديدة.',
+    'email_reset_link' => 'إرسال رابط إعادة التعيين',
+
+    // Reset Password Page
+    'reset_password' => 'إعادة تعيين كلمة المرور',
+    'confirm_password' => 'تأكيد كلمة المرور',
+    'reset_password_button' => 'إعادة تعيين كلمة المرور',
+
+    // Verify Email Page
+    'verify_email_title' => 'تأكيد البريد الإلكتروني',
+    'verify_email_text' => 'شكراً للتسجيل! قبل البدء، هل يمكنك التحقق من عنوان بريدك الإلكتروني بالنقر على الرابط الذي أرسلناه إليك؟ إذا لم تستلم البريد، سنرسل لك رابطاً آخر بكل سرور.',
+    'verification_link_sent' => 'تم إرسال رابط تحقق جديد إلى عنوان البريد الإلكتروني الذي قدمته أثناء التسجيل.',
+    'resend_verification' => 'إعادة إرسال رابط التحقق',
+    'logout' => 'تسجيل الخروج',
+
+    // Confirm Password Page
+    'confirm_password_title' => 'تأكيد كلمة المرور',
+    'confirm_password_text' => 'هذه منطقة آمنة من التطبيق. يرجى تأكيد كلمة المرور قبل المتابعة.',
+    'confirm' => 'تأكيد',
+
+    // Footer
+    'terms' => 'الشروط',
+    'privacy' => 'الخصوصية',
+    'help' => 'المساعدة',
+    'arabic' => 'العربية',
+    'dark' => 'داكن',
+    'light' => 'فاتح',
+    'copyright' => '© 2025 HR Genie. جميع الحقوق محفوظة. تم التصميم والتطوير بواسطة فريق HR Genie',
+    'get_from' => 'احصل عليه من',
+    'download_from' => 'حمّل من',
+
+    // Validation Messages
+    'failed' => 'بيانات الاعتماد هذه غير متطابقة مع البيانات المسجلة لدينا.',
+    'password_incorrect' => 'كلمة المرور المقدمة غير صحيحة.',
+    'throttle' => 'محاولات تسجيل دخول كثيرة جداً. يرجى المحاولة مرة أخرى خلال :seconds ثانية.',
+
+    // OTP Verification
+    'verify_otp_title' => 'التحقق من البريد الإلكتروني - HR Genie',
+    'verify_email' => 'تحقق من بريدك الإلكتروني',
+    'otp_sent_to' => 'تم إرسال كود التحقق المكون من 6 أرقام إلى',
+    'verify_button' => 'تحقق',
+    'didnt_receive_code' => 'لم تستلم الكود؟',
+    'resend_code' => 'إعادة إرسال الكود',
+    'back_to_register' => 'العودة إلى التسجيل',
+    'otp_expired' => 'انتهت صلاحية كود التحقق',
+    'otp_invalid' => 'كود التحقق غير صحيح',
+    'complete_registration_title' => 'إكمال التسجيل - HR Genie',
+    'complete_your_info' => 'أكمل بياناتك',
+    'complete_registration_subtitle' => 'تم التحقق من بريدك الإلكتروني بنجاح! أكمل بياناتك لإنشاء حسابك',
+    'continue_button' => 'متابعة',
+    'join_code_required' => 'كود الانضمام',
+    'join_code_placeholder_required' => 'أدخل كود الانضمام (8 أحرف)',
+    'join_code_help' => 'احصل على كود الانضمام من مدير الموارد البشرية في شركتك',
+];

@@ -210,8 +210,8 @@
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-lg flex items-center justify-center"><i class="fa-solid fa-user text-white text-sm"></i></div>
                 <div>
-                    <h3 class="text-base font-black text-white">{{ $employee->name }}</h3>
-                    <p class="text-xs text-white/60">{{ $employee->email }} • {{ $employee->department ?? 'لا يوجد قسم' }}</p>
+                    <h3 class="text-base font-black text-[#e0f7fa]">{{ $employee->name }}</h3>
+                    <p class="text-xs text-[#b2ebf2]">{{ $employee->email }} • {{ $employee->department ?? 'لا يوجد قسم' }}</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">

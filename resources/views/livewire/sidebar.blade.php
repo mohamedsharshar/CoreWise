@@ -424,6 +424,14 @@
                 </a>
             @endif
 
+            {{-- Assets - Admin / HR / File Manager (policy-based) --}}
+            @can('viewAny', \App\Models\Asset::class)
+                <a href="{{ route('admin.assets.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.assets.*') ? 'active' : '' }}" title="{{ __('hr_assets.sidebar_label') }}">
+                    <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                    <span>{{ __('hr_assets.sidebar_label') }}</span>
+                </a>
+            @endcan
+
             {{-- Employee Documents Management - HR / File Manager --}}
             @if($isHr || $isFileManager)
                 <a href="{{ route('dashboard.employee-documents.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.employee-documents*') || request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">

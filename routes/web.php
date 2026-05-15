@@ -243,6 +243,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::delete('/runs/{id}', [\App\Http\Controllers\PayrollController::class, 'deleteRun'])->name('runs.delete');
             });
 
+        // Assets Management - Policy-based roles: admin, super-admin, hr, file_manager
+        Route::prefix('admin/assets')->name('admin.assets.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\AssetController::class, 'index'])->middleware('can:viewAny,App\\Models\\Asset')->name('index');
+            Route::post('/', [\App\Http\Controllers\AssetController::class, 'store'])->middleware('can:create,App\\Models\\Asset')->name('store');
+            Route::get('/{asset}', [\App\Http\Controllers\AssetController::class, 'show'])->middleware('can:view,asset')->name('show');
+            Route::get('/{asset}/edit', [\App\Http\Controllers\AssetController::class, 'edit'])->middleware('can:update,asset')->name('edit');
+            Route::patch('/{asset}', [\App\Http\Controllers\AssetController::class, 'update'])->middleware('can:update,asset')->name('update');
+            Route::delete('/{asset}', [\App\Http\Controllers\AssetController::class, 'destroy'])->middleware('can:delete,asset')->name('destroy');
+            Route::post('/{asset}/assign', [\App\Http\Controllers\AssetController::class, 'assign'])->middleware('can:assign,asset')->name('assign');
+            Route::post('/{asset}/unassign', [\App\Http\Controllers\AssetController::class, 'unassign'])->middleware('can:unassign,asset')->name('unassign');
+        });
+
         });
 
         // HR Dashboard - Protected by HR session middleware
