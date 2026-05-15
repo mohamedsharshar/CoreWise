@@ -1,7 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('content')
-<div class="container py-3">
+<div class="admin-page px-2 sm:px-3 py-2">
     @php
         $statusLabels = [
             'available' => __('hr_assets.status_available'),
