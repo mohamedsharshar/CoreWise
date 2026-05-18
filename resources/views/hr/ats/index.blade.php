@@ -9,57 +9,6 @@
 @endphp
 <div class="ats-page">
 
-    {{-- ───── Stats Row ───── --}}
-    <div class="ats-stats">
-        <div class="ats-stat" data-accent="teal">
-            <div class="ats-stat__icon"><i class="fa-solid fa-users"></i></div>
-            <div class="ats-stat__body">
-                <span class="ats-stat__label">{{ __("ats.total_applicants") }}</span>
-                <span class="ats-stat__value num-font">{{ $stats['total'] }}</span>
-            </div>
-        </div>
-
-        <div class="ats-stat" data-accent="blue">
-            <div class="ats-stat__icon"><i class="fa-solid fa-user-plus"></i></div>
-            <div class="ats-stat__body">
-                <span class="ats-stat__label">{{ __("ats.statuses.new") }}</span>
-                <span class="ats-stat__value num-font">{{ $stats['new'] }}</span>
-            </div>
-        </div>
-
-        <div class="ats-stat" data-accent="amber">
-            <div class="ats-stat__icon"><i class="fa-solid fa-eye"></i></div>
-            <div class="ats-stat__body">
-                <span class="ats-stat__label">{{ __("ats.statuses.reviewing") }}</span>
-                <span class="ats-stat__value num-font">{{ $stats['reviewing'] }}</span>
-            </div>
-        </div>
-
-        <div class="ats-stat" data-accent="emerald">
-            <div class="ats-stat__icon"><i class="fa-solid fa-star"></i></div>
-            <div class="ats-stat__body">
-                <span class="ats-stat__label">{{ __("ats.statuses.shortlisted") }}</span>
-                <span class="ats-stat__value num-font">{{ $stats['shortlisted'] }}</span>
-            </div>
-        </div>
-
-        <div class="ats-stat" data-accent="red">
-            <div class="ats-stat__icon"><i class="fa-solid fa-times-circle"></i></div>
-            <div class="ats-stat__body">
-                <span class="ats-stat__label">{{ __("ats.statuses.rejected") }}</span>
-                <span class="ats-stat__value num-font">{{ $stats['rejected'] }}</span>
-            </div>
-        </div>
-
-        <div class="ats-stat" data-accent="violet">
-            <div class="ats-stat__icon"><i class="fa-solid fa-robot"></i></div>
-            <div class="ats-stat__body">
-                <span class="ats-stat__label">{{ __("ats.avg_ai_score") }}</span>
-                <span class="ats-stat__value num-font">{{ number_format($stats['avg_score'], 1) }}</span>
-            </div>
-        </div>
-    </div>
-
     {{-- ───── Jobs Section ───── --}}
     <section class="ats-section">
         <div class="ats-section__head">
@@ -404,68 +353,6 @@
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
-    }
-
-    /* ═══ STATS ═══ */
-    .ats-stats {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 0.875rem;
-    }
-
-    .ats-stat {
-        background: var(--ats-card);
-        border: 1px solid var(--ats-border);
-        border-radius: var(--ats-radius);
-        padding: 1.125rem 1rem;
-        display: flex;
-        align-items: center;
-        gap: 0.875rem;
-        box-shadow: var(--ats-shadow);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .ats-stat:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--ats-shadow-md);
-    }
-
-    .ats-stat__icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1rem;
-        flex-shrink: 0;
-    }
-
-    .ats-stat[data-accent="teal"]  .ats-stat__icon { background: #e0f4f5; color: #00838f; }
-    .ats-stat[data-accent="blue"]  .ats-stat__icon { background: #dbeafe; color: #2563eb; }
-    .ats-stat[data-accent="amber"] .ats-stat__icon { background: #fef3c7; color: #d97706; }
-    .ats-stat[data-accent="emerald"] .ats-stat__icon { background: #d1fae5; color: #059669; }
-    .ats-stat[data-accent="red"]   .ats-stat__icon { background: #fee2e2; color: #dc2626; }
-    .ats-stat[data-accent="violet"] .ats-stat__icon { background: #ede9fe; color: #7c3aed; }
-
-    .ats-stat__body { flex: 1; min-width: 0; }
-
-    .ats-stat__label {
-        display: block;
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: var(--ats-text-secondary);
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        margin-bottom: 4px;
-    }
-
-    .ats-stat__value {
-        display: block;
-        font-size: 1.5rem;
-        font-weight: 800;
-        color: var(--ats-text);
-        line-height: 1;
     }
 
     /* ═══ SECTION CARD ═══ */

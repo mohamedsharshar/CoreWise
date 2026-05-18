@@ -5,36 +5,6 @@
 
 @push('styles')
 <style>
-    /* ── Stat Cards ── */
-    .stat-card {
-        position: relative;
-        background: #fff;
-        border-radius: 0.875rem;
-        padding: 1.5rem;
-        border: 1px solid #e5e7eb;
-        transition: all 0.25s cubic-bezier(.4,0,.2,1);
-        overflow: hidden;
-    }
-    .stat-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        inset-inline-start: 0;
-        width: 4px;
-        border-radius: 0 4px 4px 0;
-    }
-    .stat-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-    }
-    .stat-card.blue::before   { background: linear-gradient(180deg, #3b82f6, #2563eb); }
-    .stat-card.orange::before { background: linear-gradient(180deg, #f59e0b, #d97706); }
-    .stat-card.green::before  { background: linear-gradient(180deg, #10b981, #059669); }
-    .stat-card.red::before    { background: linear-gradient(180deg, #ef4444, #dc2626); }
-    .stat-card.yellow::before { background: linear-gradient(180deg, #eab308, #ca8a04); }
-    .stat-card.teal::before   { background: linear-gradient(180deg, #00838f, #006064); }
-
     /* ── Table ── */
     .doc-table-wrap {
         background: #fff;
@@ -70,64 +40,6 @@
         color: #334155;
         vertical-align: middle;
     }
-
-    /* ── Status Badges ── */
-    .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        padding: 0.3rem 0.7rem;
-        border-radius: 999px;
-        font-size: 0.72rem;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-    .badge-pending  { background: #fff7ed; color: #c2410c; }
-    .badge-approved { background: #f0fdf4; color: #15803d; }
-    .badge-rejected { background: #fef2f2; color: #b91c1c; }
-    .badge-expired  { background: #fef2f2; color: #b91c1c; }
-    .badge-expiring { background: #fefce8; color: #a16207; }
-
-    /* ── Pagination ── */
-    .pagination-wrap {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding: 1rem 1.25rem;
-        border-top: 1px solid #f1f5f9;
-        background: #fafbfc;
-        border-radius: 0 0 0.875rem 0.875rem;
-    }
-    .page-btn {
-        min-width: 2.25rem;
-        height: 2.25rem;
-        padding: 0 0.5rem;
-        border-radius: 0.5rem;
-        border: 1px solid #e2e8f0;
-        background: #fff;
-        color: #475569;
-        font-size: 0.8rem;
-        font-weight: 600;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s;
-    }
-    .page-btn:hover:not(:disabled):not(.active) {
-        background: #f1f5f9;
-        border-color: #cbd5e1;
-        color: #0f172a;
-    }
-    .page-btn.active {
-        background: #00838f;
-        color: #fff;
-        border-color: #00838f;
-        box-shadow: 0 2px 8px rgba(0,131,143,0.25);
-    }
-    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     /* ── Action Buttons ── */
     .act-btn {

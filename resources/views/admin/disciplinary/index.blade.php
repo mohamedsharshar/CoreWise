@@ -9,9 +9,6 @@
     .d-card .card-header { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; gap: 12px; flex-wrap: wrap; }
     .d-card .card-header h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 800; color: #1e293b; }
     .d-card .card-body { padding: 16px 20px; }
-    .d-stat-card { background: #fff; border-radius: 14px; border: 1px solid #eceaf8; padding: 16px; }
-    .d-stat-card .num { font-size: 1.7rem; line-height: 1; font-weight: 800; }
-    .d-stat-card .label { font-size: 0.75rem; font-weight: 700; color: #64748b; margin-top: 4px; }
     .d-badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
     .d-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; text-decoration: none; transition: all 0.2s; border: none; cursor: pointer; }
     .d-btn:hover { transform: translateY(-1px); }
@@ -87,13 +84,6 @@ $actionLevels = [
         <i class="fa-solid fa-circle-check text-emerald-500"></i> {{ session('success') }}
     </div>
     @endif
-
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="d-stat-card"><p class="num text-slate-600">{{ $stats['total'] }}</p><p class="label">{{ __('disciplinary.total_actions') }}</p></div>
-        <div class="d-stat-card"><p class="num text-amber-600">{{ $stats['pending'] }}</p><p class="label">{{ __('disciplinary.pending_count') }}</p></div>
-        <div class="d-stat-card"><p class="num text-red-600">{{ $stats['serious'] }}</p><p class="label">{{ __('disciplinary.serious_count') }}</p></div>
-        <div class="d-stat-card"><p class="num text-emerald-600">{{ $stats['acknowledged'] }}</p><p class="label">{{ __('disciplinary.acknowledged') }}</p></div>
-    </div>
 
     <div class="d-card">
         <div class="card-header">

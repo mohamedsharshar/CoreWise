@@ -5,31 +5,6 @@
 
 @push('styles')
 <style>
-    .stat-card {
-        position: relative;
-        background: #fff;
-        border-radius: 0.875rem;
-        padding: 1.5rem;
-        border: 1px solid #e5e7eb;
-        transition: all 0.25s cubic-bezier(.4,0,.2,1);
-        overflow: hidden;
-    }
-    .stat-card::before {
-        content: '';
-        position: absolute;
-        top: 0; bottom: 0;
-        inset-inline-start: 0;
-        width: 4px;
-        border-radius: 0 4px 4px 0;
-    }
-    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
-    .stat-card.blue::before   { background: linear-gradient(180deg,#3b82f6,#2563eb); }
-    .stat-card.purple::before { background: linear-gradient(180deg,#8b5cf6,#7c3aed); }
-    .stat-card.orange::before { background: linear-gradient(180deg,#f59e0b,#d97706); }
-    .stat-card.green::before  { background: linear-gradient(180deg,#10b981,#059669); }
-    .stat-card.red::before    { background: linear-gradient(180deg,#ef4444,#dc2626); }
-    .stat-card.yellow::before { background: linear-gradient(180deg,#eab308,#ca8a04); }
-
     .employee-card {
         background: #fff;
         border-radius: 0.875rem;
@@ -109,73 +84,6 @@
         <button onclick="openUploadModal()" class="bg-[#00838f] hover:bg-[#006064] text-white px-5 py-2.5 rounded-lg font-bold text-sm transition flex items-center gap-2 shadow-sm shadow-[#00838f]/20">
             <i class="fa-solid fa-plus text-xs"></i>{{ __('hr_documents.upload_document') }}
         </button>
-    </div>
-</div>
-
-<!-- Statistics -->
-<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
-    <div class="stat-card blue">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center shrink-0"><i class="fa-solid fa-file-lines text-lg"></i></div>
-            <div class="min-w-0">
-                <p class="text-2xl font-black text-gray-900 leading-none mb-0.5">{{ $stats['total'] }}</p>
-                <p class="text-[0.7rem] font-semibold text-gray-400 uppercase tracking-wide truncate">{{ __('hr_documents.total_documents') }}</p>
-            </div>
-        </div>
-    </div>
-    <div class="stat-card purple">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center shrink-0"><i class="fa-solid fa-users text-lg"></i></div>
-            <div class="min-w-0">
-                <p class="text-2xl font-black text-gray-900 leading-none mb-0.5">{{ $stats['employees_with_docs'] }}</p>
-                <p class="text-[0.7rem] font-semibold text-gray-400 uppercase tracking-wide truncate">{{ __('hr_documents.employees_with_docs') }}</p>
-            </div>
-        </div>
-    </div>
-    <div class="stat-card orange">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-orange-50 text-orange-500 rounded-lg flex items-center justify-center shrink-0"><i class="fa-solid fa-hourglass-half text-lg"></i></div>
-            <div class="min-w-0">
-                <p class="text-2xl font-black text-gray-900 leading-none mb-0.5">{{ $stats['pending'] }}</p>
-                <p class="text-[0.7rem] font-semibold text-gray-400 uppercase tracking-wide truncate">{{ __('hr_documents.pending_review') }}</p>
-            </div>
-        </div>
-    </div>
-    <div class="stat-card green">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center shrink-0"><i class="fa-solid fa-circle-check text-lg"></i></div>
-            <div class="min-w-0">
-                <p class="text-2xl font-black text-gray-900 leading-none mb-0.5">{{ $stats['approved'] }}</p>
-                <p class="text-[0.7rem] font-semibold text-gray-400 uppercase tracking-wide truncate">{{ __('hr_documents.approved') }}</p>
-            </div>
-        </div>
-    </div>
-    <div class="stat-card red">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-red-50 text-red-500 rounded-lg flex items-center justify-center shrink-0"><i class="fa-solid fa-circle-xmark text-lg"></i></div>
-            <div class="min-w-0">
-                <p class="text-2xl font-black text-gray-900 leading-none mb-0.5">{{ $stats['rejected'] }}</p>
-                <p class="text-[0.7rem] font-semibold text-gray-400 uppercase tracking-wide truncate">{{ __('hr_documents.rejected') }}</p>
-            </div>
-        </div>
-    </div>
-    <div class="stat-card red">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-red-50 text-red-500 rounded-lg flex items-center justify-center shrink-0"><i class="fa-solid fa-calendar-xmark text-lg"></i></div>
-            <div class="min-w-0">
-                <p class="text-2xl font-black text-gray-900 leading-none mb-0.5">{{ $stats['expired'] }}</p>
-                <p class="text-[0.7rem] font-semibold text-gray-400 uppercase tracking-wide truncate">{{ __('hr_documents.expired') }}</p>
-            </div>
-        </div>
-    </div>
-    <div class="stat-card yellow">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-yellow-50 text-yellow-600 rounded-lg flex items-center justify-center shrink-0"><i class="fa-solid fa-bell text-lg"></i></div>
-            <div class="min-w-0">
-                <p class="text-2xl font-black text-gray-900 leading-none mb-0.5">{{ $stats['expiring_soon'] }}</p>
-                <p class="text-[0.7rem] font-semibold text-gray-400 uppercase tracking-wide truncate">{{ __('hr_documents.expiring_soon') }}</p>
-            </div>
-        </div>
     </div>
 </div>
 

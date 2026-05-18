@@ -18,13 +18,32 @@ class TaskManager extends Component
 
     public $showTaskModal = false;
 
+    public $showTaskPanel = false;
+
+    public $viewMode = 'list';
+
+    public $groupBy = 'status';
+
+    public $scope = 'all';
+
     public $filterStatus = 'all';
 
     public $filterPriority = 'all';
 
     public $searchTerm = '';
 
-    public $perPage = 3;
+    public $perPage = 50;
+
+    // Quick add
+    public $quickAddShow = false;
+
+    public $quickAddTitle = '';
+
+    public $quickAddPriority = 'medium';
+
+    public $quickAddDueDate = '';
+
+    public $quickAddAssignedTo = null;
 
     // Task update properties
     public $taskStatus;
@@ -95,50 +114,6 @@ class TaskManager extends Component
         //
     }
 
-    public function getTasks()
-    {
-        $user = Auth::user();
-        $canManageTasks = $this->userCanManageTasks($user);
-
-        $query = Task::with(['assignedBy', 'comments', 'attachments'])
-            ->when(! $canManageTasks, function ($q) use ($user) {
-                $q->assignedToUser($user->id);
-            })
-            ->orderBy('created_at', 'desc');
-
-        if ($this->filterStatus !== 'all') {
-            $query->where('status', $this->filterStatus);
-        }
-
-        if ($this->filterPriority !== 'all') {
-            $query->where('priority', $this->filterPriority);
-        }
-
-        if ($this->searchTerm) {
-            $query->where(function ($q) {
-                $q->where('title', 'like', '%'.$this->searchTerm.'%')
-                    ->orWhere('description', 'like', '%'.$this->searchTerm.'%');
-            });
-        }
-
-        return $query->get();
-    }
-
-    public function getTasksByStatus($status)
-    {
-        $user = Auth::user();
-        $canManageTasks = $this->userCanManageTasks($user);
-
-        return Task::with(['assignedBy'])
-            ->when(! $canManageTasks, function ($q) use ($user) {
-                $q->assignedToUser($user->id);
-            })
-            ->where('status', $status)
-            ->orderBy('priority', 'desc')
-            ->orderBy('due_date', 'asc')
-            ->get();
-    }
-
     public function openTask($taskId)
     {
         $task = Task::with(['assignedBy', 'assignedTo', 'comments.user', 'attachments.uploadedBy', 'timeLogs.user', 'subtasks'])
@@ -173,6 +148,116 @@ class TaskManager extends Component
         $this->reset(['taskStatus', 'taskProgress', 'actualHours']);
     }
 
+    public function openTaskPanel($taskId)
+    {
+        $task = Task::with(['assignedBy', 'assignedTo', 'comments.user', 'attachments.uploadedBy', 'timeLogs.user', 'subtasks'])
+            ->findOrFail($taskId);
+
+        if (! $this->canAccessTask($task)) {
+            session()->flash('error', 'غير مصرح لك بالوصول إلى هذه المهمة');
+            return;
+        }
+
+        $this->selectedTask = $task;
+
+        $this->taskStatus = $this->selectedTask->status;
+        $this->taskProgress = $this->selectedTask->progress;
+        $this->actualHours = $this->selectedTask->actual_hours;
+        $this->timerRunning = $this->selectedTask->timer_running;
+        $this->timerSeconds = $this->selectedTask->total_time_seconds;
+        $this->taskEstimatedHours = $this->selectedTask->estimated_hours;
+        $this->subtasks = $this->selectedTask->subtasks->toArray();
+
+        $this->showTaskPanel = true;
+    }
+
+    public function closeTaskPanel()
+    {
+        $this->showTaskPanel = false;
+        $this->selectedTask = null;
+        $this->newComment = '';
+        $this->newSubtaskTitle = '';
+        $this->subtasks = [];
+        $this->reset(['taskStatus', 'taskProgress', 'actualHours']);
+    }
+
+    public function toggleViewMode()
+    {
+        $this->viewMode = $this->viewMode === 'list' ? 'board' : 'list';
+    }
+
+    public function setScope($scope)
+    {
+        $this->scope = $scope;
+        $this->filterStatus = 'all';
+        $this->filterPriority = 'all';
+        $this->resetPage();
+    }
+
+    public function setFilter($type, $value)
+    {
+        if ($type === 'status') {
+            $this->filterStatus = $value;
+        } elseif ($type === 'priority') {
+            $this->filterPriority = $value;
+        }
+        $this->resetPage();
+    }
+
+    public function quickAddToggle()
+    {
+        $this->quickAddShow = !$this->quickAddShow;
+        if (!$this->quickAddShow) {
+            $this->quickAddTitle = '';
+        }
+    }
+
+    public function quickCreateTask()
+    {
+        if (! $this->isAdminUser()) {
+            session()->flash('error', 'غير مصرح لك بإنشاء المهام');
+            return;
+        }
+
+        $this->validate([
+            'quickAddTitle' => 'required|string|min:2|max:255',
+        ], [
+            'quickAddTitle.required' => 'عنوان المهمة مطلوب',
+        ]);
+
+        Task::create([
+            'title' => $this->quickAddTitle,
+            'description' => '',
+            'priority' => $this->quickAddPriority,
+            'due_date' => $this->quickAddDueDate ?: null,
+            'assigned_to' => $this->quickAddAssignedTo,
+            'assigned_by' => Auth::id(),
+            'status' => 'todo',
+            'progress' => 0,
+        ]);
+
+        $this->quickAddTitle = '';
+        $this->quickAddDueDate = '';
+        $this->quickAddAssignedTo = null;
+        $this->quickAddShow = false;
+
+        session()->flash('success', __('tasks.task_created_successfully'));
+        $this->dispatch('refreshTasks');
+    }
+
+    public function toggleComplete($taskId)
+    {
+        $task = Task::findOrFail($taskId);
+        if (! $this->canAccessTask($task)) return;
+
+        $newStatus = $task->status === 'done' ? 'todo' : 'done';
+        $task->update([
+            'status' => $newStatus,
+            'completed_at' => $newStatus === 'done' ? now() : null,
+        ]);
+        $this->dispatch('refreshTasks');
+    }
+
     public function updateTaskStatus()
     {
         if (! $this->selectedTask) {
@@ -205,8 +290,9 @@ class TaskManager extends Component
 
         $this->selectedTask->refresh();
 
-        // Close modal and refresh the task list
+        // Close modal/panel and refresh the task list
         $this->showTaskModal = false;
+        $this->showTaskPanel = false;
         $this->selectedTask = null;
 
         // This will trigger re-render and refresh all task lists from database
@@ -244,6 +330,12 @@ class TaskManager extends Component
             return;
         }
 
+        // Only the assigned user can control the timer
+        if (! $this->canControlTimer($this->selectedTask)) {
+            session()->flash('error', 'غير مصرح لك بالتحكم في المؤقت');
+            return;
+        }
+
         // Validate that estimated hours is set
         if (! $this->taskEstimatedHours || $this->taskEstimatedHours <= 0) {
             session()->flash('error', __('tasks.estimation_required'));
@@ -274,6 +366,12 @@ class TaskManager extends Component
             return;
         }
 
+        // Only the assigned user can control the timer
+        if (! $this->canControlTimer($this->selectedTask)) {
+            session()->flash('error', 'غير مصرح لك بإيقاف المؤقت');
+            return;
+        }
+
         // Refresh to get latest data
         $this->selectedTask->refresh();
 
@@ -296,9 +394,9 @@ class TaskManager extends Component
     public function pauseTaskById($taskId)
     {
         $task = Task::findOrFail($taskId);
-        $user = Auth::user();
 
-        if (! $this->isAdminUser($user) && $task->assigned_to !== $user->id) {
+        // Only the assigned user can control the timer
+        if (! $this->canControlTimer($task)) {
             return;
         }
 
@@ -947,6 +1045,18 @@ class TaskManager extends Component
         return $this->isAdminUser($user) || (int) $task->assigned_to === (int) $user->id;
     }
 
+    private function canControlTimer(Task $task): bool
+    {
+        $user = Auth::user();
+
+        if (! $user instanceof \App\Models\User) {
+            return false;
+        }
+
+        // Only the assigned user can control the timer
+        return (int) $task->assigned_to === (int) $user->id;
+    }
+
     private function calculateRecordedSummarySeconds($tasks): int
     {
         return (int) $tasks->sum(function ($task) {
@@ -968,12 +1078,25 @@ class TaskManager extends Component
     public function render()
     {
         $user = Auth::user();
-
         $isAdmin = $this->isAdminUser($user);
 
-        // Build base query: admin sees all tasks, others only their own tasks.
-        $baseQuery = $this->makeTaskScope($isAdmin, $user->id)
+        // Scope: Scope filter (all / my)
+        $scopeQuery = $isAdmin
+            ? Task::query()
+            : Task::query()->assignedToUser($user->id);
+
+        // Build base query
+        $baseQuery = (clone $scopeQuery)
             ->with($isAdmin ? ['assignedBy', 'assignedTo', 'subtasks'] : ['assignedBy', 'subtasks']);
+
+        if ($this->scope === 'my' && $isAdmin) {
+            $baseQuery->assignedToUser($user->id);
+        }
+
+        // Apply status filter
+        if ($this->filterStatus !== 'all') {
+            $baseQuery->where('status', $this->filterStatus);
+        }
 
         // Apply priority filter
         if ($this->filterPriority !== 'all') {
@@ -988,60 +1111,99 @@ class TaskManager extends Component
             });
         }
 
-        // Get tasks based on status filter with pagination
-        if ($this->filterStatus === 'all') {
-            $tasks = (clone $baseQuery)
-                ->orderByRaw("FIELD(status, 'in_progress', 'todo', 'review', 'done')")
-                ->orderBy('priority', 'desc')
-                ->orderBy('due_date', 'asc')
-                ->paginate($this->perPage);
-        } else {
-            $tasks = (clone $baseQuery)
-                ->where('status', $this->filterStatus)
-                ->orderBy('priority', 'desc')
-                ->orderBy('due_date', 'asc')
-                ->paginate($this->perPage);
-        }
+        // Get all tasks for grouping (no pagination in grouped mode)
+        $allTasks = (clone $baseQuery)
+            ->orderByRaw("FIELD(priority, 'urgent', 'high', 'medium', 'low')")
+            ->orderBy('due_date', 'asc')
+            ->get();
 
-        // Auto-stop timers if needed for all tasks
-        foreach ($tasks as $task) {
+        // Auto-stop timers
+        foreach ($allTasks as $task) {
             $task->autoStopTimerIfNeeded();
         }
 
-        $summaryTasks = $this->makeTaskScope($isAdmin, $user->id)
+        // Group data
+        $groupedTasks = [];
+        if ($this->groupBy === 'status') {
+            $statuses = ['todo' => __('tasks.todo'), 'in_progress' => __('tasks.in_progress'), 'review' => __('tasks.review'), 'done' => __('tasks.done')];
+            foreach ($statuses as $key => $label) {
+                $items = $allTasks->where('status', $key);
+                if ($items->count() > 0) {
+                    $groupedTasks[] = ['key' => $key, 'label' => $label, 'tasks' => $items];
+                }
+            }
+        } elseif ($this->groupBy === 'priority') {
+            $priorities = ['urgent' => __('tasks.urgent'), 'high' => __('tasks.high'), 'medium' => __('tasks.medium'), 'low' => __('tasks.low')];
+            foreach ($priorities as $key => $label) {
+                $items = $allTasks->where('priority', $key);
+                if ($items->count() > 0) {
+                    $groupedTasks[] = ['key' => $key, 'label' => $label, 'tasks' => $items];
+                }
+            }
+        } elseif ($this->groupBy === 'due_date') {
+            $groups = [
+                'overdue' => ['label' => __('tasks.overdue'), 'filter' => fn($t) => $t->due_date && $t->due_date->isPast() && $t->status !== 'done'],
+                'today' => ['label' => __('tasks.today'), 'filter' => fn($t) => $t->due_date && $t->due_date->isToday()],
+                'tomorrow' => ['label' => __('tasks.tomorrow'), 'filter' => fn($t) => $t->due_date && $t->due_date->isTomorrow()],
+                'this_week' => ['label' => __('tasks.this_week'), 'filter' => fn($t) => $t->due_date && $t->due_date->isCurrentWeek() && !$t->due_date->isToday() && !$t->due_date->isTomorrow()],
+                'later' => ['label' => __('tasks.later'), 'filter' => fn($t) => $t->due_date && $t->due_date->isFuture() && !$t->due_date->isCurrentWeek()],
+                'no_date' => ['label' => __('tasks.no_date'), 'filter' => fn($t) => !$t->due_date],
+            ];
+            foreach ($groups as $key => $g) {
+                $items = $allTasks->filter($g['filter']);
+                if ($items->count() > 0) {
+                    $groupedTasks[] = ['key' => $key, 'label' => $g['label'], 'tasks' => $items];
+                }
+            }
+        } else {
+            if ($allTasks->count() > 0) {
+                $groupedTasks[] = ['key' => 'all', 'label' => __('tasks.all_tasks'), 'tasks' => $allTasks];
+            }
+        }
+
+        // Board view data
+        $boardTasks = [];
+        if ($this->viewMode === 'board') {
+            $statuses = ['todo', 'in_progress', 'review', 'done'];
+            foreach ($statuses as $status) {
+                $boardTasks[$status] = $allTasks->where('status', $status);
+            }
+        }
+
+        // Summary for timer
+        $summaryTasks = (clone $scopeQuery)
             ->select(['id', 'title', 'status', 'assigned_to', 'estimated_hours', 'total_time_seconds', 'timer_running', 'timer_started_at'])
             ->get();
-
         $activeSummaryTask = $summaryTasks->firstWhere('timer_running', true);
         $recordedTotalSeconds = $this->calculateRecordedSummarySeconds($summaryTasks);
 
-        // Get stats - admin sees all tasks stats, others see only their tasks.
-        if ($isAdmin) {
-            $stats = [
-                'total' => Task::count(),
-                'todo' => Task::where('status', 'todo')->count(),
-                'in_progress' => Task::where('status', 'in_progress')->count(),
-                'review' => Task::where('status', 'review')->count(),
-                'done' => Task::where('status', 'done')->count(),
-                'overdue' => Task::overdue()->count(),
-            ];
-        } else {
-            $stats = [
-                'total' => Task::assignedToUser($user->id)->count(),
-                'todo' => Task::assignedToUser($user->id)->where('status', 'todo')->count(),
-                'in_progress' => Task::assignedToUser($user->id)->where('status', 'in_progress')->count(),
-                'review' => Task::assignedToUser($user->id)->where('status', 'review')->count(),
-                'done' => Task::assignedToUser($user->id)->where('status', 'done')->count(),
-                'overdue' => Task::assignedToUser($user->id)->overdue()->count(),
-            ];
-        }
+        // Sidebar stats
+        $suffix = fn($q) => $isAdmin ? $q : $q->assignedToUser($user->id);
+        $stats = [
+            'total' => $suffix(Task::query())->count(),
+            'todo' => $suffix(Task::query())->where('status', 'todo')->count(),
+            'in_progress' => $suffix(Task::query())->where('status', 'in_progress')->count(),
+            'review' => $suffix(Task::query())->where('status', 'review')->count(),
+            'done' => $suffix(Task::query())->where('status', 'done')->count(),
+            'overdue' => $suffix(Task::query())->overdue()->count(),
+            'my' => $isAdmin ? Task::query()->assignedToUser($user->id)->count() : $suffix(Task::query())->count(),
+        ];
+        $priorityCounts = [
+            'urgent' => $suffix(Task::query())->where('priority', 'urgent')->count(),
+            'high' => $suffix(Task::query())->where('priority', 'high')->count(),
+            'medium' => $suffix(Task::query())->where('priority', 'medium')->count(),
+            'low' => $suffix(Task::query())->where('priority', 'low')->count(),
+        ];
 
         return view('livewire.task-manager', [
-            'tasks' => $tasks,
+            'groupedTasks' => $groupedTasks,
             'stats' => $stats,
+            'priorityCounts' => $priorityCounts,
             'isHR' => $isAdmin,
             'activeSummaryTask' => $activeSummaryTask,
             'recordedTotalSeconds' => $recordedTotalSeconds,
+            'boardTasks' => $boardTasks,
+            'allTasksCount' => $allTasks->count(),
         ]);
     }
 }

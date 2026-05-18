@@ -12,9 +12,6 @@
     .ob-card .card-body { padding: 16px 20px; }
 
     .ob-badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
-    .ob-stat-card { background: #fff; border-radius: 14px; border: 1px solid #eceaf8; padding: 16px; }
-    .ob-stat-card .num { font-size: 1.7rem; line-height: 1; font-weight: 800; }
-    .ob-stat-card .label { font-size: 0.75rem; font-weight: 700; color: #64748b; margin-top: 4px; }
 
     .ob-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; text-decoration: none; transition: all 0.2s; border: none; cursor: pointer; }
     .ob-btn:hover { transform: translateY(-1px); }
@@ -103,14 +100,6 @@ $currentCompanyId = Auth::user()->company_id;
         <i class="fa-solid fa-circle-exclamation text-red-500"></i> {{ session('error') }}
     </div>
     @endif
-
-    {{-- ───── Stats ───── --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="ob-stat-card"><p class="num text-teal-600">{{ $stats['total_onboardings'] }}</p><p class="label">{{ __('onboarding.total_onboardings') }}</p></div>
-        <div class="ob-stat-card"><p class="num text-purple-600">{{ $stats['active_templates'] }}</p><p class="label">{{ __('onboarding.active_templates') }}</p></div>
-        <div class="ob-stat-card"><p class="num text-blue-600">{{ $stats['in_progress'] }}</p><p class="label">{{ __('onboarding.in_progress') }}</p></div>
-        <div class="ob-stat-card"><p class="num text-emerald-600">{{ $stats['completed'] }}</p><p class="label">{{ __('onboarding.completed') }}</p></div>
-    </div>
 
     {{-- ───── Templates Card ───── --}}
     <div class="ob-card">
