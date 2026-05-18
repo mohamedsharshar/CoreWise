@@ -5,115 +5,387 @@
 
 @push('styles')
 <style>
-    .attendance-page {
+    /* ============================================
+       ATTENDANCE PAGE - DESIGN TOKENS
+       ============================================ */
+    .att-page {
+        --att-primary: #00838f;
+        --att-primary-dark: #006a75;
+        --att-green: #15803d;
+        --att-green-bg: #f0fdf4;
+        --att-green-border: #bbf7d0;
+        --att-red: #b91c1c;
+        --att-red-bg: #fef2f2;
+        --att-red-border: #fecaca;
+        --att-amber: #a16207;
+        --att-amber-bg: #fffbeb;
+        --att-amber-border: #fde68a;
+        --att-blue: #1d4ed8;
+        --att-blue-bg: #eff6ff;
+        --att-blue-border: #bfdbfe;
+        --att-purple: #7c3aed;
+        --att-purple-bg: #f5f3ff;
+        --att-card-radius: 16px;
+        --att-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+
         display: flex;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: 1.5rem;
         width: 100%;
     }
 
-    .attendance-hero-grid {
+    /* ============================================
+       CARDS
+       ============================================ */
+    .att-card {
+        background: #ffffff;
+        border-radius: var(--att-card-radius);
+        border: 1px solid #e2e8f0;
+        padding: 1.25rem;
+        box-shadow: var(--att-card-shadow);
+        transition: box-shadow 0.2s ease;
+    }
+
+    .att-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    /* ============================================
+       HERO GRID (3-column)
+       ============================================ */
+    .att-hero-grid {
         display: grid;
         gap: 1.25rem;
-        align-items: start;
+        grid-template-columns: 1fr;
     }
 
-    @media (min-width: 1280px) {
-        .attendance-hero-grid {
-            grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.95fr);
-            direction: ltr;
-        }
-
-        .attendance-hero-grid > * {
-            min-width: 0;
-            direction: rtl;
+    @media (min-width: 1024px) {
+        .att-hero-grid {
+            grid-template-columns: 1fr 1.2fr 1fr;
         }
     }
 
-    .clock-display {
-        font-family: 'Courier New', monospace;
-        font-size: clamp(2.25rem, 3vw, 3.5rem);
-        font-weight: bold;
-        color: #00838f;
-        letter-spacing: 0.08em;
+    .att-card--hero {
+        padding: 1.5rem;
+    }
+
+    .att-card--clock {
+        padding: 1.5rem;
+    }
+
+    .att-card--summary {
+        padding: 1.5rem;
+    }
+
+    /* ============================================
+       CLOCK DISPLAY
+       ============================================ */
+    .att-clock-display {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        direction: ltr;
+    }
+
+    .att-clock-time {
+        font-size: clamp(2.5rem, 4vw, 3.5rem);
+        font-weight: 700;
+        color: var(--att-primary);
         line-height: 1;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        letter-spacing: 0.02em;
     }
 
-    .status-badge {
+    .att-clock-ampm {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--att-primary);
+        opacity: 0.7;
+    }
+
+    /* ============================================
+       PROGRESS BAR
+       ============================================ */
+    .att-progress-track {
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .att-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--att-primary), #0ea5e9);
+        border-radius: 999px;
+        transition: width 1s ease;
+    }
+
+    /* ============================================
+       TIME BOXES
+       ============================================ */
+    .att-time-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.6rem 1.25rem;
+        text-align: center;
+        min-width: 90px;
+    }
+
+    /* ============================================
+       CHECK-IN BUTTON
+       ============================================ */
+    .att-btn-checkin {
+        background: linear-gradient(135deg, #0d9488, #0f766e);
+    }
+
+    .att-btn-checkin:hover {
+        background: linear-gradient(135deg, #0f766e, #115e59);
+    }
+
+    /* ============================================
+       STATUS BADGES
+       ============================================ */
+    .att-status-badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 8px 16px;
-        border-radius: 50px;
-        font-weight: 600;
-        font-size: 0.875rem;
+        gap: 4px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.75rem;
     }
 
-    .status-present { background: #d1fae5; color: #065f46; }
-    .status-late { background: #fed7aa; color: #92400e; }
-    .status-absent { background: #fee2e2; color: #991b1b; }
-    .status-partial { background: #ede9fe; color: #6d28d9; }
-    .status-half_day { background: #dbeafe; color: #1e40af; }
-    .status-full_day { background: #d1fae5; color: #065f46; }
+    .att-status-present { background: var(--att-green-bg); color: var(--att-green); border: 1px solid var(--att-green-border); }
+    .att-status-late { background: var(--att-amber-bg); color: var(--att-amber); border: 1px solid var(--att-amber-border); }
+    .att-status-absent { background: var(--att-red-bg); color: var(--att-red); border: 1px solid var(--att-red-border); }
+    .att-status-partial { background: var(--att-amber-bg); color: var(--att-amber); border: 1px solid var(--att-amber-border); }
+    .att-status-half_day { background: var(--att-blue-bg); color: var(--att-blue); border: 1px solid var(--att-blue-border); }
+    .att-status-full_day { background: var(--att-green-bg); color: var(--att-green); border: 1px solid var(--att-green-border); }
+    .att-status-default { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
 
-    .stat-card {
-        background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
-        border-radius: 18px;
-        padding: 16px;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-        transition: all 0.2s ease;
-        height: 100%;
-        border: 1px solid rgba(226, 232, 240, 0.9);
+    /* ============================================
+       LEAVE BALANCE CARDS
+       ============================================ */
+    .att-leave-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
     }
 
-    .stat-card:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    @media (min-width: 768px) {
+        .att-leave-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
     }
 
-    .compact-card {
-        background: white;
-        border-radius: 24px;
-        padding: clamp(1rem, 1.6vw, 1.5rem);
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
-        border: 1px solid rgba(226, 232, 240, 0.7);
-    }
-
-    .compact-card--dense {
+    .att-leave-card {
+        background: #ffffff;
+        border-radius: var(--att-card-radius);
+        border: 1px solid #e2e8f0;
         padding: 1.25rem;
+        text-align: center;
+        box-shadow: var(--att-card-shadow);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .leave-mini-card {
+    .att-leave-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .att-leave-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
-        gap: 0.9rem;
-        padding: 0.95rem 1rem;
-        border-radius: 18px;
+        justify-content: center;
+        margin: 0 auto 0.75rem;
+        font-size: 1.1rem;
+    }
+
+    .att-leave-icon--green { background: var(--att-green-bg); color: var(--att-green); border: 1px solid var(--att-green-border); }
+    .att-leave-icon--red { background: var(--att-red-bg); color: var(--att-red); border: 1px solid var(--att-red-border); }
+    .att-leave-icon--blue { background: var(--att-blue-bg); color: var(--att-blue); border: 1px solid var(--att-blue-border); }
+    .att-leave-icon--purple { background: var(--att-purple-bg); color: var(--att-purple); border: 1px solid rgba(196, 181, 253, 0.6); }
+
+    .att-leave-number {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 0.25rem;
+    }
+
+    .att-leave-number--green { color: var(--att-green); }
+    .att-leave-number--red { color: var(--att-red); }
+    .att-leave-number--blue { color: var(--att-blue); }
+    .att-leave-number--purple { color: var(--att-purple); }
+
+    /* ============================================
+       BOTTOM SECTION (Stats + Table)
+       ============================================ */
+    .att-bottom-grid {
+        display: grid;
+        gap: 1.25rem;
+        grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 1024px) {
+        .att-bottom-grid {
+            grid-template-columns: 1fr 1.2fr;
+        }
+    }
+
+    /* ============================================
+       MONTHLY STATS CARDS
+       ============================================ */
+    .att-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+    }
+
+    .att-stat-box {
+        border-radius: 12px;
+        padding: 1rem;
+        text-align: center;
         border: 1px solid transparent;
     }
 
-    .attendance-details summary {
-        list-style: none;
+    .att-stat-box--green {
+        background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+        border-color: var(--att-green-border);
     }
 
-    .attendance-details summary::-webkit-details-marker {
-        display: none;
+    .att-stat-box--red {
+        background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        border-color: var(--att-red-border);
     }
 
-    .attendance-details[open] .details-chevron {
-        transform: rotate(180deg);
+    .att-stat-box--amber {
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        border-color: var(--att-amber-border);
     }
 
-    .details-chevron {
-        transition: transform 0.2s ease;
+    .att-stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 0.25rem;
     }
 
-    .attendance-table-wrap {
-        max-height: 360px;
-        overflow: auto;
+    /* ============================================
+       RECENT ATTENDANCE TABLE
+       ============================================ */
+    .att-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
     }
 
+    .att-table thead th {
+        padding: 0.75rem 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #64748b;
+        text-align: start;
+        border-bottom: 1px solid #e2e8f0;
+        white-space: nowrap;
+    }
+
+    .att-table tbody td {
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+        color: #334155;
+        border-bottom: 1px solid #f1f5f9;
+        white-space: nowrap;
+    }
+
+    .att-table tbody tr {
+        transition: background 0.15s ease;
+    }
+
+    .att-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .att-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ============================================
+       PAGE HEADER
+       ============================================ */
+    .att-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .att-date-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #334155;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .att-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--att-primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.875rem;
+        flex-shrink: 0;
+    }
+
+    /* ============================================
+       SECTION HEADER
+       ============================================ */
+    .att-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .att-section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .att-section-link {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--att-primary);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        transition: color 0.15s ease;
+    }
+
+    .att-section-link:hover {
+        color: var(--att-primary-dark);
+    }
+
+    /* ============================================
+       LEAVE MODAL (PRESERVE EXISTING)
+       ============================================ */
     .leave-modal-panel {
         width: min(100%, 800px);
         border-radius: 24px;
@@ -132,15 +404,12 @@
         justify-content: center;
         overflow-y: auto;
         overscroll-behavior: contain;
-        -webkit-overflow-scrolling: touch;
     }
 
     .leave-modal-header {
         position: relative;
         overflow: hidden;
-        background:
-            radial-gradient(circle at top left, rgba(255, 255, 255, 0.18), transparent 36%),
-            linear-gradient(135deg, #0d8d98 0%, #0b7285 55%, #095d72 100%);
+        background: linear-gradient(135deg, #0d8d98 0%, #0b7285 55%, #095d72 100%);
     }
 
     .leave-modal-header::after {
@@ -154,365 +423,15 @@
         background: rgba(255, 255, 255, 0.08);
     }
 
-    .leave-modal-body {
-        display: flex;
-        flex-direction: column;
-        gap: 0.72rem;
-        padding: 0.75rem;
-        background: linear-gradient(180deg, #f8fbfd 0%, #ffffff 26%);
-    }
-
-    .leave-modal-section {
-        background: rgba(255, 255, 255, 0.95);
-        border: 1px solid rgba(226, 232, 240, 0.95);
-        border-radius: 20px;
-        padding: 0.8rem;
-        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
-    }
-
-    .leave-modal-label {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        margin-bottom: 0.55rem;
-        color: #334155;
-        font-size: 0.88rem;
-        font-weight: 700;
-    }
-
-    .leave-modal-label i {
-        color: #0a7f8a;
-    }
-
-    .leave-modal-field,
-    .leave-modal-textarea,
-    .leave-modal-select {
-        width: 100%;
-        border: 1.5px solid #d9e2ec;
-        border-radius: 18px;
-        background: #ffffff;
-        padding: 0.82rem 0.95rem;
-        color: #0f172a;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
-    }
-
-    .leave-modal-field:focus,
-    .leave-modal-textarea:focus,
-    .leave-modal-select:focus {
-        outline: none;
-        border-color: #0d8d98;
-        box-shadow: 0 0 0 4px rgba(13, 141, 152, 0.12);
-    }
-
-    .leave-modal-textarea {
-        min-height: 96px;
-        resize: vertical;
-    }
-
-    .leave-modal-date-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-    }
-
-    .leave-balance-chip {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        border-radius: 16px;
-        padding: 0.7rem 0.8rem;
-        border: 1px solid transparent;
-    }
-
-    .leave-select-wrap {
-        position: relative;
-    }
-
-    .leave-modal-select {
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        padding-inline-start: 2.9rem;
-        padding-inline-end: 1rem;
-        cursor: pointer;
-        font-weight: 700;
-        background:
-            linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
-    }
-
-    .leave-modal-select option {
-        color: #0f172a;
-        background: #ffffff;
-    }
-
-    .leave-select-chevron {
-        position: absolute;
-        inset-inline-start: 1rem;
-        top: 50%;
-        transform: translateY(-50%);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 1.9rem;
-        height: 1.9rem;
-        border-radius: 999px;
-        background: rgba(13, 141, 152, 0.08);
-        color: #0b7d88;
-        pointer-events: none;
-    }
-
-    .leave-type-selected {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        margin-top: 0.68rem;
-        border: 1px solid rgba(191, 219, 254, 0.95);
-        border-radius: 18px;
-        padding: 0.72rem 0.9rem;
-        background: linear-gradient(180deg, #f9fdff 0%, #f2fbfd 100%);
-    }
-
-    .leave-type-selected.is-empty {
-        color: #94a3b8;
-        border-style: dashed;
-        background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
-    }
-
-    .leave-type-selected__copy {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 0.12rem;
-    }
-
-    .leave-type-selected__meta {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: #0b7d88;
-        background: rgba(13, 141, 152, 0.08);
-        border-radius: 999px;
-        padding: 0.35rem 0.65rem;
-    }
-
-    .leave-upload-card {
-        border: 2px dashed #cbd5e1;
-        border-radius: 18px;
-        padding: 0.8rem;
-        background:
-            linear-gradient(180deg, rgba(245, 251, 252, 0.9) 0%, rgba(255, 255, 255, 0.95) 100%);
-        text-align: center;
-        transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-        cursor: pointer;
-    }
-
-    .leave-upload-card:hover {
-        border-color: #0d8d98;
-        transform: translateY(-1px);
-        box-shadow: 0 12px 30px rgba(13, 141, 152, 0.08);
-    }
-
-    .leave-modal-footer {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.85rem;
-        margin-top: 0.2rem;
-    }
-
-    .leave-modal-details-section #duration-display {
-        padding: 0.72rem 0.85rem;
-    }
-
-    .leave-days-summary {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.72rem;
-        min-height: 68px;
-    }
-
-    .leave-days-summary__icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.55rem;
-        height: 2.55rem;
-        border-radius: 15px;
-        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-        color: #ffffff;
-        box-shadow: 0 10px 20px rgba(37, 99, 235, 0.22);
-        flex-shrink: 0;
-    }
-
-    .leave-days-summary__meta {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 0.12rem;
-        text-align: right;
-        margin-inline-start: auto;
-    }
-
-    .leave-days-summary__label {
-        font-size: 0.78rem;
-        font-weight: 800;
-        color: #2563eb;
-    }
-
-    .leave-days-summary__hint {
-        font-size: 0.7rem;
-        color: #64748b;
-    }
-
-    .leave-days-summary__value {
-        font-size: clamp(1.55rem, 1.8vw, 1.95rem);
-        line-height: 1;
-        font-weight: 900;
-        color: #2456d3;
-    }
-
-    .leave-days-summary__unit {
-        margin-top: 0.18rem;
-        font-size: 0.75rem;
-        font-weight: 800;
-        color: #2563eb;
-    }
-
     @media (min-width: 768px) {
         .leave-modal-overlay {
             align-items: center;
         }
-
-        .leave-modal-date-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
     }
 
-    @media (min-width: 1024px) {
-        .leave-modal-body {
-            display: grid;
-            grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.92fr);
-            gap: 0.8rem;
-            align-items: start;
-        }
-
-        .leave-modal-type-section,
-        .leave-modal-footer {
-            grid-column: 1 / -1;
-        }
-
-        .leave-modal-details-section {
-            min-height: 100%;
-        }
-
-        .leave-modal-date-grid.has-duration {
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(170px, 0.78fr);
-            align-items: stretch;
-        }
-
-        .leave-modal-date-grid.has-duration #duration-display {
-            height: 100%;
-        }
-
-        .leave-modal-date-grid.has-duration .leave-days-summary {
-            min-height: 100%;
-        }
-
-        .leave-modal-attachment-section .leave-upload-card {
-            min-height: 132px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-    }
-
-    .leave-submit-button {
-        background: #0b7d88 !important;
-        color: #ffffff !important;
-        border: 1px solid #0b7d88 !important;
-        background-image: none !important;
-    }
-
-    .leave-submit-button:hover {
-        background: #096973 !important;
-        color: #ffffff !important;
-    }
-
-    .leave-submit-button:focus,
-    .leave-submit-button:active {
-        color: #ffffff !important;
-        background: #096973 !important;
-    }
-
-    .leave-validation-error {
-        margin-top: 0.45rem;
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: #dc2626;
-        display: none;
-    }
-
-    .leave-validation-error.is-visible {
-        display: block;
-    }
-
-    .leave-field-invalid {
-        border-color: rgba(220, 38, 38, 0.65) !important;
-        box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.08) !important;
-    }
-
-    @media (max-width: 768px) {
-        .leave-modal-panel {
-            max-height: calc(100dvh - 1rem);
-        }
-
-        .leave-modal-body {
-            padding: 0.72rem;
-        }
-
-        .leave-modal-section {
-            padding: 0.74rem;
-            border-radius: 18px;
-        }
-
-        .leave-modal-footer {
-            grid-template-columns: 1fr;
-        }
-
-        .leave-days-summary {
-            min-height: 64px;
-        }
-
-        .leave-days-summary__icon {
-            width: 2.35rem;
-            height: 2.35rem;
-            border-radius: 14px;
-        }
-    }
-
-    @media (max-width: 1280px) {
-        .attendance-table-wrap {
-            max-height: none;
-        }
-    }
-
-    @media (max-width: 768px) {
-        .compact-card--dense {
-            padding: 1rem;
-        }
-
-        .leave-mini-card {
-            align-items: flex-start;
-        }
-    }
-
+    /* ============================================
+       ANIMATIONS
+       ============================================ */
     .animate-slideIn {
         animation: slideIn 0.3s ease-out;
     }
@@ -527,142 +446,189 @@
             transform: translateX(0);
         }
     }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .att-animate-in {
+        animation: fadeInUp 0.4s ease-out both;
+    }
+
+    .att-animate-in:nth-child(2) { animation-delay: 0.05s; }
+    .att-animate-in:nth-child(3) { animation-delay: 0.1s; }
+    .att-animate-in:nth-child(4) { animation-delay: 0.15s; }
 </style>
 @endpush
 
 @section('content')
-<div class="attendance-page max-w-[1500px] mx-auto">
+<div class="att-page max-w-[1500px] mx-auto">
+
+    {{-- Page Header --}}
+    <div class="att-page-header">
+        <div class="flex items-center gap-3">
+            @php
+                $initials = mb_substr(auth()->user()->name, 0, 1);
+                $nameParts = explode(' ', auth()->user()->name);
+                if (count($nameParts) > 1) {
+                    $initials = mb_substr($nameParts[0], 0, 1) . ' ' . mb_substr(end($nameParts), 0, 1);
+                }
+            @endphp
+            <div class="att-avatar">{{ $initials }}</div>
+            <div class="att-date-badge">
+                <i class="fa-regular fa-calendar text-slate-400"></i>
+                {{ now()->translatedFormat('l، d F Y') }}
+            </div>
+        </div>
+    </div>
+
     {{-- Section 1: Hero (Check-in/out + Clock + Summary) --}}
     @livewire('attendance-manager')
 
     {{-- Section 2: Leave Balance --}}
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-        <div class="flex items-center gap-2 mb-4">
-            <i class="fa-solid fa-umbrella-beach text-teal-600"></i>
-            <h3 class="text-sm font-bold text-slate-800">{{ __('dashboard.leave_balance') }}</h3>
+    <div class="att-animate-in">
+        <div class="att-section-header">
+            <div></div>
+            <h3 class="att-section-title">{{ __('dashboard.leave_balance') }}</h3>
         </div>
-        <div class="grid grid-cols-2 md:grid-cols-4 divide-x rtl:divide-x-reverse divide-slate-100">
-            <div class="px-4 first:ps-0 last:pe-0">
-                <div class="flex items-center gap-3">
-                    <span class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 text-sm"><i class="fa-solid fa-umbrella-beach"></i></span>
-                    <div>
-                        <p class="text-[11px] text-slate-500 font-semibold">{{ __('dashboard.annual_leave') }}</p>
-                        <p class="text-xl font-bold text-slate-800 num-font">{{ number_format($leaveBalance->getRemaining('annual'), 1) }}</p>
-                    </div>
+        <div class="att-leave-grid">
+            {{-- Annual Leave --}}
+            <div class="att-leave-card att-animate-in">
+                <div class="att-leave-icon att-leave-icon--green">
+                    <i class="fa-regular fa-calendar-check"></i>
                 </div>
+                <p class="att-leave-number att-leave-number--green num-font">{{ (int) $leaveBalance->getRemaining('annual') }}</p>
+                <p class="text-sm font-semibold text-slate-700 mb-0.5">{{ __('dashboard.annual_leave') }}</p>
+                <p class="text-xs text-slate-400">{{ __('attendance.out_of') }} {{ number_format($leaveBalance->annual_days ?? 21, 0) }} {{ __('attendance.day') }}</p>
             </div>
-            <div class="px-4 first:ps-0 last:pe-0">
-                <div class="flex items-center gap-3">
-                    <span class="w-9 h-9 rounded-lg bg-red-50 text-red-500 flex items-center justify-center shrink-0 text-sm"><i class="fa-solid fa-notes-medical"></i></span>
-                    <div>
-                        <p class="text-[11px] text-slate-500 font-semibold">{{ __('dashboard.sick_leave') }}</p>
-                        <p class="text-xl font-bold text-slate-800 num-font">{{ number_format($leaveBalance->getRemaining('sick'), 1) }}</p>
-                    </div>
+
+            {{-- Sick Leave --}}
+            <div class="att-leave-card att-animate-in">
+                <div class="att-leave-icon att-leave-icon--red">
+                    <i class="fa-regular fa-calendar-xmark"></i>
                 </div>
+                <p class="att-leave-number att-leave-number--red num-font">{{ (int) $leaveBalance->getRemaining('sick') }}</p>
+                <p class="text-sm font-semibold text-slate-700 mb-0.5">{{ __('dashboard.sick_leave') }}</p>
+                <p class="text-xs text-slate-400">{{ __('attendance.out_of') }} {{ number_format($leaveBalance->sick_days ?? 14, 0) }} {{ __('attendance.day') }}</p>
             </div>
-            <div class="px-4 first:ps-0 last:pe-0">
-                <div class="flex items-center gap-3">
-                    <span class="w-9 h-9 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center shrink-0 text-sm"><i class="fa-solid fa-house"></i></span>
-                    <div>
-                        <p class="text-[11px] text-slate-500 font-semibold">{{ __('dashboard.personal_leave') }}</p>
-                        <p class="text-xl font-bold text-slate-800 num-font">{{ number_format($leaveBalance->getRemaining('personal'), 1) }}</p>
-                    </div>
+
+            {{-- Travel / Tickets --}}
+            <div class="att-leave-card att-animate-in">
+                <div class="att-leave-icon att-leave-icon--blue">
+                    <i class="fa-regular fa-calendar"></i>
                 </div>
+                <p class="att-leave-number att-leave-number--blue num-font">{{ (int) $leaveBalance->getRemaining('travel') }}</p>
+                <p class="text-sm font-semibold text-slate-700 mb-0.5">{{ __('dashboard.travel_hours') }}</p>
+                <p class="text-xs text-slate-400">{{ __('attendance.out_of') }} {{ number_format($leaveBalance->travel_hours ?? 6, 1) }} {{ __('attendance.day') }}</p>
             </div>
-            <div class="px-4 first:ps-0 last:pe-0">
-                <div class="flex items-center gap-3">
-                    <span class="w-9 h-9 rounded-lg bg-purple-50 text-purple-500 flex items-center justify-center shrink-0 text-sm"><i class="fa-solid fa-plane-departure"></i></span>
-                    <div>
-                        <p class="text-[11px] text-slate-500 font-semibold">{{ __('dashboard.travel_hours') }}</p>
-                        <p class="text-xl font-bold text-slate-800 num-font">{{ number_format($leaveBalance->getRemaining('travel'), 1) }}</p>
-                    </div>
+
+            {{-- Personal Leave --}}
+            <div class="att-leave-card att-animate-in">
+                <div class="att-leave-icon att-leave-icon--purple">
+                    <i class="fa-regular fa-calendar-minus"></i>
                 </div>
+                <p class="att-leave-number att-leave-number--purple num-font">{{ (int) $leaveBalance->getRemaining('personal') }}</p>
+                <p class="text-sm font-semibold text-slate-700 mb-0.5">{{ __('dashboard.personal_leave') }}</p>
+                <p class="text-xs text-slate-400">{{ __('attendance.out_of') }} {{ number_format($leaveBalance->personal_days ?? 5, 1) }} {{ __('attendance.day') }}</p>
             </div>
         </div>
     </div>
 
-    {{-- Section 3: Monthly Stats --}}
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-        <div class="flex items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-chart-simple text-teal-600"></i>
-                <h3 class="text-sm font-bold text-slate-800">{{ __('attendance.monthly_statistics') }}</h3>
-                <span class="text-[11px] text-slate-500">{{ now()->translatedFormat('F Y') }}</span>
-            </div>
-            <a href="{{ route('dashboard.attendance.all') }}" class="text-xs font-semibold text-teal-600 hover:text-teal-700 transition">{{ __('attendance.view_full_report') }} <i class="fa-solid fa-arrow-left me-1"></i></a>
-        </div>
-        <div class="grid grid-cols-3 gap-4">
-            <div class="bg-emerald-50 rounded-xl p-4 text-center">
-                <p class="text-[11px] text-emerald-600 font-semibold mb-1">{{ __('attendance.present_days') }}</p>
-                <p class="text-2xl font-bold text-emerald-700 num-font">{{ $monthStats['present_days'] }}</p>
-            </div>
-            <div class="bg-red-50 rounded-xl p-4 text-center">
-                <p class="text-[11px] text-red-500 font-semibold mb-1">{{ __('attendance.absent_days') }}</p>
-                <p class="text-2xl font-bold text-red-600 num-font">{{ $monthStats['absent_days'] }}</p>
-            </div>
-            <div class="bg-amber-50 rounded-xl p-4 text-center">
-                <p class="text-[11px] text-amber-600 font-semibold mb-1">{{ __('attendance.late_days') }}</p>
-                <p class="text-2xl font-bold text-amber-700 num-font">{{ $monthStats['late_days'] }}</p>
-            </div>
-        </div>
-    </div>
+    {{-- Section 3 & 4: Bottom Grid (Stats + Recent Table) --}}
+    <div class="att-bottom-grid">
 
-    {{-- Section 4: Recent Attendance --}}
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-        <div class="flex items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-2">
-                <i class="fa-regular fa-calendar text-teal-600"></i>
-                <h3 class="text-sm font-bold text-slate-800">{{ __('attendance.recent_attendance') }}</h3>
+        {{-- Monthly Stats --}}
+        <div class="att-card att-animate-in">
+            <div class="att-section-header">
+                <a href="{{ route('dashboard.attendance.all') }}" class="att-section-link">
+                    <i class="fa-regular fa-file-lines me-1"></i>{{ __('attendance.view_full_report') }}
+                </a>
+                <div class="text-end">
+                    <h3 class="att-section-title">{{ __('attendance.monthly_statistics') }} {{ now()->translatedFormat('F Y') }}</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">{{ __('attendance.this_month') }}</p>
+                </div>
             </div>
-            <a href="{{ route('dashboard.attendance.all') }}" class="text-xs font-semibold text-teal-600 hover:text-teal-700 transition">{{ __('attendance.view_all') }} <i class="fa-solid fa-arrow-left me-1"></i></a>
+
+            <div class="att-stats-grid">
+                {{-- Present Days --}}
+                <div class="att-stat-box att-stat-box--green">
+                    <p class="att-stat-number num-font" style="color: var(--att-green);">{{ $monthStats['present_days'] }}</p>
+                    <p class="text-xs font-semibold text-emerald-700">{{ __('attendance.present_days') }}</p>
+                </div>
+
+                {{-- Absent Days --}}
+                <div class="att-stat-box att-stat-box--red">
+                    <p class="att-stat-number num-font" style="color: var(--att-red);">{{ $monthStats['absent_days'] }}</p>
+                    <p class="text-xs font-semibold text-red-700">{{ __('attendance.absent_days') }}</p>
+                </div>
+
+                {{-- Late Days --}}
+                <div class="att-stat-box att-stat-box--amber">
+                    <p class="att-stat-number num-font" style="color: var(--att-amber);">{{ $monthStats['late_days'] }}</p>
+                    <p class="text-xs font-semibold text-amber-700">{{ __('attendance.late_days') }}</p>
+                </div>
+            </div>
         </div>
-        <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead>
-                    <tr class="border-b border-slate-100">
-                        <th class="text-start py-2.5 px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.date') }}</th>
-                        <th class="text-start py-2.5 px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.in') }}</th>
-                        <th class="text-start py-2.5 px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.out') }}</th>
-                        <th class="text-start py-2.5 px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.hours_worked') }}</th>
-                        <th class="text-start py-2.5 px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.status') }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($recentAttendance as $record)
-                        <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition">
-                            <td class="py-2.5 px-3">
-                                <span class="text-sm font-semibold text-slate-800">{{ $record->date->format('d M') }}</span>
-                                <span class="text-xs text-slate-400 ms-1">{{ $record->date->translatedFormat('D') }}</span>
-                            </td>
-                            <td class="py-2.5 px-3 text-sm text-slate-700 num-font">{{ $record->check_in_time ? $record->check_in_time->format('h:i A') : '--:--' }}</td>
-                            <td class="py-2.5 px-3 text-sm text-slate-700 num-font">{{ $record->check_out_time ? $record->check_out_time->format('h:i A') : '--:--' }}</td>
-                            <td class="py-2.5 px-3">
-                                @if($record->total_hours)
-                                    <span class="text-sm font-semibold text-slate-800 num-font">{{ floor($record->total_hours) }}h {{ round(($record->total_hours - floor($record->total_hours)) * 60) }}m</span>
-                                @else
-                                    <span class="text-sm text-slate-400">--</span>
-                                @endif
-                            </td>
-                            <td class="py-2.5 px-3">
-                                @php
-                                    $statusColors = ['present' => 'bg-emerald-50 text-emerald-600', 'late' => 'bg-amber-50 text-amber-600', 'absent' => 'bg-red-50 text-red-600', 'partial' => 'bg-violet-50 text-violet-600', 'half_day' => 'bg-blue-50 text-blue-600', 'full_day' => 'bg-emerald-50 text-emerald-600'];
-                                    $sc = $statusColors[$record->status] ?? 'bg-slate-100 text-slate-600';
-                                @endphp
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $sc }}">
-                                    {{ __("attendance.{$record->status}") }}
-                                </span>
-                            </td>
-                        </tr>
-                    @empty
+
+        {{-- Recent Attendance Table --}}
+        <div class="att-card att-animate-in">
+            <div class="att-section-header">
+                <a href="{{ route('dashboard.attendance.all') }}" class="att-section-link">{{ __('attendance.view_all') }}</a>
+                <h3 class="att-section-title">{{ __('attendance.last_5_days') }}</h3>
+            </div>
+
+            <div class="overflow-x-auto" style="max-height: 340px; overflow-y: auto;">
+                <table class="att-table">
+                    <thead>
                         <tr>
-                            <td colspan="5" class="py-10 text-center text-slate-400">
-                                <i class="fa-solid fa-calendar-xmark text-2xl mb-2 opacity-30"></i>
-                                <p class="text-sm">{{ __('attendance.no_records') }}</p>
-                            </td>
+                            <th>{{ __('attendance.status') }}</th>
+                            <th>{{ __('attendance.out') }}</th>
+                            <th>{{ __('attendance.in') }}</th>
+                            <th>{{ __('attendance.date') }}</th>
                         </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @forelse($recentAttendance as $record)
+                            <tr>
+                                <td>
+                                    @php
+                                        $statusMap = [
+                                            'present' => ['class' => 'att-status-present', 'label' => __('attendance.present')],
+                                            'late' => ['class' => 'att-status-late', 'label' => __('attendance.late')],
+                                            'absent' => ['class' => 'att-status-absent', 'label' => __('attendance.absent')],
+                                            'partial' => ['class' => 'att-status-partial', 'label' => __('attendance.partial')],
+                                            'half_day' => ['class' => 'att-status-half_day', 'label' => __('attendance.half_day')],
+                                            'full_day' => ['class' => 'att-status-full_day', 'label' => __('attendance.full_day')],
+                                        ];
+                                        $st = $statusMap[$record->status] ?? ['class' => 'att-status-default', 'label' => $record->status];
+                                    @endphp
+                                    <span class="att-status-badge {{ $st['class'] }}">{{ $st['label'] }}</span>
+                                </td>
+                                <td class="num-font">{{ $record->check_out_time ? $record->check_out_time->format('h:i') . ' ' . ($record->check_out_time->format('A') == 'AM' ? 'ص' : 'م') : '----' }}</td>
+                                <td class="num-font">{{ $record->check_in_time ? $record->check_in_time->format('h:i') . ' ' . ($record->check_in_time->format('A') == 'AM' ? 'ص' : 'م') : '----' }}</td>
+                                <td>
+                                    <span class="font-semibold text-slate-800">{{ $record->date->format('d') }} {{ $record->date->translatedFormat('M') }}</span>
+                                    <span class="text-slate-400 ms-1">- {{ $record->date->translatedFormat('D') }}</span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="py-10 text-center text-slate-400">
+                                    <i class="fa-solid fa-calendar-xmark text-2xl mb-2 opacity-30"></i>
+                                    <p class="text-sm">{{ __('attendance.no_records') }}</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -767,7 +733,6 @@ function showToast(type, title, message) {
     const toastTitle = document.getElementById('toast-title');
     const toastMessage = document.getElementById('toast-message');
 
-    // Reset classes
     toastContent.className = 'bg-white rounded-2xl shadow-2xl p-6 max-w-md border-l-4 flex items-start gap-4';
     toastIcon.className = 'flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center';
     toastIconElement.className = 'text-2xl';
@@ -791,50 +756,18 @@ function showToast(type, title, message) {
 
     toastTitle.textContent = title;
     toastMessage.textContent = message;
-
     toast.classList.remove('hidden');
-
-    // Auto close after 5 seconds
-    setTimeout(() => {
-        closeToast();
-    }, 5000);
+    setTimeout(() => closeToast(), 5000);
 }
 
 function closeToast() {
-    const toast = document.getElementById('toast-notification');
-    toast.classList.add('hidden');
+    document.getElementById('toast-notification')?.classList.add('hidden');
 }
-
-// Update clock every second
-function updateClock() {
-    const now = new Date();
-    const timeString = now.toLocaleTimeString('{{ app()->getLocale() }}', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-    });
-    const dateString = now.toLocaleDateString('{{ app()->getLocale() }}', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    });
-
-    document.getElementById('current-time').textContent = timeString;
-    document.getElementById('current-date').textContent = dateString;
-}
-
-updateClock();
-setInterval(updateClock, 1000);
 
 // Leave Request Modal Functions
 function openLeaveRequestModal() {
     const modal = document.getElementById('leave-request-modal');
-    if (!modal) {
-        return;
-    }
-
+    if (!modal) return;
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
 }
@@ -842,153 +775,15 @@ function openLeaveRequestModal() {
 function closeLeaveRequestModal() {
     const modal = document.getElementById('leave-request-modal');
     const form = document.getElementById('leave-request-form');
-    const durationDisplay = document.getElementById('duration-display');
-    const fileName = document.getElementById('file-name');
-
-    if (!modal || !form || !durationDisplay || !fileName) {
-        return;
-    }
-
+    if (!modal || !form) return;
     modal.style.display = 'none';
     document.body.style.overflow = 'auto';
     form.reset();
-    durationDisplay.classList.add('hidden');
-    document.getElementById('leave-modal-date-grid')?.classList.remove('has-duration');
-    document.getElementById('total_days_input')?.remove();
-    fileName.classList.add('hidden');
-    clearLeaveRequestValidation();
-    resetLeaveTypeSelection();
-}
-
-function setLeaveValidationError(fieldKey, message) {
-    const errorElement = document.getElementById(`${fieldKey}_error`);
-    const targetElement = document.getElementById(fieldKey);
-
-    if (errorElement) {
-        errorElement.textContent = message;
-        errorElement.classList.add('is-visible');
-    }
-
-    if (targetElement) {
-        targetElement.classList.add('leave-field-invalid');
-    }
-}
-
-function clearLeaveValidationError(fieldKey) {
-    const errorElement = document.getElementById(`${fieldKey}_error`);
-    const targetElement = document.getElementById(fieldKey);
-
-    if (errorElement) {
-        errorElement.textContent = '';
-        errorElement.classList.remove('is-visible');
-    }
-
-    if (targetElement) {
-        targetElement.classList.remove('leave-field-invalid');
-    }
-}
-
-function clearLeaveRequestValidation() {
-    ['leave_type', 'start_date', 'end_date', 'reason'].forEach(clearLeaveValidationError);
-}
-
-function validateLeaveRequestForm() {
-    clearLeaveRequestValidation();
-
-    const leaveTypeValue = document.getElementById('leave_type')?.value?.trim();
-    const startDate = document.getElementById('start_date')?.value;
-    const endDate = document.getElementById('end_date')?.value;
-    const reason = document.getElementById('reason')?.value?.trim() ?? '';
-    let firstInvalidField = null;
-
-    const markInvalid = (fieldKey, message) => {
-        setLeaveValidationError(fieldKey, message);
-        if (!firstInvalidField) {
-            firstInvalidField = fieldKey;
-        }
-    };
-
-    if (!leaveTypeValue) {
-        markInvalid('leave_type', '{{ app()->getLocale() == "ar" ? "يرجى اختيار نوع الإجازة" : "Please select a leave type" }}');
-    }
-
-    if (!startDate) {
-        markInvalid('start_date', '{{ app()->getLocale() == "ar" ? "يرجى إدخال تاريخ البداية" : "Please enter a start date" }}');
-    }
-
-    if (!endDate) {
-        markInvalid('end_date', '{{ app()->getLocale() == "ar" ? "يرجى إدخال تاريخ النهاية" : "Please enter an end date" }}');
-    }
-
-    if (startDate && endDate && new Date(endDate) < new Date(startDate)) {
-        markInvalid('end_date', '{{ __("attendance.end_date_error") }}');
-    }
-
-    if (!reason) {
-        markInvalid('reason', '{{ app()->getLocale() == "ar" ? "يرجى كتابة سبب طلب الإجازة" : "Please enter the leave request reason" }}');
-    } else if (reason.length < 10) {
-        markInvalid('reason', '{{ __("attendance.min_10_chars") }}');
-    }
-
-    if (reason.length > 500) {
-        markInvalid('reason', '{{ app()->getLocale() == "ar" ? "الحد الأقصى 500 حرف" : "Maximum 500 characters" }}');
-    }
-
-    if (firstInvalidField) {
-        document.getElementById(firstInvalidField)?.focus?.();
-        return false;
-    }
-
-    return true;
-}
-
-function updateLeaveTypeSelection() {
-    const input = document.getElementById('leave_type');
-    const selectedBox = document.getElementById('leave-type-selected');
-    const selectedText = document.getElementById('leave-type-selected-text');
-    const selectedHint = document.getElementById('leave-type-selected-hint');
-    const selectedBalance = document.getElementById('leave-type-selected-balance');
-    const selectedOption = input?.selectedOptions?.[0];
-
-    if (!input || !selectedBox || !selectedText || !selectedHint || !selectedBalance) {
-        return;
-    }
-
-    const value = input.value ?? '';
-    const label = selectedOption?.dataset?.label ?? '';
-    const balance = selectedOption?.dataset?.balance ?? '';
-
-    if (value) {
-        selectedBox.classList.remove('is-empty');
-        selectedText.textContent = label;
-        selectedHint.textContent = '{{ app()->getLocale() == "ar" ? "الرصيد المتاح لهذا النوع" : "Available balance for this leave type" }}';
-        selectedBalance.textContent = balance;
-        selectedBalance.classList.remove('hidden');
-        clearLeaveValidationError('leave_type');
-    } else {
-        selectedBox.classList.add('is-empty');
-        selectedText.textContent = '{{ __("attendance.select_leave_type") }}';
-        selectedHint.textContent = '{{ app()->getLocale() == "ar" ? "سيظهر الرصيد المتاح بعد الاختيار" : "Available balance will appear after selection" }}';
-        selectedBalance.textContent = '';
-        selectedBalance.classList.add('hidden');
-    }
-}
-
-function resetLeaveTypeSelection() {
-    const input = document.getElementById('leave_type');
-    if (input) {
-        input.value = '';
-    }
-
-    updateLeaveTypeSelection();
 }
 
 function openAttendanceCancelModal() {
     const modal = document.getElementById('attendance-cancel-modal');
-    if (!modal) {
-        return;
-    }
-
+    if (!modal) return;
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
 }
@@ -998,31 +793,19 @@ function closeAttendanceCancelModal() {
     const confirmButton = document.getElementById('attendance-cancel-confirm-btn');
     const confirmText = document.getElementById('attendance-cancel-confirm-text');
 
-    if (modal) {
-        modal.classList.add('hidden');
-    }
-
-    if (confirmButton) {
-        confirmButton.disabled = false;
-    }
-
-    if (confirmText) {
-        confirmText.innerHTML = '<i class="fa-solid fa-check {{ app()->getLocale() == "ar" ? "ml-2" : "mr-2" }}"></i> {{ __("attendance.confirm") }}';
-    }
-
+    if (modal) modal.classList.add('hidden');
+    if (confirmButton) confirmButton.disabled = false;
+    if (confirmText) confirmText.innerHTML = '{{ __("attendance.confirm") }}';
     document.body.style.overflow = 'auto';
 }
 
 async function submitAttendanceCancelCheckout() {
     const confirmButton = document.getElementById('attendance-cancel-confirm-btn');
     const confirmText = document.getElementById('attendance-cancel-confirm-text');
-
-    if (!confirmButton || !confirmText || confirmButton.disabled) {
-        return;
-    }
+    if (!confirmButton || !confirmText || confirmButton.disabled) return;
 
     confirmButton.disabled = true;
-    confirmText.innerHTML = '<i class="fa-solid fa-spinner fa-spin {{ app()->getLocale() == "ar" ? "ml-2" : "mr-2" }}"></i> {{ __("attendance.processing") }}...';
+    confirmText.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> {{ __("attendance.processing") }}...';
 
     try {
         const response = await fetch('{{ route("dashboard.attendance.cancel.checkout") }}', {
@@ -1033,16 +816,13 @@ async function submitAttendanceCancelCheckout() {
                 'Accept': 'application/json',
             },
         });
-
         const data = await response.json();
-
         if (response.ok && data.success) {
             closeAttendanceCancelModal();
             showToast('success', '{{ __("attendance.cancel_checkout") }}', data.message);
             setTimeout(() => window.location.reload(), 700);
             return;
         }
-
         closeAttendanceCancelModal();
         showToast('error', '{{ __("attendance.error_occurred") }}', data.message || '{{ __("attendance.error_occurred") }}');
     } catch (error) {
@@ -1056,70 +836,28 @@ async function submitAttendanceCancelCheckout() {
 document.addEventListener('DOMContentLoaded', function() {
     const startDateInput = document.getElementById('start_date');
     const endDateInput = document.getElementById('end_date');
-    const reasonInput = document.getElementById('reason');
-    const attachmentInput = document.getElementById('attachment');
-    const leaveTypeSelect = document.getElementById('leave_type');
 
     if (startDateInput && endDateInput) {
         startDateInput.addEventListener('change', calculateDuration);
         endDateInput.addEventListener('change', calculateDuration);
-        startDateInput.addEventListener('change', () => clearLeaveValidationError('start_date'));
-        endDateInput.addEventListener('change', () => clearLeaveValidationError('end_date'));
-
-        // Also trigger on input to show immediately
-        startDateInput.addEventListener('input', calculateDuration);
-        endDateInput.addEventListener('input', calculateDuration);
-        startDateInput.addEventListener('input', () => clearLeaveValidationError('start_date'));
-        endDateInput.addEventListener('input', () => clearLeaveValidationError('end_date'));
-    }
-
-    if (reasonInput) {
-        reasonInput.addEventListener('input', () => clearLeaveValidationError('reason'));
-        reasonInput.addEventListener('blur', () => {
-            if (reasonInput.value.trim().length >= 10) {
-                clearLeaveValidationError('reason');
-            }
-        });
-    }
-
-    if (attachmentInput) {
-        attachmentInput.addEventListener('change', function() {
-            const fileName = document.getElementById('file-name');
-            if (this.files.length > 0) {
-                fileName.textContent = 'Attachment: ' + this.files[0].name;
-                fileName.classList.remove('hidden');
-            } else {
-                fileName.classList.add('hidden');
-            }
-        });
-    }
-
-    if (leaveTypeSelect) {
-        leaveTypeSelect.addEventListener('change', updateLeaveTypeSelection);
-        leaveTypeSelect.addEventListener('input', updateLeaveTypeSelection);
-        resetLeaveTypeSelection();
     }
 });
 
 function calculateDuration() {
-    const startDate = document.getElementById('start_date').value;
-    const endDate = document.getElementById('end_date').value;
+    const startDate = document.getElementById('start_date')?.value;
+    const endDate = document.getElementById('end_date')?.value;
     const durationDisplay = document.getElementById('duration-display');
-    const dateGrid = document.getElementById('leave-modal-date-grid');
 
     if (startDate && endDate) {
         const start = new Date(startDate);
         const end = new Date(endDate);
-
         if (end >= start) {
             const diffTime = Math.abs(end - start);
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-
-            document.getElementById('total-days').textContent = diffDays;
-            durationDisplay.classList.remove('hidden');
-            dateGrid?.classList.add('has-duration');
-
-            // Store the calculated days in a hidden input
+            if (durationDisplay) {
+                document.getElementById('total-days').textContent = diffDays;
+                durationDisplay.classList.remove('hidden');
+            }
             let hiddenInput = document.getElementById('total_days_input');
             if (!hiddenInput) {
                 hiddenInput = document.createElement('input');
@@ -1129,34 +867,18 @@ function calculateDuration() {
                 document.getElementById('leave-request-form').appendChild(hiddenInput);
             }
             hiddenInput.value = diffDays;
-        } else {
-            durationDisplay.classList.add('hidden');
-            dateGrid?.classList.remove('has-duration');
-            const hiddenInput = document.getElementById('total_days_input');
-            if (hiddenInput) {
-                hiddenInput.remove();
-            }
         }
-    } else {
-        durationDisplay.classList.add('hidden');
-        dateGrid?.classList.remove('has-duration');
-        document.getElementById('total_days_input')?.remove();
     }
 }
 
 // Submit Leave Request
-document.getElementById('leave-request-form').addEventListener('submit', async function(e) {
+document.getElementById('leave-request-form')?.addEventListener('submit', async function(e) {
     e.preventDefault();
-
-    if (!validateLeaveRequestForm()) {
-        showToast('error', '{{ __("attendance.error_occurred") }}', '{{ app()->getLocale() == "ar" ? "يرجى مراجعة الحقول المطلوبة" : "Please review the required fields" }}');
-        return;
-    }
 
     const submitButton = this.querySelector('button[type="submit"]');
     const originalText = submitButton.innerHTML;
     submitButton.disabled = true;
-    submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin {{ app()->getLocale() == "ar" ? "ml-2" : "mr-2" }}"></i> {{ __("attendance.processing") }}...';
+    submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> {{ __("attendance.processing") }}...';
 
     const formData = new FormData(this);
 
@@ -1169,30 +891,20 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
             },
             body: formData
         });
-
         const data = await response.json();
-
         if (response.ok && data.success) {
-            // Success
             closeLeaveRequestModal();
             showToast('success', '{{ __("attendance.submit_request") }}', data.message);
             setTimeout(() => window.location.reload(), 2000);
         } else {
-            // Error
             let errorMessage = data.message || '{{ __("attendance.error_occurred") }}';
-
-            // Handle validation errors
             if (data.errors) {
-                const errors = Object.values(data.errors).flat();
-                errorMessage = errors.join('\n');
+                errorMessage = Object.values(data.errors).flat().join('\n');
             }
-
-            console.error('Leave request error:', data);
             showToast('error', '{{ __("attendance.error_occurred") }}', errorMessage);
             submitButton.disabled = false;
             submitButton.innerHTML = originalText;
         }
-
     } catch (error) {
         console.error('Error submitting leave request:', error);
         showToast('error', '{{ __("attendance.error_occurred") }}', '{{ __("attendance.error_occurred") }}');
@@ -1202,10 +914,8 @@ document.getElementById('leave-request-form').addEventListener('submit', async f
 });
 
 // Close modal on outside click
-document.getElementById('leave-request-modal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeLeaveRequestModal();
-    }
+document.getElementById('leave-request-modal')?.addEventListener('click', function(e) {
+    if (e.target === this) closeLeaveRequestModal();
 });
 
 // Close modal on ESC key
@@ -1216,273 +926,42 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-(function() {
-    if (window.__attendanceManagerScriptsInitialized) {
-        return;
-    }
+// Attendance API endpoints
+const attendanceEndpoints = {
+    checkIn: '{{ route("dashboard.attendance.checkin") }}',
+    checkOut: '{{ route("dashboard.attendance.checkout") }}',
+};
 
-    window.__attendanceManagerScriptsInitialized = true;
+window.handleAttendanceAction = function(button, action) {
+    const endpoint = attendanceEndpoints[action];
+    if (!endpoint) return;
 
-    let liveHoursInterval = null;
-    let loggedTimeSyncInterval = null;
-    let userLocation = null;
-    let gpsRetryCount = 0;
-    const GPS_MAX_RETRIES = 2;
-    const ATTENDANCE_DEBUG = window.ATTENDANCE_DEBUG === true;
+    button.disabled = true;
+    button.classList.add('opacity-60', 'pointer-events-none');
 
-    window.attendanceDebug = function(...args) {
-        if (ATTENDANCE_DEBUG) {
-            console.debug(...args);
-        }
-    };
-
-    function findClosestLivewireRoot(element) {
-        let current = element instanceof Element ? element : null;
-
-        while (current) {
-            if (current.__livewire || (current.hasAttribute && current.hasAttribute('wire:id'))) {
-                return current;
-            }
-
-            current = current.parentElement;
-        }
-
-        return null;
-    }
-
-    function getAttendanceRoot(element = null) {
-        if (element) {
-            const directRoot = findClosestLivewireRoot(element);
-
-            if (directRoot) {
-                return directRoot;
-            }
-        }
-
-        const explicitRoot = document.querySelector('#attendance-manager-root[wire\\:id]');
-
-        if (explicitRoot) {
-            return explicitRoot;
-        }
-
-        const markedRoot = document.getElementById('attendance-manager-root')
-            || document.querySelector('[data-attendance-livewire-root]');
-
-        if (markedRoot) {
-            return markedRoot;
-        }
-
-        const selectors = [
-            '[data-check-in-time]',
-            '#live-hours',
-            '#logged-time-display',
-            '#cancel-modal-overlay',
-            'button[onclick*="handleAttendanceAction"]'
-        ];
-
-        for (const selector of selectors) {
-            const candidate = document.querySelector(selector);
-            const root = findClosestLivewireRoot(candidate);
-
-            if (root) {
-                return root;
-            }
-        }
-
-        return null;
-    }
-
-    const attendanceEndpoints = {
-        checkIn: '{{ route("dashboard.attendance.checkin") }}',
-        checkOut: '{{ route("dashboard.attendance.checkout") }}',
-    };
-
-    function initializeLiveCounter() {
-        if (liveHoursInterval) {
-            clearInterval(liveHoursInterval);
-            liveHoursInterval = null;
-        }
-
-        if (loggedTimeSyncInterval) {
-            clearInterval(loggedTimeSyncInterval);
-            loggedTimeSyncInterval = null;
-        }
-
-        const root = getAttendanceRoot();
-        const checkInTimeElement = root?.querySelector('[data-check-in-time]');
-
-        if (!checkInTimeElement) {
-            return;
-        }
-
-        const checkInTime = checkInTimeElement.dataset.checkInTime;
-
-        if (!checkInTime) {
-            return;
-        }
-
-        const loggedTimeElement = root.querySelector('[data-logged-time]');
-        const initialLoggedTime = loggedTimeElement ? parseInt(loggedTimeElement.dataset.loggedTime, 10) : 0;
-
-        function updateLiveHours() {
-            const liveRoot = getAttendanceRoot();
-
-            if (!liveRoot) {
-                return;
-            }
-
-            const checkIn = new Date(checkInTime);
-            const now = new Date();
-            const diffInMs = now.getTime() - checkIn.getTime();
-            const totalSeconds = Math.floor(diffInMs / 1000);
-
-            const hoursDisplay = liveRoot.querySelector('#hours-display');
-            const minutesDisplay = liveRoot.querySelector('#minutes-display');
-            const secondsDisplay = liveRoot.querySelector('#seconds-display');
-
-            if (hoursDisplay) hoursDisplay.textContent = Math.floor(totalSeconds / 3600);
-            if (minutesDisplay) minutesDisplay.textContent = Math.floor((totalSeconds % 3600) / 60);
-            if (secondsDisplay) secondsDisplay.textContent = totalSeconds % 60;
-        }
-
-        function updateLoggedTimeDisplay() {
-            const liveRoot = getAttendanceRoot();
-            const loggedTimeDisplay = liveRoot?.querySelector('#logged-time-display');
-
-            if (!loggedTimeDisplay || Number.isNaN(initialLoggedTime)) {
-                return;
-            }
-
-            const loggedHours = Math.floor(initialLoggedTime / 3600);
-            const loggedMinutes = Math.floor((initialLoggedTime % 3600) / 60);
-            loggedTimeDisplay.textContent = loggedHours + 'h ' + loggedMinutes + 'm';
-        }
-
-        updateLiveHours();
-        updateLoggedTimeDisplay();
-
-        liveHoursInterval = setInterval(updateLiveHours, 1000);
-
-        loggedTimeSyncInterval = setInterval(function() {
-            fetch(window.location.href, {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            }).then(response => response.text()).then(html => {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-                const newLoggedTimeElement = doc.getElementById('logged-time-display');
-                const liveRoot = getAttendanceRoot();
-                const loggedTimeDisplay = liveRoot?.querySelector('#logged-time-display');
-
-                if (newLoggedTimeElement && loggedTimeDisplay) {
-                    loggedTimeDisplay.textContent = newLoggedTimeElement.textContent;
-                }
-            }).catch(() => {
-                window.attendanceDebug('Could not update logged time');
-            });
-        }, 30000);
-    }
-
-    function requestLocation(highAccuracy = false) {
-        if (!navigator.geolocation) {
-            window.attendanceDebug('Geolocation API not supported');
-            return Promise.resolve(null);
-        }
-
-        return new Promise((resolve) => {
-            navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    userLocation = {
-                        latitude: position.coords.latitude,
-                        longitude: position.coords.longitude,
-                        accuracy: position.coords.accuracy
-                    };
-                    gpsRetryCount = 0;
-                    window.attendanceDebug('GPS location obtained (accuracy: ' + Math.round(position.coords.accuracy) + 'm):', userLocation);
-                    resolve(userLocation);
-                },
-                function(error) {
-                    window.attendanceDebug('GPS attempt failed:', error.message, '(code: ' + error.code + ')');
-
-                    if (gpsRetryCount < GPS_MAX_RETRIES) {
-                        gpsRetryCount++;
-                        requestLocation(!highAccuracy).then(resolve);
-                        return;
-                    }
-
-                    resolve(null);
-                },
-                {
-                    enableHighAccuracy: highAccuracy,
-                    timeout: highAccuracy ? 30000 : 15000,
-                    maximumAge: highAccuracy ? 0 : 60000
-                }
-            );
-        });
-    }
-
-    async function submitAttendanceAction(button, action, options = {}) {
-        const needsLocation = options.needsLocation === true;
-        const endpoint = attendanceEndpoints[action];
-
-        if (!endpoint || !button) {
-            console.error('Attendance endpoint not found for action:', action);
-            return;
-        }
-
-        if (needsLocation && !userLocation) {
-            await requestLocation(true);
-        }
-
-        button.disabled = true;
-        button.classList.add('opacity-60', 'pointer-events-none');
-
-        try {
-            const payload = new FormData();
-
-            if (userLocation?.latitude && userLocation?.longitude) {
-                payload.append('latitude', userLocation.latitude);
-                payload.append('longitude', userLocation.longitude);
-            }
-
-            const response = await fetch(endpoint, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json',
-                },
-                body: payload,
-            });
-
-            const data = await response.json().catch(() => ({}));
-
-            if (!response.ok || !data.success) {
-                throw new Error(data.message || '{{ __("attendance.error_occurred") }}');
-            }
-
-            showToast(
-                'success',
-                action === 'checkIn' ? '{{ __("attendance.check_in") }}' : '{{ __("attendance.check_out") }}',
-                data.message || '{{ __("messages.success") }}'
-            );
-
-            setTimeout(() => window.location.reload(), 500);
-        } catch (error) {
-            console.error('Attendance action failed:', action, error);
-            showToast('error', '{{ __("attendance.error_occurred") }}', error.message || '{{ __("attendance.error_occurred") }}');
+    fetch(endpoint, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json',
+        },
+    })
+    .then(r => r.json().catch(() => ({})))
+    .then(data => {
+        if (data.success) {
+            window.location.reload();
+        } else {
+            showToast('error', 'خطأ', data.message || 'حدث خطأ');
             button.disabled = false;
             button.classList.remove('opacity-60', 'pointer-events-none');
         }
-    }
-
-    window.handleAttendanceAction = function(button, action) {
-        return submitAttendanceAction(button, action, { needsLocation: true });
-    };
-
-    requestLocation(false);
-    initializeLiveCounter();
-})();
+    })
+    .catch(() => {
+        showToast('error', 'خطأ', 'حدث خطأ في الاتصال');
+        button.disabled = false;
+        button.classList.remove('opacity-60', 'pointer-events-none');
+    });
+};
 </script>
 @endpush

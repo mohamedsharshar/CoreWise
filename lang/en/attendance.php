@@ -157,4 +157,11 @@ return [
     'end' => 'End',
     'in' => 'In',
     'out' => 'Out',
+
+    // New keys for redesigned page
+    'request_early_departure' => 'Request Early Departure',
+    'last_5_days' => 'Last 5 Days',
+    'this_month' => 'This Month',
+    'out_of' => 'out of',
+    'day' => 'days',
 ];

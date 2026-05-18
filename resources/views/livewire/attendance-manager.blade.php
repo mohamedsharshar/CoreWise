@@ -1,204 +1,294 @@
-﻿<div>
+﻿<script>
+// Alpine components for attendance
+function clockWidget(startTime, endTime) {
+    return {
+        hours: '--',
+        minutes: '--',
+        ampm: '',
+        progress: 0,
+        remainingText: '',
+        init() {
+            this.updateClock();
+            setInterval(() => this.updateClock(), 1000);
+        },
+        updateClock() {
+            const now = new Date();
+            const h = now.getHours();
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const ampm = h >= 12 ? 'م' : 'ص';
+            const h12 = String(h % 12 || 12).padStart(2, '0');
+            this.hours = h12;
+            this.minutes = m;
+            this.ampm = ampm;
+            const [startH, startM] = (startTime || '09:00').split(':').map(Number);
+            const [endH, endM] = (endTime || '17:00').split(':').map(Number);
+            const startMin = startH * 60 + startM;
+            const endMin = endH * 60 + endM;
+            const nowMin = h * 60 + now.getMinutes();
+            this.progress = Math.min(100, Math.max(0, ((nowMin - startMin) / (endMin - startMin)) * 100));
+            const remaining = Math.max(0, endMin - nowMin);
+            const rh = Math.floor(remaining / 60);
+            const rm = remaining % 60;
+            const spent = Math.max(0, nowMin - startMin);
+            const sh = Math.floor(spent / 60);
+            const sm = spent % 60;
+            this.remainingText = `مضت ${sh} ساعات — تبقى ${rh} ساعات`;
+        }
+    };
+}
+
+function liveCounter(startSeconds) {
+    return {
+        display: '0h 0m',
+        init() {
+            if (!startSeconds || startSeconds <= 0) { this.display = '0h 0m'; return; }
+            const update = () => {
+                const now = new Date();
+                const checkIn = new Date(now.getTime() - startSeconds * 1000);
+                const elapsed = Math.floor((now - checkIn) / 1000);
+                const h = Math.floor(elapsed / 3600);
+                const m = Math.floor((elapsed % 3600) / 60);
+                this.display = `${h}h ${m}m`;
+            };
+            update();
+            setInterval(update, 1000);
+        }
+    };
+}
+</script>
+
+<script>
+    (function() {
+        function initLiveTimers() {
+            document.querySelectorAll('.live-timer').forEach(function(el) {
+                if (el._timerInterval) return;
+                var startSeconds = parseInt(el.dataset.seconds, 10);
+                if (isNaN(startSeconds) || startSeconds <= 0) return;
+                function update() {
+                    var now = new Date();
+                    var checkIn = new Date(now.getTime() - startSeconds * 1000);
+                    var elapsed = Math.floor((now - checkIn) / 1000);
+                    var h = Math.floor(elapsed / 3600);
+                    var m = Math.floor((elapsed % 3600) / 60);
+                    el.textContent = h + 'h ' + m + 'm';
+                }
+                update();
+                el._timerInterval = setInterval(update, 1000);
+            });
+        }
+        initLiveTimers();
+        setInterval(initLiveTimers, 3000);
+    })();
+</script>
+
+<div wire:poll.30s="loadAttendance">
     @if (session()->has('success'))
-        <div class="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-xl flex items-center gap-3">
+        <div class="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3.5 rounded-xl flex items-center gap-3 animate-fade-in-up">
             <i class="fa-solid fa-check-circle text-xl"></i>
             <span class="font-semibold text-sm">{{ session('success') }}</span>
         </div>
     @endif
 
     @if (session()->has('error'))
-        <div class="mb-4 bg-red-50 border border-red-200 text-red-800 px-5 py-3.5 rounded-xl flex items-center gap-3">
+        <div class="mb-4 bg-red-50 border border-red-200 text-red-800 px-5 py-3.5 rounded-xl flex items-center gap-3 animate-fade-in-up">
             <i class="fa-solid fa-exclamation-circle text-xl"></i>
             <span class="font-semibold text-sm">{{ session('error') }}</span>
         </div>
     @endif
 
-    {{-- Hero Card --}}
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="xl:grid xl:grid-cols-[1.4fr_1fr_1fr] divide-y xl:divide-y-0 xl:divide-x rtl:divide-x-reverse divide-slate-100">
+    {{-- Hero Card - 3 Column Grid --}}
+    <div class="att-hero-grid">
 
-            {{-- Column 1: Greeting + Action --}}
-            <div class="p-5 md:p-6 flex flex-col justify-between gap-4">
-                <div>
-                    <h2 class="text-xl font-bold text-slate-800">
-                        {{ __('attendance.greeting') }}, {{ auth()->user()->name }} <span class="inline-block">👋</span>
-                    </h2>
-                    <p class="text-sm text-slate-500 mt-0.5">{{ now()->translatedFormat('l, d F Y') }}</p>
+        {{-- Column 1 (Right in RTL): Greeting + Action --}}
+        <div class="att-card att-card--hero flex flex-col gap-4">
+            <div>
+                <h2 class="text-xl font-bold text-slate-800 mb-1">
+                    {{ __('attendance.greeting') }}، {{ auth()->user()->name }}
+                </h2>
+                <p class="text-sm text-slate-500">{{ __('attendance.work_schedule') }}</p>
+            </div>
+
+            {{-- Work Schedule Badge --}}
+            <div class="flex items-center gap-2 justify-end">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-teal-200 bg-teal-50 text-sm font-bold text-teal-700">
+                    <i class="fa-regular fa-clock text-teal-500"></i>
+                    {{ $workStartTime }} — {{ $workEndTime }}
+                </span>
+            </div>
+
+            {{-- Status Indicator --}}
+            @if($todayAttendance && $todayAttendance->check_in_time && !$todayAttendance->check_out_time)
+                <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
+                    <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                    <span class="text-sm font-semibold text-emerald-700">✓ {{ __('attendance.checked_in_at') }} {{ $todayAttendance->check_in_time->format('h:i A') }}</span>
                 </div>
-
-                <div>
-                    <div class="flex items-center gap-2 text-sm text-slate-600 mb-1">
-                        <i class="fa-regular fa-clock text-slate-400"></i>
-                        <span>{{ __('attendance.work_schedule') }}: <strong class="text-slate-800">{{ $workStartTime }} — {{ $workEndTime }}</strong></span>
-                    </div>
-                    @if($todayAttendance)
-                        @php
-                            $statusKey = $todayAttendance->status;
-                            $statusLabel = __("attendance.{$statusKey}");
-                        @endphp
-                        <p class="text-sm {{ $todayAttendance->is_late ? 'text-amber-600' : ($todayAttendance->status === 'present' || $todayAttendance->status === 'full_day' ? 'text-emerald-600' : 'text-slate-500') }}">
-                            <i class="fa-solid fa-circle text-[6px] align-middle me-1"></i>
-                            {{ $statusLabel }}
-                            @if($todayAttendance->is_late && $todayAttendance->late_minutes > 0)
-                                ({{ \App\Models\Attendance::formatMinutesAsShortDuration($todayAttendance->late_minutes) }})
-                            @endif
-                        </p>
-                    @else
-                        <p class="text-sm text-slate-500">
-                            <i class="fa-solid fa-circle text-[6px] text-slate-300 align-middle me-1"></i>
-                            {{ __('attendance.not_checked_in_yet') }}
-                        </p>
-                    @endif
+            @elseif($todayAttendance && $todayAttendance->check_out_time)
+                <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
+                    <i class="fa-solid fa-check-double text-emerald-500"></i>
+                    <span class="text-sm font-semibold text-emerald-700">{{ __('attendance.day_completed') }}</span>
                 </div>
+            @else
+                <div class="flex items-center gap-2 bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3">
+                    <i class="fa-solid fa-circle-exclamation text-yellow-500"></i>
+                    <span class="text-sm font-semibold text-yellow-700">{{ __('attendance.not_checked_in_yet') }}</span>
+                </div>
+            @endif
 
-                @if($todayAttendance && $todayAttendance->check_in_time && !$todayAttendance->check_out_time)
-                    {{-- Checked in → Show check-out button --}}
-                    <div>
-                        <div class="flex items-center gap-2 text-xs text-emerald-600 bg-emerald-50 rounded-lg px-3 py-2 mb-3">
-                            <i class="fa-solid fa-check-circle"></i>
-                            <span>✓ {{ __('attendance.checked_in_at') }} {{ $todayAttendance->check_in_time->format('h:i A') }}</span>
-                        </div>
-                        <button type="button" onclick="window.handleAttendanceAction(this, 'checkOut')" wire:loading.attr="disabled"
-                            class="w-full py-3.5 bg-red-500 hover:bg-red-600 text-white text-sm font-bold rounded-xl transition shadow-sm hover:shadow-md disabled:opacity-50">
-                            <span wire:loading.remove wire:target="checkOut">
-                                <i class="fa-solid fa-right-from-bracket me-1.5"></i>
-                                {{ __('attendance.check_out') }}
-                            </span>
-                            <span wire:loading wire:target="checkOut">
-                                <i class="fa-solid fa-spinner fa-spin me-1.5"></i>
-                                {{ __('attendance.processing') }}...
-                            </span>
-                        </button>
-                        <button type="button" onclick="window.openAttendanceCancelModal()" class="w-full mt-2 py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-50 hover:bg-slate-100 rounded-xl transition">
-                            <i class="fa-solid fa-rotate-left me-1"></i>
-                            {{ __('attendance.cancel_checkout') }}
-                        </button>
-                    </div>
-                @elseif($todayAttendance && $todayAttendance->check_out_time)
-                    {{-- Already checked out --}}
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3.5">
+            {{-- Action Buttons --}}
+            @if($todayAttendance && $todayAttendance->check_in_time && !$todayAttendance->check_out_time)
+                <button type="button" onclick="window.handleAttendanceAction(this, 'checkOut')"
+                    class="w-full py-3.5 bg-red-500 hover:bg-red-600 text-white text-sm font-bold rounded-xl transition-all shadow-sm hover:shadow-md disabled:opacity-50">
+                    <i class="fa-solid fa-right-from-bracket me-1.5"></i>
+                    {{ __('attendance.check_out') }}
+                </button>
+            @elseif($todayAttendance && $todayAttendance->check_out_time)
+                <div class="space-y-2">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-white text-emerald-600 flex items-center justify-center shadow-sm">
-                                <i class="fa-solid fa-check-double"></i>
+                            <div class="w-9 h-9 rounded-lg bg-white text-emerald-600 flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-check-double text-sm"></i>
                             </div>
                             <div>
                                 <p class="text-sm font-semibold text-emerald-800">{{ __('attendance.day_completed') }}</p>
-                                <p class="text-xs text-emerald-600">
-                                    {{ __('attendance.check_out') }}: {{ $todayAttendance->check_out_time->format('h:i A') }}
-                                </p>
+                                <p class="text-xs text-emerald-600">{{ __('attendance.check_out') }}: {{ $todayAttendance->check_out_time->format('h:i A') }}</p>
                             </div>
                         </div>
                     </div>
-                @else
-                    {{-- Not checked in → Show check-in button --}}
-                    <button type="button" onclick="window.handleAttendanceAction(this, 'checkIn')" wire:loading.attr="disabled"
-                        class="w-full py-4 bg-teal-600 hover:bg-teal-700 text-white text-base font-bold rounded-xl transition shadow-md hover:shadow-lg disabled:opacity-50">
-                        <span wire:loading.remove wire:target="checkIn">
-                            <i class="fa-solid fa-right-to-bracket me-1.5"></i>
-                            {{ __('attendance.check_in') }}
-                        </span>
-                        <span wire:loading wire:target="checkIn">
-                            <i class="fa-solid fa-spinner fa-spin me-1.5"></i>
-                            {{ __('attendance.processing') }}...
-                        </span>
+                    <button type="button" onclick="window.openAttendanceCancelModal()"
+                        class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-50 hover:bg-slate-100 rounded-xl transition">
+                        <i class="fa-solid fa-rotate-left me-1"></i>
+                        {{ __('attendance.cancel_checkout') }}
                     </button>
-                @endif
+                </div>
+            @else
+                <button type="button" onclick="window.handleAttendanceAction(this, 'checkIn')"
+                    class="att-btn-checkin w-full py-3.5 text-white text-sm font-bold rounded-xl transition-all shadow-md hover:shadow-lg disabled:opacity-50">
+                    <i class="fa-solid fa-right-to-bracket me-1.5"></i>
+                    {{ __('attendance.check_in') }}
+                </button>
+            @endif
 
-                @if($todayAttendance && $todayAttendance->check_in_time)
-                    <div class="flex flex-wrap gap-1.5 mt-1">
-                        @if($todayAttendance->is_late)
-                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold">
-                                <i class="fa-solid fa-clock"></i> {{ __('attendance.late') }} {{ \App\Models\Attendance::formatMinutesAsShortDuration($todayAttendance->late_minutes) }}
-                            </span>
-                        @endif
-                        @if($todayAttendance->is_early_leave)
-                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-yellow-50 text-yellow-700 text-[11px] font-semibold">
-                                <i class="fa-solid fa-door-open"></i> {{ __('attendance.early') }} {{ \App\Models\Attendance::formatMinutesAsShortDuration($todayAttendance->early_leave_minutes) }}
-                            </span>
-                        @endif
-                        @if($todayAttendance->has_overtime)
-                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-semibold">
-                                <i class="fa-solid fa-clock-rotate-left"></i> {{ number_format($todayAttendance->overtime_hours, 1) }}h {{ __('attendance.overtime') }}
-                            </span>
-                        @endif
-                    </div>
-                @endif
+            {{-- Early Departure Request --}}
+            <button type="button" onclick="openLeaveRequestModal()"
+                class="w-full py-3 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all">
+                {{ __('attendance.request_early_departure') }}
+            </button>
+
+            {{-- Status Tags --}}
+            @if($todayAttendance && $todayAttendance->check_in_time)
+                <div class="flex flex-wrap gap-1.5">
+                    @if($todayAttendance->is_late)
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold">
+                            <i class="fa-solid fa-clock"></i> {{ __('attendance.late') }} {{ \App\Models\Attendance::formatMinutesAsShortDuration($todayAttendance->late_minutes) }}
+                        </span>
+                    @endif
+                    @if($todayAttendance->is_early_leave)
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-yellow-50 text-yellow-700 text-[11px] font-semibold">
+                            <i class="fa-solid fa-door-open"></i> {{ __('attendance.early') }} {{ \App\Models\Attendance::formatMinutesAsShortDuration($todayAttendance->early_leave_minutes) }}
+                        </span>
+                    @endif
+                    @if($todayAttendance->has_overtime)
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-semibold">
+                            <i class="fa-solid fa-clock-rotate-left"></i> {{ number_format($todayAttendance->overtime_hours, 1) }}h {{ __('attendance.overtime') }}
+                        </span>
+                    @endif
+                </div>
+            @endif
+        </div>
+
+        {{-- Column 2 (Center): Live Clock --}}
+        <div class="att-card att-card--clock flex flex-col items-center justify-center text-center gap-4" x-data="clockWidget('{{ $workStartTime }}', '{{ $workEndTime }}')">
+            <p class="text-sm font-semibold text-slate-500">{{ __('attendance.current_time') }}</p>
+
+            {{-- Large Clock Display --}}
+            <div class="att-clock-display">
+                <span class="att-clock-ampm" x-text="ampm">م</span>
+                <span class="att-clock-time num-font" x-text="hours + ':' + minutes">--:--</span>
             </div>
 
-            {{-- Column 2: Clock --}}
-            <div class="p-5 md:p-6 flex flex-col items-center justify-center text-center gap-3">
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.current_time') }}</p>
-                <div class="clock-display text-teal-600 num-font" id="current-time">--:--:--</div>
-                <div class="flex items-center gap-3 w-full justify-center">
-                    <div class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center min-w-[90px]">
-                        <p class="text-[10px] text-slate-500 font-semibold">{{ __('attendance.start') }}</p>
-                        <p class="text-base font-bold text-slate-800 num-font">{{ $workStartTime }}</p>
-                    </div>
-                    <div class="text-slate-300 text-lg">→</div>
-                    <div class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center min-w-[90px]">
-                        <p class="text-[10px] text-slate-500 font-semibold">{{ __('attendance.end') }}</p>
-                        <p class="text-base font-bold text-slate-800 num-font">{{ $workEndTime }}</p>
-                    </div>
+            {{-- Progress Bar --}}
+            <div class="w-full max-w-[280px]">
+                <div class="flex justify-between text-xs text-slate-400 mb-1.5 num-font">
+                    <span>{{ $workEndTime }}</span>
+                    <span>{{ $workStartTime }}</span>
+                </div>
+                <div class="att-progress-track">
+                    <div class="att-progress-fill" :style="'width: ' + progress + '%'"></div>
+                </div>
+                <p class="text-xs text-teal-600 mt-2 font-semibold" x-text="remainingText"></p>
+            </div>
+
+            {{-- Start/End Time Boxes --}}
+            <div class="flex items-center gap-4 w-full justify-center">
+                <div class="att-time-box">
+                    <p class="text-lg font-bold text-slate-800 num-font">{{ $workEndTime }}</p>
+                    <p class="text-[10px] text-slate-500 font-semibold">{{ __('attendance.end_time') }}</p>
+                </div>
+                <div class="att-time-box">
+                    <p class="text-lg font-bold text-slate-800 num-font">{{ $workStartTime }}</p>
+                    <p class="text-[10px] text-slate-500 font-semibold">{{ __('attendance.start_time') }}</p>
                 </div>
             </div>
+        </div>
 
-            {{-- Column 3: Today's Summary --}}
-            <div class="p-5 md:p-6">
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">{{ __('attendance.today_summary') }}</p>
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-slate-600"><i class="fa-regular fa-clock text-slate-400 w-4 me-1.5"></i>{{ __('attendance.check_in_time') }}</span>
-                        <span class="text-sm font-bold text-slate-800 num-font">
-                            {{ $todayAttendance && $todayAttendance->check_in_time ? $todayAttendance->check_in_time->format('h:i A') : '--:--' }}
+        {{-- Column 3 (Left in RTL): Today's Summary --}}
+        <div class="att-card att-card--summary">
+            <p class="text-sm font-bold text-slate-700 mb-5">{{ __('attendance.today_summary') }}</p>
+            <div class="space-y-4">
+                {{-- Check-in Time --}}
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-800 num-font">
+                        {{ $todayAttendance && $todayAttendance->check_in_time ? $todayAttendance->check_in_time->format('h:i A') : '--:--' }}
+                    </span>
+                    <div class="flex items-center gap-2 text-sm text-slate-600">
+                        <span>{{ __('attendance.check_in_time') }}</span>
+                        <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                    </div>
+                </div>
+
+                {{-- Check-out Time --}}
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-800 num-font">
+                        {{ $todayAttendance && $todayAttendance->check_out_time ? $todayAttendance->check_out_time->format('h:i A') : '--:--' }}
+                    </span>
+                    <div class="flex items-center gap-2 text-sm text-slate-600">
+                        <span>{{ __('attendance.check_out_time') }}</span>
+                        <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+                    </div>
+                </div>
+
+                {{-- Hours Worked --}}
+                <div class="flex items-center justify-between">
+                    @if($todayAttendance && $todayAttendance->check_in_time && !$todayAttendance->check_out_time)
+                        @php $elapsed = now()->diffInSeconds($todayAttendance->check_in_time); @endphp
+                        <span class="text-sm font-bold text-teal-600 num-font live-timer" data-seconds="{{ $elapsed }}">{{ floor($elapsed / 3600) }}h {{ floor(($elapsed % 3600) / 60) }}m</span>
+                    @elseif($todayLoggedTime > 0)
+                        @php $h = floor($todayLoggedTime / 3600); $m = floor(($todayLoggedTime % 3600) / 60); @endphp
+                        <span class="text-sm font-bold text-slate-800 num-font">{{ $h }}h {{ $m }}m</span>
+                    @else
+                        <span class="text-sm font-bold text-slate-400">0h 0m</span>
+                    @endif
+                    <div class="flex items-center gap-2 text-sm text-slate-600">
+                        <span>{{ __('attendance.hours_worked_today') }}</span>
+                        <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+                    </div>
+                </div>
+
+                {{-- Status --}}
+                <div class="flex items-center justify-between">
+                    @if($todayAttendance)
+                        <span class="att-status-badge att-status-{{ $todayAttendance->status }}">
+                            {{ __("attendance.{$todayAttendance->status}") }}
                         </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-slate-600"><i class="fa-regular fa-clock text-slate-400 w-4 me-1.5"></i>{{ __('attendance.check_out_time') }}</span>
-                        <span class="text-sm font-bold text-slate-800 num-font">
-                            {{ $todayAttendance && $todayAttendance->check_out_time ? $todayAttendance->check_out_time->format('h:i A') : '--:--' }}
-                        </span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-slate-600"><i class="fa-regular fa-hourglass text-slate-400 w-4 me-1.5"></i>{{ __('attendance.hours_worked_today') }}</span>
-                        @if($todayAttendance && $todayAttendance->check_out_time)
-                            @php $h = floor($todayAttendance->total_hours); $m = round(($todayAttendance->total_hours - $h) * 60); @endphp
-                            <span class="text-sm font-bold text-slate-800 num-font">{{ $h }}h {{ $m }}m</span>
-                        @else
-                            <span class="text-sm font-bold text-teal-600 num-font" id="live-hours-side" dir="ltr">
-                                <span id="hours-display">0</span>h <span id="minutes-display">0</span>m
-                            </span>
-                        @endif
-                    </div>
-                    <hr class="border-slate-100">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-slate-600"><i class="fa-regular fa-face-smile text-slate-400 w-4 me-1.5"></i>{{ __('attendance.status') }}</span>
-                        @if($todayAttendance)
-                            <span class="status-badge px-2.5 py-0.5 text-xs font-bold rounded-full status-{{ $todayAttendance->status }}">
-                                {{ __("attendance.{$todayAttendance->status}") }}
-                            </span>
-                        @else
-                            <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full">{{ __('attendance.not_yet') }}</span>
-                        @endif
+                    @else
+                        <span class="att-status-badge att-status-default">{{ __('attendance.not_yet') }}</span>
+                    @endif
+                    <div class="flex items-center gap-2 text-sm text-slate-600">
+                        <span>{{ __('attendance.status') }}</span>
+                        <span class="w-2 h-2 rounded-full bg-slate-300"></span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <script>
-    document.addEventListener('livewire:init', function() {
-        const timeEl = document.getElementById('current-time');
-        function updateClock() {
-            const now = new Date();
-            let h = now.getHours();
-            const m = String(now.getMinutes()).padStart(2, '0');
-            const s = String(now.getSeconds()).padStart(2, '0');
-            const ampm = h >= 12 ? 'م' : 'ص';
-            h = h % 12 || 12;
-            if (timeEl) timeEl.textContent = `${String(h).padStart(2, '0')}:${m}:${s} ${ampm}`;
-        }
-        updateClock();
-        setInterval(updateClock, 1000);
-    });
-    </script>
 </div>

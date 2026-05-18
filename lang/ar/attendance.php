@@ -155,4 +155,13 @@ return [
     'end' => 'النهاية',
     'in' => 'حضور',
     'out' => 'انصراف',
+
+    // New keys for redesigned page
+    'request_early_departure' => 'اطلب مغادرة مبكرة',
+    'last_5_days' => 'آخر 5 أيام',
+    'this_month' => 'هذا الشهر',
+    'out_of' => 'من أصل',
+    'day' => 'يوم',
+    'check_in_time' => 'وقت الحضور',
+    'check_out_time' => 'وقت الانصراف',
 ];
