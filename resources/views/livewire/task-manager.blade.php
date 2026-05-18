@@ -179,7 +179,7 @@
                     </button>
 
                     {{-- Tasks --}}
-                    <div x-show="open" x-collapse.duration.200ms>
+                    <div x-show="open" x-collapse.duration.200ms class="sortable-list">
                         @foreach($group['tasks'] as $task)
                         @php
                             $priorityColor = match($task->priority) { 'urgent' => 'border-r-red-500', 'high' => 'border-r-orange-500', 'medium' => 'border-r-yellow-500', default => 'border-r-blue-400' };
@@ -194,6 +194,7 @@
                             $estSec = max(0, (int) round(((float) ($task->estimated_hours ?? 0)) * 3600));
                         @endphp
                         <div wire:key="task-{{ $task->id }}"
+                            data-task-id="{{ $task->id }}"
                             class="task-row group relative flex items-start gap-3 px-4 py-3 border-b border-gray-50 hover:bg-[#f8fbfc] transition cursor-pointer"
                             wire:click="openTaskPanel({{ $task->id }})">
                             {{-- Priority left border --}}
@@ -267,7 +268,7 @@
 
                                 {{-- Hover Actions --}}
                                 <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition shrink-0 mt-0.5" onclick="event.stopPropagation()">
-                                    @if($task->timer_running)
+                                    @if($task->timer_running && (int) $task->assigned_to === (int) auth()->id())
                                     <button wire:click="pauseTaskById({{ $task->id }})" class="w-7 h-7 flex items-center justify-center rounded-lg text-amber-600 hover:bg-amber-50 transition" title="{{ __('tasks.pause_timer') }}">
                                         <i class="fa-solid fa-pause text-[10px]"></i>
                                     </button>
@@ -356,13 +357,13 @@
                             <span class="text-[10px] font-semibold bg-white/80 text-gray-500 px-1.5 py-0.5 rounded-full num-font">{{ ($boardTasks[$st] ?? collect())->count() }}</span>
                         </div>
                     </div>
-                    <div class="p-2 space-y-1.5 min-h-[150px] max-h-[calc(100vh-300px)] overflow-y-auto">
+                    <div class="p-2 space-y-1.5 min-h-[150px] max-h-[calc(100vh-300px)] overflow-y-auto" data-kanban-col="{{ $st }}">
                         @forelse(($boardTasks[$st] ?? collect()) as $task)
                         @php
                             $pBorder = match($task->priority) { 'urgent' => 'border-s-red-500', 'high' => 'border-s-orange-500', 'medium' => 'border-s-yellow-500', default => 'border-s-blue-400' };
                             $pct = $task->progress ?? 0;
                         @endphp
-                        <div wire:key="bc-{{ $task->id }}" class="kanban-card bg-white rounded-lg border border-gray-100 {{ $pBorder }} border-s-2 p-2.5 cursor-pointer hover:border-gray-200 transition-all" wire:click="openTaskPanel({{ $task->id }})">
+                        <div wire:key="bc-{{ $task->id }}" data-task-id="{{ $task->id }}" class="kanban-card bg-white rounded-lg border border-gray-100 {{ $pBorder }} border-s-2 p-2.5 cursor-pointer hover:border-gray-200 transition-all" wire:click="openTaskPanel({{ $task->id }})">
                             <div class="flex items-start justify-between gap-1.5 mb-2">
                                 <span class="text-xs font-semibold text-gray-800 leading-snug line-clamp-2">{{ $task->title }}</span>
                             </div>
@@ -412,6 +413,7 @@
         $subComp = count(array_filter($subtasks, fn($s) => $s['is_completed']));
         $subTot = count($subtasks);
         $timePct = $estS > 0 ? min(100, round(($dispS / $estS) * 100)) : 0;
+        $isAdmin = auth()->user() && auth()->user()->hasRole('admin');
     @endphp
     <div class="fixed inset-0 z-50 bg-black/20 backdrop-blur-sm" wire:click="closeTaskPanel"></div>
     <div class="task-panel fixed top-0 {{ app()->getLocale() === 'ar' ? 'left-0' : 'right-0' }} z-50 h-full w-full max-w-lg bg-white shadow-2xl overflow-hidden flex flex-col">
@@ -483,9 +485,28 @@
                     </div>
 
                     {{-- Time progress bar --}}
-                    @if($estS > 0)
+                    @if($estS > 0 || $isAdmin)
                     <div class="mb-3">
-                        <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] text-gray-500">{{ __('tasks.estimated') }}</span>
+                            @if($isAdmin)
+                            <div class="flex items-center gap-1">
+                                @if($editingEstimatedHours)
+                                <input type="number" wire:model="adminNewEstimatedHours" step="0.25" min="0.25" max="999"
+                                    class="w-20 px-1.5 py-0.5 border border-gray-200 rounded text-xs text-center num-font">
+                                <button wire:click="adminSaveEstimatedHours" class="text-[10px] text-emerald-600 hover:text-emerald-700 font-bold"><i class="fa-solid fa-check"></i></button>
+                                <button wire:click="toggleEditEstimatedHours" class="text-[10px] text-gray-400 hover:text-gray-600"><i class="fa-solid fa-times"></i></button>
+                                @else
+                                <span class="text-xs font-bold text-gray-700 num-font">{{ sprintf('%02d:%02d', floor($estS / 3600), floor(($estS % 3600) / 60)) }}h</span>
+                                <button wire:click="toggleEditEstimatedHours" class="text-[10px] text-gray-400 hover:text-[#00838f]"><i class="fa-solid fa-pen"></i></button>
+                                @endif
+                            </div>
+                            @else
+                            <span class="text-xs font-bold text-gray-700 num-font">{{ sprintf('%02d:%02d', floor($estS / 3600), floor(($estS % 3600) / 60)) }}h</span>
+                            @endif
+                        </div>
+                        @if($estS > 0)
+                        <div class="h-2 bg-gray-200 rounded-full overflow-hidden mt-1.5">
                             <div class="h-full rounded-full transition-all duration-700 {{ $exc ? 'bg-red-500' : 'bg-[#00838f]' }}" style="width: {{ min(100, $timePct) }}%"></div>
                         </div>
                         <div class="flex justify-between text-[10px] text-gray-400 mt-1">
@@ -493,10 +514,12 @@
                             <span class="num-font">{{ $timePct }}% {{ __('tasks.spent') }}</span>
                             <span>100%</span>
                         </div>
+                        @endif
                     </div>
                     @endif
 
                     {{-- Timer controls --}}
+                    @if((int) $selectedTask->assigned_to === (int) auth()->id())
                     <div class="space-y-1.5">
                         @if($timerRunning && $selectedTask->timer_started_at)
                         <div wire:poll.1s="updateTimerDisplay" class="flex items-center justify-center gap-2 text-xs text-blue-600 bg-blue-50 rounded-lg px-3 py-2">
@@ -515,15 +538,57 @@
                                 <i class="fa-solid fa-play"></i> {{ $spentS > 0 ? __('tasks.resume') : __('tasks.start') }}
                             </button>
                         </div>
-                        @if(!$timerRunning && $exc && $estS > 0)
+                        @if(!$timerRunning && $estS > 0)
                         <button wire:click="openExtensionModal" class="w-full py-2 bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-bold rounded-lg border border-orange-200 transition flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-plus-circle"></i> {{ __('tasks.request_extension') }}
                         </button>
                         @endif
                         @endif
                     </div>
+                    @endif
                 </div>
             </div>
+
+            {{-- Extension Requests --}}
+            @if(count($pendingExtensionRequests) > 0)
+            <hr class="border-gray-100">
+            <div>
+                <h4 class="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2">{{ __('tasks.extension_requests') }}</h4>
+                <div class="space-y-1.5">
+                    @foreach($pendingExtensionRequests as $req)
+                    @php
+                        $reqStatus = $req['status'];
+                        $statusColor = $reqStatus === 'approved' ? 'bg-emerald-50 text-emerald-600' : ($reqStatus === 'rejected' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600');
+                    @endphp
+                    <div class="bg-gray-50 rounded-lg p-2.5">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full {{ $statusColor }}">{{ __("tasks.{$reqStatus}") }}</span>
+                            <span class="text-[10px] text-gray-400 num-font">{{ \Carbon\Carbon::parse($req['created_at'])->diffForHumans() }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-gray-700"><span class="font-bold num-font">{{ number_format($req['requested_hours'], 1) }}</span> {{ __('tasks.hours') }}</p>
+                                @if($req['reason'])
+                                <p class="text-[10px] text-gray-500 mt-0.5 line-clamp-1">{{ $req['reason'] }}</p>
+                                @endif
+                            </div>
+                            @if($isAdmin && $reqStatus === 'pending')
+                            <button wire:click="openExtensionReview({{ $req['id'] }})"
+                                class="text-[10px] font-bold text-[#00838f] hover:text-[#006064] px-2 py-1 bg-white rounded-lg border border-gray-200 hover:border-[#00838f] transition shrink-0">
+                                {{ __('tasks.review') }}
+                            </button>
+                            @endif
+                        </div>
+                        @if($req['review_notes'])
+                        <div class="mt-1.5 pt-1.5 border-t border-gray-200">
+                            <p class="text-[9px] text-gray-400">{{ __('tasks.admin_notes') }}: {{ $req['review_notes'] }}</p>
+                        </div>
+                        @endif
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
 
             <hr class="border-gray-100">
 
@@ -551,20 +616,30 @@
                 <div class="space-y-1 mb-1.5">
                     @forelse($subtasks as $sub)
                     <div class="flex items-center gap-1.5 py-1 px-1.5 rounded-lg hover:bg-gray-50 group transition">
-                        <button wire:click="toggleSubtask({{ $sub['id'] }})" class="w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 {{ $sub['is_completed'] ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300 hover:border-[#00838f]' }}">
-                            @if($sub['is_completed'])<i class="fa-solid fa-check text-[7px]"></i>@endif
+                        @if((int) $selectedTask->assigned_to === (int) auth()->id())
+                        <button wire:click="toggleSubtask({{ $sub['id'] }})" class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all duration-200 {{ $sub['is_completed'] ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300 hover:border-[#00838f]' }}">
+                            @if($sub['is_completed'])<i class="fa-solid fa-check text-[8px]"></i>@endif
                         </button>
+                        @else
+                        <span class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 {{ $sub['is_completed'] ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-200' }}">
+                            @if($sub['is_completed'])<i class="fa-solid fa-check text-[8px]"></i>@endif
+                        </span>
+                        @endif
                         <span class="text-xs {{ $sub['is_completed'] ? 'line-through text-gray-400' : 'text-gray-700' }}">{{ $sub['title'] }}</span>
+                        @if((int) $selectedTask->assigned_to === (int) auth()->id())
                         <button wire:click="deleteSubtask({{ $sub['id'] }})" class="{{ app()->getLocale() === 'ar' ? 'mr-auto' : 'ml-auto' }} text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition text-[10px]"><i class="fa-solid fa-trash-can"></i></button>
+                        @endif
                     </div>
                     @empty
                     <p class="text-xs text-gray-400 text-center py-2">{{ __('tasks.no_subtasks') }}</p>
                     @endforelse
                 </div>
+                @if((int) $selectedTask->assigned_to === (int) auth()->id())
                 <div class="flex gap-1">
                     <input type="text" wire:model="newSubtaskTitle" wire:keydown.enter="addSubtask" placeholder="{{ __('tasks.add') }}..." class="flex-1 px-2 py-1.5 border border-gray-200 rounded-lg text-xs focus:border-[#00838f] focus:ring-1 focus:ring-[#00838f]/20">
                     <button wire:click="addSubtask" class="px-2 py-1.5 bg-[#00838f] hover:bg-[#006064] text-white text-xs rounded-lg transition"><i class="fa-solid fa-plus"></i></button>
                 </div>
+                @endif
             </div>
 
             <hr class="border-gray-100">
@@ -633,16 +708,15 @@
                     <p class="text-[10px] text-gray-500 mb-0.5">{{ __('tasks.task') }}</p>
                     <p class="text-sm font-semibold text-gray-800">{{ $selectedTask->title }}</p>
                 </div>
+                <div class="bg-blue-50 border border-blue-100 rounded-lg p-2.5">
+                    <p class="text-[10px] text-gray-500">{{ __('tasks.current_estimated') }}</p>
+                    <p class="text-sm font-bold text-gray-800 num-font">{{ number_format($selectedTask->estimated_hours ?? 0, 2) }} {{ __('tasks.hours') }}</p>
+                </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">{{ __('tasks.extension_minutes') }}</label>
-                    <div class="flex items-center justify-center gap-2">
-                        <button wire:click="decrementExtensionMinutes" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-lg transition">−</button>
-                        <div class="text-center px-5 py-1.5 rounded-lg bg-cyan-50 border border-cyan-200">
-                            <span class="text-2xl font-bold text-[#00838f] num-font">{{ $extensionMinutes }}</span>
-                            <span class="block text-[10px] text-gray-500">{{ __('tasks.minute') }}</span>
-                        </div>
-                        <button wire:click="incrementExtensionMinutes" class="w-9 h-9 rounded-full bg-[#00838f] hover:bg-[#006064] text-white font-bold text-lg transition">+</button>
-                    </div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">{{ __('tasks.new_estimated_hours') }} <span class="text-red-500">*</span></label>
+                    <input type="number" wire:model="extensionNewHours" step="0.25" min="0.25" max="999"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-center num-font focus:border-[#00838f] focus:ring-1 focus:ring-[#00838f]/20">
+                    @error('extensionNewHours') <p class="text-[10px] text-red-500 mt-0.5">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.extension_reason') }} <span class="text-red-500">*</span></label>
@@ -656,6 +730,64 @@
             </div>
         </div>
     </div>
+    @endif
+
+    {{-- Extension Review Modal --}}
+    @if($showExtensionReview && $reviewingRequestId)
+    @php
+        $revReq = collect($pendingExtensionRequests)->firstWhere('id', $reviewingRequestId);
+    @endphp
+    @if($revReq)
+    <div class="fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/50" wire:click="closeExtensionReview"></div>
+        <div class="relative bg-white rounded-xl shadow-xl max-w-sm w-full z-10">
+            <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-gray-800">{{ __('tasks.review_extension') }}</h3>
+                <button wire:click="closeExtensionReview" class="text-gray-500 hover:text-gray-700 transition"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="px-4 py-3 space-y-3">
+                <div class="bg-gray-50 rounded-lg p-2.5">
+                    <p class="text-[10px] text-gray-500 mb-0.5">{{ __('tasks.task') }}</p>
+                    <p class="text-sm font-semibold text-gray-800">{{ $selectedTask->title }}</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-blue-50 rounded-lg p-2.5 text-center">
+                        <p class="text-[10px] text-gray-500">{{ __('tasks.current') }}</p>
+                        <p class="text-lg font-bold text-gray-800 num-font">{{ number_format($selectedTask->estimated_hours ?? 0, 1) }}</p>
+                        <p class="text-[9px] text-gray-400">{{ __('tasks.hours') }}</p>
+                    </div>
+                    <div class="bg-amber-50 rounded-lg p-2.5 text-center">
+                        <p class="text-[10px] text-gray-500">{{ __('tasks.requested') }}</p>
+                        <p class="text-lg font-bold text-amber-700 num-font">{{ number_format($revReq['requested_hours'], 1) }}</p>
+                        <p class="text-[9px] text-gray-400">{{ __('tasks.hours') }}</p>
+                    </div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-2.5">
+                    <p class="text-[10px] text-gray-500 mb-0.5">{{ __('tasks.reason') }}</p>
+                    <p class="text-xs text-gray-700">{{ $revReq['reason'] }}</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.review_notes') }}</label>
+                    <textarea wire:model="reviewNotes" rows="2" class="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:border-[#00838f]" placeholder="{{ __('tasks.review_notes_placeholder') }}"></textarea>
+                    @error('reviewNotes') <p class="text-[10px] text-red-500 mt-0.5">{{ $message }}</p> @enderror
+                </div>
+            </div>
+            <div class="px-4 py-3 border-t border-gray-100 flex justify-between gap-1.5">
+                <button wire:click="closeExtensionReview" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition">{{ __('tasks.back') }}</button>
+                <div class="flex gap-1.5">
+                    <button wire:click="rejectExtensionRequest({{ $reviewingRequestId }})" @if(!$reviewNotes) disabled @endif
+                        class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-lg border border-red-200 transition disabled:opacity-40">
+                        <i class="fa-solid fa-times"></i> {{ __('tasks.reject') }}
+                    </button>
+                    <button wire:click="approveExtensionRequest({{ $reviewingRequestId }})"
+                        class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg transition">
+                        <i class="fa-solid fa-check"></i> {{ __('tasks.approve') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
     @endif
 
     {{-- Create Task Modal --}}
@@ -818,7 +950,7 @@
     @endif
 
     {{-- Floating Timer --}}
-    @if($activeSummaryTask)
+    @if($activeSummaryTask && (int) $activeSummaryTask->assigned_to === (int) auth()->id())
     @php
         $th = floor(max(0, (int)($recordedTotalSeconds ?? 0)) / 3600);
         $tm = floor((max(0, (int)($recordedTotalSeconds ?? 0)) % 3600) / 60);

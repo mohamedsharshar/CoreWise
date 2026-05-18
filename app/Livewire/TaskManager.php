@@ -96,11 +96,24 @@ class TaskManager extends Component
     public $newEditSubtaskTitle = '';
 
     // Extension request
-    public $extensionMinutes = 30;
+    public $extensionNewHours = null;
 
     public $extensionReason = '';
 
     public $showExtensionModal = false;
+
+    public $showExtensionReview = false;
+
+    public $reviewingRequestId = null;
+
+    public $reviewNotes = '';
+
+    public $pendingExtensionRequests = [];
+
+    // Admin estimated hours edit
+    public $editingEstimatedHours = false;
+
+    public $adminNewEstimatedHours = null;
 
     // Delete confirmation
     public $showDeleteModal = false;
@@ -111,7 +124,24 @@ class TaskManager extends Component
 
     public function mount()
     {
-        //
+        $this->viewMode = session('tasks.view_mode', 'list');
+        $this->groupBy = session('tasks.group_by', 'status');
+        $this->scope = session('tasks.scope', 'all');
+    }
+
+    public function updatedViewMode($value)
+    {
+        session(['tasks.view_mode' => $value]);
+    }
+
+    public function updatedGroupBy($value)
+    {
+        session(['tasks.group_by' => $value]);
+    }
+
+    public function updatedScope($value)
+    {
+        session(['tasks.scope' => $value]);
     }
 
     public function openTask($taskId)
@@ -168,7 +198,23 @@ class TaskManager extends Component
         $this->taskEstimatedHours = $this->selectedTask->estimated_hours;
         $this->subtasks = $this->selectedTask->subtasks->toArray();
 
+        $this->loadPendingRequests();
+
         $this->showTaskPanel = true;
+    }
+
+    private function loadPendingRequests()
+    {
+        if (! $this->selectedTask) {
+            $this->pendingExtensionRequests = [];
+            return;
+        }
+
+        $this->pendingExtensionRequests = TimeExtensionRequest::with(['user', 'reviewer'])
+            ->where('task_id', $this->selectedTask->id)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->toArray();
     }
 
     public function closeTaskPanel()
@@ -570,9 +616,9 @@ class TaskManager extends Component
             return;
         }
 
-        // Allow HR or the assigned employee to add subtasks
+        // Only the assigned user can add subtasks
         $user = Auth::user();
-        if (! $this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
+        if ((int) $this->selectedTask->assigned_to !== (int) $user->id) {
             session()->flash('error', 'غير مصرح لك بإضافة مهام فرعية');
 
             return;
@@ -620,9 +666,9 @@ class TaskManager extends Component
     {
         $subtask = Subtask::find($subtaskId);
         if ($subtask && $subtask->task_id === $this->selectedTask->id) {
-            // Allow HR or the assigned employee
+            // Only the assigned user can toggle subtasks
             $user = Auth::user();
-            if (! $this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
+            if ((int) $this->selectedTask->assigned_to !== (int) $user->id) {
                 return;
             }
             $subtask->update(['is_completed' => ! $subtask->is_completed]);
@@ -635,9 +681,9 @@ class TaskManager extends Component
     {
         $subtask = Subtask::find($subtaskId);
         if ($subtask && $subtask->task_id === $this->selectedTask->id) {
-            // Allow HR or the assigned employee
+            // Only the assigned user can delete subtasks
             $user = Auth::user();
-            if (! $this->isAdminUser($user) && $this->selectedTask->assigned_to !== $user->id) {
+            if ((int) $this->selectedTask->assigned_to !== (int) $user->id) {
                 return;
             }
             $subtask->delete();
@@ -666,71 +712,186 @@ class TaskManager extends Component
     // Time Extension Request Methods
     public function openExtensionModal()
     {
-        $this->extensionMinutes = 30;
+        $this->extensionNewHours = $this->selectedTask ? (float) ($this->selectedTask->estimated_hours ?? 0) : 0;
         $this->extensionReason = '';
         $this->showExtensionModal = true;
+        $this->showExtensionReview = false;
     }
 
     public function closeExtensionModal()
     {
         $this->showExtensionModal = false;
-        $this->extensionMinutes = 30;
+        $this->showExtensionReview = false;
+        $this->extensionNewHours = null;
         $this->extensionReason = '';
+        $this->reviewingRequestId = null;
+        $this->reviewNotes = '';
     }
 
-    public function incrementExtensionMinutes()
+    public function openExtensionReview($requestId)
     {
-        $this->extensionMinutes = min(480, $this->extensionMinutes + 1); // Max 8 hours
+        $this->reviewingRequestId = $requestId;
+        $this->reviewNotes = '';
+        $this->showExtensionReview = true;
+        $this->showExtensionModal = false;
     }
 
-    public function decrementExtensionMinutes()
+    public function closeExtensionReview()
     {
-        $this->extensionMinutes = max(1, $this->extensionMinutes - 1); // Min 1 minute
+        $this->reviewingRequestId = null;
+        $this->reviewNotes = '';
+        $this->showExtensionReview = false;
     }
 
     public function requestTimeExtension()
     {
         if (! $this->selectedTask) {
             session()->flash('error', 'لم يتم تحديد مهمة');
+            return;
+        }
 
+        // Only the assigned user can request
+        $user = Auth::user();
+        if ((int) $this->selectedTask->assigned_to !== (int) $user->id) {
+            session()->flash('error', 'غير مصرح لك بطلب تمديد لهذه المهمة');
             return;
         }
 
         $this->validate([
-            'extensionMinutes' => 'required|numeric|min:1|max:480',
+            'extensionNewHours' => 'required|numeric|min:0.25|max:999',
             'extensionReason' => 'required|string|min:10|max:500',
         ], [
             'extensionReason.required' => 'يرجى كتابة سبب طلب التمديد',
             'extensionReason.min' => 'يجب أن يكون السبب على الأقل 10 حروف',
-            'extensionMinutes.required' => 'يرجى تحديد عدد الدقائق المطلوبة',
+            'extensionNewHours.required' => 'يرجى تحديد الوقت المقدر الجديد',
         ]);
 
         // Check if there's already a pending request
         if ($this->selectedTask->hasPendingExtensionRequest()) {
             session()->flash('error', 'يوجد طلب تمديد قيد المراجعة بالفعل');
-
             return;
         }
 
         try {
-            // Convert minutes to hours for storage
-            $requestedHours = $this->extensionMinutes / 60;
-
             TimeExtensionRequest::create([
                 'task_id' => $this->selectedTask->id,
                 'user_id' => Auth::id(),
-                'requested_hours' => $requestedHours,
+                'requested_hours' => $this->extensionNewHours,
                 'reason' => $this->extensionReason,
                 'status' => 'pending',
             ]);
 
             $this->closeExtensionModal();
             $this->selectedTask->refresh();
-            session()->flash('success', 'تم إرسال طلب التمديد بنجاح وسيتم مراجعته من قبل الإدارة');
+            $this->loadPendingRequests();
+            session()->flash('success', 'تم إرسال طلب تغيير التقدير الزمني بنجاح وسيتم مراجعته من قبل الإدارة');
             $this->dispatch('refreshTasks');
         } catch (\Exception $e) {
             session()->flash('error', 'حدث خطأ أثناء إرسال الطلب: '.$e->getMessage());
         }
+    }
+
+    public function approveExtensionRequest($requestId)
+    {
+        $user = Auth::user();
+        if (! $this->isAdminUser($user)) {
+            session()->flash('error', 'غير مصرح لك بهذا الإجراء');
+            return;
+        }
+
+        $request = TimeExtensionRequest::findOrFail($requestId);
+        if ($request->status !== 'pending') {
+            return;
+        }
+
+        $request->update([
+            'status' => 'approved',
+            'reviewed_by' => $user->id,
+            'reviewed_at' => now(),
+            'review_notes' => $this->reviewNotes ?: null,
+        ]);
+
+        // Update task estimated_hours to the requested new total
+        $request->task->update([
+            'estimated_hours' => $request->requested_hours,
+        ]);
+
+        // Refresh
+        $this->selectedTask = $request->task->fresh();
+        $this->loadPendingRequests();
+        $this->closeExtensionReview();
+
+        $this->dispatch('refreshTasks');
+        session()->flash('success', 'تم اعتماد التقدير الزمني الجديد بنجاح');
+    }
+
+    public function rejectExtensionRequest($requestId)
+    {
+        $user = Auth::user();
+        if (! $this->isAdminUser($user)) {
+            session()->flash('error', 'غير مصرح لك بهذا الإجراء');
+            return;
+        }
+
+        $this->validate([
+            'reviewNotes' => 'required|string|min:5|max:500',
+        ], [
+            'reviewNotes.required' => 'يرجى كتابة سبب الرفض',
+            'reviewNotes.min' => 'يجب أن يكون السبب على الأقل 5 حروف',
+        ]);
+
+        $request = TimeExtensionRequest::findOrFail($requestId);
+        if ($request->status !== 'pending') {
+            return;
+        }
+
+        $request->update([
+            'status' => 'rejected',
+            'reviewed_by' => $user->id,
+            'reviewed_at' => now(),
+            'review_notes' => $this->reviewNotes,
+        ]);
+
+        $this->selectedTask->refresh();
+        $this->loadPendingRequests();
+        $this->closeExtensionReview();
+
+        $this->dispatch('refreshTasks');
+        session()->flash('success', 'تم رفض طلب تغيير التقدير الزمني');
+    }
+
+    public function toggleEditEstimatedHours()
+    {
+        $this->editingEstimatedHours = ! $this->editingEstimatedHours;
+        if ($this->editingEstimatedHours && $this->selectedTask) {
+            $this->adminNewEstimatedHours = (float) ($this->selectedTask->estimated_hours ?? 0);
+        }
+    }
+
+    public function adminSaveEstimatedHours()
+    {
+        $user = Auth::user();
+        if (! $this->isAdminUser($user)) {
+            session()->flash('error', 'غير مصرح لك بهذا الإجراء');
+            return;
+        }
+
+        $this->validate([
+            'adminNewEstimatedHours' => 'required|numeric|min:0.25|max:999',
+        ]);
+
+        if (! $this->selectedTask) {
+            return;
+        }
+
+        $this->selectedTask->update([
+            'estimated_hours' => $this->adminNewEstimatedHours,
+        ]);
+
+        $this->selectedTask->refresh();
+        $this->editingEstimatedHours = false;
+        $this->dispatch('refreshTasks');
+        session()->flash('success', 'تم تحديث تقدير الوقت بنجاح');
     }
 
     public function getRemainingTime()
@@ -1057,6 +1218,53 @@ class TaskManager extends Component
         return (int) $task->assigned_to === (int) $user->id;
     }
 
+    public function reorderTasks($orderedIds)
+    {
+        $user = Auth::user();
+        $isAdmin = $this->isAdminUser($user);
+
+        $tasks = Task::whereIn('id', $orderedIds)->get()->keyBy('id');
+
+        foreach (array_values($orderedIds) as $index => $id) {
+            if (isset($tasks[$id])) {
+                $task = $tasks[$id];
+                // Only reorder tasks the user has access to
+                if ($isAdmin || (int) $task->assigned_to === (int) $user->id) {
+                    $task->update(['order' => $index + 1]);
+                }
+            }
+        }
+
+        $this->dispatch('refreshTasks');
+    }
+
+    public function moveTaskToStatus($taskId, $newStatus)
+    {
+        $task = Task::findOrFail($taskId);
+
+        if (! $this->canAccessTask($task)) {
+            return;
+        }
+
+        $allowedStatuses = ['todo', 'in_progress', 'review', 'done'];
+        if (! in_array($newStatus, $allowedStatuses)) {
+            return;
+        }
+
+        $updates = ['status' => $newStatus];
+        if ($newStatus === 'done') {
+            $updates['completed_at'] = now();
+            $updates['progress'] = 100;
+            $updates['timer_running'] = false;
+        } elseif ($newStatus === 'in_progress' && $task->status === 'todo') {
+            $updates['started_at'] = $task->started_at ?? now();
+        }
+
+        $task->update($updates);
+        $this->dispatch('refreshTasks');
+        $this->dispatch('notify', ['message' => 'تم نقل المهمة بنجاح', 'type' => 'success']);
+    }
+
     private function calculateRecordedSummarySeconds($tasks): int
     {
         return (int) $tasks->sum(function ($task) {
@@ -1113,6 +1321,7 @@ class TaskManager extends Component
 
         // Get all tasks for grouping (no pagination in grouped mode)
         $allTasks = (clone $baseQuery)
+            ->orderBy('order', 'asc')
             ->orderByRaw("FIELD(priority, 'urgent', 'high', 'medium', 'low')")
             ->orderBy('due_date', 'asc')
             ->get();

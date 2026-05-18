@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\AttendanceChanged;
 use App\Models\Attendance;
 use App\Models\AttendanceSetting;
 use App\Models\LeaveBalance;
@@ -162,6 +163,8 @@ class AttendanceController extends Controller
 
         $attendance->refresh();
 
+        broadcast(new AttendanceChanged($attendance, 'attendance.checked_in', $user->id))->toOthers();
+
         return response()->json([
             'success' => true,
             'message' => __('attendance.check_in_success'),
@@ -222,6 +225,8 @@ class AttendanceController extends Controller
         $attendance->save();
         $attendance->refresh();
 
+        broadcast(new AttendanceChanged($attendance, 'attendance.checked_out', $user->id))->toOthers();
+
         return response()->json([
             'success' => true,
             'message' => __('attendance.check_out_success'),
@@ -260,6 +265,9 @@ class AttendanceController extends Controller
         $attendance->total_hours = null;
 
         $attendance->save();
+
+        $attendance->refresh();
+        broadcast(new AttendanceChanged($attendance, 'attendance.updated', $user->id))->toOthers();
 
         return response()->json([
             'success' => true,

@@ -175,6 +175,91 @@
 
 @push('scripts')
 <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+document.addEventListener('livewire:init', function() {
+    let kanbanSortables = [];
+    let listSortables = [];
+
+    function getComponent() {
+        const el = document.querySelector('[wire\\:id]');
+        if (!el || !el.__livewire_id) return null;
+        return Livewire.find(el.__livewire_id);
+    }
+
+    function initKanbanSortable() {
+        document.querySelectorAll('[data-kanban-col]').forEach(el => {
+            const status = el.dataset.kanbanCol;
+            const sortable = new Sortable(el, {
+                group: 'kanban',
+                animation: 200,
+                ghostClass: 'opacity-30',
+                dragClass: 'shadow-lg scale-105',
+                handle: '.kanban-card',
+                direction: 'vertical',
+                onEnd: function(evt) {
+                    const taskId = evt.item.dataset.taskId;
+                    const newStatus = evt.to.dataset.kanbanCol;
+                    const oldStatus = evt.from.dataset.kanbanCol;
+                    const comp = getComponent();
+                    if (!comp) return;
+                    if (newStatus !== oldStatus) {
+                        comp.moveTaskToStatus(taskId, newStatus);
+                    } else {
+                        const orderedIds = [];
+                        evt.to.querySelectorAll('[data-task-id]').forEach(card => {
+                            orderedIds.push(card.dataset.taskId);
+                        });
+                        if (orderedIds.length) {
+                            comp.reorderTasks(orderedIds);
+                        }
+                    }
+                }
+            });
+            kanbanSortables.push(sortable);
+        });
+    }
+
+    function initListSortable() {
+        document.querySelectorAll('.sortable-list').forEach(el => {
+            const sortable = new Sortable(el, {
+                group: 'list',
+                animation: 200,
+                ghostClass: 'opacity-30',
+                dragClass: 'shadow-lg',
+                handle: '.task-row',
+                direction: 'vertical',
+                onEnd: function(evt) {
+                    const orderedIds = [];
+                    evt.to.querySelectorAll('[data-task-id]').forEach(row => {
+                        orderedIds.push(row.dataset.taskId);
+                    });
+                    const comp = getComponent();
+                    if (comp && orderedIds.length) {
+                        comp.reorderTasks(orderedIds);
+                    }
+                }
+            });
+            listSortables.push(sortable);
+        });
+    }
+
+    function initAll() {
+        kanbanSortables.forEach(s => s.destroy());
+        listSortables.forEach(s => s.destroy());
+        kanbanSortables = [];
+        listSortables = [];
+        initKanbanSortable();
+        initListSortable();
+    }
+
+    initAll();
+
+    Livewire.hook('message.processed', () => {
+        setTimeout(initAll, 50);
+    });
+});
+</script>
 @endpush
 
 @section('content')

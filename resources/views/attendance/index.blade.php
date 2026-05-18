@@ -532,436 +532,188 @@
 
 @section('content')
 <div class="attendance-page max-w-[1500px] mx-auto">
+    {{-- Section 1: Hero (Check-in/out + Clock + Summary) --}}
+    @livewire('attendance-manager')
 
-    <div class="attendance-hero-grid">
-
-        <div class="compact-card compact-card--dense min-w-0">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-5">
-                <div>
-                    <h2 class="text-2xl font-bold text-gray-800">{{ __('attendance.todays_status') }}</h2>
-                    <p class="text-sm text-gray-500 mt-1">
-                        {{ __('attendance.work_schedule') }}:
-                        <span class="num-font font-semibold text-gray-700">{{ $workStartTime }} - {{ $workEndTime }}</span>
-                    </p>
-                </div>
-                <button onclick="openLeaveRequestModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#00838f] text-white rounded-2xl font-semibold hover:bg-[#006064] transition shadow-md whitespace-nowrap">
-                    <i class="fa-solid fa-plus"></i>
-                    {{ __('dashboard.request_leave') }}
-                </button>
-            </div>
-
-            @livewire('attendance-manager')
+    {{-- Section 2: Leave Balance --}}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center gap-2 mb-4">
+            <i class="fa-solid fa-umbrella-beach text-teal-600"></i>
+            <h3 class="text-sm font-bold text-slate-800">{{ __('dashboard.leave_balance') }}</h3>
         </div>
-
-        <div class="grid grid-cols-1 gap-5 min-w-0">
-            <div class="compact-card compact-card--dense bg-gradient-to-br from-white to-slate-50">
-                <div class="h-full grid grid-cols-1 gap-4 content-start">
-                    <div class="min-w-0">
-                        <p class="text-sm text-gray-500 mb-3">{{ __('attendance.current_time') }}</p>
-                        <div class="clock-display num-font" id="current-time">--:--:--</div>
-                        <p class="text-xs text-gray-400 mt-2" id="current-date"></p>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 min-w-0">
-                        <div class="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3">
-                            <p class="text-xs text-gray-500 mb-1">{{ __('attendance.start_time') }}</p>
-                            <p class="text-lg font-bold text-slate-800 num-font">{{ $workStartTime }}</p>
-                        </div>
-                        <div class="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3">
-                            <p class="text-xs text-gray-500 mb-1">{{ __('attendance.end_time') }}</p>
-                            <p class="text-lg font-bold text-slate-800 num-font">{{ $workEndTime }}</p>
-                        </div>
-                        <div class="col-span-2 rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3 text-sm text-teal-800">
-                            <div class="flex items-center gap-2 font-semibold">
-                                <i class="fa-solid fa-calendar-day"></i>
-                                {{ __('attendance.today') }}
-                            </div>
-                            <p class="mt-1 text-xs text-teal-700">{{ now()->translatedFormat('l d F Y') }}</p>
-                        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 divide-x rtl:divide-x-reverse divide-slate-100">
+            <div class="px-4 first:ps-0 last:pe-0">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 text-sm"><i class="fa-solid fa-umbrella-beach"></i></span>
+                    <div>
+                        <p class="text-[11px] text-slate-500 font-semibold">{{ __('dashboard.annual_leave') }}</p>
+                        <p class="text-xl font-bold text-slate-800 num-font">{{ number_format($leaveBalance->getRemaining('annual'), 1) }}</p>
                     </div>
                 </div>
             </div>
-
-            <div class="compact-card compact-card--dense">
-                <div class="flex items-center justify-between gap-3 mb-4">
-                    <h3 class="text-lg font-bold text-gray-800">
-                        <i class="fa-solid fa-umbrella-beach text-[#00838f] {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                        {{ __('dashboard.leave_balance') }}
-                    </h3>
+            <div class="px-4 first:ps-0 last:pe-0">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-red-50 text-red-500 flex items-center justify-center shrink-0 text-sm"><i class="fa-solid fa-notes-medical"></i></span>
+                    <div>
+                        <p class="text-[11px] text-slate-500 font-semibold">{{ __('dashboard.sick_leave') }}</p>
+                        <p class="text-xl font-bold text-slate-800 num-font">{{ number_format($leaveBalance->getRemaining('sick'), 1) }}</p>
+                    </div>
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="leave-mini-card bg-green-50 border-green-200">
-                        <div class="w-11 h-11 rounded-2xl bg-white text-green-600 flex items-center justify-center text-lg shadow-sm">
-                            <i class="fa-solid fa-umbrella-beach"></i>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs text-gray-600 font-semibold">{{ __('dashboard.annual_leave') }}</p>
-                            <div class="flex items-end justify-between gap-3 mt-1">
-                                <p class="text-2xl font-bold text-green-700 num-font">{{ number_format($leaveBalance->getRemaining('annual'), 1) }}</p>
-                                <p class="text-xs text-gray-500">/{{ number_format($leaveBalance->annual_leave, 1) }} {{ __('dashboard.day') }}</p>
-                            </div>
-                        </div>
+            </div>
+            <div class="px-4 first:ps-0 last:pe-0">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center shrink-0 text-sm"><i class="fa-solid fa-house"></i></span>
+                    <div>
+                        <p class="text-[11px] text-slate-500 font-semibold">{{ __('dashboard.personal_leave') }}</p>
+                        <p class="text-xl font-bold text-slate-800 num-font">{{ number_format($leaveBalance->getRemaining('personal'), 1) }}</p>
                     </div>
-
-                    <div class="leave-mini-card bg-red-50 border-red-200">
-                        <div class="w-11 h-11 rounded-2xl bg-white text-red-600 flex items-center justify-center text-lg shadow-sm">
-                            <i class="fa-solid fa-notes-medical"></i>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs text-gray-600 font-semibold">{{ __('dashboard.sick_leave') }}</p>
-                            <div class="flex items-end justify-between gap-3 mt-1">
-                                <p class="text-2xl font-bold text-red-700 num-font">{{ number_format($leaveBalance->getRemaining('sick'), 1) }}</p>
-                                <p class="text-xs text-gray-500">/{{ number_format($leaveBalance->sick_leave, 1) }} {{ __('dashboard.day') }}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="leave-mini-card bg-blue-50 border-blue-200">
-                        <div class="w-11 h-11 rounded-2xl bg-white text-blue-600 flex items-center justify-center text-lg shadow-sm">
-                            <i class="fa-solid fa-house"></i>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs text-gray-600 font-semibold">{{ __('dashboard.personal_leave') }}</p>
-                            <div class="flex items-end justify-between gap-3 mt-1">
-                                <p class="text-2xl font-bold text-blue-700 num-font">{{ number_format($leaveBalance->getRemaining('personal'), 1) }}</p>
-                                <p class="text-xs text-gray-500">/{{ number_format($leaveBalance->personal_leave, 1) }} {{ __('dashboard.day') }}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="leave-mini-card bg-purple-50 border-purple-200">
-                        <div class="w-11 h-11 rounded-2xl bg-white text-purple-600 flex items-center justify-center text-lg shadow-sm">
-                            <i class="fa-solid fa-plane-departure"></i>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs text-gray-600 font-semibold">{{ __('dashboard.travel_hours') }}</p>
-                            <div class="flex items-end justify-between gap-3 mt-1">
-                                <p class="text-2xl font-bold text-purple-700 num-font">{{ number_format($leaveBalance->getRemaining('travel'), 1) }}</p>
-                                <p class="text-xs text-gray-500">/{{ number_format($leaveBalance->travel_allowance, 1) }} {{ __('dashboard.day') }}</p>
-                            </div>
-                        </div>
+                </div>
+            </div>
+            <div class="px-4 first:ps-0 last:pe-0">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-purple-50 text-purple-500 flex items-center justify-center shrink-0 text-sm"><i class="fa-solid fa-plane-departure"></i></span>
+                    <div>
+                        <p class="text-[11px] text-slate-500 font-semibold">{{ __('dashboard.travel_hours') }}</p>
+                        <p class="text-xl font-bold text-slate-800 num-font">{{ number_format($leaveBalance->getRemaining('travel'), 1) }}</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="attendance-cancel-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 animate-fadeIn" onclick="if (event.target === this) closeAttendanceCancelModal()">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full transform transition-all animate-scaleIn" onclick="event.stopPropagation()">
-            <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-black p-6 rounded-t-3xl">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
-                            <i class="fa-solid fa-exclamation-triangle text-2xl"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-2xl font-bold">{{ __('attendance.cancel_checkout') }}</h3>
-                            <p class="text-sm text-black text-opacity-80">{{ __('attendance.cancel_checkout_confirm') }}</p>
-                        </div>
-                    </div>
-                </div>
+    {{-- Section 3: Monthly Stats --}}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-chart-simple text-teal-600"></i>
+                <h3 class="text-sm font-bold text-slate-800">{{ __('attendance.monthly_statistics') }}</h3>
+                <span class="text-[11px] text-slate-500">{{ now()->translatedFormat('F Y') }}</span>
             </div>
-
-            <div class="p-6">
-                <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mb-6">
-                    <div class="flex items-start gap-3">
-                        <i class="fa-solid fa-info-circle text-2xl text-amber-600 mt-1"></i>
-                        <div class="flex-1">
-                            <p class="text-amber-800 font-semibold mb-2">{{ __('attendance.cancel_checkout_info_title') }}</p>
-                            <ul class="text-sm text-amber-700 space-y-1">
-                                <li><i class="fa-solid fa-circle text-[6px] me-2"></i>{{ __('attendance.cancel_checkout_info_1') }}</li>
-                                <li><i class="fa-solid fa-circle text-[6px] me-2"></i>{{ __('attendance.cancel_checkout_info_2') }}</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex gap-3">
-                    <button type="button" onclick="closeAttendanceCancelModal()" class="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition">
-                        <i class="fa-solid fa-times {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                        {{ __('attendance.cancel') }}
-                    </button>
-                    <button type="button" id="attendance-cancel-confirm-btn" onclick="submitAttendanceCancelCheckout()" class="flex-1 px-6 py-3 bg-amber-500 text-black rounded-xl font-semibold hover:bg-amber-600 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
-                        <span id="attendance-cancel-confirm-text">
-                            <i class="fa-solid fa-check {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                            {{ __('attendance.confirm') }}
-                        </span>
-                    </button>
-                </div>
+            <a href="{{ route('dashboard.attendance.all') }}" class="text-xs font-semibold text-teal-600 hover:text-teal-700 transition">{{ __('attendance.view_full_report') }} <i class="fa-solid fa-arrow-left me-1"></i></a>
+        </div>
+        <div class="grid grid-cols-3 gap-4">
+            <div class="bg-emerald-50 rounded-xl p-4 text-center">
+                <p class="text-[11px] text-emerald-600 font-semibold mb-1">{{ __('attendance.present_days') }}</p>
+                <p class="text-2xl font-bold text-emerald-700 num-font">{{ $monthStats['present_days'] }}</p>
+            </div>
+            <div class="bg-red-50 rounded-xl p-4 text-center">
+                <p class="text-[11px] text-red-500 font-semibold mb-1">{{ __('attendance.absent_days') }}</p>
+                <p class="text-2xl font-bold text-red-600 num-font">{{ $monthStats['absent_days'] }}</p>
+            </div>
+            <div class="bg-amber-50 rounded-xl p-4 text-center">
+                <p class="text-[11px] text-amber-600 font-semibold mb-1">{{ __('attendance.late_days') }}</p>
+                <p class="text-2xl font-bold text-amber-700 num-font">{{ $monthStats['late_days'] }}</p>
             </div>
         </div>
     </div>
 
-    <div class="compact-card compact-card--dense">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between mb-4">
-            <div>
-                <h3 class="text-xl font-bold text-gray-800">{{ __('attendance.monthly_statistics') }}</h3>
-                <p class="text-sm text-gray-500">{{ now()->translatedFormat('F Y') }}</p>
+    {{-- Section 4: Recent Attendance --}}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2">
+                <i class="fa-regular fa-calendar text-teal-600"></i>
+                <h3 class="text-sm font-bold text-slate-800">{{ __('attendance.recent_attendance') }}</h3>
             </div>
-            <span class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-slate-100 text-slate-700 text-sm font-semibold">
-                <i class="fa-solid fa-chart-line text-[#00838f]"></i>
-                {{ __('attendance.metrics') }}
-            </span>
+            <a href="{{ route('dashboard.attendance.all') }}" class="text-xs font-semibold text-teal-600 hover:text-teal-700 transition">{{ __('attendance.view_all') }} <i class="fa-solid fa-arrow-left me-1"></i></a>
         </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-            <div class="stat-card">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs text-gray-600 mb-1">{{ __('attendance.present_days') }}</p>
-                        <p class="text-2xl font-bold text-green-600 num-font">{{ $monthStats['present_days'] }}</p>
-                    </div>
-                    <i class="fa-solid fa-check-circle text-3xl text-green-500 opacity-20"></i>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs text-gray-600 mb-1">{{ __('attendance.full_days') }}</p>
-                        <p class="text-2xl font-bold text-emerald-600 num-font">{{ $monthStats['full_days'] }}</p>
-                    </div>
-                    <i class="fa-solid fa-calendar-check text-3xl text-emerald-500 opacity-20"></i>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs text-gray-600 mb-1">{{ __('attendance.half_days') }}</p>
-                        <p class="text-2xl font-bold text-sky-600 num-font">{{ $monthStats['half_days'] }}</p>
-                    </div>
-                    <i class="fa-solid fa-calendar-day text-3xl text-sky-500 opacity-20"></i>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs text-gray-600 mb-1">{{ __('attendance.late_days') }}</p>
-                        <p class="text-2xl font-bold text-amber-600 num-font">{{ $monthStats['late_days'] }}</p>
-                    </div>
-                    <i class="fa-solid fa-clock text-3xl text-amber-500 opacity-20"></i>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs text-gray-600 mb-1">{{ __('attendance.absent_days') }}</p>
-                        <p class="text-2xl font-bold text-red-600 num-font">{{ $monthStats['absent_days'] }}</p>
-                    </div>
-                    <i class="fa-solid fa-times-circle text-3xl text-red-500 opacity-20"></i>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs text-gray-600 mb-1">{{ __('attendance.total_hours') }}</p>
-                        <p class="text-2xl font-bold text-blue-600 num-font">{{ number_format($monthStats['total_hours'], 1) }}h</p>
-                    </div>
-                    <i class="fa-solid fa-business-time text-3xl text-blue-500 opacity-20"></i>
-                </div>
-            </div>
-        </div>
-
-        <details class="attendance-details mt-4 rounded-2xl border border-slate-200 bg-slate-50/80">
-            <summary class="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-700">
-                <span class="inline-flex items-center gap-2">
-                    <i class="fa-solid fa-sliders text-[#00838f]"></i>
-                    {{ __('attendance.metrics') }}
-                </span>
-                <i class="fa-solid fa-chevron-down details-chevron"></i>
-            </summary>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 px-4 pb-4">
-                <div class="stat-card">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs text-gray-600 mb-1">{{ __('attendance.bonus_hours') }}</p>
-                            <p class="text-xl font-bold text-orange-600 num-font">{{ number_format($monthStats['bonus_hours'], 1) }}h</p>
-                        </div>
-                        <i class="fa-solid fa-star text-3xl text-orange-500 opacity-20"></i>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs text-gray-600 mb-1">{{ __('attendance.total_late_time') }}</p>
-                            <p class="text-xl font-bold text-red-600 num-font">{{ \App\Models\Attendance::formatMinutesAsShortDuration($monthStats['total_late_minutes']) }}</p>
-                            <p class="text-[10px] text-gray-500 mt-1">{{ $monthStats['late_days_count'] }} {{ __('attendance.days') }}</p>
-                        </div>
-                        <i class="fa-solid fa-hourglass-half text-3xl text-red-500 opacity-20"></i>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs text-gray-600 mb-1">{{ __('attendance.total_early_leave') }}</p>
-                            <p class="text-xl font-bold text-yellow-600 num-font">{{ \App\Models\Attendance::formatMinutesAsShortDuration($monthStats['total_early_leave_minutes']) }}</p>
-                            <p class="text-[10px] text-gray-500 mt-1">{{ $monthStats['early_leave_days_count'] }} {{ __('attendance.days') }}</p>
-                        </div>
-                        <i class="fa-solid fa-door-open text-3xl text-yellow-500 opacity-20"></i>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs text-gray-600 mb-1">{{ __('attendance.partial_days') }}</p>
-                            <p class="text-xl font-bold text-violet-600 num-font">{{ $monthStats['partial_days'] }}</p>
-                            <p class="text-[10px] text-gray-500 mt-1">{{ __('attendance.days') }}</p>
-                        </div>
-                        <i class="fa-solid fa-stopwatch-20 text-3xl text-violet-500 opacity-20"></i>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs text-gray-600 mb-1">{{ __('attendance.total_overtime') }}</p>
-                            <p class="text-xl font-bold text-teal-600 num-font">{{ number_format($monthStats['total_overtime_hours'], 1) }}h</p>
-                            <p class="text-[10px] text-gray-500 mt-1">{{ $monthStats['overtime_days_count'] }} {{ __('attendance.days') }}</p>
-                        </div>
-                        <i class="fa-solid fa-clock-rotate-left text-3xl text-teal-500 opacity-20"></i>
-                    </div>
-                </div>
-            </div>
-        </details>
-    </div>
-
-    {{-- Recent Attendance History --}}
-    <details id="recent-attendance" class="attendance-details compact-card compact-card--dense" @if($recentAttendance->currentPage() > 1) open @endif>
-        <summary class="flex cursor-pointer flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h3 class="text-xl font-bold text-gray-800">{{ __('attendance.recent_attendance') }}</h3>
-                <p class="text-sm text-gray-500">{{ __('attendance.view_all_records') }}</p>
-            </div>
-            <div class="inline-flex items-center gap-2 text-sm font-semibold text-[#00838f]">
-                <span>{{ __('attendance.view_all') }}</span>
-                <i class="fa-solid fa-chevron-down details-chevron"></i>
-            </div>
-        </summary>
-
-        <div class="mt-4">
-            <div class="flex justify-end mb-3">
-                <a href="{{ route('dashboard.attendance.all') }}" class="px-4 py-2 text-[#00838f] hover:bg-[#00838f] hover:text-white rounded-xl transition font-semibold border border-[#00838f] text-sm">
-                    {{ __('attendance.view_all') }}
-                </a>
-            </div>
-
-            <div class="attendance-table-wrap overflow-x-auto">
+        <div class="overflow-x-auto">
             <table class="w-full">
                 <thead>
-                    <tr class="border-b-2 border-gray-200">
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.date') }}</th>
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.check_in_time') }}</th>
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.check_out_time') }}</th>
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.hours_worked') }}</th>
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.metrics') }}</th>
-                        <th class="text-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} py-3 px-4 font-semibold text-gray-700 text-sm">{{ __('attendance.status') }}</th>
+                    <tr class="border-b border-slate-100">
+                        <th class="text-start py-2.5 px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.date') }}</th>
+                        <th class="text-start py-2.5 px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.in') }}</th>
+                        <th class="text-start py-2.5 px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.out') }}</th>
+                        <th class="text-start py-2.5 px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.hours_worked') }}</th>
+                        <th class="text-start py-2.5 px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('attendance.status') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($recentAttendance as $record)
-                        <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
-                            <td class="py-3 px-4">
-                                <span class="font-semibold text-sm">{{ $record->date->format('d M Y') }}</span>
-                                <br>
-                                <span class="text-xs text-gray-500">{{ $record->date->format('l') }}</span>
+                        <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition">
+                            <td class="py-2.5 px-3">
+                                <span class="text-sm font-semibold text-slate-800">{{ $record->date->format('d M') }}</span>
+                                <span class="text-xs text-slate-400 ms-1">{{ $record->date->translatedFormat('D') }}</span>
                             </td>
-                            <td class="py-3 px-4 text-sm">
-                                {{ $record->check_in_time ? $record->check_in_time->format('h:i A') : '--:--' }}
-                            </td>
-                            <td class="py-3 px-4 text-sm">
-                                {{ $record->check_out_time ? $record->check_out_time->format('h:i A') : '--:--' }}
-                            </td>
-                            <td class="py-3 px-4">
+                            <td class="py-2.5 px-3 text-sm text-slate-700 num-font">{{ $record->check_in_time ? $record->check_in_time->format('h:i A') : '--:--' }}</td>
+                            <td class="py-2.5 px-3 text-sm text-slate-700 num-font">{{ $record->check_out_time ? $record->check_out_time->format('h:i A') : '--:--' }}</td>
+                            <td class="py-2.5 px-3">
                                 @if($record->total_hours)
-                                    <span class="font-semibold text-blue-600 text-sm">
-                                        {{ floor($record->total_hours) }}h {{ round(($record->total_hours - floor($record->total_hours)) * 60) }}m
-                                    </span>
+                                    <span class="text-sm font-semibold text-slate-800 num-font">{{ floor($record->total_hours) }}h {{ round(($record->total_hours - floor($record->total_hours)) * 60) }}m</span>
                                 @else
-                                    <span class="text-gray-400 text-sm">--</span>
+                                    <span class="text-sm text-slate-400">--</span>
                                 @endif
                             </td>
-                            <td class="py-3 px-4">
-                                <div class="flex flex-wrap gap-1">
-                                    @if($record->is_absent)
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-semibold">
-                                            <i class="fa-solid fa-user-slash"></i>
-                                            {{ __('attendance.absent') }}
-                                        </span>
-                                    @else
-                                        @if($record->is_late)
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold" title="{{ __('attendance.late_by') }} {{ \App\Models\Attendance::formatMinutesAsShortDuration($record->late_minutes) }}">
-                                                <i class="fa-solid fa-clock"></i>
-                                                {{ __('attendance.late') }} ({{ \App\Models\Attendance::formatMinutesAsShortDuration($record->late_minutes) }})
-                                            </span>
-                                        @endif
-
-                                        @if($record->is_early_leave)
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-semibold" title="{{ __('attendance.early_leave_by') }} {{ \App\Models\Attendance::formatMinutesAsShortDuration($record->early_leave_minutes) }}">
-                                                <i class="fa-solid fa-door-open"></i>
-                                                {{ __('attendance.early') }} ({{ \App\Models\Attendance::formatMinutesAsShortDuration($record->early_leave_minutes) }})
-                                            </span>
-                                        @endif
-
-                                        @if($record->has_overtime)
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold" title="{{ __('attendance.overtime_hours') }}: {{ number_format($record->overtime_hours, 2) }}">
-                                                <i class="fa-solid fa-clock-rotate-left"></i>
-                                                {{ __('attendance.overtime') }} ({{ number_format($record->overtime_hours, 1) }}h)
-                                            </span>
-                                        @endif
-
-                                        @if($record->status === 'partial')
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-violet-100 text-violet-700 rounded-full text-xs font-semibold">
-                                                <i class="fa-solid fa-stopwatch-20"></i>
-                                                {{ __('attendance.partial') }}
-                                            </span>
-                                        @endif
-
-                                        @if(!$record->is_late && !$record->is_early_leave && !$record->has_overtime && !$record->is_absent && $record->status !== 'partial')
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
-                                                <i class="fa-solid fa-check"></i>
-                                                {{ __('attendance.on_time') }}
-                                            </span>
-                                        @endif
-                                    @endif
-                                </div>
-                            </td>
-                            <td class="py-3 px-4">
-                                <span class="status-badge status-{{ $record->status }}">
-                                    {{ __('attendance.' . $record->status) }}
+                            <td class="py-2.5 px-3">
+                                @php
+                                    $statusColors = ['present' => 'bg-emerald-50 text-emerald-600', 'late' => 'bg-amber-50 text-amber-600', 'absent' => 'bg-red-50 text-red-600', 'partial' => 'bg-violet-50 text-violet-600', 'half_day' => 'bg-blue-50 text-blue-600', 'full_day' => 'bg-emerald-50 text-emerald-600'];
+                                    $sc = $statusColors[$record->status] ?? 'bg-slate-100 text-slate-600';
+                                @endphp
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $sc }}">
+                                    {{ __("attendance.{$record->status}") }}
                                 </span>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-400">
-                                <i class="fa-solid fa-calendar-xmark text-4xl mb-3 opacity-20"></i>
-                                <p>{{ __('attendance.no_records') }}</p>
+                            <td colspan="5" class="py-10 text-center text-slate-400">
+                                <i class="fa-solid fa-calendar-xmark text-2xl mb-2 opacity-30"></i>
+                                <p class="text-sm">{{ __('attendance.no_records') }}</p>
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-
-            @if($recentAttendance->hasPages())
-                <div class="mt-4 border-t border-slate-200 pt-4">
-                    {{ $recentAttendance->fragment('recent-attendance')->links() }}
-                </div>
-            @endif
-        </div>
-    </details>
-</div>
+    </div>
 
     {{-- Leave Request Modal --}}
+    <div id="leave-request-modal" class="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm px-4 py-3 md:px-6 md:py-4" style="display: none;">
+        <div class="leave-modal-panel mx-auto max-w-lg">
+            <div class="leave-modal-header px-5 py-3.5 text-white md:px-6 md:py-4 rounded-t-2xl">
+                <div class="relative z-10 flex items-start justify-between gap-4">
+                    <button type="button" onclick="closeLeaveRequestModal()" class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/18 text-white transition hover:bg-white/28">
+                        <i class="fa-solid fa-times text-lg"></i>
+                    </button>
+                    <div class="flex-1 text-right">
+                        <h3 class="text-xl font-black tracking-tight">{{ __('dashboard.request_leave') }}</h3>
+                        <p class="mt-0.5 text-[13px] text-white/80">{{ __('attendance.fill_leave_details') }}</p>
+                    </div>
+                </div>
+            </div>
+            <form id="leave-request-form" class="p-5 space-y-4 bg-white rounded-b-2xl" novalidate>
+                @csrf
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">{{ __('attendance.leave_type') }}</label>
+                    <select name="leave_type" id="leave_type" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20">
+                        <option value="">{{ __('attendance.select_leave_type') }}</option>
+                        <option value="annual" data-balance="{{ number_format($leaveBalance->getRemaining('annual'), 1) }}">{{ __('dashboard.annual_leave') }}</option>
+                        <option value="sick" data-balance="{{ number_format($leaveBalance->getRemaining('sick'), 1) }}">{{ __('dashboard.sick_leave') }}</option>
+                        <option value="personal" data-balance="{{ number_format($leaveBalance->getRemaining('personal'), 1) }}">{{ __('dashboard.personal_leave') }}</option>
+                        <option value="travel" data-balance="{{ number_format($leaveBalance->getRemaining('travel'), 1) }}">{{ __('dashboard.travel_hours') }}</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">{{ __('attendance.start_date') }}</label>
+                        <input type="date" name="start_date" id="start_date" min="{{ date('Y-m-d') }}" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">{{ __('attendance.end_date') }}</label>
+                        <input type="date" name="end_date" id="end_date" min="{{ date('Y-m-d') }}" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">{{ __('attendance.reason') }} <span class="text-red-500">*</span></label>
+                    <textarea name="reason" id="reason" rows="3" maxlength="500" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20" placeholder="{{ __('attendance.reason_placeholder') }}"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeLeaveRequestModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">{{ __('attendance.cancel') }}</button>
+                    <button type="submit" class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-xl transition shadow-sm">{{ __('dashboard.request_leave') }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     {{-- Success/Error Toast Notification --}}
     <div id="toast-notification" class="hidden fixed top-4 {{ app()->getLocale() == 'ar' ? 'left-4' : 'right-4' }} z-[60] animate-slideIn">
         <div id="toast-content" class="bg-white rounded-2xl shadow-2xl p-6 max-w-md border-l-4 flex items-start gap-4">
@@ -978,147 +730,31 @@
         </div>
     </div>
 
-    <div id="leave-request-modal" class="leave-modal-overlay fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm px-4 py-3 md:px-6 md:py-4" style="display: none;">
-        <div class="leave-modal-panel">
-            {{-- Modal Header --}}
-            <div class="leave-modal-header px-5 py-3.5 text-white md:px-6 md:py-4">
-                <div class="relative z-10 flex items-start justify-between gap-4">
-                    <button type="button" onclick="closeLeaveRequestModal()" class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/18 text-white transition hover:bg-white/28">
-                        <i class="fa-solid fa-times text-lg"></i>
-                    </button>
-
-                    <div class="flex-1 text-right">
-                        <div class="mb-1.5 flex items-center justify-end gap-3">
-                            <div class="rounded-2xl bg-white/18 p-2 shadow-lg shadow-slate-900/10">
-                                <i class="fa-solid fa-calendar-days text-lg"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-xl font-black tracking-tight md:text-[1.65rem]">{{ __('dashboard.request_leave') }}</h3>
-                                <p class="mt-0.5 text-[13px] text-white/80">{{ __('attendance.fill_leave_details') }}</p>
-                            </div>
-                        </div>
-
-                        <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold text-white/90">
-                            <i class="fa-solid fa-circle-info"></i>
-                            <span>{{ __('attendance.min_10_chars') }}</span>
-                        </div>
-                    </div>
+    {{-- Cancel Checkout Modal --}}
+    <div id="attendance-cancel-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" onclick="if (event.target === this) closeAttendanceCancelModal()">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i class="fa-solid fa-exclamation-triangle"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800">{{ __('attendance.cancel_checkout') }}</h3>
+                    <p class="text-xs text-slate-500">{{ __('attendance.cancel_checkout_confirm') }}</p>
                 </div>
             </div>
-
-            {{-- Modal Body --}}
-            <form id="leave-request-form" class="leave-modal-body" novalidate>
-                @csrf
-
-                {{-- Leave Type --}}
-                <div class="leave-modal-section leave-modal-type-section">
-                    <div class="mb-4 flex items-start justify-between gap-3">
-                        <div class="text-right">
-                            <h4 class="text-lg font-extrabold text-slate-900">{{ __('attendance.leave_type') }}</h4>
-                            <p class="mt-1 text-sm text-slate-500">{{ __('attendance.select_leave_type') }}</p>
-                        </div>
-                        <div class="rounded-2xl bg-cyan-50 px-3 py-2 text-cyan-700">
-                            <i class="fa-solid fa-layer-group text-lg"></i>
-                        </div>
-                    </div>
-
-                    <label class="leave-modal-label">
-                        <span>{{ __('attendance.leave_type') }}</span>
-                        <i class="fa-solid fa-list"></i>
-                    </label>
-
-                    <div class="leave-select-wrap">
-                        <select name="leave_type" id="leave_type" class="leave-modal-field leave-modal-select">
-                            <option value="">{{ __('attendance.select_leave_type') }}</option>
-                            <option value="annual" data-label="{{ __('dashboard.annual_leave') }}" data-balance="{{ number_format($leaveBalance->getRemaining('annual'), 1) }} {{ __('dashboard.day') }}">
-                                {{ __('dashboard.annual_leave') }} ({{ number_format($leaveBalance->getRemaining('annual'), 1) }} {{ __('dashboard.day') }})
-                            </option>
-                            <option value="sick" data-label="{{ __('dashboard.sick_leave') }}" data-balance="{{ number_format($leaveBalance->getRemaining('sick'), 1) }} {{ __('dashboard.day') }}">
-                                {{ __('dashboard.sick_leave') }} ({{ number_format($leaveBalance->getRemaining('sick'), 1) }} {{ __('dashboard.day') }})
-                            </option>
-                            <option value="personal" data-label="{{ __('dashboard.personal_leave') }}" data-balance="{{ number_format($leaveBalance->getRemaining('personal'), 1) }} {{ __('dashboard.day') }}">
-                                {{ __('dashboard.personal_leave') }} ({{ number_format($leaveBalance->getRemaining('personal'), 1) }} {{ __('dashboard.day') }})
-                            </option>
-                            <option value="travel" data-label="{{ __('dashboard.travel_hours') }}" data-balance="{{ number_format($leaveBalance->getRemaining('travel'), 1) }} {{ __('dashboard.day') }}">
-                                {{ __('dashboard.travel_hours') }} ({{ number_format($leaveBalance->getRemaining('travel'), 1) }} {{ __('dashboard.day') }})
-                            </option>
-                        </select>
-                        <span class="leave-select-chevron">
-                            <i class="fa-solid fa-angle-down text-sm"></i>
-                        </span>
-                    </div>
-
-                    <div id="leave-type-selected" class="leave-type-selected is-empty">
-                        <div class="leave-type-selected__copy">
-                            <p class="text-sm font-bold" id="leave-type-selected-text">{{ __('attendance.select_leave_type') }}</p>
-                            <p class="text-xs text-slate-500" id="leave-type-selected-hint">{{ app()->getLocale() == 'ar' ? 'سيظهر الرصيد المتاح بعد الاختيار' : 'Available balance will appear after selection' }}</p>
-                        </div>
-                        <span class="leave-type-selected__meta hidden" id="leave-type-selected-balance"></span>
-                    </div>
-                    <p id="leave_type_error" class="leave-validation-error"></p>
-                </div>
-
-                {{-- Date Range --}}
-                <div class="leave-modal-section leave-modal-details-section space-y-3">
-                        <div class="leave-modal-date-grid" id="leave-modal-date-grid">
-                    <div>
-                        <label for="start_date" class="leave-modal-label">
-                            <span>{{ __('attendance.start_date') }}</span>
-                            <i class="fa-solid fa-calendar-day"></i>
-                        </label>
-                        <input type="date" name="start_date" id="start_date" min="{{ date('Y-m-d') }}" class="leave-modal-field">
-                        <p id="start_date_error" class="leave-validation-error"></p>
-                    </div>
-                    <div>
-                        <label for="end_date" class="leave-modal-label">
-                            <span>{{ __('attendance.end_date') }}</span>
-                            <i class="fa-solid fa-calendar-check"></i>
-                        </label>
-                        <input type="date" name="end_date" id="end_date" min="{{ date('Y-m-d') }}" class="leave-modal-field">
-                        <p id="end_date_error" class="leave-validation-error"></p>
-                    </div>
-
-                {{-- Duration Display - يظهر بعد اختيار التواريخ --}}
-                <div id="duration-display" class="hidden rounded-[20px] border border-blue-100 bg-gradient-to-r from-blue-50 via-cyan-50 to-white shadow-sm">
-                    <div class="leave-days-summary">
-                        <div class="leave-days-summary__icon">
-                            <i class="fa-solid fa-calendar-days text-lg"></i>
-                        </div>
-                        <div class="leave-days-summary__meta">
-                            <span class="leave-days-summary__label">{{ __('attendance.total_days') }}</span>
-                            <span class="leave-days-summary__hint">{{ __('attendance.start_date') }} / {{ __('attendance.end_date') }}</span>
-                        </div>
-                        <div class="shrink-0 text-right">
-                            <p class="leave-days-summary__value">
-                                <span id="total-days">0</span>
-                            </p>
-                            <p class="leave-days-summary__unit">{{ __('dashboard.day') }}</p>
-                        </div>
-                    </div>
-                </div>
-                    </div>
-
-                {{-- Reason --}}
-                <div>
-                    <label for="reason" class="leave-modal-label">
-                        <span>{{ __('attendance.reason') }}</span>
-                        <i class="fa-solid fa-message"></i>
-                    </label>
-                    <textarea name="reason" id="reason" rows="3" maxlength="500" placeholder="{{ __('attendance.reason_placeholder') }}" class="leave-modal-textarea"></textarea>
-                    <p id="reason_error" class="leave-validation-error"></p>
-                    <div class="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
-                        <span>{{ __('attendance.min_10_chars') }}</span>
-                        <span>500 / 10</span>
-                    </div>
-                </div>
-                </div>
-
-                {{-- Attachment (Optional) --}}
-                <div class="leave-modal-section leave-modal-attachment-section">
-                    <label class="leave-modal-label">
-                        <span>{{ __('attendance.attachment') }} <span class="font-medium text-slate-400">({{ __('attendance.optional') }})</span></span>
-                        <i class="fa-solid fa-paperclip"></i>
-                    </label>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
+                <p class="text-xs text-amber-700">{{ __('attendance.cancel_checkout_info_title') }}</p>
+            </div>
+            <div class="flex gap-2 justify-end">
+                <button type="button" onclick="closeAttendanceCancelModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">{{ __('attendance.cancel') }}</button>
+                <button type="button" id="attendance-cancel-confirm-btn" onclick="submitAttendanceCancelCheckout()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold rounded-xl transition shadow-sm disabled:opacity-50">
+                    <span id="attendance-cancel-confirm-text">{{ __('attendance.confirm') }}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
                     <div class="leave-upload-card" onclick="document.getElementById('attachment').click()">
                         <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-[18px] bg-cyan-50 text-cyan-700 shadow-sm">
                             <i class="fa-solid fa-cloud-arrow-up text-xl"></i>

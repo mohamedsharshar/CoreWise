@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\TaskChanged;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -42,6 +43,8 @@ class TaskController extends Controller
                 }
             }
         }
+
+        $this->broadcastTask($task, 'task.created');
 
         return redirect()->route('dashboard.jobs')->with('success', __('tasks.task_created_successfully'));
     }
@@ -84,6 +87,8 @@ class TaskController extends Controller
             }
         }
 
+        $this->broadcastTask($task, 'task.updated');
+
         return redirect()->route('dashboard.jobs')->with('success', __('tasks.task_updated_successfully'));
     }
 
@@ -107,8 +112,20 @@ class TaskController extends Controller
             abort(403, 'غير مصرح لك بحذف هذه المهمة');
         }
 
+        $this->broadcastTask($task, 'task.deleted');
         $task->delete();
 
         return redirect()->route('dashboard.jobs')->with('success', __('tasks.task_deleted_successfully'));
+    }
+
+    private function broadcastTask(Task $task, string $eventName): void
+    {
+        $targets = collect([$task->assigned_to, $task->assigned_by])
+            ->filter()
+            ->unique();
+
+        foreach ($targets as $targetId) {
+            broadcast(new TaskChanged($task, $eventName, (int) $targetId))->toOthers();
+        }
     }
 }

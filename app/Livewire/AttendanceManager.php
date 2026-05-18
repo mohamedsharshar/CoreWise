@@ -11,11 +11,15 @@ class AttendanceManager extends Component
 {
     public $todayAttendance;
 
-    public $todayLoggedTime = 0; // Total seconds logged on tasks today
+    public $todayLoggedTime = 0;
 
-    public $completedTasksCount = 0; // Number of completed task logs today
+    public $completedTasksCount = 0;
 
-    public $activeTasksCount = 0; // Number of active task timers
+    public $activeTasksCount = 0;
+
+    public $workStartTime;
+
+    public $workEndTime;
 
     protected $listeners = [
         'timerStarted' => 'loadAttendance',
@@ -24,6 +28,8 @@ class AttendanceManager extends Component
 
     public function mount()
     {
+        $this->workStartTime = \App\Models\AttendanceSetting::getValue('work_start_time', '09:00');
+        $this->workEndTime = \App\Models\AttendanceSetting::getValue('work_end_time', '17:00');
         $this->loadAttendance();
     }
 

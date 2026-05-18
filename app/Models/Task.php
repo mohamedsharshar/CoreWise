@@ -27,6 +27,7 @@ class Task extends Model
         'timer_running',
         'timer_started_at',
         'total_time_seconds',
+        'order',
     ];
 
     protected $casts = [
