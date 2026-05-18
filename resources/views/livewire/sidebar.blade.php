@@ -432,7 +432,8 @@
             </a>
             @endif
 
-            {{-- Onboarding & Disciplinary - Admin/HR --}}
+            {{-- Onboarding & Disciplinary & HR Letters - Admin only --}}
+            @if($isAdmin)
             <a href="{{ route('admin.onboarding.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.onboarding.*') ? 'active' : '' }}" title="{{ __('onboarding.sidebar_label') }}">
                 <i class="fa-solid fa-user-plus text-lg"></i>
                 <span>{{ __('onboarding.sidebar_label') }}</span>
@@ -441,6 +442,11 @@
                 <i class="fa-solid fa-gavel text-lg"></i>
                 <span>{{ __('disciplinary.sidebar_label') }}</span>
             </a>
+            <a href="{{ route('admin.hr-letters.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.hr-letters.*') ? 'active' : '' }}" title="{{ __('hr_letters.sidebar_label') }}">
+                <i class="fa-solid fa-envelope-open-text text-lg"></i>
+                <span>{{ __('hr_letters.sidebar_label') }}</span>
+            </a>
+            @endif
 
             {{-- Employee Documents Management - HR / File Manager --}}
             @if($isHr || $isFileManager)
@@ -468,7 +474,7 @@
 
             <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}" title="OCR">
                 <i class="fa-solid fa-file-image text-lg"></i>
-                <span>OCR</span>
+                <span>{{ __('dashboard.ocr') }}</span>
             </a>
 
             {{-- Reports - role-specific routes --}}

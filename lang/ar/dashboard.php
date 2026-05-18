@@ -155,4 +155,6 @@ return [
     'no_tasks_today' => 'لا توجد مهام لليوم',
     'settings_coming_soon' => 'صفحة الإعدادات قريباً',
     'enjoy_your_day' => 'استمتع بيومك!',
+    'back' => 'رجوع',
+    'ocr' => 'التعرف على النصوص',
 ];

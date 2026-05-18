@@ -54,7 +54,7 @@ class ProfileUpdateRequest extends FormRequest
             'employee_id' => ['nullable', 'string', 'max:255'],
             'hire_date' => ['nullable', 'date'],
             'employment_type' => ['nullable', 'in:full_time,part_time,contract,freelance'],
-            'employment_status' => ['nullable', 'in:active,on_leave,suspended,terminated'],
+            'employment_status' => ['nullable', 'in:active,on_leave,suspended,terminated,onboarding'],
             'salary' => ['nullable', 'numeric', 'min:0'],
             'salary_currency' => ['nullable', 'string', 'max:10'],
             'vacation_balance' => ['nullable', 'integer', 'min:0'],

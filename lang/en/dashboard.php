@@ -154,4 +154,6 @@ return [
     'in_progress' => 'In Progress',
     'no_tasks_today' => 'No tasks for today',
     'enjoy_your_day' => 'Enjoy your day!',
+    'back' => 'Back',
+    'ocr' => 'OCR',
 ];

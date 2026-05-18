@@ -279,6 +279,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::delete('/{action}', [\App\Http\Controllers\DisciplinaryActionController::class, 'destroy'])->name('destroy');
             });
 
+            // HR Letters - Admin/HR
+            Route::prefix('admin/hr-letters')->name('admin.hr-letters.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\HrLetterController::class, 'index'])->name('index');
+                Route::get('/create', [\App\Http\Controllers\HrLetterController::class, 'create'])->name('create');
+                Route::post('/', [\App\Http\Controllers\HrLetterController::class, 'store'])->name('store');
+                Route::get('/{hrLetter}', [\App\Http\Controllers\HrLetterController::class, 'show'])->name('show');
+                Route::get('/{hrLetter}/edit', [\App\Http\Controllers\HrLetterController::class, 'edit'])->name('edit');
+                Route::patch('/{hrLetter}', [\App\Http\Controllers\HrLetterController::class, 'update'])->name('update');
+                Route::delete('/{hrLetter}', [\App\Http\Controllers\HrLetterController::class, 'destroy'])->name('destroy');
+                Route::post('/{hrLetter}/issue', [\App\Http\Controllers\HrLetterController::class, 'issue'])->name('issue');
+                Route::get('/{hrLetter}/download-pdf', [\App\Http\Controllers\HrLetterController::class, 'downloadPdf'])->name('download-pdf');
+                Route::get('/{hrLetter}/preview-pdf', [\App\Http\Controllers\HrLetterController::class, 'previewPdf'])->name('preview-pdf');
+            });
+
         });
 
         // HR Dashboard - Protected by HR session middleware

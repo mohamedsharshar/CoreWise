@@ -224,12 +224,12 @@
         overlay.innerHTML = `
             <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden" style="animation: scaleIn 0.3s ease-out;">
                 <div class="bg-gradient-to-r from-${color}-500 to-${color}-600 px-6 py-4">
-                    <h3 class="text-xl font-bold text-white">${title}</h3>
+                    <h3 class="text-xl font-bold text-gray-800">${title}</h3>
                 </div>
                 <div class="p-6">
                     <p class="text-gray-700 text-lg mb-6">${message}</p>
                     <div class="flex gap-3">
-                        <button class="confirm-btn flex-1 bg-${color}-500 hover:bg-${color}-600 text-white px-6 py-3 rounded-lg font-bold transition">
+                        <button class="confirm-btn flex-1 bg-white hover:bg-gray-100 text-gray-800 px-6 py-3 rounded-lg font-bold transition border-2 border-${color}-500">
                             ${confirmText}
                         </button>
                         <button class="cancel-btn px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold transition">
