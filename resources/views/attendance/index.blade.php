@@ -755,34 +755,6 @@
     </div>
 </div>
 @endsection
-                    <div class="leave-upload-card" onclick="document.getElementById('attachment').click()">
-                        <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-[18px] bg-cyan-50 text-cyan-700 shadow-sm">
-                            <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
-                        </div>
-                        <p class="text-sm font-bold text-slate-800">{{ __('attendance.click_to_upload') }}</p>
-                        <p class="mt-1 text-[11px] text-slate-500">PDF, JPG, PNG</p>
-                        <p class="mt-1 text-[11px] text-slate-400">{{ __('attendance.max_5mb') }}</p>
-                        <input type="file" name="attachment" id="attachment" accept=".pdf,.jpg,.jpeg,.png" class="hidden">
-                    </div>
-                    <p id="file-name" class="mt-3 hidden rounded-2xl bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-600"></p>
-                </div>
-
-                {{-- Action Buttons --}}
-                <div class="leave-modal-footer flex-col-reverse gap-3 border-t border-slate-200/80 pt-2 sm:flex-row">
-                    <button type="button" onclick="closeLeaveRequestModal()" class="w-full rounded-2xl bg-slate-100 px-6 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-200 sm:w-auto sm:min-w-[170px]">
-                        <i class="fa-solid fa-times {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                        {{ __('attendance.cancel') }}
-                    </button>
-                    <button type="submit" class="leave-submit-button w-full rounded-2xl px-6 py-3 text-sm font-bold shadow-lg shadow-cyan-900/15 transition sm:w-auto sm:min-w-[220px]">
-                        <i class="fa-solid fa-paper-plane {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                        {{ __('attendance.submit_request') }}
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-@endsection
 
 @push('scripts')
 <script>
