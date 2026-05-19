@@ -1,460 +1,799 @@
 {
-  "name": "🎯 ATS - نظام تتبع المتقدمين الكامل",
-  "nodes": [
-    {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "ats/apply",
-        "responseMode": "lastNode",
-        "options": {
-          "binaryPropertyName": "resume",
-          "allowedOrigins": "*"
-        }
-      },
-      "id": "webhook-receive",
-      "name": "📥 استقبال طلب التوظيف",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
-      "position": [0, 400],
-      "webhookId": "ats-new-application"
-    },
-    {
-      "parameters": {
-        "jsCode": "const body = $input.item.json.body || {};\nconst fileData = $input.item.json.binaryData || null;\n\nconst fields = {\n  applicant_id: body.applicant_id || null,\n  company_id: body.company_id || null,\n  job_id: body.job_id || null,\n  job_position: body.job_position || null,\n  full_name: body.full_name || body.name || '',\n  phone: body.phone || '',\n  email: body.email || '',\n  source: body.source || 'cv_document',\n  document_id: body.document_id || null,\n  hasFile: !!(fileData || $input.item.json.binaryData || $binary),\n  laravel_app_url: body.laravel_app_url || 'http://127.0.0.1:8000'\n};\n\nconst missing = [];\nif (!fields.email && !fields.phone) missing.push('email/phone');\nif (!fields.full_name) missing.push('full_name');\n\nreturn [{\n  json: {\n    ...fields,\n    valid: missing.length === 0,\n    missing_fields: missing,\n    _raw_body: body\n  }\n}];"
-      },
-      "id": "validate-input",
-      "name": "✅ التحقق من البيانات",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [250, 400]
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 1 },
-          "conditions": [
-            {
-              "id": "check-valid",
-              "leftValue": "={{ $json.valid }}",
-              "rightValue": true,
-              "operator": { "type": "boolean", "operation": "equals" }
+    "name": "🎯 ATS - نظام تتبع المتقدمين الكامل",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "ats/apply",
+                "responseMode": "responseNode",
+                "options": {
+                    "binaryPropertyName": "resume"
+                }
+            },
+            "id": "webhook-receive",
+            "name": "📥 استقبال طلب التوظيف",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2.1,
+            "position": [
+                0,
+                400
+            ],
+            "webhookId": "ats-new-application"
+        },
+        {
+            "parameters": {
+                "jsCode": "// Webhook receives multipart form-data from Laravel\n// n8n nests POST body fields under .body property\nconst data = $input.item.json.body || $input.item.json;\nconst fields = {\n  applicant_id: data.applicant_id || null,\n  company_id: data.company_id || null,\n  job_id: data.job_id || null,\n  job_position: data.job_position || null,\n  full_name: data.full_name || data.name || \"\",\n  phone: data.phone || \"\",\n  email: data.email || \"\",\n  source: data.source || \"ats_direct\",\n  document_id: data.document_id || null,\n  hasFile: !!(typeof $binary !== \"undefined\" && $binary.resume && $binary.resume.data),\n  laravel_url: \"http://127.0.0.1:8000\"\n};\nconst missing = [];\nif (!fields.email && !fields.phone) missing.push(\"email/phone\");\nreturn [{ json: { ...fields, valid: missing.length === 0, missing_fields: missing } }];"
+            },
+            "id": "validate-input",
+            "name": "✅ استخراج البيانات",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                250,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 1
+                    },
+                    "conditions": [
+                        {
+                            "id": "check-valid",
+                            "leftValue": "={{ $json.valid }}",
+                            "rightValue": true,
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "equals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": []
+            },
+            "id": "check-valid",
+            "name": "🔍 بيانات صحيحة؟",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2,
+            "position": [
+                500,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "respondWith": "json",
+                "responseBody": "={{ JSON.stringify({ success: false, error: \"بيانات ناقصة: \" + $json.missing_fields.join(\", \") }) }}",
+                "options": {
+                    "responseCode": 422
+                }
+            },
+            "id": "respond-error",
+            "name": "❌ رد خطأ",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1,
+            "position": [
+                500,
+                640
+            ]
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 1
+                    },
+                    "conditions": [
+                        {
+                            "id": "check-file",
+                            "leftValue": "={{ $json.hasFile }}",
+                            "rightValue": true,
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "equals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": []
+            },
+            "id": "check-file",
+            "name": "📄 يوجد ملف CV؟",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2,
+            "position": [
+                740,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://sharshar1-ocr.hf.space/ocr-pdf",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "max_pages",
+                            "value": "3"
+                        },
+                        {
+                            "name": "text_only",
+                            "value": "true"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "contentType": "multipart-form-data",
+                "bodyParameters": {
+                    "parameters": [
+                        {
+                            "parameterType": "formBinaryData",
+                            "name": "file",
+                            "inputDataFieldName": "resume"
+                        }
+                    ]
+                },
+                "options": {
+                    "timeout": 180000
+                }
+            },
+            "id": "ocr-pdf",
+            "name": "📖 استخراج نص PDF",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.3,
+            "position": [
+                980,
+                240
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "const validated = $(\"✅ استخراج البيانات\").item.json;\nlet cvText = \"\";\ntry {\n  const raw = $input.item.json;\n  if (typeof raw === \"string\") cvText = raw;\n  else if (raw.text) cvText = raw.text;\n  else if (raw.data) cvText = raw.data;\n  else cvText = JSON.stringify(raw).substring(0, 500);\n} catch(e) { cvText = \"\"; }\nif (!cvText || cvText.length < 10) {\n  cvText = \"[CV file received but OCR could not extract text]\";\n}\nreturn [{ json: { ...validated, cv_text: cvText.substring(0, 12000) } }];"
+            },
+            "id": "merge-ocr",
+            "name": "🔗 دمج النص المستخرج",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1220,
+                240
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "const validated = $(\"✅ استخراج البيانات\").item.json;\nreturn [{ json: { ...validated, cv_text: \"\" } }];"
+            },
+            "id": "no-cv",
+            "name": "📋 بدون ملف",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                980,
+                560
+            ]
+        },
+        {
+            "parameters": {
+                "mode": "combine",
+                "combineBy": "combineByPosition",
+                "options": []
+            },
+            "id": "merge-all",
+            "name": "🔀 دمج المسارين",
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3.2,
+            "position": [
+                1480,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "executeQuery",
+                "query": "SELECT id, title, description, requirements FROM n8n_jobs WHERE id = ? LIMIT 1",
+                "options": {
+                    "queryReplacement": "={{ [Number($json.job_id || 0)] }}"
+                }
+            },
+            "id": "get-job",
+            "name": "💼 جلب بيانات الوظيفة",
+            "type": "n8n-nodes-base.mySql",
+            "typeVersion": 2.5,
+            "position": [
+                1720,
+                240
+            ],
+            "alwaysOutputData": true,
+            "credentials": {
+                "mySql": {
+                    "id": "BlolOSaQPqCcWc9u",
+                    "name": "MySQL account 3"
+                }
             }
-          ],
-          "combinator": "and"
         },
-        "options": {}
-      },
-      "id": "check-valid",
-      "name": "🔍 بيانات صحيحة؟",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [480, 400]
-    },
-    {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ success: false, message: 'بيانات ناقصة: ' + $json.missing_fields.join(', ') }) }}",
-        "options": { "responseCode": 422 }
-      },
-      "id": "respond-error",
-      "name": "❌ رد خطأ بيانات",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1,
-      "position": [480, 640]
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 1 },
-          "conditions": [
-            {
-              "id": "check-file",
-              "leftValue": "={{ $json.hasFile }}",
-              "rightValue": true,
-              "operator": { "type": "boolean", "operation": "equals" }
+        {
+            "parameters": {
+                "jsCode": "const data = $(\"🔀 دمج المسارين\").item.json;\nconst job = $(\"💼 جلب بيانات الوظيفة\").item?.json || {};\nconst jobTitle = job.title || data.job_position || \"General Application\";\nconst jobDesc = job.description || \"\";\nconst jobReqs = job.requirements || \"\";\nconst cvText = data.cv_text || \"\";\nconst name = data.full_name || data.email || \"Candidate\";\n\nconst prompt = \"You are an expert ATS evaluator and resume analyst.\\n\\nINSTRUCTIONS:\\n- Analyze the candidate's CV against the job requirements\\n- Be objective and fair\\n- Return ONLY valid JSON. No explanations, no markdown.\\n\\nJOB:\\nTitle: \" + jobTitle + \"\\nDescription: \" + (jobDesc || \"N/A\") + \"\\nRequirements: \" + (jobReqs || \"N/A\") + \"\\n\\nCANDIDATE:\\nName: \" + name + \"\\nEmail: \" + (data.email || \"N/A\") + \"\\nPhone: \" + (data.phone || \"N/A\") + \"\\n\\nCV TEXT:\\n\" + (cvText || \"No CV text available\") + \"\\n\\nReturn JSON with EXACTLY this structure (scores 0-100):\\n{\\n  \\\"overall_score\\\": 0,\\n  \\\"skills_score\\\": 0,\\n  \\\"experience_score\\\": 0,\\n  \\\"education_score\\\": 0,\\n  \\\"recommendation\\\": \\\"strong_yes|yes|maybe|no\\\",\\n  \\\"strengths\\\": [\\\"...\\\"],\\n  \\\"gaps\\\": [\\\"...\\\"],\\n  \\\"summary\\\": \\\"Brief analysis summary\\\"\\n}\";\n\nreturn [{ json: { prompt, jobTitle, jobId: job.id || data.job_id } }];"
+            },
+            "id": "build-prompt",
+            "name": "🤖 بناء prompt التحليل",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1960,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://openrouter.ai/api/v1/chat/completions",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Authorization",
+                            "value": "Bearer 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"
+                        },
+                        {
+                            "name": "Content-Type",
+                            "value": "application/json"
+                        },
+                        {
+                            "name": "HTTP-Referer",
+                            "value": "http://localhost:5678"
+                        },
+                        {
+                            "name": "X-Title",
+                            "value": "HR-Genie ATS"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={{ {\n  \"model\": \"openai/gpt-4o-mini\",\n  \"temperature\": 0.2,\n  \"max_tokens\": 1200,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a strict ATS evaluator. Return ONLY valid JSON. No markdown.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": $json.prompt\n    }\n  ]\n} }}",
+                "options": []
+            },
+            "id": "ai-model",
+            "name": "🧠 GPT-4o-mini (OpenRouter)",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.3,
+            "position": [
+                2200,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "const raw = $json;\nconst content = raw?.choices?.[0]?.message?.content || \"\";\nlet parsed;\ntry {\n  parsed = JSON.parse(content);\n} catch(e) {\n  const start = content.indexOf(\"{\");\n  const end = content.lastIndexOf(\"}\");\n  if (start >= 0 && end > start) {\n    try { parsed = JSON.parse(content.slice(start, end + 1)); } catch(e2) { parsed = null; }\n  } else {\n    parsed = null;\n  }\n}\nif (!parsed) {\n  parsed = {\n    overall_score: 50,\n    skills_score: 40,\n    experience_score: 40,\n    education_score: 40,\n    recommendation: \"maybe\",\n    strengths: [\"Could not parse AI response\"],\n    gaps: [\"Analysis failed\"],\n    summary: \"Could not analyze CV automatically - manual review recommended\"\n  };\n}\nconst recMap = { strong_yes: 95, yes: 80, maybe: 60, no: 30 };\nconst matchPercentage = recMap[parsed.recommendation] || 50;\nreturn [{ json: { ...parsed, match_percentage: matchPercentage, ai_status: \"completed\" } }];"
+            },
+            "id": "parse-result",
+            "name": "⚙️ معالجة نتيجة AI",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                2440,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "executeQuery",
+                "query": "CREATE TABLE IF NOT EXISTS n8n_candidates (\n  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  full_name VARCHAR(255) NOT NULL,\n  phone VARCHAR(30) NOT NULL,\n  email VARCHAR(255),\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  UNIQUE KEY uniq_phone (phone)\n) ENGINE=InnoDB;\n\nCREATE TABLE IF NOT EXISTS n8n_applications (\n  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  candidate_id INT UNSIGNED NOT NULL,\n  job_id INT UNSIGNED NOT NULL,\n  applicant_id INT UNSIGNED NULL,\n  resume_text LONGTEXT,\n  ats_status VARCHAR(50) DEFAULT 'pending',\n  overall_score INT NULL,\n  recommendation VARCHAR(20) NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  ats_score INT DEFAULT 0,\n  status VARCHAR(50) DEFAULT 'pending'\n) ENGINE=InnoDB;\n\nCREATE TABLE IF NOT EXISTS n8n_ats_evaluations (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  application_id INT UNSIGNED NOT NULL,\n  candidate_id INT UNSIGNED NOT NULL,\n  job_id INT UNSIGNED NOT NULL,\n  applicant_id INT UNSIGNED NULL,\n  model VARCHAR(120) NULL,\n  overall_score INT NOT NULL,\n  skills_score INT NULL,\n  experience_score INT NULL,\n  education_score INT NULL,\n  recommendation VARCHAR(20) NOT NULL,\n  match_percentage INT NULL,\n  strengths TEXT NULL,\n  gaps TEXT NULL,\n  summary TEXT NULL,\n  raw_json JSON NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n) ENGINE=InnoDB;",
+                "options": []
+            },
+            "id": "create-tables",
+            "name": "🏗️ إنشاء الجداول",
+            "type": "n8n-nodes-base.mySql",
+            "typeVersion": 2.5,
+            "position": [
+                2680,
+                80
+            ],
+            "alwaysOutputData": true,
+            "credentials": {
+                "mySql": {
+                    "id": "BlolOSaQPqCcWc9u",
+                    "name": "MySQL account 3"
+                }
             }
-          ],
-          "combinator": "and"
         },
-        "options": {}
-      },
-      "id": "check-file",
-      "name": "📄 يوجد ملف CV؟",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [720, 400]
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://sharshar1-ocr.hf.space/ocr-pdf",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            { "name": "max_pages", "value": "3" },
-            { "name": "text_only", "value": "true" }
-          ]
-        },
-        "sendBody": true,
-        "contentType": "multipart-form-data",
-        "bodyParameters": {
-          "parameters": [
-            {
-              "parameterType": "formBinaryData",
-              "name": "file",
-              "inputDataFieldName": "=resume"
+        {
+            "parameters": {
+                "operation": "executeQuery",
+                "query": "INSERT INTO n8n_candidates (full_name, phone, email)\nVALUES (?, ?, ?)\nON DUPLICATE KEY UPDATE full_name = VALUES(full_name), email = VALUES(email);",
+                "options": {
+                    "queryReplacement": "={{ [\n  $(\"🔀 دمج المسارين\").item.json.full_name || \"\",\n  $(\"🔀 دمج المسارين\").item.json.phone || \"\",\n  $(\"🔀 دمج المسارين\").item.json.email || \"\"\n] }}"
+                }
+            },
+            "id": "upsert-candidate",
+            "name": "💾 حفظ المرشح",
+            "type": "n8n-nodes-base.mySql",
+            "typeVersion": 2.5,
+            "position": [
+                2920,
+                240
+            ],
+            "credentials": {
+                "mySql": {
+                    "id": "BlolOSaQPqCcWc9u",
+                    "name": "MySQL account 3"
+                }
             }
-          ]
         },
-        "options": { "timeout": 180000 }
-      },
-      "id": "ocr-pdf",
-      "name": "📖 استخراج نص PDF",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.3,
-      "position": [960, 240]
-    },
-    {
-      "parameters": {
-        "jsCode": "const appData = $('✅ التحقق من البيانات').item.json;\nlet cvText = '';\n\ntry {\n  const raw = $input.item.json;\n  if (typeof raw === 'string') cvText = raw;\n  else if (raw.text) cvText = raw.text;\n  else if (raw.data) cvText = raw.data;\n  else cvText = JSON.stringify(raw);\n} catch(e) { cvText = ''; }\n\nreturn [{\n  json: { ...appData, cv_text: cvText.substring(0, 10000) }\n}];"
-      },
-      "id": "merge-ocr",
-      "name": "🔗 دمج النص المستخرج",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1200, 240]
-    },
-    {
-      "parameters": {
-        "jsCode": "const appData = $('✅ التحقق من البيانات').item.json;\nreturn [{ json: { ...appData, cv_text: '' } }];"
-      },
-      "id": "no-cv",
-      "name": "📋 بدون CV",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [960, 560]
-    },
-    {
-      "parameters": {
-        "mode": "combine",
-        "combineBy": "combineByPosition",
-        "options": {}
-      },
-      "id": "merge-all",
-      "name": "🔀 دمج المسارين",
-      "type": "n8n-nodes-base.merge",
-      "typeVersion": 3.2,
-      "position": [1440, 400]
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT id, title, description, requirements FROM n8n_jobs WHERE id = $1 LIMIT 1",
-        "options": {
-          "queryReplacement": "={{ [Number($json.job_id)] }}"
-        }
-      },
-      "id": "get-job",
-      "name": "💼 جلب بيانات الوظيفة",
-      "type": "n8n-nodes-base.mySql",
-      "typeVersion": 2.5,
-      "position": [1680, 240],
-      "alwaysOutputData": true,
-      "credentials": {
-        "mySql": { "id": "BlolOSaQPqCcWc9u", "name": "MySQL account 3" }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "const data = $('🔀 دمج المسارين').item.json;\nconst job = $('💼 جلب بيانات الوظيفة').item?.json || {};\n\nconst jobTitle = job.title || data.job_position || 'General Application';\nconst jobDesc = job.description || '';\nconst jobReqs = job.requirements || '';\nconst candidateName = data.full_name || '';\nconst cvText = data.cv_text || '';\n\nconst prompt = `You are an expert ATS (Applicant Tracking System) evaluator.\n\nIMPORTANT: Return ONLY valid JSON. No markdown, no explanations.\n\nJOB DETAILS:\n- Position: ${jobTitle}\n- Description: ${jobDesc}\n- Requirements: ${jobReqs}\n\nCANDIDATE:\n- Name: ${candidateName}\n- Email: ${data.email || ''}\n- Phone: ${data.phone || ''}\n\nRESUME/CV TEXT:\n${cvText || '(No CV text provided - evaluate based on available info)'}\n\nEvaluate the candidate against the job requirements. Return JSON with EXACTLY this structure:\n{\n  \"overall_score\": (0-100),\n  \"skills_score\": (0-100),\n  \"experience_score\": (0-100),\n  \"education_score\": (0-100),\n  \"recommendation\": \"strong_yes|yes|maybe|no\",\n  \"strengths\": [\"strength1\", \"strength2\"],\n  \"gaps\": [\"gap1\", \"gap2\"],\n  \"summary\": \"2-3 sentences summary\"\n}`;\n\nreturn [{ json: { prompt, jobTitle, jobDescription: jobDesc } }];"
-      },
-      "id": "build-prompt",
-      "name": "🤖 بناء prompt التحليل",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1920, 400]
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://openrouter.ai/api/v1/chat/completions",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            { "name": "Authorization", "value": "Bearer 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" },
-            { "name": "Content-Type", "value": "application/json" },
-            { "name": "HTTP-Referer", "value": "http://localhost:5678" },
-            { "name": "X-Title", "value": "HR-Genie ATS" }
-          ]
+        {
+            "parameters": {
+                "operation": "executeQuery",
+                "query": "SELECT id FROM n8n_candidates WHERE email = ? OR phone = ? LIMIT 1;",
+                "options": {
+                    "queryReplacement": "={{[\n  $(\"🔀 دمج المسارين\").item.json.email || \"\",\n  $(\"🔀 دمج المسارين\").item.json.phone || \"\"\n]}}"
+                }
+            },
+            "id": "get-candidate-id",
+            "name": "🔍 ID المرشح",
+            "type": "n8n-nodes-base.mySql",
+            "typeVersion": 2.5,
+            "position": [
+                3160,
+                240
+            ],
+            "alwaysOutputData": true,
+            "credentials": {
+                "mySql": {
+                    "id": "BlolOSaQPqCcWc9u",
+                    "name": "MySQL account 3"
+                }
+            }
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{\n  {\n    \"model\": \"openai/gpt-4o-mini\",\n    \"temperature\": 0.2,\n    \"max_tokens\": 1000,\n    \"messages\": [\n      {\n        \"role\": \"system\",\n        \"content\": \"You are a strict ATS evaluator. Return ONLY valid JSON. No markdown.\"\n      },\n      {\n        \"role\": \"user\",\n        \"content\": $json.prompt\n      }\n    ]\n  }\n}}",
-        "options": {}
-      },
-      "id": "ai-model",
-      "name": "🧠 تحليل AI (GPT-4o-mini)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.3,
-      "position": [2160, 400]
-    },
-    {
-      "parameters": {
-        "jsCode": "const raw = $json;\nconst content = raw?.choices?.[0]?.message?.content || '';\n\nlet parsed;\ntry {\n  parsed = JSON.parse(content);\n} catch(e) {\n  const start = content.indexOf('{');\n  const end = content.lastIndexOf('}');\n  if (start >= 0 && end > start) {\n    parsed = JSON.parse(content.slice(start, end + 1));\n  } else {\n    parsed = {\n      overall_score: 50,\n      skills_score: 40,\n      experience_score: 40,\n      education_score: 40,\n      recommendation: 'maybe',\n      strengths: [],\n      gaps: [],\n      summary: 'تعذر التحليل الآلي - يفضل مراجعة يدوية'\n    };\n  }\n}\n\n// Map recommendation to match percentage for Laravel\nconst recMap = { strong_yes: 95, yes: 80, maybe: 60, no: 30 };\nconst matchPercentage = recMap[parsed.recommendation] || 50;\n\nreturn [{\n  json: {\n    ...parsed,\n    match_percentage: matchPercentage,\n    recommendation: parsed.recommendation || 'maybe',\n    raw_json: content\n  }\n}];"
-      },
-      "id": "parse-result",
-      "name": "⚙️ معالجة نتيجة AI",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [2400, 400]
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "CREATE TABLE IF NOT EXISTS n8n_candidates (\n  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  full_name VARCHAR(255) NOT NULL,\n  phone VARCHAR(30) NOT NULL,\n  email VARCHAR(255),\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  UNIQUE KEY uniq_phone (phone)\n) ENGINE=InnoDB;\n\nCREATE TABLE IF NOT EXISTS n8n_jobs (\n  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  title VARCHAR(255) NOT NULL,\n  description TEXT,\n  requirements TEXT,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n) ENGINE=InnoDB;\n\nCREATE TABLE IF NOT EXISTS n8n_applications (\n  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  candidate_id INT UNSIGNED NOT NULL,\n  job_id INT UNSIGNED NOT NULL,\n  applicant_id INT UNSIGNED NULL,\n  resume_text LONGTEXT,\n  ats_status VARCHAR(50) DEFAULT 'pending',\n  overall_score INT NULL,\n  recommendation VARCHAR(20) NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  ats_score INT DEFAULT 0,\n  status VARCHAR(50) DEFAULT 'pending',\n  CONSTRAINT fk_app_candidate FOREIGN KEY (candidate_id) REFERENCES n8n_candidates(id),\n  CONSTRAINT fk_app_job FOREIGN KEY (job_id) REFERENCES n8n_jobs(id)\n) ENGINE=InnoDB;\n\nCREATE TABLE IF NOT EXISTS n8n_ats_evaluations (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  application_id INT UNSIGNED NOT NULL,\n  candidate_id INT UNSIGNED NOT NULL,\n  job_id INT UNSIGNED NOT NULL,\n  applicant_id INT UNSIGNED NULL,\n  model VARCHAR(120) NULL,\n  overall_score INT NOT NULL,\n  skills_score INT NULL,\n  experience_score INT NULL,\n  education_score INT NULL,\n  language_score INT NULL,\n  recommendation VARCHAR(20) NOT NULL,\n  match_percentage INT NULL,\n  strengths TEXT NULL,\n  gaps TEXT NULL,\n  summary TEXT NULL,\n  raw_json JSON NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  CONSTRAINT fk_eval_app FOREIGN KEY (application_id) REFERENCES n8n_applications(id),\n  CONSTRAINT fk_eval_candidate FOREIGN KEY (candidate_id) REFERENCES n8n_candidates(id),\n  CONSTRAINT fk_eval_job FOREIGN KEY (job_id) REFERENCES n8n_jobs(id)\n) ENGINE=InnoDB;",
-        "options": {}
-      },
-      "id": "create-tables",
-      "name": "🏗️ إنشاء الجداول",
-      "type": "n8n-nodes-base.mySql",
-      "typeVersion": 2.5,
-      "position": [2640, 80],
-      "alwaysOutputData": true,
-      "credentials": {
-        "mySql": { "id": "BlolOSaQPqCcWc9u", "name": "MySQL account 3" }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "INSERT INTO n8n_candidates (full_name, phone, email)\nVALUES ($1, $2, $3)\nON DUPLICATE KEY UPDATE full_name = VALUES(full_name), email = VALUES(email);",
-        "options": {
-          "queryReplacement": "={{ [\n  $('🔀 دمج المسارين').item.json.full_name,\n  $('🔀 دمج المسارين').item.json.phone,\n  $('🔀 دمج المسارين').item.json.email\n] }}"
-        }
-      },
-      "id": "upsert-candidate",
-      "name": "💾 حفظ/تحديث المرشح",
-      "type": "n8n-nodes-base.mySql",
-      "typeVersion": 2.5,
-      "position": [2880, 240],
-      "credentials": {
-        "mySql": { "id": "BlolOSaQPqCcWc9u", "name": "MySQL account 3" }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT id FROM n8n_candidates WHERE REPLACE(phone, '+', '') = REPLACE($1, '+', '') LIMIT 1;",
-        "options": {
-          "queryReplacement": "={{[$('🔀 دمج المسارين').item.json.phone]}}"
-        }
-      },
-      "id": "get-candidate-id",
-      "name": "🔍 الحصول على ID المرشح",
-      "type": "n8n-nodes-base.mySql",
-      "typeVersion": 2.5,
-      "position": [3120, 240],
-      "alwaysOutputData": true,
-      "credentials": {
-        "mySql": { "id": "BlolOSaQPqCcWc9u", "name": "MySQL account 3" }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "INSERT INTO n8n_applications (candidate_id, job_id, applicant_id, resume_text)\nVALUES ($1, $2, $3, $4);\nSELECT LAST_INSERT_ID() AS application_id;",
-        "options": {
-          "queryReplacement": "={{\n  [\n    $node['🔍 الحصول على ID المرشح'].json.id,\n    Number($('🔀 دمج المسارين').item.json.job_id || 0),\n    Number($('🔀 دمج المسارين').item.json.applicant_id || 0) || null,\n    ($('🔀 دمج المسارين').item.json.cv_text || '').substring(0, 5000)\n  ]\n}}"
-        }
-      },
-      "id": "insert-application",
-      "name": "💾 حفظ الطلب",
-      "type": "n8n-nodes-base.mySql",
-      "typeVersion": 2.5,
-      "position": [3360, 240],
-      "alwaysOutputData": true,
-      "credentials": {
-        "mySql": { "id": "BlolOSaQPqCcWc9u", "name": "MySQL account 3" }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "INSERT INTO n8n_ats_evaluations\n(application_id, candidate_id, job_id, applicant_id, model,\n overall_score, skills_score, experience_score, education_score,\n recommendation, match_percentage, strengths, gaps, summary, raw_json)\nVALUES\n($1,$2,$3,$4,$5,\n $6,$7,$8,$9,\n $10,$11,$12,$13,$14,$15);",
-        "options": {
-          "queryReplacement": "={{\n[\n  Number($node['💾 حفظ الطلب'].json.application_id),\n  Number($node['🔍 الحصول على ID المرشح'].json.id),\n  Number($('🔀 دمج المسارين').item.json.job_id || 0),\n  Number($('🔀 دمج المسارين').item.json.applicant_id || 0) || null,\n  'openai/gpt-4o-mini',\n  Number($node['⚙️ معالجة نتيجة AI'].json.overall_score || 0),\n  Number($node['⚙️ معالجة نتيجة AI'].json.skills_score || 0),\n  Number($node['⚙️ معالجة نتيجة AI'].json.experience_score || 0),\n  Number($node['⚙️ معالجة نتيجة AI'].json.education_score || 0),\n  $node['⚙️ معالجة نتيجة AI'].json.recommendation || 'maybe',\n  Number($node['⚙️ معالجة نتيجة AI'].json.match_percentage || 50),\n  JSON.stringify($node['⚙️ معالجة نتيجة AI'].json.strengths || []),\n  JSON.stringify($node['⚙️ معالجة نتيجة AI'].json.gaps || []),\n  $node['⚙️ معالجة نتيجة AI'].json.summary || '',\n  JSON.stringify($node['⚙️ معالجة نتيجة AI'].json.raw_json || {})\n]\n}}"
-        }
-      },
-      "id": "save-evaluation",
-      "name": "💾 حفظ نتائج التقييم",
-      "type": "n8n-nodes-base.mySql",
-      "typeVersion": 2.5,
-      "position": [3600, 240],
-      "credentials": {
-        "mySql": { "id": "BlolOSaQPqCcWc9u", "name": "MySQL account 3" }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "UPDATE n8n_applications SET\n    ats_score = $1,\n    overall_score = $2,\n    status = 'evaluated',\n    ats_status = 'evaluated',\n    recommendation = $3\nWHERE id = $4;",
-        "options": {
-          "queryReplacement": "={{\n  [\n    Number($node['⚙️ معالجة نتيجة AI'].json.overall_score || 0),\n    Number($node['⚙️ معالجة نتيجة AI'].json.overall_score || 0),\n    $node['⚙️ معالجة نتيجة AI'].json.recommendation || 'maybe',\n    Number($node['💾 حفظ الطلب'].json.application_id)\n  ]\n}}"
-        }
-      },
-      "id": "update-application-status",
-      "name": "🔄 تحديث حالة الطلب",
-      "type": "n8n-nodes-base.mySql",
-      "typeVersion": 2.5,
-      "position": [3840, 240],
-      "credentials": {
-        "mySql": { "id": "BlolOSaQPqCcWc9u", "name": "MySQL account 3" }
-      }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://127.0.0.1:8000/webhook/ats/update-scores",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            { "name": "Content-Type", "value": "application/json" },
-            { "name": "Accept", "value": "application/json" }
-          ]
+        {
+            "parameters": {
+                "operation": "executeQuery",
+                "query": "INSERT INTO n8n_applications (candidate_id, job_id, applicant_id, resume_text, status, ats_status)\nVALUES (?, ?, ?, ?, 'processing', 'processing');\nSELECT LAST_INSERT_ID() AS application_id;",
+                "options": {
+                    "queryReplacement": "={{\n  [\n    Number($node[\"🔍 ID المرشح\"].json.id || 0),\n    Number($(\"🔀 دمج المسارين\").item.json.job_id || 0),\n    Number($(\"🔀 دمج المسارين\").item.json.applicant_id || 0) || null,\n    ($(\"🔀 دمج المسارين\").item.json.cv_text || \"\").substring(0, 5000)\n  ]\n}}"
+                }
+            },
+            "id": "insert-application",
+            "name": "💾 حفظ الطلب",
+            "type": "n8n-nodes-base.mySql",
+            "typeVersion": 2.5,
+            "position": [
+                3400,
+                240
+            ],
+            "alwaysOutputData": true,
+            "credentials": {
+                "mySql": {
+                    "id": "BlolOSaQPqCcWc9u",
+                    "name": "MySQL account 3"
+                }
+            }
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{\n  {\n    \"applicant_id\": Number($('🔀 دمج المسارين').item.json.applicant_id) || null,\n    \"company_id\": Number($('🔀 دمج المسارين').item.json.company_id) || null,\n    \"job_position\": $('🔀 دمج المسارين').item.json.job_position || ($('💼 جلب بيانات الوظيفة').item?.json?.title || null),\n    \"email\": $('🔀 دمج المسارين').item.json.email || null,\n    \"phone\": $('🔀 دمج المسارين').item.json.phone || null,\n    \"ats_score\": Number($node['⚙️ معالجة نتيجة AI'].json.overall_score || 0),\n    \"recommendation\": $node['⚙️ معالجة نتيجة AI'].json.recommendation || 'maybe',\n    \"summary\": ($node['⚙️ معالجة نتيجة AI'].json.summary || '') + ' | Strengths: ' + JSON.stringify($node['⚙️ معالجة نتيجة AI'].json.strengths || []) + ' | Gaps: ' + JSON.stringify($node['⚙️ معالجة نتيجة AI'].json.gaps || [])\n  }\n}}",
-        "options": {}
-      },
-      "id": "send-to-laravel",
-      "name": "📤 إرسال النتائج إلى Laravel",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.3,
-      "position": [4080, 400]
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            { "id": "resp-success", "name": "success", "value": true, "type": "boolean" },
-            { "id": "resp-score", "name": "ats_score", "value": "={{ $node['⚙️ معالجة نتيجة AI'].json.overall_score }}", "type": "number" },
-            { "id": "resp-rec", "name": "recommendation", "value": "={{ $node['⚙️ معالجة نتيجة AI'].json.recommendation }}", "type": "string" },
-            { "id": "resp-summary", "name": "summary", "value": "={{ $node['⚙️ معالجة نتيجة AI'].json.summary }}", "type": "string" },
-            { "id": "resp-app-id", "name": "applicant_id", "value": "={{ Number($('🔀 دمج المسارين').item.json.applicant_id) }}", "type": "number" }
-          ]
+        {
+            "parameters": {
+                "operation": "executeQuery",
+                "query": "INSERT INTO n8n_ats_evaluations\n(application_id, candidate_id, job_id, applicant_id, model,\n overall_score, skills_score, experience_score, education_score,\n recommendation, match_percentage, strengths, gaps, summary, raw_json)\nVALUES\n(?,?,?,?,?,\n ?,?,?,?,\n ?,?,?,?,?,?);",
+                "options": {
+                    "queryReplacement": "={{\n[\n  Number($node[\"💾 حفظ الطلب\"].json.application_id),\n  Number($node[\"🔍 ID المرشح\"].json.id),\n  Number($(\"🔀 دمج المسارين\").item.json.job_id || 0),\n  Number($(\"🔀 دمج المسارين\").item.json.applicant_id || 0) || null,\n  \"openai/gpt-4o-mini\",\n  Number($node[\"⚙️ معالجة نتيجة AI\"].json.overall_score || 0),\n  Number($node[\"⚙️ معالجة نتيجة AI\"].json.skills_score || 0),\n  Number($node[\"⚙️ معالجة نتيجة AI\"].json.experience_score || 0),\n  Number($node[\"⚙️ معالجة نتيجة AI\"].json.education_score || 0),\n  $node[\"⚙️ معالجة نتيجة AI\"].json.recommendation || \"maybe\",\n  Number($node[\"⚙️ معالجة نتيجة AI\"].json.match_percentage || 50),\n  JSON.stringify($node[\"⚙️ معالجة نتيجة AI\"].json.strengths || []),\n  JSON.stringify($node[\"⚙️ معالجة نتيجة AI\"].json.gaps || []),\n  $node[\"⚙️ معالجة نتيجة AI\"].json.summary || \"\",\n  JSON.stringify({ overall_score: $node[\"⚙️ معالجة نتيجة AI\"].json.overall_score, recommendation: $node[\"⚙️ معالجة نتيجة AI\"].json.recommendation })\n]\n}}"
+                }
+            },
+            "id": "save-evaluation",
+            "name": "💾 حفظ التقييم",
+            "type": "n8n-nodes-base.mySql",
+            "typeVersion": 2.5,
+            "position": [
+                3640,
+                240
+            ],
+            "credentials": {
+                "mySql": {
+                    "id": "BlolOSaQPqCcWc9u",
+                    "name": "MySQL account 3"
+                }
+            }
         },
-        "options": {}
-      },
-      "id": "build-response",
-      "name": "📦 بناء الرد",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [4320, 400]
+        {
+            "parameters": {
+                "operation": "executeQuery",
+                "query": "UPDATE n8n_applications SET\n    ats_score = ?,\n    overall_score = ?,\n    status = 'evaluated',\n    ats_status = 'evaluated',\n    recommendation = ?\nWHERE id = ?;",
+                "options": {
+                    "queryReplacement": "={{\n  [\n    Number($node[\"⚙️ معالجة نتيجة AI\"].json.overall_score || 0),\n    Number($node[\"⚙️ معالجة نتيجة AI\"].json.overall_score || 0),\n    $node[\"⚙️ معالجة نتيجة AI\"].json.recommendation || \"maybe\",\n    Number($node[\"💾 حفظ الطلب\"].json.application_id)\n  ]\n}}"
+                }
+            },
+            "id": "update-application-status",
+            "name": "🔄 تحديث الطلب",
+            "type": "n8n-nodes-base.mySql",
+            "typeVersion": 2.5,
+            "position": [
+                3880,
+                240
+            ],
+            "credentials": {
+                "mySql": {
+                    "id": "BlolOSaQPqCcWc9u",
+                    "name": "MySQL account 3"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "http://127.0.0.1:8000/webhook/ats/update-scores",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Content-Type",
+                            "value": "application/json"
+                        },
+                        {
+                            "name": "Accept",
+                            "value": "application/json"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={{ {\n  \"applicant_id\": Number($(\"🔀 دمج المسارين\").item.json.applicant_id) || null,\n  \"company_id\": Number($(\"🔀 دمج المسارين\").item.json.company_id) || null,\n  \"job_position\": $(\"🔀 دمج المسارين\").item.json.job_position || ($(\"💼 جلب بيانات الوظيفة\").item?.json?.title || null),\n  \"email\": $(\"🔀 دمج المسارين\").item.json.email || null,\n  \"phone\": $(\"🔀 دمج المسارين\").item.json.phone || null,\n  \"ats_score\": Number($node[\"⚙️ معالجة نتيجة AI\"].json.overall_score || 0),\n  \"recommendation\": $node[\"⚙️ معالجة نتيجة AI\"].json.recommendation || \"maybe\",\n  \"summary\": ($node[\"⚙️ معالجة نتيجة AI\"].json.summary || \"\") + \" | Score: \" + ($node[\"⚙️ معالجة نتيجة AI\"].json.overall_score || 0) + \"/100\"\n} }}",
+                "options": []
+            },
+            "id": "send-to-laravel",
+            "name": "📤 إرسال النتائج لـ Laravel",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.3,
+            "position": [
+                4120,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "resp-success",
+                            "name": "success",
+                            "value": true,
+                            "type": "boolean"
+                        },
+                        {
+                            "id": "resp-msg",
+                            "name": "message",
+                            "value": "تم تحليل السيرة الذاتية بنجاح",
+                            "type": "string"
+                        },
+                        {
+                            "id": "resp-app-id",
+                            "name": "applicant_id",
+                            "value": "={{ Number($(\"🔀 دمج المسارين\").item.json.applicant_id) }}",
+                            "type": "number"
+                        },
+                        {
+                            "id": "resp-score",
+                            "name": "ats_score",
+                            "value": "={{ $node[\"⚙️ معالجة نتيجة AI\"].json.overall_score }}",
+                            "type": "number"
+                        },
+                        {
+                            "id": "resp-rec",
+                            "name": "recommendation",
+                            "value": "={{ $node[\"⚙️ معالجة نتيجة AI\"].json.recommendation }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "resp-summary",
+                            "name": "summary",
+                            "value": "={{ $node[\"⚙️ معالجة نتيجة AI\"].json.summary }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "resp-match",
+                            "name": "match_percentage",
+                            "value": "={{ $node[\"⚙️ معالجة نتيجة AI\"].json.match_percentage }}",
+                            "type": "number"
+                        }
+                    ]
+                },
+                "options": []
+            },
+            "id": "build-response",
+            "name": "📦 بناء الرد",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                4360,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "respondWith": "json",
+                "responseBody": "={{ {\n  success: true,\n  message: \"تم تحليل السيرة الذاتية بنجاح\",\n  applicant_id: $json.applicant_id,\n  ats_score: $json.ats_score,\n  recommendation: $json.recommendation,\n  summary: $json.summary,\n  match_percentage: $json.match_percentage\n} }}",
+                "options": []
+            },
+            "id": "respond-success",
+            "name": "✅ رد نجاح",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1,
+            "position": [
+                4600,
+                400
+            ]
+        }
+    ],
+    "pinData": [],
+    "connections": {
+        "📥 استقبال طلب التوظيف": {
+            "main": [
+                [
+                    {
+                        "node": "✅ استخراج البيانات",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "✅ استخراج البيانات": {
+            "main": [
+                [
+                    {
+                        "node": "🔍 بيانات صحيحة؟",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "🔍 بيانات صحيحة؟": {
+            "main": [
+                [
+                    {
+                        "node": "📄 يوجد ملف CV؟",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "❌ رد خطأ",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "📄 يوجد ملف CV؟": {
+            "main": [
+                [
+                    {
+                        "node": "📖 استخراج نص PDF",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "📋 بدون ملف",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "📖 استخراج نص PDF": {
+            "main": [
+                [
+                    {
+                        "node": "🔗 دمج النص المستخرج",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "🔗 دمج النص المستخرج": {
+            "main": [
+                [
+                    {
+                        "node": "🔀 دمج المسارين",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "📋 بدون ملف": {
+            "main": [
+                [
+                    {
+                        "node": "🔀 دمج المسارين",
+                        "type": "main",
+                        "index": 1
+                    }
+                ]
+            ]
+        },
+        "🔀 دمج المسارين": {
+            "main": [
+                [
+                    {
+                        "node": "💼 جلب بيانات الوظيفة",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "🤖 بناء prompt التحليل",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "💼 جلب بيانات الوظيفة": {
+            "main": [
+                [
+                    {
+                        "node": "🏗️ إنشاء الجداول",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "🤖 بناء prompt التحليل": {
+            "main": [
+                [
+                    {
+                        "node": "🧠 GPT-4o-mini (OpenRouter)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "🧠 GPT-4o-mini (OpenRouter)": {
+            "main": [
+                [
+                    {
+                        "node": "⚙️ معالجة نتيجة AI",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "⚙️ معالجة نتيجة AI": {
+            "main": [
+                [
+                    {
+                        "node": "💾 حفظ التقييم",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "🔄 تحديث الطلب",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "📤 إرسال النتائج لـ Laravel",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "🏗️ إنشاء الجداول": {
+            "main": [
+                [
+                    {
+                        "node": "💾 حفظ المرشح",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "💾 حفظ المرشح": {
+            "main": [
+                [
+                    {
+                        "node": "🔍 ID المرشح",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "🔍 ID المرشح": {
+            "main": [
+                [
+                    {
+                        "node": "💾 حفظ الطلب",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "💾 حفظ الطلب": {
+            "main": [
+                [
+                    {
+                        "node": "💾 حفظ التقييم",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "💾 حفظ التقييم": {
+            "main": [
+                [
+                    {
+                        "node": "🔄 تحديث الطلب",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "🔄 تحديث الطلب": {
+            "main": [
+                [
+                    {
+                        "node": "📤 إرسال النتائج لـ Laravel",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "📤 إرسال النتائج لـ Laravel": {
+            "main": [
+                [
+                    {
+                        "node": "📦 بناء الرد",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "📦 بناء الرد": {
+            "main": [
+                [
+                    {
+                        "node": "✅ رد نجاح",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
     },
-    {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({\n  success: true,\n  message: 'تم تحليل السيرة الذاتية بنجاح',\n  applicant_id: $json.applicant_id,\n  ats_score: $json.ats_score,\n  recommendation: $json.recommendation,\n  summary: $json.summary\n}) }}",
-        "options": {}
-      },
-      "id": "respond-success",
-      "name": "✅ رد نجاح",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1,
-      "position": [4560, 400]
+    "active": true,
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "timeSavedMode": "fixed",
+        "timezone": "Africa/Cairo",
+        "callerPolicy": "workflowsFromSameOwner"
+    },
+    "tags": [],
+    "meta": {
+        "templateCredsSetupCompleted": true
     }
-  ],
-  "pinData": {},
-  "connections": {
-    "📥 استقبال طلب التوظيف": {
-      "main": [[{ "node": "✅ التحقق من البيانات", "type": "main", "index": 0 }]]
-    },
-    "✅ التحقق من البيانات": {
-      "main": [[{ "node": "🔍 بيانات صحيحة؟", "type": "main", "index": 0 }]]
-    },
-    "🔍 بيانات صحيحة؟": {
-      "main": [
-        [{ "node": "📄 يوجد ملف CV؟", "type": "main", "index": 0 }],
-        [{ "node": "❌ رد خطأ بيانات", "type": "main", "index": 0 }]
-      ]
-    },
-    "📄 يوجد ملف CV؟": {
-      "main": [
-        [{ "node": "📖 استخراج نص PDF", "type": "main", "index": 0 }],
-        [{ "node": "📋 بدون CV", "type": "main", "index": 0 }]
-      ]
-    },
-    "📖 استخراج نص PDF": {
-      "main": [[{ "node": "🔗 دمج النص المستخرج", "type": "main", "index": 0 }]]
-    },
-    "🔗 دمج النص المستخرج": {
-      "main": [[{ "node": "🔀 دمج المسارين", "type": "main", "index": 0 }]]
-    },
-    "📋 بدون CV": {
-      "main": [[{ "node": "🔀 دمج المسارين", "type": "main", "index": 1 }]]
-    },
-    "🔀 دمج المسارين": {
-      "main": [
-        [
-          { "node": "💼 جلب بيانات الوظيفة", "type": "main", "index": 0 },
-          { "node": "🤖 بناء prompt التحليل", "type": "main", "index": 0 }
-        ]
-      ]
-    },
-    "💼 جلب بيانات الوظيفة": {
-      "main": [[{ "node": "🏗️ إنشاء الجداول", "type": "main", "index": 0 }]]
-    },
-    "🤖 بناء prompt التحليل": {
-      "main": [[{ "node": "🧠 تحليل AI (GPT-4o-mini)", "type": "main", "index": 0 }]]
-    },
-    "🧠 تحليل AI (GPT-4o-mini)": {
-      "main": [[{ "node": "⚙️ معالجة نتيجة AI", "type": "main", "index": 0 }]]
-    },
-    "⚙️ معالجة نتيجة AI": {
-      "main": [
-        [
-          { "node": "💾 حفظ نتائج التقييم", "type": "main", "index": 0 },
-          { "node": "🔄 تحديث حالة الطلب", "type": "main", "index": 0 },
-          { "node": "📤 إرسال النتائج إلى Laravel", "type": "main", "index": 0 }
-        ]
-      ]
-    },
-    "🏗️ إنشاء الجداول": {
-      "main": [[{ "node": "💾 حفظ/تحديث المرشح", "type": "main", "index": 0 }]]
-    },
-    "💾 حفظ/تحديث المرشح": {
-      "main": [[{ "node": "🔍 الحصول على ID المرشح", "type": "main", "index": 0 }]]
-    },
-    "🔍 الحصول على ID المرشح": {
-      "main": [[{ "node": "💾 حفظ الطلب", "type": "main", "index": 0 }]]
-    },
-    "💾 حفظ الطلب": {
-      "main": [[{ "node": "💾 حفظ نتائج التقييم", "type": "main", "index": 0 }]]
-    },
-    "💾 حفظ نتائج التقييم": {
-      "main": [[{ "node": "🔄 تحديث حالة الطلب", "type": "main", "index": 0 }]]
-    },
-    "🔄 تحديث حالة الطلب": {
-      "main": [[{ "node": "📤 إرسال النتائج إلى Laravel", "type": "main", "index": 0 }]]
-    },
-    "📤 إرسال النتائج إلى Laravel": {
-      "main": [[{ "node": "📦 بناء الرد", "type": "main", "index": 0 }]]
-    },
-    "📦 بناء الرد": {
-      "main": [[{ "node": "✅ رد نجاح", "type": "main", "index": 0 }]]
-    }
-  },
-  "active": true,
-  "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate",
-    "timeSavedMode": "fixed",
-    "timezone": "Africa/Cairo",
-    "callerPolicy": "workflowsFromSameOwner"
-  },
-  "tags": [],
-  "meta": {
-    "templateCredsSetupCompleted": true
-  }
 }
