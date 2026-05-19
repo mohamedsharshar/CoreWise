@@ -182,4 +182,17 @@ return [
     'at_time' => 'à',
     'minutes' => 'Minutes',
     'hours' => 'Heures',
+
+    // CV Documents from Users
+    'cv_documents' => 'Documents CV',
+    'cv_documents_sub' => 'Fichiers CV téléversés par les utilisateurs dans leurs documents',
+    'file_count' => 'Fichier(s)',
+    'file_name' => 'Nom du Fichier',
+    'uploader' => 'Téléversé Par',
+    'upload_date' => 'Date de Téléversement',
+    'file_size' => 'Taille',
+    'view_file' => 'Voir le Fichier',
+    'unknown' => 'Inconnu',
+    'no_cv_documents' => 'Aucun Document CV',
+    'no_cv_documents_desc' => 'Les utilisateurs n\'ont pas encore téléversé de CV',
 ];

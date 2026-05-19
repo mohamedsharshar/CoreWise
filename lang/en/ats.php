@@ -198,4 +198,17 @@ return [
     'at_time' => 'at',
     'minutes' => 'Minutes',
     'hours' => 'Hours',
+
+    // CV Documents from Users
+    'cv_documents' => 'CV Documents',
+    'cv_documents_sub' => 'CV files uploaded by users in their documents',
+    'file_count' => 'File(s)',
+    'file_name' => 'File Name',
+    'uploader' => 'Uploaded By',
+    'upload_date' => 'Upload Date',
+    'file_size' => 'Size',
+    'view_file' => 'View File',
+    'unknown' => 'Unknown',
+    'no_cv_documents' => 'No CV Documents',
+    'no_cv_documents_desc' => 'Users have not uploaded any CVs yet',
 ];

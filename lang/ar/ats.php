@@ -198,4 +198,17 @@ return [
     'at_time' => 'الساعة',
     'minutes' => 'دقائق',
     'hours' => 'ساعات',
+
+    // CV Documents from Users
+    'cv_documents' => 'ملفات السيرة الذاتية',
+    'cv_documents_sub' => 'ملفات CV المرفوعة من المستخدمين في مستنداتهم',
+    'file_count' => 'ملف',
+    'file_name' => 'اسم الملف',
+    'uploader' => 'الرافع',
+    'upload_date' => 'تاريخ الرفع',
+    'file_size' => 'الحجم',
+    'view_file' => 'عرض الملف',
+    'unknown' => 'غير معروف',
+    'no_cv_documents' => 'لا توجد سير ذاتية',
+    'no_cv_documents_desc' => 'لم يقم المستخدمون برفع أي سير ذاتية بعد',
 ];

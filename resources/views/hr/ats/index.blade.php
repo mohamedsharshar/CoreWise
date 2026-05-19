@@ -230,6 +230,99 @@
 
 </div>
 
+{{-- ───── CV Documents from Users Section ───── --}}
+<section class="ats-section">
+    <div class="ats-section__head">
+        <div>
+            <h2 class="ats-section__title">{{ __("ats.cv_documents") }}</h2>
+            <p class="ats-section__sub">{{ __("ats.cv_documents_sub") }}</p>
+        </div>
+        <span class="ats-badge ats-badge--new" style="font-size:0.8rem;padding:6px 16px;">
+            <i class="fa-solid fa-file-pdf"></i> {{ $cvDocuments->total() }} {{ __("ats.file_count") }}
+        </span>
+    </div>
+
+    @if($cvDocuments->count() > 0)
+    <div class="ats-table-wrap">
+        <div class="ats-table-scroll">
+            <table class="ats-table">
+                <thead>
+                    <tr>
+                        <th class="text-right">{{ __("ats.file_name") }}</th>
+                        <th>{{ __("ats.uploader") }}</th>
+                        <th>{{ __("ats.upload_date") }}</th>
+                        <th>{{ __("ats.file_size") }}</th>
+                        <th>{{ __("ats.actions") }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($cvDocuments as $doc)
+                    <tr>
+                        <td>
+                            <div class="ats-applicant" style="justify-content:flex-end;">
+                                <span class="ats-applicant__name" style="font-size:0.82rem;">{{ $doc->name }}</span>
+                                <i class="fa-regular {{ $doc->file_icon }}" style="font-size:1.2rem;color:var(--ats-primary);flex-shrink:0;"></i>
+                            </div>
+                        </td>
+                        <td><span class="ats-muted">{{ $doc->user?->name ?? __('ats.unknown') }}</span></td>
+                        <td><span class="ats-muted num-font">{{ $doc->created_at ? $doc->created_at->format('d/m/Y') : '-' }}</span></td>
+                        <td><span class="ats-muted num-font">{{ $doc->file_size_formatted }}</span></td>
+                        <td>
+                            <div class="ats-row-actions" style="opacity:1;">
+                                <a href="{{ $doc->file_url }}" target="_blank"
+                                    class="ats-icon-btn ats-icon-btn--view" title="{{ __('ats.view_file') }}">
+                                    <i class="fa-regular fa-eye"></i>
+                                </a>
+                                <a href="{{ $doc->file_url }}" download
+                                    class="ats-icon-btn ats-icon-btn--info" title="{{ __('ats.download') }}">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        @if($cvDocuments->hasPages())
+        <div class="ats-pagination">
+            <span class="ats-pagination__info">
+                {{ __("ats.showing") }} {{ $cvDocuments->firstItem() }} {{ __("ats.to") }} {{ $cvDocuments->lastItem() }} {{ __("ats.of") }} {{ $cvDocuments->total() }} {{ __("ats.file_count") }}
+            </span>
+            <div class="ats-pagination__btns">
+                @if ($cvDocuments->onFirstPage())
+                <button disabled class="ats-pg disabled"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                @else
+                <a href="{{ $cvDocuments->previousPageUrl() }}" class="ats-pg"><i class="fa-solid fa-chevron-right text-xs"></i></a>
+                @endif
+
+                @for ($i = 1; $i <= $cvDocuments->lastPage(); $i++)
+                    @if ($i == $cvDocuments->currentPage())
+                    <button class="ats-pg active">{{ $i }}</button>
+                    @else
+                    <a href="{{ $cvDocuments->url($i) }}" class="ats-pg">{{ $i }}</a>
+                    @endif
+                @endfor
+
+                @if ($cvDocuments->hasMorePages())
+                <a href="{{ $cvDocuments->nextPageUrl() }}" class="ats-pg"><i class="fa-solid fa-chevron-left text-xs"></i></a>
+                @else
+                <button disabled class="ats-pg disabled"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                @endif
+            </div>
+        </div>
+        @endif
+    </div>
+    @else
+    <div class="ats-empty">
+        <div class="ats-empty__icon"><i class="fa-solid fa-file-circle-plus"></i></div>
+        <p class="ats-empty__title">{{ __("ats.no_cv_documents") }}</p>
+        <p class="ats-empty__text">{{ __("ats.no_cv_documents_desc") }}</p>
+    </div>
+    @endif
+</section>
+
 {{-- ───── Job Details Modal ───── --}}
 <div id="jobDetailsModal" class="ats-modal hidden">
     <div class="ats-modal__backdrop" onclick="closeJobDetailsModal()"></div>
@@ -1067,9 +1160,9 @@
     const atsBaseUrl = @json(auth()->user()?->hasRole(['admin', 'super-admin']) ? '/dashboard/admin/ats' : '/dashboard/hr/ats');
     // Analyze Resumes with AI
     async function analyzeResumes() {
-        const webhookUrl = 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply';
+        const webhookUrl = '{{ config("n8n.webhook_url") }}';
 
-        showConfirm('{{ __("ats.confirm_analyze_all") }}', () => {
+        showConfirm('{{ __("ats.confirm_analyze_all") }}', async () => {
             const btn = event.target.closest('.ats-analyze-btn');
         const originalText = btn.innerHTML;
         btn.disabled = true;

@@ -11,7 +11,7 @@ class AiResumeAnalyzer
 
     public function __construct()
     {
-        $this->webhookUrl = 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply';
+        $this->webhookUrl = config('n8n.webhook_url', 'https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply');
     }
 
     /**

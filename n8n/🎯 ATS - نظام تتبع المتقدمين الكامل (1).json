@@ -1,0 +1,1029 @@
+{
+  "name": "🎯 ATS - نظام تتبع المتقدمين الكامل",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ats/apply",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "9574c6db-5651-461c-a871-360d838dc744",
+      "name": "📥 استقبال طلب التوظيف",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -4432,
+        768
+      ],
+      "webhookId": "ats-new-application"
+    },
+    {
+      "parameters": {
+        "jsCode": "// التحقق من البيانات الواردة - تقبل أسماء حقول بديلة\nconst body = $input.item.json.body || {};\nconst candidate_name = body.candidate_name || body.full_name || body.name || body.fullName || null;\nconst job_title = body.job_title || body.job_position || body.title || null;\nconst email = body.email || body.candidate_email || null;\nconst phone = body.phone || body.mobile || null;\nconst job_id = body.job_id || body.jobId || null;\n\nconst required = ['candidate_name', 'email', 'phone', 'job_id', 'job_title'];\nconst provided = { candidate_name, email, phone, job_id, job_title };\nconst missing = required.filter((field) => !provided[field]);\n\nif (missing.length > 0) {\n  return [{ json: { valid: false, missing_fields: missing, message: 'بيانات ناقصة: ' + missing.join(', '), provided } }];\n}\n\nreturn [{\n  json: {\n    valid: true,\n    application_id: body.application_id || 'APP-' + Date.now(),\n    candidate_name,\n    email,\n    phone,\n    job_id,\n    job_title,\n    department: body.department || 'غير محدد',\n    experience_years: body.experience_years || 0,\n    education: body.education || 'غير محدد',\n    skills: body.skills || [],\n    cover_letter: body.cover_letter || '',\n    cv_url: body.cv_url || body.resume_url || null,\n    source: body.source || 'website',\n    applied_at: new Date().toISOString(),\n    laravel_app_url: body.laravel_app_url || 'http://127.0.0.1:8000'\n  }\n}];"
+      },
+      "id": "010ea1f6-5f6b-4c5c-8122-b8a2f0e699a0",
+      "name": "✅ التحقق من البيانات",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4224,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-valid",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "efdc5815-ead1-41a7-8871-0452899a8308",
+      "name": "🔍 صحيحة؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -4000,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, message: $json.message, missing_fields: $json.missing_fields }) }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "181693be-3945-4b9f-96ba-3f1e026f46b4",
+      "name": "❌ رد خطأ بيانات",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -4000,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-cv",
+              "leftValue": "={{ $json.cv_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "40bb43a7-0b23-41a9-96df-50974c5a2661",
+      "name": "📄 يوجد CV؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -3776,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.cv_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "ad1d432c-d956-4b79-88f3-98ae5707b973",
+      "name": "⬇️ تحميل السيرة الذاتية",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3552,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "a933bcc8-279f-4cc3-a77b-bf0049795b96",
+      "name": "📖 استخراج نص CV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -3344,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// دمج بيانات المتقدم مع نص CV إذا وُجد\nconst appData = $('✅ التحقق من البيانات').item.json;\nlet cvText = '';\n\ntry {\n  cvText = $input.item.json.text || $input.item.json.data || '';\n} catch(e) {\n  cvText = '';\n}\n\nreturn [{\n  json: {\n    ...appData,\n    cv_text: cvText.substring(0, 8000) // أول 8000 حرف للذكاء الاصطناعي\n  }\n}];"
+      },
+      "id": "3d48df6b-c0f0-4056-a91d-09a556e7cce2",
+      "name": "🔗 دمج البيانات",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3120,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// بدون CV - نسخ البيانات كما هي\nconst appData = $input.item.json;\nreturn [{ json: { ...appData, cv_text: '' } }];"
+      },
+      "id": "75c89376-2b0f-4437-b312-36d3f7f31632",
+      "name": "📋 بدون CV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3552,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "model": "claude-3-opus-20240229",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "251aecd8-5d53-4b44-a45e-1ce1aa5bf12b",
+      "name": "🤖 تحليل AI للمتقدم",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.2,
+      "position": [
+        -2896,
+        768
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "OGHfkVz0PSuDpmDZ",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// معالجة رد الذكاء الاصطناعي\nconst appData = $('🔗 دمج البيانات').first()?.json || $('📋 بدون CV').first()?.json;\nlet aiResponse = $input.item.json.text || $input.item.json.content || '{}';\n\n// تنظيف الرد\naiResponse = aiResponse.replace(/```json/g, '').replace(/```/g, '').trim();\n\nlet analysis = {};\ntry {\n  analysis = JSON.parse(aiResponse);\n} catch(e) {\n  // fallback إذا فشل التحليل\n  analysis = {\n    overall_score: 50,\n    recommendation: 'needs_review',\n    experience_score: 50,\n    skills_score: 50,\n    education_score: 50,\n    communication_score: 50,\n    key_strengths: ['يحتاج مراجعة يدوية'],\n    concerns: ['فشل التحليل الآلي'],\n    suggested_interview_questions: ['ما خبرتك في هذا المجال؟'],\n    summary: 'يحتاج مراجعة يدوية من فريق الموارد البشرية',\n    stage: 'phone_screening'\n  };\n}\n\n// تحديد الحالة النهائية\nconst stageLabels = {\n  'auto_rejected': 'مرفوض تلقائياً',\n  'phone_screening': 'مقابلة هاتفية',\n  'technical_interview': 'مقابلة تقنية',\n  'hr_interview': 'مقابلة HR',\n  'offer': 'عرض عمل'\n};\n\nreturn [{\n  json: {\n    ...appData,\n    ai_analysis: analysis,\n    status: analysis.stage,\n    status_label: stageLabels[analysis.stage] || 'قيد المراجعة',\n    score: analysis.overall_score,\n    processed_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "dc220aba-98ce-4751-8fcb-a8e12107a63e",
+      "name": "⚙️ معالجة نتيجة AI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2672,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.laravel_app_url }}/api/ats/applications",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer local-test-token"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "application_id",
+              "value": "={{ $json.application_id }}"
+            },
+            {
+              "name": "job_id",
+              "value": "={{ $json.job_id }}"
+            },
+            {
+              "name": "candidate_name",
+              "value": "={{ $json.candidate_name }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $json.phone }}"
+            },
+            {
+              "name": "status",
+              "value": "={{ $json.status }}"
+            },
+            {
+              "name": "score",
+              "value": "={{ $json.score }}"
+            },
+            {
+              "name": "ai_analysis",
+              "value": "={{ JSON.stringify($json.ai_analysis) }}"
+            },
+            {
+              "name": "applied_at",
+              "value": "={{ $json.applied_at }}"
+            },
+            {
+              "name": "processed_at",
+              "value": "={{ $json.processed_at }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0381495e-60dc-4754-b4ba-2c968f5c63ff",
+      "name": "💾 حفظ في Laravel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2464,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "phone_screening",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "phone_screening"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ai_analysis.overall_score }}",
+                    "rightValue": 70,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "high_score"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "auto_rejected",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  },
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "phone_screening",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "rejected"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "phone_screening",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "phone_screening"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ai_analysis.overall_score }}",
+                    "rightValue": 70,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "high_score"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "auto_rejected",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  },
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "phone_screening",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fallback"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "97d2c984-89fa-4faa-aa1c-583fb5bfd9a3",
+      "name": "🔀 توجيه حسب الحالة",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        -2240,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "mmshsh05@gmail.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ `شكراً لتقديمك على وظيفة ${$json.job_title}` }}",
+        "options": {}
+      },
+      "id": "5f3fbd67-01f9-4cbc-8f84-45e249b92bc5",
+      "name": "📧 بريد: مرفوض",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -2016,
+        560
+      ],
+      "webhookId": "07ec1827-c375-486a-b1f7-5dbb580a291e",
+      "credentials": {
+        "smtp": {
+          "id": "MxUyzcN8dgqQWsNs",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "mmshsh05@gmail.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ `تم استلام طلبك - ${$json.job_title} 🎯` }}",
+        "options": {}
+      },
+      "id": "a7a20b56-0ca4-4be7-8d07-3ac2148d74b6",
+      "name": "📧 بريد: تم الاستلام",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -2016,
+        768
+      ],
+      "webhookId": "e4fabce6-d771-4cd4-a640-471c56d89edb",
+      "credentials": {
+        "smtp": {
+          "id": "MxUyzcN8dgqQWsNs",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "mmshsh05@gmail.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ `مبروك! تم اختيارك للمرحلة التالية - ${$json.job_title} 🌟` }}",
+        "options": {}
+      },
+      "id": "649ceb38-a64c-45eb-aea5-30a35f6030b8",
+      "name": "📧 بريد: تقييم عالٍ",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -2016,
+        960
+      ],
+      "webhookId": "e07c189b-ce05-4810-8abc-414b73402540",
+      "credentials": {
+        "smtp": {
+          "id": "MxUyzcN8dgqQWsNs",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@company.com",
+        "toEmail": "hr-team@company.com",
+        "subject": "={{ `🔔 متقدم جديد - ${$json.job_title} | تقييم: ${$json.score}%` }}",
+        "options": {}
+      },
+      "id": "fc2dacbf-e460-438e-941f-72f7afd85b4e",
+      "name": "📧 إشعار فريق HR",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -2240,
+        1024
+      ],
+      "webhookId": "f3009c41-5316-4506-981c-b90b58655579",
+      "credentials": {
+        "smtp": {
+          "id": "MxUyzcN8dgqQWsNs",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, application_id: $('⚙️ معالجة نتيجة AI').item.json.application_id, status: $('⚙️ معالجة نتيجة AI').item.json.status, status_label: $('⚙️ معالجة نتيجة AI').item.json.status_label, score: $('⚙️ معالجة نتيجة AI').item.json.score, message: 'تم معالجة طلبك بنجاح' }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "234224c4-2175-4973-bb24-fc565def1ee6",
+      "name": "✅ الرد النهائي",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -1792,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ats/status-update",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "68eed4df-dba9-4060-bc2e-89d5d0ccb515",
+      "name": "🔄 Webhook: تحديث الحالة",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -4432,
+        1168
+      ],
+      "webhookId": "ats-status-update"
+    },
+    {
+      "parameters": {
+        "fromEmail": "mmshsh05@gmail.com",
+        "toEmail": "={{ $json.body.candidate_email }}",
+        "subject": "={{ `تحديث حالة طلبك - ${$json.body.job_title}` }}",
+        "options": {}
+      },
+      "id": "7c40a342-d9ab-4234-b2a3-750571521a94",
+      "name": "📧 بريد: تحديث الحالة",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -4224,
+        1168
+      ],
+      "webhookId": "80b7e9ea-fac1-4bfc-b3b1-f8c372288c17",
+      "credentials": {
+        "smtp": {
+          "id": "MxUyzcN8dgqQWsNs",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true, \"message\": \"تم إرسال الإشعار للمتقدم\" }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "10c8b29d-5386-4dc3-9700-212d710b0f2b",
+      "name": "✅ رد تحديث الحالة",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -4000,
+        1168
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ats/schedule-interview",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "dddf2aea-fd5f-4941-9a1b-1290d7df2594",
+      "name": "📅 Webhook: جدولة مقابلة",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -4432,
+        1360
+      ],
+      "webhookId": "ats-schedule-interview"
+    },
+    {
+      "parameters": {
+        "fromEmail": "mmshsh05@gmail.com",
+        "toEmail": "={{ $json.body.candidate_email }}",
+        "subject": "={{ `دعوة مقابلة: ${$json.body.job_title} - ${$json.body.interview_date}` }}",
+        "options": {}
+      },
+      "id": "daf0b200-5ca9-44f8-921f-6661a029cd90",
+      "name": "📧 بريد: دعوة مقابلة",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -4224,
+        1360
+      ],
+      "webhookId": "dd822337-342b-4cd1-ad08-0ce3c6f61010",
+      "credentials": {
+        "smtp": {
+          "id": "MxUyzcN8dgqQWsNs",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true, \"message\": \"تم إرسال دعوة المقابلة\" }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "73c1073d-12d8-4199-94a8-a1d4c90b30aa",
+      "name": "✅ رد جدولة المقابلة",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -4000,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ats/bulk-process",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "eabe8eb4-b528-4931-b8d6-67c5443a9a04",
+      "name": "📦 Webhook: معالجة جماعية",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -4432,
+        1568
+      ],
+      "webhookId": "ats-bulk-process"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.laravel_app_url }}/api/ats/pending-applications",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer local-test-token"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "24fea068-7719-4250-9e1e-0328aee75066",
+      "name": "📋 جلب الطلبات المعلقة",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4224,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "c9044c24-ea40-4f67-b6a8-7e4f9f80fbea",
+      "name": "✂️ تقسيم الطلبات",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -4000,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true, \"message\": \"تم بدء المعالجة الجماعية\" }",
+        "options": {}
+      },
+      "id": "bf84e7f8-a3ce-4b76-bdc2-c2c46e284d08",
+      "name": "✅ رد المعالجة الجماعية",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -3776,
+        1568
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "📥 استقبال طلب التوظيف": {
+      "main": [
+        [
+          {
+            "node": "✅ التحقق من البيانات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✅ التحقق من البيانات": {
+      "main": [
+        [
+          {
+            "node": "🔍 صحيحة؟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 صحيحة؟": {
+      "main": [
+        [
+          {
+            "node": "📄 يوجد CV؟",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "❌ رد خطأ بيانات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📄 يوجد CV؟": {
+      "main": [
+        [
+          {
+            "node": "⬇️ تحميل السيرة الذاتية",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📋 بدون CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⬇️ تحميل السيرة الذاتية": {
+      "main": [
+        [
+          {
+            "node": "📖 استخراج نص CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📖 استخراج نص CV": {
+      "main": [
+        [
+          {
+            "node": "🔗 دمج البيانات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 بدون CV": {
+      "main": [
+        [
+          {
+            "node": "🔗 دمج البيانات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ معالجة نتيجة AI": {
+      "main": [
+        [
+          {
+            "node": "💾 حفظ في Laravel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 حفظ في Laravel": {
+      "main": [
+        [
+          {
+            "node": "🔀 توجيه حسب الحالة",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "📧 إشعار فريق HR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 توجيه حسب الحالة": {
+      "main": [
+        [
+          {
+            "node": "📧 بريد: مرفوض",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📧 بريد: تم الاستلام",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📧 بريد: تقييم عالٍ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📧 بريد: تم الاستلام",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 بريد: مرفوض": {
+      "main": [
+        [
+          {
+            "node": "✅ الرد النهائي",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 بريد: تم الاستلام": {
+      "main": [
+        [
+          {
+            "node": "✅ الرد النهائي",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 بريد: تقييم عالٍ": {
+      "main": [
+        [
+          {
+            "node": "✅ الرد النهائي",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Webhook: تحديث الحالة": {
+      "main": [
+        [
+          {
+            "node": "📧 بريد: تحديث الحالة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 بريد: تحديث الحالة": {
+      "main": [
+        [
+          {
+            "node": "✅ رد تحديث الحالة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📅 Webhook: جدولة مقابلة": {
+      "main": [
+        [
+          {
+            "node": "📧 بريد: دعوة مقابلة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 بريد: دعوة مقابلة": {
+      "main": [
+        [
+          {
+            "node": "✅ رد جدولة المقابلة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📦 Webhook: معالجة جماعية": {
+      "main": [
+        [
+          {
+            "node": "📋 جلب الطلبات المعلقة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 جلب الطلبات المعلقة": {
+      "main": [
+        [
+          {
+            "node": "✂️ تقسيم الطلبات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✂️ تقسيم الطلبات": {
+      "main": [
+        [
+          {
+            "node": "✅ رد المعالجة الجماعية",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1bd81cdd-2b64-4c12-bc98-4e244f0781d7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8c3d436d51dbc86a420c947bf2dbbb812e8c49cf87e469c3d82d4fc2d84b54aa"
+  },
+  "id": "2Gsjo9cJbMPdIf2f",
+  "tags": []
+}

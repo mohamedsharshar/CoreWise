@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Applicant;
+use App\Models\Document;
 use App\Models\N8nJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -36,7 +37,16 @@ class AtsController extends Controller
         // جلب الوظائف المتاحة
         $jobs = N8nJob::orderBy('created_at', 'desc')->get();
 
-        return view('hr.ats.index', compact('applicants', 'stats', 'jobs'));
+        // جلب ملفات الـ CV من مستندات المستخدمين
+        $cvDocuments = Document::where('category', 'cv')
+            ->whereHas('user', function ($q) use ($companyId) {
+                $q->where('company_id', $companyId);
+            })
+            ->with(['user', 'folder:id,name'])
+            ->latest()
+            ->paginate(20, ['*'], 'cv_page');
+
+        return view('hr.ats.index', compact('applicants', 'stats', 'jobs', 'cvDocuments'));
     }
 
     /**

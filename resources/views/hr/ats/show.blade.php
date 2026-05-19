@@ -1120,20 +1120,22 @@
 
             // إرسال للتحليل
             async function sendToAnalysis() {
-                showConfirm('{{ __("ats.confirm_analyze") }}', () => {
+                if (!confirm('{{ __("ats.confirm_analyze") }}')) return;
 
+                showLoadingPopup('{{ __("ats.analyzing_loading") }}', '{{ __("ats.analyzing_loading_desc") }}');
                 const applicantData = {
                     name: '{{ $applicant->name }}',
                     email: '{{ $applicant->email }}',
                     phone: '{{ $applicant->phone }}',
                     position: '{{ $applicant->position }}',
-                    cover_letter: `{{ $applicant->cover_letter }}`,
+                    cover_letter: @json($applicant->cover_letter),
                     company_id: {{ $applicant->company_id }},
-                    applicant_id: {{ $applicant->id }}
+                    applicant_id: {{ $applicant->id }},
+                    laravel_app_url: '{{ url('/') }}'
                 };
 
                 try {
-                    const response = await fetch('https://1b78-156-198-100-143.ngrok-free.app/webhook/ats/apply', {
+                    const response = await fetch('{{ config('n8n.webhook_url') }}', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
@@ -1143,16 +1145,53 @@
 
                     const data = await response.json();
 
-                    if (response.ok) {
-                        showToast('{{ __("ats.analysis_sent_success") }}', 'success');
-                    } else {
-                        showToast('{{ __("ats.analysis_send_error") }}: ' + (data.message || '{{ __("ats.unknown_error") }}'), 'error');
+                    if (!response.ok || !data.success) {
+                        closeLoadingPopup();
+                        showErrorPopup('{{ __("ats.analysis_send_error") }}', data.message || '{{ __("ats.unknown_error") }}');
+                        return;
                     }
+
+                    showToast('{{ __("ats.analysis_sent_success") }}', 'success');
+
+                    let attempts = 0;
+                    const maxAttempts = 24;
+                    const pollInterval = setInterval(async () => {
+                        attempts++;
+
+                        try {
+                            const checkResponse = await fetch(`/dashboard/hr/ats/{{ $applicant->id }}`, {
+                                headers: {
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                }
+                            });
+
+                            if (checkResponse.ok) {
+                                const applicantData = await checkResponse.json();
+                                if (applicantData.ai_score && applicantData.ai_score > 0) {
+                                    clearInterval(pollInterval);
+                                    closeLoadingPopup();
+                                    showSuccessPopup('{{ __("ats.analysis_complete") }}', `{{ __("ats.analysis_result") }} ${applicantData.ai_score}%`);
+                                    setTimeout(() => location.reload(), 1500);
+                                    return;
+                                }
+                            }
+
+                            if (attempts >= maxAttempts) {
+                                clearInterval(pollInterval);
+                                closeLoadingPopup();
+                                showSuccessPopup('{{ __("ats.processing") }}', '{{ __("ats.processing_longer") }}');
+                                setTimeout(() => location.reload(), 1500);
+                            }
+                        } catch (pollError) {
+                            console.error('Polling error:', pollError);
+                        }
+                    }, 5000);
                 } catch (error) {
+                    closeLoadingPopup();
                     console.error('Error:', error);
-                    showToast('{{ __("ats.analysis_connection_error") }}', 'error');
+                    showErrorPopup('{{ __("ats.connection_error") }}', '{{ __("ats.analysis_connection_service_error") }}');
                 }
-            }, { type: 'warning' });
             }
 
             // دالة عرض Toast
