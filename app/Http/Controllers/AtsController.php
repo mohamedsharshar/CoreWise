@@ -586,6 +586,106 @@ class AtsController extends Controller
     }
 
     /**
+     * Analyze a CV document from user's My Documents
+     */
+    public function analyzeCvDocument(Request $request, $documentId)
+    {
+        $companyId = auth()->user()->company_id;
+
+        $document = Document::where('category', 'cv')
+            ->whereHas('user', function ($q) use ($companyId) {
+                $q->where('company_id', $companyId);
+            })
+            ->with('user')
+            ->findOrFail($documentId);
+
+        $user = $document->user;
+        if (! $user || empty($user->email)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لا يمكن تحليل هذا المستند: البريد الإلكتروني للمستخدم غير متوفر.',
+            ], 422);
+        }
+
+        if (! Storage::disk('public')->exists($document->file_path)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'ملف السيرة الذاتية غير موجود.',
+            ], 404);
+        }
+
+        $extension = strtolower($document->file_type);
+        if (! in_array($extension, ['pdf', 'doc', 'docx'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'تحليل الـ AI يدعم ملفات CV من نوع PDF أو DOC أو DOCX فقط.',
+            ], 422);
+        }
+
+        $job = N8nJob::orderBy('created_at', 'desc')->first();
+
+        $position = $job?->title ?? ($user->job_title ?? 'General Application');
+
+        try {
+            $publicPath = storage_path('app/public/'.$document->file_path);
+
+            $applicant = Applicant::updateOrCreate(
+                [
+                    'company_id' => $companyId,
+                    'email' => $user->email,
+                    'position' => $position,
+                    'source' => 'cv_document',
+                ],
+                [
+                    'name' => $user->name,
+                    'phone' => $user->phone,
+                    'resume_path' => $document->file_path,
+                    'status' => 'reviewing',
+                    'applied_at' => now(),
+                    'notes' => 'مستخرج من مستندات المستخدم - ملف: '.$document->name,
+                ]
+            );
+
+            $webhookUrl = config('n8n.webhook_url');
+
+            try {
+                Http::timeout(10)
+                    ->connectTimeout(5)
+                    ->attach('resume', file_get_contents($publicPath), basename($document->file_path))
+                    ->post($webhookUrl, [
+                        'job_id' => $job?->id,
+                        'job_position' => $position,
+                        'applicant_id' => $applicant->id,
+                        'company_id' => $applicant->company_id,
+                        'full_name' => $applicant->name,
+                        'phone' => $applicant->phone ?: $applicant->email,
+                        'email' => $applicant->email,
+                        'source' => 'cv_document',
+                        'document_id' => $document->id,
+                    ]);
+            } catch (\Illuminate\Http\Client\ConnectionException $e) {
+                Log::info('n8n CV document analysis request timed out (expected - processing in background)', [
+                    'document_id' => $document->id,
+                    'applicant_id' => $applicant->id,
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم إرسال السيرة الذاتية للتحليل بنجاح! جاري المعالجة...',
+                'applicant_id' => $applicant->id,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('CV document analysis error: '.$e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في التحليل. يرجى المحاولة مرة أخرى.',
+            ], 500);
+        }
+    }
+
+    /**
      * Resolve an ATS job ID based on applicant position with safe fallbacks.
      */
     private function resolveJobIdForPosition(?string $position): ?int

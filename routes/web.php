@@ -172,6 +172,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/{id}/analyze', [\App\Http\Controllers\AtsController::class, 'analyzeResume'])->name('analyze');
                 Route::delete('/{id}', [\App\Http\Controllers\AtsController::class, 'destroy'])->name('destroy');
 
+                Route::post('/cv-document/{document}/analyze', [\App\Http\Controllers\AtsController::class, 'analyzeCvDocument'])->name('cv-document.analyze');
+
                 // Jobs CRUD
                 Route::get('/jobs/list', [\App\Http\Controllers\AtsController::class, 'jobsList'])->name('jobs.list');
                 Route::post('/jobs/create', [\App\Http\Controllers\AtsController::class, 'createJob'])->name('jobs.create');
@@ -309,6 +311,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/{id}/upload-resume', [\App\Http\Controllers\AtsController::class, 'uploadResume'])->name('upload-resume');
                 Route::post('/{id}/analyze', [\App\Http\Controllers\AtsController::class, 'analyzeResume'])->name('analyze');
                 Route::delete('/{id}', [\App\Http\Controllers\AtsController::class, 'destroy'])->name('destroy');
+
+                Route::post('/cv-document/{document}/analyze', [\App\Http\Controllers\AtsController::class, 'analyzeCvDocument'])->name('cv-document.analyze');
 
                 // Jobs CRUD
                 Route::get('/jobs/list', [\App\Http\Controllers\AtsController::class, 'jobsList'])->name('jobs.list');

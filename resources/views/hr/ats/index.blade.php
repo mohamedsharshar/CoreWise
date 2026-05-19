@@ -168,7 +168,7 @@
                                     <i class="fa-solid fa-upload"></i>
                                 </button>
                                 @endif
-                                <button onclick="analyzeApplicant({{ $applicant->id }})"
+                                <button data-applicant-id="{{ $applicant->id }}" onclick="analyzeApplicant({{ $applicant->id }})"
                                     class="ats-icon-btn ats-icon-btn--purple" title="{{ __('ats.analyze_by_ai') }}"
                                     {{ !$applicant->resume_path ? 'disabled' : '' }}>
                                     <i class="fa-solid fa-robot"></i>
@@ -277,6 +277,10 @@
                                     class="ats-icon-btn ats-icon-btn--info" title="{{ __('ats.download') }}">
                                     <i class="fa-solid fa-download"></i>
                                 </a>
+                                <button onclick="analyzeCvDocument({{ $doc->id }})"
+                                    class="ats-icon-btn ats-icon-btn--purple" title="{{ __('ats.analyze_by_ai') }}">
+                                    <i class="fa-solid fa-robot"></i>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -1351,9 +1355,45 @@
                                     const applicantData = await checkResponse.json();
                                     if (applicantData.ai_score && applicantData.ai_score > 0) {
                                         clearInterval(pollInterval);
+                                        // Update row in-place
+                                        try {
+                                            const row = document.querySelector(`tr[data-applicant-id="${applicantId}"]`);
+                                            if (row) {
+                                                // AI badge
+                                                const badge = row.querySelector('.ats-ai__badge');
+                                                if (badge) {
+                                                    const score = Number(applicantData.ai_score) || 0;
+                                                    badge.className = 'ats-ai__badge ' + (score >= 80 ? 'ats-ai--high' : (score >= 60 ? 'ats-ai--mid' : 'ats-ai--low')) + ' num-font';
+                                                    badge.innerText = score;
+                                                }
+
+                                                // Match percentage
+                                                const matchFill = row.querySelector('.ats-match__fill');
+                                                const matchText = row.querySelector('.ats-match__text');
+                                                if (matchFill && typeof applicantData.match_percentage !== 'undefined') {
+                                                    matchFill.style.width = applicantData.match_percentage + '%';
+                                                    if (matchText) matchText.innerText = applicantData.match_percentage + '%';
+                                                }
+
+                                                // Status badge (text only)
+                                                const statusBadge = row.querySelector('.ats-badge');
+                                                if (statusBadge && applicantData.status) {
+                                                    statusBadge.className = 'ats-badge ats-badge--' + applicantData.status;
+                                                    // keep simple: show translated label if available, else raw status
+                                                    statusBadge.innerHTML = applicantData.status;
+                                                }
+
+                                                // Optionally store AI summary on row for tooltips
+                                                if (applicantData.ai_analysis && applicantData.ai_analysis.summary) {
+                                                    row.setAttribute('data-ai-summary', applicantData.ai_analysis.summary);
+                                                }
+                                            }
+                                        } catch (domError) {
+                                            console.error('DOM update error:', domError);
+                                        }
+
                                         closeLoadingPopup();
                                         showSuccessPopup('{{ __("ats.analysis_complete") }}', `{{ __("ats.analysis_result") }} ${applicantData.ai_score}%`);
-                                        setTimeout(() => location.reload(), 2000);
                                         return;
                                     }
                                 }
@@ -1690,6 +1730,42 @@
                 } catch (error) {
                     console.error('Error:', error);
                     showErrorPopup('{{ __("ats.error") }}', '{{ __("ats.job_delete_error") }}');
+                }
+            }
+        );
+    }
+
+    // Analyze CV Document from My Documents
+    async function analyzeCvDocument(documentId) {
+        showConfirmPopup(
+            '{{ __("ats.analyze_resume") }}',
+            '{{ __("ats.confirm_analyze_resume") }}',
+            '{{ __("ats.analyze") }}',
+            async () => {
+                showLoadingPopup('{{ __("ats.analyzing_loading") }}', '{{ __("ats.analyzing_loading_desc") }}');
+
+                try {
+                    const response = await fetch(`${atsBaseUrl}/cv-document/${documentId}/analyze`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        closeLoadingPopup();
+                        showSuccessPopup('{{ __("ats.sent_success") }}', '{{ __("ats.analysis_started") }}');
+                        setTimeout(() => location.reload(), 2000);
+                    } else {
+                        closeLoadingPopup();
+                        showErrorPopup('{{ __("ats.error") }}', data.message);
+                    }
+                } catch (error) {
+                    closeLoadingPopup();
+                    console.error('Error:', error);
+                    showErrorPopup('{{ __("ats.error") }}', '{{ __("ats.analysis_connection_service_error") }}');
                 }
             }
         );
