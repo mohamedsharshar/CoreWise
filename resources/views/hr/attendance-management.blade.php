@@ -369,7 +369,7 @@
                                         </button>
                                         @endif
                                         <button
-                                            onclick="viewMonthlyReport({{ $attendance->user_id }}, '{{ $attendance->user->name }}')"
+                                            onclick='viewMonthlyReport({{ $attendance->user_id }}, @js($attendance->user->name), @js($attendance->user->email))'
                                             class="text-purple-600 hover:bg-purple-50 p-2 rounded-lg transition"
                                             title="التقرير الشهري">
                                             <i class="fa-solid fa-chart-line text-sm"></i>
@@ -791,7 +791,7 @@ function renderMonthlyData(data) {
                             <p class="text-xs text-gray-500">${emp.job_title || 'موظف'}</p>
                         </div>
                     </div>
-                    <button onclick="viewMonthlyReport(${emp.id}, '${emp.name}')" class="text-teal-600 hover:bg-teal-50 p-2 rounded-lg transition">
+                    <button onclick='viewMonthlyReport(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})' class="text-teal-600 hover:bg-teal-50 p-2 rounded-lg transition">
                         <i class="fa-solid fa-chart-line"></i>
                     </button>
                 </div>
@@ -992,13 +992,13 @@ function viewDetails(attendanceId) {
     document.getElementById('attendanceDetailsModal').style.display = 'flex';
 }
 
-async function viewMonthlyReport(userId, userName) {
+async function viewMonthlyReport(userId, userName, userEmail = null) {
     document.getElementById('monthlyReportModal').style.display = 'flex';
 
     const monthFromUrl = new URLSearchParams(window.location.search).get('month');
     const currentMonth = monthFromUrl || new Date().toISOString().slice(0, 7);
     setMonthlyExportLinks(currentMonth, userId);
-    triggerN8nMonthlyReport(userId, userName, currentMonth);
+    triggerN8nMonthlyReport(userId, userName, currentMonth, userEmail);
     const reportUrl = monthlyReportUrlTemplate.replace('__USER_ID__', userId);
 
     try {
@@ -1094,7 +1094,7 @@ function setMonthlyExportLinks(month, userId = null) {
     pdfBtn.classList.remove('hidden');
 }
 
-async function triggerN8nMonthlyReport(userId, userName, month) {
+async function triggerN8nMonthlyReport(userId, userName, month, userEmail = null) {
     if (!n8nAttendanceReportWebhook) {
         return;
     }
@@ -1105,6 +1105,8 @@ async function triggerN8nMonthlyReport(userId, userName, month) {
         admin_id: authUserId,
         user_id: userId,
         user_name: userName,
+        user_email: userEmail,
+        report_email: userEmail,
         month,
         notify_url: monthlyInsightsWebhookUrl,
         approved: true,

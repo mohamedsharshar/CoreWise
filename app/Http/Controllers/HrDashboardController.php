@@ -385,6 +385,7 @@ class HrDashboardController extends Controller
             $employeeData[] = [
                 'id' => $employee->id,
                 'name' => $employee->name,
+                'email' => $employee->email,
                 'job_title' => $employee->job_title,
                 'present_days' => $presentDays,
                 'late_days' => $lateDays,

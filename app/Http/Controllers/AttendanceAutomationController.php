@@ -114,7 +114,7 @@ class AttendanceAutomationController extends Controller
             );
 
             if (! empty($user->email)) {
-                Mail::to($user->email)->queue(new MonthlyAttendanceInsightMail([
+                Mail::to($user->email)->send(new MonthlyAttendanceInsightMail([
                     'employee_name' => $user->name,
                     'month' => $month,
                     'month_label' => $monthLabel,

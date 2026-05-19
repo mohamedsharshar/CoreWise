@@ -48,7 +48,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const body = $json.body ?? {};\n\nconst now = new Date();\nconst defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;\n\nconst mode = body.trigger_source === 'icon_click' ? 'icon_click' : 'monthly_cron';\n\nconst month = String(body.month ?? defaultMonth);\nconst [year, monthNum] = month.split('-').map(Number);\nif (!year || !monthNum) {\n  throw new Error('Invalid month format. Expected YYYY-MM');\n}\n\nconst result = {\n  mode,\n  month,\n  company_id: body.company_id ? Number(body.company_id) : null,\n  admin_id: body.admin_id ? Number(body.admin_id) : null,\n  user_id: body.user_id ? Number(body.user_id) : null,\n  user_name: body.user_name ? String(body.user_name) : null,\n  approved: body.approved !== false,\n  dry_run: body.dry_run === true,\n  notify_url: String(body.notify_url ?? 'http://127.0.0.1:8000/webhook/attendance/monthly-insights'),\n  automation_token: String(body.automation_token ?? 'local-n8n-token'),\n  start_date: `${month}-01`\n};\n\nreturn [{ json: result }];"
+        "jsCode": "const body = $json.body ?? {};\n\nconst now = new Date();\nconst defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;\n\nconst mode = body.trigger_source === 'icon_click' ? 'icon_click' : 'monthly_cron';\n\nconst month = String(body.month ?? defaultMonth);\nconst [year, monthNum] = month.split('-').map(Number);\nif (!year || !monthNum) {\n  throw new Error('Invalid month format. Expected YYYY-MM');\n}\n\nconst approved = ![false, 'false', 0, '0'].includes(body.approved);\nconst dryRun = [true, 'true', 1, '1'].includes(body.dry_run);\n\nconst result = {\n  mode,\n  month,\n  company_id: body.company_id ? Number(body.company_id) : null,\n  admin_id: body.admin_id ? Number(body.admin_id) : null,\n  user_id: body.user_id ? Number(body.user_id) : null,\n  user_name: body.user_name ? String(body.user_name) : null,\n  approved,\n  dry_run: dryRun,\n  notify_url: String(body.notify_url ?? 'http://127.0.0.1:8000/webhook/attendance/monthly-insights'),\n  automation_token: String(body.automation_token ?? 'local-n8n-token'),\n  start_date: `${month}-01`\n};\n\nreturn [{ json: result }];"
       },
       "id": "5134bc19-b030-4ff4-911f-60ddff3a0713",
       "name": "Normalize Input",
@@ -62,9 +62,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT\n  u.id AS user_id,\n  u.name,\n  COALESCE(u.job_title, 'Employee') AS job_title,\n  COUNT(a.id) AS total_days,\n  SUM(CASE WHEN a.status IN ('present','late','partial','half_day','full_day') THEN 1 ELSE 0 END) AS present_days,\n  SUM(CASE WHEN a.is_late = 1 THEN 1 ELSE 0 END) AS late_days,\n  SUM(COALESCE(a.total_hours, 0)) AS total_hours,\n  SUM(COALESCE(a.late_minutes, 0)) AS late_minutes,\n  SUM(COALESCE(a.early_leave_minutes, 0)) AS early_leave_minutes,\n  SUM(COALESCE(a.overtime_hours, 0)) AS overtime_hours\nFROM users u\nLEFT JOIN attendances a\n  ON a.user_id = u.id\n  AND DATE_FORMAT(a.date, '%Y-%m') = $1\nWHERE ($2 IS NULL OR u.company_id = $2)\nGROUP BY u.id, u.name, u.job_title\nORDER BY total_hours DESC, u.id ASC;",
+        "query": "SELECT\n  u.id AS user_id,\n  u.name,\n  COALESCE(u.job_title, 'Employee') AS job_title,\n  COUNT(a.id) AS total_days,\n  SUM(CASE WHEN a.status IN ('present','late','partial','half_day','full_day') THEN 1 ELSE 0 END) AS present_days,\n  SUM(CASE WHEN a.is_late = 1 THEN 1 ELSE 0 END) AS late_days,\n  SUM(COALESCE(a.total_hours, 0)) AS total_hours,\n  SUM(COALESCE(a.late_minutes, 0)) AS late_minutes,\n  SUM(COALESCE(a.early_leave_minutes, 0)) AS early_leave_minutes,\n  SUM(COALESCE(a.overtime_hours, 0)) AS overtime_hours\nFROM users u\nLEFT JOIN attendances a\n  ON a.user_id = u.id\n  AND DATE_FORMAT(a.date, '%Y-%m') = $1\nWHERE ($2 IS NULL OR u.company_id = $2)\n  AND ($3 IS NULL OR u.id = $3)\nGROUP BY u.id, u.name, u.job_title\nORDER BY total_hours DESC, u.id ASC;",
         "options": {
-          "queryReplacement": "={{ [ $('Normalize Input').item.json.month, $('Normalize Input').item.json.company_id ] }}"
+          "queryReplacement": "={{ [ $('Normalize Input').item.json.month, $('Normalize Input').item.json.company_id, $('Normalize Input').item.json.user_id ] }}"
         }
       },
       "id": "fae47572-3c32-4c9d-bb82-20e150590462",
@@ -171,11 +171,8 @@
           ]
         },
         "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {}
-          ]
-        },
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  company_id: $('Normalize Input').item.json.company_id,\n  admin_id: $('Normalize Input').item.json.admin_id,\n  month: $('Normalize Input').item.json.month,\n  user_id: $('Normalize Input').item.json.user_id,\n  trigger_source: $('Normalize Input').item.json.mode,\n  report: $json.report\n} }}",
         "options": {}
       },
       "id": "b2c6c2c2-d25e-42ea-b5d0-3261f23f85f0",
