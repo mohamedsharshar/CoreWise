@@ -1,329 +1,440 @@
-{
-  "name": "Attendance Monthly Report - Auto + Icon Trigger",
-  "nodes": [
-    {
-      "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "cronExpression",
-              "expression": "0 8 1 * *"
-            }
-          ]
-        }
-      },
-      "id": "5f2f6e5d-0743-48d2-a0e0-b512467e9435",
-      "name": "Monthly Cron",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [4848, 1008]
-    },
-    {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "attendance/monthly-report",
-        "responseMode": "responseNode",
-        "options": {}
-      },
-      "id": "116271b2-88da-4d44-95cf-4d19b6a511d5",
-      "name": "Icon Trigger Webhook",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
-      "position": [4848, 1216],
-      "webhookId": "3aa9546c-050f-49c5-b5d9-8aedfda7b97b"
-    },
-    {
-      "parameters": {},
-      "id": "a6a6f6fb-38cb-485c-a883-3b66b33b3bdc",
-      "name": "Merge Triggers",
-      "type": "n8n-nodes-base.merge",
-      "typeVersion": 3.2,
-      "position": [5088, 1120]
-    },
-    {
-      "parameters": {
-        "jsCode": "const body = $json.body ?? {};\n\nconst now = new Date();\nconst defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;\n\nconst mode = body.trigger_source === 'icon_click' ? 'icon_click' : 'monthly_cron';\n\nconst month = String(body.month ?? defaultMonth);\nconst [year, monthNum] = month.split('-').map(Number);\nif (!year || !monthNum) {\n  throw new Error('Invalid month format. Expected YYYY-MM');\n}\n\n// Month name for email\nconst monthNames = ['January','February','March','April','May','June',\n  'July','August','September','October','November','December'];\nconst monthLabel = `${monthNames[monthNum - 1]} ${year}`;\n\nconst approved = ![false, 'false', 0, '0'].includes(body.approved);\nconst dryRun = [true, 'true', 1, '1'].includes(body.dry_run);\n\nconst result = {\n  mode,\n  month,\n  month_label: monthLabel,\n  company_id: body.company_id ? Number(body.company_id) : null,\n  admin_id: body.admin_id ? Number(body.admin_id) : null,\n  user_id: body.user_id ? Number(body.user_id) : null,\n  user_name: body.user_name ? String(body.user_name) : null,\n  approved,\n  dry_run: dryRun,\n  notify_url: String(body.notify_url ?? 'http://127.0.0.1:8000/webhook/attendance/monthly-insights'),\n  automation_token: String(body.automation_token ?? 'local-n8n-token'),\n  report_email: body.report_email ? String(body.report_email) : (body.user_email ? String(body.user_email) : null),\n  start_date: `${month}-01`\n};\n\nreturn [{ json: result }];"
-      },
-      "id": "5134bc19-b030-4ff4-911f-60ddff3a0713",
-      "name": "Normalize Input",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [5328, 1120]
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT\n  u.id AS user_id,\n  u.name,\n  COALESCE(u.job_title, 'Employee') AS job_title,\n  COUNT(a.id) AS total_days,\n  SUM(CASE WHEN a.status IN ('present','late','partial','half_day','full_day') THEN 1 ELSE 0 END) AS present_days,\n  SUM(CASE WHEN a.is_late = 1 THEN 1 ELSE 0 END) AS late_days,\n  SUM(COALESCE(a.total_hours, 0)) AS total_hours,\n  SUM(COALESCE(a.late_minutes, 0)) AS late_minutes,\n  SUM(COALESCE(a.early_leave_minutes, 0)) AS early_leave_minutes,\n  SUM(COALESCE(a.overtime_hours, 0)) AS overtime_hours\nFROM users u\nLEFT JOIN attendances a\n  ON a.user_id = u.id\n  AND DATE_FORMAT(a.date, '%Y-%m') = $1\nWHERE ($2 IS NULL OR u.company_id = $2)\n  AND ($3 IS NULL OR u.id = $3)\nGROUP BY u.id, u.name, u.job_title\nORDER BY total_hours DESC, u.id ASC;",
-        "options": {
-          "queryReplacement": "={{ [ $('Normalize Input').item.json.month, $('Normalize Input').item.json.company_id, $('Normalize Input').item.json.user_id ] }}"
-        }
-      },
-      "id": "fae47572-3c32-4c9d-bb82-20e150590462",
-      "name": "Get Monthly Attendance",
-      "type": "n8n-nodes-base.mySql",
-      "typeVersion": 2.5,
-      "position": [5568, 1120],
-      "alwaysOutputData": true,
-      "credentials": {
-        "mySql": {
-          "id": "BlolOSaQPqCcWc9u",
-          "name": "MySQL account 3"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "const normalized = $('Normalize Input').item.json;\nconst rows = $input.all().map(i => i.json);\n\nconst reportRows = rows.map(r => ({\n  user_id: Number(r.user_id),\n  name: r.name,\n  job_title: r.job_title,\n  total_days: Number(r.total_days || 0),\n  present_days: Number(r.present_days || 0),\n  late_days: Number(r.late_days || 0),\n  total_hours: parseFloat(Number(r.total_hours || 0).toFixed(2)),\n  late_minutes: Number(r.late_minutes || 0),\n  early_leave_minutes: Number(r.early_leave_minutes || 0),\n  overtime_hours: parseFloat(Number(r.overtime_hours || 0).toFixed(2))\n}));\n\nconst totals = reportRows.reduce((acc, row) => {\n  acc.total_employees += 1;\n  acc.total_days += row.total_days;\n  acc.present_days += row.present_days;\n  acc.late_days += row.late_days;\n  acc.total_hours += row.total_hours;\n  acc.total_overtime += row.overtime_hours;\n  return acc;\n}, {\n  total_employees: 0,\n  total_days: 0,\n  present_days: 0,\n  late_days: 0,\n  total_hours: 0,\n  total_overtime: 0\n});\n\nconst attendance_rate = totals.total_days > 0\n  ? Math.round((totals.present_days / totals.total_days) * 100)\n  : 0;\n\nreturn [{\n  json: {\n    ...normalized,\n    report: {\n      month: normalized.month,\n      month_label: normalized.month_label,\n      generated_at: new Date().toISOString(),\n      totals: {\n        ...totals,\n        total_hours: parseFloat(totals.total_hours.toFixed(2)),\n        total_overtime: parseFloat(totals.total_overtime.toFixed(2)),\n        attendance_rate\n      },\n      employees: reportRows\n    }\n  }\n}];"
-      },
-      "id": "069a17bf-2215-49da-88d4-96be58ff0ae9",
-      "name": "Build Report JSON",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [5808, 1120]
-    },
-    {
-      "parameters": {
-        "jsCode": "const report  = $json.report;\nconst totals  = report.totals;\nconst month   = report.month_label || report.month;\nconst mode    = $json.mode === 'icon_click' ? '🖱️ Manual Trigger' : '⏰ Auto Monthly';\nconst isDryRun = $json.dry_run ? ' (Preview Mode)' : '';\n\n// Attendance rate color\nconst rateColor = totals.attendance_rate >= 90 ? '#16a34a'\n  : totals.attendance_rate >= 70 ? '#d97706'\n  : '#dc2626';\n\n// Build employee rows\nconst employeeRows = report.employees.map(emp => {\n  const rate = emp.total_days > 0\n    ? Math.round((emp.present_days / emp.total_days) * 100)\n    : 0;\n  const rowColor = rate >= 90 ? '#f0fdf4' : rate >= 70 ? '#fffbeb' : '#fef2f2';\n  return `\n    <tr style=\"background:${rowColor}\">\n      <td style=\"padding:10px 12px;border-bottom:1px solid #e5e7eb;font-weight:500\">${emp.name}</td>\n      <td style=\"padding:10px 12px;border-bottom:1px solid #e5e7eb;color:#6b7280\">${emp.job_title}</td>\n      <td style=\"padding:10px 12px;border-bottom:1px solid #e5e7eb;text-align:center\">${emp.present_days} / ${emp.total_days}</td>\n      <td style=\"padding:10px 12px;border-bottom:1px solid #e5e7eb;text-align:center;color:${emp.late_days > 0 ? '#d97706' : '#16a34a'}\">${emp.late_days}</td>\n      <td style=\"padding:10px 12px;border-bottom:1px solid #e5e7eb;text-align:center\">${emp.total_hours}h</td>\n      <td style=\"padding:10px 12px;border-bottom:1px solid #e5e7eb;text-align:center;color:#7c3aed\">${emp.overtime_hours}h</td>\n      <td style=\"padding:10px 12px;border-bottom:1px solid #e5e7eb;text-align:center\">\n        <span style=\"background:${rateColor};color:white;padding:2px 8px;border-radius:12px;font-size:12px\">${rate}%</span>\n      </td>\n    </tr>`;\n}).join('');\n\nconst html = `\n<!DOCTYPE html>\n<html>\n<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width\"></head>\n<body style=\"margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;background:#f3f4f6\">\n  <div style=\"max-width:800px;margin:32px auto;background:white;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08)\">\n\n    <!-- Header -->\n    <div style=\"background:linear-gradient(135deg,#1e40af,#4f46e5);padding:32px 40px;color:white\">\n      <div style=\"font-size:13px;opacity:0.8;margin-bottom:6px\">CoreWise HR Platform</div>\n      <h1 style=\"margin:0;font-size:26px;font-weight:700\">📊 Monthly Attendance Report</h1>\n      <div style=\"margin-top:8px;font-size:15px;opacity:0.9\">${month} &nbsp;•&nbsp; ${mode}${isDryRun}</div>\n    </div>\n\n    <!-- Summary Cards -->\n    <div style=\"display:flex;gap:0;border-bottom:1px solid #e5e7eb\">\n      <div style=\"flex:1;padding:24px;text-align:center;border-right:1px solid #e5e7eb\">\n        <div style=\"font-size:32px;font-weight:700;color:#1e40af\">${totals.total_employees}</div>\n        <div style=\"font-size:12px;color:#6b7280;margin-top:4px\">TOTAL EMPLOYEES</div>\n      </div>\n      <div style=\"flex:1;padding:24px;text-align:center;border-right:1px solid #e5e7eb\">\n        <div style=\"font-size:32px;font-weight:700;color:${rateColor}\">${totals.attendance_rate}%</div>\n        <div style=\"font-size:12px;color:#6b7280;margin-top:4px\">ATTENDANCE RATE</div>\n      </div>\n      <div style=\"flex:1;padding:24px;text-align:center;border-right:1px solid #e5e7eb\">\n        <div style=\"font-size:32px;font-weight:700;color:#d97706\">${totals.late_days}</div>\n        <div style=\"font-size:12px;color:#6b7280;margin-top:4px\">TOTAL LATE DAYS</div>\n      </div>\n      <div style=\"flex:1;padding:24px;text-align:center\">\n        <div style=\"font-size:32px;font-weight:700;color:#7c3aed\">${totals.total_overtime}h</div>\n        <div style=\"font-size:12px;color:#6b7280;margin-top:4px\">TOTAL OVERTIME</div>\n      </div>\n    </div>\n\n    <!-- Employee Table -->\n    <div style=\"padding:32px 40px\">\n      <h2 style=\"margin:0 0 20px;font-size:18px;color:#111827\">Employee Breakdown</h2>\n      <table style=\"width:100%;border-collapse:collapse;font-size:14px\">\n        <thead>\n          <tr style=\"background:#f9fafb\">\n            <th style=\"padding:10px 12px;text-align:left;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb\">Name</th>\n            <th style=\"padding:10px 12px;text-align:left;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb\">Job Title</th>\n            <th style=\"padding:10px 12px;text-align:center;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb\">Present/Total</th>\n            <th style=\"padding:10px 12px;text-align:center;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb\">Late Days</th>\n            <th style=\"padding:10px 12px;text-align:center;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb\">Total Hours</th>\n            <th style=\"padding:10px 12px;text-align:center;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb\">Overtime</th>\n            <th style=\"padding:10px 12px;text-align:center;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb\">Rate</th>\n          </tr>\n        </thead>\n        <tbody>${employeeRows}</tbody>\n      </table>\n    </div>\n\n    <!-- Footer -->\n    <div style=\"background:#f9fafb;padding:20px 40px;text-align:center;font-size:12px;color:#9ca3af;border-top:1px solid #e5e7eb\">\n      Generated automatically by CoreWise HR Platform &nbsp;•&nbsp; ${new Date().toLocaleString()}\n    </div>\n  </div>\n</body>\n</html>`;\n\nreturn [{ json: { ...$json, email_html: html } }];"
-      },
-      "id": "e1a2b3c4-d5e6-7890-abcd-ef1234567890",
-      "name": "Build Email HTML",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [6048, 1120]
-    },
-    {
-      "parameters": {
-        "sendTo": "={{ $json.report_email }}",
-        "subject": "=📊 Monthly Attendance Report - {{ $json.report.month_label || $json.report.month }}{{ $json.dry_run ? ' [PREVIEW]' : '' }}",
-        "emailType": "html",
-        "message": "={{ $json.email_html }}",
-        "options": {
-          "appendAttribution": false
-        }
-      },
-      "id": "f2a3b4c5-d6e7-8901-bcde-f12345678901",
-      "name": "Send Report Email",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [6288, 1120],
-      "continueOnFail": true,
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "REPLACE_WITH_YOUR_GMAIL_CREDENTIAL_ID",
-          "name": "Gmail account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "83f00872-4f83-4d36-b830-cf5efc3f4f3b",
-              "leftValue": "={{ $json.approved && !$json.dry_run }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "88104f5c-853d-4f6d-bbcb-7913d3fb368c",
-      "name": "Approved To Save?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [6528, 1120]
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "CREATE TABLE IF NOT EXISTS n8n_attendance_monthly_reports (\n  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  company_id BIGINT UNSIGNED NULL,\n  admin_id BIGINT UNSIGNED NULL,\n  month VARCHAR(7) NOT NULL,\n  trigger_source VARCHAR(30) NOT NULL,\n  report_json JSON NOT NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  INDEX idx_company_month (company_id, month)\n) ENGINE=InnoDB;\n\nINSERT INTO n8n_attendance_monthly_reports (\n  company_id,\n  admin_id,\n  month,\n  trigger_source,\n  report_json\n) VALUES (\n  $1,\n  $2,\n  $3,\n  $4,\n  $5\n);",
-        "options": {
-          "queryReplacement": "={{ [\n  $json.company_id,\n  $json.admin_id,\n  $json.month,\n  $json.mode,\n  JSON.stringify($json.report)\n] }}"
-        }
-      },
-      "id": "b95951c8-e74c-4024-9740-47e62947bd5b",
-      "name": "Save Report Snapshot",
-      "type": "n8n-nodes-base.mySql",
-      "typeVersion": 2.5,
-      "position": [6768, 1040],
-      "credentials": {
-        "mySql": {
-          "id": "BlolOSaQPqCcWc9u",
-          "name": "MySQL account 3"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Normalize Input').item.json.notify_url }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "X-Automation-Token",
-              "value": "={{ $('Normalize Input').item.json.automation_token }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ {\n  company_id: $('Normalize Input').item.json.company_id,\n  admin_id: $('Normalize Input').item.json.admin_id,\n  month: $('Normalize Input').item.json.month,\n  user_id: $('Normalize Input').item.json.user_id,\n  trigger_source: $('Normalize Input').item.json.mode,\n  report: $('Build Report JSON').item.json.report\n} }}",
-        "options": {
-          "timeout": 10000
-        }
-      },
-      "id": "b2c6c2c2-d25e-42ea-b5d0-3261f23f85f0",
-      "name": "Notify Laravel Insights",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [7008, 1040],
-      "continueOnFail": true
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "f6ecf7c6-6e4f-44ca-8543-f6382b1550ee",
-              "name": "status",
-              "value": "saved",
-              "type": "string"
-            },
-            {
-              "id": "e1fbbef0-85c9-4f95-9695-2614d27098f6",
-              "name": "message",
-              "value": "Monthly attendance report generated, saved, and Laravel notification dispatched.",
-              "type": "string"
-            },
-            {
-              "id": "157a6801-704e-4924-969a-a6300d8d5f37",
-              "name": "report",
-              "value": "={{ $('Build Report JSON').item.json.report }}",
-              "type": "object"
-            }
-          ]
-        },
-        "includeOtherFields": false,
-        "options": {}
-      },
-      "id": "bfe55179-03ae-4978-b7ac-7995ea9047ee",
-      "name": "Prepare Success Response",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [7248, 1040]
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "aa00d8ca-3ba2-4f71-8f90-a59fbd8f6058",
-              "name": "status",
-              "value": "preview",
-              "type": "string"
-            },
-            {
-              "id": "f5f2f4f2-6560-4ef5-893c-6f8300c366f2",
-              "name": "message",
-              "value": "Monthly attendance report generated (preview mode — not saved).",
-              "type": "string"
-            },
-            {
-              "id": "f79ef80f-00a5-4f31-a79d-1cd3f2b84aad",
-              "name": "report",
-              "value": "={{ $('Build Report JSON').item.json.report }}",
-              "type": "object"
-            }
-          ]
-        },
-        "includeOtherFields": false,
-        "options": {}
-      },
-      "id": "a1c2d030-f019-498a-a499-968cf7a3dab0",
-      "name": "Prepare Preview Response",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [6768, 1232]
-    },
-    {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ $json }}",
-        "options": {}
-      },
-      "id": "ca7b8da4-5d77-460a-8c14-9c04e14883cf",
-      "name": "Respond to Webhook",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [7488, 1120]
-    }
-  ],
-  "pinData": {},
-  "connections": {
-    "Monthly Cron": {
-      "main": [[{ "node": "Merge Triggers", "type": "main", "index": 0 }]]
-    },
-    "Icon Trigger Webhook": {
-      "main": [[{ "node": "Merge Triggers", "type": "main", "index": 1 }]]
-    },
-    "Merge Triggers": {
-      "main": [[{ "node": "Normalize Input", "type": "main", "index": 0 }]]
-    },
-    "Normalize Input": {
-      "main": [[{ "node": "Get Monthly Attendance", "type": "main", "index": 0 }]]
-    },
-    "Get Monthly Attendance": {
-      "main": [[{ "node": "Build Report JSON", "type": "main", "index": 0 }]]
-    },
-    "Build Report JSON": {
-      "main": [[{ "node": "Approved To Save?", "type": "main", "index": 0 }]]
-    },
-    "Approved To Save?": {
-      "main": [
-        [{ "node": "Save Report Snapshot", "type": "main", "index": 0 }],
-        [{ "node": "Prepare Preview Response", "type": "main", "index": 0 }]
-      ]
-    },
-    "Save Report Snapshot": {
-      "main": [[{ "node": "Notify Laravel Insights", "type": "main", "index": 0 }]]
-    },
-    "Notify Laravel Insights": {
-      "main": [[{ "node": "Prepare Success Response", "type": "main", "index": 0 }]]
-    },
-    "Prepare Success Response": {
-      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
-    },
-    "Prepare Preview Response": {
-      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
-    }
-  },
-  "active": true,
-  "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate"
-  },
-  "versionId": "3f400b3b-430f-4866-9fe8-9e7f75b8630f",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "d807b32761233d8c8799bc6e6fb068d4fde7233d934f8ff95fc14d31fc390fe0"
-  },
-  "id": "MvCqYgCMmfjAprXl",
-  "tags": []
+﻿{
+    "name":  "Attendance Monthly Report - Auto + Icon Trigger",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "cronExpression",
+                                                                           "expression":  "0 8 1 * *"
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "id":  "5f2f6e5d-0743-48d2-a0e0-b512467e9435",
+                      "name":  "Monthly Cron",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       4848,
+                                       1008
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "attendance/monthly-report",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "116271b2-88da-4d44-95cf-4d19b6a511d5",
+                      "name":  "Icon Trigger Webhook",
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       4848,
+                                       1216
+                                   ],
+                      "webhookId":  "3aa9546c-050f-49c5-b5d9-8aedfda7b97b"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "id":  "a6a6f6fb-38cb-485c-a883-3b66b33b3bdc",
+                      "name":  "Merge Triggers",
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       5088,
+                                       1120
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const body = $json.body ?? {};\n\nconst now = new Date();\nconst defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, \u00270\u0027)}`;\n\nconst mode = body.trigger_source === \u0027icon_click\u0027 ? \u0027icon_click\u0027 : \u0027monthly_cron\u0027;\n\nconst month = String(body.month ?? defaultMonth);\nconst [year, monthNum] = month.split(\u0027-\u0027).map(Number);\nif (!year || !monthNum) {\n  throw new Error(\u0027Invalid month format. Expected YYYY-MM\u0027);\n}\n\n// Month name for email\nconst monthNames = [\u0027January\u0027,\u0027February\u0027,\u0027March\u0027,\u0027April\u0027,\u0027May\u0027,\u0027June\u0027,\n  \u0027July\u0027,\u0027August\u0027,\u0027September\u0027,\u0027October\u0027,\u0027November\u0027,\u0027December\u0027];\nconst monthLabel = `${monthNames[monthNum - 1]} ${year}`;\n\nconst result = {\n  mode,\n  month,\n  month_label: monthLabel,\n  company_id: body.company_id ? Number(body.company_id) : null,\n  admin_id: body.admin_id ? Number(body.admin_id) : null,\n  user_id: body.user_id ? Number(body.user_id) : null,\n  user_name: body.user_name ? String(body.user_name) : null,\n  approved: body.approved !== false,\n  dry_run: body.dry_run === true,\n  notify_url: String(body.notify_url ?? \u0027http://127.0.0.1:8000/webhook/attendance/monthly-insights\u0027),\n  automation_token: String(body.automation_token ?? \u0027local-n8n-token\u0027),\n  report_email: body.report_email ? String(body.report_email) : \u0027admin@corewise.com\u0027,\n  start_date: `${month}-01`\n};\n\nreturn [{ json: result }];"
+                                     },
+                      "id":  "5134bc19-b030-4ff4-911f-60ddff3a0713",
+                      "name":  "Normalize Input",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       5328,
+                                       1120
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "executeQuery",
+                                         "query":  "SELECT\n  u.id AS user_id,\n  u.name,\n  COALESCE(u.job_title, \u0027Employee\u0027) AS job_title,\n  COUNT(a.id) AS total_days,\n  SUM(CASE WHEN a.status IN (\u0027present\u0027,\u0027late\u0027,\u0027partial\u0027,\u0027half_day\u0027,\u0027full_day\u0027) THEN 1 ELSE 0 END) AS present_days,\n  SUM(CASE WHEN a.is_late = 1 THEN 1 ELSE 0 END) AS late_days,\n  SUM(COALESCE(a.total_hours, 0)) AS total_hours,\n  SUM(COALESCE(a.late_minutes, 0)) AS late_minutes,\n  SUM(COALESCE(a.early_leave_minutes, 0)) AS early_leave_minutes,\n  SUM(COALESCE(a.overtime_hours, 0)) AS overtime_hours\nFROM users u\nLEFT JOIN attendances a\n  ON a.user_id = u.id\n  AND DATE_FORMAT(a.date, \u0027%Y-%m\u0027) = $1\nWHERE ($2 IS NULL OR u.company_id = $2)\nGROUP BY u.id, u.name, u.job_title\nORDER BY total_hours DESC, u.id ASC;",
+                                         "options":  {
+                                                         "queryReplacement":  "={{ [ $(\u0027Normalize Input\u0027).item.json.month, $(\u0027Normalize Input\u0027).item.json.company_id ] }}"
+                                                     }
+                                     },
+                      "id":  "fae47572-3c32-4c9d-bb82-20e150590462",
+                      "name":  "Get Monthly Attendance",
+                      "type":  "n8n-nodes-base.mySql",
+                      "typeVersion":  2.5,
+                      "position":  [
+                                       5568,
+                                       1120
+                                   ],
+                      "alwaysOutputData":  true,
+                      "credentials":  {
+                                          "mySql":  {
+                                                        "id":  "BlolOSaQPqCcWc9u",
+                                                        "name":  "MySQL account 3"
+                                                    }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const normalized = $(\u0027Normalize Input\u0027).item.json;\nconst rows = $input.all().map(i =\u003e i.json);\n\nconst reportRows = rows.map(r =\u003e ({\n  user_id: Number(r.user_id),\n  name: r.name,\n  job_title: r.job_title,\n  total_days: Number(r.total_days || 0),\n  present_days: Number(r.present_days || 0),\n  late_days: Number(r.late_days || 0),\n  total_hours: parseFloat(Number(r.total_hours || 0).toFixed(2)),\n  late_minutes: Number(r.late_minutes || 0),\n  early_leave_minutes: Number(r.early_leave_minutes || 0),\n  overtime_hours: parseFloat(Number(r.overtime_hours || 0).toFixed(2))\n}));\n\nconst totals = reportRows.reduce((acc, row) =\u003e {\n  acc.total_employees += 1;\n  acc.total_days += row.total_days;\n  acc.present_days += row.present_days;\n  acc.late_days += row.late_days;\n  acc.total_hours += row.total_hours;\n  acc.total_overtime += row.overtime_hours;\n  return acc;\n}, {\n  total_employees: 0,\n  total_days: 0,\n  present_days: 0,\n  late_days: 0,\n  total_hours: 0,\n  total_overtime: 0\n});\n\nconst attendance_rate = totals.total_days \u003e 0\n  ? Math.round((totals.present_days / totals.total_days) * 100)\n  : 0;\n\nreturn [{\n  json: {\n    ...normalized,\n    report: {\n      month: normalized.month,\n      month_label: normalized.month_label,\n      generated_at: new Date().toISOString(),\n      totals: {\n        ...totals,\n        total_hours: parseFloat(totals.total_hours.toFixed(2)),\n        total_overtime: parseFloat(totals.total_overtime.toFixed(2)),\n        attendance_rate\n      },\n      employees: reportRows\n    }\n  }\n}];"
+                                     },
+                      "id":  "069a17bf-2215-49da-88d4-96be58ff0ae9",
+                      "name":  "Build Report JSON",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       5808,
+                                       1120
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "83f00872-4f83-4d36-b830-cf5efc3f4f3b",
+                                                                                   "leftValue":  "={{ $json.approved \u0026\u0026 !$json.dry_run }}",
+                                                                                   "rightValue":  true,
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "true",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "88104f5c-853d-4f6d-bbcb-7913d3fb368c",
+                      "name":  "Approved To Save?",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       6528,
+                                       1120
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "executeQuery",
+                                         "query":  "CREATE TABLE IF NOT EXISTS n8n_attendance_monthly_reports (\n  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  company_id BIGINT UNSIGNED NULL,\n  admin_id BIGINT UNSIGNED NULL,\n  month VARCHAR(7) NOT NULL,\n  trigger_source VARCHAR(30) NOT NULL,\n  report_json JSON NOT NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  INDEX idx_company_month (company_id, month)\n) ENGINE=InnoDB;\n\nINSERT INTO n8n_attendance_monthly_reports (\n  company_id,\n  admin_id,\n  month,\n  trigger_source,\n  report_json\n) VALUES (\n  $1,\n  $2,\n  $3,\n  $4,\n  $5\n);",
+                                         "options":  {
+                                                         "queryReplacement":  "={{ [\n  $json.company_id,\n  $json.admin_id,\n  $json.month,\n  $json.mode,\n  JSON.stringify($json.report)\n] }}"
+                                                     }
+                                     },
+                      "id":  "b95951c8-e74c-4024-9740-47e62947bd5b",
+                      "name":  "Save Report Snapshot",
+                      "type":  "n8n-nodes-base.mySql",
+                      "typeVersion":  2.5,
+                      "position":  [
+                                       6768,
+                                       1040
+                                   ],
+                      "credentials":  {
+                                          "mySql":  {
+                                                        "id":  "BlolOSaQPqCcWc9u",
+                                                        "name":  "MySQL account 3"
+                                                    }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "={{ $(\u0027Normalize Input\u0027).item.json.notify_url }}",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "X-Automation-Token",
+                                                                                         "value":  "={{ $(\u0027Normalize Input\u0027).item.json.automation_token }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify($(\u0027Build Report JSON\u0027).item.json.report) }}",
+                                         "options":  {
+                                                         "timeout":  10000
+                                                     }
+                                     },
+                      "id":  "b2c6c2c2-d25e-42ea-b5d0-3261f23f85f0",
+                      "name":  "Notify Laravel Insights",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       7008,
+                                       1040
+                                   ],
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "f6ecf7c6-6e4f-44ca-8543-f6382b1550ee",
+                                                                                     "name":  "status",
+                                                                                     "value":  "saved",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "e1fbbef0-85c9-4f95-9695-2614d27098f6",
+                                                                                     "name":  "message",
+                                                                                     "value":  "Monthly attendance report generated and saved successfully.",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "157a6801-704e-4924-969a-a6300d8d5f37",
+                                                                                     "name":  "report",
+                                                                                     "value":  "={{ $(\u0027Build Report JSON\u0027).item.json.report }}",
+                                                                                     "type":  "object"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "includeOtherFields":  false,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "bfe55179-03ae-4978-b7ac-7995ea9047ee",
+                      "name":  "Prepare Success Response",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       7248,
+                                       1040
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "aa00d8ca-3ba2-4f71-8f90-a59fbd8f6058",
+                                                                                     "name":  "status",
+                                                                                     "value":  "preview",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "f5f2f4f2-6560-4ef5-893c-6f8300c366f2",
+                                                                                     "name":  "message",
+                                                                                     "value":  "Monthly attendance report generated (preview mode - not saved).",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "f79ef80f-00a5-4f31-a79d-1cd3f2b84aad",
+                                                                                     "name":  "report",
+                                                                                     "value":  "={{ $(\u0027Build Report JSON\u0027).item.json.report }}",
+                                                                                     "type":  "object"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "includeOtherFields":  false,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "a1c2d030-f019-498a-a499-968cf7a3dab0",
+                      "name":  "Prepare Preview Response",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       6768,
+                                       1232
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "json",
+                                         "responseBody":  "={{ $json }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "ca7b8da4-5d77-460a-8c14-9c04e14883cf",
+                      "name":  "Respond to Webhook",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1.5,
+                      "position":  [
+                                       7488,
+                                       1120
+                                   ]
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "Monthly Cron":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Merge Triggers",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Icon Trigger Webhook":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "Merge Triggers",
+                                                                          "type":  "main",
+                                                                          "index":  1
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Merge Triggers":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Normalize Input",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Normalize Input":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Get Monthly Attendance",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Get Monthly Attendance":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Build Report JSON",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   },
+                        "Build Report JSON":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Approved To Save?",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Approved To Save?":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Save Report Snapshot",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ],
+                                                               [
+                                                                   {
+                                                                       "node":  "Prepare Preview Response",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Save Report Snapshot":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "Notify Laravel Insights",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Notify Laravel Insights":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Prepare Success Response",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Prepare Success Response":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Respond to Webhook",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "Prepare Preview Response":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Respond to Webhook",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     }
+                    },
+    "active":  true,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "versionId":  "3f400b3b-430f-4866-9fe8-9e7f75b8630f",
+    "meta":  {
+                 "templateCredsSetupCompleted":  true,
+                 "instanceId":  "d807b32761233d8c8799bc6e6fb068d4fde7233d934f8ff95fc14d31fc390fe0"
+             },
+    "id":  "MvCqYgCMmfjAprXl",
+    "tags":  [
+
+             ]
 }
