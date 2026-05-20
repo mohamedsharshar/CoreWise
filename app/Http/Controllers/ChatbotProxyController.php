@@ -18,7 +18,7 @@ class ChatbotProxyController extends Controller
             'chat_id' => ['nullable', 'string', 'max:120'],
         ]);
 
-        $apiBaseUrl = rtrim((string) config('services.hr_genie_rag.url'), '/');
+        $apiBaseUrl = rtrim((string) config('services.hr_genie_rag.url', 'http://localhost:5678/webhook/corewise-chat'), '/');
         $apiToken = (string) config('services.hr_genie_rag.token');
         $timeout = (int) config('services.hr_genie_rag.timeout', 45);
 

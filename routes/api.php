@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AttendanceController as AttendanceApiController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\TaskController as TaskApiController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CorewiseChatController;
 
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
@@ -13,6 +14,8 @@ Route::prefix('auth')->group(function () {
     });
 });
 
+// CoreWise chat proxy (forwards website chat to n8n webhook)
+Route::post('corewise-chat', [CorewiseChatController::class, 'sendMessage']);
 Route::middleware('auth:sanctum')->group(function () {
     // Tasks
     Route::get('tasks', [TaskApiController::class, 'index']);

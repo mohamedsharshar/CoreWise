@@ -1862,6 +1862,23 @@
             }
         });
     </script>
+
+    <script src="{{ asset('js/corewise-chat-widget.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.CorewiseChat) {
+                window.CorewiseChat.init({
+                    endpoint: @json(url('/api/corewise-chat')),
+                    title: @json(app()->getLocale() === 'ar' ? 'دعم CoreWise' : 'CoreWise Support'),
+                    subtitle: @json(app()->getLocale() === 'ar' ? 'اسأل عن CoreWise في أي وقت' : 'Ask about Corewise anytime'),
+                    placeholder: @json(app()->getLocale() === 'ar' ? 'اكتب سؤالك هنا...' : 'Type your question here...'),
+                    sendLabel: @json(app()->getLocale() === 'ar' ? 'إرسال' : 'Send'),
+                    welcomeMessage: @json(app()->getLocale() === 'ar' ? 'مرحباً، أنا CoreBot. كيف أقدر أساعدك؟' : 'Hello, I am CoreBot. How can I help you?'),
+                    errorMessage: @json(app()->getLocale() === 'ar' ? 'حصلت مشكلة مؤقتة. جرّب مرة ثانية.' : 'Something went wrong. Please try again.')
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>
