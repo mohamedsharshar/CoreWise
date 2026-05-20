@@ -375,6 +375,12 @@
                                             <i class="fa-solid fa-chart-line text-sm"></i>
                                         </button>
                                         <button
+                                            onclick="sendMonthlyToUser({{ $attendance->user_id }}, {{ json_encode($attendance->user->name) }}, {{ json_encode($attendance->user->email) }})"
+                                            class="text-teal-700 hover:bg-teal-50 p-2 rounded-lg transition"
+                                            title="إرسال التقرير لهذا الموظف">
+                                            <i class="fa-solid fa-paper-plane text-sm"></i>
+                                        </button>
+                                        <button
                                             onclick='viewDetails(@json($attendanceDetails))'
                                             class="text-blue-600 hover:bg-blue-50 p-2 rounded-lg transition"
                                             title="عرض التفاصيل">
@@ -489,6 +495,10 @@
                     <button type="submit" class="btn-action btn-primary">
                         <i class="fa-solid fa-search ml-2"></i>
                         عرض
+                    </button>
+                    <button type="button" onclick="sendMonthlyToAll()" class="btn-action bg-blue-600 text-white hover:bg-blue-700" title="إرسال التقرير لكل الموظفين في الشركة">
+                        <i class="fa-solid fa-paper-plane ml-2"></i>
+                        إرسال للجميع
                     </button>
                     <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'csv']) }}" class="btn-action bg-emerald-100 text-emerald-700 hover:bg-emerald-200" title="تحميل التقرير الشهري CSV">
                         <i class="fa-solid fa-file-csv ml-2"></i>
@@ -700,6 +710,49 @@
     </div>
 </div>
 
+{{-- Confirmation Modal --}}
+<div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
+    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 transform transition-all">
+        <div class="text-center">
+            <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-question-circle text-3xl text-amber-600"></i>
+            </div>
+            <h3 id="confirmTitle" class="text-lg font-bold text-gray-800 mb-2">تأكيد</h3>
+            <p id="confirmMessage" class="text-gray-600 mb-6"></p>
+            <div class="flex gap-3">
+                <button id="confirmCancelBtn" onclick="closeConfirmModal()" class="btn-action bg-gray-200 text-gray-700 hover:bg-gray-300 flex-1">
+                    إلغاء
+                </button>
+                <button id="confirmOkBtn" onclick="confirmAction()" class="btn-action btn-primary flex-1">
+                    تأكيد
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let pendingConfirmAction = null;
+
+function showConfirmModal(message, onConfirm) {
+    document.getElementById('confirmMessage').textContent = message;
+    pendingConfirmAction = onConfirm;
+    document.getElementById('confirmModal').style.display = 'flex';
+}
+
+function closeConfirmModal() {
+    document.getElementById('confirmModal').style.display = 'none';
+    pendingConfirmAction = null;
+}
+
+function confirmAction() {
+    if (pendingConfirmAction) {
+        pendingConfirmAction();
+        closeConfirmModal();
+    }
+}
+</script>
+
 @push('scripts')
 <script>
 const attendanceManagementUrl = @json(route('admin.attendance.management'));
@@ -791,9 +844,14 @@ function renderMonthlyData(data) {
                             <p class="text-xs text-gray-500">${emp.job_title || 'موظف'}</p>
                         </div>
                     </div>
-                    <button onclick='viewMonthlyReport(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})' class="text-teal-600 hover:bg-teal-50 p-2 rounded-lg transition">
-                        <i class="fa-solid fa-chart-line"></i>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick='viewMonthlyReport(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})' class="text-teal-600 hover:bg-teal-50 p-2 rounded-lg transition" title="التقرير">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </button>
+                        <button onclick='sendMonthlyToUser(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})' class="text-teal-700 hover:bg-teal-50 p-2 rounded-lg transition" title="إرسال تقرير لهذا الموظف">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-3 mb-3">
@@ -1192,8 +1250,79 @@ document.addEventListener('keydown', function(e) {
         closeSuccessModal();
         closeErrorModal();
         closeInfoModal();
+        closeConfirmModal();
     }
 });
+
+// Send monthly report to a single user (admin manual trigger)
+async function sendMonthlyToUser(userId, userName, userEmail = null) {
+    showConfirmModal(`هل أنت متأكد أنك تريد إرسال تقرير هذا الشهر إلى ${userName}؟`, async function() {
+        const monthFromUrl = new URLSearchParams(window.location.search).get('month');
+        const month = monthFromUrl || new Date().toISOString().slice(0,7);
+
+        try {
+            const response = await fetch('{{ route('admin.attendance.trigger-monthly') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    user_id: userId,
+                    month,
+                    trigger_source: 'admin_manual',
+                    approved: true,
+                    dry_run: false
+                })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                showSuccessModal('تم إرسال التقرير بنجاح');
+            } else {
+                showErrorModal(result.message || 'فشل إرسال التقرير');
+            }
+        } catch (err) {
+            console.error(err);
+            showErrorModal('حدث خطأ أثناء محاولة الإرسال');
+        }
+    });
+}
+
+// Send monthly report to all users in the company (admin manual trigger)
+async function sendMonthlyToAll() {
+    showConfirmModal('هل أنت متأكد أنك تريد إرسال تقرير هذا الشهر لكل الموظفين؟', async function() {
+        const monthFromUrl = new URLSearchParams(window.location.search).get('month');
+        const month = monthFromUrl || new Date().toISOString().slice(0,7);
+
+        try {
+            const response = await fetch('{{ route('admin.attendance.trigger-monthly') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    company_id: authCompanyId,
+                    month,
+                    trigger_source: 'admin_manual_all',
+                    approved: true,
+                    dry_run: false
+                })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                showSuccessModal(`تم إرسال التقرير إلى ${result.processed} مستلم`);
+            } else {
+                showErrorModal(result.message || 'فشل إرسال التقارير');
+            }
+        } catch (err) {
+            console.error(err);
+            showErrorModal('حدث خطأ أثناء محاولة الإرسال');
+        }
+    });
+}
 </script>
 @endpush
 @endsection

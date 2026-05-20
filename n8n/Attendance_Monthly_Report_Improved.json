@@ -181,7 +181,7 @@
                                                               },
                                          "sendBody":  true,
                                          "specifyBody":  "json",
-                                         "jsonBody":  "={{ JSON.stringify($(\u0027Build Report JSON\u0027).item.json.report) }}",
+                                        "jsonBody":  "={{ JSON.stringify($(\u0027Build Report JSON\u0027).item.json) }}",
                                          "options":  {
                                                          "timeout":  10000
                                                      }

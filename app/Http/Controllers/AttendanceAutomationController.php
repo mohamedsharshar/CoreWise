@@ -28,6 +28,10 @@ class AttendanceAutomationController extends Controller
             'trigger_source' => ['nullable', 'string', 'max:50'],
         ]);
 
+        // Support dry_run (preview) and explicit approval flag from automation payloads
+        $isDryRun = filter_var($request->input('dry_run', false), FILTER_VALIDATE_BOOLEAN);
+        $isApproved = $request->input('approved', null) === null ? true : filter_var($request->input('approved'), FILTER_VALIDATE_BOOLEAN);
+
         $month = $validated['month'] ?? now()->format('Y-m');
         $startDate = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
         $endDate = Carbon::createFromFormat('Y-m', $month)->endOfMonth();
@@ -76,6 +80,7 @@ class AttendanceAutomationController extends Controller
         $summary = [];
         $archive = null;
 
+        $wouldSendCount = 0;
         foreach ($users as $user) {
             $attendances = $attendancesByUser->get($user->id, collect());
             $presentDays = $attendances->whereIn('status', Attendance::ATTENDED_STATUSES)->count();
@@ -104,28 +109,36 @@ class AttendanceAutomationController extends Controller
                 $recommendation
             );
 
-            NotificationHelper::create(
-                $user->id,
-                $notificationType,
-                'تقرير الحضور الشهري',
-                $message,
-                'fa-solid fa-chart-line',
-                route('dashboard.attendance')
-            );
+            // Only create notifications and send emails when not a dry-run preview
+            if (! $isDryRun) {
+                NotificationHelper::create(
+                    $user->id,
+                    $notificationType,
+                    'تقرير الحضور الشهري',
+                    $message,
+                    'fa-solid fa-chart-line',
+                    route('dashboard.attendance')
+                );
 
-            if (! empty($user->email)) {
-                Mail::to($user->email)->send(new MonthlyAttendanceInsightMail([
-                    'employee_name' => $user->name,
-                    'month' => $month,
-                    'month_label' => $monthLabel,
-                    'attendance_rate' => $attendanceRate,
-                    'efficiency_score' => $efficiencyScore,
-                    'performance_status' => $performanceStatus,
-                    'present_days' => $presentDays,
-                    'late_days' => $lateDays,
-                    'absent_days' => $absentDays,
-                    'recommendation' => $recommendation,
-                ]));
+                if (! empty($user->email)) {
+                    Mail::to($user->email)->send(new MonthlyAttendanceInsightMail([
+                        'employee_name' => $user->name,
+                        'month' => $month,
+                        'month_label' => $monthLabel,
+                        'attendance_rate' => $attendanceRate,
+                        'efficiency_score' => $efficiencyScore,
+                        'performance_status' => $performanceStatus,
+                        'present_days' => $presentDays,
+                        'late_days' => $lateDays,
+                        'absent_days' => $absentDays,
+                        'recommendation' => $recommendation,
+                    ]));
+                }
+            } else {
+                // dry-run: count how many emails would be sent
+                if (! empty($user->email)) {
+                    $wouldSendCount++;
+                }
             }
 
             $processed++;
@@ -135,6 +148,7 @@ class AttendanceAutomationController extends Controller
                 'attendance_rate' => $attendanceRate,
                 'efficiency_score' => $efficiencyScore,
                 'performance_status' => $performanceStatus,
+                'would_send' => ! empty($user->email) && $isDryRun,
             ];
         }
 
@@ -160,7 +174,7 @@ class AttendanceAutomationController extends Controller
             }
         }
 
-        return response()->json([
+        $response = [
             'success' => true,
             'processed' => $processed,
             'company_id' => $companyId,
@@ -168,7 +182,35 @@ class AttendanceAutomationController extends Controller
             'trigger_source' => $validated['trigger_source'] ?? 'n8n',
             'summary' => $summary,
             'archive' => $archive,
-        ]);
+            'dry_run' => $isDryRun,
+        ];
+
+        if ($isDryRun) {
+            $response['would_send_count'] = $wouldSendCount;
+        }
+
+        return response()->json($response);
+    }
+
+    public function manualTrigger(Request $request)
+    {
+        $user = $request->user();
+        if (! $user || ! method_exists($user, 'hasRole') || ! $user->hasRole('admin')) {
+            abort(403, 'Forbidden');
+        }
+
+        // Ensure the automation token header is present so the main handler accepts this call
+        $token = (string) config('services.n8n.automation_token', '');
+        if ($token !== '') {
+            $request->headers->set('X-Automation-Token', $token);
+        }
+
+        // Mark as manual trigger
+        $merge = $request->all();
+        $merge['trigger_source'] = $merge['trigger_source'] ?? 'manual';
+        $request->merge($merge);
+
+        return $this->processMonthlyInsights($request);
     }
 
     private function countWorkingDaysInRange(Carbon $startDate, Carbon $endDate): int
