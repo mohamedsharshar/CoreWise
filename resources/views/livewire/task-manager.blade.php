@@ -1,4 +1,37 @@
 <div id="task-manager-component" x-data="{ collapsedGroups: [] }">
+    <style>
+        @media (min-width: 1024px) {
+            .kanban-column {
+                height: calc(100vh - 290px) !important;
+                min-height: 450px !important;
+            }
+        }
+        @media (max-width: 1023px) {
+            .kanban-column {
+                height: 520px !important;
+            }
+        }
+        /* Customize drop zone to fill height and handle overflow scrolling */
+        .kanban-drop-zone {
+            overflow-y: auto !important;
+            flex: 1 1 0% !important;
+        }
+        /* Customize the scrollbar to be modern and minimal */
+        .kanban-drop-zone::-webkit-scrollbar {
+            width: 6px;
+        }
+        .kanban-drop-zone::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .kanban-drop-zone::-webkit-scrollbar-thumb {
+            background: rgba(0, 131, 143, 0.2);
+            border-radius: 9999px;
+        }
+        .kanban-drop-zone::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 131, 143, 0.4);
+        }
+    </style>
+
     {{-- Flash Messages --}}
     @if (session()->has('success'))
     <div class="mb-4 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg flex items-center gap-2 text-sm">
