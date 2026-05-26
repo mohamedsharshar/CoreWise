@@ -158,7 +158,7 @@
     </div>
 
     <div class="footer">
-        This is an automated notification from HR Genie.
+        This is an automated notification from Corewise.
     </div>
 </div>
 </body>

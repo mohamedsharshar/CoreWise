@@ -96,9 +96,6 @@ body {
     -moz-osx-font-smoothing: grayscale;
     /* Smooth transitions for all elements */
     overflow-x: hidden;
-    /* GPU acceleration for better performance */
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
     will-change: scroll-position;
 }
 

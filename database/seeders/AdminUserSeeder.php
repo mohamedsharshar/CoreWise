@@ -21,7 +21,7 @@ class AdminUserSeeder extends Seeder
         }
 
         $adminUser = User::firstOrCreate(
-            ['email' => 'admin@hrgenie.com'],
+            ['email' => 'admin@corewise.com'],
             [
                 'name' => 'Admin Manager',
                 'username' => 'admin_manager',
@@ -43,7 +43,7 @@ class AdminUserSeeder extends Seeder
         }
 
         $this->command->info('Admin user created successfully!');
-        $this->command->info('   Email: admin@hrgenie.com');
+        $this->command->info('   Email: admin@corewise.com');
         $this->command->info('   Password: password');
     }
 }

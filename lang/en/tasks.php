@@ -223,4 +223,7 @@ return [
     'review' => 'Review',
     'approved' => 'Approved',
     'rejected' => 'Rejected',
+    'task_moved' => 'Task moved',
+    'drop_here' => 'Drop here',
+    'drag_to_reorder' => 'Drag to reorder',
 ];

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>{{ __('auth.reset_password') }} - HR Genie</title>
+    <title>{{ __('auth.reset_password') }} - Corewise</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -36,7 +36,7 @@
             <!-- Logo Section -->
             <div class="flex justify-center mb-2">
                 <div class="text-center">
-                    <img src="/images/logo.png" alt="HR Genie" class="h-12 mx-auto">
+                    <img src="/images/logo.png" alt="Corewise" class="h-12 mx-auto">
                 </div>
             </div>
 

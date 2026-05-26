@@ -56,8 +56,8 @@ class DatabaseSeeder extends Seeder
         $this->command->info('Base data seeded successfully!');
         $this->command->newLine();
         $this->command->info('Login accounts:');
-        $this->command->info('   Admin: admin@hrgenie.com / password');
-        $this->command->info('   HR: hr@hrgenie.com / password');
+        $this->command->info('   Admin: admin@corewise.com / password');
+        $this->command->info('   HR: hr@corewise.com / password');
         $this->command->info('   ATS Test: hr@test.com / password');
     }
 }

@@ -12,13 +12,13 @@
     <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}?v={{ config('app.version', '1.0') }}">
 
     {{-- SEO --}}
-    <title>{{ config('app.name', 'HR Genie') }} - @yield('title', __('auth.login'))</title>
-    <meta name="description" content="HR Genie - Smart Human Resources Management System. Login to manage your HR operations.">
+    <title>{{ config('app.name', 'Corewise') }} - @yield('title', __('auth.login'))</title>
+    <meta name="description" content="Corewise - Smart Human Resources Management System. Login to manage your HR operations.">
     <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="{{ url()->current() }}">
 
     {{-- Open Graph --}}
-    <meta property="og:title" content="{{ config('app.name', 'HR Genie') }}">
+    <meta property="og:title" content="{{ config('app.name', 'Corewise') }}">
     <meta property="og:description" content="Smart HR Management System">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">

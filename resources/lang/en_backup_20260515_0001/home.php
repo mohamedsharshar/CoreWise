@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'HR Genie',
+    'title' => 'Corewise',
     'hero' => [
         'headline' => 'Human Resources System',
     ],

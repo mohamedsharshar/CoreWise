@@ -59,7 +59,7 @@
             <!-- Logo Section -->
             <div class="flex justify-center mb-2">
                 <div class="text-center">
-                    <img src="{{ asset('images/logo2.png') }}" alt="HR Genie" class="h-16 w-16 rounded-full object-contain mx-auto">
+                    <img src="{{ asset('images/logo2.png') }}" alt="Corewise" class="h-16 w-16 rounded-full object-contain mx-auto">
                 </div>
             </div>
 

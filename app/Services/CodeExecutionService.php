@@ -18,7 +18,7 @@ class CodeExecutionService
     {
         $language = $this->normalizeLanguage($language);
         $workspace = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR)
-            .DIRECTORY_SEPARATOR.'hr-genie-code-execution'
+            .DIRECTORY_SEPARATOR.'Corewise-code-execution'
             .DIRECTORY_SEPARATOR.Str::uuid();
 
         File::ensureDirectoryExists($workspace);

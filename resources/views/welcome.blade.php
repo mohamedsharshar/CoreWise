@@ -10,7 +10,7 @@
     <!-- SEO Meta Tags -->
     <meta name="description" content="{{ __('home.seo_description') }}">
     <meta name="keywords" content="{{ __('home.seo_keywords') }}">
-    <meta name="author" content="HR Genie">
+    <meta name="author" content="Corewise">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="language" content="Arabic">
     <meta name="revisit-after" content="7 days">
@@ -31,13 +31,13 @@
     <meta property="og:image:alt" content="{{ __('home.brand_name') }}">
     <meta property="og:locale" content="ar_EG">
     <meta property="og:locale:alternate" content="en_US">
-    <meta property="og:site_name" content="HR Genie">
+    <meta property="og:site_name" content="Corewise">
     <meta property="og:updated_time" content="{{ now()->toIso8601String() }}">
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:site" content="@HRGenie">
-    <meta name="twitter:creator" content="@HRGenie">
+    <meta name="twitter:site" content="@corewise">
+    <meta name="twitter:creator" content="@corewise">
     <meta name="twitter:title" content="{{ __('home.twitter_title') }}">
     <meta name="twitter:description" content="{{ __('home.twitter_description') }}">
     <meta name="twitter:image" content="{{ asset('images/og-image.jpg') }}">
@@ -70,7 +70,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="HR Genie">
+    <meta name="apple-mobile-web-app-title" content="Corewise">
 
     <!-- Preconnect for Performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -534,7 +534,7 @@
         {
             "@@context": "https://schema.org",
             "@@type": "SoftwareApplication",
-            "name": "HR Genie",
+            "name": "Corewise",
             "applicationCategory": "BusinessApplication",
             "applicationSubCategory": "Human Resources Management",
             "operatingSystem": "Web, iOS, Android",
@@ -557,11 +557,11 @@
             "image": "{{ asset('images/logo.svg') }}",
             "author": {
                 "@@type": "Organization",
-                "name": "HR Genie"
+                "name": "Corewise"
             },
             "provider": {
                 "@@type": "Organization",
-                "name": "HR Genie",
+                "name": "Corewise",
                 "url": "{{ url('/') }}"
             },
             "featureList": [
@@ -583,7 +583,7 @@
         {
             "@@context": "https://schema.org",
             "@@type": "Organization",
-            "name": "HR Genie",
+            "name": "Corewise",
             "url": "{{ url('/') }}",
             "logo": "{{ asset('images/logo.svg') }}",
             "description": "نظام إدارة الموارد البشرية الذكي",
@@ -598,9 +598,9 @@
                 "availableLanguage": ["Arabic", "English"]
             },
             "sameAs": [
-                "https://www.facebook.com/HRGenie",
-                "https://twitter.com/HRGenie",
-                "https://www.linkedin.com/company/hrgenie"
+                "https://www.facebook.com/corewise",
+                "https://twitter.com/corewise",
+                "https://www.linkedin.com/company/corewise"
             ]
         }
     </script>
@@ -610,7 +610,7 @@
         {
             "@@context": "https://schema.org",
             "@@type": "WebSite",
-            "name": "HR Genie",
+            "name": "Corewise",
             "url": "{{ url('/') }}",
             "potentialAction": {
                 "@@type": "SearchAction",
@@ -720,7 +720,7 @@
                                         </div>
                                         <div>
                                             <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#0b7d88]/70">{{ __('home.product_canvas') }}</p>
-                                            <p class="text-base font-black text-slate-900">HR Genie</p>
+                                            <p class="text-base font-black text-slate-900">Corewise</p>
                                         </div>
                                     </div>
                                     <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">{{ __('home.live_now') }}</span>
@@ -729,7 +729,7 @@
                                 <div class="grid items-start gap-6 grid-cols-1">
                                     <div class="wam-device-hero rounded-[1.75rem] bg-[linear-gradient(180deg,#082b3a,#062230)] p-3 shadow-[0_24px_60px_rgba(8,35,49,0.18)]">
                                         <video autoplay loop muted playsinline class="rounded-[1.5rem]">
-                                            <source src="{{ asset('home_page_card_video.mp4') }}" type="video/mp4">
+                                            <source src="{{ asset('HR_hero_home_page1.mp4') }}" type="video/mp4">
                                             Your browser does not support the video tag.
                                         </video>
                                     </div>
@@ -1087,7 +1087,7 @@
             </div>
             <div class="bg-black">
                 <video id="heroVideoModalPlayer" class="aspect-video w-full bg-black" controls playsinline preload="metadata">
-                    <source src="{{ asset('HR_Vedio.mp4') }}" type="video/mp4">
+                    <source src="{{ asset('HR_Vedio.mp4') }}" data-src="{{ asset('HR_Vedio.mp4') }}" type="video/mp4">
                 </video>
             </div>
         </div>
@@ -1639,14 +1639,24 @@
             heroVideoModal.classList.add('flex');
             requestAnimationFrame(() => {
                 heroVideoModal.classList.remove('opacity-0');
-                heroVideoModalInner.classList.remove('scale-95');
-                heroVideoModalInner.classList.add('scale-100');
+                if (heroVideoModalInner) {
+                    heroVideoModalInner.classList.remove('scale-95');
+                    heroVideoModalInner.classList.add('scale-100');
+                }
             });
 
             if (heroSegmentVideo) {
                 heroSegmentVideo.pause();
             }
 
+            const source = heroVideoModalPlayer.querySelector('source');
+            if (source && source.dataset.src) {
+                const nextSrc = source.dataset.src;
+                if (source.getAttribute('src') !== nextSrc) {
+                    source.setAttribute('src', nextSrc);
+                }
+            }
+            heroVideoModalPlayer.load();
             heroVideoModalPlayer.currentTime = 0;
             heroVideoModalPlayer.play().catch(() => {});
             document.body.style.overflow = 'hidden';
@@ -1656,8 +1666,10 @@
             if (!heroVideoModal || !heroVideoModalPlayer) return;
 
             heroVideoModal.classList.add('opacity-0');
-            heroVideoModalInner.classList.remove('scale-100');
-            heroVideoModalInner.classList.add('scale-95');
+            if (heroVideoModalInner) {
+                heroVideoModalInner.classList.remove('scale-100');
+                heroVideoModalInner.classList.add('scale-95');
+            }
             heroVideoModalPlayer.pause();
 
             setTimeout(() => {

@@ -12,13 +12,13 @@
     <link rel="apple-touch-icon" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
 
     {{-- SEO Meta Tags --}}
-    <title>@yield('title', 'HR Genie - Smart HR Management')</title>
-    <meta name="description" content="@yield('meta_description', 'HR Genie - Intelligent Human Resources Management System for modern businesses.')">
+    <title>@yield('title', 'Corewise - Smart HR Management')</title>
+    <meta name="description" content="@yield('meta_description', 'Corewise - Intelligent Human Resources Management System for modern businesses.')">
     <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="{{ url()->current() }}">
 
     {{-- Open Graph --}}
-    <meta property="og:title" content="@yield('title', 'HR Genie')">
+    <meta property="og:title" content="@yield('title', 'Corewise')">
     <meta property="og:description" content="@yield('meta_description', 'Intelligent HR Management System')">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
@@ -27,7 +27,7 @@
 
     {{-- Twitter Card --}}
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="@yield('title', 'HR Genie')">
+    <meta name="twitter:title" content="@yield('title', 'Corewise')">
     <meta name="twitter:description" content="@yield('meta_description', 'Intelligent HR Management System')">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -69,8 +69,8 @@
         {{-- Sidebar --}}
         <aside class="w-64 bg-white border-r hidden md:block">
             <div class="p-4 flex items-center gap-3">
-                <img src="{{ asset('images/logo.svg') }}" alt="HR Genie Logo" class="w-10 h-10">
-                <span class="font-bold text-xl">HR Genie</span>
+                <img src="{{ asset('images/logo.svg') }}" alt="Corewise Logo" class="w-10 h-10">
+                <span class="font-bold text-xl">Corewise</span>
             </div>
             <nav class="px-2 space-y-1">
                 @php

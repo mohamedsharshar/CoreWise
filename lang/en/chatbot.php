@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'page_title' => 'HR Genie Assistant',
-    'brand_name' => 'HR Genie',
+    'page_title' => 'Corewise Assistant',
+    'brand_name' => 'Corewise',
     'subtitle' => 'Smart HR Chatbot',
     'new_chat' => 'New chat',
     'close_sidebar' => 'Close sidebar',
@@ -10,7 +10,7 @@ return [
     'back' => 'Back',
     'chats' => 'Chats',
     'history_empty' => 'No chat history yet',
-    'assistant_name' => 'HR Genie Assistant',
+    'assistant_name' => 'Corewise Assistant',
     'rag_ready' => 'Ready for RAG integration',
     'rag_connected' => 'Connected to RAG now',
     'empty_title' => 'How can I help today?',
@@ -19,7 +19,7 @@ return [
     'suggestion_attendance_rules' => 'Explain attendance rules',
     'suggestion_payroll_date' => 'How is payroll date handled?',
     'suggestion_onboarding' => 'Give me onboarding checklist',
-    'input_placeholder' => 'Message HR Genie...',
+    'input_placeholder' => 'Message Corewise...',
     'attach' => 'Attach',
     'send' => 'Send',
     'settings' => 'Settings',
@@ -37,6 +37,6 @@ return [
     'pin_chat' => 'Pin chat',
     'unpin_chat' => 'Unpin chat',
     'pin_limit_reached' => 'You can pin up to 3 chats only.',
-    'disclaimer' => 'HR-Genie is AI and can make mistakes.',
+    'disclaimer' => 'Corewise is AI and can make mistakes.',
     'demo_assistant_reply' => 'Great prompt. Once the RAG endpoint is connected, the answer will appear here.',
 ];

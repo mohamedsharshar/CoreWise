@@ -101,7 +101,7 @@
     </script>
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
-    <title>@yield('title', 'Dashboard') - HR Genie</title>
+    <title>@yield('title', 'Dashboard') - Corewise</title>
 
     <!-- DNS Prefetch -->
     <link rel="dns-prefetch" href="//fonts.googleapis.com">

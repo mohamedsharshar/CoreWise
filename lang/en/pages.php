@@ -7,7 +7,7 @@ return [
         'back_home' => 'Back to home',
         'back_dashboard' => 'Back to dashboard',
         'open_help' => 'Open help center',
-        'policy_help_text' => 'If you need an operational explanation in plain language, the help center links each policy area to the relevant HR Genie workflow.',
+        'policy_help_text' => 'If you need an operational explanation in plain language, the help center links each policy area to the relevant Corewise workflow.',
     ],
 
     'reports' => [
@@ -80,7 +80,7 @@ return [
         'faq_title' => 'Frequently asked questions',
         'links' => [
             'login' => 'Sign in to access your employee workspace and current tasks.',
-            'register' => 'Create your HR Genie account and complete company onboarding.',
+            'register' => 'Create your Corewise account and complete company onboarding.',
             'pricing' => 'Review plans, feature coverage, and commercial options.',
             'careers' => 'Browse public vacancies and submit job applications.',
             'attendance' => 'Check in, check out, review recent attendance, and request leave.',
@@ -105,7 +105,7 @@ return [
                 'description' => 'Use dashboard chat when your request depends on another teammate or manager.',
             ],
             'chatbot' => [
-                'title' => 'HR Genie chatbot',
+                'title' => 'Corewise chatbot',
                 'description' => 'Ask product questions or get guided steps without leaving the platform.',
             ],
         ],
@@ -197,7 +197,7 @@ return [
             'guides' => 'Operational guides',
             'updates' => 'Updates and resources',
             'compliance' => 'Compliance coverage',
-            'about' => 'About HR Genie',
+            'about' => 'About Corewise',
             'partners' => 'Partnerships',
             'contact' => 'Contact support',
         ],
@@ -220,7 +220,7 @@ return [
                 'description' => 'Capture policy reminders, rollout changes, or role-specific instructions in one visible place.',
             ],
         ],
-        'compliance_body' => 'HR Genie already presents compliance-oriented messaging across multiple MENA markets. This help section now gives those routes a real destination inside the product experience.',
+        'compliance_body' => 'Corewise already presents compliance-oriented messaging across multiple MENA markets. This help section now gives those routes a real destination inside the product experience.',
         'compliance_points' => [
             'Attendance, payroll, and reporting workflows can be adapted to company policy and regional labor expectations.',
             'Document control and approval history support audit-friendly follow-up.',
@@ -228,7 +228,7 @@ return [
             'Teams can centralize guidance here instead of relying on scattered external notes.',
         ],
         'about_points' => [
-            'HR Genie combines HR operations, attendance, payroll visibility, task management, documents, OCR, and internal collaboration.',
+            'Corewise combines HR operations, attendance, payroll visibility, task management, documents, OCR, and internal collaboration.',
             'The product is structured so day-to-day employee flows and HR oversight live in one connected workspace.',
             'Help, policy, and reporting pages now share consistent entry points across public and authenticated screens.',
         ],
@@ -240,7 +240,7 @@ return [
     'policies' => [
         'terms' => [
             'title' => 'Terms of Service',
-            'intro' => 'These terms define how HR Genie accounts, company workspaces, and operational features should be used across the platform.',
+            'intro' => 'These terms define how Corewise accounts, company workspaces, and operational features should be used across the platform.',
             'updated' => 'March 21, 2026',
             'highlights' => [
                 'Use the platform only for authorized business and employment workflows.',
@@ -250,7 +250,7 @@ return [
             'sections' => [
                 [
                     'title' => 'Authorized use',
-                    'body' => 'HR Genie is intended for legitimate HR, payroll, attendance, document, and collaboration workflows. You may not use the service for unlawful activity, unauthorized access attempts, or manipulation of company records.',
+                    'body' => 'Corewise is intended for legitimate HR, payroll, attendance, document, and collaboration workflows. You may not use the service for unlawful activity, unauthorized access attempts, or manipulation of company records.',
                 ],
                 [
                     'title' => 'Account responsibility',
@@ -268,7 +268,7 @@ return [
         ],
         'privacy' => [
             'title' => 'Privacy Policy',
-            'intro' => 'This page explains how HR Genie handles account, employee, operational, and document-related data across the platform.',
+            'intro' => 'This page explains how Corewise handles account, employee, operational, and document-related data across the platform.',
             'updated' => 'March 21, 2026',
             'highlights' => [
                 'Only the data needed to run HR workflows should be collected and stored.',
@@ -278,7 +278,7 @@ return [
             'sections' => [
                 [
                     'title' => 'What data is processed',
-                    'body' => 'HR Genie may process account details, employee profile data, attendance timestamps, leave requests, task activity, messages, and document metadata required for daily business operations.',
+                    'body' => 'Corewise may process account details, employee profile data, attendance timestamps, leave requests, task activity, messages, and document metadata required for daily business operations.',
                 ],
                 [
                     'title' => 'Why data is processed',
@@ -296,7 +296,7 @@ return [
         ],
         'security' => [
             'title' => 'Security Overview',
-            'intro' => 'This overview describes the practical security expectations for using HR Genie safely across people, data, and workflows.',
+            'intro' => 'This overview describes the practical security expectations for using Corewise safely across people, data, and workflows.',
             'updated' => 'March 21, 2026',
             'highlights' => [
                 'Protect accounts, approvals, and sensitive files with role-based access.',

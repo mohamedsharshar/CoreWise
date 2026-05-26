@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
@@ -57,7 +57,7 @@
 
             <div class="flex justify-center mb-6">
                 <div class="text-center">
-                    <img src="{{ asset('images/logo2.png') }}" alt="HR Genie" class="h-16 w-16 rounded-full object-contain mx-auto">
+                    <img src="{{ asset('images/logo2.png') }}" alt="Corewise" class="h-16 w-16 rounded-full object-contain mx-auto">
                 </div>
             </div>
 

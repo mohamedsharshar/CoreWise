@@ -29,7 +29,7 @@
         <div class="p-8 pb-4">
             <!-- Logo -->
             <div class="flex justify-center mb-2">
-                <img src="/images/logo.png" alt="HR Genie" class="h-12">
+                <img src="/images/logo.png" alt="Corewise" class="h-12">
             </div>
 
             <!-- Heading -->

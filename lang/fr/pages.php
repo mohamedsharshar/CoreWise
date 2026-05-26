@@ -7,7 +7,7 @@ return [
         'back_home' => 'Retour à l\'accueil',
         'back_dashboard' => 'Retour au tableau de bord',
         'open_help' => 'Ouvrir le centre d\'aide',
-        'policy_help_text' => 'Si vous avez besoin d\'une explication opérationnelle en langage simple, le centre d\'aide relie chaque politique au flux de travail HR Genie pertinent.',
+        'policy_help_text' => 'Si vous avez besoin d\'une explication opérationnelle en langage simple, le centre d\'aide relie chaque politique au flux de travail Corewise pertinent.',
     ],
 
     'reports' => [
@@ -80,7 +80,7 @@ return [
         'faq_title' => 'Questions fréquemment posées',
         'links' => [
             'login' => 'Connectez-vous pour accéder à votre espace de travail employé et aux tâches actuelles.',
-            'register' => 'Créez votre compte HR Genie et complétez l\'intégration de l\'entreprise.',
+            'register' => 'Créez votre compte Corewise et complétez l\'intégration de l\'entreprise.',
             'pricing' => 'Consultez les plans, la couverture des fonctionnalités et les options commerciales.',
             'careers' => 'Parcourez les postes vacants publics et soumettez des candidatures.',
             'attendance' => 'Pointez l\'entrée, la sortie, consultez la présence récente et demandez un congé.',
@@ -105,7 +105,7 @@ return [
                 'description' => 'Utilisez le chat du tableau de bord lorsque votre demande dépend d\'un autre coéquipier ou manager.',
             ],
             'chatbot' => [
-                'title' => 'Chatbot HR Genie',
+                'title' => 'Chatbot Corewise',
                 'description' => 'Posez des questions sur le produit ou obtenez des étapes guidées sans quitter la plateforme.',
             ],
         ],
@@ -197,7 +197,7 @@ return [
             'guides' => 'Guides opérationnels',
             'updates' => 'Mises à jour et ressources',
             'compliance' => 'Couverture de conformité',
-            'about' => 'À propos de HR Genie',
+            'about' => 'À propos de Corewise',
             'partners' => 'Partenariats',
             'contact' => 'Contacter le support',
         ],
@@ -220,7 +220,7 @@ return [
                 'description' => 'Capturez les rappels de politique, les changements de déploiement ou les instructions spécifiques au rôle dans un endroit visible.',
             ],
         ],
-        'compliance_body' => 'HR Genie présente déjà des messages orientés conformité sur plusieurs marchés MENA. Cette section d\'aide donne maintenant à ces routes une destination réelle dans l\'expérience du produit.',
+        'compliance_body' => 'Corewise présente déjà des messages orientés conformité sur plusieurs marchés MENA. Cette section d\'aide donne maintenant à ces routes une destination réelle dans l\'expérience du produit.',
         'compliance_points' => [
             'Les flux de travail de présence, paie et rapports peuvent être adaptés à la politique de l\'entreprise et aux attentes du travail régional.',
             'Le contrôle des documents et l\'historique d\'approbation soutiennent le suivi favorable à l\'audit.',
@@ -228,7 +228,7 @@ return [
             'Les équipes peuvent centraliser les conseils ici au lieu de s\'appuyer sur des notes externes dispersées.',
         ],
         'about_points' => [
-            'HR Genie combine les opérations RH, la présence, la visibilité de la paie, la gestion des tâches, les documents, l\'OCR et la collaboration interne.',
+            'Corewise combine les opérations RH, la présence, la visibilité de la paie, la gestion des tâches, les documents, l\'OCR et la collaboration interne.',
             'Le produit est structuré de sorte que les flux quotidiens des employés et la supervision RH vivent dans un espace de travail connecté.',
             'Les pages d\'aide, de politique et de rapports partagent maintenant des points d\'entrée cohérents sur les écrans publics et authentifiés.',
         ],
@@ -240,7 +240,7 @@ return [
     'policies' => [
         'terms' => [
             'title' => 'Conditions d\'Utilisation',
-            'intro' => 'Ces conditions définissent comment les comptes HR Genie, les espaces de travail d\'entreprise et les fonctionnalités opérationnelles doivent être utilisés sur la plateforme.',
+            'intro' => 'Ces conditions définissent comment les comptes Corewise, les espaces de travail d\'entreprise et les fonctionnalités opérationnelles doivent être utilisés sur la plateforme.',
             'updated' => '21 mars 2026',
             'highlights' => [
                 'Utilisez la plateforme uniquement pour les flux de travail commerciaux et d\'emploi autorisés.',
@@ -250,7 +250,7 @@ return [
             'sections' => [
                 [
                     'title' => 'Utilisation autorisée',
-                    'body' => 'HR Genie est destiné aux flux de travail légitimes de RH, paie, présence, documents et collaboration. Vous ne pouvez pas utiliser le service pour des activités illégales, des tentatives d\'accès non autorisées ou la manipulation des enregistrements de l\'entreprise.',
+                    'body' => 'Corewise est destiné aux flux de travail légitimes de RH, paie, présence, documents et collaboration. Vous ne pouvez pas utiliser le service pour des activités illégales, des tentatives d\'accès non autorisées ou la manipulation des enregistrements de l\'entreprise.',
                 ],
                 [
                     'title' => 'Responsabilité du compte',
@@ -268,7 +268,7 @@ return [
         ],
         'privacy' => [
             'title' => 'Politique de Confidentialité',
-            'intro' => 'Cette page explique comment HR Genie gère les données de compte, d\'employé, opérationnelles et liées aux documents sur la plateforme.',
+            'intro' => 'Cette page explique comment Corewise gère les données de compte, d\'employé, opérationnelles et liées aux documents sur la plateforme.',
             'updated' => '21 mars 2026',
             'highlights' => [
                 'Seules les données nécessaires pour exécuter les flux de travail RH doivent être collectées et stockées.',
@@ -278,7 +278,7 @@ return [
             'sections' => [
                 [
                     'title' => 'Quelles données sont traitées',
-                    'body' => 'HR Genie peut traiter les détails du compte, les données de profil d\'employé, les horodatages de présence, les demandes de congé, l\'activité des tâches, les messages et les métadonnées de documents nécessaires aux opérations commerciales quotidiennes.',
+                    'body' => 'Corewise peut traiter les détails du compte, les données de profil d\'employé, les horodatages de présence, les demandes de congé, l\'activité des tâches, les messages et les métadonnées de documents nécessaires aux opérations commerciales quotidiennes.',
                 ],
                 [
                     'title' => 'Pourquoi les données sont traitées',
@@ -296,7 +296,7 @@ return [
         ],
         'security' => [
             'title' => 'Aperçu de la Sécurité',
-            'intro' => 'Cet aperçu décrit les attentes pratiques de sécurité pour utiliser HR Genie en toute sécurité à travers les personnes, les données et les flux de travail.',
+            'intro' => 'Cet aperçu décrit les attentes pratiques de sécurité pour utiliser Corewise en toute sécurité à travers les personnes, les données et les flux de travail.',
             'updated' => '21 mars 2026',
             'highlights' => [
                 'Protégez les comptes, les approbations et les fichiers sensibles avec un accès basé sur les rôles.',

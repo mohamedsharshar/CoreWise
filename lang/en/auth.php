@@ -9,7 +9,7 @@ return [
 
     // Login Page
     'login' => 'Login',
-    'login_title' => 'Login - HR Genie',
+    'login_title' => 'Login - Corewise',
     'welcome_back' => 'Welcome Back!',
     'login_subtitle' => 'Login to access your account',
     'email' => 'Email',
@@ -24,11 +24,11 @@ return [
 
     // Register Page
     'register' => 'Register',
-    'register_title' => 'Register - HR Genie',
-    'welcome_new' => 'Welcome to HR Genie!',
+    'register_title' => 'Register - Corewise',
+    'welcome_new' => 'Welcome to Corewise!',
     'register_subtitle' => 'Access HR tools and AI assistant in one place',
     'welcome_user' => 'Hello :name!',
-    'happy_to_have_you' => 'We\'re happy to have you at HR Genie',
+    'happy_to_have_you' => 'We\'re happy to have you at Corewise',
     'first_name' => 'First Name',
     'first_name_placeholder' => 'First Name',
     'last_name' => 'Last Name',
@@ -61,7 +61,7 @@ return [
     'logout' => 'Log Out',
 
     // HR Login Page
-    'hr_login_title' => 'HR & Admin Login - HR Genie',
+    'hr_login_title' => 'HR & Admin Login - Corewise',
     'hr_access_only' => 'HR & ADMIN ACCESS ONLY',
     'authorized_personnel_only' => 'Authorized Personnel Only',
     'hr_admin_portal' => 'HR & Admin Portal',
@@ -81,7 +81,7 @@ return [
     'arabic' => 'Arabic',
     'dark' => 'Dark',
     'light' => 'Light',
-    'copyright' => '© 2025 HR Genie. All rights reserved. Designed and developed by HR Genie Team',
+    'copyright' => '© 2025 Corewise. All rights reserved. Designed and developed by Corewise Team',
     'get_from' => 'Get it from',
     'download_from' => 'Download from',
 

@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'page_title' => 'مساعد HR Genie',
-    'brand_name' => 'HR Genie',
+    'page_title' => 'مساعد Corewise',
+    'brand_name' => 'Corewise',
     'subtitle' => 'مساعد الموارد البشرية الذكي',
     'new_chat' => 'محادثة جديدة',
     'close_sidebar' => 'إغلاق القائمة الجانبية',
@@ -10,7 +10,7 @@ return [
     'back' => 'رجوع',
     'chats' => 'المحادثات',
     'history_empty' => 'لا يوجد سجل محادثات بعد',
-    'assistant_name' => 'مساعد HR Genie',
+    'assistant_name' => 'مساعد Corewise',
     'rag_ready' => 'جاهز للربط مع نظام RAG',
     'rag_connected' => 'متصل الآن بنظام RAG',
     'empty_title' => 'كيف أقدر أساعدك اليوم؟',
@@ -19,7 +19,7 @@ return [
     'suggestion_attendance_rules' => 'اشرح قواعد الحضور',
     'suggestion_payroll_date' => 'كيف يتم تحديد موعد الرواتب؟',
     'suggestion_onboarding' => 'اعطني قائمة التهيئة للموظف الجديد',
-    'input_placeholder' => 'اكتب رسالتك إلى HR Genie...',
+    'input_placeholder' => 'اكتب رسالتك إلى Corewise...',
     'attach' => 'إرفاق',
     'send' => 'إرسال',
     'settings' => 'الإعدادات',
@@ -37,6 +37,6 @@ return [
     'pin_chat' => 'تثبيت المحادثة',
     'unpin_chat' => 'إلغاء تثبيت المحادثة',
     'pin_limit_reached' => 'يمكنك تثبيت 3 محادثات فقط.',
-    'disclaimer' => 'HR-Genie يعتمد على الذكاء الاصطناعي وقد يخطئ.',
+    'disclaimer' => 'Corewise يعتمد على الذكاء الاصطناعي وقد يخطئ.',
     'demo_assistant_reply' => 'ممتاز. بعد ربط خدمة RAG ستظهر الإجابة الفعلية هنا.',
 ];

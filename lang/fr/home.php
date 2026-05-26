@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'HR Genie - Système de Gestion des Ressources Humaines Intelligent',
+    'title' => 'Corewise - Système de Gestion des Ressources Humaines Intelligent',
     'hero' => [
         'headline' => 'Système de Ressources Humaines',
         'headline_highlight' => 'Qui Vous Rassure',
@@ -20,7 +20,7 @@ return [
     ],
     'compliance' => [
         'subtitle' => 'Conformité Totale pour les Pays du Moyen-Orient et du Golfe',
-        'title' => 'Système de Gestion RH et Paie HR Genie',
+        'title' => 'Système de Gestion RH et Paie Corewise',
         'read_more' => 'Lire Plus',
         'saudi' => [
             'title' => 'Conformité Totale et Localisation Complète',
@@ -76,8 +76,8 @@ return [
     ],
     'features' => [
         'title' => 'Fonctionnalités de',
-        'title_highlight' => 'HR Genie',
-        'description' => 'Construisez un environnement de travail intégré alliant bonheur, productivité et engagement avec les fonctionnalités avancées de HR Genie.',
+        'title_highlight' => 'Corewise',
+        'description' => 'Construisez un environnement de travail intégré alliant bonheur, productivité et engagement avec les fonctionnalités avancées de Corewise.',
         'explore' => 'Explorer',
         'read_more' => 'En Savoir Plus',
         'payroll' => [
@@ -322,7 +322,7 @@ return [
         'support_manager' => 'Responsable de compte dédié',
         'api_integration' => 'Intégration API',
         'faq_title' => 'Questions Fréquemment Posées',
-        'faq_subtitle' => 'Tout ce que vous devez savoir sur les forfaits et tarifs de HR Genie.',
+        'faq_subtitle' => 'Tout ce que vous devez savoir sur les forfaits et tarifs de Corewise.',
         'faq1_q' => 'Y a-t-il un essai gratuit ?',
         'faq1_a' => 'Oui, nous offrons un essai gratuit de 14 jours du forfait Croissance avec toutes les fonctionnalités, sans carte de crédit.',
         'faq2_q' => 'Comment le coût par employé est-il calculé ?',
@@ -332,7 +332,7 @@ return [
         'faq4_q' => 'Les prix incluent-ils la TVA ?',
         'faq4_a' => 'Les prix affichés ci-dessus n\'incluent pas la TVA. La taxe applicable sera ajoutée en fonction de votre pays lors du paiement.',
         'cta_title' => 'Prêt à transformer votre gestion RH ?',
-        'cta_subtitle' => 'Rejoignez plus de 500 entreprises qui utilisent HR Genie pour gérer leurs équipes intelligemment.',
+        'cta_subtitle' => 'Rejoignez plus de 500 entreprises qui utilisent Corewise pour gérer leurs équipes intelligemment.',
         'cta_demo' => 'Demander une démo gratuite',
         'cta_contact' => 'Contacter notre équipe',
     ],
@@ -453,12 +453,12 @@ return [
     'video_title' => 'Vidéo de présentation complète de la plateforme',
 
     // SEO
-    'seo_title' => 'HR Genie - Système de Gestion RH Intelligent | Solutions RH Intégrées',
+    'seo_title' => 'Corewise - Système de Gestion RH Intelligent | Solutions RH Intégrées',
     'seo_description' => 'Système de Gestion RH Intelligent - Solutions intégrées pour la paie, la présence et la performance conçues pour grandir avec votre entreprise.',
     'seo_keywords' => 'Système RH, gestion RH, paie, présence, gestion des employés, ATS',
-    'og_title' => 'HR Genie - Système de Gestion RH Intelligent',
+    'og_title' => 'Corewise - Système de Gestion RH Intelligent',
     'og_description' => 'La plateforme RH intelligente qui répond à vos besoins administratifs. Solutions intégrées pour la paie, la présence et la performance.',
-    'twitter_title' => 'HR Genie - Système de Gestion RH Intelligent',
+    'twitter_title' => 'Corewise - Système de Gestion RH Intelligent',
     'twitter_description' => 'La plateforme RH intelligente qui répond à vos besoins administratifs.',
     'schema_description' => 'Système de Gestion RH Intelligent - Solutions intégrées pour la paie, la présence et la performance.',
     'schema_feature_1' => 'Gestion de la Paie',
@@ -468,5 +468,5 @@ return [
     'schema_feature_5' => 'Recrutement ATS',
     'schema_feature_6' => 'Rapports et Analyses',
     'schema_feature_7' => 'Conformité Légale',
-    'brand_name' => 'HR Genie - Système de Gestion RH Intelligent',
+    'brand_name' => 'Corewise - Système de Gestion RH Intelligent',
 ];

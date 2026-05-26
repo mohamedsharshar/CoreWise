@@ -1,4 +1,4 @@
-<div x-data="{ collapsedGroups: [] }">
+<div id="task-manager-component" x-data="{ collapsedGroups: [] }">
     {{-- Flash Messages --}}
     @if (session()->has('success'))
     <div class="mb-4 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg flex items-center gap-2 text-sm">
@@ -146,12 +146,14 @@
                         </select>
 
                         {{-- View Toggle --}}
-                        <div class="flex items-center bg-gray-100 rounded-lg p-0.5">
-                            <button wire:click="$set('viewMode', 'list')" class="px-2.5 py-1.5 text-xs font-bold rounded-md transition {{ $viewMode === 'list' ? 'bg-white text-[#00838f] shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
+                        <div class="flex items-center bg-gray-100 rounded-lg p-0.5 gap-0.5">
+                            <button wire:click="$set('viewMode', 'list')" class="px-3 py-1.5 text-xs font-bold rounded-md transition flex items-center gap-1.5 {{ $viewMode === 'list' ? 'bg-white text-[#00838f] shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
                                 <i class="fa-solid fa-list"></i>
+                                <span>{{ app()->getLocale() === 'ar' ? 'قائمة' : 'List' }}</span>
                             </button>
-                            <button wire:click="$set('viewMode', 'board')" class="px-2.5 py-1.5 text-xs font-bold rounded-md transition {{ $viewMode === 'board' ? 'bg-white text-[#00838f] shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
+                            <button wire:click="$set('viewMode', 'board')" class="px-3 py-1.5 text-xs font-bold rounded-md transition flex items-center gap-1.5 {{ $viewMode === 'board' ? 'bg-white text-[#00838f] shadow-sm' : 'text-gray-500 hover:text-gray-800' }}">
                                 <i class="fa-solid fa-columns"></i>
+                                <span>{{ app()->getLocale() === 'ar' ? 'لوحة' : 'Board' }}</span>
                             </button>
                         </div>
 
@@ -179,7 +181,7 @@
                     </button>
 
                     {{-- Tasks --}}
-                    <div x-show="open" x-collapse.duration.200ms class="sortable-list">
+                    <div x-show="open" x-collapse.duration.200ms class="sortable-list" {!! $groupBy === 'status' ? 'ondragover="handleTaskDragOver(event)" ondragleave="handleTaskDragLeave(event)" ondrop="handleTaskDrop(event, \''.$group['key'].'\')"' : '' !!}>
                         @foreach($group['tasks'] as $task)
                         @php
                             $priorityColor = match($task->priority) { 'urgent' => 'border-r-red-500', 'high' => 'border-r-orange-500', 'medium' => 'border-r-yellow-500', default => 'border-r-blue-400' };
@@ -195,12 +197,24 @@
                         @endphp
                         <div wire:key="task-{{ $task->id }}"
                             data-task-id="{{ $task->id }}"
-                            class="task-row group relative flex items-start gap-3 px-4 py-3 border-b border-gray-50 hover:bg-[#f8fbfc] transition cursor-pointer"
+                            draggable="true"
+                            ondragstart="handleTaskDragStart(event)"
+                            ondragend="handleTaskDragEnd(event)"
+                            class="task-row group relative flex items-start gap-3 px-4 py-3 border-b border-gray-50 hover:bg-[#f8fbfc] transition cursor-grab active:cursor-grabbing"
                             wire:click="openTaskPanel({{ $task->id }})">
                             {{-- Priority left border --}}
                             <div class="absolute {{ app()->getLocale() === 'ar' ? 'right-0' : 'left-0' }} top-2 bottom-2 w-[3px] rounded-full {{ $priorityColor }}"></div>
 
-                            <div class="flex items-start gap-3 ps-2 w-full">
+                            <div class="flex items-start gap-2 ps-1 w-full">
+                                {{-- Drag Handle --}}
+                                <div class="drag-handle mt-1" onclick="event.stopPropagation()" title="{{ __('tasks.drag_to_reorder') }}">
+                                    <div class="drag-dots">
+                                        <div class="drag-dots-row"><span></span><span></span></div>
+                                        <div class="drag-dots-row"><span></span><span></span></div>
+                                        <div class="drag-dots-row"><span></span><span></span></div>
+                                    </div>
+                                </div>
+
                                 {{-- Checkbox --}}
                                 <button wire:click.stop="toggleComplete({{ $task->id }})"
                                     class="mt-0.5 w-[18px] h-[18px] rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200
@@ -339,56 +353,122 @@
 
             {{-- === BOARD VIEW (Kanban) === --}}
             @elseif($viewMode === 'board')
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="mb-3 flex items-center justify-between">
+                <p class="text-[11px] text-gray-500 font-medium flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-gray-100 shadow-sm">
+                    <i class="fa-regular fa-flag"></i>
+                    {{ app()->getLocale() === 'ar' ? 'نصيحة: اسحب البطاقات وأفلتها بين الأعمدة لتغيير حالة المهمة.' : 'Tip: Drag and drop cards between columns to change task status.' }}
+                </p>
+            </div>
+            
+            <div class="kanban-board grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-4">
                 @php
                     $boardStatuses = [
-                        'todo' => ['label' => __('tasks.todo'), 'icon' => 'fa-regular fa-circle', 'color' => 'kanban-col-todo', 'headerBg' => 'bg-gray-50', 'iconColor' => 'text-gray-400'],
-                        'in_progress' => ['label' => __('tasks.in_progress'), 'icon' => 'fa-solid fa-spinner', 'color' => 'kanban-col-in_progress', 'headerBg' => 'bg-blue-50', 'iconColor' => 'text-blue-500'],
-                        'review' => ['label' => __('tasks.review'), 'icon' => 'fa-solid fa-eye', 'color' => 'kanban-col-review', 'headerBg' => 'bg-amber-50', 'iconColor' => 'text-amber-500'],
-                        'done' => ['label' => __('tasks.done'), 'icon' => 'fa-solid fa-check', 'color' => 'kanban-col-done', 'headerBg' => 'bg-emerald-50', 'iconColor' => 'text-emerald-500'],
+                        'todo' => ['label' => __('tasks.todo'), 'dotColor' => 'bg-slate-500', 'borderColor' => 'border-slate-200', 'textColor' => 'text-slate-700', 'dashedBorderColor' => 'border-slate-300'],
+                        'in_progress' => ['label' => __('tasks.in_progress'), 'dotColor' => 'bg-blue-500', 'borderColor' => 'border-blue-200', 'textColor' => 'text-blue-700', 'dashedBorderColor' => 'border-blue-300'],
+                        'review' => ['label' => __('tasks.review'), 'dotColor' => 'bg-amber-500', 'borderColor' => 'border-amber-200', 'textColor' => 'text-amber-700', 'dashedBorderColor' => 'border-amber-300'],
+                        'done' => ['label' => __('tasks.done'), 'dotColor' => 'bg-emerald-500', 'borderColor' => 'border-emerald-200', 'textColor' => 'text-emerald-700', 'dashedBorderColor' => 'border-emerald-300'],
                     ];
                 @endphp
+                
                 @foreach($boardStatuses as $st => $cfg)
-                <div class="bg-white rounded-xl border border-gray-100 {{ $cfg['color'] }} overflow-hidden">
-                    <div class="px-3 py-2.5 {{ $cfg['headerBg'] }} border-b border-gray-100 flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <i class="{{ $cfg['icon'] }} text-xs {{ $cfg['iconColor'] }}"></i>
-                            <span class="text-xs font-bold text-gray-700">{{ $cfg['label'] }}</span>
-                            <span class="text-[10px] font-semibold bg-white/80 text-gray-500 px-1.5 py-0.5 rounded-full num-font">{{ ($boardTasks[$st] ?? collect())->count() }}</span>
+                <div class="kanban-column bg-white rounded-2xl border {{ $cfg['borderColor'] }} overflow-hidden flex flex-col h-[calc(100vh-180px)] min-h-[500px]">
+                    {{-- Column Header --}}
+                    <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
+                        {{-- Left actions (ellipsis, plus) --}}
+                        <div class="flex items-center gap-3 text-gray-400">
+                            <button class="hover:text-gray-600 transition" title="More options"><i class="fa-solid fa-ellipsis"></i></button>
+                            <button wire:click="openCreateModal" class="hover:text-gray-600 transition" title="Add Task"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                        
+                        {{-- Right title and dot --}}
+                        <div class="flex items-center gap-2" dir="rtl">
+                            <span class="w-2.5 h-2.5 rounded-full {{ $cfg['dotColor'] }}"></span>
+                            <h3 class="font-bold {{ $cfg['textColor'] }} text-sm">{{ $cfg['label'] }}</h3>
+                            <span class="w-6 h-6 flex items-center justify-center rounded-full bg-gray-50 border border-gray-100 text-[11px] font-bold text-gray-500 num-font mr-1 shadow-sm">{{ ($boardTasks[$st] ?? collect())->count() }}</span>
                         </div>
                     </div>
-                    <div class="p-2 space-y-1.5 min-h-[150px] max-h-[calc(100vh-300px)] overflow-y-auto" data-kanban-col="{{ $st }}">
+                    
+                    {{-- Drop Zone & Cards --}}
+                    <div class="kanban-drop-zone p-3 flex-1 overflow-y-auto bg-white" data-kanban-col="{{ $st }}" ondragover="handleTaskDragOver(event)" ondragleave="handleTaskDragLeave(event)" ondrop="handleTaskDrop(event, '{{ $st }}')">
                         @forelse(($boardTasks[$st] ?? collect()) as $task)
                         @php
-                            $pBorder = match($task->priority) { 'urgent' => 'border-s-red-500', 'high' => 'border-s-orange-500', 'medium' => 'border-s-yellow-500', default => 'border-s-blue-400' };
+                            $priorityStyle = match($task->priority) { 
+                                'urgent' => 'bg-red-500 text-white border-transparent', 
+                                'high' => 'bg-red-50 text-red-600 border-red-100', 
+                                'medium' => 'bg-amber-50 text-amber-600 border-amber-100', 
+                                default => 'bg-slate-50 text-slate-600 border-slate-200' 
+                            };
                             $pct = $task->progress ?? 0;
+                            $progressColorClass = $pct === 100 ? 'bg-emerald-500' : ($pct >= 67 ? 'bg-blue-500' : ($pct >= 34 ? 'bg-amber-500' : 'bg-red-500'));
+                            
+                            // Generate Avatar color based on ID
+                            $avatarColors = ['bg-blue-500', 'bg-emerald-500', 'bg-purple-500', 'bg-orange-500', 'bg-pink-500', 'bg-teal-500', 'bg-indigo-500'];
+                            $avatarBg = $task->assignedTo ? $avatarColors[$task->assignedTo->id % count($avatarColors)] : 'bg-gray-400';
+                            $avatarInitial = $task->assignedTo ? mb_substr($task->assignedTo->name, 0, 2) : '?';
                         @endphp
-                        <div wire:key="bc-{{ $task->id }}" data-task-id="{{ $task->id }}" class="kanban-card bg-white rounded-lg border border-gray-100 {{ $pBorder }} border-s-2 p-2.5 cursor-pointer hover:border-gray-200 transition-all" wire:click="openTaskPanel({{ $task->id }})">
-                            <div class="flex items-start justify-between gap-1.5 mb-2">
-                                <span class="text-xs font-semibold text-gray-800 leading-snug line-clamp-2">{{ $task->title }}</span>
-                            </div>
-                            @if($pct > 0)
-                            <div class="h-1 bg-gray-100 rounded-full overflow-hidden mb-2">
-                                <div class="h-full rounded-full {{ $pct === 100 ? 'bg-emerald-500' : ($pct >= 67 ? 'bg-blue-500' : ($pct >= 34 ? 'bg-orange-400' : 'bg-red-400')) }}" style="width: {{ $pct }}%"></div>
-                            </div>
-                            @endif
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-1.5">
-                                    @if($task->due_date)
-                                    <span class="text-[10px] flex items-center gap-0.5 {{ $task->due_date->isPast() && $task->status !== 'done' ? 'text-red-500 font-semibold' : 'text-gray-400' }}">
-                                        <i class="fa-regular fa-calendar"></i> {{ $task->due_date->format('d M') }}
+                        
+                        <div wire:key="bc-{{ $task->id }}" data-task-id="{{ $task->id }}" draggable="true" ondragstart="handleTaskDragStart(event)" ondragend="handleTaskDragEnd(event)" class="kanban-card bg-white rounded-[14px] border border-gray-100 p-4 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] hover:shadow-md hover:border-gray-300 transition-all cursor-grab active:cursor-grabbing mb-3" wire:click="openTaskPanel({{ $task->id }})">
+                            
+                            {{-- Top Row: Priority (Left) & Title (Right) --}}
+                            <div class="flex justify-between items-start mb-2 gap-3" dir="ltr">
+                                <div class="shrink-0 pt-0.5">
+                                    <span class="px-2.5 py-1 text-[10px] rounded-[6px] font-bold border {{ $priorityStyle }}">
+                                        {{ __('tasks.' . $task->priority) }}
                                     </span>
-                                    @endif
                                 </div>
-                                @if($task->assignedTo)
-                                <span class="text-[9px] text-gray-400 truncate max-w-[60px] bg-gray-50 rounded-full px-1.5 py-0.5">{{ $task->assignedTo->name }}</span>
+                                <h4 class="font-bold text-sm text-gray-800 text-right leading-relaxed flex-1 overflow-hidden" dir="rtl">{{ $task->title }}</h4>
+                            </div>
+                            
+                            {{-- Middle Row: Description & Tag --}}
+                            <div class="text-right mb-4 min-h-[40px]" dir="rtl">
+                                <p class="text-[11px] text-gray-400 line-clamp-2 mb-2 font-medium leading-relaxed">{{ $task->description ?: 'لا يوجد وصف.' }}</p>
+                                @if($task->category)
+                                <span class="inline-block px-2.5 py-0.5 bg-gray-50 text-gray-500 rounded-md text-[10px] font-bold border border-gray-100 shadow-sm">#{{ ucfirst($task->category) }}</span>
                                 @endif
                             </div>
+                            
+                            {{-- Progress Bar --}}
+                            <div class="mb-4">
+                                <div class="flex justify-between items-center text-[10px] mb-1.5 text-gray-500 font-bold px-0.5" dir="ltr">
+                                    <span class="num-font">{{ $pct }}%</span>
+                                    <span>{{ app()->getLocale() === 'ar' ? 'التقدم' : 'Progress' }}</span>
+                                </div>
+                                <div class="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full {{ $progressColorClass }} transition-all duration-500" style="width: {{ $pct }}%"></div>
+                                </div>
+                            </div>
+                            
+                            {{-- Bottom Row: Icons & Assignee --}}
+                            <div class="flex justify-between items-center pt-3 border-t border-gray-50" dir="ltr">
+                                {{-- Icons Left --}}
+                                <div class="flex gap-3 text-gray-400 text-[10px] items-center">
+                                    @if($task->due_date)
+                                    <span class="flex items-center gap-1 {{ $task->due_date->isPast() && $task->status !== 'done' ? 'text-red-500' : '' }}" title="Due Date">
+                                        <i class="fa-regular fa-calendar-alt text-[11px]"></i> <span class="num-font font-medium">{{ $task->due_date->format('M j') }}</span>
+                                    </span>
+                                    @endif
+                                    <span class="flex items-center gap-1" title="Comments"><i class="fa-regular fa-comment-dots text-[11px]"></i> <span class="num-font font-medium">0</span></span>
+                                    <span class="flex items-center gap-1" title="Attachments"><i class="fa-solid fa-paperclip text-[11px]"></i> <span class="num-font font-medium">0</span></span>
+                                </div>
+                                
+                                {{-- Assignee Right --}}
+                                @if($task->assignedTo)
+                                <div class="flex items-center gap-2 justify-end">
+                                    <span class="text-[10px] text-gray-500 font-bold truncate max-w-[85px] text-right" title="{{ $task->assignedTo->name }}">{{ $task->assignedTo->name }}</span>
+                                    <div class="w-6 h-6 rounded-full {{ $avatarBg }} text-white flex items-center justify-center text-[9px] font-bold uppercase shadow-sm shrink-0">
+                                        {{ $avatarInitial }}
+                                    </div>
+                                </div>
+                                @endif
+                            </div>
+                            
                         </div>
+                        
                         @empty
-                        <div class="text-center py-6">
-                            <i class="fa-solid fa-plus text-gray-200 text-base"></i>
-                            <p class="text-[10px] text-gray-300 mt-1">{{ __('tasks.no_tasks') }}</p>
+                        {{-- Empty State Dropzone --}}
+                        <div class="border-2 border-dashed {{ $cfg['dashedBorderColor'] }} bg-slate-50/50 rounded-xl h-36 flex flex-col items-center justify-center text-gray-400 gap-2.5 mx-1 mt-2">
+                            <div class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center bg-white shadow-sm"><i class="fa-solid fa-plus text-xs"></i></div>
+                            <span class="text-[11px] font-bold text-gray-400">{{ app()->getLocale() === 'ar' ? 'اسحب مهمة هنا أو أضف جديدة' : 'Drag task here or add new' }}</span>
                         </div>
                         @endforelse
                     </div>
@@ -792,27 +872,37 @@
 
     {{-- Create Task Modal --}}
     @if($showCreateModal)
-    <div class="fixed inset-0 z-[60] flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/50" wire:click="closeCreateModal"></div>
-        <div class="relative bg-white rounded-xl shadow-xl max-w-lg w-full z-10 max-h-[90vh] overflow-y-auto">
-            <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-[#0A6270] text-white rounded-t-xl">
-                <h3 class="text-sm font-bold">{{ __('tasks.add_task') }}</h3>
-                <button wire:click="closeCreateModal" class="text-white/70 hover:text-white transition"><i class="fa-solid fa-times"></i></button>
+    <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" wire:click="closeCreateModal"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full z-10 max-h-[90vh] flex flex-col transform transition-all">
+            {{-- Header --}}
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-t-2xl">
+                <h3 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-[#0A6270]/10 flex items-center justify-center text-[#0A6270]">
+                        <i class="fa-solid fa-plus text-sm"></i>
+                    </div>
+                    {{ __('tasks.add_task') }}
+                </h3>
+                <button wire:click="closeCreateModal" class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-colors"><i class="fa-solid fa-times text-lg"></i></button>
             </div>
-            <div class="px-4 py-3 space-y-3">
+
+            {{-- Body --}}
+            <div class="p-6 overflow-y-auto space-y-5 custom-scrollbar">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.task_title') }} <span class="text-red-500">*</span></label>
-                    <input type="text" wire:model="taskTitle" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]" placeholder="{{ __('tasks.enter_task_title') }}">
-                    @error('taskTitle') <span class="text-[10px] text-red-500">{{ $message }}</span> @enderror
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.task_title') }} <span class="text-red-500">*</span></label>
+                    <input type="text" wire:model="taskTitle" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all placeholder-gray-400" placeholder="{{ __('tasks.enter_task_title') }}">
+                    @error('taskTitle') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
                 </div>
+
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.description') }}</label>
-                    <textarea wire:model="taskDescription" rows="2" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]" placeholder="{{ __('tasks.enter_description') }}"></textarea>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.description') }}</label>
+                    <textarea wire:model="taskDescription" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all placeholder-gray-400 resize-none" placeholder="{{ __('tasks.enter_description') }}"></textarea>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.priority') }} <span class="text-red-500">*</span></label>
-                        <select wire:model="taskPriority" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.priority') }} <span class="text-red-500">*</span></label>
+                        <select wire:model="taskPriority" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white">
                             <option value="low">{{ __('tasks.low') }}</option>
                             <option value="medium">{{ __('tasks.medium') }}</option>
                             <option value="high">{{ __('tasks.high') }}</option>
@@ -820,43 +910,47 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.due_date') }} <span class="text-red-500">*</span></label>
-                        <input type="date" wire:model="taskDueDate" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]">
-                        @error('taskDueDate') <span class="text-[10px] text-red-500">{{ $message }}</span> @enderror
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.due_date') }} <span class="text-red-500">*</span></label>
+                        <input type="date" wire:model="taskDueDate" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-700">
+                        @error('taskDueDate') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
                     </div>
                 </div>
+
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.assign_to') }} <span class="text-red-500">*</span></label>
-                    <select wire:model="taskAssignedTo" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.assign_to') }} <span class="text-red-500">*</span></label>
+                    <select wire:model="taskAssignedTo" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white">
                         <option value="">{{ __('tasks.select_employee') }}</option>
                         @foreach(\App\Models\User::where('company_id', auth()->user()->company_id)->orderBy('name')->get() as $u)
                         <option value="{{ $u->id }}">{{ $u->name }}</option>
                         @endforeach
                     </select>
-                    @error('taskAssignedTo') <span class="text-[10px] text-red-500">{{ $message }}</span> @enderror
+                    @error('taskAssignedTo') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
                 </div>
+
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.subtasks') }} <span class="text-gray-400 font-normal">({{ __('tasks.optional') }})</span></label>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('tasks.subtasks') }} <span class="text-gray-400 font-normal text-xs ml-1">({{ __('tasks.optional') }})</span></label>
                     @if(count($createSubtasks) > 0)
-                    <div class="space-y-1 mb-1.5">
+                    <div class="space-y-2 mb-3">
                         @foreach($createSubtasks as $i => $sub)
-                        <div class="flex items-center gap-2 bg-gray-50 rounded-lg px-2.5 py-1.5">
-                            <span class="text-xs text-gray-400 font-bold">{{ $i + 1 }}.</span>
+                        <div class="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2 group">
+                            <span class="w-5 h-5 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[10px] text-gray-500 font-bold shrink-0">{{ $i + 1 }}</span>
                             <span class="flex-1 text-sm text-gray-700">{{ $sub['title'] }}</span>
-                            <button wire:click="removeCreateSubtask({{ $i }})" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-trash-can text-[10px]"></i></button>
+                            <button wire:click="removeCreateSubtask({{ $i }})" class="w-7 h-7 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"><i class="fa-solid fa-trash-can text-sm"></i></button>
                         </div>
                         @endforeach
                     </div>
                     @endif
-                    <div class="flex gap-1.5">
-                        <input type="text" wire:model="newCreateSubtaskTitle" wire:keydown.enter="addCreateSubtask" placeholder="{{ __('tasks.add_subtask_placeholder') }}" class="flex-1 px-2.5 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]">
-                        <button wire:click="addCreateSubtask" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg transition"><i class="fa-solid fa-plus"></i></button>
+                    <div class="flex gap-2">
+                        <input type="text" wire:model="newCreateSubtaskTitle" wire:keydown.enter="addCreateSubtask" placeholder="{{ __('tasks.add_subtask_placeholder') }}" class="flex-1 px-4 py-2 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all">
+                        <button wire:click="addCreateSubtask" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors font-medium text-sm whitespace-nowrap flex items-center gap-2"><i class="fa-solid fa-plus"></i> {{ __('tasks.add') }}</button>
                     </div>
                 </div>
             </div>
-            <div class="px-4 py-3 border-t border-gray-100 flex justify-end gap-1.5">
-                <button wire:click="closeCreateModal" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition">{{ __('tasks.cancel') }}</button>
-                <button wire:click="createTask" class="px-3 py-1.5 bg-[#0A6270] hover:bg-[#08515c] text-white text-xs font-bold rounded-lg transition"><i class="fa-solid fa-plus"></i> {{ __('tasks.create') }}</button>
+
+            {{-- Footer --}}
+            <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-3 rounded-b-2xl">
+                <button wire:click="closeCreateModal" class="px-5 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 text-gray-700 text-sm font-semibold rounded-xl transition-all shadow-sm">{{ __('tasks.cancel') }}</button>
+                <button wire:click="createTask" class="px-5 py-2.5 bg-[#0A6270] hover:bg-[#08515c] text-[#0A6270] text-sm font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2"><i class="fa-solid fa-plus"></i> {{ __('tasks.create') }}</button>
             </div>
         </div>
     </div>
@@ -864,57 +958,82 @@
 
     {{-- Edit Task Modal --}}
     @if($showEditModal)
-    <div class="fixed inset-0 z-[60] flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/50" wire:click="closeEditModal"></div>
-        <div class="relative bg-white rounded-xl shadow-xl max-w-lg w-full z-10 max-h-[90vh] overflow-y-auto">
-            <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-[#0A6270] text-white rounded-t-xl">
-                <h3 class="text-sm font-bold">{{ __('tasks.edit_task') }}</h3>
-                <button wire:click="closeEditModal" class="text-white/70 hover:text-white transition"><i class="fa-solid fa-times"></i></button>
+    <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" wire:click="closeEditModal"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full z-10 max-h-[90vh] flex flex-col transform transition-all">
+            {{-- Header --}}
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-t-2xl">
+                <h3 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-[#0A6270]/10 flex items-center justify-center text-[#0A6270]">
+                        <i class="fa-solid fa-pen text-sm"></i>
+                    </div>
+                    {{ __('tasks.edit_task') }}
+                </h3>
+                <button wire:click="closeEditModal" class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-colors"><i class="fa-solid fa-times text-lg"></i></button>
             </div>
-            <div class="px-4 py-3 space-y-3">
-                <div><label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.task_title') }}</label><input type="text" wire:model="taskTitle" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]"></div>
-                <div><label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.description') }}</label><textarea wire:model="taskDescription" rows="2" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]"></textarea></div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div><label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.priority') }}</label>
-                        <select wire:model="taskPriority" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]">
+
+            {{-- Body --}}
+            <div class="p-6 overflow-y-auto space-y-5 custom-scrollbar">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.task_title') }} <span class="text-red-500">*</span></label>
+                    <input type="text" wire:model="taskTitle" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.description') }}</label>
+                    <textarea wire:model="taskDescription" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800 resize-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.priority') }}</label>
+                        <select wire:model="taskPriority" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white text-gray-800">
                             <option value="low">{{ __('tasks.low') }}</option>
                             <option value="medium">{{ __('tasks.medium') }}</option>
                             <option value="high">{{ __('tasks.high') }}</option>
                             <option value="urgent">{{ __('tasks.urgent') }}</option>
                         </select>
                     </div>
-                    <div><label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.due_date') }}</label><input type="date" wire:model="taskDueDate" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]"></div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.due_date') }}</label>
+                        <input type="date" wire:model="taskDueDate" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800">
+                    </div>
                 </div>
-                <div><label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.assign_to') }}</label>
-                    <select wire:model="taskAssignedTo" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]">
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.assign_to') }}</label>
+                    <select wire:model="taskAssignedTo" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white text-gray-800">
                         <option value="">{{ __('tasks.select_employee') }}</option>
                         @foreach(\App\Models\User::where('company_id', auth()->user()->company_id)->orderBy('name')->get() as $u)
                         <option value="{{ $u->id }}">{{ $u->name }}</option>
                         @endforeach
                     </select>
                 </div>
+
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">{{ __('tasks.subtasks') }}</label>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('tasks.subtasks') }} <span class="text-gray-400 font-normal text-xs ml-1">({{ __('tasks.optional') }})</span></label>
                     @if(count($editSubtasks) > 0)
-                    <div class="space-y-1 mb-1.5">
+                    <div class="space-y-2 mb-3">
                         @foreach($editSubtasks as $i => $sub)
-                        <div class="flex items-center gap-2 bg-gray-50 rounded-lg px-2.5 py-1.5 {{ $sub['is_new'] ?? false ? 'border border-green-200' : '' }}">
-                            <span class="text-xs text-gray-400 font-bold">{{ $i + 1 }}.</span>
-                            <span class="flex-1 text-sm text-gray-700">{{ $sub['title'] }}</span>
-                            <button wire:click="removeEditSubtask({{ $i }})" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-trash-can text-[10px]"></i></button>
+                        <div class="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2 group {{ $sub['is_new'] ?? false ? 'border-l-2 border-l-green-400' : '' }}">
+                            <span class="w-5 h-5 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[10px] text-gray-500 font-bold shrink-0">{{ $i + 1 }}</span>
+                            <span class="flex-1 text-sm text-gray-700 {{ !($sub['is_new'] ?? false) ? 'line-through opacity-70' : '' }}">{{ $sub['title'] }}</span>
+                            <button wire:click="removeEditSubtask({{ $i }})" class="w-7 h-7 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"><i class="fa-solid fa-trash-can text-sm"></i></button>
                         </div>
                         @endforeach
                     </div>
                     @endif
-                    <div class="flex gap-1.5">
-                        <input type="text" wire:model="newEditSubtaskTitle" wire:keydown.enter="addEditSubtask" placeholder="{{ __('tasks.add_subtask_placeholder') }}" class="flex-1 px-2.5 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-[#0A6270]">
-                        <button wire:click="addEditSubtask" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg transition"><i class="fa-solid fa-plus"></i></button>
+                    <div class="flex gap-2">
+                        <input type="text" wire:model="newEditSubtaskTitle" wire:keydown.enter="addEditSubtask" placeholder="{{ __('tasks.add_subtask_placeholder') }}" class="flex-1 px-4 py-2 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all">
+                        <button wire:click="addEditSubtask" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors font-medium text-sm whitespace-nowrap flex items-center gap-2"><i class="fa-solid fa-plus"></i> {{ __('tasks.add') }}</button>
                     </div>
                 </div>
             </div>
-            <div class="px-4 py-3 border-t border-gray-100 flex justify-end gap-1.5">
-                <button wire:click="closeEditModal" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition">{{ __('tasks.cancel') }}</button>
-                <button wire:click="updateTask" class="px-3 py-1.5 bg-[#0A6270] hover:bg-[#08515c] text-white text-xs font-bold rounded-lg transition"><i class="fa-solid fa-check"></i> {{ __('tasks.update') }}</button>
+
+            {{-- Footer --}}
+            <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-3 rounded-b-2xl">
+                <button wire:click="closeEditModal" class="px-5 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 text-gray-700 text-sm font-semibold rounded-xl transition-all shadow-sm">{{ __('tasks.cancel') }}</button>
+                <button wire:click="updateTask" class="px-5 py-2.5 bg-[#0A6270] hover:bg-[#08515c] text-white text-sm font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2"><i class="fa-solid fa-check"></i> {{ __('tasks.update') }}</button>
             </div>
         </div>
     </div>

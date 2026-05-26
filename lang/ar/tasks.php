@@ -216,4 +216,7 @@ return [
     'review' => 'مراجعة',
     'approved' => 'معتمد',
     'rejected' => 'مرفوض',
+    'task_moved' => 'تم نقل المهمة',
+    'drop_here' => 'اسحب وأفلت هنا',
+    'drag_to_reorder' => 'اسحب لإعادة الترتيب',
 ];

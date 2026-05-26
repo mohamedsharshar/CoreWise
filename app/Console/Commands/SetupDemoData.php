@@ -34,12 +34,12 @@ class SetupDemoData extends Command
 
         $this->info('Creating demo company...');
         $company = Company::firstOrCreate(
-            ['email' => 'demo@hrgenie.com'],
+            ['email' => 'demo@corewise.com'],
             [
-                'name' => 'HR Genie Demo Company',
+                'name' => 'Corewise Demo Company',
                 'phone' => '+20 123 456 7890',
                 'address' => 'Cairo, Egypt',
-                'website' => 'https://hrgenie-demo.railway.app',
+                'website' => 'https://corewise-demo.railway.app',
             ]
         );
 

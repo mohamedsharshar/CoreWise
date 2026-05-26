@@ -281,7 +281,7 @@
                 
                 @if($cards->first())
                 <div class="comp-floating-card" style="{{ $isArabic ? 'left: -2rem;' : 'right: -2rem;' }}">
-                    <strong>{{ $cards->first()['title'] ?? 'HR Genie' }}</strong>
+                    <strong>{{ $cards->first()['title'] ?? 'Corewise' }}</strong>
                     <span>{{ $cards->first()['text'] ?? $page['subtitle'] }}</span>
                 </div>
                 @endif

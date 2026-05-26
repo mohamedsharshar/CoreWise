@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'page_title' => 'Assistant HR Genie',
-    'brand_name' => 'HR Genie',
+    'page_title' => 'Assistant Corewise',
+    'brand_name' => 'Corewise',
     'subtitle' => 'Chatbot RH intelligent',
     'new_chat' => 'Nouvelle discussion',
     'close_sidebar' => 'Fermer la barre laterale',
@@ -10,7 +10,7 @@ return [
     'back' => 'Retour',
     'chats' => 'Discussions',
     'history_empty' => 'Aucun historique pour le moment',
-    'assistant_name' => 'Assistant HR Genie',
+    'assistant_name' => 'Assistant Corewise',
     'rag_ready' => 'Pret pour l integration RAG',
     'rag_connected' => 'Connecte au systeme RAG',
     'empty_title' => 'Comment puis-je vous aider aujourd hui ?',
@@ -19,7 +19,7 @@ return [
     'suggestion_attendance_rules' => 'Expliquer les regles de presence',
     'suggestion_payroll_date' => 'Comment la date de paie est-elle geree ?',
     'suggestion_onboarding' => 'Donnez-moi la checklist d integration',
-    'input_placeholder' => 'Message HR Genie...',
+    'input_placeholder' => 'Message Corewise...',
     'attach' => 'Joindre',
     'send' => 'Envoyer',
     'settings' => 'Parametres',
@@ -37,6 +37,6 @@ return [
     'pin_chat' => 'Epingler la discussion',
     'unpin_chat' => 'Retirer l epingle',
     'pin_limit_reached' => 'Vous pouvez epingler 3 discussions maximum.',
-    'disclaimer' => 'HR-Genie utilise l IA et peut faire des erreurs.',
+    'disclaimer' => 'Corewise utilise l IA et peut faire des erreurs.',
     'demo_assistant_reply' => 'Bonne question. Une fois l endpoint RAG connecte, la reponse apparaitra ici.',
 ];

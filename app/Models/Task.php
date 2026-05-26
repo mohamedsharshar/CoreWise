@@ -136,14 +136,40 @@ class Task extends Model
      */
     public function calculateSubtaskProgress(): int
     {
-        $total = $this->subtasks()->count();
-        if ($total === 0) {
+        return $this->calculateDynamicProgress();
+    }
+
+    /**
+     * Calculate dynamic progress based on status, subtasks, and time
+     */
+    public function calculateDynamicProgress(): int
+    {
+        if ($this->status === 'done') {
+            return 100;
+        }
+        if ($this->status === 'todo') {
             return 0;
         }
 
-        $completed = $this->subtasks()->where('is_completed', true)->count();
-
-        return (int) round(($completed / $total) * 100);
+        $progress = 0;
+        $totalSubtasks = $this->subtasks()->count();
+        
+        if ($totalSubtasks > 0) {
+            $completed = $this->subtasks()->where('is_completed', true)->count();
+            $progress = (int) round(($completed / $totalSubtasks) * 100);
+        } else {
+            $estimatedSeconds = ($this->estimated_hours ?? 0) * 3600;
+            if ($estimatedSeconds > 0) {
+                $spentSeconds = $this->total_time_seconds ?? 0;
+                if ($this->timer_running && $this->timer_started_at) {
+                    $spentSeconds += abs((int) now()->diffInSeconds($this->timer_started_at));
+                }
+                $progress = (int) round(($spentSeconds / $estimatedSeconds) * 100);
+                $progress = min(99, $progress); // Cap at 99% unless status is 'done'
+            }
+        }
+        
+        return $progress;
     }
 
     /**
@@ -341,6 +367,11 @@ class Task extends Model
             'timer_running' => false,
             'timer_started_at' => null,
             'actual_hours' => round($newTotal / 3600, 2),
+        ]);
+        
+        // Update progress dynamically based on new time
+        $this->update([
+            'progress' => $this->calculateDynamicProgress()
         ]);
     }
 

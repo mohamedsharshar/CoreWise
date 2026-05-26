@@ -314,7 +314,7 @@ class PortalPageController extends Controller
             'pageGroup' => $group,
             'pageSlug' => $slug,
             'dashboardHomeUrl' => $this->dashboardHomeUrl(Auth::user()),
-            'supportEmail' => config('mail.from.address') ?: 'support@hrgenie.local',
+            'supportEmail' => config('mail.from.address') ?: 'support@corewise.local',
         ]);
     }
 
@@ -443,7 +443,7 @@ class PortalPageController extends Controller
 
     private function buildSupportChannels(?User $user): array
     {
-        $email = config('mail.from.address') ?: 'support@hrgenie.local';
+        $email = config('mail.from.address') ?: 'support@corewise.local';
 
         $channels = [
             [

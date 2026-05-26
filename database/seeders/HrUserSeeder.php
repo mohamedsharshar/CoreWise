@@ -21,7 +21,7 @@ class HrUserSeeder extends Seeder
         }
 
         $hrUser = User::firstOrCreate(
-            ['email' => 'hr@hrgenie.com'],
+            ['email' => 'hr@corewise.com'],
             [
                 'name' => 'HR Manager',
                 'username' => 'hr_manager',
@@ -38,7 +38,7 @@ class HrUserSeeder extends Seeder
         }
 
         $this->command->info('✅ HR User created successfully!');
-        $this->command->info('   Email: hr@hrgenie.com');
+        $this->command->info('   Email: hr@corewise.com');
         $this->command->info('   Password: password');
     }
 }

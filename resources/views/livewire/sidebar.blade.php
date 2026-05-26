@@ -264,7 +264,7 @@
         <div class="dashboard-sidebar-brand mb-7 lg:mb-8 px-2">
             <div class="flex items-center justify-between gap-3">
                 <a href="{{ route('home') }}" class="flex items-center gap-3 min-w-0">
-                    <img src="{{ asset('images/logo.svg') }}" alt="HR Genie Logo" class="w-10 h-10">
+                    <img src="{{ asset('images/logo.svg') }}" alt="Corewise Logo" class="w-10 h-10">
                     <span class="text-xl font-black text-gray-800 whitespace-nowrap">
                         HR<span class="text-[#00838f]">Genie</span>
                     </span>

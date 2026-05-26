@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'welcome' => 'Welcome to HR Genie',
+    'welcome' => 'Welcome to Corewise',
     'summary' => 'Quick summary and shortcuts',
     'latest_announcements' => 'Latest Announcements',
     'company_news' => 'Company News',

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>كود التحقق - HR Genie</title>
+    <title>كود التحقق - Corewise</title>
     <style>
         body {
             font-family: 'Arial', sans-serif;
@@ -85,7 +85,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>HR Genie</h1>
+            <h1>Corewise</h1>
             <p style="color: #ffffff; margin: 0;">نظام إدارة الموارد البشرية</p>
         </div>
         
@@ -94,7 +94,7 @@
             
             <p>
                 @if($type === 'registration')
-                    مرحباً بك في HR Genie! استخدم الكود التالي لإتمام عملية التسجيل:
+                    مرحباً بك في Corewise! استخدم الكود التالي لإتمام عملية التسجيل:
                 @elseif($type === 'password_reset')
                     استخدم الكود التالي لإعادة تعيين كلمة المرور الخاصة بك:
                 @else
@@ -112,7 +112,7 @@
             
             <div class="warning">
                 <strong>تحذير أمني:</strong><br>
-                لا تشارك هذا الكود مع أي شخص. فريق HR Genie لن يطلب منك هذا الكود أبداً.
+                لا تشارك هذا الكود مع أي شخص. فريق Corewise لن يطلب منك هذا الكود أبداً.
             </div>
             
             <p style="margin-top: 30px; color: #999999; font-size: 14px;">
@@ -122,7 +122,7 @@
         
         <div class="footer">
             <p>
-                © {{ date('Y') }} HR Genie. جميع الحقوق محفوظة.<br>
+                © {{ date('Y') }} Corewise. جميع الحقوق محفوظة.<br>
                 <a href="{{ route('terms') }}">الشروط والأحكام</a> | <a href="{{ route('privacy') }}">سياسة الخصوصية</a> | <a href="{{ route('company.show', ['page' => 'contact']) }}">اتصل بنا</a>
             </p>
         </div>

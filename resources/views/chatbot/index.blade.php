@@ -913,7 +913,7 @@
             ? __('chatbot.request_failed')
             : 'حصل خطأ أثناء الاتصال بالمساعد. حاول مرة تانية.',
     ];
-    $chatbotStorageKey = 'hr-genie-chatbot-history:' . (string) auth()->id();
+    $chatbotStorageKey = 'Corewise-chatbot-history:' . (string) auth()->id();
     $chatbotEndpoint = route('chatbot.message');
 @endphp
 

@@ -207,4 +207,7 @@ return [
     'review' => 'Examiner',
     'approved' => 'Approuvé',
     'rejected' => 'Rejeté',
+    'task_moved' => 'Tâche déplacée',
+    'drop_here' => 'Déposer ici',
+    'drag_to_reorder' => 'Glisser pour réorganiser',
 ];

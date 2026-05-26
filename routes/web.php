@@ -20,7 +20,7 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 
 // Robots.txt
 Route::get('/robots.txt', function () {
-    $content = "# Robots.txt for HR Genie - Smart HR Management System\n";
+    $content = "# Robots.txt for Corewise - Smart HR Management System\n";
     $content .= '# Website: '.url('/')."\n\n";
     $content .= "User-agent: *\n";
     $content .= "Allow: /\n";
@@ -115,7 +115,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/profile/skills', [ProfileController::class, 'updateSkills'])->name('profile.skills.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Standalone HR Genie Chatbot page (no dashboard sidebar)
+    // Standalone Corewise Chatbot page (no dashboard sidebar)
     Route::view('/chatbot', 'chatbot.index')->name('chatbot.index');
     Route::post('/chatbot/message', [ChatbotProxyController::class, 'message'])
         ->middleware('throttle:60,1')

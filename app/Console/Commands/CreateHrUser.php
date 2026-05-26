@@ -51,7 +51,7 @@ class CreateHrUser extends Command
             $this->info('Creating new HR user...');
 
             $name = $this->ask('Name', 'HR Manager');
-            $email = $this->ask('Email', 'hr@hrgenie.com');
+            $email = $this->ask('Email', 'hr@corewise.com');
             $password = $this->secret('Password (leave empty for default: password)') ?: 'password';
 
             // Check if email exists

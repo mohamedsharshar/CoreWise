@@ -3,7 +3,7 @@
 return [
     'home' => 'Home',
     'chat' => 'Chat',
-    'programs' => 'HR Genie Programs',
+    'programs' => 'Corewise Programs',
     'resources' => 'Resources',
     'about' => 'About Us',
     'market' => 'Market',
@@ -59,7 +59,7 @@ return [
     // About Dropdown
     'about_menu' => [
         'company' => 'About Company',
-        'company_desc' => 'Learn about HR Genie',
+        'company_desc' => 'Learn about Corewise',
         'team' => 'Our Team',
         'team_desc' => 'Meet our amazing team',
         'contact' => 'Contact Us',
@@ -71,7 +71,7 @@ return [
         'pricing' => 'Pricing',
         'pricing_desc' => 'Flexible plans and pricing',
         'demo' => 'Book a Demo',
-        'demo_desc' => 'See how HR Genie fits your workflow',
+        'demo_desc' => 'See how Corewise fits your workflow',
         'free_trial' => 'Free Trial',
         'free_trial_desc' => '14 days free trial',
     ],

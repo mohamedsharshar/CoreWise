@@ -4,11 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Applicant;
 use App\Models\Document;
+use App\Models\EmployeeOnboarding;
 use App\Models\N8nJob;
+use App\Models\OnboardingTemplate;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AtsController extends Controller
 {
@@ -683,6 +687,98 @@ class AtsController extends Controller
                 'message' => 'حدث خطأ في التحليل. يرجى المحاولة مرة أخرى.',
             ], 500);
         }
+    }
+
+    /**
+     * Start onboarding for a hired candidate
+     */
+    public function startOnboarding(Request $request, $id)
+    {
+        $companyId = auth()->user()->company_id;
+
+        $applicant = Applicant::where('company_id', $companyId)->findOrFail($id);
+
+        if ($applicant->status !== 'hired') {
+            return response()->json([
+                'success' => false,
+                'message' => __('لا يمكن بدء الإعداد إلا للمرشحين الذين تم توظيفهم'),
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'template_id' => 'required|exists:onboarding_templates,id',
+            'start_date' => 'nullable|date',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
+        $template = OnboardingTemplate::where('company_id', $companyId)->findOrFail($validated['template_id']);
+
+        // Create user account if not exists
+        $user = User::firstOrCreate(
+            ['email' => $applicant->email],
+            [
+                'name' => $applicant->name,
+                'phone' => $applicant->phone ?? '',
+                'company_id' => $companyId,
+                'password' => bcrypt(Str::random(32)),
+                'employment_status' => 'onboarding',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Assign employee role if needed
+        if (! $user->hasRole('employee')) {
+            $user->assignRole('employee');
+        }
+
+        // Update employment status to onboarding
+        if ($user->employment_status !== 'onboarding') {
+            $user->update(['employment_status' => 'onboarding']);
+        }
+
+        // Create onboarding record
+        $onboarding = EmployeeOnboarding::create([
+            'company_id' => $companyId,
+            'employee_id' => $user->id,
+            'template_id' => $template->id,
+            'type' => 'onboarding',
+            'status' => 'in_progress',
+            'start_date' => $validated['start_date'] ?? now(),
+            'assigned_by' => auth()->id(),
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        // Create tasks from template items
+        foreach ($template->items as $item) {
+            $onboarding->tasks()->create([
+                'template_item_id' => $item->id,
+                'title' => $item->title,
+                'description' => $item->description,
+                'is_required' => $item->is_required,
+                'order' => $item->order,
+                'is_completed' => false,
+            ]);
+        }
+
+        // Update applicant notes
+        $existingNotes = $applicant->notes ?? '';
+        $onboardingNote = 'تم بدء الإعداد: '.now()->format('Y-m-d').' - القالب: '.$template->title;
+        $applicant->update([
+            'notes' => $existingNotes ? $existingNotes."\n".$onboardingNote : $onboardingNote,
+        ]);
+
+        Log::info('Onboarding started for hired candidate', [
+            'applicant_id' => $applicant->id,
+            'user_id' => $user->id,
+            'onboarding_id' => $onboarding->id,
+            'template_id' => $template->id,
+            'company_id' => $companyId,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => __('ats.onboarding_started_success', ['name' => $applicant->name]),
+        ]);
     }
 
     /**

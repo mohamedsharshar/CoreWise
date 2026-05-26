@@ -432,6 +432,7 @@ class TaskManager extends Component
         $this->timerRunning = false;
         $this->timerSeconds = intval($this->selectedTask->total_time_seconds);
         $this->actualHours = $this->selectedTask->actual_hours;
+        $this->taskProgress = $this->selectedTask->progress;
 
         session()->flash('success', __('tasks.timer_paused'));
         $this->dispatch('refreshTasks');
@@ -458,6 +459,7 @@ class TaskManager extends Component
             $this->timerRunning = false;
             $this->timerSeconds = intval($task->total_time_seconds);
             $this->actualHours = $task->actual_hours;
+            $this->taskProgress = $task->progress;
         }
 
         session()->flash('success', __('tasks.timer_paused'));
@@ -482,6 +484,9 @@ class TaskManager extends Component
             if ($this->timerRunning && $this->selectedTask->timer_started_at) {
                 $this->timerSeconds += abs((int) now()->diffInSeconds($this->selectedTask->timer_started_at));
             }
+            
+            // Periodically refresh taskProgress if time-based progress changed
+            $this->taskProgress = $this->selectedTask->calculateDynamicProgress();
         }
     }
 
@@ -1256,11 +1261,25 @@ class TaskManager extends Component
             $updates['completed_at'] = now();
             $updates['progress'] = 100;
             $updates['timer_running'] = false;
+        } elseif ($newStatus === 'todo') {
+            $updates['progress'] = 0;
+            $updates['timer_running'] = false; // Optionally stop timer if moved to todo
         } elseif ($newStatus === 'in_progress' && $task->status === 'todo') {
             $updates['started_at'] = $task->started_at ?? now();
         }
 
         $task->update($updates);
+        
+        // Pause timer if it was running and task moved to done or todo
+        if (in_array($newStatus, ['done', 'todo']) && $task->timer_running) {
+            $task->pauseTimer();
+        }
+
+        // Recalculate progress dynamically if not done and not todo
+        if (in_array($newStatus, ['in_progress', 'review'])) {
+            $task->update(['progress' => $task->calculateDynamicProgress()]);
+        }
+
         $this->dispatch('refreshTasks');
         $this->dispatch('notify', ['message' => 'تم نقل المهمة بنجاح', 'type' => 'success']);
     }

@@ -8,7 +8,7 @@
         <div class="flex items-center shrink-0">
             <a href="/" class="flex items-center gap-3">
                 {{-- Logo SVG --}}
-                <img src="{{ asset('images/Hrgenie.svg') }}" alt="HR Genie" class="h-10 sm:h-12">
+                <img src="{{ asset('images/logoV1.svg') }}" alt="Corewise" class="h-10 sm:h-12">
             </a>
         </div>
 
@@ -72,7 +72,7 @@
                 {{ __('navbar.chat') }}
             </a>
             <a href="{{ route('chatbot.index') }}" class="text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors {{ request()->routeIs('chatbot.index') ? 'text-[#00838f]' : '' }}">
-                HR Genie (Chatbot)
+                Corewise (Chatbot)
             </a>
             @endauth
 
@@ -196,7 +196,7 @@
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <p class="text-sm font-bold text-gray-800 group-hover/item:text-[#00838f]">{{ app()->getLocale() === 'ar' ? 'احجز عرضاً توضيحياً' : __('navbar.market_menu.demo') }}</p>
-                                    <p class="text-xs text-gray-500 mt-0.5">{{ app()->getLocale() === 'ar' ? 'شاهد كيف يناسب HR Genie طريقة عمل شركتك' : __('navbar.market_menu.demo_desc') }}</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">{{ app()->getLocale() === 'ar' ? 'شاهد كيف يناسب Corewise طريقة عمل شركتك' : __('navbar.market_menu.demo_desc') }}</p>
                                 </div>
                             </a>
 
@@ -536,9 +536,9 @@
         {{-- Header --}}
         <div class="flex items-center justify-between p-6 border-b border-gray-200">
             <div class="flex items-center gap-3">
-                <img src="{{ asset('images/logo.svg') }}" alt="HR Genie" class="h-10 w-10">
+                <img src="{{ asset('images/logoV1.svg') }}" alt="Corewise" class="h-10 w-10">
                 <span class="text-xl font-black text-gray-800">
-                    HR<span class="text-[#00838f]">Genie</span>
+                    Core<span class="text-[#00838f]">wise</span>
                 </span>
             </div>
             <button class="text-gray-600 hover:text-gray-800 text-2xl" id="mobile-menu-close">
@@ -611,7 +611,7 @@
                     class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group {{ request()->routeIs('chatbot.index') ? 'bg-[#e0f2f1]' : '' }}">
                     <i class="fa-solid fa-robot text-[#00838f]"></i>
                     <span
-                        class="text-sm font-semibold {{ request()->routeIs('chatbot.index') ? 'text-[#00838f]' : 'text-gray-800 group-hover:text-[#00838f]' }}">HR Genie (Chatbot)</span>
+                        class="text-sm font-semibold {{ request()->routeIs('chatbot.index') ? 'text-[#00838f]' : 'text-gray-800 group-hover:text-[#00838f]' }}">Corewise (Chatbot)</span>
                 </a>
                 @endauth
             </div>

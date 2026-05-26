@@ -8,12 +8,12 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
 
     {{-- SEO --}}
-    <title>{{ config('app.name', 'HR Genie') }} - @yield('title', 'الوظائف')</title>
-    <meta name="description" content="HR Genie - Smart Human Resources Management System. Browse and apply for jobs.">
+    <title>{{ config('app.name', 'Corewise') }} - @yield('title', 'الوظائف')</title>
+    <meta name="description" content="Corewise - Smart Human Resources Management System. Browse and apply for jobs.">
     <link rel="canonical" href="{{ url()->current() }}">
 
     {{-- Open Graph --}}
-    <meta property="og:title" content="{{ config('app.name', 'HR Genie') }}">
+    <meta property="og:title" content="{{ config('app.name', 'Corewise') }}">
     <meta property="og:description" content="Smart HR Management System">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">

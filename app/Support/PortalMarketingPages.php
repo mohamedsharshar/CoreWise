@@ -22,7 +22,7 @@ class PortalMarketingPages
 
     private static function mailTo(): string
     {
-        return 'mailto:'.(config('mail.from.address') ?: 'support@hrgenie.local');
+        return 'mailto:'.(config('mail.from.address') ?: 'support@corewise.local');
     }
 
     private static function solutions(): array
@@ -48,7 +48,7 @@ class PortalMarketingPages
                     ['title' => self::t('لماذا صفحة مستقلة', 'Why a dedicated page'), 'text' => self::t('لكل حل الآن رابط واضح يمكن مشاركته مع العميل أو الفريق مباشرة.', 'Each solution now has a clear URL you can share directly.')],
                 ],
                 'sections' => [
-                    ['title' => self::t('ما الذي يشمله النظام', 'What the system includes'), 'body' => self::t('تعرض هذه الصفحة بنية HR Genie بشكل أوضح: بيانات الموظفين، الصلاحيات، المتابعة، والربط مع بقية المسارات.', 'This page presents HR Genie structure more clearly: employee data, permissions, follow-up, and its connection to the rest of the platform.')],
+                    ['title' => self::t('ما الذي يشمله النظام', 'What the system includes'), 'body' => self::t('تعرض هذه الصفحة بنية Corewise بشكل أوضح: بيانات الموظفين، الصلاحيات، المتابعة، والربط مع بقية المسارات.', 'This page presents Corewise structure more clearly: employee data, permissions, follow-up, and its connection to the rest of the platform.')],
                     ['title' => self::t('كيف يفيد الشركة', 'How it helps the company'), 'body' => self::t('بدل الانتقال بين ملفات وأدوات متفرقة، يصبح لديك مسار واحد قابل للمتابعة والقياس.', 'Instead of jumping across files and tools, you get one operational flow that is measurable and easier to follow.')],
                 ],
                 'primary' => ['label' => self::t('اطلب عرضًا تجريبيًا', 'Request a demo'), 'href' => route('demo')],
@@ -67,7 +67,7 @@ class PortalMarketingPages
                 'cards' => [
                     ['title' => self::t('قبل الإغلاق الشهري', 'Before month close'), 'text' => self::t('راجع إجمالي وصافي الرواتب والخصومات من نفس المسار بدلاً من ملفات منفصلة.', 'Review gross pay, net pay, and deductions from the same workflow instead of disconnected files.')],
                     ['title' => self::t('الربط مع الحضور', 'Attendance connection'), 'text' => self::t('الخصومات والعمل الإضافي والإجازات تعتمد على البيانات التشغيلية المسجلة داخل النظام.', 'Deductions, overtime, and leave depend on operational data recorded inside the platform.')],
-                    ['title' => self::t('صورة أوضح للإدارة', 'Better visibility'), 'text' => self::t('تمنح الصفحة تصورًا واضحًا لما يقدمه نظام الرواتب داخل HR Genie.', 'This page gives a clearer picture of what payroll inside HR Genie actually offers.')],
+                    ['title' => self::t('صورة أوضح للإدارة', 'Better visibility'), 'text' => self::t('تمنح الصفحة تصورًا واضحًا لما يقدمه نظام الرواتب داخل Corewise.', 'This page gives a clearer picture of what payroll inside Corewise actually offers.')],
                 ],
                 'sections' => [
                     ['title' => self::t('سير العمل', 'Workflow'), 'body' => self::t('يجمع النظام بيانات الرواتب الأساسية مع المتغيرات الشهرية والموافقات والحسابات النهائية.', 'The workflow combines salary records, monthly variables, approvals, and final calculations.')],
@@ -109,12 +109,12 @@ class PortalMarketingPages
                     ['value' => '1', 'label' => self::t('لوحة متابعة', 'Tracking board')],
                 ],
                 'cards' => [
-                    ['title' => self::t('من النشر إلى القرار', 'From posting to decision'), 'text' => self::t('صفحة مستقلة تشرح كيف ينقل HR Genie عملية التوظيف من الإعلانات إلى التقييم والمتابعة.', 'A dedicated page explains how HR Genie moves hiring from job posting to evaluation and follow-up.')],
+                    ['title' => self::t('من النشر إلى القرار', 'From posting to decision'), 'text' => self::t('صفحة مستقلة تشرح كيف ينقل Corewise عملية التوظيف من الإعلانات إلى التقييم والمتابعة.', 'A dedicated page explains how Corewise moves hiring from job posting to evaluation and follow-up.')],
                     ['title' => self::t('لـ HR والفرق', 'For HR teams'), 'text' => self::t('المرشحون، الحالات، المواعيد، والتحليل كلها مرئية ضمن نظام واحد.', 'Candidates, statuses, schedules, and analysis are visible inside one system.')],
                     ['title' => self::t('قابلة للمشاركة', 'Shareable'), 'text' => self::t('أصبح لهذا الحل رابط خاص يمكنك استخدامه في العروض والتعريف بالشركة.', 'This solution now has its own URL you can use in demos and company introductions.')],
                 ],
                 'sections' => [
-                    ['title' => self::t('كيف نستخدمه', 'How it works'), 'body' => self::t('ننظم مسار التوظيف داخل HR Genie بحيث تكون الحركة من الوظيفة إلى المرشح ثم القرار قابلة للتتبع والتقارير.', 'We organize recruitment so the path from job opening to candidate to decision stays traceable and reportable.')],
+                    ['title' => self::t('كيف نستخدمه', 'How it works'), 'body' => self::t('ننظم مسار التوظيف داخل Corewise بحيث تكون الحركة من الوظيفة إلى المرشح ثم القرار قابلة للتتبع والتقارير.', 'We organize recruitment so the path from job opening to candidate to decision stays traceable and reportable.')],
                     ['title' => self::t('القيمة الفعلية', 'Practical value'), 'body' => self::t('يوفر وقت الفريق ويحسن توثيق القرارات ويمنع ضياع الملاحظات بين القنوات المختلفة.', 'It saves time, improves decision documentation, and prevents context from being lost across channels.')],
                 ],
                 'primary' => ['label' => self::t('شاهد ديمو التوظيف', 'See ATS demo'), 'href' => route('demo')],
@@ -123,7 +123,7 @@ class PortalMarketingPages
             'mobile' => [
                 'eyebrow' => self::t('حلولنا', 'Our Solutions'),
                 'title' => self::t('العمل عبر الجوال والفرق البعيدة', 'Mobile and remote work'),
-                'subtitle' => self::t('استخدام HR Genie من الهاتف أو أثناء العمل الميداني دون فقد وضوح السياسات أو السجلات.', 'Use HR Genie on mobile or in remote operations without losing policy clarity or record quality.'),
+                'subtitle' => self::t('استخدام Corewise من الهاتف أو أثناء العمل الميداني دون فقد وضوح السياسات أو السجلات.', 'Use Corewise on mobile or in remote operations without losing policy clarity or record quality.'),
                 'bullets' => trans('pages.help.guides.mobile.bullets'),
                 'stats' => [
                     ['value' => 'Remote', 'label' => self::t('جاهز للفرق البعيدة', 'Remote-ready')],
@@ -133,11 +133,11 @@ class PortalMarketingPages
                 'cards' => [
                     ['title' => self::t('للموظف أثناء الحركة', 'For employees on the move'), 'text' => self::t('الحضور، الإشعارات، والمراجعات تبقى في متناول اليد حتى خارج المكتب.', 'Attendance, alerts, and reviews stay accessible even outside the office.')],
                     ['title' => self::t('للإدارة', 'For management'), 'text' => self::t('الفرق البعيدة لا تعني فقدان السيطرة على السجلات أو الموافقات.', 'Remote teams do not have to mean losing control over records or approvals.')],
-                    ['title' => self::t('للشركة', 'For the company'), 'text' => self::t('صفحة مستقلة تشرح هذا المسار كجزء من قيمة HR Genie وليس مجرد ملاحظة داخل المساعدة.', 'A dedicated page explains this workflow as part of HR Genie value, not as a note inside help.')],
+                    ['title' => self::t('للشركة', 'For the company'), 'text' => self::t('صفحة مستقلة تشرح هذا المسار كجزء من قيمة Corewise وليس مجرد ملاحظة داخل المساعدة.', 'A dedicated page explains this workflow as part of Corewise value, not as a note inside help.')],
                 ],
                 'sections' => [
                     ['title' => self::t('ما الذي نضمنه', 'What we enable'), 'body' => self::t('نبني تجربة مناسبة للهواتف تركز على سرعة التنفيذ ووضوح الخطوات وسهولة التحقق من النتائج.', 'We build for fast mobile execution, clear steps, and easy verification of outcomes.')],
-                    ['title' => self::t('متى تحتاجه', 'When you need it'), 'body' => self::t('إذا كان جزء من فريقك يعمل ميدانيًا أو عن بعد، فهذه الصفحة توضح كيف يدعمهم HR Genie بوضوح.', 'If part of your team works remotely or in the field, this page explains that support clearly.')],
+                    ['title' => self::t('متى تحتاجه', 'When you need it'), 'body' => self::t('إذا كان جزء من فريقك يعمل ميدانيًا أو عن بعد، فهذه الصفحة توضح كيف يدعمهم Corewise بوضوح.', 'If part of your team works remotely or in the field, this page explains that support clearly.')],
                 ],
                 'primary' => ['label' => self::t('اطلب عرضًا مناسبًا لفريقك', 'Request a tailored demo'), 'href' => route('demo')],
                 'secondary' => ['label' => self::t('تواصل معنا', 'Contact us'), 'href' => route('company.show', ['page' => 'contact'])],
@@ -153,7 +153,7 @@ class PortalMarketingPages
                     ['value' => 'Live', 'label' => self::t('حالة مباشرة', 'Live status')],
                 ],
                 'cards' => [
-                    ['title' => self::t('إدارة واضحة', 'Clear management'), 'text' => self::t('تعرض الصفحة كيف يربط HR Genie بين المهام والتقدم والتسليمات القادمة.', 'The page shows how HR Genie connects tasks, progress, and upcoming deadlines.')],
+                    ['title' => self::t('إدارة واضحة', 'Clear management'), 'text' => self::t('تعرض الصفحة كيف يربط Corewise بين المهام والتقدم والتسليمات القادمة.', 'The page shows how Corewise connects tasks, progress, and upcoming deadlines.')],
                     ['title' => self::t('قابلة للقياس', 'Measurable'), 'text' => self::t('المؤقت والسجلات يدعمان قراءة أفضل لعبء العمل والالتزام بالتسليم.', 'Timers and records support better visibility into workload and delivery discipline.')],
                     ['title' => self::t('للفرق النامية', 'For growing teams'), 'text' => self::t('كلما زاد عدد المهام، احتجت رابطًا يشرح هذا المسار كحل مستقل داخل المنصة.', 'As tasks grow, you need a link that explains this workflow as a standalone solution.')],
                 ],
@@ -174,8 +174,8 @@ class PortalMarketingPages
                 'eyebrow' => self::t('الموارد', 'Resources'),
                 'title' => __('navbar.resources_menu.blog'),
                 'subtitle' => self::t(
-                    'صفحة مستقلة تجمع رؤية HR Genie حول إدارة الموارد البشرية والتشغيل اليومي والامتثال والنمو.',
-                    'A dedicated page for HR Genie insights on HR operations, compliance, and team growth.'
+                    'صفحة مستقلة تجمع رؤية Corewise حول إدارة الموارد البشرية والتشغيل اليومي والامتثال والنمو.',
+                    'A dedicated page for Corewise insights on HR operations, compliance, and team growth.'
                 ),
                 'bullets' => [
                     self::t('مقالات عملية مرتبطة بتحديات الشركات في المنطقة وليست محتوى عام فقط.', 'Practical articles tied to real regional company workflows, not generic content.'),
@@ -189,11 +189,11 @@ class PortalMarketingPages
                 ],
                 'cards' => [
                     ['title' => self::t('محتوى تنفيذي', 'Operational content'), 'text' => self::t('نكتب بما يفيد صاحب القرار وفرق الموارد البشرية والتنفيذ اليومي داخل الشركات.', 'We write for decision makers, HR teams, and day-to-day operators inside companies.')],
-                    ['title' => self::t('صوت الشركة', 'Company voice'), 'text' => self::t('هذه الصفحة تعرف الزائر على طريقة HR Genie في التفكير والمنتجات والامتثال.', 'This page introduces how HR Genie thinks about products, compliance, and operations.')],
+                    ['title' => self::t('صوت الشركة', 'Company voice'), 'text' => self::t('هذه الصفحة تعرف الزائر على طريقة Corewise في التفكير والمنتجات والامتثال.', 'This page introduces how Corewise thinks about products, compliance, and operations.')],
                     ['title' => self::t('مشاركة أسهل', 'Easier sharing'), 'text' => self::t('بدلاً من الإحالة إلى المساعدة، أصبح للمدونة رابط مستقل وواضح.', 'Instead of redirecting to help, the blog now has its own clear landing page.')],
                 ],
                 'sections' => [
-                    ['title' => self::t('ماذا ستجد هنا', 'What you will find here'), 'body' => self::t('محتوى يشرح الحالات العملية، أفضل الممارسات، وتحديثات التفكير المنتجّي داخل HR Genie.', 'Content that explains practical scenarios, best practices, and product thinking inside HR Genie.')],
+                    ['title' => self::t('ماذا ستجد هنا', 'What you will find here'), 'body' => self::t('محتوى يشرح الحالات العملية، أفضل الممارسات، وتحديثات التفكير المنتجّي داخل Corewise.', 'Content that explains practical scenarios, best practices, and product thinking inside Corewise.')],
                     ['title' => self::t('لمن هذه الصفحة', 'Who this page is for'), 'body' => self::t('للمهتمين بفهم الشركة قبل الشراء أو قبل حجز عرض توضيحي، وللفرق التي تريد مرجعاً سريعاً يشرح التوجه العام.', 'For visitors who want to understand the company before buying or booking a demo, and for teams that want a quick reference.')],
                 ],
                 'primary' => ['label' => self::t('احجز عرضاً توضيحياً', 'Book a demo'), 'href' => route('demo')],
@@ -203,8 +203,8 @@ class PortalMarketingPages
                 'eyebrow' => self::t('الموارد', 'Resources'),
                 'title' => __('navbar.resources_menu.guides'),
                 'subtitle' => self::t(
-                    'صفحة تعريفية تجمع أدلة الاستخدام الرئيسية الخاصة بـ HR Genie بشكل منفصل عن مركز المساعدة.',
-                    'A dedicated landing page for the main HR Genie guides, separate from the help center.'
+                    'صفحة تعريفية تجمع أدلة الاستخدام الرئيسية الخاصة بـ Corewise بشكل منفصل عن مركز المساعدة.',
+                    'A dedicated landing page for the main Corewise guides, separate from the help center.'
                 ),
                 'bullets' => [
                     self::t('دليل واضح لمسارات الرواتب والحضور والتوظيف والمهام والجوال.', 'Clear guide coverage for payroll, attendance, recruitment, tasks, and mobile workflows.'),
@@ -232,8 +232,8 @@ class PortalMarketingPages
                 'eyebrow' => self::t('الموارد', 'Resources'),
                 'title' => __('navbar.resources_menu.videos'),
                 'subtitle' => self::t(
-                    'مكتبة مرئية تشرح تجربة HR Genie بصورة سريعة ومباشرة للعميل والفريق.',
-                    'A visual library page that explains the HR Genie experience quickly and clearly.'
+                    'مكتبة مرئية تشرح تجربة Corewise بصورة سريعة ومباشرة للعميل والفريق.',
+                    'A visual library page that explains the Corewise experience quickly and clearly.'
                 ),
                 'bullets' => [
                     self::t('تقديم مرئي لمسارات النظام الأساسية بدون الحاجة إلى شرح طويل.', 'Visual walkthroughs of the main product flows without requiring long explanations.'),
@@ -261,8 +261,8 @@ class PortalMarketingPages
                 'eyebrow' => self::t('الموارد', 'Resources'),
                 'title' => self::t('اللوائح والامتثال الإقليمي', 'Regional regulations and compliance'),
                 'subtitle' => self::t(
-                    'صفحة مستقلة تعرف بطريقة HR Genie في الامتثال للأسواق العربية وربط اللوائح بالتشغيل اليومي.',
-                    'A dedicated page explaining how HR Genie approaches compliance across Arab markets and daily operations.'
+                    'صفحة مستقلة تعرف بطريقة Corewise في الامتثال للأسواق العربية وربط اللوائح بالتشغيل اليومي.',
+                    'A dedicated page explaining how Corewise approaches compliance across Arab markets and daily operations.'
                 ),
                 'bullets' => [
                     self::t('شرح واضح لكيفية ربط الرواتب والحضور والإجازات بالمتطلبات المحلية.', 'Clear explanation of how payroll, attendance, and leave connect to local requirements.'),
@@ -275,12 +275,12 @@ class PortalMarketingPages
                     ['value' => 'HR', 'label' => self::t('تشغيل موارد بشرية', 'HR operations')],
                 ],
                 'cards' => [
-                    ['title' => self::t('صفحات سوق مستقلة', 'Dedicated market pages'), 'text' => self::t('كل سوق أصبح له رابط مستقل يشرح ملاءمة HR Genie له بوضوح.', 'Each market now has its own URL explaining how HR Genie fits it clearly.')],
+                    ['title' => self::t('صفحات سوق مستقلة', 'Dedicated market pages'), 'text' => self::t('كل سوق أصبح له رابط مستقل يشرح ملاءمة Corewise له بوضوح.', 'Each market now has its own URL explaining how Corewise fits it clearly.')],
                     ['title' => self::t('استخدام عملي', 'Practical framing'), 'text' => self::t('لا نعرض اللوائح كقائمة جامدة، بل كجزء من تشغيل الموارد البشرية اليومي.', 'We frame regulations as part of day-to-day HR operations, not as a static checklist.')],
                     ['title' => self::t('قيمة بيعية', 'Commercial value'), 'text' => self::t('تسهل الصفحة شرح الامتثال للعميل قبل التعمق في التفاصيل التقنية أو القانونية.', 'This page makes it easier to explain compliance before diving into technical or legal detail.')],
                 ],
                 'sections' => [
-                    ['title' => self::t('كيف نبني الرسالة', 'How we present it'), 'body' => self::t('نوضح امتثال HR Genie داخل كل سوق بلغة تشغيلية مرتبطة بالحضور والرواتب والمستندات وسير العمل.', 'We present HR Genie compliance in each market through operational language tied to attendance, payroll, documents, and workflows.')],
+                    ['title' => self::t('كيف نبني الرسالة', 'How we present it'), 'body' => self::t('نوضح امتثال Corewise داخل كل سوق بلغة تشغيلية مرتبطة بالحضور والرواتب والمستندات وسير العمل.', 'We present Corewise compliance in each market through operational language tied to attendance, payroll, documents, and workflows.')],
                     ['title' => self::t('الخطوة التالية', 'Next step'), 'body' => self::t('بعد الصفحة العامة يمكن الانتقال إلى صفحة السوق المناسبة أو التواصل معنا حسب احتياج الشركة.', 'After this overview, visitors can move to the relevant market page or contact us based on company needs.')],
                 ],
                 'primary' => ['label' => self::t('استعرض أسواقنا', 'Explore our markets'), 'href' => route('markets.show', ['page' => 'mena'])],
@@ -294,7 +294,7 @@ class PortalMarketingPages
         return [
             'about' => [
                 'eyebrow' => self::t('عن الشركة', 'About the company'),
-                'title' => self::t('عن HR Genie', 'About HR Genie'),
+                'title' => self::t('عن Corewise', 'About Corewise'),
                 'subtitle' => self::t(
                     'نطوّر منصة موارد بشرية تركّز على التشغيل الواضح، الامتثال، وتبسيط حياة فرق HR والإدارة.',
                     'We build an HR platform focused on clear operations, compliance, and simplifying work for HR and management teams.'
@@ -316,14 +316,14 @@ class PortalMarketingPages
                 ],
                 'sections' => [
                     ['title' => self::t('رسالتنا', 'Our mission'), 'body' => self::t('تبسيط إدارة الموارد البشرية في الشركات العربية عبر أدوات مترابطة يمكن الوثوق بها يومياً.', 'To simplify HR management in Arab companies through connected tools teams can rely on every day.')],
-                    ['title' => self::t('لماذا صفحة مستقلة', 'Why this page exists'), 'body' => self::t('لأن صفحة "عن الشركة" يجب أن تشرح HR Genie مباشرة، لا أن تعود إلى مركز المساعدة.', 'Because an about page should explain HR Genie directly, not redirect visitors to the help center.')],
+                    ['title' => self::t('لماذا صفحة مستقلة', 'Why this page exists'), 'body' => self::t('لأن صفحة "عن الشركة" يجب أن تشرح Corewise مباشرة، لا أن تعود إلى مركز المساعدة.', 'Because an about page should explain Corewise directly, not redirect visitors to the help center.')],
                 ],
                 'primary' => ['label' => self::t('احجز عرضاً توضيحياً', 'Book a demo'), 'href' => route('demo')],
                 'secondary' => ['label' => self::t('تواصل معنا', 'Contact us'), 'href' => route('company.show', ['page' => 'contact'])],
             ],
             'team' => [
                 'eyebrow' => self::t('عن الشركة', 'About the company'),
-                'title' => self::t('فريق HR Genie', 'The HR Genie team'),
+                'title' => self::t('فريق Corewise', 'The Corewise team'),
                 'subtitle' => self::t(
                     'فريق يجمع بين فهم المنتج والتشغيل والاحتياج المحلي حتى تبقى المنصة عملية وقابلة للتوسع.',
                     'A team that combines product thinking, operations, and local context so the platform stays practical and scalable.'
@@ -352,7 +352,7 @@ class PortalMarketingPages
             ],
             'contact' => [
                 'eyebrow' => self::t('عن الشركة', 'About the company'),
-                'title' => self::t('تواصل مع HR Genie', 'Contact HR Genie'),
+                'title' => self::t('تواصل مع Corewise', 'Contact Corewise'),
                 'subtitle' => self::t(
                     'صفحة اتصال مستقلة للوصول إلى فريقنا بخصوص العروض التوضيحية، الشراكات، والاستفسارات التجارية.',
                     'A dedicated contact page to reach our team for demos, partnerships, and commercial questions.'
@@ -368,7 +368,7 @@ class PortalMarketingPages
                     ['value' => 'Support', 'label' => self::t('توجيه للدعم', 'Support routing')],
                 ],
                 'cards' => [
-                    ['title' => self::t('البريد', 'Email'), 'text' => self::t('يمكنك استخدام البريد الرسمي للوصول إلى فريق HR Genie حسب نوع الطلب.', 'You can use the official email channel to reach the HR Genie team based on the nature of your request.')],
+                    ['title' => self::t('البريد', 'Email'), 'text' => self::t('يمكنك استخدام البريد الرسمي للوصول إلى فريق Corewise حسب نوع الطلب.', 'You can use the official email channel to reach the Corewise team based on the nature of your request.')],
                     ['title' => self::t('العروض التوضيحية', 'Demo requests'), 'text' => self::t('إذا كنت تريد عرضاً عملياً للنظام، فهذه الصفحة هي نقطة البداية الصحيحة.', 'If you want a practical product walkthrough, this page is the right starting point.')],
                     ['title' => self::t('الشراكات', 'Partnerships'), 'text' => self::t('نستقبل من خلالها أيضاً طلبات الشراكة والتكاملات والتعاون التجاري.', 'We also use it for partnerships, integrations, and strategic collaboration.')],
                 ],
@@ -381,7 +381,7 @@ class PortalMarketingPages
             ],
             'partners' => [
                 'eyebrow' => self::t('عن الشركة', 'About the company'),
-                'title' => self::t('شركاء HR Genie', 'HR Genie partners'),
+                'title' => self::t('شركاء Corewise', 'Corewise partners'),
                 'subtitle' => self::t(
                     'صفحة مستقلة تشرح كيف نتعاون مع الشركاء في التنفيذ، التوزيع، والتكاملات ذات القيمة.',
                     'A dedicated page explaining how we work with partners in implementation, distribution, and valuable integrations.'
@@ -398,7 +398,7 @@ class PortalMarketingPages
                 ],
                 'cards' => [
                     ['title' => self::t('تنفيذ', 'Implementation'), 'text' => self::t('نتعاون مع شركاء يساعدون في التفعيل والتبني داخل الشركات.', 'We work with partners who support implementation and adoption inside organizations.')],
-                    ['title' => self::t('تكامل', 'Integration'), 'text' => self::t('الشراكات التقنية جزء من بناء منظومة تشغيل متصلة حول HR Genie.', 'Technical partnerships are part of building a connected operating ecosystem around HR Genie.')],
+                    ['title' => self::t('تكامل', 'Integration'), 'text' => self::t('الشراكات التقنية جزء من بناء منظومة تشغيل متصلة حول Corewise.', 'Technical partnerships are part of building a connected operating ecosystem around Corewise.')],
                     ['title' => self::t('رابط أوضح', 'Clearer link'), 'text' => self::t('هذه الصفحة تمنح الشركاء المحتملين رابطاً مباشراً يشرح المسار دون إحالة عامة.', 'This page gives potential partners a direct link that explains the partnership path without a generic redirect.')],
                 ],
                 'sections' => [
@@ -416,7 +416,7 @@ class PortalMarketingPages
         return [
             'demo' => [
                 'eyebrow' => self::t('ابدأ معنا', 'Get started'),
-                'title' => self::t('احجز عرض HR Genie', 'Book an HR Genie demo'),
+                'title' => self::t('احجز عرض Corewise', 'Book an Corewise demo'),
                 'subtitle' => self::t(
                     'صفحة مستقلة لشرح ما الذي تتوقعه من العرض التوضيحي وكيف يبدأ التقييم الصحيح للمنصة.',
                     'A dedicated page explaining what to expect from the demo and how to start evaluating the platform properly.'
@@ -432,7 +432,7 @@ class PortalMarketingPages
                     ['value' => 'Next', 'label' => self::t('خطوات واضحة', 'Clear next steps')],
                 ],
                 'cards' => [
-                    ['title' => self::t('ماذا يشمل العرض', 'What the demo covers'), 'text' => self::t('نحدد معك السيناريوهات الأساسية ونوضح كيف يعمل HR Genie داخلها.', 'We define the core scenarios with you and show how HR Genie handles them.')],
+                    ['title' => self::t('ماذا يشمل العرض', 'What the demo covers'), 'text' => self::t('نحدد معك السيناريوهات الأساسية ونوضح كيف يعمل Corewise داخلها.', 'We define the core scenarios with you and show how Corewise handles them.')],
                     ['title' => self::t('لمن هذه الصفحة', 'Who this page is for'), 'text' => self::t('لأي عميل محتمل يريد فهم الخطوة التالية بوضوح قبل التسجيل أو التواصل.', 'For any prospect who wants clarity on the next step before signing up or reaching out.')],
                     ['title' => self::t('بعد العرض', 'After the demo'), 'text' => self::t('يمكن الانتقال بعدها إلى التسجيل، التسعير، أو النقاش التفصيلي حسب حجم الشركة واحتياجها.', 'After the session, visitors can move to signup, pricing, or deeper discussion based on company needs.')],
                 ],
@@ -465,8 +465,8 @@ class PortalMarketingPages
             'eyebrow' => self::t('الأسواق والتنظيم', 'Markets and compliance'),
             'title' => __('navbar.countries.mena'),
             'subtitle' => self::t(
-                'صفحة إقليمية مستقلة توضح كيف يقدّم HR Genie نفسه للشركات في الشرق الأوسط وشمال أفريقيا.',
-                'A dedicated regional page showing how HR Genie positions itself for companies across MENA.'
+                'صفحة إقليمية مستقلة توضح كيف يقدّم Corewise نفسه للشركات في الشرق الأوسط وشمال أفريقيا.',
+                'A dedicated regional page showing how Corewise positions itself for companies across MENA.'
             ),
             'bullets' => [
                 self::t('تغطية تشغيلية للأسواق العربية الأكثر طلباً في الرواتب والحضور وإدارة الموارد البشرية.', 'Operational coverage for key Arab markets across payroll, attendance, and HR workflows.'),
@@ -479,12 +479,12 @@ class PortalMarketingPages
                 ['value' => 'HR', 'label' => self::t('تشغيل محلي', 'Localized operations')],
             ],
             'cards' => [
-                ['title' => self::t('لماذا صفحة إقليمية', 'Why a regional page'), 'text' => self::t('لأن بعض الزوار يريدون فهم تغطية HR Genie للمنطقة ككل قبل الدخول في تفاصيل كل دولة.', 'Some visitors want to understand HR Genie regional coverage before diving into specific countries.')],
+                ['title' => self::t('لماذا صفحة إقليمية', 'Why a regional page'), 'text' => self::t('لأن بعض الزوار يريدون فهم تغطية Corewise للمنطقة ككل قبل الدخول في تفاصيل كل دولة.', 'Some visitors want to understand Corewise regional coverage before diving into specific countries.')],
                 ['title' => self::t('كيف نستخدمها', 'How we use it'), 'text' => self::t('نستخدمها كنقطة دخول عامة لشرح الامتثال والمرونة في الأسواق العربية.', 'We use it as a top-level entry point to explain compliance and flexibility across Arab markets.')],
                 ['title' => self::t('ما بعدها', 'What comes next'), 'text' => self::t('بعدها ينتقل الزائر إلى صفحة الدولة المناسبة أو إلى التواصل التجاري بحسب الحاجة.', 'After that, visitors move to the relevant country page or straight to a commercial conversation.')],
             ],
             'sections' => [
-                ['title' => self::t('الصورة العامة', 'The broader picture'), 'body' => self::t('HR Genie ليس رسالة موحدة جامدة، بل منصة تحافظ على جوهر واحد مع تقديم أوضح لكل سوق في المنطقة.', 'HR Genie is not a rigid one-size-fits-all message; it keeps one core while presenting itself more clearly in each market.')],
+                ['title' => self::t('الصورة العامة', 'The broader picture'), 'body' => self::t('Corewise ليس رسالة موحدة جامدة، بل منصة تحافظ على جوهر واحد مع تقديم أوضح لكل سوق في المنطقة.', 'Corewise is not a rigid one-size-fits-all message; it keeps one core while presenting itself more clearly in each market.')],
                 ['title' => self::t('كيف تختار الصفحة المناسبة', 'How to choose the right page'), 'body' => self::t('إذا كنت تقدم المنصة بشكل عام فاستخدم هذه الصفحة، وإذا كنت تناقش دولة بعينها فانتقل إلى صفحتها المباشرة.', 'Use this page for a broad regional introduction, and move to a country page when discussing a specific market.')],
             ],
             'primary' => ['label' => self::t('تواصل معنا', 'Contact us'), 'href' => route('company.show', ['page' => 'contact'])],
@@ -498,8 +498,8 @@ class PortalMarketingPages
             'eyebrow' => self::t('الأسواق والتنظيم', 'Markets and compliance'),
             'title' => __('navbar.countries.'.$market),
             'subtitle' => self::t(
-                'صفحة مستقلة توضّح كيف يقدّم HR Genie نفسه لهذا السوق ولماذا يعد مناسبًا لاحتياجاته التشغيلية.',
-                'A dedicated page showing how HR Genie fits this market and its operational needs.'
+                'صفحة مستقلة توضّح كيف يقدّم Corewise نفسه لهذا السوق ولماذا يعد مناسبًا لاحتياجاته التشغيلية.',
+                'A dedicated page showing how Corewise fits this market and its operational needs.'
             ),
             'bullets' => [
                 __('home.compliance.'.$market.'.feature1'),
@@ -526,8 +526,8 @@ class PortalMarketingPages
                 [
                     'title' => self::t('كيف نستخدمها', 'How we use it'),
                     'text' => self::t(
-                        'نستخدم الصفحة لتوضيح ملاءمة HR Genie لهذا السوق ضمن صورة موحدة عن الشركة.',
-                        'We use this page to explain how HR Genie fits this market inside one coherent company story.'
+                        'نستخدم الصفحة لتوضيح ملاءمة Corewise لهذا السوق ضمن صورة موحدة عن الشركة.',
+                        'We use this page to explain how Corewise fits this market inside one coherent company story.'
                     ),
                 ],
             ],
@@ -542,8 +542,8 @@ class PortalMarketingPages
                 [
                     'title' => self::t('كيف نربطه بالمنصة', 'How it connects to the platform'),
                     'body' => self::t(
-                        'نحافظ على نفس جوهر HR Genie مع عرض أكثر ملاءمة للسياق المحلي واللغة والاحتياج التشغيلي.',
-                        'We keep the same HR Genie core while presenting it in a way that better matches local context and language.'
+                        'نحافظ على نفس جوهر Corewise مع عرض أكثر ملاءمة للسياق المحلي واللغة والاحتياج التشغيلي.',
+                        'We keep the same Corewise core while presenting it in a way that better matches local context and language.'
                     ),
                 ],
             ],

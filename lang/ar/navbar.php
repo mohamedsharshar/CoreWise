@@ -3,7 +3,7 @@
 return [
     'home' => 'الرئيسية',
     'chat' => 'الدردشة',
-    'programs' => 'برامج HR Genie',
+    'programs' => 'برامج Corewise',
     'resources' => 'الموارد',
     'about' => 'من نحن',
     'market' => 'السوق',
@@ -43,7 +43,7 @@ return [
     // About Dropdown
     'about_menu' => [
         'company' => 'عن الشركة',
-        'company_desc' => 'تعرف على HR Genie',
+        'company_desc' => 'تعرف على Corewise',
         'team' => 'فريق العمل',
         'team_desc' => 'تعرف على فريقنا المميز',
         'careers' => 'الوظائف',

@@ -58,7 +58,7 @@
         </div>
 
         <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p class="text-slate-500 text-sm font-medium">© {{ date('Y') }} HR Genie. {{ __('home.footer.rights') }}</p>
+            <p class="text-slate-500 text-sm font-medium">© {{ date('Y') }} Corewise. {{ __('home.footer.rights') }}</p>
             <div class="flex gap-6 text-sm font-medium">
                 <a href="{{ route('terms') }}" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.terms') }}</a>
                 <a href="{{ route('privacy') }}" class="text-slate-500 hover:text-white transition-colors">{{ __('home.footer.privacy') }}</a>

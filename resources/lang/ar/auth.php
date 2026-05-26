@@ -9,7 +9,7 @@ return [
 
     // Login Page
     'login' => 'تسجيل الدخول',
-    'login_title' => 'تسجيل الدخول - HR Genie',
+    'login_title' => 'تسجيل الدخول - Corewise',
     'welcome_back' => 'مرحباً بعودتك!',
     'login_subtitle' => 'سجل دخولك للوصول إلى حسابك',
     'email' => 'البريد الإلكتروني',
@@ -24,11 +24,11 @@ return [
 
     // Register Page
     'register' => 'التسجيل',
-    'register_title' => 'التسجيل - HR Genie',
-    'welcome_new' => 'مرحباً بك في HR Genie!',
+    'register_title' => 'التسجيل - Corewise',
+    'welcome_new' => 'مرحباً بك في Corewise!',
     'register_subtitle' => 'الوصول إلى أدوات الموارد البشرية والمساعد الذكي في مكان واحد',
     'welcome_user' => 'مرحباً :name!',
-    'happy_to_have_you' => 'سعداء بوجودك معنا في HR Genie',
+    'happy_to_have_you' => 'سعداء بوجودك معنا في Corewise',
     'first_name' => 'الاسم الأول',
     'first_name_placeholder' => 'الاسم الأول',
     'last_name' => 'الاسم الأخير',
@@ -72,7 +72,7 @@ return [
     'arabic' => 'العربية',
     'dark' => 'داكن',
     'light' => 'فاتح',
-    'copyright' => '© 2025 HR Genie. جميع الحقوق محفوظة. تم التصميم والتطوير بواسطة فريق HR Genie',
+    'copyright' => '© 2025 Corewise. جميع الحقوق محفوظة. تم التصميم والتطوير بواسطة فريق Corewise',
     'get_from' => 'احصل عليه من',
     'download_from' => 'حمّل من',
 
@@ -82,7 +82,7 @@ return [
     'throttle' => 'محاولات تسجيل دخول كثيرة جداً. يرجى المحاولة مرة أخرى خلال :seconds ثانية.',
 
     // OTP Verification
-    'verify_otp_title' => 'التحقق من البريد الإلكتروني - HR Genie',
+    'verify_otp_title' => 'التحقق من البريد الإلكتروني - Corewise',
     'verify_email' => 'تحقق من بريدك الإلكتروني',
     'otp_sent_to' => 'تم إرسال كود التحقق المكون من 6 أرقام إلى',
     'verify_button' => 'تحقق',
@@ -91,7 +91,7 @@ return [
     'back_to_register' => 'العودة إلى التسجيل',
     'otp_expired' => 'انتهت صلاحية كود التحقق',
     'otp_invalid' => 'كود التحقق غير صحيح',
-    'complete_registration_title' => 'إكمال التسجيل - HR Genie',
+    'complete_registration_title' => 'إكمال التسجيل - Corewise',
     'complete_your_info' => 'أكمل بياناتك',
     'complete_registration_subtitle' => 'تم التحقق من بريدك الإلكتروني بنجاح! أكمل بياناتك لإنشاء حسابك',
     'continue_button' => 'متابعة',

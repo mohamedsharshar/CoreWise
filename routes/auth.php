@@ -43,10 +43,10 @@ Route::middleware('guest')->group(function () {
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
     // HR & Admin Login (Hidden URL)
-    Route::get('secure-admin-portal-2026-hrgenie', [\App\Http\Controllers\Auth\HrLoginController::class, 'showLoginForm'])
+    Route::get('secure-admin-portal-2026-corewise', [\App\Http\Controllers\Auth\HrLoginController::class, 'showLoginForm'])
         ->name('hr.login');
 
-    Route::post('secure-admin-portal-2026-hrgenie', [\App\Http\Controllers\Auth\HrLoginController::class, 'login'])
+    Route::post('secure-admin-portal-2026-corewise', [\App\Http\Controllers\Auth\HrLoginController::class, 'login'])
         ->name('hr.login.submit');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])

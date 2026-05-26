@@ -9,7 +9,7 @@ return [
 
     // Login Page
     'login' => 'Connexion',
-    'login_title' => 'Connexion - HR Genie',
+    'login_title' => 'Connexion - Corewise',
     'welcome_back' => 'Bon retour!',
     'login_subtitle' => 'Connectez-vous pour accéder à votre compte',
     'email' => 'E-mail',
@@ -24,11 +24,11 @@ return [
 
     // Register Page
     'register' => 'S\'inscrire',
-    'register_title' => 'Inscription - HR Genie',
-    'welcome_new' => 'Bienvenue sur HR Genie!',
+    'register_title' => 'Inscription - Corewise',
+    'welcome_new' => 'Bienvenue sur Corewise!',
     'register_subtitle' => 'Accédez aux outils RH et à l\'assistant IA en un seul endroit',
     'welcome_user' => 'Bonjour :name!',
-    'happy_to_have_you' => 'Nous sommes heureux de vous avoir chez HR Genie',
+    'happy_to_have_you' => 'Nous sommes heureux de vous avoir chez Corewise',
     'first_name' => 'Prénom',
     'first_name_placeholder' => 'Prénom',
     'last_name' => 'Nom',
@@ -72,7 +72,7 @@ return [
     'arabic' => 'Arabe',
     'dark' => 'Sombre',
     'light' => 'Clair',
-    'copyright' => '© 2025 HR Genie. Tous droits réservés. Conçu et développé par l\'équipe HR Genie',
+    'copyright' => '© 2025 Corewise. Tous droits réservés. Conçu et développé par l\'équipe Corewise',
     'get_from' => 'Obtenez-le sur',
     'download_from' => 'Téléchargez depuis',
 

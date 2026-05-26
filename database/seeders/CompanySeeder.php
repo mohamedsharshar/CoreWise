@@ -15,11 +15,11 @@ class CompanySeeder extends Seeder
         Company::updateOrCreate(
             ['join_code' => 'DEMO2026'],
             [
-                'name' => 'شركة HR Genie للتكنولوجيا',
-                'name_en' => 'HR Genie Technology Company',
-                'email' => 'info@hrgenie.com',
+                'name' => 'شركة Corewise للتكنولوجيا',
+                'name_en' => 'Corewise Technology Company',
+                'email' => 'info@corewise.com',
                 'phone' => '+20123456789',
-                'website' => 'https://hrgenie.com',
+                'website' => 'https://corewise.com',
                 'address' => 'القاهرة، مصر',
                 'industry' => 'تكنولوجيا المعلومات',
                 'employee_count' => 0,

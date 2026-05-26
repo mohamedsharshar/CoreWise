@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'title' => 'HR Genie - Smart Human Resources Management System',
+    'title' => 'Corewise - Smart Human Resources Management System',
     'hero' => [
         'headline' => 'Human Resources System',
         'headline_highlight' => 'That Gives You Peace of Mind',
@@ -20,7 +20,7 @@ return [
     ],
     'compliance' => [
         'subtitle' => 'Full Compliance for Middle East and Gulf Countries',
-        'title' => 'HR Genie HR Management and Payroll System',
+        'title' => 'Corewise HR Management and Payroll System',
         'read_more' => 'Read More',
         'saudi' => [
             'title' => 'Full Compliance and Comprehensive Localization',
@@ -77,8 +77,8 @@ return [
     'features' => [
         'subtitle' => 'Advanced Features',
         'title' => 'Features of',
-        'title_highlight' => 'HR Genie',
-        'description' => 'Build an integrated work environment that combines happiness, productivity, and engagement with HR Genie\'s advanced features.',
+        'title_highlight' => 'Corewise',
+        'description' => 'Build an integrated work environment that combines happiness, productivity, and engagement with Corewise\'s advanced features.',
         'explore' => 'Explore',
         'read_more' => 'Read More',
         'payroll' => [
@@ -429,7 +429,7 @@ return [
         'support_manager' => 'Dedicated account manager',
         'api_integration' => 'API integration',
         'faq_title' => 'Frequently Asked Questions',
-        'faq_subtitle' => 'Everything you need to know about HR Genie plans and pricing.',
+        'faq_subtitle' => 'Everything you need to know about Corewise plans and pricing.',
         'faq1_q' => 'Is there a free trial?',
         'faq1_a' => 'Yes, we offer a 14-day free trial of the Growth plan with all features, no credit card required.',
         'faq2_q' => 'How is employee cost calculated?',
@@ -439,7 +439,7 @@ return [
         'faq4_q' => 'Do prices include VAT?',
         'faq4_a' => 'Prices shown above do not include VAT. Applicable tax will be added based on your country at checkout.',
         'cta_title' => 'Ready to transform your HR management?',
-        'cta_subtitle' => 'Join over 500 companies using HR Genie to manage their teams smartly and efficiently.',
+        'cta_subtitle' => 'Join over 500 companies using Corewise to manage their teams smartly and efficiently.',
         'cta_demo' => 'Request a free demo',
         'cta_contact' => 'Contact our team',
     ],
@@ -460,12 +460,12 @@ return [
     'video_title' => 'Full platform overview video',
 
     // SEO
-    'seo_title' => 'HR Genie - Smart HR Management System | Integrated HR Solutions in Egypt',
+    'seo_title' => 'Corewise - Smart HR Management System | Integrated HR Solutions in Egypt',
     'seo_description' => 'Smart HR Management System - Integrated solutions for payroll, attendance, and performance designed to grow with your company.',
     'seo_keywords' => 'HR system, HR management, payroll, attendance, employee management, ATS, Egypt',
-    'og_title' => 'HR Genie - Smart HR Management System',
+    'og_title' => 'Corewise - Smart HR Management System',
     'og_description' => 'The smart HR platform that fulfills your administrative needs. Integrated solutions for payroll, attendance, and performance.',
-    'twitter_title' => 'HR Genie - Smart HR Management System',
+    'twitter_title' => 'Corewise - Smart HR Management System',
     'twitter_description' => 'The smart HR platform that fulfills your administrative needs.',
     'schema_description' => 'Smart HR Management System - Integrated solutions for payroll, attendance, and performance.',
     'schema_feature_1' => 'Payroll Management',
@@ -475,5 +475,5 @@ return [
     'schema_feature_5' => 'ATS Recruitment',
     'schema_feature_6' => 'Reports & Analytics',
     'schema_feature_7' => 'Legal Compliance',
-    'brand_name' => 'HR Genie - Smart HR Management System',
+    'brand_name' => 'Corewise - Smart HR Management System',
 ];

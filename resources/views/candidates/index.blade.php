@@ -182,7 +182,7 @@
                     {{-- Hired badge --}}
                     @if($col['key'] === 'hired')
                     <span class="kb-card__hired-badge">{{ __('ats.new_employee') }}</span>
-                    <button class="kb-card__action-btn kb-card__action-btn--green">
+                    <button onclick="startOnboarding({{ $candidate->id }}, '{{ addslashes($candidate->name) }}')" class="kb-card__action-btn kb-card__action-btn--green">
                         {{ __('ats.start_onboarding') }}
                     </button>
                     @endif
@@ -415,6 +415,50 @@
             <button class="kb-btn kb-btn--ghost" onclick="closeIV()"><i class="fa-solid fa-xmark"></i> {{ __('ats.cancel') }}</button>
             <button class="kb-btn kb-btn--primary" id="ivConfirmBtn" onclick="confirmIV()" disabled>
                 <i class="fa-solid fa-check"></i> {{ __('ats.confirm_appointment') }}
+            </button>
+        </div>
+    </div>
+</div>
+
+{{-- ───── Start Onboarding Modal ───── --}}
+<div id="onboardingModal" class="kb-modal hidden">
+    <div class="kb-modal__backdrop" onclick="closeOnboardingModal()"></div>
+    <div class="kb-modal__panel" style="max-width: 480px;">
+        <div class="kb-modal__head kb-modal__head--green">
+            <h3><i class="fa-solid fa-user-plus"></i> <span id="onbModalTitle">{{ __('ats.start_onboarding') }}</span></h3>
+            <button onclick="closeOnboardingModal()" class="kb-modal__close kb-modal__close--light"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="kb-modal__body">
+            <div id="onbCandidateInfo" class="kb-iv-candidate" style="display:none">
+                <i class="fa-solid fa-user"></i>
+                <span id="onbCandidateName"></span>
+            </div>
+
+            <form id="onboardingForm">
+                <input type="hidden" id="onbCandidateId" value="">
+
+                <div class="kb-field">
+                    <label class="kb-field__label">{{ __('ats.onb_template') }} <span class="text-red-500">*</span></label>
+                    <select id="onbTemplateSelect" class="kb-field__input" required>
+                        <option value="">{{ __('ats.onb_select_template') }}</option>
+                    </select>
+                </div>
+
+                <div class="kb-field">
+                    <label class="kb-field__label">{{ __('ats.onb_start_date') }}</label>
+                    <input type="date" id="onbStartDate" class="kb-field__input" value="{{ date('Y-m-d') }}">
+                </div>
+
+                <div class="kb-field">
+                    <label class="kb-field__label">{{ __('ats.notes') }}</label>
+                    <textarea id="onbNotes" class="kb-field__input" rows="3" placeholder="{{ __('ats.onb_notes_placeholder') }}"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="kb-modal__foot-bar">
+            <button class="kb-btn kb-btn--ghost" onclick="closeOnboardingModal()"><i class="fa-solid fa-xmark"></i> {{ __('ats.cancel') }}</button>
+            <button class="kb-btn kb-btn--primary" id="onbConfirmBtn" onclick="confirmOnboarding()">
+                <i class="fa-solid fa-check"></i> {{ __('ats.onb_confirm') }}
             </button>
         </div>
     </div>
@@ -1138,6 +1182,12 @@
     }
     .kb-modal__head--teal h3 { color: #fff; }
 
+    .kb-modal__head--green {
+        background: #059669;
+        border-bottom: none;
+    }
+    .kb-modal__head--green h3 { color: #fff; }
+
     .kb-modal__close {
         width: 32px;
         height: 32px;
@@ -1381,6 +1431,16 @@
         'schedule_interview_error': '{{ __("ats.schedule_interview_error") }}',
         'confirm_appointment': '{{ __("ats.confirm_appointment") }}',
         'save_candidate': '{{ __("ats.save_candidate") }}',
+        'onb_loading': '{{ __("ats.onb_loading") }}',
+        'onb_select_template': '{{ __("ats.onb_select_template") }}',
+        'onb_no_templates': '{{ __("ats.onb_no_templates") }}',
+        'onb_load_error': '{{ __("ats.onb_load_error") }}',
+        'onb_started_success': '{{ __("ats.onb_started_success") }}',
+        'onb_start_error': '{{ __("ats.onb_start_error") }}',
+        'onb_select_template_required': '{{ __("ats.onb_select_template_required") }}',
+        'onb_item': '{{ __("ats.onb_item") }}',
+        'onb_items': '{{ __("ats.onb_items") }}',
+        'onb_confirm': '{{ __("ats.onb_confirm") }}',
         'am_text': '{{ __("ats.am_text") }}',
         'pm_text': '{{ __("ats.pm_text") }}',
         'at_time': '{{ __("ats.at_time") }}',
@@ -1732,6 +1792,94 @@
             showToast(i18n.schedule_interview_error, 'error');
             btn.disabled = false;
             btn.innerHTML = '<i class="fa-solid fa-check"></i> ' + i18n.confirm_appointment;
+        }
+    }
+
+    /* ═══ START ONBOARDING ═══ */
+    async function startOnboarding(candidateId, candidateName) {
+        document.getElementById('onbCandidateId').value = candidateId;
+        document.getElementById('onbCandidateName').textContent = candidateName;
+        document.getElementById('onbCandidateInfo').style.display = 'flex';
+        document.getElementById('onbNotes').value = '';
+
+        // Load templates
+        const select = document.getElementById('onbTemplateSelect');
+        select.innerHTML = '<option value="">' + i18n.onb_loading + '</option>';
+        select.disabled = true;
+
+        try {
+            const res = await fetch('/dashboard/onboarding/templates-list', {
+                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }
+            });
+            const data = await res.json();
+            select.innerHTML = '<option value="">' + i18n.onb_select_template + '</option>';
+            if (data.templates && data.templates.length > 0) {
+                data.templates.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.id;
+                    opt.textContent = t.title + (t.items_count ? ' (' + t.items_count + ' ' + (t.items_count === 1 ? i18n.onb_item : i18n.onb_items) + ')' : '');
+                    select.appendChild(opt);
+                });
+            } else {
+                select.innerHTML = '<option value="">' + i18n.onb_no_templates + '</option>';
+            }
+        } catch (err) {
+            console.error(err);
+            select.innerHTML = '<option value="">' + i18n.onb_load_error + '</option>';
+        } finally {
+            select.disabled = false;
+        }
+
+        document.getElementById('onbStartDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('onboardingModal').classList.remove('hidden');
+    }
+
+    function closeOnboardingModal() {
+        document.getElementById('onboardingModal').classList.add('hidden');
+    }
+
+    async function confirmOnboarding() {
+        const candidateId = document.getElementById('onbCandidateId').value;
+        const templateId = document.getElementById('onbTemplateSelect').value;
+        const startDate = document.getElementById('onbStartDate').value;
+        const notes = document.getElementById('onbNotes').value;
+
+        if (!templateId) {
+            showToast(i18n.onb_select_template_required, 'warning');
+            return;
+        }
+
+        const btn = document.getElementById('onbConfirmBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + i18n.saving;
+
+        try {
+            const res = await fetch(`${atsBaseUrl}/${candidateId}/start-onboarding`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    template_id: templateId,
+                    start_date: startDate,
+                    notes: notes
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                closeOnboardingModal();
+                showToast(data.message || i18n.onb_started_success, 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast(data.message || i18n.error_occurred, 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            showToast(i18n.onb_start_error, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> ' + i18n.onb_confirm;
         }
     }
 
