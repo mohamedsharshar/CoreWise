@@ -7,6 +7,7 @@ use App\Models\Task;
 use App\Models\TaskComment;
 use App\Models\TimeExtensionRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -68,6 +69,20 @@ class TaskManager extends Component
     public $taskDueDate = '';
 
     public $taskAssignedTo = null;
+
+    public $autoDistributeEnabled = false;
+
+    public $autoDistributionMode = 'random';
+
+    public $showAutoDistributeModal = false;
+
+    public $bulkTasksText = '';
+
+    public $bulkDueDate = '';
+
+    public $bulkPriority = 'medium';
+
+    public $bulkDistributionMode = 'random';
 
     public $editingTaskId = null;
 
@@ -134,6 +149,38 @@ class TaskManager extends Component
     public function updatedViewMode($value)
     {
         session(['tasks.view_mode' => $value]);
+    }
+
+    public function updatedAutoDistributeEnabled($value)
+    {
+        if ($value) {
+            $this->taskAssignedTo = null;
+            $this->createSubtasks = [];
+            $this->newCreateSubtaskTitle = '';
+        }
+    }
+
+    public function openAutoDistributeModal()
+    {
+        if (! $this->isAdminUser()) {
+            session()->flash('error', 'غير مصرح لك بهذا الإجراء');
+            return;
+        }
+
+        $this->bulkTasksText = '';
+        $this->bulkDueDate = '';
+        $this->bulkPriority = 'medium';
+        $this->bulkDistributionMode = 'random';
+        $this->showAutoDistributeModal = true;
+    }
+
+    public function closeAutoDistributeModal()
+    {
+        $this->showAutoDistributeModal = false;
+        $this->bulkTasksText = '';
+        $this->bulkDueDate = '';
+        $this->bulkPriority = 'medium';
+        $this->bulkDistributionMode = 'random';
     }
 
     public function updatedGroupBy($value)
@@ -384,16 +431,23 @@ class TaskManager extends Component
             return;
         }
 
-        // Validate that estimated hours is set
-        if (! $this->taskEstimatedHours || $this->taskEstimatedHours <= 0) {
-            session()->flash('error', __('tasks.estimation_required'));
-
+        // Check if estimated hours is set by admin
+        $estHours = (float) ($this->selectedTask->estimated_hours ?? 0);
+        if ($estHours <= 0) {
+            session()->flash('error', 'يجب على المسؤول تحديد وقت المهمة أولاً.');
             return;
         }
 
-        // Save estimated hours before starting timer
+        // Check if time is already exceeded
+        $spentS = intval($this->selectedTask->total_time_seconds);
+        $estS = intval(round($estHours * 3600));
+        if ($spentS >= $estS) {
+            session()->flash('error', 'لقد انتهى الوقت المخصص للمهمة. يرجى طلب تمديد الوقت.');
+            return;
+        }
+
+        // Update status and started_at
         $this->selectedTask->update([
-            'estimated_hours' => $this->taskEstimatedHours,
             'status' => 'in_progress',
             'started_at' => $this->selectedTask->started_at ?? now(),
         ]);
@@ -486,7 +540,7 @@ class TaskManager extends Component
             if ($this->timerRunning && $this->selectedTask->timer_started_at) {
                 $this->timerSeconds += abs((int) now()->diffInSeconds($this->selectedTask->timer_started_at));
             }
-            
+
             // Periodically refresh taskProgress if time-based progress changed
             $this->taskProgress = $this->selectedTask->calculateDynamicProgress();
         }
@@ -528,6 +582,11 @@ class TaskManager extends Component
 
     public function updateEstimatedHours()
     {
+        if (! $this->isAdminUser()) {
+            session()->flash('error', 'غير مصرح لك بتعديل الوقت المقدر');
+            return;
+        }
+
         if (! $this->selectedTask || ! $this->taskEstimatedHours || $this->taskEstimatedHours <= 0) {
             session()->flash('error', __('tasks.invalid_estimation'));
 
@@ -544,6 +603,10 @@ class TaskManager extends Component
 
     public function updatedTaskEstimatedHours()
     {
+        if (! $this->isAdminUser()) {
+            return;
+        }
+
         // Auto-save when value changes
         if ($this->selectedTask && $this->taskEstimatedHours >= 0) {
             $this->selectedTask->update([
@@ -556,6 +619,10 @@ class TaskManager extends Component
     // Time increment/decrement methods
     public function incrementHours()
     {
+        if (! $this->isAdminUser()) {
+            return;
+        }
+
         $this->taskEstimatedHours = ($this->taskEstimatedHours ?? 0) + 1;
         if ($this->taskEstimatedHours > 24) {
             $this->taskEstimatedHours = 24;
@@ -565,6 +632,10 @@ class TaskManager extends Component
 
     public function decrementHours()
     {
+        if (! $this->isAdminUser()) {
+            return;
+        }
+
         $hours = floor($this->taskEstimatedHours ?? 0);
         $minutes = (($this->taskEstimatedHours ?? 0) - $hours) * 60;
         $hours = max(0, $hours - 1);
@@ -574,6 +645,10 @@ class TaskManager extends Component
 
     public function incrementMinutes()
     {
+        if (! $this->isAdminUser()) {
+            return;
+        }
+
         $hours = floor($this->taskEstimatedHours ?? 0);
         $minutes = round((($this->taskEstimatedHours ?? 0) - $hours) * 60);
         $minutes += 1; // Add 1 minute
@@ -591,6 +666,10 @@ class TaskManager extends Component
 
     public function decrementMinutes()
     {
+        if (! $this->isAdminUser()) {
+            return;
+        }
+
         $hours = floor($this->taskEstimatedHours ?? 0);
         $minutes = round((($this->taskEstimatedHours ?? 0) - $hours) * 60);
         $minutes -= 1; // Subtract 1 minute
@@ -608,6 +687,10 @@ class TaskManager extends Component
 
     private function saveEstimatedHours()
     {
+        if (! $this->isAdminUser()) {
+            return;
+        }
+
         if ($this->selectedTask) {
             $this->selectedTask->update([
                 'estimated_hours' => $this->taskEstimatedHours,
@@ -1017,19 +1100,69 @@ class TaskManager extends Component
             return;
         }
 
-        $this->validate([
+        $rules = [
             'taskTitle' => 'required|string|min:3|max:255',
             'taskDescription' => 'nullable|string|max:1000',
-            'taskPriority' => 'required|in:low,medium,high',
+            'taskPriority' => 'required|in:low,medium,high,urgent',
             'taskDueDate' => 'required|date|after:today',
-            'taskAssignedTo' => 'required|exists:users,id',
-        ], [
+            'taskEstimatedHours' => 'nullable|numeric|min:0|max:999',
+        ];
+
+        $messages = [
             'taskTitle.required' => 'عنوان المهمة مطلوب',
             'taskTitle.min' => 'يجب أن يكون العنوان على الأقل 3 أحرف',
             'taskDueDate.required' => 'تاريخ الاستحقاق مطلوب',
             'taskDueDate.after' => 'يجب أن يكون تاريخ الاستحقاق في المستقبل',
             'taskAssignedTo.required' => 'يجب اختيار موظف',
-        ]);
+        ];
+
+        if (! $this->autoDistributeEnabled) {
+            $rules['taskAssignedTo'] = 'required|exists:users,id';
+        }
+
+        $this->validate($rules, $messages);
+
+        if ($this->autoDistributeEnabled && count($this->createSubtasks) > 0) {
+            session()->flash('error', 'التوزيع التلقائي لا يدعم المهام الفرعية حالياً');
+            return;
+        }
+
+        if ($this->autoDistributeEnabled) {
+            $payload = [
+                'company_id' => Auth::user()->company_id,
+                'admin_id' => Auth::id(),
+                'approved' => true,
+                'dry_run' => false,
+                'distribution_mode' => $this->autoDistributionMode,
+                'tasks' => [[
+                    'title' => $this->taskTitle,
+                    'description' => $this->taskDescription,
+                    'priority' => $this->taskPriority,
+                    'category' => 'automation',
+                    'due_date' => $this->taskDueDate,
+                    'estimated_hours' => null,
+                ]],
+            ];
+
+            try {
+                $url = config('services.n8n.task_auto_distribute_url', 'http://localhost:5678/webhook/task-auto-distribute');
+                $response = Http::timeout(12)->post($url, $payload);
+
+                if (! $response->successful()) {
+                    throw new \RuntimeException('Webhook error: '.$response->status());
+                }
+
+                $data = $response->json();
+                $message = $data['message'] ?? 'تم توزيع المهمة تلقائياً بنجاح';
+                $this->closeCreateModal();
+                session()->flash('success', $message);
+                $this->dispatch('refreshTasks');
+                return;
+            } catch (\Throwable $e) {
+                session()->flash('error', 'فشل التوزيع التلقائي: '.$e->getMessage());
+                return;
+            }
+        }
 
         $task = Task::create([
             'title' => $this->taskTitle,
@@ -1040,6 +1173,7 @@ class TaskManager extends Component
             'assigned_by' => Auth::id(),
             'status' => 'todo',
             'progress' => 0,
+            'estimated_hours' => $this->taskEstimatedHours ?: null,
         ]);
 
         // Create subtasks if any were added
@@ -1055,6 +1189,82 @@ class TaskManager extends Component
         $this->closeCreateModal();
         session()->flash('success', 'تم إنشاء المهمة بنجاح');
         $this->dispatch('refreshTasks');
+    }
+
+    public function submitAutoDistribute()
+    {
+        if (! $this->isAdminUser()) {
+            session()->flash('error', 'غير مصرح لك بهذا الإجراء');
+            return;
+        }
+
+        $this->validate([
+            'bulkTasksText' => 'required|string|min:3',
+            'bulkDueDate' => 'required|date|after:today',
+            'bulkPriority' => 'required|in:low,medium,high,urgent',
+            'bulkDistributionMode' => 'required|in:balanced,random',
+        ], [
+            'bulkTasksText.required' => 'يرجى إدخال قائمة المهام',
+            'bulkDueDate.required' => 'تاريخ الاستحقاق مطلوب',
+            'bulkDueDate.after' => 'يجب أن يكون تاريخ الاستحقاق في المستقبل',
+        ]);
+
+        $lines = preg_split('/\r\n|\r|\n/', $this->bulkTasksText);
+        $tasks = [];
+
+        foreach ($lines as $line) {
+            $clean = trim($line);
+            if ($clean === '') {
+                continue;
+            }
+            $clean = preg_replace('/^[-*•\d\.)\s]+/', '', $clean);
+            if ($clean !== '') {
+                $tasks[] = [
+                    'title' => $clean,
+                    'description' => '',
+                    'priority' => $this->bulkPriority,
+                    'category' => 'automation',
+                    'due_date' => $this->bulkDueDate,
+                    'estimated_hours' => null,
+                ];
+            }
+        }
+
+        if (! count($tasks)) {
+            session()->flash('error', 'القائمة لا تحتوي على مهام صالحة');
+            return;
+        }
+
+        if (count($tasks) > 50) {
+            session()->flash('error', 'الحد الأقصى 50 مهمة في المرة الواحدة');
+            return;
+        }
+
+        $payload = [
+            'company_id' => Auth::user()->company_id,
+            'admin_id' => Auth::id(),
+            'approved' => true,
+            'dry_run' => false,
+            'distribution_mode' => $this->bulkDistributionMode,
+            'tasks' => $tasks,
+        ];
+
+        try {
+            $url = config('services.n8n.task_auto_distribute_url', 'http://localhost:5678/webhook/task-auto-distribute');
+            $response = Http::timeout(15)->post($url, $payload);
+
+            if (! $response->successful()) {
+                throw new \RuntimeException('Webhook error: '.$response->status());
+            }
+
+            $data = $response->json();
+            $message = $data['message'] ?? 'تم توزيع المهام تلقائياً بنجاح';
+            $this->closeAutoDistributeModal();
+            session()->flash('success', $message);
+            $this->dispatch('refreshTasks');
+        } catch (\Throwable $e) {
+            session()->flash('error', 'فشل توزيع المهام: '.$e->getMessage());
+        }
     }
 
     // Edit Task Methods
@@ -1074,6 +1284,7 @@ class TaskManager extends Component
         $this->taskPriority = $task->priority;
         $this->taskDueDate = $task->due_date ? $task->due_date->format('Y-m-d') : '';
         $this->taskAssignedTo = $task->assigned_to;
+        $this->taskEstimatedHours = $task->estimated_hours;
 
         // Load existing subtasks
         $this->editSubtasks = $task->subtasks->map(function ($s) {
@@ -1123,9 +1334,10 @@ class TaskManager extends Component
         $this->validate([
             'taskTitle' => 'required|string|min:3|max:255',
             'taskDescription' => 'nullable|string|max:1000',
-            'taskPriority' => 'required|in:low,medium,high',
+            'taskPriority' => 'required|in:low,medium,high,urgent',
             'taskDueDate' => 'required|date',
             'taskAssignedTo' => 'required|exists:users,id',
+            'taskEstimatedHours' => 'nullable|numeric|min:0|max:999',
         ], [
             'taskTitle.required' => 'عنوان المهمة مطلوب',
             'taskTitle.min' => 'يجب أن يكون العنوان على الأقل 3 أحرف',
@@ -1141,6 +1353,7 @@ class TaskManager extends Component
             'priority' => $this->taskPriority,
             'due_date' => $this->taskDueDate,
             'assigned_to' => $this->taskAssignedTo,
+            'estimated_hours' => $this->taskEstimatedHours ?: null,
         ]);
 
         // Sync subtasks
@@ -1185,11 +1398,14 @@ class TaskManager extends Component
         $this->taskPriority = 'medium';
         $this->taskDueDate = '';
         $this->taskAssignedTo = null;
+        $this->autoDistributeEnabled = false;
+        $this->autoDistributionMode = 'random';
         $this->editingTaskId = null;
         $this->createSubtasks = [];
         $this->newCreateSubtaskTitle = '';
         $this->editSubtasks = [];
         $this->newEditSubtaskTitle = '';
+        $this->taskEstimatedHours = null;
     }
 
     public function changePerPage($value)
@@ -1306,7 +1522,7 @@ class TaskManager extends Component
         }
 
         $task->update($updates);
-        
+
         // Pause timer if it was running and task moved to done or todo
         if (in_array($newStatus, ['done', 'todo']) && $task->timer_running) {
             $task->pauseTimer();

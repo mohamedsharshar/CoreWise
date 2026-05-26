@@ -162,6 +162,9 @@
                         <button wire:click="openCreateModal" class="bg-[#00838f] hover:bg-[#006064] text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
                             <i class="fa-solid fa-plus"></i> {{ __('tasks.add_task') }}
                         </button>
+                        <button wire:click="openAutoDistributeModal" class="bg-white border border-[#00838f]/20 hover:border-[#00838f]/40 text-[#00838f] px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-shuffle"></i> توزيع تلقائي
+                        </button>
                         @endif
                     </div>
                 </div>
@@ -359,7 +362,7 @@
                     {{ app()->getLocale() === 'ar' ? 'نصيحة: اسحب البطاقات وأفلتها بين الأعمدة لتغيير حالة المهمة.' : 'Tip: Drag and drop cards between columns to change task status.' }}
                 </p>
             </div>
-            
+
             <div class="kanban-board grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-4">
                 @php
                     $boardStatuses = [
@@ -369,7 +372,7 @@
                         'done' => ['label' => __('tasks.done'), 'dotColor' => 'bg-emerald-500', 'borderColor' => 'border-emerald-200', 'textColor' => 'text-emerald-700', 'dashedBorderColor' => 'border-emerald-300'],
                     ];
                 @endphp
-                
+
                 @foreach($boardStatuses as $st => $cfg)
                 <div class="kanban-column bg-white rounded-2xl border {{ $cfg['borderColor'] }} overflow-hidden flex flex-col h-[calc(100vh-180px)] min-h-[500px]">
                     {{-- Column Header --}}
@@ -379,7 +382,7 @@
                             <button class="hover:text-gray-600 transition" title="More options"><i class="fa-solid fa-ellipsis"></i></button>
                             <button wire:click="openCreateModal" class="hover:text-gray-600 transition" title="Add Task"><i class="fa-solid fa-plus"></i></button>
                         </div>
-                        
+
                         {{-- Right title and dot --}}
                         <div class="flex items-center gap-2" dir="rtl">
                             <span class="w-2.5 h-2.5 rounded-full {{ $cfg['dotColor'] }}"></span>
@@ -387,28 +390,28 @@
                             <span class="w-6 h-6 flex items-center justify-center rounded-full bg-gray-50 border border-gray-100 text-[11px] font-bold text-gray-500 num-font mr-1 shadow-sm">{{ ($boardTasks[$st] ?? collect())->count() }}</span>
                         </div>
                     </div>
-                    
+
                     {{-- Drop Zone & Cards --}}
                     <div class="kanban-drop-zone p-3 flex-1 overflow-y-auto bg-white" data-kanban-col="{{ $st }}" ondragover="handleTaskDragOver(event)" ondragleave="handleTaskDragLeave(event)" ondrop="handleTaskDrop(event, '{{ $st }}')">
                         @forelse(($boardTasks[$st] ?? collect()) as $task)
                         @php
-                            $priorityStyle = match($task->priority) { 
-                                'urgent' => 'bg-red-500 text-white border-transparent', 
-                                'high' => 'bg-red-50 text-red-600 border-red-100', 
-                                'medium' => 'bg-amber-50 text-amber-600 border-amber-100', 
-                                default => 'bg-slate-50 text-slate-600 border-slate-200' 
+                            $priorityStyle = match($task->priority) {
+                                'urgent' => 'bg-red-500 text-white border-transparent',
+                                'high' => 'bg-red-50 text-red-600 border-red-100',
+                                'medium' => 'bg-amber-50 text-amber-600 border-amber-100',
+                                default => 'bg-slate-50 text-slate-600 border-slate-200'
                             };
                             $pct = $task->progress ?? 0;
                             $progressColorClass = $pct === 100 ? 'bg-emerald-500' : ($pct >= 67 ? 'bg-blue-500' : ($pct >= 34 ? 'bg-amber-500' : 'bg-red-500'));
-                            
+
                             // Generate Avatar color based on ID
                             $avatarColors = ['bg-blue-500', 'bg-emerald-500', 'bg-purple-500', 'bg-orange-500', 'bg-pink-500', 'bg-teal-500', 'bg-indigo-500'];
                             $avatarBg = $task->assignedTo ? $avatarColors[$task->assignedTo->id % count($avatarColors)] : 'bg-gray-400';
                             $avatarInitial = $task->assignedTo ? mb_substr($task->assignedTo->name, 0, 2) : '?';
                         @endphp
-                        
+
                         <div wire:key="bc-{{ $task->id }}" data-task-id="{{ $task->id }}" draggable="true" ondragstart="handleTaskDragStart(event)" ondragend="handleTaskDragEnd(event)" class="kanban-card bg-white rounded-[14px] border border-gray-100 p-4 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] hover:shadow-md hover:border-gray-300 transition-all cursor-grab active:cursor-grabbing mb-3" wire:click="openTaskPanel({{ $task->id }})">
-                            
+
                             {{-- Top Row: Priority (Left) & Title (Right) --}}
                             <div class="flex justify-between items-start mb-2 gap-3" dir="ltr">
                                 <div class="shrink-0 pt-0.5 flex flex-col gap-1 items-start">
@@ -428,7 +431,7 @@
                                 </div>
                                 <h4 class="font-bold text-sm text-gray-800 text-right leading-relaxed flex-1 overflow-hidden" dir="rtl">{{ $task->title }}</h4>
                             </div>
-                            
+
                             {{-- Middle Row: Description & Tag --}}
                             <div class="text-right mb-4 min-h-[40px]" dir="rtl">
                                 <p class="text-[11px] text-gray-400 line-clamp-2 mb-2 font-medium leading-relaxed">{{ $task->description ?: 'لا يوجد وصف.' }}</p>
@@ -436,7 +439,7 @@
                                 <span class="inline-block px-2.5 py-0.5 bg-gray-50 text-gray-500 rounded-md text-[10px] font-bold border border-gray-100 shadow-sm">#{{ ucfirst($task->category) }}</span>
                                 @endif
                             </div>
-                            
+
                             {{-- Progress Bar --}}
                             <div class="mb-4">
                                 <div class="flex justify-between items-center text-[10px] mb-1.5 text-gray-500 font-bold px-0.5" dir="ltr">
@@ -447,7 +450,7 @@
                                     <div class="h-full rounded-full {{ $progressColorClass }} transition-all duration-500" style="width: {{ $pct }}%"></div>
                                 </div>
                             </div>
-                            
+
                             {{-- Bottom Row: Icons & Assignee --}}
                             <div class="flex justify-between items-center pt-3 border-t border-gray-50" dir="ltr">
                                 {{-- Icons Left --}}
@@ -460,7 +463,7 @@
                                     <span class="flex items-center gap-1" title="Comments"><i class="fa-regular fa-comment-dots text-[11px]"></i> <span class="num-font font-medium">0</span></span>
                                     <span class="flex items-center gap-1" title="Attachments"><i class="fa-solid fa-paperclip text-[11px]"></i> <span class="num-font font-medium">0</span></span>
                                 </div>
-                                
+
                                 {{-- Assignee Right --}}
                                 @if($task->assignedTo)
                                 <div class="flex items-center gap-2 justify-end">
@@ -471,9 +474,9 @@
                                 </div>
                                 @endif
                             </div>
-                            
+
                         </div>
-                        
+
                         @empty
                         {{-- Empty State Dropzone --}}
                         <div class="border-2 border-dashed {{ $cfg['dashedBorderColor'] }} bg-slate-50/50 rounded-xl h-36 flex flex-col items-center justify-center text-gray-400 gap-2.5 mx-1 mt-2">
@@ -632,19 +635,35 @@
                             <i class="fa-solid fa-pause"></i> {{ __('tasks.pause_timer') }}
                         </button>
                         @else
-                        <div class="flex items-center gap-2">
-                            <input type="number" wire:model.live="taskEstimatedHours" step="0.25" min="0" max="24" placeholder="{{ __('tasks.estimated_hours') }}"
-                                class="w-24 px-2.5 py-2 border border-gray-200 rounded-lg text-xs text-center num-font bg-white">
-                            <button wire:click="startTimer" @if(!$taskEstimatedHours || $taskEstimatedHours <= 0) disabled @endif
-                                class="flex-1 py-2 {{ $spentS > 0 ? 'bg-blue-500 hover:bg-blue-600' : 'bg-[#00838f] hover:bg-[#006064]' }} disabled:opacity-40 text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+                            @if($estS <= 0)
+                            <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-center mb-1.5">
+                                <p class="text-xs text-amber-700 font-semibold flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                    يرجى طلب تحديد وقت المهمة من المسؤول لبدء مؤقت العمل.
+                                </p>
+                            </div>
+                            <button disabled class="w-full py-2 bg-gray-200 text-gray-400 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-not-allowed">
+                                <i class="fa-solid fa-play"></i> {{ __('tasks.start') }}
+                            </button>
+                            @elseif($spentS >= $estS)
+                            <div class="bg-red-50 border border-red-200 rounded-lg p-3 text-center mb-1.5">
+                                <p class="text-xs text-red-700 font-semibold flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                    لقد انتهى الوقت المحدد للمهمة. يرجى طلب تمديد الوقت للاستمرار.
+                                </p>
+                            </div>
+                            <button wire:click="openExtensionModal" class="w-full py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-lg shadow transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-clock-rotate-left"></i> {{ __('tasks.request_extension') }}
+                            </button>
+                            @else
+                            <button wire:click="startTimer"
+                                class="w-full py-2 {{ $spentS > 0 ? 'bg-blue-500 hover:bg-blue-600' : 'bg-[#00838f] hover:bg-[#006064]' }} text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-play"></i> {{ $spentS > 0 ? __('tasks.resume') : __('tasks.start') }}
                             </button>
-                        </div>
-                        @if(!$timerRunning && $estS > 0)
-                        <button wire:click="openExtensionModal" class="w-full py-2 bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-bold rounded-lg border border-orange-200 transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-plus-circle"></i> {{ __('tasks.request_extension') }}
-                        </button>
-                        @endif
+                            <button wire:click="openExtensionModal" class="w-full py-2 bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-bold rounded-lg border border-orange-200 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-plus-circle"></i> {{ __('tasks.request_extension') }}
+                            </button>
+                            @endif
                         @endif
                     </div>
                     @endif
@@ -730,7 +749,7 @@
                             @if($sub['is_completed'])<i class="fa-solid fa-check text-[8px]"></i>@endif
                         </span>
                         @endif
-                        
+
                         @if($editingSubtaskId === $sub['id'])
                         <div class="flex-1 flex gap-1 items-center">
                             <input type="text" wire:model="editingSubtaskTitle" wire:keydown.enter="saveSubtask" class="flex-1 px-2 py-0.5 border border-blue-300 rounded text-xs focus:ring focus:ring-blue-100">
@@ -936,7 +955,7 @@
                     <textarea wire:model="taskDescription" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all placeholder-gray-400 resize-none" placeholder="{{ __('tasks.enter_description') }}"></textarea>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.priority') }} <span class="text-red-500">*</span></label>
                         <select wire:model="taskPriority" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white">
@@ -951,8 +970,32 @@
                         <input type="date" wire:model="taskDueDate" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-700">
                         @error('taskDueDate') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
                     </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.estimated_hours') }}</label>
+                        <input type="number" wire:model="taskEstimatedHours" step="0.25" min="0" max="999" placeholder="مثال: 5.5" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-700 num-font">
+                        @error('taskEstimatedHours') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
+                    </div>
                 </div>
 
+                <div class="rounded-xl border border-[#0A6270]/10 bg-[#0A6270]/5 p-3">
+                    <label class="flex items-center justify-between gap-3 text-sm font-semibold text-gray-700">
+                        <span>توزيع تلقائي بدون تحيز</span>
+                        <input type="checkbox" wire:model="autoDistributeEnabled" class="h-4 w-4 rounded border-gray-300 text-[#0A6270] focus:ring-[#0A6270]/20">
+                    </label>
+                    <p class="mt-1 text-[11px] text-gray-500">لو مفعّل، المهمة هتتوزع تلقائيًا عبر الويب هوك بدون اختيار موظف يدوي.</p>
+
+                    @if($autoDistributeEnabled)
+                    <div class="mt-3">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">نمط التوزيع</label>
+                        <select wire:model="autoDistributionMode" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white">
+                            <option value="balanced">متوازن حسب الحمل</option>
+                            <option value="random">عشوائي بين الأقل حملاً</option>
+                        </select>
+                    </div>
+                    @endif
+                </div>
+
+                @if(!$autoDistributeEnabled)
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.assign_to') }} <span class="text-red-500">*</span></label>
                     <select wire:model="taskAssignedTo" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white">
@@ -964,6 +1007,9 @@
                     @error('taskAssignedTo') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
                 </div>
 
+                @endif
+
+                @if(!$autoDistributeEnabled)
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('tasks.subtasks') }} <span class="text-gray-400 font-normal text-xs ml-1">({{ __('tasks.optional') }})</span></label>
                     @if(count($createSubtasks) > 0)
@@ -982,12 +1028,77 @@
                         <button wire:click="addCreateSubtask" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors font-medium text-sm whitespace-nowrap flex items-center gap-2"><i class="fa-solid fa-plus"></i> {{ __('tasks.add') }}</button>
                     </div>
                 </div>
+                @else
+                <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-[11px] text-amber-700">
+                    المهام الفرعية مش متاحة مع التوزيع التلقائي في الوقت الحالي.
+                </div>
+                @endif
             </div>
 
             {{-- Footer --}}
             <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-3 rounded-b-2xl">
                 <button wire:click="closeCreateModal" class="px-5 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 text-gray-700 text-sm font-semibold rounded-xl transition-all shadow-sm">{{ __('tasks.cancel') }}</button>
                 <button wire:click="createTask" class="px-5 py-2.5 bg-[#0A6270] hover:bg-[#08515c] text-white text-sm font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2"><i class="fa-solid fa-plus"></i> {{ __('tasks.create') }}</button>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    {{-- Auto توزيع مهام (Bulk) --}}
+    @if($showAutoDistributeModal)
+    <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" wire:click="closeAutoDistributeModal"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-xl w-full z-10 max-h-[90vh] flex flex-col transform transition-all">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-t-2xl">
+                <h3 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-[#0A6270]/10 flex items-center justify-center text-[#0A6270]">
+                        <i class="fa-solid fa-shuffle text-sm"></i>
+                    </div>
+                    توزيع تلقائي للمهام
+                </h3>
+                <button wire:click="closeAutoDistributeModal" class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-colors"><i class="fa-solid fa-times text-lg"></i></button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">قائمة المهام (كل سطر مهمة)</label>
+                    <textarea wire:model="bulkTasksText" rows="6" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all" placeholder="مثال:\nتجهيز تقرير الأداء\nمتابعة الحضور\nمراجعة طلبات الإجازات"></textarea>
+                    @error('bulkTasksText') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">الأولوية</label>
+                        <select wire:model="bulkPriority" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white">
+                            <option value="low">{{ __('tasks.low') }}</option>
+                            <option value="medium">{{ __('tasks.medium') }}</option>
+                            <option value="high">{{ __('tasks.high') }}</option>
+                            <option value="urgent">{{ __('tasks.urgent') }}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">تاريخ الاستحقاق</label>
+                        <input type="date" wire:model="bulkDueDate" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-700">
+                        @error('bulkDueDate') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">نمط التوزيع</label>
+                    <select wire:model="bulkDistributionMode" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white">
+                        <option value="balanced">متوازن حسب الحمل</option>
+                        <option value="random">عشوائي بين الأقل حملاً</option>
+                    </select>
+                </div>
+
+                <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-[11px] text-amber-700">
+                    سيتم توزيع المهام تلقائيًا بالتساوي بدون تحيز، ويمكنك دائمًا استخدام الإنشاء اليدوي عند الحاجة.
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-3 rounded-b-2xl">
+                <button wire:click="closeAutoDistributeModal" class="px-5 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 text-gray-700 text-sm font-semibold rounded-xl transition-all shadow-sm">{{ __('tasks.cancel') }}</button>
+                <button wire:click="submitAutoDistribute" class="px-5 py-2.5 bg-[#0A6270] hover:bg-[#08515c] text-white text-sm font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2"><i class="fa-solid fa-shuffle"></i> توزيع الآن</button>
             </div>
         </div>
     </div>
@@ -1021,7 +1132,7 @@
                     <textarea wire:model="taskDescription" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800 resize-none"></textarea>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.priority') }}</label>
                         <select wire:model="taskPriority" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white text-gray-800">
@@ -1034,6 +1145,11 @@
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.due_date') }}</label>
                         <input type="date" wire:model="taskDueDate" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.estimated_hours') }}</label>
+                        <input type="number" wire:model="taskEstimatedHours" step="0.25" min="0" max="999" placeholder="مثال: 5.5" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800 num-font">
+                        @error('taskEstimatedHours') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
                     </div>
                 </div>
 
