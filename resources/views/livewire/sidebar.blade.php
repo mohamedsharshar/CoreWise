@@ -266,7 +266,7 @@
                 <a href="{{ route('home') }}" class="flex items-center gap-3 min-w-0">
                     <img src="{{ asset('images/logo.svg') }}" alt="Corewise Logo" class="w-10 h-10">
                     <span class="text-xl font-black text-gray-800 whitespace-nowrap">
-                        HR<span class="text-[#00838f]">Genie</span>
+                        Core<span class="text-[#00838f]">wise</span>
                     </span>
                 </a>
                 <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white/90 text-slate-600 shadow-sm transition hover:text-[#0b7d88] lg:hidden" data-dashboard-sidebar-close aria-label="Close sidebar">
