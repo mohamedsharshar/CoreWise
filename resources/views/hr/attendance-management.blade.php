@@ -205,18 +205,174 @@
         box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
     }
 
-    .employee-card {
-        background: #fff;
-        border: 1px solid #eef2f7;
-        border-radius: 12px;
-        padding: 16px;
-        transition: all 0.3s ease;
+    /* Monthly summary cards */
+    .monthly-card-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1rem;
     }
 
-    .employee-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        border-color: #00838f;
+    @media (min-width: 768px) {
+        .monthly-card-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .monthly-card-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    .monthly-card {
+        background: #ffffff;
+        border: 1px solid #e7eef4;
+        border-radius: 18px;
+        padding: 14px 16px 16px;
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        position: relative;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .monthly-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+        border-color: #cfe2e6;
+    }
+
+    .monthly-card__header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .monthly-card__badge {
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--accent-soft, #eef2f7);
+        color: var(--accent, #0ea5e9);
+        border: 1px solid var(--accent-border, #dbeafe);
+        min-width: 46px;
+        text-align: center;
+    }
+
+    .monthly-card__identity {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .monthly-card__name {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    .monthly-card__role {
+        font-size: 0.72rem;
+        color: #94a3b8;
+        margin: 2px 0 0;
+    }
+
+    .monthly-card__avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: var(--accent, #0ea5e9);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.78rem;
+        flex-shrink: 0;
+    }
+
+    .monthly-card__progress-bar {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--accent-soft, #eef2f7);
+        overflow: hidden;
+    }
+
+    .monthly-card__progress-fill {
+        height: 100%;
+        background: var(--accent, #0ea5e9);
+        border-radius: 999px;
+        transition: width 0.4s ease;
+    }
+
+    .monthly-card__stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .monthly-card__stat {
+        text-align: center;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+        border-radius: 12px;
+        padding: 8px 6px;
+    }
+
+    .monthly-card__stat-number {
+        font-weight: 800;
+        font-size: 0.95rem;
+        display: block;
+    }
+
+    .monthly-card__stat-label {
+        font-size: 0.7rem;
+        color: #94a3b8;
+    }
+
+    .stat-number--absent { color: #ef4444; }
+    .stat-number--late { color: #f59e0b; }
+    .stat-number--present { color: #10b981; }
+
+    .monthly-card__footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.72rem;
+        color: #64748b;
+    }
+
+    .monthly-card__actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .monthly-card__action {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f5f9;
+        color: #0f766e;
+        transition: all 0.2s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .monthly-card__action:hover {
+        background: #e0f2f1;
+        transform: translateY(-1px);
+    }
+
+    [dir="ltr"] .monthly-card__identity {
+        text-align: left;
     }
 </style>
 @endpush
@@ -824,7 +980,21 @@ async function loadMonthlyData(month) {
 function renderMonthlyData(data) {
     const content = document.getElementById('monthlyContent');
 
-    let html = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">';
+    const palette = {
+        emerald: { accent: '#10b981', soft: '#ecfdf5', border: '#bbf7d0' },
+        blue: { accent: '#0ea5e9', soft: '#eff6ff', border: '#bfdbfe' },
+        orange: { accent: '#f59e0b', soft: '#fff7ed', border: '#fed7aa' },
+        red: { accent: '#ef4444', soft: '#fef2f2', border: '#fecaca' }
+    };
+
+    const getInitials = (name) => {
+        if (!name) return '؟';
+        const parts = String(name).trim().split(/\s+/).filter(Boolean);
+        const letters = parts.slice(0, 2).map(part => part[0]);
+        return letters.join('');
+    };
+
+    let html = '<div class="monthly-card-grid">';
 
     data.employees.forEach(emp => {
         const percentage = typeof emp.attendance_percentage === 'number'
@@ -832,56 +1002,49 @@ function renderMonthlyData(data) {
             : (emp.working_days > 0 ? Math.round((emp.present_days / emp.working_days) * 100) : 0);
         const statusColor = percentage >= 90 ? 'emerald' : percentage >= 75 ? 'blue' : percentage >= 60 ? 'orange' : 'red';
 
+        const theme = palette[statusColor] || palette.blue;
+        const initials = getInitials(emp.name).toUpperCase();
+
         html += `
-            <div class="employee-card">
-                <div class="flex items-start justify-between mb-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 text-white flex items-center justify-center font-bold flex-shrink-0">
-                            ${emp.name.substring(0, 2).toUpperCase()}
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-gray-800">${emp.name}</h4>
-                            <p class="text-xs text-gray-500">${emp.job_title || 'موظف'}</p>
-                        </div>
+            <div class="monthly-card" style="--accent: ${theme.accent}; --accent-soft: ${theme.soft}; --accent-border: ${theme.border};">
+                <div class="monthly-card__progress-bar">
+                    <div class="monthly-card__progress-fill" style="width: ${percentage}%"></div>
+                </div>
+
+                <div class="monthly-card__header">
+                    <span class="monthly-card__badge">${percentage}%</span>
+                    <div class="monthly-card__identity">
+                        <h4 class="monthly-card__name">${emp.name}</h4>
+                        <p class="monthly-card__role">${emp.job_title || 'موظف'}</p>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick='viewMonthlyReport(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})' class="text-teal-600 hover:bg-teal-50 p-2 rounded-lg transition" title="التقرير">
+                    <div class="monthly-card__avatar">${initials}</div>
+                </div>
+
+                <div class="monthly-card__stats">
+                    <div class="monthly-card__stat">
+                        <span class="monthly-card__stat-number stat-number--absent num-font">${emp.absent_days}</span>
+                        <span class="monthly-card__stat-label">غائب</span>
+                    </div>
+                    <div class="monthly-card__stat">
+                        <span class="monthly-card__stat-number stat-number--late num-font">${emp.late_days}</span>
+                        <span class="monthly-card__stat-label">متأخر</span>
+                    </div>
+                    <div class="monthly-card__stat">
+                        <span class="monthly-card__stat-number stat-number--present num-font">${emp.present_days}</span>
+                        <span class="monthly-card__stat-label">حاضر</span>
+                    </div>
+                </div>
+
+                <div class="monthly-card__footer">
+                    <span class="num-font"><i class="fa-solid fa-clock ml-1"></i> ${Number(emp.total_hours || 0).toFixed(2)} ساعة</span>
+                    <div class="monthly-card__actions">
+                        <button onclick='viewMonthlyReport(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})' class="monthly-card__action" title="التقرير">
                             <i class="fa-solid fa-chart-line"></i>
                         </button>
-                        <button onclick='sendMonthlyToUser(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})' class="text-teal-700 hover:bg-teal-50 p-2 rounded-lg transition" title="إرسال تقرير لهذا الموظف">
+                        <button onclick='sendMonthlyToUser(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})' class="monthly-card__action" title="إرسال التقرير">
                             <i class="fa-solid fa-paper-plane"></i>
                         </button>
                     </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-3 mb-3">
-                    <div class="text-center">
-                        <p class="text-xs text-gray-500 mb-1">أيام الحضور</p>
-                        <p class="text-lg font-bold text-${statusColor}-600 num-font">${emp.present_days}</p>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-xs text-gray-500 mb-1">أيام التأخير</p>
-                        <p class="text-lg font-bold text-orange-500 num-font">${emp.late_days}</p>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-xs text-gray-500 mb-1">أيام الغياب</p>
-                        <p class="text-lg font-bold text-red-500 num-font">${emp.absent_days}</p>
-                    </div>
-                </div>
-
-                <div class="mb-2">
-                    <div class="flex items-center justify-between text-xs mb-1">
-                        <span class="text-gray-500">نسبة الحضور</span>
-                        <span class="font-bold text-${statusColor}-600 num-font">${percentage}%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                        <div class="bg-${statusColor}-500 h-2 rounded-full transition-all" style="width: ${percentage}%"></div>
-                    </div>
-                </div>
-
-                <div class="text-xs text-gray-500 mt-3">
-                    <i class="fa-solid fa-clock ml-1"></i>
-                    إجمالي الساعات: <span class="font-bold num-font">${Number(emp.total_hours || 0).toFixed(2)}</span>
                 </div>
             </div>
         `;
