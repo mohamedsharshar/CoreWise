@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -50,10 +51,22 @@ class AvatarUpload extends Component
             // Delete old avatar if exists
             if ($user->avatar) {
                 Storage::disk('public')->delete($user->avatar);
+                $oldPublicPath = public_path('storage/'.$user->avatar);
+                if (File::exists($oldPublicPath)) {
+                    File::delete($oldPublicPath);
+                }
             }
 
             // Store new avatar
             $path = $this->avatar->store('avatars', 'public');
+            $publicPath = public_path('storage/'.$path);
+            if (! File::exists($publicPath)) {
+                File::ensureDirectoryExists(dirname($publicPath));
+                $sourcePath = Storage::disk('public')->path($path);
+                if (File::exists($sourcePath)) {
+                    File::copy($sourcePath, $publicPath);
+                }
+            }
             $user->update(['avatar' => $path]);
 
             // Update current avatar URL

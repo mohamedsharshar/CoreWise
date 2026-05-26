@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -130,6 +132,14 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): string
     {
         if ($this->avatar) {
+            $publicPath = public_path('storage/'.$this->avatar);
+            if (! File::exists($publicPath)) {
+                $sourcePath = Storage::disk('public')->path($this->avatar);
+                if (File::exists($sourcePath)) {
+                    File::ensureDirectoryExists(dirname($publicPath));
+                    File::copy($sourcePath, $publicPath);
+                }
+            }
             return asset('storage/'.$this->avatar);
         }
 

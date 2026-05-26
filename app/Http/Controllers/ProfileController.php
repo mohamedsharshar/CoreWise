@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -95,10 +96,22 @@ class ProfileController extends Controller
         // Delete old avatar if exists
         if ($user->avatar) {
             Storage::disk('public')->delete($user->avatar);
+            $oldPublicPath = public_path('storage/'.$user->avatar);
+            if (File::exists($oldPublicPath)) {
+                File::delete($oldPublicPath);
+            }
         }
 
         // Store new avatar
         $path = $request->file('avatar')->store('avatars', 'public');
+        $publicPath = public_path('storage/'.$path);
+        if (! File::exists($publicPath)) {
+            File::ensureDirectoryExists(dirname($publicPath));
+            $sourcePath = Storage::disk('public')->path($path);
+            if (File::exists($sourcePath)) {
+                File::copy($sourcePath, $publicPath);
+            }
+        }
         $user->update(['avatar' => $path]);
 
         // Return JSON for AJAX requests
