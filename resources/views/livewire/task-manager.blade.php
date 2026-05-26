@@ -411,10 +411,20 @@
                             
                             {{-- Top Row: Priority (Left) & Title (Right) --}}
                             <div class="flex justify-between items-start mb-2 gap-3" dir="ltr">
-                                <div class="shrink-0 pt-0.5">
+                                <div class="shrink-0 pt-0.5 flex flex-col gap-1 items-start">
                                     <span class="px-2.5 py-1 text-[10px] rounded-[6px] font-bold border {{ $priorityStyle }}">
                                         {{ __('tasks.' . $task->priority) }}
                                     </span>
+                                    @if(auth()->user() && auth()->user()->hasRole('admin'))
+                                    <div class="flex items-center gap-1 mt-1">
+                                        <button wire:click.stop="openEditModal({{ $task->id }})" class="w-6 h-6 flex items-center justify-center rounded bg-gray-50 hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition" title="{{ __('tasks.edit') }}">
+                                            <i class="fa-solid fa-pen text-[9px]"></i>
+                                        </button>
+                                        <button wire:click.stop="confirmDeleteTask({{ $task->id }})" class="w-6 h-6 flex items-center justify-center rounded bg-gray-50 hover:bg-red-50 text-gray-400 hover:text-red-500 transition" title="{{ __('tasks.delete') }}">
+                                            <i class="fa-solid fa-trash text-[9px]"></i>
+                                        </button>
+                                    </div>
+                                    @endif
                                 </div>
                                 <h4 class="font-bold text-sm text-gray-800 text-right leading-relaxed flex-1 overflow-hidden" dir="rtl">{{ $task->title }}</h4>
                             </div>
@@ -510,9 +520,21 @@
                 </div>
                 <h2 class="text-base font-bold text-gray-800 break-words">{{ $selectedTask->title }}</h2>
             </div>
-            <button wire:click="closeTaskPanel" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition shrink-0">
-                <i class="fa-solid fa-times text-sm"></i>
-            </button>
+            <div class="flex flex-col gap-2 shrink-0 items-end">
+                <button wire:click="closeTaskPanel" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition">
+                    <i class="fa-solid fa-times text-sm"></i>
+                </button>
+                @if($isAdmin)
+                <div class="flex items-center gap-1 mt-1">
+                    <button wire:click="openEditModal({{ $selectedTask->id }})" class="w-7 h-7 flex items-center justify-center rounded-lg bg-gray-50 hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition" title="{{ __('tasks.edit') }}">
+                        <i class="fa-solid fa-pen text-xs"></i>
+                    </button>
+                    <button wire:click="confirmDeleteTask({{ $selectedTask->id }})" class="w-7 h-7 flex items-center justify-center rounded-lg bg-gray-50 hover:bg-red-50 text-gray-400 hover:text-red-500 transition" title="{{ __('tasks.delete') }}">
+                        <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                </div>
+                @endif
+            </div>
         </div>
 
         <div class="flex-1 overflow-y-auto px-4 py-3 space-y-4 text-sm">
