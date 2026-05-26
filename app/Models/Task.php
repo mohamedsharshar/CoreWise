@@ -147,9 +147,7 @@ class Task extends Model
         if ($this->status === 'done') {
             return 100;
         }
-        if ($this->status === 'todo') {
-            return 0;
-        }
+        
 
         $progress = 0;
         $totalSubtasks = $this->subtasks()->count();

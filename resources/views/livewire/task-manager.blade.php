@@ -710,6 +710,9 @@
             <hr class="border-gray-100">
 
             {{-- Subtasks --}}
+            @php
+                $canManageSubtasks = ((int) $selectedTask->assigned_to === (int) auth()->id()) || $isAdmin;
+            @endphp
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <h4 class="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">{{ __('tasks.subtasks') }}</h4>
@@ -718,7 +721,7 @@
                 <div class="space-y-1 mb-1.5">
                     @forelse($subtasks as $sub)
                     <div class="flex items-center gap-1.5 py-1 px-1.5 rounded-lg hover:bg-gray-50 group transition">
-                        @if((int) $selectedTask->assigned_to === (int) auth()->id())
+                        @if($canManageSubtasks)
                         <button wire:click="toggleSubtask({{ $sub['id'] }})" class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all duration-200 {{ $sub['is_completed'] ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300 hover:border-[#00838f]' }}">
                             @if($sub['is_completed'])<i class="fa-solid fa-check text-[8px]"></i>@endif
                         </button>
@@ -727,16 +730,28 @@
                             @if($sub['is_completed'])<i class="fa-solid fa-check text-[8px]"></i>@endif
                         </span>
                         @endif
-                        <span class="text-xs {{ $sub['is_completed'] ? 'line-through text-gray-400' : 'text-gray-700' }}">{{ $sub['title'] }}</span>
-                        @if((int) $selectedTask->assigned_to === (int) auth()->id())
-                        <button wire:click="deleteSubtask({{ $sub['id'] }})" class="{{ app()->getLocale() === 'ar' ? 'mr-auto' : 'ml-auto' }} text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition text-[10px]"><i class="fa-solid fa-trash-can"></i></button>
+                        
+                        @if($editingSubtaskId === $sub['id'])
+                        <div class="flex-1 flex gap-1 items-center">
+                            <input type="text" wire:model="editingSubtaskTitle" wire:keydown.enter="saveSubtask" class="flex-1 px-2 py-0.5 border border-blue-300 rounded text-xs focus:ring focus:ring-blue-100">
+                            <button wire:click="saveSubtask" class="text-emerald-500 hover:text-emerald-600"><i class="fa-solid fa-check text-[11px]"></i></button>
+                            <button wire:click="cancelEditSubtask" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-times text-[11px]"></i></button>
+                        </div>
+                        @else
+                        <span class="text-xs {{ $sub['is_completed'] ? 'line-through text-gray-400' : 'text-gray-700' }} flex-1">{{ $sub['title'] }}</span>
+                        @if($canManageSubtasks)
+                        <div class="{{ app()->getLocale() === 'ar' ? 'mr-auto' : 'ml-auto' }} flex gap-2">
+                            <button wire:click="editSubtask({{ $sub['id'] }})" class="text-gray-400 hover:text-blue-500 text-[10px] transition"><i class="fa-solid fa-pen"></i></button>
+                            <button wire:click="deleteSubtask({{ $sub['id'] }})" class="text-gray-400 hover:text-red-500 text-[10px] transition"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                        @endif
                         @endif
                     </div>
                     @empty
                     <p class="text-xs text-gray-400 text-center py-2">{{ __('tasks.no_subtasks') }}</p>
                     @endforelse
                 </div>
-                @if((int) $selectedTask->assigned_to === (int) auth()->id())
+                @if($canManageSubtasks)
                 <div class="flex gap-1">
                     <input type="text" wire:model="newSubtaskTitle" wire:keydown.enter="addSubtask" placeholder="{{ __('tasks.add') }}..." class="flex-1 px-2 py-1.5 border border-gray-200 rounded-lg text-xs focus:border-[#00838f] focus:ring-1 focus:ring-[#00838f]/20">
                     <button wire:click="addSubtask" class="px-2 py-1.5 bg-[#00838f] hover:bg-[#006064] text-white text-xs rounded-lg transition"><i class="fa-solid fa-plus"></i></button>
@@ -955,9 +970,9 @@
                     <div class="space-y-2 mb-3">
                         @foreach($createSubtasks as $i => $sub)
                         <div class="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2 group">
-                            <span class="w-5 h-5 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[10px] text-gray-500 font-bold shrink-0">{{ $i + 1 }}</span>
+                            <span class="w-4 h-4 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white"></span>
                             <span class="flex-1 text-sm text-gray-700">{{ $sub['title'] }}</span>
-                            <button wire:click="removeCreateSubtask({{ $i }})" class="w-7 h-7 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"><i class="fa-solid fa-trash-can text-sm"></i></button>
+                            <button wire:click="removeCreateSubtask({{ $i }})" class="w-7 h-7 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors"><i class="fa-solid fa-trash-can text-sm"></i></button>
                         </div>
                         @endforeach
                     </div>
@@ -972,7 +987,7 @@
             {{-- Footer --}}
             <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-3 rounded-b-2xl">
                 <button wire:click="closeCreateModal" class="px-5 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 text-gray-700 text-sm font-semibold rounded-xl transition-all shadow-sm">{{ __('tasks.cancel') }}</button>
-                <button wire:click="createTask" class="px-5 py-2.5 bg-[#0A6270] hover:bg-[#08515c] text-[#0A6270] text-sm font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2"><i class="fa-solid fa-plus"></i> {{ __('tasks.create') }}</button>
+                <button wire:click="createTask" class="px-5 py-2.5 bg-[#0A6270] hover:bg-[#08515c] text-white text-sm font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2"><i class="fa-solid fa-plus"></i> {{ __('tasks.create') }}</button>
             </div>
         </div>
     </div>
@@ -1038,9 +1053,9 @@
                     <div class="space-y-2 mb-3">
                         @foreach($editSubtasks as $i => $sub)
                         <div class="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2 group {{ $sub['is_new'] ?? false ? 'border-l-2 border-l-green-400' : '' }}">
-                            <span class="w-5 h-5 rounded-full bg-white border border-gray-200 flex items-center justify-center text-[10px] text-gray-500 font-bold shrink-0">{{ $i + 1 }}</span>
+                            <span class="w-4 h-4 rounded border-2 border-gray-300 flex items-center justify-center shrink-0 bg-white"></span>
                             <span class="flex-1 text-sm text-gray-700 {{ !($sub['is_new'] ?? false) ? 'line-through opacity-70' : '' }}">{{ $sub['title'] }}</span>
-                            <button wire:click="removeEditSubtask({{ $i }})" class="w-7 h-7 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100"><i class="fa-solid fa-trash-can text-sm"></i></button>
+                            <button wire:click="removeEditSubtask({{ $i }})" class="w-7 h-7 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors"><i class="fa-solid fa-trash-can text-sm"></i></button>
                         </div>
                         @endforeach
                     </div>

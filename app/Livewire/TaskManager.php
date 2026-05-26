@@ -84,6 +84,8 @@ class TaskManager extends Component
     public $newSubtaskTitle = '';
 
     public $subtasks = [];
+    public $editingSubtaskId = null;
+    public $editingSubtaskTitle = '';
 
     // Create modal subtasks
     public $createSubtasks = [];
@@ -621,9 +623,9 @@ class TaskManager extends Component
             return;
         }
 
-        // Only the assigned user can add subtasks
+        // Only the assigned user or admin can add subtasks
         $user = Auth::user();
-        if ((int) $this->selectedTask->assigned_to !== (int) $user->id) {
+        if ((int) $this->selectedTask->assigned_to !== (int) $user->id && ! $this->isAdminUser($user)) {
             session()->flash('error', 'غير مصرح لك بإضافة مهام فرعية');
 
             return;
@@ -656,6 +658,7 @@ class TaskManager extends Component
 
         $this->createSubtasks[] = [
             'title' => trim($this->newCreateSubtaskTitle),
+            'is_completed' => false,
         ];
 
         $this->newCreateSubtaskTitle = '';
@@ -671,9 +674,9 @@ class TaskManager extends Component
     {
         $subtask = Subtask::find($subtaskId);
         if ($subtask && $subtask->task_id === $this->selectedTask->id) {
-            // Only the assigned user can toggle subtasks
+            // Only the assigned user or admin can toggle subtasks
             $user = Auth::user();
-            if ((int) $this->selectedTask->assigned_to !== (int) $user->id) {
+            if ((int) $this->selectedTask->assigned_to !== (int) $user->id && ! $this->isAdminUser($user)) {
                 return;
             }
             $subtask->update(['is_completed' => ! $subtask->is_completed]);
@@ -686,15 +689,49 @@ class TaskManager extends Component
     {
         $subtask = Subtask::find($subtaskId);
         if ($subtask && $subtask->task_id === $this->selectedTask->id) {
-            // Only the assigned user can delete subtasks
+            // Only the assigned user or admin can delete subtasks
             $user = Auth::user();
-            if ((int) $this->selectedTask->assigned_to !== (int) $user->id) {
+            if ((int) $this->selectedTask->assigned_to !== (int) $user->id && ! $this->isAdminUser($user)) {
                 return;
             }
             $subtask->delete();
             $this->refreshSubtasks();
             $this->updateProgressFromSubtasks();
         }
+    }
+
+    public function editSubtask($subtaskId)
+    {
+        $subtask = Subtask::find($subtaskId);
+        if ($subtask && $subtask->task_id === $this->selectedTask->id) {
+            $user = Auth::user();
+            if ((int) $this->selectedTask->assigned_to !== (int) $user->id && ! $this->isAdminUser($user)) {
+                return;
+            }
+            $this->editingSubtaskId = $subtask->id;
+            $this->editingSubtaskTitle = $subtask->title;
+        }
+    }
+
+    public function saveSubtask()
+    {
+        if (! $this->editingSubtaskId || ! trim($this->editingSubtaskTitle)) {
+            return;
+        }
+
+        $subtask = Subtask::find($this->editingSubtaskId);
+        if ($subtask && $subtask->task_id === $this->selectedTask->id) {
+            $subtask->update(['title' => trim($this->editingSubtaskTitle)]);
+            $this->editingSubtaskId = null;
+            $this->editingSubtaskTitle = '';
+            $this->refreshSubtasks();
+        }
+    }
+
+    public function cancelEditSubtask()
+    {
+        $this->editingSubtaskId = null;
+        $this->editingSubtaskTitle = '';
     }
 
     private function refreshSubtasks()
