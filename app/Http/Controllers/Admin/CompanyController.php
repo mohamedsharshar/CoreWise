@@ -10,65 +10,31 @@ use Illuminate\Support\Facades\Auth;
 class CompanyController extends Controller
 {
     /**
-     * Display a listing of companies.
+     * Display company settings for the admin's company.
      */
-    public function index(Request $request)
+    public function index()
     {
-        $query = Company::withCount(['users as active_users_count' => function ($query) {
+        $user = Auth::user();
+
+        if (!$user->company_id) {
+            return redirect()->route('dashboard.admin')->with('error', 'حسابك غير مرتبط بأي شركة.');
+        }
+
+        $company = Company::withCount(['users as active_users_count' => function ($query) {
             $query->where('employment_status', 'active');
-        }]);
+        }])->findOrFail($user->company_id);
 
-        if ($request->has('search') && $request->search != '') {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('name_en', 'like', "%{$search}%")
-                  ->orWhere('join_code', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
-            });
-        }
-
-        if ($request->has('status') && $request->status != '') {
-            $status = $request->status === 'active' ? 1 : 0;
-            $query->where('is_active', $status);
-        }
-
-        $companies = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
-
-        return view('admin.companies.index', compact('companies'));
+        return view('admin.companies.index', compact('company'));
     }
 
     /**
-     * Store a newly created company.
+     * Update the admin's company.
      */
-    public function store(Request $request)
+    public function update(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'name_en' => 'nullable|string|max:255',
-            'email' => 'nullable|email|max:255',
-            'phone' => 'nullable|string|max:20',
-            'industry' => 'nullable|string|max:100',
-        ]);
+        $user = Auth::user();
+        $company = Company::findOrFail($user->company_id);
 
-        $company = Company::create([
-            'name' => $request->name,
-            'name_en' => $request->name_en,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'industry' => $request->industry,
-            'join_code' => Company::generateJoinCode(),
-            'is_active' => true,
-        ]);
-
-        return back()->with('success', 'تم إضافة الشركة بنجاح. كود الانضمام: ' . $company->join_code);
-    }
-
-    /**
-     * Update the specified company.
-     */
-    public function update(Request $request, Company $company)
-    {
         $request->validate([
             'name' => 'required|string|max:255',
             'name_en' => 'nullable|string|max:255',
@@ -89,40 +55,16 @@ class CompanyController extends Controller
     }
 
     /**
-     * Regenerate join code.
+     * Regenerate join code for the admin's company.
      */
-    public function regenerateCode(Company $company)
+    public function regenerateCode()
     {
+        $user = Auth::user();
+        $company = Company::findOrFail($user->company_id);
+        
         $newCode = Company::generateJoinCode();
         $company->update(['join_code' => $newCode]);
 
         return back()->with('success', 'تم تجديد كود الانضمام للشركة بنجاح. الكود الجديد: ' . $newCode);
-    }
-
-    /**
-     * Toggle company active status.
-     */
-    public function toggleStatus(Company $company)
-    {
-        $company->update(['is_active' => !$company->is_active]);
-        
-        $statusStr = $company->is_active ? 'تفعيل' : 'تعطيل';
-        return back()->with('success', "تم $statusStr الشركة بنجاح.");
-    }
-
-    /**
-     * Remove the specified company.
-     */
-    public function destroy(Company $company)
-    {
-        // For safety, let's just make sure we don't accidentally delete the admin's own company
-        if (Auth::user()->company_id === $company->id) {
-            return back()->with('error', 'لا يمكنك حذف الشركة التي تنتمي إليها حالياً.');
-        }
-
-        $companyName = $company->name;
-        $company->delete();
-
-        return back()->with('success', "تم حذف الشركة ($companyName) وجميع بياناتها بنجاح.");
     }
 }

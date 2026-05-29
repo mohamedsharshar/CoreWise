@@ -342,10 +342,6 @@
                     <i class="fa-solid fa-shield-halved text-lg"></i>
                     <span>{{ __('dashboard.admin_dashboard') }}</span>
                 </a>
-                <a href="{{ route('admin.companies.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.companies.*') ? 'active' : '' }}" title="إدارة الشركات">
-                    <i class="fa-solid fa-building text-lg"></i>
-                    <span>إدارة الشركات</span>
-                </a>
             @elseif($isHr)
                 <a href="{{ route('dashboard.hr') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.hr') ? 'active' : '' }}" title="{{ __('dashboard.hr_dashboard') }}">
                     <i class="fa-solid fa-briefcase text-lg"></i>
@@ -358,7 +354,15 @@
                 </a>
             @endif
 
-            @if(!$isAdmin)
+            {{-- Attendance --}}
+            @if($isAdmin)
+            <a href="{{ route('admin.attendance.management') }}"
+               class="sidebar-item-text {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}"
+               title="{{ __('dashboard.nav.attendance_management') }}">
+                <i class="fa-solid fa-clipboard-user text-lg"></i>
+                <span>{{ __('dashboard.nav.attendance_management') }}</span>
+            </a>
+            @else
             <a href="{{ route('dashboard.attendance') }}"
                class="sidebar-item-text {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}"
                title="{{ __('dashboard.attendance') }}">
@@ -367,26 +371,32 @@
             </a>
             @endif
 
+            {{-- Payroll --}}
             @if($isAdmin)
-            <a href="{{ route('admin.attendance.management') }}"
-               class="sidebar-item-text {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}"
-               title="{{ __('dashboard.nav.attendance_management') }}">
-                <i class="fa-solid fa-clipboard-user text-lg"></i>
-                <span>{{ __('dashboard.nav.attendance_management') }}</span>
+            <a href="{{ route('admin.payroll.salaries') }}" class="sidebar-item-text {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.payroll_management') }}">
+                <i class="fa-solid fa-money-check-dollar text-lg"></i>
+                <span>{{ __('payroll.payroll_management') }}</span>
+            </a>
+            @elseif($isEmployee)
+            <a href="{{ route('payroll.index') }}" class="sidebar-item-text {{ request()->routeIs('payroll.*') && !request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.my_salary') }}">
+                <i class="fa-solid fa-money-bill-wave text-lg"></i>
+                <span>{{ __('payroll.my_salary') }}</span>
             </a>
             @endif
 
-            <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
-                <i class="fa-solid fa-list-check text-lg"></i>
-                <span>{{ __('dashboard.nav.jobs') }}</span>
-            </a>
-
-            {{-- Candidates - HR / Admin --}}
-            @if($isHr || $isAdmin)
-            <a href="{{ route($candidatesRoute) }}" class="sidebar-item-text {{ request()->routeIs('hr.candidates*') || request()->routeIs('admin.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
-                <i class="fa-regular fa-user text-lg"></i>
-                <span>{{ __('dashboard.nav.candidates') }}</span>
-            </a>
+            @if($isAdmin)
+                <a href="{{ route('admin.onboarding.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.onboarding.*') ? 'active' : '' }}" title="{{ __('onboarding.sidebar_label') }}">
+                    <i class="fa-solid fa-user-plus text-lg"></i>
+                    <span>{{ __('onboarding.sidebar_label') }}</span>
+                </a>
+                <a href="{{ route('admin.disciplinary.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.disciplinary.*') ? 'active' : '' }}" title="{{ __('disciplinary.sidebar_label') }}">
+                    <i class="fa-solid fa-gavel text-lg"></i>
+                    <span>{{ __('disciplinary.sidebar_label') }}</span>
+                </a>
+                <a href="{{ route('admin.hr-letters.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.hr-letters.*') ? 'active' : '' }}" title="{{ __('hr_letters.sidebar_label') }}">
+                    <i class="fa-solid fa-envelope-open-text text-lg"></i>
+                    <span>{{ __('hr_letters.sidebar_label') }}</span>
+                </a>
             @endif
 
             {{-- ATS - HR / Admin --}}
@@ -395,12 +405,15 @@
                 <i class="fa-solid fa-user-check text-lg"></i>
                 <span>{{ __('ats.sidebar_label') }}</span>
             </a>
+            <a href="{{ route($candidatesRoute) }}" class="sidebar-item-text {{ request()->routeIs('hr.candidates*') || request()->routeIs('admin.candidates*') ? 'active' : '' }}" title="{{ __('dashboard.nav.candidates') }}">
+                <i class="fa-regular fa-user text-lg"></i>
+                <span>{{ __('dashboard.nav.candidates') }}</span>
+            </a>
             @endif
 
-            <a href="{{ route('dashboard.chat') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }} relative" title="{{ __('navbar.chat') }}">
-                <i class="fa-solid fa-comments text-lg"></i>
-                <span>{{ __('navbar.chat') }}</span>
-                <span id="sidebar-chat-badge" class="hidden absolute top-1 {{ app()->getLocale() == 'ar' ? 'left-1' : 'right-1' }} bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold"></span>
+            <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
+                <i class="fa-solid fa-list-check text-lg"></i>
+                <span>{{ __('dashboard.nav.jobs') }}</span>
             </a>
 
             <a href="{{ route('dashboard.calendar') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.calendar*') ? 'active' : '' }}" title="{{ __('calendar.title') }}">
@@ -408,72 +421,34 @@
                 <span>{{ __('calendar.title') }}</span>
             </a>
 
-            @if(!$isAdmin)
-                <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
-                    <i class="fa-regular fa-folder text-lg"></i>
-                    <span>{{ __('dashboard.file_manager') }}</span>
-                </a>
-            @endif
+            <a href="{{ route('dashboard.chat') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.chat*') ? 'active' : '' }} relative" title="{{ __('navbar.chat') }}">
+                <i class="fa-solid fa-comments text-lg"></i>
+                <span>{{ __('navbar.chat') }}</span>
+                <span id="sidebar-chat-badge" class="hidden absolute top-1 {{ app()->getLocale() == 'ar' ? 'left-1' : 'right-1' }} bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold"></span>
+            </a>
 
             {{-- Documents --}}
-            @if($isAdmin)
-                <a href="{{ route('dashboard.employee-documents.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.employee-documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
-                    <i class="fa-solid fa-file-contract text-lg"></i>
-                    <span>{{ __('dashboard.employee_documents') }}</span>
-                </a>
-            @else
-                <a href="{{ route('documents.index') }}" class="sidebar-item-text {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
-                    <i class="fa-solid fa-file-lines text-lg"></i>
-                    <span>{{ __('dashboard.my_documents') }}</span>
-                </a>
-            @endif
-
-            {{-- Assets - Admin only --}}
-            @if($isAdmin)
-            <a href="{{ route('admin.assets.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.assets.*') ? 'active' : '' }}" title="{{ __('hr_assets.sidebar_label') }}">
-                <i class="fa-solid fa-boxes-stacked text-lg"></i>
-                <span>{{ __('hr_assets.sidebar_label') }}</span>
-            </a>
-            @endif
-
-            {{-- Onboarding & Disciplinary & HR Letters - Admin only --}}
-            @if($isAdmin)
-            <a href="{{ route('admin.onboarding.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.onboarding.*') ? 'active' : '' }}" title="{{ __('onboarding.sidebar_label') }}">
-                <i class="fa-solid fa-user-plus text-lg"></i>
-                <span>{{ __('onboarding.sidebar_label') }}</span>
-            </a>
-            <a href="{{ route('admin.disciplinary.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.disciplinary.*') ? 'active' : '' }}" title="{{ __('disciplinary.sidebar_label') }}">
-                <i class="fa-solid fa-gavel text-lg"></i>
-                <span>{{ __('disciplinary.sidebar_label') }}</span>
-            </a>
-            <a href="{{ route('admin.hr-letters.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.hr-letters.*') ? 'active' : '' }}" title="{{ __('hr_letters.sidebar_label') }}">
-                <i class="fa-solid fa-envelope-open-text text-lg"></i>
-                <span>{{ __('hr_letters.sidebar_label') }}</span>
-            </a>
-            @endif
-
-            {{-- Employee Documents Management - HR / File Manager --}}
-            @if($isHr || $isFileManager)
+            @if($isAdmin || $isHr || $isFileManager)
                 <a href="{{ route('dashboard.employee-documents.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.employee-documents*') || request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
                     <i class="fa-solid fa-file-contract text-lg"></i>
                     <span>{{ __('dashboard.employee_documents') }}</span>
                 </a>
             @endif
-
-            {{-- Payroll - Employee Only --}}
-            @if($isEmployee)
-            <a href="{{ route('payroll.index') }}" class="sidebar-item-text {{ request()->routeIs('payroll.*') && !request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.my_salary') }}">
-                <i class="fa-solid fa-money-bill-wave text-lg"></i>
-                <span>{{ __('payroll.my_salary') }}</span>
-            </a>
-            @endif
-
-            {{-- Payroll Management - Only for Admin --}}
             @if($isAdmin)
-            <a href="{{ route('admin.payroll.salaries') }}" class="sidebar-item-text {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.payroll_management') }}">
-                <i class="fa-solid fa-money-check-dollar text-lg"></i>
-                <span>{{ __('payroll.payroll_management') }}</span>
-            </a>
+                <a href="{{ route('admin.assets.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.assets.*') ? 'active' : '' }}" title="{{ __('hr_assets.sidebar_label') }}">
+                    <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                    <span>{{ __('hr_assets.sidebar_label') }}</span>
+                </a>
+            @endif
+            @if(!$isAdmin)
+                <a href="{{ route('documents.index') }}" class="sidebar-item-text {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
+                    <i class="fa-solid fa-file-lines text-lg"></i>
+                    <span>{{ __('dashboard.my_documents') }}</span>
+                </a>
+                <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
+                    <i class="fa-regular fa-folder text-lg"></i>
+                    <span>{{ __('dashboard.file_manager') }}</span>
+                </a>
             @endif
 
             <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}" title="OCR">
@@ -492,6 +467,17 @@
                 <i class="fa-solid fa-chart-pie text-lg"></i>
                 <span>{{ __('dashboard.reports') }}</span>
             </a>
+            @endif
+
+            @if($isAdmin)
+                <a href="{{ route('admin.company.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.company.*') ? 'active' : '' }}" title="إعدادات الشركة">
+                    <i class="fa-solid fa-building text-lg"></i>
+                    <span>إعدادات الشركة</span>
+                </a>
+                <a href="{{ route('admin.users.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" title="إدارة المستخدمين">
+                    <i class="fa-solid fa-users text-lg"></i>
+                    <span>إدارة المستخدمين</span>
+                </a>
             @endif
         </nav>
 

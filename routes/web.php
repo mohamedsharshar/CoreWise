@@ -161,14 +161,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::middleware(['admin.session'])->group(function () {
             Route::get('/admin', [\App\Http\Controllers\AdminDashboardController::class, 'index'])->name('dashboard.admin');
 
-            // Admin Company Management
-            Route::prefix('admin/companies')->name('admin.companies.')->group(function () {
+            // Admin Company Management (Tenant Scoped)
+            Route::prefix('admin/company')->name('admin.company.')->group(function () {
                 Route::get('/', [\App\Http\Controllers\Admin\CompanyController::class, 'index'])->name('index');
-                Route::post('/', [\App\Http\Controllers\Admin\CompanyController::class, 'store'])->name('store');
-                Route::put('/{company}', [\App\Http\Controllers\Admin\CompanyController::class, 'update'])->name('update');
-                Route::delete('/{company}', [\App\Http\Controllers\Admin\CompanyController::class, 'destroy'])->name('destroy');
-                Route::post('/{company}/regenerate-code', [\App\Http\Controllers\Admin\CompanyController::class, 'regenerateCode'])->name('regenerate-code');
-                Route::post('/{company}/toggle-status', [\App\Http\Controllers\Admin\CompanyController::class, 'toggleStatus'])->name('toggle-status');
+                Route::put('/update', [\App\Http\Controllers\Admin\CompanyController::class, 'update'])->name('update');
+                Route::post('/regenerate-code', [\App\Http\Controllers\Admin\CompanyController::class, 'regenerateCode'])->name('regenerate-code');
+            });
+
+            // Admin User Management (Tenant Scoped)
+            Route::prefix('admin/users')->name('admin.users.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('index');
+                Route::post('/', [\App\Http\Controllers\Admin\UserController::class, 'store'])->name('store');
+                Route::put('/{user}', [\App\Http\Controllers\Admin\UserController::class, 'update'])->name('update');
+                Route::delete('/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('destroy');
             });
 
             // ATS - Admin Only
