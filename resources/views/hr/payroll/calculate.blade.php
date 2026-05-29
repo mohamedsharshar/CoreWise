@@ -73,21 +73,42 @@
 
             {{-- Employees Selection --}}
             <div class="payroll-form-group">
-                <label class="payroll-form-label">
-                    <i class="fa-solid fa-users"></i>
-                    {{ __('payroll.select_employees_optional') }}
-                </label>
-                <select name="user_ids[]" class="payroll-form-input" multiple id="employeeSelect">
+                <div class="payroll-section-header">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <label class="payroll-form-label">
+                            <i class="fa-solid fa-users"></i>
+                            {{ __('payroll.select_employees_optional') }}
+                        </label>
+                        <small class="payroll-form-hint">{{ __('payroll.all_employees') }}</small>
+                    </div>
+                    <div class="payroll-employee-search">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="employeeSearchInput" placeholder="بحث عن موظف..." class="payroll-search-input">
+                    </div>
+                </div>
+                <div class="employees-grid-selection">
                     @foreach($employees as $employee)
-                        <option value="{{ $employee->id }}">
-                            {{ $employee->name }}
-                            @if($employee->employeeSalary)
-                                ({{ number_format($employee->employeeSalary->basic_salary, 0) }})
-                            @endif
-                        </option>
+                        <label class="employee-checkbox-card">
+                            <input type="checkbox" name="user_ids[]" value="{{ $employee->id }}" class="hidden-checkbox">
+                            <div class="employee-card-content">
+                                <div class="employee-avatar">
+                                    {{ mb_substr($employee->name, 0, 1) }}
+                                </div>
+                                <div class="employee-details">
+                                    <span class="emp-name">{{ $employee->name }}</span>
+                                    @if($employee->employeeSalary)
+                                        <span class="emp-salary">{{ number_format($employee->employeeSalary->basic_salary, 0) }}</span>
+                                    @else
+                                        <span class="emp-salary no-salary">لا يوجد راتب مسجل</span>
+                                    @endif
+                                </div>
+                                <div class="check-icon">
+                                    <i class="fa-solid fa-check-circle"></i>
+                                </div>
+                            </div>
+                        </label>
                     @endforeach
-                </select>
-                <small class="payroll-form-hint">{{ __('payroll.all_employees') }}</small>
+                </div>
             </div>
 
             {{-- Pending Transactions Warning --}}
@@ -131,38 +152,7 @@
         </form>
     </div>
 
-    {{-- Summary Statistics --}}
-    <div class="payroll-stats-grid">
-        <div class="payroll-stat-card">
-            <div class="payroll-stat-icon payroll-stat-icon-blue">
-                <i class="fa-solid fa-users"></i>
-            </div>
-            <div class="payroll-stat-content">
-                <div class="payroll-stat-value">{{ $employees->count() }}</div>
-                <div class="payroll-stat-label">{{ __('payroll.employee_count') }}</div>
-            </div>
-        </div>
 
-        <div class="payroll-stat-card">
-            <div class="payroll-stat-icon payroll-stat-icon-green">
-                <i class="fa-solid fa-check-circle"></i>
-            </div>
-            <div class="payroll-stat-content">
-                <div class="payroll-stat-value">{{ $employees->whereNotNull('employeeSalary')->count() }}</div>
-                <div class="payroll-stat-label">{{ __('payroll.employee_salaries') }}</div>
-            </div>
-        </div>
-
-        <div class="payroll-stat-card">
-            <div class="payroll-stat-icon payroll-stat-icon-orange">
-                <i class="fa-solid fa-clock"></i>
-            </div>
-            <div class="payroll-stat-content">
-                <div class="payroll-stat-value">{{ $pendingTransactions->count() }}</div>
-                <div class="payroll-stat-label">{{ __('payroll.pending') }}</div>
-            </div>
-        </div>
-    </div>
 
 </div>
 @endsection
@@ -306,8 +296,10 @@
 
     .payroll-form-actions {
         display: flex;
-        justify-content: center;
-        margin-top: 1.5rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e8ecef;
     }
 
     .payroll-submit-btn {
@@ -331,66 +323,154 @@
         box-shadow: 0 6px 16px rgba(0, 131, 143, 0.4);
     }
 
-    .payroll-stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 1.25rem;
+    .payroll-employee-search {
+        position: relative;
     }
 
-    .payroll-stat-card {
+    .payroll-employee-search i {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 0.85rem;
+    }
+
+    .payroll-search-input {
+        padding: 0.5rem 2rem 0.5rem 0.75rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        width: 220px;
+        transition: all 0.2s;
         background: #ffffff;
-        border-radius: 18px;
-        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.05);
-        border: 1px solid #e8ecef;
-        padding: 1.5rem;
+    }
+
+    .payroll-search-input:focus {
+        outline: none;
+        border-color: #00838f;
+        box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
+    }
+
+    /* Employee Selection Grid CSS */
+    .payroll-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .employees-grid-selection {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1rem;
+        max-height: 320px;
+        overflow-y: auto;
+        padding: 0.75rem;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .employees-grid-selection::-webkit-scrollbar {
+        width: 6px;
+    }
+    .employees-grid-selection::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 8px;
+    }
+    .employees-grid-selection::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 8px;
+    }
+
+    .hidden-checkbox {
+        display: none;
+    }
+
+    .employee-checkbox-card {
+        cursor: pointer;
+        display: block;
+        margin: 0;
+    }
+
+    .employee-card-content {
         display: flex;
         align-items: center;
-        gap: 1.25rem;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        transition: all 0.2s ease;
     }
 
-    .payroll-stat-icon {
-        width: 60px;
-        height: 60px;
-        border-radius: 14px;
+    .employee-checkbox-card:hover .employee-card-content {
+        border-color: #94a3b8;
+    }
+
+    .hidden-checkbox:checked + .employee-card-content {
+        border-color: #00838f;
+        background: #f0fdfa;
+    }
+
+    .employee-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #e2e8f0;
+        color: #475569;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.5rem;
+        font-weight: 700;
+        font-size: 1.1rem;
         flex-shrink: 0;
+        transition: all 0.2s ease;
     }
 
-    .payroll-stat-icon-blue {
-        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-        color: #1e40af;
+    .hidden-checkbox:checked + .employee-card-content .employee-avatar {
+        background: #00838f;
+        color: #ffffff;
     }
 
-    .payroll-stat-icon-green {
-        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-        color: #047857;
-    }
-
-    .payroll-stat-icon-orange {
-        background: linear-gradient(135deg, #fed7aa, #fdba74);
-        color: #c2410c;
-    }
-
-    .payroll-stat-content {
+    .employee-details {
+        display: flex;
+        flex-direction: column;
         flex: 1;
-        text-align: right;
+        overflow: hidden;
     }
 
-    .payroll-stat-value {
-        font-size: 1.75rem;
-        font-weight: 800;
-        color: #1a202c;
-        line-height: 1;
+    .emp-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1e293b;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    .payroll-stat-label {
-        font-size: 0.85rem;
-        color: #6b7280;
-        margin-top: 0.4rem;
-        font-weight: 500;
+    .emp-salary {
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-top: 2px;
+    }
+
+    .emp-salary.no-salary {
+        color: #ef4444;
+    }
+
+    .check-icon {
+        color: #00838f;
+        opacity: 0;
+        transform: scale(0.5);
+        transition: all 0.2s ease;
+        font-size: 1.2rem;
+    }
+
+    .hidden-checkbox:checked + .employee-card-content .check-icon {
+        opacity: 1;
+        transform: scale(1);
     }
 
     .toast-notification {
@@ -449,7 +529,7 @@
             grid-template-columns: 1fr;
         }
 
-        .payroll-stats-grid {
+        .employees-grid-selection {
             grid-template-columns: 1fr;
         }
     }
@@ -480,5 +560,25 @@
     @if(session('error'))
         showToast('{{ session('error') }}', 'error');
     @endif
+
+    // Employee Search Filter
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('employeeSearchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const employeeCards = document.querySelectorAll('.employee-checkbox-card');
+                
+                employeeCards.forEach(card => {
+                    const empName = card.querySelector('.emp-name').textContent.toLowerCase();
+                    if (empName.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
 </script>
 @endpush

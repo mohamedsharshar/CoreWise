@@ -2,37 +2,32 @@
   "name": "HR Salary Calculator",
   "nodes": [
     {
-      "parameters": {},
-      "id": "1c51d47b-50ce-43cf-99b1-1863482c6668",
-      "name": "Start",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        240,
-        304
-      ]
-    },
-    {
       "parameters": {
         "assignments": {
           "assignments": [
             {
               "id": "employee_name",
-              "name": "employee_name",
-              "value": "Ahmed",
+              "name": "employee_id",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "0f2a0280-1d4e-4a51-ad1a-cbd710c1b170",
+              "name": "action",
+              "value": "={{ $json.action }}",
               "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "60227f73-7d5a-41dc-af5c-3c8c42ca0e27",
+      "id": "8cb3772c-8214-49dc-b3b3-f12fbf3e7497",
       "name": "Set Employee Name",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        464,
-        304
+        224,
+        0
       ]
     },
     {
@@ -41,7 +36,7 @@
           "__rl": true,
           "value": "1mnZ3_wgU2yEZRnkXtNTj8-HAsCgdY9TLSHFg1C-xNkE",
           "mode": "list",
-          "cachedResultName": "Employees_tasks_Sheet",
+          "cachedResultName": "Employees",
           "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mnZ3_wgU2yEZRnkXtNTj8-HAsCgdY9TLSHFg1C-xNkE/edit?usp=drivesdk"
         },
         "sheetName": {
@@ -51,19 +46,27 @@
           "cachedResultName": "Payroll",
           "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mnZ3_wgU2yEZRnkXtNTj8-HAsCgdY9TLSHFg1C-xNkE/edit#gid=388029651"
         },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=id",
+              "lookupValue": "={{ $('When chat message received').item.json.chatInput }}"
+            }
+          ]
+        },
         "options": {}
       },
-      "id": "b38f8bcd-8f51-455b-9c36-20071a010cf7",
+      "id": "9d7e6963-0999-44f3-a1bd-557c3b278b0e",
       "name": "Read Employee Data",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        688,
-        304
+        448,
+        0
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "fVrlcSsIec5jzirS",
+          "id": "GIhYbpiX4ITu1K8j",
           "name": "Google Sheets account"
         }
       }
@@ -71,15 +74,15 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Salary rates by role\nconst rates = {\n  'Developer': { hourly: 45, task: 20 },\n  'HR': { hourly: 60, task: 30 },\n  'Designer': { hourly: 40, task: 15 },\n  'Sales': { hourly: 25, task: 5 },\n  'Content Creator': { hourly: 30, task: 10 }\n};\n\n// Get employee data\nconst name = $input.item.json.Name;\nconst role = $input.item.json.Role;\nconst hoursAttended = $input.item.json.Hours_Attended;\nconst hoursDeducted = $input.item.json.Hours_Deducted;\nconst tasksCompleted = $input.item.json.Tasks_Completed;\n\n// Calculate net hours\nconst netHours = hoursAttended - hoursDeducted;\n\n// Get role rates\nconst roleRate = rates[role] || { hourly: 0, task: 0 };\n\n// Calculate payments\nconst hourlyPay = netHours * roleRate.hourly;\nconst taskPay = tasksCompleted * roleRate.task;\nconst totalSalary = hourlyPay + taskPay;\n\n// Return result\nreturn {\n  name: name,\n  role: role,\n  net_hours: netHours,\n  hourly_pay: hourlyPay,\n  task_pay: taskPay,\n  total_salary: totalSalary\n};"
+        "jsCode": "// Salary rates by role\nconst rates = {\n  'Developer': { hourly: 45, task: 20 },\n  'HR': { hourly: 60, task: 30 },\n  'Designer': { hourly: 40, task: 15 },\n  'Sales': { hourly: 25, task: 5 },\n  'Content Creator': { hourly: 30, task: 10 }\n};\n\n// Get employee data using Bracket Notation for Google Sheets compatibility\nconst item = $input.item.json;\n\nconst id = item[\"id\"];\nconst name = item[\"Name\"];\nconst role = item[\"Role\"];\n\nconst hoursAttended = Number(item[\"Hours_Attended\"]) || 0;\nconst hoursDeducted = Number(item[\"Hours_Deducted\"]) || 0;\nconst tasksCompleted = Number(item[\"Tasks_Completed\"]) || 0;\nconst totalTasks = Number(item[\"Total_Tasks\"]) || 0;\nconst totalAttendance = Number(item[\"Total_attendances\"]) || 0;\n\n// Calculate net hours\nconst netHours = hoursAttended - hoursDeducted;\n\n// Get role rates\nconst roleRate = rates[role] || { hourly: 0, task: 0 };\n\n// Payments\nconst hourlyPay = netHours * roleRate.hourly;\nconst taskPay = tasksCompleted * roleRate.task;\n\n// Bonuses\nconst attendanceBonus = totalAttendance >= 25 ? 200 : 0;\nconst taskBonus = tasksCompleted >= totalTasks && totalTasks > 0 ? 150 : 0;\n\n// ❌ Removed absence penalty completely\n\n// Incomplete tasks penalty (Current penalty is fixed at 25 per missing task)\nconst incompleteTasksPenalty = tasksCompleted < totalTasks\n    ? (totalTasks - tasksCompleted) * 25\n    : 0;\n\n// Final salary\nconst totalSalary =\n  hourlyPay +\n  taskPay +\n  attendanceBonus +\n  taskBonus -\n  incompleteTasksPenalty;\n\n// Return result\nreturn {\n  id,\n  name,\n  role,\n\n  hours_attended: hoursAttended,\n  hours_deducted: hoursDeducted,\n  net_hours: netHours,\n\n  tasks_completed: tasksCompleted,\n  total_tasks: totalTasks,\n\n  total_attendances: totalAttendance, // ✅ تم تصحيح حرف الـ t الزائد\n\n  hourly_pay: hourlyPay,\n  task_pay: taskPay,\n\n  attendance_bonus: attendanceBonus,\n  task_bonus: taskBonus,\n\n  incomplete_tasks_penalty: incompleteTasksPenalty,\n\n  total_salary: totalSalary\n};"
       },
-      "id": "83c8fb38-18e8-4b3b-a652-7af917845b93",
+      "id": "b472fa9a-c8f4-42e0-9099-ca2fe908f675",
       "name": "Calculate Salary",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        912,
-        304
+        672,
+        0
       ]
     },
     {
@@ -105,7 +108,67 @@
               "type": "object"
             },
             {
-              "id": "total_salary",
+              "id": "b1b76e11-b868-4b14-969f-91e93e4d681e",
+              "name": "Total_Hours",
+              "value": "={{ $json.hours_attended }}",
+              "type": "number"
+            },
+            {
+              "id": "d86c837d-68d4-496a-8180-34222634847f",
+              "name": "hours_deducted",
+              "value": "={{ $json.hours_deducted }}",
+              "type": "number"
+            },
+            {
+              "id": "29ba6a39-2a36-4ac4-9323-78455868f823",
+              "name": "net_hours",
+              "value": "={{ $json.net_hours }}",
+              "type": "number"
+            },
+            {
+              "id": "ff9dc3cb-3014-450a-984c-f332965d416f",
+              "name": "total_tasks",
+              "value": "={{ $json.total_tasks }}",
+              "type": "number"
+            },
+            {
+              "id": "d52ab7c5-55d3-48c8-9f87-d3c6a0f45638",
+              "name": "tasks_completed",
+              "value": "={{ $json.tasks_completed }}",
+              "type": "number"
+            },
+            {
+              "id": "e5a58edc-5050-45c8-a702-3c0283e9e4b5",
+              "name": "incomplete_tasks_penalty",
+              "value": "={{ $json.incomplete_tasks_penalty }}",
+              "type": "number"
+            },
+            {
+              "id": "abc04fcb-89e3-42f7-a47b-69c6a48ad244",
+              "name": "task_bonus",
+              "value": "={{ $json.task_bonus }}",
+              "type": "number"
+            },
+            {
+              "id": "7d7df697-d115-4d58-b041-0f6f8a8bf3ca",
+              "name": "total_attendances",
+              "value": "={{ $json.total_attendances }}",
+              "type": "number"
+            },
+            {
+              "id": "fe5e6dfe-5699-4b17-bb93-2d509277c989",
+              "name": "attendance_bonus",
+              "value": "={{ $json.attendance_bonus }}",
+              "type": "number"
+            },
+            {
+              "id": "e24385be-65f6-4907-b9ed-5ab43751f565",
+              "name": "hourly_pay",
+              "value": "={{ $json.hourly_pay }}",
+              "type": "number"
+            },
+            {
+              "id": "a5d0e062-625d-405b-9757-f893748727cc",
               "name": "total_salary",
               "value": "={{ $json.total_salary }}",
               "type": "number"
@@ -114,29 +177,32 @@
         },
         "options": {}
       },
-      "id": "f6edf6a3-d25e-4233-af5b-247623729f9f",
+      "id": "ed7b38cc-6629-429c-b4c5-c9b08e134a97",
       "name": "Format Output",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1136,
-        304
+        896,
+        0
       ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c004f195-6f2c-4150-acf4-95f67ecf6be4",
+      "name": "When chat message received",
+      "webhookId": "329ef4f9-1cf9-434e-afba-93acbd11cc75"
     }
   ],
   "pinData": {},
   "connections": {
-    "Start": {
-      "main": [
-        [
-          {
-            "node": "Set Employee Name",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Set Employee Name": {
       "main": [
         [
@@ -169,6 +235,17 @@
           }
         ]
       ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Set Employee Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -176,11 +253,11 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "21d9a62b-3334-40ae-9daf-faa4e096bf87",
+  "versionId": "07f4df47-b5bd-4a6b-915c-54d9da6e6e77",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "3fec968594b4f1dd1ae2ffcbc2beb0f3f29f3bf679939cb549b35ed35c12650f"
+    "instanceId": "de5b636c4f97932e080d0dd9560284c10b2152a48f1b4da567c65ac2e28c7e3a"
   },
-  "id": "1SyF6aTO4vpGcDRD",
+  "id": "TDJ2BDDO1Sx2cJ28",
   "tags": []
 }
