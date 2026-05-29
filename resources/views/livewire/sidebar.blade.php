@@ -342,6 +342,10 @@
                     <i class="fa-solid fa-shield-halved text-lg"></i>
                     <span>{{ __('dashboard.admin_dashboard') }}</span>
                 </a>
+                <a href="{{ route('admin.companies.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.companies.*') ? 'active' : '' }}" title="إدارة الشركات">
+                    <i class="fa-solid fa-building text-lg"></i>
+                    <span>إدارة الشركات</span>
+                </a>
             @elseif($isHr)
                 <a href="{{ route('dashboard.hr') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.hr') ? 'active' : '' }}" title="{{ __('dashboard.hr_dashboard') }}">
                     <i class="fa-solid fa-briefcase text-lg"></i>
@@ -466,7 +470,7 @@
 
             {{-- Payroll Management - Only for Admin --}}
             @if($isAdmin)
-            <a href="{{ route('admin.payroll.transactions') }}" class="sidebar-item-text {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.payroll_management') }}">
+            <a href="{{ route('admin.payroll.salaries') }}" class="sidebar-item-text {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.payroll_management') }}">
                 <i class="fa-solid fa-money-check-dollar text-lg"></i>
                 <span>{{ __('payroll.payroll_management') }}</span>
             </a>

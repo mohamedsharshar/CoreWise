@@ -23,13 +23,13 @@ class EnsureEmployeeSession
 
         $user = Auth::user();
 
-        // If user has HR/Admin role, they should not access employee dashboard
-        if ($user->hasRole('admin') || $user->hasRole('super-admin')) {
-            return redirect()->route('dashboard.admin');
+        // Admin/HR should not access employee-only pages — return 403 instead of redirect loop
+        if ($user->hasRole(['admin', 'super-admin'])) {
+            abort(403, 'هذه الصفحة مخصصة للموظفين فقط.');
         }
 
         if ($user->hasRole('hr')) {
-            return redirect()->route('dashboard.hr');
+            abort(403, 'هذه الصفحة مخصصة للموظفين فقط.');
         }
 
         $request->session()->forget(['is_admin_session', 'is_hr_session']);

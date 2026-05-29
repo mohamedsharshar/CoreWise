@@ -14,17 +14,20 @@ class HrLoginController extends Controller
      */
     public function showLoginForm()
     {
-        // If already logged in as HR/Admin, redirect to the right dashboard
+        // If already logged in, redirect to the right dashboard
         if (Auth::check()) {
             $user = Auth::user();
 
-            if ($user->hasRole('admin') || $user->hasRole('super-admin')) {
+            if ($user->hasRole(['admin', 'super-admin'])) {
                 return redirect()->route('dashboard.admin');
             }
 
             if ($user->hasRole('hr')) {
                 return redirect()->route('dashboard.hr');
             }
+
+            // Even employees get redirected to their dashboard
+            return redirect()->route('dashboard');
         }
 
         return view('auth.hr-login');
@@ -43,46 +46,39 @@ class HrLoginController extends Controller
         // Attempt to log in
         if (Auth::attempt($request->only('email', 'password'), $request->filled('remember'))) {
             $user = Auth::user();
+            $request->session()->regenerate();
 
-            // Check if user has HR or admin role
-            if ($user->hasRole('hr') || $user->hasRole('admin') || $user->hasRole('super-admin')) {
-                $request->session()->regenerate();
+            // Log the login attempt
+            \Log::info('HR/Admin login successful', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
 
-                if ($user->hasRole(['admin', 'super-admin'])) {
-                    $request->session()->forget(['is_hr_session', 'is_employee_session']);
-                    $request->session()->put('is_admin_session', true);
-                } else {
-                    $request->session()->forget(['is_admin_session', 'is_employee_session']);
-                    $request->session()->put('is_hr_session', true);
-                }
+            // Smart redirect based on role
+            if ($user->hasRole(['admin', 'super-admin'])) {
+                $request->session()->forget(['is_hr_session', 'is_employee_session']);
+                $request->session()->put('is_admin_session', true);
 
-                // Log the login attempt
-                \Log::info('HR/Admin login successful', [
-                    'user_id' => $user->id,
-                    'email' => $user->email,
-                    'ip' => $request->ip(),
-                    'user_agent' => $request->userAgent(),
-                ]);
+                return redirect()->route('dashboard.admin');
+            }
 
-                // Redirect to the right dashboard based on role
-                if ($user->hasRole('admin') || $user->hasRole('super-admin')) {
-                    return redirect()->route('dashboard.admin');
-                }
+            if ($user->hasRole('hr')) {
+                $request->session()->forget(['is_admin_session', 'is_employee_session']);
+                $request->session()->put('is_hr_session', true);
 
                 return redirect()->route('dashboard.hr');
             }
 
-            // User doesn't have HR/Admin role
-            Auth::logout();
+            // Regular employee logging in from HR portal — send to employee dashboard
+            if (! $user->hasRole('employee')) {
+                $user->assignRole('employee');
+            }
+            $request->session()->forget(['is_admin_session', 'is_hr_session']);
+            $request->session()->put('is_employee_session', true);
 
-            \Log::warning('Unauthorized HR login attempt', [
-                'email' => $request->email,
-                'ip' => $request->ip(),
-            ]);
-
-            throw ValidationException::withMessages([
-                'email' => 'هذا الحساب غير مصرح له بالدخول من هنا. استخدم صفحة تسجيل الدخول العادية.',
-            ]);
+            return redirect()->route('dashboard');
         }
 
         // Login failed
@@ -113,6 +109,7 @@ class HrLoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('hr.login');
+        return redirect()->route('login');
     }
 }
+

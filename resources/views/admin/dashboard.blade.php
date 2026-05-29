@@ -319,7 +319,7 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
                             <i class="fa-solid fa-arrow-left arrow"></i>
                         </a>
 
-                        <a href="{{ route('admin.payroll.transactions') }}" class="quick-action">
+                        <a href="{{ route('admin.payroll.salaries') }}" class="quick-action">
                             <div class="qa-icon bg-emerald-100 text-emerald-600">
                                 <i class="fa-solid fa-money-check-dollar"></i>
                             </div>

@@ -18,7 +18,7 @@ class EnsureAdminSession
         }
 
         if (! auth()->user()->hasRole(['admin', 'super-admin'])) {
-            abort(403, 'This page is available to admin users only.');
+            abort(403, 'هذه الصفحة مخصصة للمسؤولين فقط.');
         }
 
         $request->session()->forget(['is_hr_session', 'is_employee_session']);

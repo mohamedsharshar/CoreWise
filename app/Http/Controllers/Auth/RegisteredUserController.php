@@ -154,6 +154,9 @@ class RegisteredUserController extends Controller
             'company_id' => $company->id,
         ]);
 
+        // Assign employee role
+        $user->assignRole('employee');
+
         // Update company employee count
         $company->updateEmployeeCount();
 
@@ -164,7 +167,11 @@ class RegisteredUserController extends Controller
         // Clear session
         session()->forget(['registration_email', 'registration_company_id', 'registration_join_code']);
 
-        return redirect(route('home'))->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في '.$company->name);
+        // Set employee session
+        session()->forget(['is_admin_session', 'is_hr_session']);
+        session()->put('is_employee_session', true);
+
+        return redirect(route('dashboard'))->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في '.$company->name);
     }
 
     /**

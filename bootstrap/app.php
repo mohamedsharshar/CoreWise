@@ -29,7 +29,17 @@ return Application::configure(basePath: dirname(__DIR__))
             'webhook-test/*',
         ]);
 
-        $middleware->redirectUsersTo(fn () => route('home'));
+        $middleware->redirectUsersTo(function () {
+            $user = \Illuminate\Support\Facades\Auth::user();
+            if ($user?->hasRole(['admin', 'super-admin'])) {
+                return route('dashboard.admin');
+            }
+            if ($user?->hasRole('hr')) {
+                return route('dashboard.hr');
+            }
+
+            return route('dashboard');
+        });
 
         $middleware->alias([
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,

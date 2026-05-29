@@ -17,7 +17,7 @@ class BlockAdminFromEmployeeTools
 
         $user = Auth::user();
         if ($user?->hasRole(['admin', 'super-admin'])) {
-            return redirect()->route('dashboard.admin');
+            abort(403, 'هذه الأدوات مخصصة للموظفين فقط.');
         }
 
         return $next($request);

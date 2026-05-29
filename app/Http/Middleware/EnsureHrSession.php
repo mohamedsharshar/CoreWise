@@ -17,18 +17,21 @@ class EnsureHrSession
     public function handle(Request $request, Closure $next): Response
     {
         if (! Auth::check()) {
-            return redirect()->route('hr.login');
+            return redirect()->route('login');
         }
 
         $user = Auth::user();
 
-        // HR pages are for HR users only. Admin users have their own dashboard/routes.
+        // Admin has all HR permissions — allow access
         if ($user->hasRole(['admin', 'super-admin'])) {
-            return redirect()->route('dashboard.admin');
+            $request->session()->forget(['is_hr_session', 'is_employee_session']);
+            $request->session()->put('is_admin_session', true);
+
+            return $next($request);
         }
 
         if (! $user->hasRole('hr')) {
-            abort(403, 'This page is available to HR users only.');
+            abort(403, 'هذه الصفحة مخصصة لموظفي HR فقط.');
         }
 
         $request->session()->forget(['is_admin_session', 'is_employee_session']);

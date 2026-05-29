@@ -161,6 +161,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::middleware(['admin.session'])->group(function () {
             Route::get('/admin', [\App\Http\Controllers\AdminDashboardController::class, 'index'])->name('dashboard.admin');
 
+            // Admin Company Management
+            Route::prefix('admin/companies')->name('admin.companies.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\Admin\CompanyController::class, 'index'])->name('index');
+                Route::post('/', [\App\Http\Controllers\Admin\CompanyController::class, 'store'])->name('store');
+                Route::put('/{company}', [\App\Http\Controllers\Admin\CompanyController::class, 'update'])->name('update');
+                Route::delete('/{company}', [\App\Http\Controllers\Admin\CompanyController::class, 'destroy'])->name('destroy');
+                Route::post('/{company}/regenerate-code', [\App\Http\Controllers\Admin\CompanyController::class, 'regenerateCode'])->name('regenerate-code');
+                Route::post('/{company}/toggle-status', [\App\Http\Controllers\Admin\CompanyController::class, 'toggleStatus'])->name('toggle-status');
+            });
+
             // ATS - Admin Only
             Route::prefix('admin/ats')->name('admin.ats.')->group(function () {
                 Route::get('/', [\App\Http\Controllers\AtsController::class, 'index'])->name('index');
@@ -218,6 +228,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             // Payroll Management - Admin Only
             Route::prefix('admin/payroll')->name('admin.payroll.')->group(function () {
+                Route::get('/', fn () => redirect()->route('admin.payroll.salaries'))->name('index');
                 // Employee Salaries Management
                 Route::get('/salaries', [\App\Http\Controllers\PayrollController::class, 'salaries'])->name('salaries');
                 Route::post('/salaries', [\App\Http\Controllers\PayrollController::class, 'storeSalary'])->name('salaries.store');
@@ -265,6 +276,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // Onboarding & Offboarding - Admin/HR
             Route::prefix('admin/onboarding')->name('admin.onboarding.')->group(function () {
                 Route::get('/', [\App\Http\Controllers\OnboardingController::class, 'index'])->name('index');
+                Route::get('/templates-list', [\App\Http\Controllers\OnboardingController::class, 'templatesList'])->name('templates.list');
                 Route::post('/templates', [\App\Http\Controllers\OnboardingController::class, 'storeTemplate'])->name('templates.store');
                 Route::get('/templates/{template}', [\App\Http\Controllers\OnboardingController::class, 'showTemplate'])->name('templates.show');
                 Route::patch('/templates/{template}', [\App\Http\Controllers\OnboardingController::class, 'updateTemplate'])->name('templates.update');
@@ -323,6 +335,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/jobs/create', [\App\Http\Controllers\AtsController::class, 'createJob'])->name('jobs.create');
                 Route::put('/jobs/{jobId}', [\App\Http\Controllers\AtsController::class, 'updateJob'])->name('jobs.update');
                 Route::delete('/jobs/{jobId}', [\App\Http\Controllers\AtsController::class, 'deleteJob'])->name('jobs.delete');
+            });
+
+            // Onboarding - HR Only (templates list for ATS)
+            Route::prefix('hr/onboarding')->name('hr.onboarding.')->group(function () {
+                Route::get('/templates-list', [\App\Http\Controllers\OnboardingController::class, 'templatesList'])->name('templates.list');
             });
 
             // Candidates - HR Only

@@ -28,24 +28,32 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        // Check if user has HR role - redirect to HR login page
         $user = Auth::user();
-        if ($user->hasRole('hr') || $user->hasRole('admin') || $user->hasRole('super-admin')) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
 
-            return redirect()->route('hr.login')->withErrors([
-                'email' => 'حسابات HR والإدارة يجب أن تسجل الدخول من صفحة الإدارة الخاصة.',
-            ]);
+        // Smart redirect based on role
+        if ($user->hasRole(['admin', 'super-admin'])) {
+            $request->session()->forget(['is_hr_session', 'is_employee_session']);
+            $request->session()->put('is_admin_session', true);
+
+            return redirect()->intended(route('dashboard.admin'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
         }
 
-        // Mark this as employee session
+        if ($user->hasRole('hr')) {
+            $request->session()->forget(['is_admin_session', 'is_employee_session']);
+            $request->session()->put('is_hr_session', true);
+
+            return redirect()->intended(route('dashboard.hr'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
+        }
+
+        // Employee — ensure role is assigned
+        if (! $user->hasRole('employee')) {
+            $user->assignRole('employee');
+        }
+
         $request->session()->forget(['is_admin_session', 'is_hr_session']);
         $request->session()->put('is_employee_session', true);
 
-        // Redirect to the authenticated home page by default.
-        return redirect()->intended(route('home'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
+        return redirect()->intended(route('dashboard'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
     }
 
     /**

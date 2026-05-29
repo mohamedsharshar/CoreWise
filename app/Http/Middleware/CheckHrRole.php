@@ -21,12 +21,13 @@ class CheckHrRole
 
         $user = auth()->user();
 
+        // Admin has all HR permissions — allow access
         if ($user->hasRole(['admin', 'super-admin'])) {
-            return redirect()->route('dashboard.admin');
+            return $next($request);
         }
 
         if (! $user->hasRole('hr')) {
-            abort(403, 'This page is available to HR users only.');
+            abort(403, 'هذه الصفحة مخصصة لموظفي HR فقط.');
         }
 
         return $next($request);

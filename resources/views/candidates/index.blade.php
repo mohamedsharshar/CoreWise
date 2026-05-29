@@ -59,7 +59,7 @@
                 @foreach($hrUsers as $hrUser)
                 <img class="kb-avatars__img" src="{{ $hrUser->avatar_url }}" alt="{{ $hrUser->name }}" title="{{ $hrUser->name }}">
                 @endforeach
-                <button class="kb-avatars__add" title="{{ __('ats.add_user') }}">
+                <button class="kb-avatars__add" title="{{ __('ats.add_user') }}" onclick="openAddCandidateModal()">
                     <i class="fa-solid fa-plus"></i>
                 </button>
             </div>
@@ -493,6 +493,8 @@
         --kb-shadow: 0 1px 3px rgba(0,0,0,0.04);
         --kb-shadow-md: 0 4px 12px rgba(0,0,0,0.06);
     }
+
+    .hidden { display: none !important; }
 
     .kb-wrap {
         display: flex;
@@ -1419,6 +1421,7 @@
 @push('scripts')
 <script>
     const atsBaseUrl = @json($isAdmin ? '/dashboard/admin/ats' : '/dashboard/hr/ats');
+    const onbTemplatesUrl = @json($isAdmin ? '/dashboard/admin/onboarding/templates-list' : '/dashboard/hr/onboarding/templates-list');
     const i18n = {
         'status_updated': '{{ __("ats.status_updated") }}',
         'status_update_error': '{{ __("ats.status_update_error") }}',
@@ -1808,7 +1811,7 @@
         select.disabled = true;
 
         try {
-            const res = await fetch('/dashboard/onboarding/templates-list', {
+            const res = await fetch(onbTemplatesUrl, {
                 headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }
             });
             const data = await res.json();

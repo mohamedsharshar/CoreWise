@@ -137,6 +137,24 @@ class OnboardingController extends Controller
         return response()->json($template);
     }
 
+    public function templatesList()
+    {
+        $companyId = Auth::user()->company_id;
+
+        $templates = OnboardingTemplate::byCompany($companyId)
+            ->where('type', 'onboarding')
+            ->where(function ($query) {
+                $query->whereNull('is_active')->orWhere('is_active', true);
+            })
+            ->withCount('items')
+            ->orderBy('title')
+            ->get(['id', 'title']);
+
+        return response()->json([
+            'templates' => $templates,
+        ]);
+    }
+
     public function showTasks(EmployeeOnboarding $onboarding)
     {
         abort_if($onboarding->company_id !== Auth::user()->company_id, 403);
