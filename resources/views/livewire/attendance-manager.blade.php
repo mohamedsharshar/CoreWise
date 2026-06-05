@@ -1,4 +1,4 @@
-﻿<script>
+<script>
 // Alpine components for attendance
 function clockWidget(startTime, endTime) {
     return {
@@ -39,46 +39,26 @@ function clockWidget(startTime, endTime) {
 
 function liveCounter(startSeconds) {
     return {
-        display: '0h 0m',
+        display: '00:00:00',
         init() {
-            if (!startSeconds || startSeconds <= 0) { this.display = '0h 0m'; return; }
+            if (startSeconds === undefined || startSeconds === null || startSeconds < 0) { 
+                this.display = '00:00:00'; 
+                return; 
+            }
+            const startTime = new Date().getTime() - (startSeconds * 1000);
             const update = () => {
-                const now = new Date();
-                const checkIn = new Date(now.getTime() - startSeconds * 1000);
-                const elapsed = Math.floor((now - checkIn) / 1000);
-                const h = Math.floor(elapsed / 3600);
-                const m = Math.floor((elapsed % 3600) / 60);
-                this.display = `${h}h ${m}m`;
+                const now = new Date().getTime();
+                const elapsed = Math.floor((now - startTime) / 1000);
+                const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+                const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+                const s = String(elapsed % 60).padStart(2, '0');
+                this.display = `${h}:${m}:${s}`;
             };
             update();
             setInterval(update, 1000);
         }
     };
 }
-</script>
-
-<script>
-    (function() {
-        function initLiveTimers() {
-            document.querySelectorAll('.live-timer').forEach(function(el) {
-                if (el._timerInterval) return;
-                var startSeconds = parseInt(el.dataset.seconds, 10);
-                if (isNaN(startSeconds) || startSeconds <= 0) return;
-                function update() {
-                    var now = new Date();
-                    var checkIn = new Date(now.getTime() - startSeconds * 1000);
-                    var elapsed = Math.floor((now - checkIn) / 1000);
-                    var h = Math.floor(elapsed / 3600);
-                    var m = Math.floor((elapsed % 3600) / 60);
-                    el.textContent = h + 'h ' + m + 'm';
-                }
-                update();
-                el._timerInterval = setInterval(update, 1000);
-            });
-        }
-        initLiveTimers();
-        setInterval(initLiveTimers, 3000);
-    })();
 </script>
 
 <div wire:poll.30s="loadAttendance">
@@ -261,7 +241,7 @@ function liveCounter(startSeconds) {
                 <div class="flex items-center justify-between">
                     @if($todayAttendance && $todayAttendance->check_in_time && !$todayAttendance->check_out_time)
                         @php $elapsed = now()->diffInSeconds($todayAttendance->check_in_time); @endphp
-                        <span class="text-sm font-bold text-teal-600 num-font live-timer" data-seconds="{{ $elapsed }}">{{ floor($elapsed / 3600) }}h {{ floor(($elapsed % 3600) / 60) }}m</span>
+                        <span class="text-lg font-bold text-teal-600 num-font tracking-wider" x-data="liveCounter({{ $elapsed }})" x-text="display">00:00:00</span>
                     @elseif($todayLoggedTime > 0)
                         @php $h = floor($todayLoggedTime / 3600); $m = floor(($todayLoggedTime % 3600) / 60); @endphp
                         <span class="text-sm font-bold text-slate-800 num-font">{{ $h }}h {{ $m }}m</span>

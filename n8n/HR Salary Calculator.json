@@ -8,13 +8,13 @@
             {
               "id": "employee_name",
               "name": "employee_id",
-              "value": "={{ $json.chatInput }}",
+              "value": "={{ $json.body?.employee_id || $json.body?.id || $json.chatInput }}",
               "type": "string"
             },
             {
               "id": "0f2a0280-1d4e-4a51-ad1a-cbd710c1b170",
               "name": "action",
-              "value": "={{ $json.action }}",
+              "value": "={{ $json.body?.action || $json.action }}",
               "type": "string"
             }
           ]
@@ -50,7 +50,7 @@
           "values": [
             {
               "lookupColumn": "=id",
-              "lookupValue": "={{ $('When chat message received').item.json.chatInput }}"
+              "lookupValue": "={{ $json.employee_id }}"
             }
           ]
         },
@@ -89,6 +89,12 @@
       "parameters": {
         "assignments": {
           "assignments": [
+            {
+              "id": "employee_id",
+              "name": "employee_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
             {
               "id": "employee",
               "name": "employee",
@@ -199,6 +205,23 @@
       "id": "c004f195-6f2c-4150-acf4-95f67ecf6be4",
       "name": "When chat message received",
       "webhookId": "329ef4f9-1cf9-434e-afba-93acbd11cc75"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "payroll/salary-calc",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "id": "9f1b2f41-8b7e-4b3f-bb18-4b7d6a9f0e6d",
+      "name": "Payroll Webhook",
+      "webhookId": "2f0c6f8c-0f64-4f2d-bb1a-bd8b0b9a7e8a"
     }
   ],
   "pinData": {},
@@ -237,6 +260,17 @@
       ]
     },
     "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Set Employee Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payroll Webhook": {
       "main": [
         [
           {

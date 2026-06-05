@@ -288,6 +288,70 @@ class Attendance extends Model
         static::saving(function ($attendance) {
             $attendance->calculateAttendanceMetrics();
         });
+
+        static::saved(function ($attendance) {
+            $attendance->syncOvertimeRecord();
+        });
+    }
+
+    /**
+     * Sync calculated overtime to the OvertimeRecord table
+     */
+    protected function syncOvertimeRecord(): void
+    {
+        $existingRecord = \App\Models\OvertimeRecord::where('user_id', $this->user_id)
+            ->whereDate('overtime_date', $this->date)
+            ->first();
+
+        // Skip if record is locked by payroll or already approved by HR
+        if ($existingRecord && ($existingRecord->payroll_run_id !== null || $existingRecord->status === 'approved')) {
+            return;
+        }
+
+        if ($this->has_overtime && $this->overtime_hours > 0) {
+            // Get basic salary
+            $salary = \App\Models\EmployeeSalary::where('user_id', $this->user_id)
+                ->where('is_active', true)
+                ->first();
+                
+            $basicSalary = $salary ? (float) $salary->basic_salary : 0;
+            $baseRate = $basicSalary > 0 ? ($basicSalary / 240) : 0;
+
+            // Check if weekend or regular day
+            $dayOfWeek = $this->date->dayOfWeek;
+            $schedule = $this->resolveScheduleForDate($dayOfWeek);
+            $isWeekend = !$schedule->is_working_day;
+            
+            $overtimeType = $isWeekend ? 'weekend' : 'regular';
+            $multiplier = $isWeekend ? 1.5 : 1.0;
+            
+            $hourlyRate = round($baseRate * $multiplier, 2);
+            $totalAmount = round($this->overtime_hours * $hourlyRate, 2);
+
+            $data = [
+                'hours' => $this->overtime_hours,
+                'overtime_type' => $overtimeType,
+                'hourly_rate' => $hourlyRate,
+                'total_amount' => $totalAmount,
+                'reason' => 'مزامنة تلقائية من سجل الحضور والانصراف (Auto-synced from attendance)',
+            ];
+
+            if ($existingRecord) {
+                $existingRecord->update($data);
+            } else {
+                $data['user_id'] = $this->user_id;
+                $data['overtime_date'] = $this->date;
+                $data['status'] = 'pending';
+                $data['created_by'] = auth()->id() ?? $this->user_id;
+                
+                \App\Models\OvertimeRecord::create($data);
+            }
+        } else {
+            // If no overtime, delete the auto-generated pending record if it exists
+            if ($existingRecord && $existingRecord->status === 'pending') {
+                $existingRecord->delete();
+            }
+        }
     }
 
     /**

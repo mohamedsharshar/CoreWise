@@ -295,6 +295,7 @@ class PayrollController extends Controller
         $overtimes = $query->latest('overtime_date')->paginate($perPage);
 
         $employees = User::where('company_id', auth()->user()->company_id)
+            ->with('employeeSalary')
             ->orderBy('name')
             ->get();
 
@@ -703,25 +704,16 @@ class PayrollController extends Controller
      */
     private function generatePayslipNumber($payrollRun, $employee)
     {
-        // Get the count of existing payslips for this period and employee
-        $count = Payslip::where('payroll_run_id', $payrollRun->id)
-            ->where('user_id', $employee->id)
-            ->count();
+        // Get the latest payslip number for this period across all runs
+        $lastPayslip = Payslip::where('payslip_number', 'like', "PS-{$payrollRun->period}-%")
+            ->orderBy('id', 'desc')
+            ->first();
 
-        // If payslip already exists for this employee in this run, use sequential number
-        if ($count > 0) {
-            $lastPayslip = Payslip::where('user_id', $employee->id)
-                ->latest('id')
-                ->first();
-
-            // Extract number from last payslip and increment
-            if ($lastPayslip && preg_match('/PS-\d{4}-\d{2}-(\d+)/', $lastPayslip->payslip_number, $matches)) {
-                $nextNumber = intval($matches[1]) + 1;
-            } else {
-                $nextNumber = $employee->id * 100 + $count;
-            }
+        if ($lastPayslip && preg_match('/PS-\d{4}-\d{2}-(\d+)/', $lastPayslip->payslip_number, $matches)) {
+            $nextNumber = intval($matches[1]) + 1;
         } else {
-            $nextNumber = $employee->id;
+            // Start from 1 for the period
+            $nextNumber = 1;
         }
 
         return sprintf(

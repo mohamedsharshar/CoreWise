@@ -246,9 +246,9 @@
                 <div class="payroll-form-full">
                     <label class="payroll-form-label">{{ __('payroll.select_employee') }} *</label>
                     <select name="user_id" id="user_id" required class="payroll-form-input">
-                        <option value="">{{ __('payroll.select_employee') }}</option>
+                        <option value="" data-salary="0">{{ __('payroll.select_employee') }}</option>
                         @foreach($employees as $employee)
-                        <option value="{{ $employee->id }}">{{ $employee->name }}</option>
+                        <option value="{{ $employee->id }}" data-salary="{{ $employee->employeeSalary ? $employee->employeeSalary->basic_salary : 0 }}">{{ $employee->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -955,13 +955,14 @@
 
     .payroll-form-input {
         width: 100%;
-        border: 1.5px solid var(--payroll-border);
+        border: 1px solid #cbd5e1;
         border-radius: 10px;
         padding: 9px 14px;
         font-size: 0.85rem;
-        color: var(--payroll-text);
+        color: #0f172a;
+        background: #f8fafc;
         transition: all 0.25s ease;
-        background: var(--payroll-surface);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
     }
 
     .payroll-form-input:focus {
@@ -1008,9 +1009,9 @@
 
     .payroll-cancel-btn {
         padding: 11px 24px;
-        background: var(--payroll-surface);
-        border: 1.5px solid var(--payroll-border);
-        color: var(--payroll-muted);
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        color: #475569;
         border-radius: 10px;
         font-weight: 700;
         font-size: 0.88rem;
@@ -1101,5 +1102,39 @@
     function closeModal() {
         document.getElementById('overtimeModal').classList.add('hidden');
     }
+
+    // Auto-calculate hourly rate
+    function calculateHourlyRate() {
+        const employeeSelect = document.getElementById('user_id');
+        const typeSelect = document.getElementById('overtime_type');
+        const rateInput = document.getElementById('hourly_rate');
+        
+        // Only auto-calculate if creating a new record (when formMethod is POST)
+        // If editing (PATCH), we might want to let the user keep the saved rate unless they change employee/type
+        // But for simplicity and consistency, let's auto-calculate whenever the inputs change.
+        if (!employeeSelect.value) {
+            rateInput.value = '';
+            return;
+        }
+
+        const selectedOption = employeeSelect.options[employeeSelect.selectedIndex];
+        const basicSalary = parseFloat(selectedOption.getAttribute('data-salary')) || 0;
+        
+        if (basicSalary > 0) {
+            // Standard calculation: Basic Salary / 30 days / 8 hours = Basic / 240
+            let baseRate = basicSalary / 240;
+            let multiplier = 1;
+
+            if (typeSelect.value === 'weekend') multiplier = 1.5;
+            else if (typeSelect.value === 'holiday') multiplier = 2.0;
+
+            rateInput.value = (baseRate * multiplier).toFixed(2);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('user_id').addEventListener('change', calculateHourlyRate);
+        document.getElementById('overtime_type').addEventListener('change', calculateHourlyRate);
+    });
 </script>
 @endpush
