@@ -3,88 +3,139 @@
 @section('title', __('home.careers.title'))
 
 @section('content')
-
-<!-- Header -->
-<div class="gradient-bg text-white py-16">
-    <div class="max-w-6xl mx-auto px-4">
-        <div class="text-center">
-            <h1 class="text-5xl font-bold mb-4">
-                <i class="fa-solid fa-briefcase {{ app()->getLocale() == 'ar' ? 'ml-3' : 'mr-3' }}"></i>
-                {{ __('home.careers.title') }}
-            </h1>
-            <p class="text-xl opacity-90">{{ __('home.careers.subtitle') }}</p>
-        </div>
-    </div>
-</div>
-
-<!-- Jobs List -->
-<div class="max-w-6xl mx-auto px-4 py-12">
-
-    @if($jobs->isEmpty())
-    <!-- No Jobs Available -->
-    <div class="bg-white rounded-2xl shadow-lg p-12 text-center">
-        <i class="fa-solid fa-briefcase text-6xl text-gray-300 mb-4"></i>
-        <h3 class="text-2xl font-bold text-gray-800 mb-2">{{ __('home.careers.no_jobs_title') }}</h3>
-        <p class="text-gray-600">{{ __('home.careers.no_jobs_desc') }}</p>
-    </div>
-    @else
-
-    <!-- Jobs Grid -->
-    <div class="grid md:grid-cols-2 gap-6">
-        @foreach($jobs as $job)
-        <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow overflow-hidden">
-            <div class="p-6">
-                <!-- Job Title -->
-                <h3 class="text-2xl font-bold text-gray-800 mb-3">
-                    {{ $job->title }}
-                </h3>
-
-                <!-- Job Description -->
-                <p class="text-gray-600 mb-4 line-clamp-3">
-                    {{ Str::limit($job->description, 150) }}
-                </p>
-
-                <!-- Job Meta -->
-                <div class="flex items-center gap-4 text-sm text-gray-500 mb-4">
-                    <span>
-                        <i class="fa-solid fa-calendar {{ app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1' }}"></i>
-                        {{ $job->created_at ? $job->created_at->diffForHumans() : __('home.careers.time_ago_fallback') }}
-                    </span>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex gap-3">
-                    <a href="{{ route('careers.job', $job->id) }}"
-                        class="flex-1 bg-white border-2 border-[#0a6270] text-[#0a6270] px-6 py-3 rounded-lg font-bold text-center hover:bg-[#0a6270] hover:text-white transition">
-                        <i class="fa-solid fa-eye {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                        {{ __('home.careers.view_details') }}
-                    </a>
-                    <a href="{{ route('public.apply', $job->id) }}"
-                        class="flex-1 gradient-bg text-white px-6 py-3 rounded-lg font-bold text-center hover:opacity-90 transition">
-                        <i class="fa-solid fa-paper-plane {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                        {{ __('home.careers.apply_now') }}
-                    </a>
-                </div>
-            </div>
-        </div>
-        @endforeach
-    </div>
-
-    @endif
-
-</div>
-
 <style>
-    .gradient-bg {
-        background: #0a6270;
+    .careers-container {
+        background-color: #f8fafc;
+        min-height: 100vh;
+        padding: 2rem 1rem;
     }
 
-    .line-clamp-3 {
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
+    /* Header Area */
+    .jobs-header-wrap {
+        max-width: 1000px;
+        margin: 0 auto 3rem;
+        text-align: center;
+    }
+    .jobs-header-wrap h1 { font-size: 2.5rem; font-weight: 900; color: #0f172a; margin-bottom: 1rem; }
+
+    /* Search Bar Design */
+    .search-filter-bar {
+        max-width: 900px;
+        margin: 0 auto 3rem;
+        display: flex;
+        gap: 0.5rem;
+        background: white;
+        padding: 0.5rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+        border: 1px solid #e2e8f0;
+    }
+    .search-input { flex: 1; padding: 1rem 1.5rem; border: none; outline: none; font-size: 1rem; }
+    .search-btn {
+        background: #0B7988; color: white; padding: 0 2rem; border-radius: 12px; font-weight: 700;
+    }
+
+    .main-grid {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    /* Sidebar Filters Styling */
+    .sidebar { background: white; padding: 1.5rem; border-radius: 20px; border: 1px solid #e2e8f0; }
+    .filter-group h4 { font-size: 1rem; font-weight: 800; margin-bottom: 1.25rem; color: #0f172a; }
+    .filter-group label { display: block; margin-bottom: 0.75rem; color: #64748b; font-size: 0.95rem; cursor: pointer; }
+
+    /* Job Card Styling - Matches Image */
+    .job-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        transition: all 0.3s ease;
+    }
+    .job-card:hover { border-color: #0B7988; box-shadow: 0 15px 30px rgba(0,0,0,0.05); }
+
+    .logo-box {
+        width: 65px; height: 65px; background: #f1f5f9; border-radius: 16px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+    }
+    .job-info h3 { font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem; }
+    .job-meta { display: flex; gap: 1rem; color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem; }
+    .job-tags { display: flex; gap: 0.5rem; }
+    .tag { background: #f1f5f9; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.8rem; color: #475569; }
+
+    .apply-btn {
+        background: #0B7988; color: white; padding: 0.8rem 1.5rem;
+        border-radius: 12px; font-weight: 700; text-decoration: none;
+        margin-left: auto; transition: 0.3s;
+    }
+    .apply-btn:hover { background: #085a66; }
+
+    @media (max-width: 768px) {
+        .main-grid { grid-template-columns: 1fr; }
     }
 </style>
 
+<div class="careers-container" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+
+    <div class="jobs-header-wrap">
+        <h1>{{ __('home.careers.title') }}</h1>
+        <p>{{ __('home.careers.subtitle') }}</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-filter-bar">
+        <input type="text" class="search-input" placeholder="{{ __('بحث عن وظيفة...') }}">
+        <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+
+    <div class="main-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="filter-group">
+                <h4>{{ __('نوع الوظيفة') }}</h4>
+                <label><input type="checkbox" class="mr-2"> {{ __('دوام كامل') }}</label>
+                <label><input type="checkbox" class="mr-2"> {{ __('دوام جزئي') }}</label>
+            </div>
+            <div class="filter-group">
+                <h4>{{ __('الموقع') }}</h4>
+                <select class="w-full p-2 border border-gray-200 rounded-lg text-sm">
+                    <option>{{ __('الكل') }}</option>
+                </select>
+            </div>
+        </aside>
+
+        <!-- List -->
+        <main>
+            @foreach($jobs as $job)
+            <div class="job-card">
+                <div class="logo-box">
+                    <i class="fa-solid fa-building text-2xl text-[#0B7988]"></i>
+                </div>
+                <div class="job-info">
+                    <h3>{{ $job->title }}</h3>
+                    <div class="job-meta">
+                        <span><i class="fa-solid fa-location-dot"></i> القاهرة</span>
+                        <span><i class="fa-solid fa-clock"></i> {{ $job->created_at->diffForHumans() }}</span>
+                    </div>
+                    <div class="job-tags">
+                        <span class="tag">دوام كامل</span>
+                        <span class="tag">مستوى متوسط</span>
+                    </div>
+                </div>
+                <a href="{{ route('public.apply', $job->id) }}" class="apply-btn">{{ __('تقديم') }}</a>
+            </div>
+            @endforeach
+        </main>
+    </div>
+</div>
 @endsection

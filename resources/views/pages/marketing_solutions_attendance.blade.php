@@ -552,7 +552,7 @@
                 
                 <!-- Mobile App Image -->
                 <div class="att-comp-mobile">
-                    <img src="{{ asset('images/mobile_img1.png') }}" alt="Attendance Mobile App">
+                    <img src="{{ asset('images/mobile_img1.jpeg') }}" alt="Attendance Mobile App">
                 </div>
 
                 <!-- Stats Card Image (Bottom Overlap) -->
