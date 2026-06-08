@@ -31,6 +31,11 @@
         border: 1px solid #e2e8f0;
     }
     .search-input { flex: 1; padding: 1rem 1.5rem; border: none; outline: none; font-size: 1rem; }
+    .search-input:focus {
+        outline: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
     .search-btn {
         background: #0B7988; color: white; padding: 0 2rem; border-radius: 12px; font-weight: 700;
     }
@@ -76,9 +81,16 @@
     .apply-btn {
         background: #0B7988; color: white; padding: 0.8rem 1.5rem;
         border-radius: 12px; font-weight: 700; text-decoration: none;
-        margin-left: auto; transition: 0.3s;
+        transition: 0.3s;
     }
     .apply-btn:hover { background: #085a66; }
+
+    .details-btn {
+        background: white; color: #0B7988; padding: 0.8rem 1.5rem;
+        border-radius: 12px; font-weight: 700; text-decoration: none;
+        border: 2px solid #0B7988; transition: 0.3s;
+    }
+    .details-btn:hover { background: #f0fdfa; }
 
     @media (max-width: 768px) {
         .main-grid { grid-template-columns: 1fr; }
@@ -94,7 +106,7 @@
 
     <!-- Search Bar -->
     <div class="search-filter-bar">
-        <input type="text" class="search-input" placeholder="{{ __('بحث عن وظيفة...') }}">
+        <input type="text" id="searchInput" class="search-input" placeholder="{{ __('بحث عن وظيفة...') }}">
         <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
     </div>
 
@@ -103,21 +115,24 @@
         <aside class="sidebar">
             <div class="filter-group">
                 <h4>{{ __('نوع الوظيفة') }}</h4>
-                <label><input type="checkbox" class="mr-2"> {{ __('دوام كامل') }}</label>
-                <label><input type="checkbox" class="mr-2"> {{ __('دوام جزئي') }}</label>
+                <label><input type="checkbox" class="mr-2 type-filter" value="دوام كامل"> {{ __('دوام كامل') }}</label>
+                <label><input type="checkbox" class="mr-2 type-filter" value="دوام جزئي"> {{ __('دوام جزئي') }}</label>
             </div>
             <div class="filter-group">
                 <h4>{{ __('الموقع') }}</h4>
-                <select class="w-full p-2 border border-gray-200 rounded-lg text-sm">
-                    <option>{{ __('الكل') }}</option>
+                <select id="locationFilter" class="w-full p-2 border border-gray-200 rounded-lg text-sm">
+                    <option value="">{{ __('الكل') }}</option>
+                    <option value="القاهرة">القاهرة</option>
+                    <option value="الإسكندرية">الإسكندرية</option>
+                    <option value="عن بعد">عن بعد</option>
                 </select>
             </div>
         </aside>
 
         <!-- List -->
-        <main>
+        <main id="jobsContainer">
             @foreach($jobs as $job)
-            <div class="job-card">
+            <div class="job-card" data-title="{{ mb_strtolower($job->title) }}" data-type="دوام كامل" data-location="القاهرة">
                 <div class="logo-box">
                     <i class="fa-solid fa-building text-2xl text-[#0B7988]"></i>
                 </div>
@@ -132,10 +147,51 @@
                         <span class="tag">مستوى متوسط</span>
                     </div>
                 </div>
-                <a href="{{ route('public.apply', $job->id) }}" class="apply-btn">{{ __('تقديم') }}</a>
+                <div class="flex gap-2 mr-auto" style="margin-right: auto; margin-left: 0;">
+                    <a href="{{ route('careers.job', $job->id) }}" class="details-btn">عرض التفاصيل</a>
+                    <a href="{{ route('public.apply', $job->id) }}" class="apply-btn">{{ __('تقديم') }}</a>
+                </div>
             </div>
             @endforeach
         </main>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchInput');
+        const typeFilters = document.querySelectorAll('.type-filter');
+        const locationFilter = document.getElementById('locationFilter');
+        const jobCards = document.querySelectorAll('.job-card');
+
+        function filterJobs() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedLocation = locationFilter.value;
+            
+            const selectedTypes = Array.from(typeFilters)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+
+            jobCards.forEach(card => {
+                const title = card.getAttribute('data-title') || '';
+                const type = card.getAttribute('data-type') || '';
+                const location = card.getAttribute('data-location') || '';
+
+                const matchesSearch = title.includes(searchTerm);
+                const matchesLocation = selectedLocation === '' || location.includes(selectedLocation);
+                const matchesType = selectedTypes.length === 0 || selectedTypes.includes(type);
+
+                if (matchesSearch && matchesLocation && matchesType) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', filterJobs);
+        locationFilter.addEventListener('change', filterJobs);
+        typeFilters.forEach(cb => cb.addEventListener('change', filterJobs));
+    });
+</script>
 @endsection

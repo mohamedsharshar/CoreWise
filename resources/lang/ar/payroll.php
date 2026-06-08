@@ -223,4 +223,9 @@ return [
     'Insurance' => 'تأمين',
     'Tax' => 'ضريبة',
     'Other' => 'أخرى',
+    'amount_transferred' => 'المبلغ المحول',
+    'attendance_summary' => 'خلاصة الحضور',
+    'employee_signature' => 'توقيع الموظف',
+    'manager_signature' => 'توقيع المدير / الختم',
+    'total_deductions' => 'إجمالي الخصومات',
 ];

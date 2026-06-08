@@ -4,62 +4,63 @@
 
 @section('content')
 
-<!-- Header -->
-<div class="custom-gradient-bg text-white py-8">
-    <div class="max-w-4xl mx-auto px-4">
-        <div class="mb-4">
-            <a href="{{ route('careers.job', $job->id) }}" class="text-white hover:underline inline-flex items-center">
-                <i class="fa-solid fa-arrow-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+<!-- Extended Dark Header -->
+<div class="custom-gradient-bg text-white pt-16 pb-40 relative">
+    <!-- Pattern Overlay for aesthetics -->
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(rgba(255, 255, 255, 0.4) 2px, transparent 2px); background-size: 30px 30px;"></div>
+    
+    <div class="max-w-4xl mx-auto px-4 relative z-10">
+        <div class="mb-6 flex justify-between items-center">
+            <a href="{{ route('careers.job', $job->id) }}" class="text-white/80 hover:text-white transition inline-flex items-center text-sm font-bold">
+                <i class="fa-solid fa-chevron-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                 {{ __('home.careers.back_to_job_details') }}
             </a>
         </div>
         <div class="text-center">
-            <h1 class="text-4xl font-bold mb-2">
-                <i class="fa-solid fa-briefcase {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
+            <h1 class="text-4xl md:text-5xl font-bold mb-3 tracking-wide">
                 {{ __('home.careers.applying_for') }} {{ $job->title }}
             </h1>
-            @if($company)
-            <p class="text-xl opacity-90">{{ $company->name }}</p>
-            @endif
-            <p class="mt-4 text-sm opacity-80">
-                <i class="fa-solid fa-robot {{ app()->getLocale() == 'ar' ? 'ml-1' : 'mr-1' }}"></i>
-                {{ __('home.careers.ai_analysis_note') }}
+            <p class="text-xl text-white/90">
+                Corewise
             </p>
         </div>
+
+        <!-- Progress Steps (Moved inside the dark header) -->
+        <div class="max-w-3xl mx-auto mt-12 px-4 relative z-20">
+            <div class="flex items-center justify-between">
+                <div class="flex-1 flex flex-col items-center relative">
+                    <div class="step-circle active z-10" id="step-circle-1">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <span class="mt-2 text-sm font-bold text-white">{{ __('home.careers.step1_title') }}</span>
+                    <div class="absolute top-6 left-1/2 w-full h-[3px] bg-white/20 -z-0" id="step-line-1" style="{{ app()->getLocale() == 'ar' ? 'right: 50%; left: auto;' : '' }}"></div>
+                </div>
+                <div class="flex-1 flex flex-col items-center relative">
+                    <div class="step-circle z-10" id="step-circle-2">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <span class="mt-2 text-sm font-bold text-white">{{ __('home.careers.step2_title') }}</span>
+                    <div class="absolute top-6 left-1/2 w-full h-[3px] bg-white/20 -z-0" id="step-line-2" style="{{ app()->getLocale() == 'ar' ? 'right: 50%; left: auto;' : '' }}"></div>
+                </div>
+                <div class="flex-1 flex flex-col items-center relative">
+                    <div class="step-circle z-10" id="step-circle-3">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <span class="mt-2 text-sm font-bold text-white">{{ __('home.careers.step3_title') }}</span>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- Progress Steps -->
-<div class="max-w-4xl mx-auto px-4 py-8">
-    <div class="flex items-center justify-between mb-8">
-        <div class="flex-1 flex items-center">
-            <div class="step-circle active" id="step-circle-1">
-                <i class="fa-solid fa-user"></i>
-            </div>
-            <div class="step-line" id="step-line-1"></div>
+<!-- Floating Form Card -->
+<div class="max-w-3xl mx-auto px-4 pb-12 -mt-16 relative z-30">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 md:p-12 border border-gray-100">
+        
+        <div class="text-center mb-8">
+            <h2 class="text-2xl font-bold text-gray-800" id="step-title">{{ __('home.careers.step1_title') }}</h2>
+            <p class="text-gray-500 mt-2 text-sm" id="step-description">{{ __('home.careers.step1_desc') }}</p>
         </div>
-        <div class="flex-1 flex items-center">
-            <div class="step-circle" id="step-circle-2">
-                <i class="fa-solid fa-file-pdf"></i>
-            </div>
-            <div class="step-line" id="step-line-2"></div>
-        </div>
-        <div class="flex-1 flex items-center">
-            <div class="step-circle" id="step-circle-3">
-                <i class="fa-solid fa-check"></i>
-            </div>
-        </div>
-    </div>
-
-    <div class="text-center mb-8">
-        <h2 class="text-2xl font-bold text-gray-800" id="step-title">{{ __('home.careers.step1_title') }}</h2>
-        <p class="text-gray-600 mt-2" id="step-description">{{ __('home.careers.step1_desc') }}</p>
-    </div>
-</div>
-
-<!-- Form -->
-<div class="max-w-4xl mx-auto px-4 pb-12">
-    <div class="bg-white rounded-2xl shadow-lg p-8">
 
         <form id="applicationForm" enctype="multipart/form-data">
             @csrf
@@ -77,7 +78,7 @@
                         {{ __('home.careers.full_name') }}
                         <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" name="name" id="name" required
+                    <input type="text" name="name" id="name"
                         class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                         placeholder="{{ __('home.careers.name_placeholder') }}">
                 </div>
@@ -89,7 +90,7 @@
                         {{ __('home.careers.email') }}
                         <span class="text-red-500">*</span>
                     </label>
-                    <input type="email" name="email" id="email" required
+                    <input type="email" name="email" id="email"
                         class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                         placeholder="example@email.com">
                     <div id="existingApplicationAlert" class="hidden mt-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
@@ -113,7 +114,7 @@
                         {{ __('home.careers.phone_number') }}
                         <span class="text-red-500">*</span>
                     </label>
-                    <input type="tel" name="phone" id="phone" required
+                    <input type="tel" name="phone" id="phone"
                         class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                         placeholder="01234567890">
                 </div>
@@ -135,13 +136,15 @@
                         {{ __('home.careers.resume_cv') }}
                         <span class="text-red-500">*</span>
                     </label>
-                    <div class="upload-area rounded-lg p-8 text-center cursor-pointer" id="uploadArea">
-                        <input type="file" name="resume" id="resumeInput" accept=".pdf,.doc,.docx" required class="hidden">
+                    <div class="upload-area rounded-xl p-10 text-center cursor-pointer border-2 border-dashed border-teal-600/30 bg-[#f8fbfa] hover:bg-teal-50 transition" id="uploadArea">
+                        <input type="file" name="resume" id="resumeInput" accept=".pdf,.doc,.docx" class="hidden">
                         <div id="uploadPlaceholder">
-                            <i class="fa-solid fa-cloud-arrow-up text-5xl text-gray-300 mb-4"></i>
-                            <p class="text-gray-600 font-bold mb-2">{{ __('home.careers.upload_resume') }}</p>
-                            <p class="text-sm text-gray-400">{{ __('home.careers.drag_drop') }}</p>
-                            <p class="text-xs text-gray-400 mt-2">{{ __('home.careers.file_types') }}</p>
+                            <div class="w-16 h-16 bg-[#0a6270] text-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-[#0a6270]/30">
+                                <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                            </div>
+                            <p class="text-gray-800 font-bold mb-1">{{ __('home.careers.upload_resume') }}</p>
+                            <p class="text-sm text-gray-500 mb-2">Drag and drop your resume here, or browse files.</p>
+                            <p class="text-xs text-gray-400">Supports PDF, DOC, DOCX (Max 5MB)</p>
                         </div>
                         <div id="fileInfo" class="hidden">
                             <i class="fa-solid fa-file-pdf text-5xl text-teal-600 mb-4"></i>
@@ -180,47 +183,60 @@
 
             <!-- Step 3: Review & Submit -->
             <div class="form-step" id="step-3">
-                <div class="bg-gray-50 rounded-lg p-6 mb-6">
-                    <h3 class="text-xl font-bold text-gray-800 mb-4">{{ __('home.careers.review_data') }}</h3>
-
-                    <div class="space-y-3">
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-briefcase text-teal-600 mt-1"></i>
-                            <div>
-                                <p class="text-sm text-gray-500">{{ __('home.careers.position_label') }}</p>
-                                <p class="font-bold text-gray-800">{{ $job->title }}</p>
+                <div class="bg-white rounded-xl mb-8">
+                    <div class="space-y-0">
+                        <div class="flex items-center justify-between py-4 border-b border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-briefcase text-[#0a6270] w-5"></i>
+                                <span class="text-gray-600 font-bold">Job</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-gray-800">{{ $job->title }}</span>
+                                <i class="fa-solid fa-pen text-[#0a6270] text-sm cursor-pointer opacity-70 hover:opacity-100 transition" onclick="prevStep(1)"></i>
                             </div>
                         </div>
 
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-user text-teal-600 mt-1"></i>
-                            <div>
-                                <p class="text-sm text-gray-500">{{ __('home.careers.name_label') }}</p>
-                                <p class="font-bold text-gray-800" id="review-name">-</p>
+                        <div class="flex items-center justify-between py-4 border-b border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-user text-[#0a6270] w-5"></i>
+                                <span class="text-gray-600 font-bold">Name</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-gray-800" id="review-name">-</span>
+                                <i class="fa-solid fa-pen text-[#0a6270] text-sm cursor-pointer opacity-70 hover:opacity-100 transition" onclick="prevStep(1)"></i>
                             </div>
                         </div>
 
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-envelope text-teal-600 mt-1"></i>
-                            <div>
-                                <p class="text-sm text-gray-500">{{ __('home.careers.email_label') }}</p>
-                                <p class="font-bold text-gray-800" id="review-email">-</p>
+                        <div class="flex items-center justify-between py-4 border-b border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-envelope text-[#0a6270] w-5"></i>
+                                <span class="text-gray-600 font-bold">Email</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-gray-800" id="review-email">-</span>
+                                <i class="fa-solid fa-pen text-[#0a6270] text-sm cursor-pointer opacity-70 hover:opacity-100 transition" onclick="prevStep(1)"></i>
                             </div>
                         </div>
 
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-phone text-teal-600 mt-1"></i>
-                            <div>
-                                <p class="text-sm text-gray-500">{{ __('home.careers.phone_label') }}</p>
-                                <p class="font-bold text-gray-800" id="review-phone">-</p>
+                        <div class="flex items-center justify-between py-4 border-b border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-phone text-[#0a6270] w-5"></i>
+                                <span class="text-gray-600 font-bold">Phone</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-gray-800" id="review-phone">-</span>
+                                <i class="fa-solid fa-pen text-[#0a6270] text-sm cursor-pointer opacity-70 hover:opacity-100 transition" onclick="prevStep(1)"></i>
                             </div>
                         </div>
 
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-file-pdf text-teal-600 mt-1"></i>
-                            <div>
-                                <p class="text-sm text-gray-500">{{ __('home.careers.resume_label') }}</p>
-                                <p class="font-bold text-gray-800" id="review-resume">-</p>
+                        <div class="flex items-center justify-between py-4">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-file-pdf text-[#0a6270] w-5"></i>
+                                <span class="text-gray-600 font-bold">CV</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-gray-800 max-w-[200px] truncate" id="review-resume">-</span>
+                                <i class="fa-solid fa-pen text-[#0a6270] text-sm cursor-pointer opacity-70 hover:opacity-100 transition" onclick="prevStep(2)"></i>
                             </div>
                         </div>
                     </div>
@@ -248,12 +264,6 @@
                             class="flex-1 custom-gradient-bg text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition">
                             <i class="fa-solid fa-paper-plane {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
                             {{ __('home.careers.submit_application') }}
-                        </button>
-
-                        <button type="button" onclick="uploadToN8n()" id="uploadN8nBtn"
-                            class="flex-1 bg-purple-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-purple-700 transition">
-                            <i class="fa-solid fa-robot {{ app()->getLocale() == 'ar' ? 'ml-2' : 'mr-2' }}"></i>
-                            {{ __('home.careers.upload_for_analysis') }}
                         </button>
                     </div>
                 </div>
@@ -544,58 +554,28 @@
         fileInfo.classList.add('hidden');
     }
 
-    // Upload to n8n
-    async function uploadToN8n() {
-        const form = document.getElementById('applicationForm');
-        const formData = new FormData(form);
-
-        if (!form.checkValidity()) {
-            showToast('warning', translations.warning, translations.fill_required);
-            return;
-        }
-
-        const uploadN8nBtn = document.getElementById('uploadN8nBtn');
-        const loadingOverlay = document.getElementById('loadingOverlay');
-
-        uploadN8nBtn.disabled = true;
-        uploadN8nBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin {{ app()->getLocale() == "ar" ? "ml-2" : "mr-2" }}"></i>' + translations.uploading;
-        loadingOverlay.classList.add('active');
-
-        try {
-            const response = await fetch('{{ route("ats.webhook.apply") }}', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                }
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-                loadingOverlay.classList.remove('active');
-                showToast('success', translations.upload_success, translations.upload_success_desc);
-                setTimeout(() => {
-                    window.location.href = "{{ route('public.apply.thanks') }}";
-                }, 2000);
-            } else {
-                showToast('error', translations.error, data.message || translations.upload_error);
-                uploadN8nBtn.disabled = false;
-                uploadN8nBtn.innerHTML = '<i class="fa-solid fa-robot {{ app()->getLocale() == "ar" ? "ml-2" : "mr-2" }}"></i>' + translations.upload_for_analysis;
-                loadingOverlay.classList.remove('active');
-            }
-        } catch (error) {
-            console.error('Error:', error);
-            showToast('error', translations.error, translations.upload_error);
-            uploadN8nBtn.disabled = false;
-            uploadN8nBtn.innerHTML = '<i class="fa-solid fa-robot {{ app()->getLocale() == "ar" ? "ml-2" : "mr-2" }}"></i>' + translations.upload_for_analysis;
-            loadingOverlay.classList.remove('active');
-        }
-    }
+    // Removed uploadToN8n function
 
     // Form Submission
     document.getElementById('applicationForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        const resume = document.getElementById('resumeInput').files[0];
+        
+        if (!name || !email || !phone) {
+            showToast('warning', translations.warning, translations.fill_required);
+            return;
+        }
+
+        // If it's a new application, resume is required. 
+        // We know it's existing if existingApplicationData is set and resumeInput is empty.
+        if (!resume && !existingApplicationData) {
+            showToast('warning', translations.warning, translations.upload_resume_required);
+            return;
+        }
 
         const formData = new FormData(e.target);
         const submitBtn = document.getElementById('submitBtn');
@@ -691,38 +671,36 @@
     }
 
     .step-circle {
-        width: 60px;
-        height: 60px;
+        width: 48px;
+        height: 48px;
         border-radius: 50%;
-        background: #e5e7eb;
+        background: rgba(255, 255, 255, 0.2);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 24px;
-        color: #9ca3af;
+        font-size: 20px;
+        color: white;
         transition: all 0.3s;
+        border: 2px solid transparent;
     }
 
     .step-circle.active {
-        background: #0a6270;
-        color: white;
+        background: white;
+        color: #0a6270;
         transform: scale(1.1);
+        border-color: white;
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
     }
 
     .step-circle.completed {
-        background: #10b981;
+        background: #0B7988;
         color: white;
+        border-color: #0B7988;
     }
 
-    .step-line {
-        height: 4px;
-        background: #e5e7eb;
-        flex: 1;
-        transition: all 0.3s;
-    }
-
-    .step-line.active {
-        background: #0a6270;
+    /* Note: Lines are absolute positioned in HTML directly with bg-white/20, we can color it when active */
+    #step-line-1.active, #step-line-2.active {
+        background: #0B7988 !important;
     }
 
     .upload-area {
