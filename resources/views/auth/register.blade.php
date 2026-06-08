@@ -135,9 +135,12 @@
                 
                 <!-- Icon & Header -->
                 <div class="text-center mb-6">
-                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-[1.7rem] bg-[#f0fcfb] border-2 border-[#e0f7f5] text-primary shadow-[0_0_30px_rgba(0,168,150,0.2)] mb-4">
-                        <i class="fa-solid fa-lock text-3xl"></i>
-                    </div>
+                    <img src="{{ asset('images/logoV1.svg') }}" alt="Corewise" class="h-14 w-auto mx-auto mb-4">
+                    <h2 id="auth-title-text" class="text-3xl font-extrabold text-gray-900 mb-2 transition-all duration-300">
+                        {{ $activeTab == 'login' ? __('auth.login') : __('auth.create_account') }}
+                    </h2>
+                    <p class="text-gray-500 text-sm">{{ __('auth.login_subtitle_glow') }}</p>
+                </div>
                     <p id="auth-welcome-text" class="text-primary font-bold text-sm mb-1">
                         {{ $activeTab == 'login' ? __('auth.welcome_back') : __('auth.welcome_new') }}
                     </p>
@@ -263,11 +266,22 @@
                             <i class="fa-solid {{ $isRtl ? 'fa-arrow-left' : 'fa-arrow-right' }} text-xs"></i>
                         </button>
                         
-                        <div class="text-center mt-4">
-                            <p class="text-xs font-medium text-gray-500">
-                                {{ __('auth.no_account') }} 
-                                <button type="button" onclick="showPane('register')" class="font-bold text-primary hover:text-primary-hover transition-colors underline decoration-2 underline-offset-4">{{ __('auth.create_account') }}</button>
-                            </p>
+                        
+                        <div class="mt-4 flex items-center justify-between px-2 text-gray-400">
+                            <div class="flex items-center gap-4 text-[11px] font-bold">
+                                <a href="{{ route('terms') }}" class="hover:text-primary transition-colors">{{ __('auth.terms') }}</a>
+                                <a href="{{ route('privacy') }}" class="hover:text-primary transition-colors">{{ __('auth.privacy') }}</a>
+                                <a href="{{ route('help') }}" class="hover:text-primary transition-colors">{{ __('auth.help') }}</a>
+                            </div>
+                            
+                            <div class="flex items-center hover:text-primary transition-colors cursor-pointer">
+                                <i class="fa-solid fa-globe {{ $isRtl ? 'ml-1.5' : 'mr-1.5' }} text-[10px] text-primary"></i>
+                                <select onchange="window.location.href='/locale/' + this.value" class="bg-transparent border-none text-[11px] cursor-pointer focus:outline-none font-bold outline-none ring-0 {{ $isRtl ? 'pr-0' : 'pl-0' }}">
+                                    <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>ÇáÚÑÈíÉ</option>
+                                    <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
+                                    <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
+                                </select>
+                            </div>
                         </div>
                     </form>
 
@@ -340,36 +354,12 @@
                             <i class="fa-solid {{ $isRtl ? 'fa-arrow-left' : 'fa-arrow-right' }} text-xs"></i>
                         </button>
 
-                        <!-- Terms Text -->
-                        <div class="text-center text-[10px] text-gray-400 mt-3 leading-relaxed">
-                            {{ __('auth.terms_agreement') }}
-                            <a href="{{ route('terms') }}" class="text-primary font-bold hover:underline underline-offset-2">{{ __('auth.terms_of_service') }}</a>
-                        </div>
-                        
-                        <div class="text-center mt-4">
-                            <p class="text-xs font-medium text-gray-500">
-                                {{ __('auth.have_account') }} 
-                                <button type="button" onclick="showPane('login')" class="font-bold text-primary hover:text-primary-hover transition-colors underline decoration-2 underline-offset-4">{{ __('auth.login') }}</button>
-                            </p>
-                        </div>
-                    </form>
+                        </form>
 
                 </div>
             </div>
 
-            <!-- Bottom Footer -->
-            <div class="mt-8 pt-4 border-t border-gray-100 flex flex-col items-center">
-                <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-gray-400 mb-4 w-full">
-                    <!-- Links -->
-                    <div class="flex {{ $isRtl ? 'space-x-4 space-x-reverse' : 'space-x-4' }}">
-                        <a href="{{ route('terms') }}" class="hover:text-primary transition-colors">{{ __('auth.terms') }}</a>
-                        <span class="text-gray-200">â€¢</span>
-                        <a href="{{ route('privacy') }}" class="hover:text-primary transition-colors">{{ __('auth.privacy') }}</a>
-                        <span class="text-gray-200">â€¢</span>
-                        <a href="{{ route('help') }}" class="hover:text-primary transition-colors">{{ __('auth.help') }}</a>
-                    </div>
-
-                    <div class="hidden sm:block text-gray-200">|</div>
+            
 
                     <!-- Language -->
                     <div class="flex items-center">
@@ -418,7 +408,7 @@
             const formRegister = document.getElementById('form-register');
             const socialLoginBtns = document.getElementById('social-login-buttons');
             const titleText = document.getElementById('auth-title-text');
-            const welcomeText = document.getElementById('auth-welcome-text');
+            
             const pageTitle = document.getElementById('page-title');
             
             // Right panel elements
@@ -481,7 +471,7 @@
                 }, 300);
 
                 titleText.textContent = @json(__('auth.login'));
-                welcomeText.textContent = @json(__('auth.welcome_back'));
+                
                 window.history.pushState({}, '', '{{ route("login") }}');
                 pageTitle.textContent = @json(__('auth.login_title'));
                 
@@ -538,7 +528,7 @@
                 }, 300);
 
                 titleText.textContent = @json(__('auth.create_account'));
-                welcomeText.textContent = @json(__('auth.welcome_new'));
+                
                 window.history.pushState({}, '', '{{ route("register") }}');
                 pageTitle.textContent = @json(__('auth.register_title'));
             }
@@ -546,3 +536,4 @@
     </script>
 </body>
 </html>
+
