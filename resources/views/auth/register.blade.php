@@ -100,9 +100,9 @@
         </div>
 
         <!-- ==================== LEFT PANEL (Form) ==================== -->
-        <div class="w-full lg:w-1/2 flex flex-col p-6 sm:p-10 no-scrollbar overflow-y-auto {{ $isRtl ? 'order-last' : 'order-first' }}">
+        <div class="w-full lg:w-1/2 flex flex-col p-6 sm:p-10 no-scrollbar {{ $isRtl ? 'order-last' : 'order-first' }}">
 
-            <div class="flex-grow max-w-[420px] w-full mx-auto flex flex-col justify-center">
+            <div class="flex-grow max-w-[420px] w-full mx-auto flex flex-col">
 
                 <!-- FIX 1: Icon & Header — single unified block, no duplicate elements -->
                 <div class="text-center mb-6">
@@ -179,7 +179,7 @@
                 @endif
 
                 <!-- FORM CONTAINER -->
-                <div class="relative min-h-[280px]">
+                <div class="relative min-h-[420px]">
 
                     <!-- ================= LOGIN FORM ================= -->
                     <form id="form-login" method="POST" action="{{ route('login') }}"
@@ -341,6 +341,23 @@
                             {{ __('auth.continue_now') }}
                             <i class="fa-solid {{ $isRtl ? 'fa-arrow-left' : 'fa-arrow-right' }} text-xs"></i>
                         </button>
+
+                        <div class="mt-4 flex items-center justify-between px-2 text-gray-400">
+                            <div class="flex items-center gap-4 text-[11px] font-bold">
+                                <a href="{{ route('terms') }}" class="hover:text-primary transition-colors">{{ __('auth.terms') }}</a>
+                                <a href="{{ route('privacy') }}" class="hover:text-primary transition-colors">{{ __('auth.privacy') }}</a>
+                                <a href="{{ route('help') }}" class="hover:text-primary transition-colors">{{ __('auth.help') }}</a>
+                            </div>
+                            <div class="flex items-center hover:text-primary transition-colors cursor-pointer">
+                                <i class="fa-solid fa-globe {{ $isRtl ? 'ml-1.5' : 'mr-1.5' }} text-[10px] text-primary"></i>
+                                <select onchange="window.location.href='/locale/' + this.value"
+                                        class="bg-transparent border-none text-[11px] cursor-pointer focus:outline-none font-bold outline-none ring-0 {{ $isRtl ? 'pr-0' : 'pl-0' }}">
+                                    <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>العربية</option>
+                                    <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
+                                    <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
+                                </select>
+                            </div>
+                        </div>
 
                     </form>
                     {{-- /form-register --}}
