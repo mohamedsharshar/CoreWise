@@ -1,11 +1,11 @@
 <?php
 
 return [
-    'title' => 'Corewise - Smart Human Resources Management System',
+    'title' => 'Corewise - Smart Company Management System',
     'hero' => [
-        'headline' => 'Human Resources System',
+        'headline' => 'Company Management System',
         'headline_highlight' => 'That Gives You Peace of Mind',
-        'subheadline' => 'The smart HR platform that fulfills your management dreams. Integrated solutions for payroll, attendance, and performance designed to grow with your company\'s ambition.',
+        'subheadline' => 'The smart company management platform that fulfills your management dreams. Integrated solutions for payroll, attendance, and performance designed to grow with your company\'s ambition.',
         'handwritten_text' => 'Peace of Mind',
         'cta_demo' => 'Request a Demo',
         'cta_dashboard' => 'Go to Dashboard',
@@ -20,7 +20,7 @@ return [
     ],
     'compliance' => [
         'subtitle' => 'Full Compliance for Middle East and Gulf Countries',
-        'title' => 'Corewise HR Management and Payroll System',
+        'title' => 'Corewise Company Management and Payroll System',
         'read_more' => 'Read More',
         'saudi' => [
             'title' => 'Full Compliance and Comprehensive Localization',
@@ -68,8 +68,8 @@ return [
     'dashboard_preview' => [
         'greeting' => 'Hello',
         'guest' => 'There',
-        'description' => 'We\'re glad to have you! Explore all HR tools and the smart assistant available to you.',
-        'card_title' => 'HR Dashboard',
+        'description' => 'We\'re glad to have you! Explore all company management tools and the smart assistant available to you.',
+        'card_title' => 'Company Dashboard',
         'stat_label' => 'Active Employees',
         'stat_new' => 'New Employees',
         'stat_requests' => 'Pending Requests',
@@ -169,9 +169,9 @@ return [
     ],
     'mobile' => [
         'badge' => 'Available on iOS & Android',
-        'title' => 'HR in Your Pocket.',
+        'title' => 'Company Management in Your Pocket.',
         'subtitle' => 'Anytime, Anywhere.',
-        'description' => 'Genie mobile app gives your team the freedom they deserve. Check in via GPS, request leave, and view your payslips on the go.',
+        'description' => 'Corewise mobile app gives your team the freedom they deserve. Check in via GPS, request leave, and view your payslips on the go.',
         'app_store' => 'App Store',
         'play_store' => 'Play Store',
     ],
@@ -208,7 +208,7 @@ return [
         'terms' => 'Terms of Use',
         'privacy' => 'Privacy Policy',
         'security' => 'Information Security',
-        'description' => 'An integrated HR platform that puts your team\'s comfort and company growth first. Designed to comply with labor laws in the Middle East and North Africa.',
+        'description' => 'An integrated company management platform that puts your team\'s comfort and company growth first. Designed to comply with labor laws in the Middle East and North Africa.',
     ],
     'modals' => [
         'available_features' => 'Available Features',

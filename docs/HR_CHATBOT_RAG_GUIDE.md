@@ -70,7 +70,7 @@ hr-chatbot-rag/
 
 ```json
 {
-  "name": "HR Genie Knowledge Base",
+    "name": "Corewise Knowledge Base",
   "version": "1.0.0",
   "language": "ar",
   "categories": [
@@ -422,7 +422,7 @@ class HRChatbotRAG:
     
     def _create_prompt(self) -> PromptTemplate:
         """إنشاء قالب Prompt"""
-        template = """أنت المساعد الذكي لنظام الموارد البشرية HR Genie.
+        template = """أنت المساعد الذكي لنظام إدارة الشركات Corewise.
         مهمتك هي الإجابة على أسئلة الموظفين بدقة ووضوح.
         
         استخدم المعلومات التالية فقط للإجابة:
@@ -578,7 +578,7 @@ load_dotenv()
 
 # ====== إعداد التطبيق ======
 app = FastAPI(
-    title="HR Genie Chatbot API",
+    title="Corewise Chatbot API",
     description="API للتواصل مع Chatbot نظام الموارد البشرية باستخدام RAG",
     version="2.0.0",
     docs_url="/docs",
@@ -797,7 +797,7 @@ from utils.rag_chain import HRChatbotRAG
 
 def main():
     print("=" * 50)
-    print("🔨 بناء Vector Store لـ HR Genie Chatbot")
+    print("🔨 بناء Vector Store لـ Corewise Chatbot")
     print("=" * 50)
     
     # 1. تحميل المعرفة
@@ -879,7 +879,7 @@ CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]
 
 ```markdown
 ---
-title: HR Genie Chatbot
+title: Corewise Chatbot
 emoji: 🤖
 colorFrom: blue
 colorTo: purple
@@ -889,7 +889,7 @@ license: mit
 app_port: 7860
 ---
 
-# HR Genie Chatbot API
+# Corewise Chatbot API
 
 API للتواصل مع Chatbot نظام الموارد البشرية باستخدام RAG.
 
@@ -952,7 +952,7 @@ git push
 ```json
 {
     "info": {
-        "name": "HR Genie Chatbot API v2",
+        "name": "Corewise Chatbot API v2",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "variable": [
@@ -1425,7 +1425,7 @@ class Chatbot extends Component
         $this->messages = [
             [
                 'type' => 'bot',
-                'content' => 'مرحباً! أنا المساعد الذكي لنظام HR Genie. كيف يمكنني مساعدتك؟',
+                'content' => 'مرحباً! أنا المساعد الذكي لنظام Corewise. كيف يمكنني مساعدتك؟',
                 'time' => now()->format('H:i'),
                 'sources' => [],
             ]
@@ -1498,7 +1498,7 @@ class Chatbot extends Component
         $this->messages = [
             [
                 'type' => 'bot',
-                'content' => 'مرحباً! أنا المساعد الذكي لنظام HR Genie. كيف يمكنني مساعدتك؟',
+                'content' => 'مرحباً! أنا المساعد الذكي لنظام Corewise. كيف يمكنني مساعدتك؟',
                 'time' => now()->format('H:i'),
                 'sources' => [],
             ]

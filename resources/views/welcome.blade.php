@@ -536,7 +536,7 @@
             "@@type": "SoftwareApplication",
             "name": "Corewise",
             "applicationCategory": "BusinessApplication",
-            "applicationSubCategory": "Human Resources Management",
+            "applicationSubCategory": "Company Management",
             "operatingSystem": "Web, iOS, Android",
             "offers": {
                 "@@type": "Offer",
@@ -586,7 +586,7 @@
             "name": "Corewise",
             "url": "{{ url('/') }}",
             "logo": "{{ asset('images/logo.svg') }}",
-            "description": "نظام إدارة الموارد البشرية الذكي",
+            "description": "نظام إدارة الشركات الذكي",
             "address": {
                 "@@type": "PostalAddress",
                 "addressCountry": "EG",

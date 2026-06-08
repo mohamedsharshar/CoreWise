@@ -1,11 +1,11 @@
 # Software Requirements Specification (SRS)
-# HR Genie - Human Resource Management System
+# Corewise - Company Management System
 
 ## Document Information
 
 | Item | Details |
 |------|---------|
-| Project Name | HR Genie |
+| Project Name | Corewise |
 | Document Type | Software Requirements Specification |
 | Version | 1.0 |
 | Date | 2026 |
@@ -31,7 +31,7 @@
 
 ### 1.1 Purpose
 
-This Software Requirements Specification (SRS) document provides a comprehensive description of the HR Genie Human Resource Management System. It details the functional and non-functional requirements, system features, and constraints that will guide the development and implementation of the system.
+This Software Requirements Specification (SRS) document provides a comprehensive description of the Corewise Company Management System. It details the functional and non-functional requirements, system features, and constraints that will guide the development and implementation of the system.
 
 The intended audience includes:
 - Development team members
@@ -42,9 +42,9 @@ The intended audience includes:
 
 ### 1.2 Scope
 
-**Product Name**: HR Genie
+**Product Name**: Corewise
 
-**Product Description**: HR Genie is a comprehensive web-based Human Resource Management System (HRMS) designed to streamline and automate HR operations for small to medium-sized enterprises (10-500 employees).
+**Product Description**: Corewise is a comprehensive web-based company management system designed to streamline and automate business operations for small to medium-sized enterprises (10-500 employees).
 
 **Key Objectives**:
 - Automate recruitment and applicant tracking processes
@@ -108,12 +108,12 @@ This SRS document is organized into eight main sections:
 
 ### 2.1 Product Perspective
 
-HR Genie is a self-contained web-based system built on the Laravel 12 framework. It operates as a multi-tenant SaaS platform where each company has isolated data and configurations.
+Corewise is a self-contained web-based system built on the Laravel 12 framework. It operates as a multi-tenant SaaS platform where each company has isolated data and configurations.
 
 **System Context**:
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                     HR Genie System                      │
+│                     Corewise System                      │
 ├─────────────────────────────────────────────────────────┤
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌─────────┐│
 │  │   ATS    │  │Attendance│  │ Payroll  │  │Documents││

@@ -1,5 +1,5 @@
 /* TEAM */
-Developer: HR Genie Team
+Developer: Corewise Team
 Site: https://hrgenie.com
 Location: Cairo, Egypt
 

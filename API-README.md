@@ -1,4 +1,4 @@
-# 📱 HR Genie — Mobile App API Integration Guide
+# 📱 Corewise — Mobile App API Integration Guide
 
 ## 🧭 نظرة عامة
 
@@ -341,7 +341,7 @@ DELETE /api/tasks/5
 ```json
 {
     "info": {
-        "name": "HR Genie API",
+        "name": "Corewise API",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "item": [

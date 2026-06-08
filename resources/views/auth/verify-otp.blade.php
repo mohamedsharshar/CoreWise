@@ -2,132 +2,266 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ __('auth.verify_otp_title') }}</title>
+    
+    {{-- Favicon --}}
+    <link rel="icon" type="image/png" href="{{ asset('images/logo2.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo2.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <!-- Google Fonts - Almarai -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         body {
             font-family: 'Almarai', sans-serif;
+            background-color: #f4fbfb;
         }
-        .custom-bg {
-            background: #defbfd;
-            min-height: 100vh;
-        }
+
+        /* OTP Inputs */
         .otp-input {
-            width: 50px;
-            height: 60px;
+            width: 48px;
+            height: 56px;
             font-size: 24px;
+            font-weight: bold;
             text-align: center;
-            border: 2px solid #00838f;
-            border-radius: 10px;
-            margin: 0 5px;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            margin: 0 4px;
+            background: #fcfdfe;
+            color: #023a37;
+            transition: all 0.2s ease;
         }
         .otp-input:focus {
             outline: none;
-            border-color: #006064;
-            box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
+            border-color: #00a896;
+            box-shadow: 0 0 0 3px rgba(0, 168, 150, 0.1);
+        }
+
+        /* Glassmorphism checkmark container on right */
+        .glass-feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .glass-feature-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Gradient for branding column */
+        .branding-gradient {
+            background: linear-gradient(135deg, #023a37 0%, #064e4a 50%, #0d7e8c 100%);
+        }
+
+        /* Floating vector blobs animation */
+        @keyframes float-blob {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+        }
+        .animate-blob-1 {
+            animation: float-blob 8s ease-in-out infinite;
+        }
+        .animate-blob-2 {
+            animation: float-blob 10s ease-in-out infinite 2s;
         }
     </style>
 </head>
-<body class="custom-bg flex items-center justify-center p-4">
+<body class="min-height-screen flex items-center justify-center p-2 sm:p-6 md:p-12 relative overflow-x-hidden bg-[#eaf7f7]">
 
-    <div class="w-full max-w-[500px] bg-white rounded-[30px] shadow-2xl border-2 border-[#0d7e8c] relative overflow-hidden my-8">
+    <!-- Main Outer Container -->
+    <div class="w-full max-w-[1050px] bg-white rounded-[32px] shadow-[0_20px_60px_rgba(13,126,140,0.15)] border border-[#0d7e8c]/10 overflow-hidden my-4 flex flex-col md:flex-row relative min-h-[650px]">
         
-        <div class="p-8">
-            <!-- Logo -->
-            <div class="flex justify-center mb-4">
-                <img src="/images/logo.png" alt="Corewise" class="h-12">
-            </div>
+        <!-- ==================== LEFT COLUMN: FORM SIDE ==================== -->
+        <div class="w-full md:w-[53%] p-6 sm:p-10 flex flex-col justify-between bg-white relative">
+            <div>
+                <!-- Top Header Icon -->
+                <div class="relative flex justify-center mb-5">
+                    <div class="absolute w-28 h-28 bg-[#defbfd]/60 rounded-full blur-xl -top-4"></div>
+                    <div class="relative w-16 h-16 bg-white border border-[#00a896]/20 rounded-2xl flex items-center justify-center shadow-[0_8px_30px_rgba(0,168,150,0.08)]">
+                        <i class="fa-solid fa-envelope-open-text text-[#00a896] text-2xl"></i>
+                    </div>
+                </div>
 
-            <!-- Icon -->
-            <div class="flex justify-center mb-4">
-                <div class="w-20 h-20 bg-[#e0f2f1] rounded-full flex items-center justify-center">
-                    <i class="fa-solid fa-envelope-open-text text-4xl text-[#00838f]"></i>
+                <!-- Titles Block -->
+                <div class="text-center mb-6">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#023a37] tracking-tight">
+                        {{ __('auth.verify_email') }}
+                    </h1>
+                    <p class="text-xs text-gray-500 mt-2 font-medium leading-relaxed">
+                        {{ __('auth.otp_sent_to') }}<br>
+                        <span class="font-bold text-[#00a896] text-sm break-all">{{ session('registration_email') }}</span>
+                    </p>
+                </div>
+
+                <!-- Session & Alert Messages -->
+                <div class="max-w-[420px] mx-auto">
+                    @if (session('success'))
+                        <div class="mb-4 p-3 bg-green-50 border border-green-200 text-green-700 rounded-xl text-xs flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-green-500"></i>
+                            <span>{{ session('success') }}</span>
+                        </div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs flex items-center gap-2">
+                            <i class="fa-solid fa-circle-exclamation text-red-500"></i>
+                            <span>{{ session('error') }}</span>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- OTP Form Container -->
+                <div class="max-w-[420px] mx-auto">
+                    <form method="POST" action="{{ route('register.verify.submit') }}" id="otp-form">
+                        @csrf
+
+                        <!-- OTP digit inputs -->
+                        <div class="flex justify-center mb-6" dir="ltr">
+                            <input type="text" maxlength="1" class="otp-input" id="otp-1" data-index="0" autocomplete="off">
+                            <input type="text" maxlength="1" class="otp-input" id="otp-2" data-index="1" autocomplete="off">
+                            <input type="text" maxlength="1" class="otp-input" id="otp-3" data-index="2" autocomplete="off">
+                            <input type="text" maxlength="1" class="otp-input" id="otp-4" data-index="3" autocomplete="off">
+                            <input type="text" maxlength="1" class="otp-input" id="otp-5" data-index="4" autocomplete="off">
+                            <input type="text" maxlength="1" class="otp-input" id="otp-6" data-index="5" autocomplete="off">
+                        </div>
+
+                        <!-- Hidden OTP value -->
+                        <input type="hidden" name="otp" id="otp-value">
+
+                        @error('otp')
+                            <p class="text-red-500 text-xs text-center mb-4 font-bold">{{ $message }}</p>
+                        @enderror
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="w-full bg-[#00a896] hover:bg-[#00838f] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-[#00a896]/15 transition-all duration-300 flex items-center justify-center gap-2 hover:-translate-y-0.5 mb-6">
+                            <span>{{ __('auth.verify_button') }}</span>
+                            <i class="fa-solid {{ app()->getLocale() == 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }} text-sm"></i>
+                        </button>
+                    </form>
+
+                    <!-- Resend OTP -->
+                    <div class="text-center bg-[#f0f9f9] border border-[#00a896]/5 rounded-2xl p-4 mb-4">
+                        <p class="text-xs text-gray-500 mb-2 font-medium">{{ __('auth.didnt_receive_code') }}</p>
+                        <form method="POST" action="{{ route('register.resend-otp') }}">
+                            @csrf
+                            <button type="submit" class="text-[#00a896] font-bold hover:text-[#00838f] text-xs transition flex items-center gap-1.5 justify-center mx-auto">
+                                <i class="fa-solid fa-rotate-right text-xs"></i> 
+                                <span>{{ __('auth.resend_code') }}</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Back Link -->
+                    <div class="text-center">
+                        <a href="{{ route('register') }}" class="text-xs font-bold text-gray-400 hover:text-[#00a896] transition flex items-center gap-1 justify-center">
+                            <i class="fa-solid {{ app()->getLocale() == 'ar' ? 'fa-arrow-right' : 'fa-arrow-left' }} text-xs"></i>
+                            <span>{{ __('auth.back_to_register') }}</span>
+                        </a>
+                    </div>
                 </div>
             </div>
 
-            <!-- Heading -->
-            <div class="text-center mb-6">
-                <h1 class="text-2xl font-bold text-[#006064] mb-2">{{ __('auth.verify_email') }}</h1>
-                <p class="text-sm text-gray-600">
-                    {{ __('auth.otp_sent_to') }}<br>
-                    <span class="font-bold text-[#00838f]">{{ session('registration_email') }}</span>
+            <!-- Footer Section (Links, Language) -->
+            <div class="mt-8 pt-6 border-t border-gray-100 text-xs text-gray-400">
+                <!-- Footer Links -->
+                <div class="flex items-center justify-center gap-4 mb-4 font-bold text-gray-500">
+                    <a href="{{ route('terms') }}" class="hover:text-[#00a896] transition">{{ __('auth.terms') }}</a>
+                    <span class="text-gray-200">•</span>
+                    <a href="{{ route('privacy') }}" class="hover:text-[#00a896] transition">{{ __('auth.privacy') }}</a>
+                    <span class="text-gray-200">•</span>
+                    <a href="{{ route('help') }}" class="hover:text-[#00a896] transition">{{ __('auth.help') }}</a>
+                </div>
+
+                <div class="flex items-center justify-between gap-4">
+                    <!-- Language Display/Selector -->
+                    <div class="flex items-center gap-1.5 cursor-pointer hover:text-[#00a896] font-semibold transition">
+                        <i class="fa-solid fa-globe text-[#00a896]"></i>
+                        <select onchange="window.location.href='/locale/' + this.value" class="bg-transparent border-none text-xs cursor-pointer focus:outline-none font-bold text-gray-500">
+                            <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>العربية</option>
+                            <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
+                            <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
+                        </select>
+                    </div>
+                    
+                    <span class="text-[9px] text-gray-300">
+                        {{ __('auth.copyright') }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== RIGHT COLUMN: BRANDING SIDE ==================== -->
+        <div class="hidden md:flex w-[47%] branding-gradient p-10 flex-col justify-between relative text-white overflow-hidden select-none">
+            <!-- Background Glow Circles -->
+            <div class="absolute -top-12 -left-12 w-64 h-64 bg-white/5 rounded-full blur-2xl animate-blob-1"></div>
+            <div class="absolute -bottom-16 -right-16 w-80 h-80 bg-[#00a896]/15 rounded-full blur-3xl animate-blob-2"></div>
+            
+            <!-- Graphic circular vector outlines -->
+            <div class="absolute inset-0 opacity-10 flex items-center justify-center pointer-events-none">
+                <svg width="400" height="400" viewBox="0 0 100 100" class="w-full max-w-[350px]">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="0.5" />
+                    <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="0.3" stroke-dasharray="2,2" />
+                    <circle cx="50" cy="50" r="25" fill="none" stroke="currentColor" stroke-width="0.2" />
+                </svg>
+            </div>
+
+            <!-- Top Tag Capsule -->
+            <div class="relative self-start">
+                <div class="glass-feature-card rounded-full px-4 py-1.5 flex items-center gap-2 border border-white/10 shadow-sm text-xs font-semibold tracking-wide">
+                    <span>{{ __('auth.tag_carefully_designed') }}</span>
+                </div>
+            </div>
+
+            <!-- Middle Text content -->
+            <div class="relative my-auto py-8">
+                <h2 class="text-3xl font-extrabold leading-tight mb-4 tracking-wide text-shadow-sm">
+                    {{ __('auth.branding_title') }}
+                </h2>
+                <p class="text-sm text-white/80 leading-relaxed font-light">
+                    {{ __('auth.branding_subtitle') }}
                 </p>
             </div>
 
-            <!-- Success/Error Messages -->
-            @if (session('success'))
-                <div class="mb-4 bg-green-50 border-2 border-green-200 text-green-800 px-4 py-3 rounded-xl flex items-center gap-2">
-                    <i class="fa-solid fa-check-circle"></i>
-                    <span class="text-sm">{{ session('success') }}</span>
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="mb-4 bg-red-50 border-2 border-red-200 text-red-800 px-4 py-3 rounded-xl flex items-center gap-2">
-                    <i class="fa-solid fa-exclamation-circle"></i>
-                    <span class="text-sm">{{ session('error') }}</span>
-                </div>
-            @endif
-
-            <!-- OTP Form -->
-            <form method="POST" action="{{ route('register.verify.submit') }}" id="otp-form">
-                @csrf
-
-                <div class="flex justify-center mb-6" dir="ltr">
-                    <input type="text" maxlength="1" class="otp-input" id="otp-1" data-index="0" autocomplete="off">
-                    <input type="text" maxlength="1" class="otp-input" id="otp-2" data-index="1" autocomplete="off">
-                    <input type="text" maxlength="1" class="otp-input" id="otp-3" data-index="2" autocomplete="off">
-                    <input type="text" maxlength="1" class="otp-input" id="otp-4" data-index="3" autocomplete="off">
-                    <input type="text" maxlength="1" class="otp-input" id="otp-5" data-index="4" autocomplete="off">
-                    <input type="text" maxlength="1" class="otp-input" id="otp-6" data-index="5" autocomplete="off">
+            <!-- Bottom Checkmarks Features -->
+            <div class="relative flex flex-col gap-3">
+                <div class="glass-feature-card rounded-2xl p-4 flex items-center gap-3">
+                    <div class="w-7 h-7 bg-[#defbfd]/10 rounded-full flex items-center justify-center border border-white/15">
+                        <i class="fa-solid fa-check text-xs text-[#defbfd]"></i>
+                    </div>
+                    <span class="text-xs font-bold tracking-wide">{{ __('auth.feature_session_encryption') }}</span>
                 </div>
 
-                <input type="hidden" name="otp" id="otp-value">
+                <div class="glass-feature-card rounded-2xl p-4 flex items-center gap-3">
+                    <div class="w-7 h-7 bg-[#defbfd]/10 rounded-full flex items-center justify-center border border-white/15">
+                        <i class="fa-solid fa-check text-xs text-[#defbfd]"></i>
+                    </div>
+                    <span class="text-xs font-bold tracking-wide">{{ __('auth.feature_full_rtl') }}</span>
+                </div>
 
-                @error('otp')
-                    <p class="text-red-500 text-xs text-center mb-4">{{ $message }}</p>
-                @enderror
-
-                <button type="submit" class="w-full bg-[#0d7e8c] hover:bg-[#0a6270] text-white font-bold py-3 rounded-lg shadow-md transition mb-4">
-                    {{ __('auth.verify_button') }}
-                </button>
-            </form>
-
-            <!-- Resend OTP -->
-            <div class="text-center">
-                <p class="text-sm text-gray-600 mb-2">{{ __('auth.didnt_receive_code') }}</p>
-                <form method="POST" action="{{ route('register.resend-otp') }}">
-                    @csrf
-                    <button type="submit" class="text-[#00838f] font-bold hover:text-[#006064] text-sm">
-                        <i class="fa-solid fa-rotate-right"></i> {{ __('auth.resend_code') }}
-                    </button>
-                </form>
-            </div>
-
-            <!-- Back to Register -->
-            <div class="text-center mt-6">
-                <a href="{{ route('register') }}" class="text-sm text-gray-500 hover:text-gray-700">
-                    <i class="fa-solid fa-arrow-right"></i> {{ __('auth.back_to_register') }}
-                </a>
+                <div class="glass-feature-card rounded-2xl p-4 flex items-center gap-3">
+                    <div class="w-7 h-7 bg-[#defbfd]/10 rounded-full flex items-center justify-center border border-white/15">
+                        <i class="fa-solid fa-check text-xs text-[#defbfd]"></i>
+                    </div>
+                    <span class="text-xs font-bold tracking-wide">{{ __('auth.feature_smooth_experience') }}</span>
+                </div>
             </div>
         </div>
 
-        <!-- Footer -->
-        <div class="bg-[#e0f2f1] text-[9px] text-center text-gray-400 py-2">
-            {{ __('auth.copyright') }}
-        </div>
     </div>
 
+    <!-- OTP Input auto-focus script -->
     <script>
-        // OTP Input Handler
         const otpInputs = document.querySelectorAll('.otp-input');
         const otpValue = document.getElementById('otp-value');
         const form = document.getElementById('otp-form');
@@ -179,6 +313,5 @@
         // Focus first input on load
         otpInputs[0].focus();
     </script>
-
 </body>
 </html>

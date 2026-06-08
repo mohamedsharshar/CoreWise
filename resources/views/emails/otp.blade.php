@@ -86,12 +86,12 @@
     <div class="container">
         <div class="header">
             <h1>Corewise</h1>
-            <p style="color: #ffffff; margin: 0;">نظام إدارة الموارد البشرية</p>
+            <p style="color: #ffffff; margin: 0;">نظام إدارة الشركات</p>
         </div>
-        
+
         <div class="content">
             <h2>كود التحقق الخاص بك</h2>
-            
+
             <p>
                 @if($type === 'registration')
                     مرحباً بك في Corewise! استخدم الكود التالي لإتمام عملية التسجيل:
@@ -101,25 +101,25 @@
                     استخدم الكود التالي لتسجيل الدخول:
                 @endif
             </p>
-            
+
             <div class="otp-box">
                 <div class="otp-code">{{ $otp }}</div>
             </div>
-            
+
             <p style="color: #999999; font-size: 14px;">
                 هذا الكود صالح لمدة 10 دقائق فقط
             </p>
-            
+
             <div class="warning">
                 <strong>تحذير أمني:</strong><br>
                 لا تشارك هذا الكود مع أي شخص. فريق Corewise لن يطلب منك هذا الكود أبداً.
             </div>
-            
+
             <p style="margin-top: 30px; color: #999999; font-size: 14px;">
                 إذا لم تطلب هذا الكود، يرجى تجاهل هذه الرسالة.
             </p>
         </div>
-        
+
         <div class="footer">
             <p>
                 © {{ date('Y') }} Corewise. جميع الحقوق محفوظة.<br>

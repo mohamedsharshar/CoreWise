@@ -1,4 +1,4 @@
-# دليل تشغيل HR Genie على Laravel Cloud
+# دليل تشغيل Corewise على Laravel Cloud
 
 الدليل ده عملي وسريع لتجهيز المشروع على Laravel Cloud بعد نقلك من Railway.
 

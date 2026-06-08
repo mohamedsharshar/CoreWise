@@ -1,8 +1,8 @@
-# 📋 HR Genie - Documentation Summary
+# 📋 Corewise - Documentation Summary
 
 ## ✅ Documentation Complete!
 
-تم إنشاء التوثيق الكامل لمشروع HR Genie بنجاح!
+تم إنشاء التوثيق الكامل لمشروع Corewise بنجاح!
 
 ---
 
@@ -79,7 +79,7 @@
 ### Complete Coverage
 
 ✅ **Project Overview**
-- What is HR Genie
+- What is Corewise
 - Why it's important
 - Target users
 
@@ -473,7 +473,7 @@ You have:
 
 ## 🎉 Congratulations!
 
-Your HR Genie project documentation is complete and ready for graduation defense!
+Your Corewise project documentation is complete and ready for graduation defense!
 
 **بالتوفيق! Good Luck! 🍀**
 

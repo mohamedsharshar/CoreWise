@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="https://ui-avatars.com/api/?name=HR+Genie&background=00838f&color=fff&size=200" alt="HR Genie Logo" width="200">
+  <img src="https://ui-avatars.com/api/?name=Corewise&background=00838f&color=fff&size=200" alt="Corewise Logo" width="200">
 </p>
 
-<h1 align="center">HR Genie — نظام إدارة الموارد البشرية</h1>
+<h1 align="center">Corewise — نظام إدارة الشركات</h1>
 
 <p align="center">
-  <strong>Comprehensive Human Resource Management System for the MENA Region</strong>
+  <strong>Comprehensive Company Management System for the MENA Region</strong>
   <br>
   Multi-Company · Multi-Country Payroll · Multi-Language · AI-Powered
 </p>
@@ -23,7 +23,7 @@
 
 ## 📋 Overview
 
-**HR Genie** is an end-to-end Human Resource Management System designed for organizations in the Middle East and North Africa (MENA) region. It digitizes and automates every aspect of HR operations — from recruitment and attendance tracking to multi-country payroll and employee self-service — in a single, unified platform.
+**Corewise** is an end-to-end company management system designed for organizations in the Middle East and North Africa (MENA) region. It digitizes and automates every aspect of business operations — from recruitment and attendance tracking to multi-country payroll and employee self-service — in a single, unified platform.
 
 ### ✨ Key Capabilities
 
@@ -186,7 +186,7 @@ Three authentication tiers:
 
 ```bash
 # Clone & install
-git clone <repo-url> hr-genie
+git clone <repo-url> corewise
 cd hr-genie
 composer install
 npm install
@@ -323,7 +323,7 @@ MIT License — see [LICENSE](LICENSE) for details.
 ---
 
 <p align="center">
-  <strong>HR Genie</strong> — ذكاء مواردك البشرية
+  <strong>Corewise</strong> — ذكاء إدارة شركتك
   <br>
   <sub>Built with ❤️ for the MENA region</sub>
 </p>

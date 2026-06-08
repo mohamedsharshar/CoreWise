@@ -1,4 +1,4 @@
-# 📊 HR Genie - Entity Relationship Diagram (ERD)
+# 📊 Corewise - Entity Relationship Diagram (ERD)
 # مخطط العلاقات بين الكيانات
 
 > **إجمالي الجداول: 48+ جدول** | **إجمالي العلاقات: 60+ علاقة**

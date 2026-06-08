@@ -9,12 +9,12 @@
 
     {{-- SEO --}}
     <title>{{ config('app.name', 'Corewise') }} - @yield('title', 'الوظائف')</title>
-    <meta name="description" content="Corewise - Smart Human Resources Management System. Browse and apply for jobs.">
+    <meta name="description" content="Corewise - Smart Company Management System. Browse and apply for jobs.">
     <link rel="canonical" href="{{ url()->current() }}">
 
     {{-- Open Graph --}}
     <meta property="og:title" content="{{ config('app.name', 'Corewise') }}">
-    <meta property="og:description" content="Smart HR Management System">
+    <meta property="og:description" content="Smart Company Management System">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ asset('images/logo.svg') }}">

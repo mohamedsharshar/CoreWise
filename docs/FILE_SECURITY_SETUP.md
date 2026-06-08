@@ -270,4 +270,4 @@ chown -R nginx:nginx storage/app/private
 **تاريخ الإنشاء:** فبراير 2026  
 **الإصدار:** 1.0
 
-© 2026 HR Genie
+© 2026 Corewise

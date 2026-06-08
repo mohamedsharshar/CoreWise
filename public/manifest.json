@@ -1,7 +1,7 @@
 {
-  "name": "HR Genie - نظام إدارة الموارد البشرية الذكي",
-  "short_name": "HR Genie",
-  "description": "نظام إدارة الموارد البشرية الذكي - حلول متكاملة للرواتب، الحضور، والأداء",
+  "name": "Corewise - نظام إدارة الشركات الذكي",
+  "short_name": "Corewise",
+  "description": "نظام إدارة الشركات الذكي - حلول متكاملة للرواتب، الحضور، والأداء",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

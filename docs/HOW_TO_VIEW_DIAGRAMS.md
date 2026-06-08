@@ -401,7 +401,7 @@ graph LR
 
 ```mermaid
 graph LR
-    A[HR Genie] --> B[MySQL]
+    A[Corewise] --> B[MySQL]
     A --> C[Laravel]
     A --> D[Livewire]
 ```

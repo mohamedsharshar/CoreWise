@@ -1,7 +1,7 @@
-# دليل تحسين محركات البحث (SEO) - HR Genie
+# دليل تحسين محركات البحث (SEO) - Corewise
 
 ## نظرة عامة
-تم تحسين موقع HR Genie بالكامل لمحركات البحث باستخدام أفضل الممارسات الحديثة.
+تم تحسين موقع Corewise بالكامل لمحركات البحث باستخدام أفضل الممارسات الحديثة.
 
 ## التحسينات المطبقة
 
@@ -36,7 +36,7 @@
 ```json
 {
   "@type": "SoftwareApplication",
-  "name": "HR Genie",
+   "name": "Corewise",
   "applicationCategory": "BusinessApplication",
   "aggregateRating": {...},
   "offers": {...}
@@ -47,7 +47,7 @@
 ```json
 {
   "@type": "Organization",
-  "name": "HR Genie",
+   "name": "Corewise",
   "logo": "...",
   "contactPoint": {...}
 }
@@ -116,7 +116,7 @@
 
 ### الكلمات الرئيسية
 1. نظام موارد بشرية
-2. HR Genie
+2. Corewise
 3. إدارة الموظفين
 4. نظام الرواتب
 5. الحضور والانصراف
@@ -222,7 +222,7 @@ curl http://localhost/robots.txt
 للمساعدة في الـ SEO:
 - 📧 Email: seo@hrgenie.com
 - 📱 Phone: +20 xxx xxx xxxx
-- 💬 Chat: موقع HR Genie
+- 💬 Chat: موقع Corewise
 
 ---
 

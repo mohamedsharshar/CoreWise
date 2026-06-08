@@ -1,4 +1,4 @@
-# 🏗️ HR Genie - Software Design Document
+# 🏗️ Corewise - Software Design Document
 
 # مستند التصميم البرمجي الشامل
 
@@ -978,7 +978,7 @@ flowchart LR
         Applicant_User["📝 متقدم"]
     end
 
-    subgraph System["⚙️ HR Genie System"]
+    subgraph System["⚙️ Corewise System"]
         Auth_Process["🔐 المصادقة"]
         Attendance_Process["⏰ الحضور"]
         Payroll_Process["💰 الرواتب"]

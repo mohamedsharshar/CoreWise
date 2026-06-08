@@ -1,4 +1,4 @@
-# Security Documentation - HR Genie System
+# Security Documentation - Corewise System
 
 ## Overview
 This document outlines the security measures, best practices, and guidelines implemented in the HR Management System.

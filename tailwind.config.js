@@ -16,8 +16,12 @@ export default {
                 handwriting: ['Aref Ruqaa', 'serif'],
             },
             colors: {
-                primary: '#00838f',
-                'primary-dark': '#00565e',
+                primary: '#00A896',
+                'primary-dark': '#028c7d',
+                'primary-hover': '#028c7d',
+                'panel-dark': '#085f58',
+                'panel-darker': '#043b37',
+                'bg-light': '#f4f9f9',
             },
             animation: {
                 'fade-in': 'fadeIn 0.5s ease-in-out',

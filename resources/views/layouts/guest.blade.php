@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    
+
     {{-- Favicon --}}
     <link rel="icon" type="image/png" href="{{ asset('images/logo2.png') }}?v={{ config('app.version', '1.0') }}">
     <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo2.png') }}?v={{ config('app.version', '1.0') }}">
@@ -13,13 +13,13 @@
 
     {{-- SEO --}}
     <title>{{ config('app.name', 'Corewise') }} - @yield('title', __('auth.login'))</title>
-    <meta name="description" content="Corewise - Smart Human Resources Management System. Login to manage your HR operations.">
+    <meta name="description" content="Corewise - Smart Company Management System. Login to manage your company operations.">
     <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="{{ url()->current() }}">
 
     {{-- Open Graph --}}
     <meta property="og:title" content="{{ config('app.name', 'Corewise') }}">
-    <meta property="og:description" content="Smart HR Management System">
+    <meta property="og:description" content="Smart Company Management System">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ asset('images/logo2.png') }}">
@@ -30,7 +30,7 @@
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
+
     {{-- Custom Scrollbar Styles --}}
     <style>
         /* For Webkit browsers (Chrome, Safari, Edge) */

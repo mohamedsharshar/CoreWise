@@ -1,8 +1,8 @@
 ================================================================
-ملخص المشروع - HR Genie
+ملخص المشروع - Corewise
 ================================================================
 
-الاسم: HR Genie
+الاسم: Corewise
 النوع: نظام إدارة موارد بشرية متكامل (HRMS)
 إطار العمل: Laravel 12 / PHP 8.3+
 قاعدة البيانات: MySQL
@@ -14,7 +14,7 @@
 ----------------------------------------------------------------
 نظرة عامة
 ----------------------------------------------------------------
-HR Genie هو نظام شامل لإدارة الموارد البشرية مصمم للشركات
+Corewise هو نظام شامل لإدارة الشركات مصمم للشركات
 الصغيرة والمتوسطة. يوفر حلاً متكاملاً يغطي دورة حياة الموظف
 كاملة من التوظيف حتى الرواتب، مع دعم الذكاء الاصطناعي
 وتعدد اللغات وقوانين الضرائب لـ 7 دول عربية.
@@ -162,10 +162,10 @@ Frontend:
   - متغيرات البيئة في .env
 
 ================================================================
-Project Summary - HR Genie (English)
+Project Summary - Corewise (English)
 ================================================================
 
-Name: HR Genie
+Name: Corewise
 Type: Comprehensive Human Resource Management System (HRMS)
 Framework: Laravel 12 / PHP 8.3+
 Database: MySQL
@@ -177,7 +177,7 @@ Supported Languages: Arabic, English, French
 ----------------------------------------------------------------
 Overview
 ----------------------------------------------------------------
-HR Genie is a full-featured HRMS designed for small and medium
+Corewise is a full-featured company management platform designed for small and medium
 enterprises. It covers the complete employee lifecycle from
 recruitment to payroll, with AI-powered features, multilingual
 support, and tax law compliance for 7 Arab countries.

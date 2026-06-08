@@ -12,14 +12,14 @@
     <link rel="apple-touch-icon" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
 
     {{-- SEO Meta Tags --}}
-    <title>@yield('title', 'Corewise - Smart HR Management')</title>
-    <meta name="description" content="@yield('meta_description', 'Corewise - Intelligent Human Resources Management System for modern businesses.')">
+    <title>@yield('title', 'Corewise - Smart Company Management')</title>
+    <meta name="description" content="@yield('meta_description', 'Corewise - Intelligent Company Management System for modern businesses.')">
     <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="{{ url()->current() }}">
 
     {{-- Open Graph --}}
     <meta property="og:title" content="@yield('title', 'Corewise')">
-    <meta property="og:description" content="@yield('meta_description', 'Intelligent HR Management System')">
+    <meta property="og:description" content="@yield('meta_description', 'Intelligent Company Management System')">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ asset('images/logo.svg') }}">
@@ -28,7 +28,7 @@
     {{-- Twitter Card --}}
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="@yield('title', 'Corewise')">
-    <meta name="twitter:description" content="@yield('meta_description', 'Intelligent HR Management System')">
+    <meta name="twitter:description" content="@yield('meta_description', 'Intelligent Company Management System')">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles

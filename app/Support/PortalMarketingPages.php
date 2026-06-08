@@ -43,7 +43,7 @@ class PortalMarketingPages
                     ['value' => '24/7', 'label' => self::t('وصول مستمر', 'Always available')],
                 ],
                 'cards' => [
-                    ['title' => self::t('لمن صممت', 'Built for'), 'text' => self::t('للشركات التي تريد منصة موارد بشرية واضحة تبدأ من ملفات الموظفين وتمتد حتى التقارير.', 'For teams that want a clear HR platform spanning employee records through reporting.')],
+                    ['title' => self::t('لمن صممت', 'Built for'), 'text' => self::t('للشركات التي تريد منصة إدارة شركات واضحة تبدأ من ملفات الموظفين وتمتد حتى التقارير.', 'For teams that want a clear company management platform spanning employee records through reporting.')],
                     ['title' => self::t('القيمة التشغيلية', 'Operational value'), 'text' => self::t('تقليل الأعمال اليدوية وربط القرارات اليومية ببيانات محدثة داخل النظام.', 'Reduce manual work and keep daily decisions tied to current system data.')],
                     ['title' => self::t('لماذا صفحة مستقلة', 'Why a dedicated page'), 'text' => self::t('لكل حل الآن رابط واضح يمكن مشاركته مع العميل أو الفريق مباشرة.', 'Each solution now has a clear URL you can share directly.')],
                 ],
@@ -272,7 +272,7 @@ class PortalMarketingPages
                 'stats' => [
                     ['value' => '6+', 'label' => self::t('أسواق مدعومة', 'Supported markets')],
                     ['value' => 'Local', 'label' => self::t('امتثال محلي', 'Local compliance')],
-                    ['value' => 'HR', 'label' => self::t('تشغيل موارد بشرية', 'HR operations')],
+                    ['value' => 'HR', 'label' => self::t('تشغيل الشركات', 'Company operations')],
                 ],
                 'cards' => [
                     ['title' => self::t('صفحات سوق مستقلة', 'Dedicated market pages'), 'text' => self::t('كل سوق أصبح له رابط مستقل يشرح ملاءمة Corewise له بوضوح.', 'Each market now has its own URL explaining how Corewise fits it clearly.')],
@@ -296,7 +296,7 @@ class PortalMarketingPages
                 'eyebrow' => self::t('عن الشركة', 'About the company'),
                 'title' => self::t('عن Corewise', 'About Corewise'),
                 'subtitle' => self::t(
-                    'نطوّر منصة موارد بشرية تركّز على التشغيل الواضح، الامتثال، وتبسيط حياة فرق HR والإدارة.',
+                    'نطوّر منصة إدارة الشركات تركّز على التشغيل الواضح، الامتثال، وتبسيط حياة فرق الإدارة.',
                     'We build an HR platform focused on clear operations, compliance, and simplifying work for HR and management teams.'
                 ),
                 'bullets' => [
@@ -508,7 +508,7 @@ class PortalMarketingPages
             ],
             'stats' => [
                 ['value' => 'Local', 'label' => self::t('سياق تشغيلي', 'Operational context')],
-                ['value' => 'HR', 'label' => self::t('ملاءمة موارد بشرية', 'HR fit')],
+                ['value' => 'HR', 'label' => self::t('ملاءمة الشركات', 'Company fit')],
                 ['value' => 'Live', 'label' => self::t('رابط مستقل', 'Dedicated page')],
             ],
             'cards' => [

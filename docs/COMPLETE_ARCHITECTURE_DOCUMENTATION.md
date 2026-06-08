@@ -1,4 +1,4 @@
-# HR Genie — Complete System Documentation
+# Corewise — Complete System Documentation
 
 > **Version:** 2.0 | **Built with:** Laravel 12 + Livewire 4.1 | **Database:** MySQL  
 > **License:** MIT | **Default Locale:** Arabic | **Time Zone:** Africa/Cairo
@@ -36,16 +36,16 @@
 
 | Field | Value |
 |-------|-------|
-| **Project Name** | HR Genie (نظام موارد بشرية) |
-| **Type** | Comprehensive Human Resource Management System (HRMS) |
-| **Domain** | Human Resources, Payroll, ATS, Workforce Management |
+| **Project Name** | Corewise (نظام إدارة الشركات) |
+| **Type** | Comprehensive Company Management System |
+| **Domain** | Company Management, Payroll, ATS, Workforce Management |
 | **Target Market** | Middle East & North Africa (MENA) — primary focus Egypt, Saudi Arabia, UAE, Kuwait, Qatar, Bahrain, Oman |
 | **Languages** | Arabic (primary), English, French |
 | **Multi-tenant** | Yes — company-based data isolation |
 
 ### 1.2 Purpose & Business Goal
 
-HR Genie is an end-to-end HR management platform designed to digitize and automate every aspect of human resource operations for organizations in the MENA region. It replaces fragmented spreadsheets, manual processes, and multiple disconnected HR tools with a unified, multi-company system.
+Corewise is an end-to-end company management platform designed to digitize and automate every aspect of business operations for organizations in the MENA region. It replaces fragmented spreadsheets, manual processes, and multiple disconnected tools with a unified, multi-company system.
 
 **Core Business Goals:**
 - Eliminate manual HR paperwork and spreadsheets
@@ -68,7 +68,7 @@ HR Genie is an end-to-end HR management platform designed to digitize and automa
 
 ### 1.4 Core Problems Solved
 
-| Problem | HR Genie Solution |
+| Problem | Corewise Solution |
 |---------|------------------|
 | Manual attendance tracking | GPS check-in/out with automated late/absent/overtime calculations |
 | Spreadsheet payroll | Multi-country payroll with progressive tax brackets, social insurance, automated payslips |
@@ -150,7 +150,7 @@ HR Genie is an end-to-end HR management platform designed to digitize and automa
 
 ### 3.1 Overall Architecture
 
-HR Genie follows a **Monolithic MVC architecture** with **Livewire-powered reactive frontend**, organized into three distinct session scopes:
+Corewise follows a **Monolithic MVC architecture** with **Livewire-powered reactive frontend**, organized into three distinct session scopes:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -1421,7 +1421,7 @@ DELETE /api/tasks/{id}
 
 ### 8.1 Authentication System
 
-HR Genie uses a **three-tier authentication system**:
+Corewise uses a **three-tier authentication system**:
 
 ```
                   ┌─────────────────────────────────────┐
@@ -1928,7 +1928,7 @@ MAIL_USERNAME=your-email@gmail.com
 MAIL_PASSWORD=your-app-password
 MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS=your-email@gmail.com
-MAIL_FROM_NAME="HR Genie"
+MAIL_FROM_NAME="Corewise"
 
 # AI Services
 HR_GENIE_RAG_API_URL=https://your-rag-api.hf.space
@@ -2405,7 +2405,7 @@ $data = Model::where('company_id', auth()->user()->company_id)->get();
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                           HR GENIE SYSTEM                                     │
+│                           COREWISE SYSTEM                                     │
 │                                                                               │
 │  ┌──────────────────────────────────────────────────────────────────────┐    │
 │  │                        PRESENTATION LAYER                             │    │
@@ -2760,7 +2760,7 @@ The generated `README.md` will be written as a separate file alongside this docu
 
 ### 20.6 Final Verdict
 
-HR Genie is a **production-ready, comprehensive HRMS** with exceptional feature breadth. The architecture follows modern Laravel best practices with clean separation of concerns, robust security, and excellent localization. The system's multi-company, multi-country, and multi-language capabilities make it uniquely suited for the MENA region market.
+Corewise is a **production-ready, comprehensive company management platform** with exceptional feature breadth. The architecture follows modern Laravel best practices with clean separation of concerns, robust security, and excellent localization. The system's multi-company, multi-country, and multi-language capabilities make it uniquely suited for the MENA region market.
 
 The primary areas requiring attention are:
 1. **Test coverage** — Critical payroll and ATS logic needs automated tests
@@ -2769,4 +2769,4 @@ The primary areas requiring attention are:
 4. **Controller refactoring** — Payroll controller should be split
 5. **Chat system** — Multi-level soft delete could be simplified
 
-Overall, HR Genie represents a sophisticated, well-architected enterprise application that successfully addresses the full spectrum of HR management needs with modern technology and thoughtful design.
+Overall, Corewise represents a sophisticated, well-architected enterprise application that successfully addresses the full spectrum of company management needs with modern technology and thoughtful design.

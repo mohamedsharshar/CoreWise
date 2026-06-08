@@ -1,4 +1,4 @@
-# 📖 HR Genie - التوثيق الشامل الكامل
+# 📖 Corewise - التوثيق الشامل الكامل
 # Full Comprehensive Documentation
 
 > **هذا الملف يجمع كل المعلومات من جميع ملفات التوثيق في مكان واحد**
@@ -31,7 +31,7 @@
 
 # 1. نظرة عامة على المشروع
 
-## ما هو HR Genie؟
+## ما هو Corewise؟
 نظام شامل لإدارة الموارد البشرية (HRMS) مصمم للشركات الصغيرة والمتوسطة. يوفر حلاً متكاملاً يشمل:
 
 - **نظام التوظيف الذكي (ATS)** مع تحليل AI للسير الذاتية
@@ -127,7 +127,7 @@ Data Layer (MySQL Database)
 External Services (N8n AI, Laravel Reverb WebSocket)
 ```
 
-## MVC Pattern في HR Genie:
+## MVC Pattern في Corewise:
 - **Model**: Eloquent ORM للتواصل مع MySQL
 - **View**: Blade Templates + Livewire Components
 - **Controller**: HTTP Controllers + Livewire Components
@@ -1475,7 +1475,7 @@ memory_limit = 256M
 - ✅ URL Rewriting
 
 ## الكلمات المفتاحية المستهدفة:
-نظام موارد بشرية، HR Genie، إدارة الموظفين، نظام الرواتب، الحضور والانصراف، نظام HR مصري، برنامج موارد بشرية، ATS، HRMS Egypt
+نظام إدارة الشركات، Corewise، إدارة الموظفين، نظام الرواتب، الحضور والانصراف، نظام مصري لإدارة الشركات، برنامج إدارة شركات، ATS، Company Management Egypt
 
 ## أدوات الفحص:
 1. Google Search Console
@@ -1635,7 +1635,7 @@ MAIL_USERNAME=your-email@gmail.com
 MAIL_PASSWORD=your-app-password
 MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS=your-email@gmail.com
-MAIL_FROM_NAME="HR Genie"
+MAIL_FROM_NAME="Corewise"
 ```
 
 ## رابط بوابة HR:
@@ -1773,7 +1773,7 @@ php artisan cache:clear
 ## ترتيب العرض التقديمي المقترح:
 
 ### 1. المقدمة (5 دقائق)
-- ما هو HR Genie؟
+- ما هو Corewise؟
 - لماذا هو مهم؟
 
 ### 2. التقنيات المستخدمة (10 دقائق)

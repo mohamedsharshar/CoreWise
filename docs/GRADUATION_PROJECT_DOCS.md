@@ -1,6 +1,6 @@
-# 🎓 HR Genie - Graduation Project Documentation
+# 🎓 Corewise - Graduation Project Documentation
 
-## مستندات مشروع التخرج - HR Genie
+## مستندات مشروع التخرج - Corewise
 
 ---
 

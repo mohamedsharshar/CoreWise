@@ -1,4 +1,4 @@
-# 📚 HR Genie Documentation Index
+# 📚 Corewise Documentation Index
 
 ## Quick Navigation
 
@@ -206,7 +206,7 @@ Upload to GitHub and view directly (auto-renders)
 ### Presentation Order (Suggested)
 
 1. **Introduction** (5 min)
-   - What is HR Genie?
+   - What is Corewise?
    - Why is it important?
 
 2. **Technologies** (10 min)

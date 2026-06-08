@@ -1,4 +1,4 @@
-# 🏢 نظام الشركات وكود الانضمام - HR Genie
+# 🏢 نظام الشركات وكود الانضمام - Corewise
 
 ## 📋 نظرة عامة
 
@@ -174,7 +174,7 @@ MAIL_USERNAME=your-email@gmail.com
 MAIL_PASSWORD=your-app-password
 MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS=your-email@gmail.com
-MAIL_FROM_NAME="HR Genie"
+MAIL_FROM_NAME="Corewise"
 ```
 
 ### للحصول على App Password من Gmail:

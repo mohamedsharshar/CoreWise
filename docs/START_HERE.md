@@ -1,6 +1,6 @@
-# 🎓 مرحباً بك في توثيق مشروع HR Genie
+# 🎓 مرحباً بك في توثيق مشروع Corewise
 
-## Welcome to HR Genie Documentation!
+## Welcome to Corewise Documentation!
 
 ---
 

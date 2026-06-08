@@ -1,6 +1,6 @@
-# HR Genie - Project Documentation
+# Corewise - Project Documentation
 
-This folder contains comprehensive documentation for the HR Genie Human Resource Management System.
+This folder contains comprehensive documentation for the Corewise Company Management System.
 
 ## 📚 Documentation Files
 
@@ -365,4 +365,4 @@ For documentation-related questions:
 
 ## 📄 License
 
-This documentation is part of the HR Genie project and follows the same license as the main project (MIT License).
+This documentation is part of the Corewise project and follows the same license as the main project (MIT License).
