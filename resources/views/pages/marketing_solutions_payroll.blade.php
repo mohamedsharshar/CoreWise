@@ -12,328 +12,439 @@
 @endphp
 
 <style>
-    .pay-sys-wrap,
-    .pay-nav,
-    .pay-tag,
-    .pay-btn-main,
-    .pay-stats-box,
-    .pay-feature-card,
-    .pay-c-icon,
-    .pay-banner {
-        --brand-900: #0E3237;
-        --brand-800: #183B3F;
-        --brand-700: #24464A;
-        --brand-600: #2F636A;
-        --brand-100: #eaf4f5;
-        --brand-050: #f6fbfb;
-        --text-main: #102a30;
-        --text-muted: #5f747b;
-    }
-
+    /* * Corewise Clean Design System Variables 
+     * Matching the provided visual reference
+     */
     .pay-sys-wrap {
+        --primary: #0B7988;
+        --primary-hover: #085a66;
+        --bg-white: #ffffff;
+        --bg-gray: #f8fafc;
+        --text-dark: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+
         font-family: 'Cairo', sans-serif;
-        background: linear-gradient(180deg, var(--brand-100) 0%, #ffffff 52%, var(--brand-050) 100%);
+        background-color: var(--bg-white);
+        /* Subtle grid background matching the image aesthetic */
+        background-image: 
+            linear-gradient(rgba(11, 121, 136, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(11, 121, 136, 0.03) 1px, transparent 1px);
+        background-size: 60px 60px;
+        background-position: center top;
         min-height: 100vh;
         overflow-x: hidden;
-        color: var(--text-main);
+        color: var(--text-dark);
     }
 
+    /* Fixed Back Navigation */
     .pay-nav {
-        display: inline-flex;
+        position: fixed;
+        top: 6rem; 
+        z-index: 50;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+        display: flex;
         align-items: center;
         gap: 0.5rem;
         background: white;
-        padding: 0.8rem 1.5rem;
+        padding: 0.6rem 1.25rem;
         border-radius: 99px;
-        box-shadow: 0 12px 30px rgba(14, 50, 55, 0.08);
-        color: var(--brand-900);
-        font-weight: bold;
-        text-decoration: none;
-        margin: 2rem;
-        transition: 0.3s;
-        border: 1px solid rgba(47, 99, 106, 0.18);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
     }
+
     .pay-nav:hover {
-        background: var(--brand-800);
-        color: white;
+        background: var(--bg-gray);
+        color: var(--primary);
+        border-color: rgba(11, 121, 136, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(11, 121, 136, 0.15);
     }
 
+    [dir="rtl"] .pay-nav { right: 2rem; }
+    [dir="ltr"] .pay-nav { left: 2rem; }
+
+    /* Hero Section (Centered & Clean) */
     .pay-hero {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        min-height: 80vh;
-        align-items: center;
-        gap: 4rem;
-        padding: 2rem 4rem 6rem;
-        max-width: 1400px;
+        padding: 10rem 2rem 6rem;
+        background-color: #0E3135;
+        background-image: 
+            linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 60px 60px;
+        background-position: center top;
+        width: 100%;
+        text-align: center;
+        position: relative;
+    }
+
+    .pay-hero-inner {
+        max-width: 1000px;
         margin: 0 auto;
+        animation: fadeInDown 1s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .pay-text-col {
-        animation: fadeInLeft 1s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .pay-tag {
-        display: inline-block;
-        background: rgba(47, 99, 106, 0.12);
-        color: var(--brand-700);
-        padding: 0.5rem 1.2rem;
-        border-radius: 12px;
+    .pay-hero h1 {
+        font-size: clamp(2.5rem, 5vw, 4rem);
         font-weight: 900;
-        font-size: 0.9rem;
-        margin-bottom: 2rem;
-        border: 1px solid rgba(47, 99, 106, 0.2);
-    }
-
-    .pay-text-col h1 {
-        font-size: clamp(3rem, 5vw, 4.5rem);
-        font-weight: 900;
-        color: var(--brand-900);
+        color: #ffffff;
         line-height: 1.1;
         margin-bottom: 1.5rem;
+        letter-spacing: -0.03em;
     }
 
-    .pay-text-col h1 span {
-        color: var(--brand-600);
-        display: block;
+    .pay-hero h1 span {
+        color: #2ed2c4; /* Brighter variant of primary color for dark bg */
     }
 
-    .pay-text-col p {
-        font-size: 1.25rem;
-        color: var(--text-muted);
-        line-height: 1.8;
-        margin-bottom: 3rem;
-    }
-    
-    .pay-cta-group {
-        display: flex;
-        gap: 1.5rem;
+    .pay-hero p {
+        font-size: 1.15rem;
+        color: #cbd5e1;
+        line-height: 1.7;
+        max-width: 700px;
+        margin: 0 auto 2.5rem;
+        font-weight: 500;
     }
 
     .pay-btn-main {
-        background: linear-gradient(135deg, var(--brand-800), var(--brand-600));
+        background-color: var(--primary);
         color: white;
-        padding: 1.2rem 2.5rem;
-        border-radius: 16px;
-        font-weight: bold;
+        padding: 0.9rem 2.5rem;
+        border-radius: 0.5rem; /* slightly less rounded, more professional */
+        font-weight: 700;
+        font-size: 1rem;
         text-decoration: none;
-        box-shadow: 0 18px 35px rgba(24, 59, 63, 0.22);
-        transition: 0.3s;
+        box-shadow: 0 10px 25px -5px rgba(11, 121, 136, 0.4);
+        transition: all 0.3s ease;
         display: inline-flex;
         align-items: center;
-        gap: 0.8rem;
+        gap: 0.5rem;
     }
 
     .pay-btn-main:hover {
+        background-color: var(--primary-hover);
         transform: translateY(-3px);
-        background: linear-gradient(135deg, var(--brand-900), var(--brand-700));
-        box-shadow: 0 22px 40px rgba(14, 50, 55, 0.28);
+        box-shadow: 0 15px 30px -5px rgba(11, 121, 136, 0.5);
     }
 
-    .pay-visual-col {
+    /* 3D Stacked Mockups */
+    .hero-mockups {
         position: relative;
-        animation: fadeInRight 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+        width: 100%;
+        max-width: 800px;
+        margin: 5rem auto 0;
+        height: 450px;
+        perspective: 1500px;
     }
 
-    .pay-img-wrapper {
-        border-radius: 40px;
-        overflow: hidden;
-        border: 8px solid white;
-        box-shadow: 0 30px 60px rgba(0,0,0,0.1);
-        transform: rotate(2deg);
-        transition: 0.5s;
+    .mockup-layer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        margin: auto;
+        width: 85%;
+        border-radius: 12px;
+        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+        border: 1px solid rgba(255,255,255,0.5);
+        background: white;
+        transition: transform 0.5s ease;
     }
 
-    .pay-img-wrapper:hover {
-        transform: rotate(0deg);
-    }
-
-    .pay-img-wrapper img {
+    .mockup-layer img {
         width: 100%;
         height: auto;
+        border-radius: 12px;
         display: block;
-        aspect-ratio: 4/3;
-        object-fit: cover;
     }
 
-    .pay-stats-box {
-        position: absolute;
-        bottom: -2rem;
-        left: -3rem; /* Adjusted for LTR, will be handled via LTR/RTL below */
-        background: white;
-        padding: 2rem;
-        border-radius: 20px;
-        box-shadow: 0 24px 40px rgba(14, 50, 55, 0.14);
-        display: flex;
-        align-items: center;
-        gap: 1.5rem;
-        border: 1px solid rgba(47, 99, 106, 0.14);
-        animation: floatY 6s ease-in-out infinite;
+    .layer-1 { transform: translateY(100px) rotateX(45deg) rotateZ(-5deg) scale(0.9); z-index: 1; opacity: 0.6; }
+    .layer-2 { transform: translateY(50px) rotateX(45deg) rotateZ(-5deg) scale(0.95); z-index: 2; opacity: 0.8; }
+    .layer-3 { transform: translateY(0px) rotateX(45deg) rotateZ(-5deg) scale(1); z-index: 3; box-shadow: -20px 30px 50px rgba(11, 121, 136, 0.2); }
+
+    .hero-mockups:hover .layer-1 { transform: translateY(120px) rotateX(40deg) rotateZ(-2deg) scale(0.9); }
+    .hero-mockups:hover .layer-2 { transform: translateY(60px) rotateX(40deg) rotateZ(-2deg) scale(0.95); }
+    .hero-mockups:hover .layer-3 { transform: translateY(0px) rotateX(40deg) rotateZ(-2deg) scale(1.05); }
+
+
+    /* Features Section (Clean White Cards) */
+    .features-section {
+        padding: 6rem 2rem;
+        background: var(--bg-white);
+        text-align: center;
     }
 
-    .pay-stats-box i {
-        background: rgba(47, 99, 106, 0.12);
-        color: var(--brand-700);
-        width: 60px;
-        height: 60px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 16px;
-        font-size: 1.8rem;
-    }
-
-    .pay-stats-box div {
-        color: var(--brand-900);
-    }
-
-    .pay-stats-box strong {
-        display: block;
-        font-size: 1.5rem;
+    .section-title {
+        font-size: 2.2rem;
         font-weight: 900;
-        line-height: 1.2;
-    }
-    
-    .pay-stats-box span {
-        color: var(--text-muted);
-        font-size: 0.9rem;
+        margin-bottom: 4rem;
+        color: var(--text-dark);
+        letter-spacing: -0.02em;
     }
 
-    .pay-cards-section {
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), #ffffff);
-        padding: 8rem 2rem;
-        border-top-left-radius: 60px;
-        border-top-right-radius: 60px;
-        box-shadow: 0 -20px 50px rgba(14, 50, 55, 0.04);
-    }
-
-    .pay-cards-grid {
-        max-width: 1300px;
+    .features-grid {
+        max-width: 1100px;
         margin: 0 auto;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 3rem;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
     }
 
-    .pay-feature-card {
-        padding: 3rem;
-        border-radius: 30px;
-        background: linear-gradient(180deg, #ffffff, var(--brand-050));
-        border: 1px solid rgba(47, 99, 106, 0.12);
-        box-shadow: 0 14px 30px rgba(14, 50, 55, 0.05);
-        transition: 0.4s;
+    .feat-card {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 2.5rem 2rem;
+        transition: all 0.3s ease;
+        text-align: center;
     }
 
-    .pay-feature-card:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 24px 46px rgba(24, 59, 63, 0.12);
-        border-color: rgba(47, 99, 106, 0.22);
+    .feat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+        border-color: rgba(11, 121, 136, 0.2);
     }
 
-    .pay-c-icon {
-        width: 70px;
-        height: 70px;
-        background: rgba(47, 99, 106, 0.12);
-        color: var(--brand-700);
-        border-radius: 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2rem;
-        margin-bottom: 2rem;
+    .feat-icon {
+        color: var(--primary);
+        font-size: 2.5rem;
+        margin-bottom: 1.5rem;
     }
 
-    .pay-feature-card h3 {
-        font-size: 1.4rem;
-        font-weight: 900;
+    .feat-card h3 {
+        font-size: 1.25rem;
+        font-weight: 800;
         margin-bottom: 1rem;
-        color: var(--brand-900);
+        color: var(--text-dark);
     }
 
-    .pay-feature-card p {
+    .feat-card p {
+        color: var(--text-muted);
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+
+
+    /* Workflow / Timeline Section */
+    .workflow-section {
+        padding: 6rem 2rem;
+        background: var(--bg-gray);
+        position: relative;
+    }
+
+    .timeline-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    /* Vertical Line */
+    .timeline-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background-color: var(--border-color);
+        /* Positioning based on language direction */
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .timeline-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Alternating logic */
+    .timeline-item:nth-child(even) {
+        flex-direction: row-reverse;
+    }
+
+    .timeline-content {
+        width: 35%;
+    }
+    
+    .timeline-image-wrap {
+        width: 55%;
+        background: white;
+        padding: 1rem;
+        border-radius: 16px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        border: 1px solid var(--border-color);
+    }
+
+    .timeline-image-wrap img {
+        width: 100%;
+        border-radius: 8px;
+        display: block;
+    }
+
+    /* The Dot */
+    .timeline-dot {
+        width: 20px;
+        height: 20px;
+        background-color: var(--primary);
+        border: 4px solid var(--bg-gray);
+        border-radius: 50%;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        box-shadow: 0 0 0 4px rgba(11, 121, 136, 0.2);
+    }
+
+    .timeline-content h3 {
+        color: var(--primary);
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .timeline-content h4 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        color: var(--text-dark);
+    }
+
+    .timeline-content p {
         color: var(--text-muted);
         line-height: 1.7;
     }
 
-    .pay-banner {
-        background: linear-gradient(135deg, var(--brand-800), var(--brand-900));
-        color: white;
+
+    /* Bottom CTA Banner */
+    .bottom-cta-section {
+        padding: 4rem 2rem 8rem;
+        background: var(--bg-white);
+    }
+
+    .cta-box {
+        max-width: 900px;
+        margin: 0 auto;
+        background: #064852; /* Dark matching color */
+        border-radius: 24px;
+        padding: 4rem 2rem;
         text-align: center;
-        padding: 6rem 2rem;
+        color: white;
+        box-shadow: 0 25px 50px -12px rgba(6, 72, 82, 0.4);
+        background-image: radial-gradient(circle at top right, rgba(255,255,255,0.1) 0%, transparent 50%);
     }
 
-    .pay-banner h2 {
-        font-size: 3rem;
+    .cta-box h2 {
+        font-size: 2.2rem;
         font-weight: 900;
-        margin-bottom: 2rem;
+        margin-bottom: 1rem;
     }
 
-    @keyframes fadeInLeft {
-        from { opacity: 0; transform: translateX(-40px); }
-        to { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes fadeInRight {
-        from { opacity: 0; transform: translateX(40px); }
-        to { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes floatY {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-15px); }
+    .cta-box p {
+        font-size: 1.1rem;
+        opacity: 0.8;
+        margin-bottom: 2.5rem;
     }
 
+    .btn-white {
+        background: white;
+        color: var(--primary);
+        padding: 0.9rem 2.5rem;
+        border-radius: 0.5rem;
+        font-weight: 800;
+        text-decoration: none;
+        display: inline-block;
+        transition: 0.3s;
+    }
+
+    .btn-white:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    /* Animations */
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
     @media (max-width: 1024px) {
-        .pay-hero { grid-template-columns: 1fr; padding-top: 2rem; text-align: center; }
-        .pay-cta-group { justify-content: center; }
-        .pay-stats-box { left: 50%; transform: translateX(-50%); bottom: -3rem; animation: none; width: 90%; }
-        .pay-img-wrapper { transform: rotate(0); }
+        .hero-mockups { height: 350px; }
+    }
+
+    @media (max-width: 768px) {
+        .pay-hero { padding-top: 8rem; }
+        .hero-mockups { height: 250px; perspective: 800px; margin-top: 3rem; }
+        .layer-1, .layer-2 { display: none; } /* Simplify on mobile */
+        .layer-3 { transform: translateY(0) rotateX(10deg); width: 95%; }
+        .hero-mockups:hover .layer-3 { transform: translateY(0) rotateX(5deg); }
+        
+        /* Timeline adjustment for mobile */
+        .timeline-container::before { display: none; }
+        .timeline-dot { display: none; }
+        .timeline-item, .timeline-item:nth-child(even) {
+            flex-direction: column;
+            text-align: center;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        .timeline-content, .timeline-image-wrap { width: 100%; }
+        
+        .pay-nav { top: auto; bottom: 2rem; }
     }
 </style>
 
 <div class="pay-sys-wrap" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
+    <!-- Fixed Back Button -->
     <a href="{{ route('home') }}" class="pay-nav">
         <i class="fa-solid fa-arrow-{{ $isArabic ? 'right' : 'left' }}"></i> {{ $backLabel }}
     </a>
 
+    <!-- 1. Hero Section -->
     <header class="pay-hero">
-        <div class="pay-text-col">
-            <span class="pay-tag">{{ $page['eyebrow'] }}</span>
-            <h1>{{ $page['title'] }} <span>{{ $page['subtitle'] }}</span></h1>
-            <p>{{ $isArabic ? 'وفر الوقت والمجهود في الحسابات المعقدة. نظام الرواتب لدينا يضمن دقة وسرعة واعتمادية.' : 'Save time and effort on complex calculations. Our payroll system ensures accuracy, speed, and reliability.' }}</p>
+        <div class="pay-hero-inner">
+            <h1>
+                {{ $isArabic ? 'بسط عملياتك المالية،' : 'Simplify Your Payroll,' }} <br>
+                <span>{{ $isArabic ? 'مكن فريقك.' : 'Empower Your Team.' }}</span>
+            </h1>
+            <p>{{ $isArabic ? 'نظام Corewise يقوم بأتمتة سير العمل المالي المعقد. جرب منصة سلسة تدمج الرواتب، الضرائب المحلية، الحضور، والموارد البشرية في مكان واحد.' : 'Corewise automates complex financial workflows. Experience seamless payroll with localized taxes, attendance, and HR in one intuitive platform.' }}</p>
             
-            <div class="pay-cta-group">
-                @if (!empty($page['primary']['href'] ?? null))
-                    <a href="{{ $page['primary']['href'] }}" class="pay-btn-main">
-                        {{ $page['primary']['label'] }} <i class="fa-solid fa-arrow-{{ $isArabic ? 'left' : 'right' }}"></i>
-                    </a>
-                @endif
-            </div>
-        </div>
+            @if (!empty($page['primary']['href'] ?? null))
+                <a href="{{ $page['primary']['href'] }}" class="pay-btn-main">
+                    {{ $page['primary']['label'] }} 
+                </a>
+            @endif
 
-        <div class="pay-visual-col">
-            <div class="pay-img-wrapper">
-                <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=80" alt="Payroll">
-            </div>
-            
-            <div class="pay-stats-box" style="{{ $isArabic ? 'right: -3rem; left: auto;' : 'left: -3rem; right: auto;' }}">
-                <i class="fa-solid fa-file-invoice-dollar"></i>
-                <div>
-                    <strong>100%</strong>
-                    <span>{{ $isArabic ? 'دقة في الرواتب' : 'Payroll Accuracy' }}</span>
-                </div>
+            <!-- 3D Stacked Dashboard Mockup -->
+            <div class="hero-mockups">
+                <!-- Using a generic internal path, you can replace with your actual images -->
+                <div class="mockup-layer layer-1"><img src="{{ asset('images/payroll1.png') }}" alt="Dashboard Background"></div>
+                <div class="mockup-layer layer-2"><img src="{{ asset('images/payroll2.png') }}" alt="Dashboard Middle"></div>
+                <div class="mockup-layer layer-3"><img src="{{ asset('images/payroll3.png') }}" alt="Dashboard Front"></div>
             </div>
         </div>
     </header>
 
+    <!-- 2. Features Section (Cards) -->
     @if($cards->count() > 0)
-    <section class="pay-cards-section">
-        <div style="text-align: center; margin-bottom: 5rem;">
-            <h2 style="font-size: 2.8rem; font-weight: 900; color: #0f172a;">{{ $isArabic ? 'مميزات النظام المالي' : 'Financial System Features' }}</h2>
-        </div>
-        <div class="pay-cards-grid">
+    <section class="features-section">
+        <h2 class="section-title">{{ $isArabic ? 'لماذا تختار Corewise للرواتب؟' : 'Why Corewise is the Smart Choice for Payroll' }}</h2>
+        
+        <div class="features-grid">
             @foreach($cards as $index => $card)
-            @php $icons = ['fa-wallet', 'fa-chart-pie', 'fa-money-bill-trend-up', 'fa-building-columns']; @endphp
-            <div class="pay-feature-card">
-                <div class="pay-c-icon">
+            @php 
+                // Mapping icons to match the image style (Gears, Globe, Analytics)
+                $icons = ['fa-gears', 'fa-globe', 'fa-chart-line', 'fa-shield-halved']; 
+            @endphp
+            <div class="feat-card">
+                <div class="feat-icon">
                     <i class="fa-solid {{ $icons[$index % count($icons)] }}"></i>
                 </div>
                 <h3>{{ $card['title'] }}</h3>
@@ -343,19 +454,52 @@
         </div>
     </section>
     @endif
-    
-    @if($bullets->count() > 0)
-    <section class="pay-banner">
-        <h2>{{ $isArabic ? 'خطوة بخطوة نحو كفاءة أعلى' : 'Step by Step to Higher Efficiency' }}</h2>
-        <div style="max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; text-align: {{ $isArabic ? 'right' : 'left' }};">
-            @foreach($bullets as $bullet)
-                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem 2rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); font-size: 1.1rem; display: flex; align-items: center; gap: 1rem;">
-                    <i class="fa-solid fa-check-circle" style="color: #cde4e7; font-size: 1.5rem;"></i>
-                    {{ $bullet }}
+
+    <!-- 3. Workflow Timeline Section -->
+    @if($sections->count() > 0)
+    <section class="workflow-section">
+        <h2 class="section-title" style="text-align: center;">{{ $isArabic ? 'كيف يسهل Corewise سير عملك' : 'How Corewise Streamlines Your Workflow' }}</h2>
+        
+        <div class="timeline-container">
+            @foreach ($sections as $index => $section)
+                <div class="timeline-item">
+                    <!-- Text Content -->
+                    <div class="timeline-content" style="{{ $isArabic ? 'text-align: right;' : 'text-align: left;' }}">
+                        <h3>{{ $isArabic ? 'الخطوة' : 'Step' }} {{ $index + 1 }}</h3>
+                        <h4>{{ $section['title'] }}</h4>
+                        <p>{{ $section['body'] }}</p>
+                    </div>
+
+                    <!-- Center Dot -->
+                    <div class="timeline-dot"></div>
+
+                    <!-- Image Content -->
+                    <div class="timeline-image-wrap">
+                        <img src="{{ asset('images/payroll' . ($index + 1) . '.png') }}" alt="{{ $section['title'] }}">
+                    </div>
                 </div>
             @endforeach
         </div>
     </section>
     @endif
+
+    <!-- 4. Bottom CTA Section -->
+    <section class="bottom-cta-section">
+        <div class="cta-box">
+            <h2>{{ $isArabic ? 'مستعد لتحويل عملياتك المالية؟' : 'Ready to transform your financial operations?' }}</h2>
+            <p>{{ $isArabic ? 'ابدأ مع Corewise اليوم واكتشف الفرق.' : 'Get started with Corewise today.' }}</p>
+            
+            @if (!empty($page['secondary']['href'] ?? null))
+                <a href="{{ $page['secondary']['href'] }}" class="btn-white">
+                    {{ $page['secondary']['label'] }}
+                </a>
+            @else
+                <a href="#" class="btn-white">
+                    {{ $isArabic ? 'احجز عرضاً توضيحياً' : 'Schedule a Demo' }}
+                </a>
+            @endif
+        </div>
+    </section>
+
 </div>
 @endsection

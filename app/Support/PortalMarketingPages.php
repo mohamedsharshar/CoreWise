@@ -60,20 +60,34 @@ class PortalMarketingPages
                 'subtitle' => __('navbar.programs_menu.payroll_desc'),
                 'bullets' => trans('pages.help.guides.payroll.bullets'),
                 'stats' => [
-                    ['value' => '100%', 'label' => self::t('رؤية على الرواتب', 'Payroll visibility')],
-                    ['value' => '1', 'label' => self::t('مسار اعتماد', 'Approval flow')],
-                    ['value' => 'EGP+', 'label' => self::t('مرونة محلية', 'Local flexibility')],
+                    ['value' => '100%', 'label' => self::t('دقة في الضرائب', 'Tax accuracy')],
+                    ['value' => 'Auto', 'label' => self::t('حساب تلقائي للإضافي', 'Auto overtime')],
+                    ['value' => '1', 'label' => self::t('سجل مالي موحد', 'Unified ledger')],
                 ],
                 'cards' => [
-                    ['title' => self::t('قبل الإغلاق الشهري', 'Before month close'), 'text' => self::t('راجع إجمالي وصافي الرواتب والخصومات من نفس المسار بدلاً من ملفات منفصلة.', 'Review gross pay, net pay, and deductions from the same workflow instead of disconnected files.')],
-                    ['title' => self::t('الربط مع الحضور', 'Attendance connection'), 'text' => self::t('الخصومات والعمل الإضافي والإجازات تعتمد على البيانات التشغيلية المسجلة داخل النظام.', 'Deductions, overtime, and leave depend on operational data recorded inside the platform.')],
-                    ['title' => self::t('صورة أوضح للإدارة', 'Better visibility'), 'text' => self::t('تمنح الصفحة تصورًا واضحًا لما يقدمه نظام الرواتب داخل Corewise.', 'This page gives a clearer picture of what payroll inside Corewise actually offers.')],
+                    ['title' => self::t('حساب الضرائب والتأمينات تلقائياً', 'Automated Taxes & Insurance'), 'text' => self::t('يقوم Corewise بحساب ضريبة الدخل والتأمينات الاجتماعية بشكل تلقائي بناءً على القوانين المحلية.', 'Corewise automatically calculates income tax and social insurance based on localized country rules.')],
+                    ['title' => self::t('الربط المباشر مع الحضور', 'Direct Attendance Link'), 'text' => self::t('يتم احتساب الخصومات الناتجة عن التأخير والغياب، بالإضافة للعمل الإضافي آلياً في مسير الرواتب.', 'Lateness, absence deductions, and overtime are automatically synced into the payroll run.')],
+                    ['title' => self::t('معاملات مالية مرنة', 'Flexible Financial Transactions'), 'text' => self::t('أضف المكافآت والخصومات لمرة واحدة أو بشكل دوري، مع إمكانية ترحيل المعاملات المعلقة للشهر القادم.', 'Add one-time or recurring bonuses and penalties, with the ability to roll over pending transactions to the next month.')],
                 ],
                 'sections' => [
-                    ['title' => self::t('سير العمل', 'Workflow'), 'body' => self::t('يجمع النظام بيانات الرواتب الأساسية مع المتغيرات الشهرية والموافقات والحسابات النهائية.', 'The workflow combines salary records, monthly variables, approvals, and final calculations.')],
-                    ['title' => self::t('الاستخدام المناسب', 'Best use case'), 'body' => self::t('مناسب للشركات التي تريد تقليل المراجعات اليدوية وتحسين دقة الرواتب قبل الإرسال.', 'Best for companies that want less manual review and more accurate payroll before release.')],
+                    [
+                        'title' => self::t('إدارة الرواتب الأساسية', 'Managing Basic Salaries'), 
+                        'body' => self::t('تسجيل الرواتب الأساسية، البدلات، الخصومات الثابتة، والبيانات البنكية لكل موظف كقاعدة يعتمد عليها النظام.', 'Set up basic salaries, fixed allowances, deductions, and bank details for each employee as the system\'s foundation.')
+                    ],
+                    [
+                        'title' => self::t('إضافة المعاملات المالية والمكافآت', 'Adding Financial Transactions'), 
+                        'body' => self::t('إدراج المكافآت أو الخصومات الاستثنائية بكل سهولة، مع إمكانية جدولتها أو ترحيلها للأشهر القادمة.', 'Easily insert one-time bonuses or penalties, with options to schedule or roll them over to future months.')
+                    ],
+                    [
+                        'title' => self::t('تزامن الحضور والعمل الإضافي', 'Syncing Attendance & Overtime'), 
+                        'body' => self::t('يقوم النظام تلقائياً بربط ساعات التأخير، الغياب، والعمل الإضافي ليتم عكسها على المستحقات بدقة.', 'The system automatically links lateness, absence hours, and overtime to accurately reflect on dues.')
+                    ],
+                    [
+                        'title' => self::t('حساب مسير الرواتب', 'Calculating Payroll Run'), 
+                        'body' => self::t('بضغطة زر، يتم تجميع كل المعطيات السابقة لإنشاء مسير رواتب دقيق يشمل الضرائب والتأمينات وقسائم الدفع الجاهزة.', 'With a single click, all previous data is aggregated to create an accurate payroll run including taxes, insurance, and ready payslips.')
+                    ],
                 ],
-                'primary' => ['label' => self::t('احجز ديمو للرواتب', 'Book payroll demo'), 'href' => route('demo')],
+                'primary' => ['label' => self::t('احجز عرضاً للرواتب', 'Book payroll demo'), 'href' => route('demo')],
                 'secondary' => ['label' => self::t('تواصل معنا', 'Contact us'), 'href' => route('company.show', ['page' => 'contact'])],
             ],
             'attendance' => [

@@ -171,7 +171,7 @@ class RegisteredUserController extends Controller
         session()->forget(['is_admin_session', 'is_hr_session']);
         session()->put('is_employee_session', true);
 
-        return redirect(route('dashboard'))->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في '.$company->name);
+        return redirect(route('home'))->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في '.$company->name);
     }
 
     /**

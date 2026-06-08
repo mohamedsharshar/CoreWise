@@ -12,29 +12,26 @@
 @endphp
 
 <style>
-    .solutions-layout,
-    .sol-tag,
-    .sol-btn-primary,
-    .sol-card,
-    .sol-icon,
-    .sol-steps,
-    .back-nav {
-        --brand-900: #0E3237;
-        --brand-800: #183B3F;
-        --brand-700: #24464A;
-        --brand-600: #2F636A;
-        --brand-100: #eaf4f5;
-        --brand-050: #f6fbfb;
-        --text-main: #102a30;
-        --text-muted: #60757c;
-    }
-
+    /* * Corewise New Design System Variables 
+     * Matching the Login Form identity
+     */
     .solutions-layout {
+        --primary: #00A896;
+        --primary-hover: #028c7d;
+        --bg-light: #f4f9f9;
+        --panel-dark: #085f58;
+        --panel-darker: #043b37;
+        --text-main: #111827; /* gray-900 */
+        --text-muted: #6b7280; /* gray-500 */
+        
         font-family: 'Cairo', sans-serif;
-        background: radial-gradient(circle at top right, rgba(47, 99, 106, 0.14) 0%, #ffffff 40%),
-                    radial-gradient(circle at bottom left, rgba(24, 59, 63, 0.12) 0%, #ffffff 40%);
+        background-color: var(--bg-light);
+        background-image: 
+            radial-gradient(circle at top right, rgba(0, 168, 150, 0.06) 0%, transparent 40%),
+            radial-gradient(circle at bottom left, rgba(0, 168, 150, 0.04) 0%, transparent 40%);
         min-height: 100vh;
         overflow: hidden;
+        color: var(--text-main);
     }
 
     .sol-hero {
@@ -46,35 +43,37 @@
         animation: fadeDown 1s ease-out;
     }
 
+    /* Tag aligned with the new 'magical' badge style */
     .sol-tag {
-        display: inline-block;
-        background: linear-gradient(90deg, var(--brand-600), var(--brand-800));
-        color: white;
-        padding: 0.5rem 1.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(0, 168, 150, 0.08);
+        color: var(--primary);
+        border: 1px solid rgba(0, 168, 150, 0.2);
+        padding: 0.5rem 1.25rem;
         border-radius: 99px;
-        font-size: 0.9rem;
-        font-weight: bold;
-        margin-bottom: 2rem;
-        box-shadow: 0 10px 22px rgba(24, 59, 63, 0.16);
+        font-size: 0.85rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
     }
 
     .sol-title {
         font-size: clamp(2.5rem, 6vw, 4.5rem);
         font-weight: 900;
-        color: var(--brand-900);
-        line-height: 1.1;
+        color: var(--text-main);
+        line-height: 1.2;
         margin-bottom: 1.5rem;
-        background: linear-gradient(135deg, var(--brand-900), var(--brand-600));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.02em;
     }
 
     .sol-subtitle {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
         color: var(--text-muted);
         max-width: 600px;
         margin: 0 auto 3rem;
         line-height: 1.8;
+        font-weight: 500;
     }
 
     .sol-actions {
@@ -85,9 +84,10 @@
     }
 
     .sol-btn {
-        padding: 1rem 2rem;
-        border-radius: 99px;
-        font-weight: bold;
+        padding: 0.85rem 2rem;
+        border-radius: 0.75rem; /* rounded-xl */
+        font-weight: 700;
+        font-size: 0.95rem;
         text-decoration: none;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         display: inline-flex;
@@ -95,91 +95,68 @@
         gap: 0.5rem;
     }
 
+    /* Primary Button matching Login Button */
     .sol-btn-primary {
-        background: linear-gradient(135deg, var(--brand-800), var(--brand-600));
+        background-color: var(--primary);
         color: white;
-        box-shadow: 0 16px 30px rgba(24, 59, 63, 0.18);
+        box-shadow: 0 8px 20px -6px rgba(0, 168, 150, 0.4);
     }
 
     .sol-btn-primary:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 20px 34px rgba(14, 50, 55, 0.24);
+        background-color: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px -6px rgba(0, 168, 150, 0.5);
     }
 
+    /* Secondary Button matching Google/Github outline style */
     .sol-btn-secondary {
         background: white;
-        color: var(--brand-900);
-        box-shadow: 0 4px 15px rgba(14, 50, 55, 0.05);
-        border: 1px solid rgba(47, 99, 106, 0.12);
+        color: var(--text-main);
+        border: 1px solid #e5e7eb;
     }
 
     .sol-btn-secondary:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        background: #f9fafb;
+        transform: translateY(-2px);
     }
 
+    /* Dashboard Mockup - Matching the split screen container */
     .sol-dashboard-mockup {
         max-width: 1040px;
         margin: 0 auto 4rem;
-        background: rgba(255, 255, 255, 0.86);
-        backdrop-filter: blur(14px);
-        border-radius: 28px;
-        padding: 1rem;
-        box-shadow: 0 30px 60px rgba(14, 50, 55, 0.12);
-        transform: perspective(1000px) rotateX(10deg);
-        transition: transform 0.5s ease;
-        border: 1px solid rgba(47, 99, 106, 0.1);
+        background: transparent;
+        border-radius: 2.5rem;
+        padding: 0; /* تم إزالة الحواف الفاتحة (Padding) */
+        overflow: hidden; /* لقص الصورة حتى تأخذ شكل الانحناء الدائري للكارد */
+        box-shadow: 0 20px 60px -15px rgba(0, 168, 150, 0.2);
+        transform: perspective(1000px) rotateX(8deg);
+        transition: transform 0.5s ease, box-shadow 0.5s ease;
+        border: 1px solid rgba(0, 168, 150, 0.1);
     }
 
     .sol-dashboard-mockup:hover {
         transform: perspective(1000px) rotateX(0deg) scale(1.02);
+        box-shadow: 0 30px 70px -15px rgba(0, 168, 150, 0.25);
     }
 
+    /* Frame Wrapper */
     .sol-dashboard-frame {
         position: relative;
-        min-height: 440px;
         display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        border-radius: 20px;
-        padding: clamp(2rem, 4vw, 3.5rem);
-        background:
-            radial-gradient(circle at top, rgba(110, 241, 222, 0.18), transparent 30%),
-            radial-gradient(circle at bottom left, rgba(47, 99, 106, 0.24), transparent 38%),
-            linear-gradient(135deg, #102a30 0%, #183b3f 45%, #0e3237 100%);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .sol-dashboard-frame::before {
-        content: '';
-        position: absolute;
-        inset: 1.2rem;
-        border-radius: 16px;
-        border: 1px solid rgba(220, 235, 237, 0.1);
-        pointer-events: none;
-    }
-
-    .sol-dashboard-frame::after {
-        content: '';
-        position: absolute;
-        inset: auto 10% 8% 10%;
-        height: 28%;
-        background: radial-gradient(circle, rgba(110, 241, 222, 0.16), transparent 70%);
-        filter: blur(40px);
-        pointer-events: none;
+        width: 100%;
+        height: 100%;
     }
 
     .sol-dashboard-mockup img {
         position: relative;
         z-index: 1;
-        width: min(100%, 860px);
-        max-height: 360px;
-        object-fit: contain;
+        width: 100%;
+        height: auto;
+        object-fit: cover;
         display: block;
-        filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.28));
     }
 
+    /* Features Section */
     .sol-features {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -190,30 +167,32 @@
     }
 
     .sol-card {
-        background: rgba(255, 255, 255, 0.88);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(47, 99, 106, 0.12);
-        border-radius: 20px;
+        background: white;
+        border: 1px solid rgba(0, 168, 150, 0.08);
+        border-radius: 1.5rem;
         padding: 2.5rem;
         transition: all 0.4s ease;
         position: relative;
         overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
     }
 
+    /* Bottom accent line on hover */
     .sol-card::before {
         content: '';
         position: absolute;
-        top: 0; left: 0; right: 0;
+        bottom: 0; left: 0; right: 0;
         height: 4px;
-        background: linear-gradient(90deg, var(--brand-600), var(--brand-800));
+        background: var(--primary);
         transform: scaleX(0);
-        transform-origin: left;
+        transform-origin: center;
         transition: transform 0.4s ease;
     }
 
     .sol-card:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0, 168, 150, 0.08);
+        border-color: rgba(0, 168, 150, 0.2);
     }
 
     .sol-card:hover::before {
@@ -221,11 +200,11 @@
     }
 
     .sol-icon {
-        width: 60px;
-        height: 60px;
-        background: rgba(47, 99, 106, 0.12);
-        color: var(--brand-700);
-        border-radius: 16px;
+        width: 64px;
+        height: 64px;
+        background: rgba(0, 168, 150, 0.08);
+        color: var(--primary);
+        border-radius: 1.25rem;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -235,34 +214,63 @@
     }
 
     .sol-card:hover .sol-icon {
-        background: var(--brand-700);
+        background: var(--primary);
         color: white;
-        transform: scale(1.1) rotate(5deg);
+        transform: scale(1.05) rotate(5deg);
+        box-shadow: 0 10px 20px rgba(0, 168, 150, 0.2);
     }
 
     .sol-card h3 {
-        font-size: 1.3rem;
+        font-size: 1.25rem;
         font-weight: 800;
-        color: var(--brand-900);
-        margin-bottom: 1rem;
+        color: var(--text-main);
+        margin-bottom: 0.75rem;
     }
 
     .sol-card p {
         color: var(--text-muted);
         line-height: 1.7;
+        font-size: 0.95rem;
     }
 
+    /* Steps Section - Styled like the Login Form's Right Panel */
     .sol-steps {
-        background: linear-gradient(135deg, var(--brand-800), var(--brand-900));
+        background: linear-gradient(135deg, var(--panel-dark) 0%, var(--panel-darker) 100%);
         color: white;
         padding: 6rem 2rem;
-        border-radius: 40px;
+        border-radius: 2.5rem;
         margin: 0 1rem 5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 60px -15px rgba(0, 168, 150, 0.3);
+    }
+
+    /* Decorative circles for the Steps section */
+    .sol-steps::before {
+        content: '';
+        position: absolute;
+        top: -150px; right: -150px;
+        width: 500px; height: 500px;
+        border: 2px solid rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .sol-steps::after {
+        content: '';
+        position: absolute;
+        bottom: -50px; left: -100px;
+        width: 300px; height: 300px;
+        border: 2px solid rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        pointer-events: none;
     }
 
     .steps-container {
         max-width: 1000px;
         margin: 0 auto;
+        position: relative;
+        z-index: 10;
     }
 
     .step-item {
@@ -275,23 +283,25 @@
     }
 
     .step-number {
-        font-size: 3rem;
+        font-size: 3.5rem;
         font-weight: 900;
         color: transparent;
-        -webkit-text-stroke: 2px rgba(255, 255, 255, 0.2);
-        line-height: 1;
+        -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.2);
+        line-height: 0.9;
+        font-family: monospace;
     }
 
     .step-content h4 {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
         font-weight: 800;
         margin-bottom: 0.5rem;
-        color: #dcebed;
+        color: white;
     }
 
     .step-content p {
-        color: rgba(255, 255, 255, 0.8);
+        color: rgba(255, 255, 255, 0.7);
         line-height: 1.8;
+        font-size: 0.95rem;
     }
 
     @keyframes fadeDown {
@@ -303,41 +313,50 @@
         to { opacity: 1; transform: translateX(0); }
     }
 
+    /* Back Navigation */
     .back-nav {
-        position: absolute;
-        top: 2rem;
+        position: fixed; /* تغيير خاصية الـ position ليكون ثابتاً دائمًا */
+        top: 6rem; 
         left: 2rem;
-        z-index: 10;
-        color: var(--brand-900);
-        font-weight: bold;
+        z-index: 50; /* زيادة الـ z-index لضمان كونه فوق كل العناصر الأخرى */
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-weight: 700;
         text-decoration: none;
         display: flex;
         align-items: center;
         gap: 0.5rem;
         background: white;
-        padding: 0.5rem 1rem;
+        padding: 0.6rem 1.25rem;
         border-radius: 99px;
-        box-shadow: 0 4px 10px rgba(14, 50, 55, 0.06);
-        transition: 0.3s;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* تحسين الظل ليعطي عمق بيكسل رائع */
+        transition: all 0.3s ease;
     }
 
     .back-nav:hover {
-        background: var(--brand-800);
-        color: white;
+        background: rgba(0, 168, 150, 0.05);
+        color: var(--primary);
+        border-color: rgba(0, 168, 150, 0.2);
+        transform: translateY(-2px); /* حركة انيميشن بسيطة للأعلى عند الوقوف عليه */
+        box-shadow: 0 6px 20px rgba(0, 168, 150, 0.15);
     }
 
     @media (max-width: 900px) {
         .sol-dashboard-mockup {
             transform: none;
+            border-radius: 1.5rem;
         }
 
-        .sol-dashboard-frame {
-            min-height: 320px;
-            padding: 1.75rem;
+        .sol-steps {
+            padding: 4rem 1.5rem;
+            border-radius: 1.5rem;
         }
-
-        .sol-dashboard-mockup img {
-            max-height: 250px;
+        
+        .back-nav {
+            top: auto;
+            bottom: 2rem; /* في الشاشات الصغيرة يتم تثبيته أسفل الشاشة لسهولة الوصول باليد */
+            left: 2rem;
         }
     }
 </style>
@@ -348,14 +367,17 @@
     </a>
 
     <header class="sol-hero">
-        <div class="sol-tag">{{ $page['eyebrow'] ?? 'Solution' }}</div>
+        <div class="sol-tag">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            {{ $page['eyebrow'] ?? 'Solution' }}
+        </div>
         <h1 class="sol-title">{{ $page['title'] }}</h1>
         <p class="sol-subtitle">{{ $page['subtitle'] }}</p>
 
         <div class="sol-actions">
             @if (!empty($page['primary']['href'] ?? null))
                 <a href="{{ $page['primary']['href'] }}" class="sol-btn sol-btn-primary">
-                    {{ $page['primary']['label'] }} <i class="fa-solid fa-arrow-{{ $isArabic ? 'left' : 'right' }}"></i>
+                    {{ $page['primary']['label'] }} <i class="fa-solid fa-arrow-{{ $isArabic ? 'left' : 'right' }} text-sm"></i>
                 </a>
             @endif
             @if (!empty($page['secondary']['href'] ?? null))
@@ -367,7 +389,7 @@
 
         <div class="sol-dashboard-mockup">
             @php
-                $imgSrc = asset('images/hr_img.png');
+                $imgSrc = asset('images/corwwise_mok.png');
             @endphp
             <div class="sol-dashboard-frame">
                 <img src="{{ $imgSrc }}" alt="{{ $page['title'] }}">
@@ -394,7 +416,7 @@
     <div class="sol-steps">
         <div class="steps-container">
             <div style="text-align: center; margin-bottom: 4rem;">
-                <h2 style="font-size: 2.5rem; font-weight: 900;">{{ $isArabic ? 'كيف تعمل الآلية؟' : 'How it works' }}</h2>
+                <h2 style="font-size: 2.5rem; font-weight: 900; letter-spacing: -0.02em;">{{ $isArabic ? 'كيف تعمل الآلية؟' : 'How it works' }}</h2>
             </div>
 
             @foreach ($sections as $index => $section)
