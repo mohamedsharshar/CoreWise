@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title id="page-title">{{ $activeTab == 'login' ? __('auth.login_title') : __('auth.register_title') }}</title>
-    
+
     {{-- Favicon --}}
     <link rel="icon" type="image/png" href="{{ asset('images/logo2.png') }}">
     <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo2.png') }}">
@@ -20,39 +20,22 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Google Fonts - Almarai -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
-
-    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        body {
-            font-family: 'Almarai', sans-serif;
-        }
-
-        /* Hide scrollbar for clean UI */
+        body { font-family: 'Almarai', sans-serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        /* Hero circle decoration transition */
         #hero-circle {
             transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1),
                         border-color 0.5s ease,
                         border-width 0.5s ease;
         }
-
-        /* Panel text transitions */
-        .panel-content {
-            transition: opacity 0.5s ease, transform 0.5s ease;
-        }
-
-        /* Form crossfade */
-        .form-transition {
-            transition: opacity 300ms ease;
-        }
+        .panel-content { transition: opacity 0.5s ease, transform 0.5s ease; }
+        .form-transition { transition: opacity 300ms ease; }
     </style>
 </head>
 <body class="bg-bg-light min-h-screen flex items-center justify-center p-4 antialiased text-gray-800">
@@ -64,18 +47,18 @@
         </a>
     </div>
 
-    <!-- Main Container (Split Screen) -->
+    <!-- Main Container -->
     <div class="bg-white w-full max-w-[1100px] rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(0,168,150,0.2)] flex flex-col lg:flex-row overflow-hidden relative min-h-[750px]">
-        
-        <!-- ==================== RIGHT PANEL (Visuals) - RTL first ==================== -->
+
+        <!-- ==================== RIGHT PANEL (Visuals) ==================== -->
         <div class="hidden lg:flex w-full lg:w-1/2 bg-gradient-to-br from-panel-dark to-panel-darker relative overflow-hidden flex-col justify-between p-12 text-white {{ $isRtl ? 'order-first' : 'order-last' }}">
-            
+
             <!-- Background Decorative Circle -->
             <div id="hero-circle" class="absolute top-1/2 {{ $isRtl ? '-right-48' : '-left-48' }} w-[600px] h-[600px] rounded-full border-[2px] border-white/20 transform -translate-y-1/2 pointer-events-none"></div>
-            
+
             <!-- Dynamic Text Content Area -->
             <div class="relative z-10 h-[280px] w-full mt-4">
-                <!-- Login Text Content -->
+                <!-- Login Text -->
                 <div id="panel-content-login" class="panel-content absolute inset-0 flex flex-col justify-center {{ $activeTab == 'login' ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-8 invisible' }}">
                     <h1 class="text-5xl font-extrabold leading-tight mb-6 tracking-wide">
                         {{ __('auth.branding_title') }}
@@ -85,7 +68,7 @@
                     </p>
                 </div>
 
-                <!-- Register Text Content -->
+                <!-- Register Text -->
                 <div id="panel-content-register" class="panel-content absolute inset-0 flex flex-col justify-center {{ $activeTab == 'register' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 invisible' }}">
                     <h1 class="text-5xl font-extrabold leading-tight mb-6 tracking-wide">
                         {{ __('auth.branding_register_title') }}
@@ -98,49 +81,32 @@
 
             <!-- Features List -->
             <div class="relative z-10 space-y-3">
+                @foreach ([
+                    'feature_session_encryption',
+                    'feature_full_rtl',
+                    'feature_smooth_experience'
+                ] as $feature)
                 <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center {{ $isRtl ? 'justify-end' : 'justify-start' }} gap-3 backdrop-blur-sm hover:bg-white/10 transition-colors cursor-default">
                     @if($isRtl)
-                        <span class="text-sm font-bold">{{ __('auth.feature_session_encryption') }}</span>
+                        <span class="text-sm font-bold">{{ __('auth.' . $feature) }}</span>
                         <i class="fa-regular fa-circle-check text-primary bg-white rounded-full p-[1px]"></i>
                     @else
                         <i class="fa-regular fa-circle-check text-primary bg-white rounded-full p-[1px]"></i>
-                        <span class="text-sm font-bold">{{ __('auth.feature_session_encryption') }}</span>
+                        <span class="text-sm font-bold">{{ __('auth.' . $feature) }}</span>
                     @endif
                 </div>
-                <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center {{ $isRtl ? 'justify-end' : 'justify-start' }} gap-3 backdrop-blur-sm hover:bg-white/10 transition-colors cursor-default">
-                    @if($isRtl)
-                        <span class="text-sm font-bold">{{ __('auth.feature_full_rtl') }}</span>
-                        <i class="fa-regular fa-circle-check text-primary bg-white rounded-full p-[1px]"></i>
-                    @else
-                        <i class="fa-regular fa-circle-check text-primary bg-white rounded-full p-[1px]"></i>
-                        <span class="text-sm font-bold">{{ __('auth.feature_full_rtl') }}</span>
-                    @endif
-                </div>
-                <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center {{ $isRtl ? 'justify-end' : 'justify-start' }} gap-3 backdrop-blur-sm hover:bg-white/10 transition-colors cursor-default">
-                    @if($isRtl)
-                        <span class="text-sm font-bold">{{ __('auth.feature_smooth_experience') }}</span>
-                        <i class="fa-regular fa-circle-check text-primary bg-white rounded-full p-[1px]"></i>
-                    @else
-                        <i class="fa-regular fa-circle-check text-primary bg-white rounded-full p-[1px]"></i>
-                        <span class="text-sm font-bold">{{ __('auth.feature_smooth_experience') }}</span>
-                    @endif
-                </div>
+                @endforeach
             </div>
         </div>
 
         <!-- ==================== LEFT PANEL (Form) ==================== -->
         <div class="w-full lg:w-1/2 flex flex-col p-6 sm:p-10 no-scrollbar overflow-y-auto {{ $isRtl ? 'order-last' : 'order-first' }}">
-            
+
             <div class="flex-grow max-w-[420px] w-full mx-auto flex flex-col justify-center">
-                
-                <!-- Icon & Header -->
+
+                <!-- FIX 1: Icon & Header — single unified block, no duplicate elements -->
                 <div class="text-center mb-6">
                     <img src="{{ asset('images/logoV1.svg') }}" alt="Corewise" class="h-14 w-auto mx-auto mb-4">
-                    <h2 id="auth-title-text" class="text-3xl font-extrabold text-gray-900 mb-2 transition-all duration-300">
-                        {{ $activeTab == 'login' ? __('auth.login') : __('auth.create_account') }}
-                    </h2>
-                    <p class="text-gray-500 text-sm">{{ __('auth.login_subtitle_glow') }}</p>
-                </div>
                     <p id="auth-welcome-text" class="text-primary font-bold text-sm mb-1">
                         {{ $activeTab == 'login' ? __('auth.welcome_back') : __('auth.welcome_new') }}
                     </p>
@@ -152,19 +118,25 @@
 
                 <!-- Tab Switcher -->
                 <div class="relative flex p-1 bg-gray-50 border border-gray-100 rounded-full w-full mb-6">
-                    <!-- Animated Background Pill -->
-                    <div id="tab-pill" class="absolute top-1 bottom-1 w-[calc(50%-4px)] bg-primary rounded-full transition-all duration-300 ease-in-out z-0 shadow-sm"
-                         style="{{ $activeTab == 'login' ? ($isRtl ? 'right: 4px; left: auto;' : 'left: 4px; right: auto;') : ($isRtl ? 'right: calc(50% + 0px); left: auto;' : 'left: calc(50% + 0px); right: auto;') }}"></div>
-                    
-                    <button type="button" id="tab-btn-login" class="flex-1 relative py-2.5 text-sm font-bold z-10 transition-colors {{ $activeTab == 'login' ? 'text-white' : 'text-gray-500' }}" onclick="showPane('login')">
+                    <div id="tab-pill"
+                         class="absolute top-1 bottom-1 w-[calc(50%-4px)] bg-primary rounded-full transition-all duration-300 ease-in-out z-0 shadow-sm"
+                         style="{{ $activeTab == 'login'
+                            ? ($isRtl ? 'right: 4px; left: auto;' : 'left: 4px; right: auto;')
+                            : ($isRtl ? 'right: calc(50%); left: auto;' : 'left: calc(50%); right: auto;') }}">
+                    </div>
+                    <button type="button" id="tab-btn-login"
+                            class="flex-1 relative py-2.5 text-sm font-bold z-10 transition-colors {{ $activeTab == 'login' ? 'text-white' : 'text-gray-500' }}"
+                            onclick="showPane('login')">
                         {{ __('auth.login') }}
                     </button>
-                    <button type="button" id="tab-btn-register" class="flex-1 relative py-2.5 text-sm font-bold z-10 transition-colors {{ $activeTab == 'register' ? 'text-white' : 'text-gray-500' }}" onclick="showPane('register')">
+                    <button type="button" id="tab-btn-register"
+                            class="flex-1 relative py-2.5 text-sm font-bold z-10 transition-colors {{ $activeTab == 'register' ? 'text-white' : 'text-gray-500' }}"
+                            onclick="showPane('register')">
                         {{ __('auth.register') }}
                     </button>
                 </div>
 
-                <!-- Social Logins (Login mode - uses <a> tags) -->
+                <!-- FIX 2: Social Login Buttons (login tab) — outside form, hidden when register -->
                 <div id="social-login-buttons" class="{{ $activeTab == 'register' ? 'hidden' : '' }}">
                     <div class="grid grid-cols-2 gap-3 mb-6">
                         <a href="{{ route('social.redirect', 'google') }}"
@@ -178,13 +150,12 @@
                             GitHub
                         </a>
                     </div>
-                </div>
-
-                <!-- Divider -->
-                <div class="relative flex items-center mb-6">
-                    <div class="flex-grow border-t border-gray-100"></div>
-                    <span class="flex-shrink-0 mx-4 text-gray-400 text-xs font-medium">{{ __('auth.or_with_data') }}</span>
-                    <div class="flex-grow border-t border-gray-100"></div>
+                    <!-- Divider for login tab -->
+                    <div class="relative flex items-center mb-6">
+                        <div class="flex-grow border-t border-gray-100"></div>
+                        <span class="flex-shrink-0 mx-4 text-gray-400 text-xs font-medium">{{ __('auth.or_with_data') }}</span>
+                        <div class="flex-grow border-t border-gray-100"></div>
+                    </div>
                 </div>
 
                 <!-- Session & Alert Messages -->
@@ -209,9 +180,10 @@
 
                 <!-- FORM CONTAINER -->
                 <div class="relative min-h-[280px]">
-                    
+
                     <!-- ================= LOGIN FORM ================= -->
-                    <form id="form-login" method="POST" action="{{ route('login') }}" class="space-y-4 absolute w-full top-0 {{ $isRtl ? 'right-0' : 'left-0' }} form-transition {{ $activeTab == 'login' ? 'opacity-100' : 'opacity-0 hidden' }}">
+                    <form id="form-login" method="POST" action="{{ route('login') }}"
+                          class="space-y-4 absolute w-full top-0 {{ $isRtl ? 'right-0' : 'left-0' }} form-transition {{ $activeTab == 'login' ? 'opacity-100' : 'opacity-0 hidden' }}">
                         @csrf
 
                         <!-- Email -->
@@ -222,7 +194,7 @@
                                     <i class="fa-regular fa-envelope"></i>
                                 </div>
                                 <input type="email" id="login-email" name="email" value="{{ old('email') }}" dir="ltr"
-                                    class="block w-full {{ $isRtl ? 'pr-11 pl-4' : 'pl-11 pr-4' }} py-3 text-sm text-gray-900 bg-white rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none" 
+                                    class="block w-full {{ $isRtl ? 'pr-11 pl-4' : 'pl-11 pr-4' }} py-3 text-sm text-gray-900 bg-white rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                                     placeholder="name@example.com" required>
                             </div>
                             @error('email')
@@ -238,9 +210,11 @@
                                     <i class="fa-solid fa-lock text-sm"></i>
                                 </div>
                                 <input type="password" id="login-password" name="password" dir="ltr"
-                                    class="block w-full {{ $isRtl ? 'pr-11 pl-12' : 'pl-11 pr-12' }} py-3 text-sm tracking-widest text-gray-900 bg-white rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none" 
+                                    class="block w-full {{ $isRtl ? 'pr-11 pl-12' : 'pl-11 pr-12' }} py-3 text-sm tracking-widest text-gray-900 bg-white rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                                     placeholder="••••••••" required>
-                                <button type="button" class="absolute inset-y-0 {{ $isRtl ? 'left-0 pl-4' : 'right-0 pr-4' }} flex items-center text-gray-400 hover:text-primary transition-colors" onclick="togglePassword('login-password')">
+                                <button type="button"
+                                        class="absolute inset-y-0 {{ $isRtl ? 'left-0 pl-4' : 'right-0 pr-4' }} flex items-center text-gray-400 hover:text-primary transition-colors"
+                                        onclick="togglePassword('login-password')">
                                     <i class="fa-regular fa-eye text-sm" id="login-password-eye"></i>
                                 </button>
                             </div>
@@ -249,54 +223,67 @@
                             @enderror
                         </div>
 
-                        <!-- Options -->
+                        <!-- Remember Me & Forgot Password -->
                         <div class="flex items-center justify-between pt-1 pb-2">
                             <div class="flex items-center">
-                                <input id="remember-me" type="checkbox" name="remember" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded cursor-pointer accent-primary">
-                                <label for="remember-me" class="{{ $isRtl ? 'mr-2' : 'ml-2' }} block text-xs font-bold text-gray-600 cursor-pointer">{{ __('auth.remember_me') }}</label>
+                                <input id="remember-me" type="checkbox" name="remember"
+                                       class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded cursor-pointer accent-primary">
+                                <label for="remember-me" class="{{ $isRtl ? 'mr-2' : 'ml-2' }} block text-xs font-bold text-gray-600 cursor-pointer">
+                                    {{ __('auth.remember_me') }}
+                                </label>
                             </div>
                             @if (Route::has('password.request'))
-                                <a href="{{ route('password.request') }}" class="text-xs font-bold text-primary hover:text-primary-hover transition-colors">{{ __('auth.forgot_password') }}</a>
+                                <a href="{{ route('password.request') }}" class="text-xs font-bold text-primary hover:text-primary-hover transition-colors">
+                                    {{ __('auth.forgot_password') }}
+                                </a>
                             @endif
                         </div>
 
-                        <!-- Submit Button -->
-                        <button type="submit" class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl shadow-[0_8px_20px_-6px_rgba(0,168,150,0.4)] text-sm font-bold text-white bg-primary hover:bg-primary-hover focus:outline-none transform active:scale-[0.98] transition-all duration-200">
+                        <!-- Submit -->
+                        <button type="submit"
+                                class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl shadow-[0_8px_20px_-6px_rgba(0,168,150,0.4)] text-sm font-bold text-white bg-primary hover:bg-primary-hover focus:outline-none transform active:scale-[0.98] transition-all duration-200">
                             {{ __('auth.login_now') }}
                             <i class="fa-solid {{ $isRtl ? 'fa-arrow-left' : 'fa-arrow-right' }} text-xs"></i>
                         </button>
-                        
-                        
+
+                        <!-- FIX 3: Footer links inside login form, properly closed -->
                         <div class="mt-4 flex items-center justify-between px-2 text-gray-400">
                             <div class="flex items-center gap-4 text-[11px] font-bold">
                                 <a href="{{ route('terms') }}" class="hover:text-primary transition-colors">{{ __('auth.terms') }}</a>
                                 <a href="{{ route('privacy') }}" class="hover:text-primary transition-colors">{{ __('auth.privacy') }}</a>
                                 <a href="{{ route('help') }}" class="hover:text-primary transition-colors">{{ __('auth.help') }}</a>
                             </div>
-                            
                             <div class="flex items-center hover:text-primary transition-colors cursor-pointer">
                                 <i class="fa-solid fa-globe {{ $isRtl ? 'ml-1.5' : 'mr-1.5' }} text-[10px] text-primary"></i>
-                                <select onchange="window.location.href='/locale/' + this.value" class="bg-transparent border-none text-[11px] cursor-pointer focus:outline-none font-bold outline-none ring-0 {{ $isRtl ? 'pr-0' : 'pl-0' }}">
-                                    <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>�������</option>
+                                <select onchange="window.location.href='/locale/' + this.value"
+                                        class="bg-transparent border-none text-[11px] cursor-pointer focus:outline-none font-bold outline-none ring-0 {{ $isRtl ? 'pr-0' : 'pl-0' }}">
+                                    <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>العربية</option>
                                     <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
-                                    <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Fran�ais</option>
+                                    <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
                                 </select>
                             </div>
                         </div>
+
                     </form>
+                    {{-- /form-login --}}
 
                     <!-- ================= REGISTER FORM ================= -->
-                    <form id="form-register" method="POST" action="{{ route('register.send-otp') }}" class="space-y-4 absolute w-full top-0 {{ $isRtl ? 'right-0' : 'left-0' }} form-transition {{ $activeTab == 'register' ? 'opacity-100' : 'opacity-0 hidden' }}">
+                    <form id="form-register" method="POST" action="{{ route('register.send-otp') }}"
+                          class="space-y-4 absolute w-full top-0 {{ $isRtl ? 'right-0' : 'left-0' }} form-transition {{ $activeTab == 'register' ? 'opacity-100' : 'opacity-0 hidden' }}">
                         @csrf
 
-                        <!-- Social Logins (inside register form for formaction support) -->
+                        <!-- Social Buttons inside register form (formaction) -->
                         <div class="grid grid-cols-2 gap-3 mb-2">
-                            <button type="submit" formaction="{{ route('social.register.redirect', 'google') }}" formmethod="POST" formnovalidate
+                            <button type="submit"
+                                    formaction="{{ route('social.register.redirect', 'google') }}"
+                                    formmethod="POST" formnovalidate
                                     class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors font-semibold text-sm text-gray-700">
                                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4">
                                 Google
                             </button>
-                            <button type="submit" formaction="{{ route('social.register.redirect', 'github') }}" formmethod="POST" formnovalidate
+                            <button type="submit"
+                                    formaction="{{ route('social.register.redirect', 'github') }}"
+                                    formmethod="POST" formnovalidate
                                     class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0d1117] hover:bg-[#161b22] transition-colors font-semibold text-sm text-white border border-[#0d1117]">
                                 <i class="fa-brands fa-github text-lg"></i>
                                 GitHub
@@ -318,7 +305,7 @@
                                     <i class="fa-regular fa-envelope"></i>
                                 </div>
                                 <input type="email" id="register-email" name="email" value="{{ old('email') }}" dir="ltr"
-                                    class="block w-full {{ $isRtl ? 'pr-11 pl-4' : 'pl-11 pr-4' }} py-3 text-sm text-gray-900 bg-white rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none" 
+                                    class="block w-full {{ $isRtl ? 'pr-11 pl-4' : 'pl-11 pr-4' }} py-3 text-sm text-gray-900 bg-white rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                                     placeholder="name@example.com" required>
                             </div>
                             @error('email')
@@ -336,7 +323,7 @@
                                     <i class="fa-solid fa-key text-sm"></i>
                                 </div>
                                 <input type="text" id="register-join-code" name="join_code" value="{{ old('join_code') }}" maxlength="8"
-                                    class="block w-full {{ $isRtl ? 'pr-11 pl-4' : 'pl-11 pr-4' }} py-3 text-sm font-semibold text-gray-900 bg-white rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none uppercase" 
+                                    class="block w-full {{ $isRtl ? 'pr-11 pl-4' : 'pl-11 pr-4' }} py-3 text-sm font-semibold text-gray-900 bg-white rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none uppercase"
                                     placeholder="{{ __('auth.join_code_placeholder_required') }}" required>
                             </div>
                             @error('join_code')
@@ -348,192 +335,132 @@
                             </p>
                         </div>
 
-                        <!-- Submit Button -->
-                        <button type="submit" class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl shadow-[0_8px_20px_-6px_rgba(0,168,150,0.4)] text-sm font-bold text-white bg-primary hover:bg-primary-hover focus:outline-none transform active:scale-[0.98] transition-all duration-200">
+                        <!-- Submit -->
+                        <button type="submit"
+                                class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl shadow-[0_8px_20px_-6px_rgba(0,168,150,0.4)] text-sm font-bold text-white bg-primary hover:bg-primary-hover focus:outline-none transform active:scale-[0.98] transition-all duration-200">
                             {{ __('auth.continue_now') }}
                             <i class="fa-solid {{ $isRtl ? 'fa-arrow-left' : 'fa-arrow-right' }} text-xs"></i>
                         </button>
 
-                        </form>
+                    </form>
+                    {{-- /form-register --}}
 
                 </div>
+                {{-- /form-container --}}
+
             </div>
-
-            
-
-                    <!-- Language -->
-                    <div class="flex items-center">
-                        <div class="flex items-center hover:text-primary transition-colors cursor-pointer">
-                            <i class="fa-solid fa-globe {{ $isRtl ? 'ml-1.5' : 'mr-1.5' }} text-[10px] text-primary"></i>
-                            <select onchange="window.location.href='/locale/' + this.value" class="bg-transparent border-none text-xs cursor-pointer focus:outline-none font-bold text-gray-500 {{ $isRtl ? 'pr-0' : 'pl-0' }}">
-                                <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>العربية</option>
-                                <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
-                                <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="text-center text-[10px] text-gray-400">
-                    {{ __('auth.copyright') }}
-                </div>
-            </div>
+            {{-- /flex-grow inner --}}
 
         </div>
-    </div>
+        {{-- /left panel --}}
 
-    <!-- Animation & Toggle Logic -->
+    </div>
+    {{-- /main container --}}
+
     <script>
         function togglePassword(fieldId) {
             const field = document.getElementById(fieldId);
             const eye = document.getElementById(fieldId + '-eye');
             if (field.type === 'password') {
                 field.type = 'text';
-                eye.classList.remove('fa-eye');
-                eye.classList.add('fa-eye-slash');
+                eye.classList.replace('fa-eye', 'fa-eye-slash');
                 eye.classList.add('text-primary');
             } else {
                 field.type = 'password';
-                eye.classList.remove('fa-eye-slash');
-                eye.classList.add('fa-eye');
+                eye.classList.replace('fa-eye-slash', 'fa-eye');
                 eye.classList.remove('text-primary');
             }
         }
 
         function showPane(tab) {
-            const pill = document.getElementById('tab-pill');
-            const btnLogin = document.getElementById('tab-btn-login');
-            const btnRegister = document.getElementById('tab-btn-register');
-            const formLogin = document.getElementById('form-login');
+            const pill         = document.getElementById('tab-pill');
+            const btnLogin     = document.getElementById('tab-btn-login');
+            const btnRegister  = document.getElementById('tab-btn-register');
+            const formLogin    = document.getElementById('form-login');
             const formRegister = document.getElementById('form-register');
-            const socialLoginBtns = document.getElementById('social-login-buttons');
-            const titleText = document.getElementById('auth-title-text');
-            
-            const pageTitle = document.getElementById('page-title');
-            
-            // Right panel elements
-            const panelLogin = document.getElementById('panel-content-login');
-            const panelRegister = document.getElementById('panel-content-register');
-            const heroCircle = document.getElementById('hero-circle');
+            const socialBtns   = document.getElementById('social-login-buttons');
+            const titleText    = document.getElementById('auth-title-text');
+            const welcomeText  = document.getElementById('auth-welcome-text');
+            const pageTitle    = document.getElementById('page-title');
+            const panelLogin   = document.getElementById('panel-content-login');
+            const panelReg     = document.getElementById('panel-content-register');
+            const heroCircle   = document.getElementById('hero-circle');
 
             const isRtl = document.documentElement.getAttribute('dir') === 'rtl';
 
             if (tab === 'login') {
-                // Move pill to login position
-                if (isRtl) {
-                    pill.style.right = '4px';
-                    pill.style.left = 'auto';
-                } else {
-                    pill.style.left = '4px';
-                    pill.style.right = 'auto';
-                }
-                
-                // Update button text colors
-                btnLogin.classList.remove('text-gray-500');
-                btnLogin.classList.add('text-white');
-                btnRegister.classList.remove('text-white');
-                btnRegister.classList.add('text-gray-500');
+                // Pill position
+                pill.style[isRtl ? 'right' : 'left'] = '4px';
+                pill.style[isRtl ? 'left'  : 'right'] = 'auto';
 
-                // Show login social buttons
-                socialLoginBtns.classList.remove('hidden');
+                btnLogin.classList.replace('text-gray-500', 'text-white');
+                btnRegister.classList.replace('text-white', 'text-gray-500');
 
-                // Crossfade forms
-                formRegister.classList.remove('opacity-100');
-                formRegister.classList.add('opacity-0');
-                
-                // Right panel text animation
-                if (panelRegister) {
-                    panelRegister.classList.remove('opacity-100', 'translate-y-0');
-                    panelRegister.classList.add('opacity-0', 'translate-y-8');
-                }
-                
-                // Circle animation - reset
-                if (heroCircle) {
-                    heroCircle.style.transform = 'translateY(-50%) scale(1) rotate(0deg)';
-                    heroCircle.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-                    heroCircle.style.borderWidth = '2px';
-                }
-                
+                socialBtns.classList.remove('hidden');
+
+                formRegister.classList.replace('opacity-100', 'opacity-0');
+                panelReg?.classList.replace('opacity-100', 'opacity-0');
+                panelReg?.classList.replace('translate-y-0', 'translate-y-8');
+                heroCircle && Object.assign(heroCircle.style, {
+                    transform: 'translateY(-50%) scale(1) rotate(0deg)',
+                    borderColor: 'rgba(255,255,255,0.2)',
+                    borderWidth: '2px'
+                });
+
                 setTimeout(() => {
                     formRegister.classList.add('hidden');
                     formLogin.classList.remove('hidden');
-                    if (panelRegister) panelRegister.classList.add('invisible');
-                    if (panelLogin) panelLogin.classList.remove('invisible');
-                    
-                    setTimeout(() => {
-                        formLogin.classList.remove('opacity-0');
-                        formLogin.classList.add('opacity-100');
-                        if (panelLogin) {
-                            panelLogin.classList.remove('opacity-0', '-translate-y-8');
-                            panelLogin.classList.add('opacity-100', 'translate-y-0');
-                        }
-                    }, 20);
+                    panelReg?.classList.add('invisible');
+                    panelLogin?.classList.remove('invisible');
+                    requestAnimationFrame(() => {
+                        formLogin.classList.replace('opacity-0', 'opacity-100');
+                        panelLogin?.classList.replace('opacity-0', 'opacity-100');
+                        panelLogin?.classList.replace('-translate-y-8', 'translate-y-0');
+                    });
                 }, 300);
 
-                titleText.textContent = @json(__('auth.login'));
-                
+                titleText.textContent  = @json(__('auth.login'));
+                welcomeText.textContent = @json(__('auth.welcome_back'));
+                pageTitle.textContent  = @json(__('auth.login_title'));
                 window.history.pushState({}, '', '{{ route("login") }}');
-                pageTitle.textContent = @json(__('auth.login_title'));
-                
-            } else if (tab === 'register') {
-                // Move pill to register position
-                if (isRtl) {
-                    pill.style.right = 'calc(50% + 0px)';
-                    pill.style.left = 'auto';
-                } else {
-                    pill.style.left = 'calc(50% + 0px)';
-                    pill.style.right = 'auto';
-                }
-                
-                // Update button text colors
-                btnRegister.classList.remove('text-gray-500');
-                btnRegister.classList.add('text-white');
-                btnLogin.classList.remove('text-white');
-                btnLogin.classList.add('text-gray-500');
 
-                // Hide login social buttons (register form has its own)
-                socialLoginBtns.classList.add('hidden');
+            } else {
+                // Pill position
+                pill.style[isRtl ? 'right' : 'left'] = 'calc(50%)';
+                pill.style[isRtl ? 'left'  : 'right'] = 'auto';
 
-                // Crossfade forms
-                formLogin.classList.remove('opacity-100');
-                formLogin.classList.add('opacity-0');
-                
-                // Right panel text animation
-                if (panelLogin) {
-                    panelLogin.classList.remove('opacity-100', 'translate-y-0');
-                    panelLogin.classList.add('opacity-0', '-translate-y-8');
-                }
+                btnRegister.classList.replace('text-gray-500', 'text-white');
+                btnLogin.classList.replace('text-white', 'text-gray-500');
 
-                // Circle animation - transform
-                if (heroCircle) {
-                    heroCircle.style.transform = 'translateY(-50%) translateX(30px) scale(1.15) rotate(45deg)';
-                    heroCircle.style.borderColor = 'rgba(255, 255, 255, 0.4)';
-                    heroCircle.style.borderWidth = '4px';
-                }
-                
+                socialBtns.classList.add('hidden');
+
+                formLogin.classList.replace('opacity-100', 'opacity-0');
+                panelLogin?.classList.replace('opacity-100', 'opacity-0');
+                panelLogin?.classList.replace('translate-y-0', '-translate-y-8');
+                heroCircle && Object.assign(heroCircle.style, {
+                    transform: 'translateY(-50%) translateX(30px) scale(1.15) rotate(45deg)',
+                    borderColor: 'rgba(255,255,255,0.4)',
+                    borderWidth: '4px'
+                });
+
                 setTimeout(() => {
                     formLogin.classList.add('hidden');
                     formRegister.classList.remove('hidden');
-                    if (panelLogin) panelLogin.classList.add('invisible');
-                    if (panelRegister) panelRegister.classList.remove('invisible');
-                    
-                    setTimeout(() => {
-                        formRegister.classList.remove('opacity-0');
-                        formRegister.classList.add('opacity-100');
-                        if (panelRegister) {
-                            panelRegister.classList.remove('opacity-0', 'translate-y-8');
-                            panelRegister.classList.add('opacity-100', 'translate-y-0');
-                        }
-                    }, 20);
+                    panelLogin?.classList.add('invisible');
+                    panelReg?.classList.remove('invisible');
+                    requestAnimationFrame(() => {
+                        formRegister.classList.replace('opacity-0', 'opacity-100');
+                        panelReg?.classList.replace('opacity-0', 'opacity-100');
+                        panelReg?.classList.replace('translate-y-8', 'translate-y-0');
+                    });
                 }, 300);
 
-                titleText.textContent = @json(__('auth.create_account'));
-                
+                titleText.textContent  = @json(__('auth.create_account'));
+                welcomeText.textContent = @json(__('auth.welcome_new'));
+                pageTitle.textContent  = @json(__('auth.register_title'));
                 window.history.pushState({}, '', '{{ route("register") }}');
-                pageTitle.textContent = @json(__('auth.register_title'));
             }
         }
     </script>
 </body>
 </html>
-

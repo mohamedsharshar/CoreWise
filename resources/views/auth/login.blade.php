@@ -351,24 +351,6 @@
             </div>
             {{-- /flex-grow inner --}}
 
-            <!-- FIX 4: Footer (copyright + language) — properly placed at bottom of left panel -->
-            <div class="max-w-[420px] w-full mx-auto mt-6 space-y-2">
-                <div class="flex items-center justify-end">
-                    <div class="flex items-center hover:text-primary transition-colors cursor-pointer">
-                        <i class="fa-solid fa-globe {{ $isRtl ? 'ml-1.5' : 'mr-1.5' }} text-[10px] text-primary"></i>
-                        <select onchange="window.location.href='/locale/' + this.value"
-                                class="bg-transparent border-none text-xs cursor-pointer focus:outline-none font-bold text-gray-500 {{ $isRtl ? 'pr-0' : 'pl-0' }}">
-                            <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>العربية</option>
-                            <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
-                            <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="text-center text-[10px] text-gray-400">
-                    {{ __('auth.copyright') }}
-                </div>
-            </div>
-
         </div>
         {{-- /left panel --}}
 
