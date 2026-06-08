@@ -10,6 +10,7 @@ use App\Http\Controllers\DocumentFolderController;
 use App\Http\Controllers\HrDashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OcrController;
+use App\Http\Controllers\PayrollAutomationController;
 use App\Http\Controllers\PortalPageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
@@ -68,6 +69,20 @@ Route::post('/webhook/ats/apply', [\App\Http\Controllers\AtsController::class, '
 Route::post('/webhook/ats/update-scores', [\App\Http\Controllers\AtsController::class, 'updateScores'])->name('ats.webhook.scores');
 Route::post('/webhook/attendance/monthly-insights', [AttendanceAutomationController::class, 'processMonthlyInsights'])
     ->name('attendance.webhook.monthly-insights');
+
+// Payroll Automation Webhooks (n8n endpoints)
+Route::prefix('/webhook/payroll')->name('payroll.webhook.')->group(function () {
+    Route::get('/employees-data', [PayrollAutomationController::class, 'getEmployeesData'])->name('employees-data');
+    Route::get('/attendance-summary', [PayrollAutomationController::class, 'getAttendanceSummary'])->name('attendance-summary');
+    Route::get('/financial-transactions', [PayrollAutomationController::class, 'getFinancialTransactions'])->name('financial-transactions');
+    Route::get('/overtime-records', [PayrollAutomationController::class, 'getOvertimeRecords'])->name('overtime-records');
+    Route::get('/disciplinary-actions', [PayrollAutomationController::class, 'getDisciplinaryActions'])->name('disciplinary-actions');
+    Route::get('/leave-data', [PayrollAutomationController::class, 'getLeaveData'])->name('leave-data');
+    Route::post('/calculate', [PayrollAutomationController::class, 'triggerCalculation'])->name('calculate');
+    Route::post('/approve', [PayrollAutomationController::class, 'approveRun'])->name('approve');
+    Route::post('/send-payslips', [PayrollAutomationController::class, 'sendPayslips'])->name('send-payslips');
+    Route::post('/automation-result', [PayrollAutomationController::class, 'receiveAutomationResult'])->name('automation-result');
+});
 
 Route::get('/', function () {
     return view('welcome');

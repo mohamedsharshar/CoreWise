@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,11 +37,23 @@ Route::middleware('guest')->group(function () {
     Route::post('register/complete', [RegisteredUserController::class, 'store'])
         ->name('register.store');
 
+    Route::post('auth/{provider}/register', [SocialAuthController::class, 'redirectForRegistration'])
+        ->whereIn('provider', ['google', 'github'])
+        ->name('social.register.redirect');
+
     // Regular User Login
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
+
+    Route::get('auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
+        ->whereIn('provider', ['google', 'github'])
+        ->name('social.redirect');
+
+    Route::get('auth/{provider}/callback', [SocialAuthController::class, 'callback'])
+        ->whereIn('provider', ['google', 'github'])
+        ->name('social.callback');
 
     // HR & Admin Login (Hidden URL)
     Route::get('secure-admin-portal-2026-corewise', [\App\Http\Controllers\Auth\HrLoginController::class, 'showLoginForm'])

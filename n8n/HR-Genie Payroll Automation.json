@@ -1,0 +1,624 @@
+{
+  "name": "HR-Genie Payroll Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 1 * *"
+            }
+          ]
+        }
+      },
+      "id": "trigger-cron",
+      "name": "Monthly Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook/payroll/full-calculation",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "trigger-webhook",
+      "name": "Manual Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        200,
+        500
+      ],
+      "webhookId": "hr-genie-payroll-automation"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b3e3c035-7c2a-4c28-9d8a-6b8a8b1a2b2e",
+              "name": "period",
+              "value": "={{ $json.body?.period || $today.minus({months: 1}).toFormat('yyyy-MM') }}",
+              "type": "string"
+            },
+            {
+              "id": "e2a2c1b4-5b7a-4c2d-8e9f-7a5b4c3d2e1f",
+              "name": "company_id",
+              "value": "={{ $json.body?.company_id || 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "a1b2c3d4-e5f6-4a5b-6c7d-8e9f0a1b2c3d",
+              "name": "admin_id",
+              "value": "={{ $json.body?.admin_id || 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "d4c3b2a1-6f5e-4b5a-d7c6-b5a4f9e8d7c6",
+              "name": "dry_run",
+              "value": "={{ $json.body?.dry_run !== undefined ? $json.body.dry_run : false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f9e8d7c6-b5a4-4c3d-2e1f-0a1b2c3d4e5f",
+              "name": "include_pending_transactions",
+              "value": "={{ $json.body?.include_pending_transactions !== undefined ? $json.body.include_pending_transactions : false }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "normalize-input",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [
+        450,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.LARAVEL_APP_URL || 'http://127.0.0.1:8000' }}/webhook/payroll/employees-data",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "company_id",
+              "value": "={{ $json.company_id }}"
+            },
+            {
+              "name": "period",
+              "value": "={{ $json.period }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Token",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN || 'your-secret-token' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fetch-employees",
+      "name": "Fetch Employees",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        700,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.LARAVEL_APP_URL || 'http://127.0.0.1:8000' }}/webhook/payroll/attendance-summary",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "company_id",
+              "value": "={{ $('Normalize Input').first().json.company_id }}"
+            },
+            {
+              "name": "period",
+              "value": "={{ $('Normalize Input').first().json.period }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Token",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN || 'your-secret-token' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fetch-attendance",
+      "name": "Fetch Attendance",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        700,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.LARAVEL_APP_URL || 'http://127.0.0.1:8000' }}/webhook/payroll/financial-transactions",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "company_id",
+              "value": "={{ $('Normalize Input').first().json.company_id }}"
+            },
+            {
+              "name": "period",
+              "value": "={{ $('Normalize Input').first().json.period }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Token",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN || 'your-secret-token' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fetch-transactions",
+      "name": "Fetch Transactions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        700,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.LARAVEL_APP_URL || 'http://127.0.0.1:8000' }}/webhook/payroll/overtime-records",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "company_id",
+              "value": "={{ $('Normalize Input').first().json.company_id }}"
+            },
+            {
+              "name": "period",
+              "value": "={{ $('Normalize Input').first().json.period }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Token",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN || 'your-secret-token' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fetch-overtime",
+      "name": "Fetch Overtime",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        700,
+        550
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.LARAVEL_APP_URL || 'http://127.0.0.1:8000' }}/webhook/payroll/disciplinary-actions",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "company_id",
+              "value": "={{ $('Normalize Input').first().json.company_id }}"
+            },
+            {
+              "name": "period",
+              "value": "={{ $('Normalize Input').first().json.period }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Token",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN || 'your-secret-token' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fetch-disciplinary",
+      "name": "Fetch Disciplinary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        700,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.LARAVEL_APP_URL || 'http://127.0.0.1:8000' }}/webhook/payroll/leave-data",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "company_id",
+              "value": "={{ $('Normalize Input').first().json.company_id }}"
+            },
+            {
+              "name": "period",
+              "value": "={{ $('Normalize Input').first().json.period }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Token",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN || 'your-secret-token' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fetch-leaves",
+      "name": "Fetch Leaves",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        700,
+        850
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "multiplex",
+        "options": {}
+      },
+      "id": "merge-data",
+      "name": "Wait For All",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [
+        1000,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const employees = $('Fetch Employees').first().json.data || [];\nconst attendance = $('Fetch Attendance').first().json.data || [];\nconst transactions = $('Fetch Transactions').first().json.data || [];\nconst overtime = $('Fetch Overtime').first().json.data || [];\nconst disciplinary = $('Fetch Disciplinary').first().json.data || [];\nconst leaves = $('Fetch Leaves').first().json.data || [];\n\nconst attendanceMap = {};\nattendance.forEach(a => attendanceMap[a.user_id] = a);\nconst transMap = {};\ntransactions.forEach(t => {\n  if (!transMap[t.user_id]) transMap[t.user_id] = [];\n  transMap[t.user_id].push(t);\n});\nconst otMap = {};\novertime.forEach(o => {\n  if (!otMap[o.user_id]) otMap[o.user_id] = [];\n  otMap[o.user_id].push(o);\n});\nconst discMap = {};\ndisciplinary.forEach(d => {\n  if (!discMap[d.employee_id]) discMap[d.employee_id] = [];\n  discMap[d.employee_id].push(d);\n});\nconst leaveMap = {};\nleaves.forEach(l => {\n  if (!leaveMap[l.user_id]) leaveMap[l.user_id] = [];\n  leaveMap[l.user_id].push(l);\n});\n\nconst summary = employees.map(emp => {\n  const att = attendanceMap[emp.user_id] || {};\n  const trans = transMap[emp.user_id] || [];\n  const ot = otMap[emp.user_id] || [];\n  const disc = discMap[emp.user_id] || [];\n  const lv = leaveMap[emp.user_id] || [];\n  \n  const totalOvertimeHours = ot.reduce((s, o) => s + parseFloat(o.hours || 0), 0);\n  const totalOvertimeAmount = ot.reduce((s, o) => s + parseFloat(o.total_amount || 0), 0);\n  const suspensionDays = disc.reduce((s, d) => s + (d.suspension_days || 0), 0);\n  const unpaidLeaveDays = lv.filter(l => l.leave_type === 'unpaid' && l.status === 'approved')\n    .reduce((s, l) => s + parseFloat(l.days_count || 0), 0);\n  \n  const warnings = [];\n  if (!emp.basic_salary) warnings.push('No salary configuration');\n  if (suspensionDays > 0) warnings.push(`${suspensionDays} suspension days`);\n  if (unpaidLeaveDays > 0) warnings.push(`${unpaidLeaveDays} unpaid leave days`);\n  if (att.absent_days > 5) warnings.push(`High absence: ${att.absent_days} days`);\n  \n  return {\n    user_id: emp.user_id,\n    employee_name: emp.employee_name,\n    employee_id_code: emp.employee_id,\n    department: emp.department,\n    basic_salary: emp.basic_salary,\n    has_salary_config: !!emp.basic_salary,\n    attendance: att,\n    overtime: { hours: totalOvertimeHours, amount: totalOvertimeAmount, records: ot.length },\n    transactions: { count: trans.length, items: trans },\n    disciplinary: { suspension_days: suspensionDays, actions: disc },\n    leaves: { unpaid_days: unpaidLeaveDays, items: lv },\n    warnings,\n    has_warnings: warnings.length > 0\n  };\n});\n\nconst readyCount = summary.filter(e => e.has_salary_config).length;\nconst warningCount = summary.filter(e => e.has_warnings).length;\nconst skippedCount = summary.filter(e => !e.has_salary_config).length;\n\nreturn [{\n  json: {\n    summary,\n    stats: {\n      total_employees: summary.length,\n      ready_for_calculation: readyCount,\n      with_warnings: warningCount,\n      skipped_no_salary: skippedCount\n    },\n    period: $('Normalize Input').first().json.period,\n    company_id: $('Normalize Input').first().json.company_id,\n    admin_id: $('Normalize Input').first().json.admin_id,\n    include_pending_transactions: $('Normalize Input').first().json.include_pending_transactions,\n    dry_run: $('Normalize Input').first().json.dry_run\n  }\n}];"
+      },
+      "id": "build-summary",
+      "name": "Build Per-Employee Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.dry_run }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "is-dry-run",
+      "name": "Is Dry Run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json, null, 2) }}",
+        "options": {}
+      },
+      "id": "respond-dry-run",
+      "name": "Respond Webhook (Preview)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1650,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.LARAVEL_APP_URL || 'http://127.0.0.1:8000' }}/webhook/payroll/calculate",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "period",
+              "value": "={{ $json.period }}"
+            },
+            {
+              "name": "company_id",
+              "value": "={{ $json.company_id }}"
+            },
+            {
+              "name": "admin_id",
+              "value": "={{ $json.admin_id }}"
+            },
+            {
+              "name": "include_pending_transactions",
+              "value": "={{ $json.include_pending_transactions }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Token",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN || 'your-secret-token' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "trigger-calculation",
+      "name": "Trigger Calculation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1650,
+        550
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json, null, 2) }}",
+        "options": {}
+      },
+      "id": "respond-calculation",
+      "name": "Respond Webhook (Success)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1900,
+        550
+      ]
+    }
+  ],
+  "connections": {
+    "Monthly Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Fetch Employees",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Attendance",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Transactions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Overtime",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Disciplinary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Leaves",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Employees": {
+      "main": [
+        [
+          {
+            "node": "Wait For All",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Attendance": {
+      "main": [
+        [
+          {
+            "node": "Wait For All",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Transactions": {
+      "main": [
+        [
+          {
+            "node": "Wait For All",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Overtime": {
+      "main": [
+        [
+          {
+            "node": "Wait For All",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Disciplinary": {
+      "main": [
+        [
+          {
+            "node": "Wait For All",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Leaves": {
+      "main": [
+        [
+          {
+            "node": "Wait For All",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait For All": {
+      "main": [
+        [
+          {
+            "node": "Build Per-Employee Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Per-Employee Summary": {
+      "main": [
+        [
+          {
+            "node": "Is Dry Run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Dry Run?": {
+      "main": [
+        [
+          {
+            "node": "Respond Webhook (Preview)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Trigger Calculation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger Calculation": {
+      "main": [
+        [
+          {
+            "node": "Respond Webhook (Success)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "versionId": "f7ab0ea3-1c21-4f11-ab22-791dbab0e2b9"
+}

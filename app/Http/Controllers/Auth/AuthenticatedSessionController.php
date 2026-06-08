@@ -35,14 +35,14 @@ class AuthenticatedSessionController extends Controller
             $request->session()->forget(['is_hr_session', 'is_employee_session']);
             $request->session()->put('is_admin_session', true);
 
-            return redirect()->intended(route('dashboard.admin'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
+            return redirect()->route('home')->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
         }
 
         if ($user->hasRole('hr')) {
             $request->session()->forget(['is_admin_session', 'is_employee_session']);
             $request->session()->put('is_hr_session', true);
 
-            return redirect()->intended(route('dashboard.hr'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
+            return redirect()->route('home')->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
         }
 
         // Employee — ensure role is assigned
@@ -53,7 +53,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->forget(['is_admin_session', 'is_hr_session']);
         $request->session()->put('is_employee_session', true);
 
-        return redirect()->intended(route('dashboard'))->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
+        return redirect()->route('home')->with('success', 'مرحباً بعودتك! تم تسجيل دخولك بنجاح');
     }
 
     /**

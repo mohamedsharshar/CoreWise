@@ -517,6 +517,106 @@ class PayrollController extends Controller
     }
 
     /**
+     * Process payroll calculation via API
+     */
+    public function processCalculationApi(Request $request)
+    {
+        $validated = $request->validate([
+            'period' => 'required|date_format:Y-m',
+            'branch_id' => 'nullable|exists:branches,id',
+            'department' => 'nullable|string',
+            'user_ids' => 'nullable|array',
+            'user_ids.*' => 'exists:users,id',
+            'move_pending' => 'boolean',
+        ]);
+
+        $period = $validated['period'];
+        $startDate = Carbon::parse($period)->startOfMonth();
+        $endDate = Carbon::parse($period)->endOfMonth();
+
+        // Create payroll run
+        $payrollRun = PayrollRun::create([
+            'period' => $period,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'payment_date' => $endDate->copy()->addDay(),
+            'status' => 'draft',
+            'branch' => $validated['branch_id'] ?? null,
+            'department' => $validated['department'] ?? null,
+        ]);
+
+        // Get employees
+        $query = User::where('company_id', auth()->user()->company_id)
+            ->whereHas('employeeSalary', function ($q) {
+                $q->where('is_active', true);
+            });
+
+        if (! empty($validated['user_ids'])) {
+            $query->whereIn('id', $validated['user_ids']);
+        }
+
+        if (! empty($validated['branch_id'])) {
+            $query->where('branch_id', $validated['branch_id']);
+        }
+
+        if (! empty($validated['department'])) {
+            $query->where('department', $validated['department']);
+        }
+
+        $employees = $query->with('employeeSalary')->get();
+
+        $totalGross = 0;
+        $totalNet = 0;
+        $totalTax = 0;
+        $totalInsurance = 0;
+
+        foreach ($employees as $employee) {
+            $payslip = $this->calculateEmployeePayslip($employee, $payrollRun, $startDate, $endDate);
+
+            $totalGross += $payslip->gross_salary;
+            $totalNet += $payslip->net_salary;
+            $totalTax += $payslip->income_tax;
+            $totalInsurance += $payslip->social_insurance;
+        }
+
+        // Update payroll run totals
+        $payrollRun->update([
+            'total_gross' => $totalGross,
+            'total_net' => $totalNet,
+            'total_tax' => $totalTax,
+            'total_insurance' => $totalInsurance,
+            'employee_count' => $employees->count(),
+            'include_pending_transactions' => (bool) $request->boolean('move_pending'),
+            'move_pending_to_next_month' => (bool) $request->boolean('move_pending'),
+            'calculated_by' => auth()->id(),
+            'calculated_at' => now(),
+        ]);
+
+        $payrollRun->load('payslips');
+        $accountingSummary = $payrollRun->buildAccountingSummary();
+        $payrollRun->update([
+            'calculation_summary' => $accountingSummary,
+        ]);
+
+        // Handle pending transactions
+        if ($request->move_pending) {
+            FinancialTransaction::where('status', 'pending')
+                ->update([
+                    'effective_date' => $endDate->copy()->addMonth(),
+                ]);
+        }
+
+        return [
+            'payroll_run_id' => $payrollRun->id,
+            'period' => $payrollRun->period,
+            'employee_count' => $payrollRun->employee_count,
+            'total_gross' => $payrollRun->total_gross,
+            'total_net' => $payrollRun->total_net,
+            'accounting_summary' => $accountingSummary
+        ];
+    }
+
+    /**
      * Calculate individual employee payslip
      */
     private function calculateEmployeePayslip($employee, $payrollRun, $startDate, $endDate)

@@ -14,20 +14,9 @@ class HrLoginController extends Controller
      */
     public function showLoginForm()
     {
-        // If already logged in, redirect to the right dashboard
+        // If already logged in, keep them on the public home page.
         if (Auth::check()) {
-            $user = Auth::user();
-
-            if ($user->hasRole(['admin', 'super-admin'])) {
-                return redirect()->route('dashboard.admin');
-            }
-
-            if ($user->hasRole('hr')) {
-                return redirect()->route('dashboard.hr');
-            }
-
-            // Even employees get redirected to their dashboard
-            return redirect()->route('dashboard');
+            return redirect()->route('home');
         }
 
         return view('auth.hr-login');
@@ -61,14 +50,14 @@ class HrLoginController extends Controller
                 $request->session()->forget(['is_hr_session', 'is_employee_session']);
                 $request->session()->put('is_admin_session', true);
 
-                return redirect()->route('dashboard.admin');
+                return redirect()->route('home');
             }
 
             if ($user->hasRole('hr')) {
                 $request->session()->forget(['is_admin_session', 'is_employee_session']);
                 $request->session()->put('is_hr_session', true);
 
-                return redirect()->route('dashboard.hr');
+                return redirect()->route('home');
             }
 
             // Regular employee logging in from HR portal — send to employee dashboard
@@ -78,7 +67,7 @@ class HrLoginController extends Controller
             $request->session()->forget(['is_admin_session', 'is_hr_session']);
             $request->session()->put('is_employee_session', true);
 
-            return redirect()->route('dashboard');
+            return redirect()->route('home');
         }
 
         // Login failed
@@ -112,4 +101,3 @@ class HrLoginController extends Controller
         return redirect()->route('login');
     }
 }
-

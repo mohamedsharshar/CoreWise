@@ -76,6 +76,38 @@
                 </div>
             @endif
 
+            @if (session('success'))
+                <div class="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg text-sm">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            <!-- Social Login -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                <a href="{{ route('social.redirect', 'google') }}"
+                   class="flex items-center justify-center gap-2 border border-gray-300 rounded-lg py-2.5 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 transition">
+                    <i class="fa-brands fa-google text-red-500"></i>
+                    <span>Google</span>
+                </a>
+                <a href="{{ route('social.redirect', 'github') }}"
+                   class="flex items-center justify-center gap-2 border border-gray-300 rounded-lg py-2.5 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 transition">
+                    <i class="fa-brands fa-github text-gray-900"></i>
+                    <span>GitHub</span>
+                </a>
+            </div>
+
+            <div class="flex items-center gap-3 mb-6">
+                <div class="h-px bg-gray-200 flex-1"></div>
+                <span class="text-xs text-gray-400">{{ app()->getLocale() == 'ar' ? 'أو' : 'or' }}</span>
+                <div class="h-px bg-gray-200 flex-1"></div>
+            </div>
+
             <!-- Laravel Form Start -->
             <form method="POST" action="{{ route('login') }}">
                 @csrf

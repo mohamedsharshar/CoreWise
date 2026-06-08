@@ -74,6 +74,18 @@
                 @endauth
             </div>
 
+            @if (session('success'))
+                <div class="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg text-sm">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <!-- Laravel Form Start -->
             <form method="POST" action="{{ route('register.send-otp') }}">
                 @csrf
@@ -127,6 +139,34 @@
                         <i class="fa-solid fa-info-circle text-[#00838f]"></i>
                         {{ __('auth.join_code_help') }}
                     </p>
+                </div>
+
+                <!-- Social Registration -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <button
+                        type="submit"
+                        formaction="{{ route('social.register.redirect', 'google') }}"
+                        formmethod="POST"
+                        formnovalidate
+                        class="flex items-center justify-center gap-2 border border-gray-300 rounded-lg py-2.5 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 transition">
+                        <i class="fa-brands fa-google text-red-500"></i>
+                        <span>Google</span>
+                    </button>
+                    <button
+                        type="submit"
+                        formaction="{{ route('social.register.redirect', 'github') }}"
+                        formmethod="POST"
+                        formnovalidate
+                        class="flex items-center justify-center gap-2 border border-gray-300 rounded-lg py-2.5 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 transition">
+                        <i class="fa-brands fa-github text-gray-900"></i>
+                        <span>GitHub</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="h-px bg-gray-200 flex-1"></div>
+                    <span class="text-xs text-gray-400">{{ app()->getLocale() == 'ar' ? 'أو' : 'or' }}</span>
+                    <div class="h-px bg-gray-200 flex-1"></div>
                 </div>
 
                 <!-- Submit Button -->

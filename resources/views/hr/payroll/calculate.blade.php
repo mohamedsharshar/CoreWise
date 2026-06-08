@@ -579,6 +579,54 @@
                 });
             });
         }
+
+        // Trigger n8n webhook instead of direct form submission
+        const calculateForm = document.getElementById('calculateForm');
+        if (calculateForm) {
+            calculateForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const btn = document.querySelector('.payroll-submit-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التشغيل عبر n8n...';
+                btn.disabled = true;
+
+                try {
+                    const formData = new FormData(this);
+                    const data = Object.fromEntries(formData.entries());
+                    data.company_id = {{ auth()->user()->company_id ?? 1 }};
+                    data.admin_id = {{ auth()->id() ?? 1 }};
+                    data.dry_run = false; // Set to true to preview without saving
+
+                    const response = await fetch('http://localhost:5678/webhook/webhook/payroll/full-calculation', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        console.log('n8n Response:', result);
+                        showToast('تم إرسال الطلب بنجاح إلى n8n وجاري الحساب', 'success');
+                        setTimeout(() => {
+                            window.location.href = "{{ route('admin.payroll.runs') }}";
+                        }, 2500);
+                    } else {
+                        showToast('حدث خطأ من جهة n8n', 'error');
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    }
+                } catch (error) {
+                    console.error('Webhook error:', error);
+                    showToast('فشل الاتصال بالـ Webhook الخاص بـ n8n', 'error');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            });
+        }
     });
 </script>
 @endpush
