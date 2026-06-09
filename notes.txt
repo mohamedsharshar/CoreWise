@@ -5,7 +5,9 @@ php artisan attendance:auto-checkout --force
 php artisan schedule:run
 php artisan schedule:work
 
-
+.\tools\stripe-cli\stripe.exe login
+.\tools\stripe-cli\stripe.exe listen --forward-to localhost/HR-Genie/web/public/stripe/webhook
+.\tools\stripe-cli\stripe.exe listen --forward-to 127.0.0.1:8000/stripe/webhook
 
 api key openrouter:
 [redacted - keep outside git]

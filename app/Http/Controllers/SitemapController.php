@@ -15,7 +15,6 @@ class SitemapController extends Controller
             ['loc' => route('home'), 'changefreq' => 'daily', 'priority' => '1.0'],
             ['loc' => route('pricing'), 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['loc' => route('careers.index'), 'changefreq' => 'weekly', 'priority' => '0.8'],
-            ['loc' => route('demo'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('help'), 'changefreq' => 'monthly', 'priority' => '0.7'],
             ['loc' => route('terms'), 'changefreq' => 'yearly', 'priority' => '0.5'],
             ['loc' => route('privacy'), 'changefreq' => 'yearly', 'priority' => '0.5'],

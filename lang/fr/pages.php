@@ -323,4 +323,85 @@ return [
             ],
         ],
     ],
+    'about_page' => [
+        'title' => 'COREWISE: Construire l\'avenir ensemble.',
+        'subtitle' => 'Notre histoire, nos gens, notre engagement.',
+        'story' => [
+            'title' => 'NOTRE HISTOIRE',
+            'desc' => 'Corewise a été fondée sur la conviction que l\'innovation commence par les personnes. Nous sommes un collectif de visionnaires dédiés à façonnner un monde plus intelligent et plus connecté.',
+            'detailed_title' => 'NOTRE HISTOIRE EN DÉTAIL',
+        ],
+        'values' => [
+            'title' => 'NOS VALEURS',
+            'detailed_title' => 'NOS VALEURS FONDAMENTALES',
+            'integrity' => 'INTÉGRITÉ',
+            'integrity_desc' => 'Nous respectons les normes éthiques les plus élevées.',
+            'collaboration' => 'COLLABORATION',
+            'collaboration_desc' => 'Nous travaillons ensemble pour répondre aux besoins de nos clients.',
+            'innovation' => 'INNOVATION',
+            'innovation_desc' => 'Nous favorisons une culture de créativité et d\'amélioration continue.',
+        ],
+        'join' => [
+            'title' => 'REJOIGNEZ-NOUS',
+            'desc' => 'Faites partie d\'une équipe qui valorise votre expertise et votre passion. Explorez les opportunités chez Corewise.',
+            'detailed_desc' => 'Nous sommes toujours à la recherche de nouveaux talents pour nous aider à réaliser notre vision. Si vous êtes prêt pour un nouveau défi dans un environnement positif, nous serions ravis de vous compter parmi nous.',
+            'btn' => 'Explorer les carrières',
+        ],
+    ],
+    'team_page' => [
+        'title' => 'Rencontrez les personnes derrière l\'innovation',
+        'subtitle' => 'Notre équipe est le cœur de notre entreprise distinctive. Nous combinons une expertise approfondie et une vision future pour construire des solutions durables reflétant la transparence et la force institutionnelle.',
+        'roles' => [
+            'flutter' => 'Développeur Flutter',
+            'n8n' => 'Automatisation n8n',
+            'ceo' => 'Directeur Général',
+            'design' => 'Responsable Design',
+            'data' => 'Ingénieur de Données',
+        ],
+        'workspace' => [
+            'title' => 'Un espace de travail basé sur la clarté',
+            'desc' => 'Notre espace de travail est le reflet de notre marque — minimaliste, hautement fonctionnel et empreint de clarté. Nous privilégions l\'intégrité structurelle dans notre code, nos relations et nos opérations quotidiennes.',
+        ],
+        'pillars' => [
+            'title' => 'Nos piliers structurels',
+            'clarity' => [
+                'title' => 'Clarté',
+                'desc' => 'Opérer avec une transparence totale, éclairant la voie à suivre pour nos partenaires.',
+            ],
+            'collaboration' => [
+                'title' => 'Collaboration',
+                'desc' => 'Nous bâtissons notre succès sur des bases solides de confiance et de partenariat actif avec nos clients et notre équipe.',
+            ],
+            'precision' => [
+                'title' => 'Précision',
+                'desc' => 'Chaque décision est mesurée, calculée et exécutée avec le plus haut niveau de détail.',
+            ],
+        ],
+        'join' => [
+            'title' => 'Faites partie de notre structure',
+            'desc' => 'Nous sommes toujours à la recherche d\'architectes visionnaires du monde numérique.',
+            'btn' => 'Voir les postes ouverts',
+        ],
+    ],
+    'contact_page' => [
+        'title' => 'Contactez-nous',
+        'subtitle' => 'Nous sommes ici pour répondre à vos questions et discuter de la manière dont Corewise peut soutenir vos objectifs.',
+        'info' => [
+            'title' => 'Informations de contact',
+            'hq' => 'Siège social',
+            'hq_address' => "Innovation Tower, Étage 42\nKing Fahd Road, Riyad 12214\nArabie Saoudite",
+            'phone' => 'Téléphone direct',
+            'support' => 'Support & Demandes',
+        ],
+        'form' => [
+            'name' => 'Nom complet',
+            'name_placeholder' => 'John Doe',
+            'email' => 'Adresse e-mail',
+            'subject' => 'Sujet',
+            'subject_placeholder' => 'Demande générale',
+            'message' => 'Message',
+            'message_placeholder' => 'Comment pouvons-nous vous aider ?',
+            'submit' => 'Envoyer le message',
+        ],
+    ],
 ];

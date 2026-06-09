@@ -323,4 +323,85 @@ return [
             ],
         ],
     ],
+    'about_page' => [
+        'title' => 'COREWISE: Building the Future Together.',
+        'subtitle' => 'Our Story, Our People, Our Commitment.',
+        'story' => [
+            'title' => 'OUR STORY',
+            'desc' => 'Corewise was founded on the belief that innovation begins with people. We are a collective of forward-thinkers dedicated to shaping a smarter, more connected world.',
+            'detailed_title' => 'OUR STORY',
+        ],
+        'values' => [
+            'title' => 'OUR VALUES',
+            'detailed_title' => 'OUR CORE VALUES',
+            'integrity' => 'INTEGRITY',
+            'integrity_desc' => 'We uphold the highest standards of ethics.',
+            'collaboration' => 'COLLABORATION',
+            'collaboration_desc' => 'We work together to meet the needs of our clients.',
+            'innovation' => 'INNOVATION',
+            'innovation_desc' => 'We foster a culture of creativity and continuous improvement.',
+        ],
+        'join' => [
+            'title' => 'JOIN US',
+            'desc' => 'Be a part of a team that values your expertise and passion. Explore opportunities at Corewise.',
+            'detailed_desc' => 'We are always looking for new talent to help achieve our vision. If you are ready for a new challenge in a positive environment, we would love to have you.',
+            'btn' => 'Explore Careers',
+        ],
+    ],
+    'team_page' => [
+        'title' => 'Meet the People Behind the Innovation',
+        'subtitle' => 'Our team is the core of our distinctive company. We combine deep expertise and future vision to build sustainable solutions reflecting transparency and institutional strength.',
+        'roles' => [
+            'flutter' => 'Flutter Developer',
+            'n8n' => 'N8n Automation',
+            'ceo' => 'Chief Executive Officer',
+            'design' => 'Design Lead',
+            'data' => 'Data Engineer',
+        ],
+        'workspace' => [
+            'title' => 'A Workspace Built on Clarity',
+            'desc' => 'Our workspace is a reflection of our brand—minimal, highly functional, and flooded with clarity. We prioritize structural integrity in our code, our relationships, and our daily operations.',
+        ],
+        'pillars' => [
+            'title' => 'Our Structural Pillars',
+            'clarity' => [
+                'title' => 'Clarity',
+                'desc' => 'Operating with complete transparency, illuminating the path forward for our partners.',
+            ],
+            'collaboration' => [
+                'title' => 'Collaboration',
+                'desc' => 'We build our success on solid foundations of trust and active partnership with our clients and team.',
+            ],
+            'precision' => [
+                'title' => 'Precision',
+                'desc' => 'Every decision is measured, calculated, and executed with the highest level of detail.',
+            ],
+        ],
+        'join' => [
+            'title' => 'Become Part of Our Structure',
+            'desc' => 'We are always looking for visionary architects of the digital world.',
+            'btn' => 'See Open Roles',
+        ],
+    ],
+    'contact_page' => [
+        'title' => 'Contact Us',
+        'subtitle' => 'We are here to answer your questions and discuss how Corewise can support your goals.',
+        'info' => [
+            'title' => 'Contact Information',
+            'hq' => 'Headquarters',
+            'hq_address' => "Innovation Tower, Floor 42\nKing Fahd Road, Riyadh 12214\nSaudi Arabia",
+            'phone' => 'Direct Phone',
+            'support' => 'Support & Inquiries',
+        ],
+        'form' => [
+            'name' => 'Full Name',
+            'name_placeholder' => 'John Doe',
+            'email' => 'Email Address',
+            'subject' => 'Subject',
+            'subject_placeholder' => 'General Inquiry',
+            'message' => 'Message',
+            'message_placeholder' => 'How can we help you?',
+            'submit' => 'Send Message',
+        ],
+    ],
 ];

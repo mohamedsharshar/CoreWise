@@ -36,5 +36,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Register policy mapping for Assets
         Gate::policy(Asset::class, AssetPolicy::class);
+
+        // Tell Cashier to use the Company model
+        \Laravel\Cashier\Cashier::useCustomerModel(\App\Models\Company::class);
     }
 }

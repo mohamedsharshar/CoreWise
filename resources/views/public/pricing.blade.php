@@ -79,7 +79,7 @@
 </style>
 
 <!-- Pricing Hero Section -->
-<section class="relative pt-32 pb-20 bg-[#f8fafc] overflow-hidden" style="margin-top: 50px;">
+<section class="relative pt-12 pb-20 bg-[#f8fafc] overflow-hidden">
     <!-- Background Decor -->
     <div class="absolute top-[-10%] {{ app()->getLocale() == 'ar' ? 'right-[-5%]' : 'left-[-5%]' }} w-[500px] h-[500px] rounded-full bg-[#00838f]/10 blur-[100px] animate-blob z-0"></div>
     <div class="absolute top-[20%] {{ app()->getLocale() == 'ar' ? 'left-[-10%]' : 'right-[-10%]' }} w-[400px] h-[400px] rounded-full bg-[#00838f] blur-[100px] animate-blob z-0" style="animation-delay: 2s"></div>
@@ -93,6 +93,15 @@
         <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-12 px-4">
             {{ __('home.pricing.subtitle') }}
         </p>
+
+        <!-- Error Alert -->
+        @if(session('error'))
+            <div class="max-w-2xl mx-auto mb-8 px-4">
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                    <span class="block sm:inline">{{ session('error') }}</span>
+                </div>
+            </div>
+        @endif
 
         <!-- Billing Toggle -->
         <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-16 px-4">
@@ -124,15 +133,20 @@
 
                 <div class="mb-8">
                     <div class="flex items-end gap-1 mb-2">
-                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="8" data-annual="6">$6</span>
+                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="6" data-annual="6">$6</span>
                         <span class="text-slate-500 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
                     </div>
                     <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-500 font-bold">{{ __('home.pricing.annually') }}</span></p>
                 </div>
 
-                <button class="w-full bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold py-4 rounded-2xl border border-slate-200 transition-colors mb-8">
-                    {{ __('home.pricing.starter_cta') }}
-                </button>
+                <form action="{{ route('subscription.checkout') }}" method="POST" class="w-full mb-8">
+                    @csrf
+                    <input type="hidden" name="plan" value="starter">
+                    <input type="hidden" name="billing" value="monthly" class="billing-input">
+                    <button type="submit" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold py-4 rounded-2xl border border-slate-200 transition-colors">
+                        {{ __('home.pricing.starter_cta') }}
+                    </button>
+                </form>
 
                 <div class="space-y-4 flex-1">
                     <p class="font-bold text-slate-800 mb-4 text-sm">{{ __('home.pricing.starter_includes') }}</p>
@@ -162,15 +176,20 @@
 
                 <div class="mb-8 border-b border-white/10 pb-8">
                     <div class="flex items-end gap-1 mb-2 text-white">
-                        <span class="text-5xl font-black plan-price" data-monthly="15" data-annual="12">$12</span>
+                        <span class="text-5xl font-black plan-price" data-monthly="12" data-annual="12">$12</span>
                         <span class="text-slate-400 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
                     </div>
                     <p class="text-slate-500 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-400 font-bold">{{ __('home.pricing.annually') }}</span></p>
                 </div>
 
-                <button class="w-full bg-[#00838f] hover:bg-[#00565e] text-white font-bold py-4 rounded-2xl shadow-lg shadow-[#00838f]/30 transition-all hover:scale-[1.02] mb-8">
-                    {{ __('home.pricing.growth_cta') }}
-                </button>
+                <form action="{{ route('subscription.checkout') }}" method="POST" class="w-full mb-8">
+                    @csrf
+                    <input type="hidden" name="plan" value="growth">
+                    <input type="hidden" name="billing" value="monthly" class="billing-input">
+                    <button type="submit" class="w-full bg-[#00838f] hover:bg-[#00565e] text-white font-bold py-4 rounded-2xl shadow-lg shadow-[#00838f]/30 transition-all hover:scale-[1.02]">
+                        {{ __('home.pricing.growth_cta') }}
+                    </button>
+                </form>
 
                 <div class="space-y-4 flex-1 text-slate-300">
                     <p class="font-bold text-white mb-4 text-sm">{{ __('home.pricing.growth_includes') }}</p>
@@ -194,16 +213,22 @@
                     <p class="text-slate-500 text-sm min-h-[2.5rem]">{{ __('home.pricing.enterprise_desc') }}</p>
                 </div>
 
-                <div class="mb-8">
+                <div class="mb-8 border-b border-slate-100 pb-8">
                     <div class="flex items-end gap-1 mb-2">
-                        <span class="text-4xl font-black text-slate-900 mt-2">{{ __('home.pricing.enterprise_price') }}</span>
+                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="25" data-annual="20">$20</span>
+                        <span class="text-slate-500 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
                     </div>
-                    <p class="text-slate-400 text-xs">{{ __('home.pricing.enterprise_price_desc') }}</p>
+                    <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-500 font-bold">{{ __('home.pricing.annually') }}</span></p>
                 </div>
 
-                <button class="w-full bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold py-4 rounded-2xl border border-slate-200 transition-colors mb-8">
-                    {{ __('home.pricing.enterprise_cta') }}
-                </button>
+                <form action="{{ route('subscription.checkout') }}" method="POST" class="w-full mb-8">
+                    @csrf
+                    <input type="hidden" name="plan" value="enterprise">
+                    <input type="hidden" name="billing" value="monthly" class="billing-input">
+                    <button type="submit" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold py-4 rounded-2xl border border-slate-200 transition-colors">
+                        {{ __('home.pricing.enterprise_cta') }}
+                    </button>
+                </form>
 
                 <div class="space-y-4 flex-1">
                     <p class="font-bold text-slate-800 mb-4 text-sm">{{ __('home.pricing.enterprise_includes') }}</p>
@@ -303,7 +328,6 @@
             <h2 class="text-3xl md:text-4xl font-black text-slate-900 mb-4">{{ __('home.pricing.faq_title') }}</h2>
             <p class="text-slate-600">{{ __('home.pricing.faq_subtitle') }}</p>
         </div>
-
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
                 <h4 class="font-bold text-slate-800 text-lg mb-3">{{ __('home.pricing.faq1_q') }}</h4>
@@ -335,9 +359,7 @@
         <h2 class="text-3xl md:text-5xl font-black mb-6" style="color: #ffffff;">{{ __('home.pricing.cta_title') }}</h2>
         <p class="text-base md:text-lg mb-10 max-w-2xl mx-auto" style="color: #b2f5ea;">{{ __('home.pricing.cta_subtitle') }}</p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="{{ route('demo') }}" class="font-bold px-8 md:px-10 py-4 rounded-full transition-all text-base md:text-lg" style="background: #ffffff; color: #00838f; box-shadow: 0 10px 25px rgba(0,0,0,0.2);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 15px 35px rgba(0,0,0,0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.2)';">
-                {{ __('home.pricing.cta_demo') }}
-            </a>
+
             <a href="{{ route('company.show', ['page' => 'contact']) }}" class="font-bold px-8 md:px-10 py-4 rounded-full transition-all text-base md:text-lg" style="border: 2px solid rgba(255,255,255,0.8); color: #ffffff; background: rgba(255,255,255,0.1);" onmouseover="this.style.background='rgba(255,255,255,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.1)';">
                 {{ __('home.pricing.cta_contact') }}
             </a>
@@ -362,16 +384,17 @@
 
         const currencySymbol = '$';
         const isRTL = {{ app()->getLocale() == 'ar' ? 'true' : 'false' }};
-        };
+        const billingInputs = document.querySelectorAll('.billing-input');
 
-        toggle.addEventListener('change', function() {
-            if (this.checked) {
+        const syncBilling = () => {
+            if (toggle.checked) {
                 // Annual
                 prices.forEach(p => {
                     const price = p.getAttribute('data-annual');
                     p.textContent = isRTL ? price + ' ' + currencySymbol : currencySymbol + price;
                 });
                 periods.forEach(p => p.textContent = translations.annually);
+                billingInputs.forEach(i => i.value = 'annually');
                 aLabel.classList.replace('text-slate-500', 'text-slate-800');
                 mLabel.classList.replace('text-slate-800', 'text-slate-500');
             } else {
@@ -381,10 +404,16 @@
                     p.textContent = isRTL ? price + ' ' + currencySymbol : currencySymbol + price;
                 });
                 periods.forEach(p => p.textContent = translations.monthly);
+                billingInputs.forEach(i => i.value = 'monthly');
                 mLabel.classList.replace('text-slate-500', 'text-slate-800');
                 aLabel.classList.replace('text-slate-800', 'text-slate-500');
             }
-        });
+        };
+
+        toggle.addEventListener('change', syncBilling);
+        
+        // Sync on page load
+        syncBilling();
     });
 </script>
 

@@ -146,15 +146,6 @@
                                 </div>
                             </a>
 
-                            <a href="{{ route('demo') }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-desktop text-[#0F696D]"></i>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-bold text-gray-800 group-hover/item:text-[#00838f]">{{ app()->getLocale() === 'ar' ? 'احجز عرضاً توضيحياً' : __('navbar.market_menu.demo') }}</p>
-                                    <p class="text-xs text-gray-500 mt-0.5">{{ app()->getLocale() === 'ar' ? 'شاهد كيف يناسب Corewise طريقة عمل شركتك' : __('navbar.market_menu.demo_desc') }}</p>
-                                </div>
-                            </a>
 
                         </div>
                     </div>

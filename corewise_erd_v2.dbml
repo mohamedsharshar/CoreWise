@@ -938,3 +938,29 @@ Table n8n_attendance_monthly_reports {
   report_json json
   created_at timestamp
 }
+
+Table subscriptions {
+  id bigint [pk, increment]
+  company_id bigint [ref: > companies.id]
+  type varchar
+  stripe_id varchar [unique]
+  stripe_status varchar
+  stripe_price varchar [null]
+  quantity integer [null]
+  trial_ends_at timestamp [null]
+  ends_at timestamp [null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table subscription_items {
+  id bigint [pk, increment]
+  subscription_id bigint [ref: > subscriptions.id]
+  stripe_id varchar [unique]
+  stripe_product varchar
+  stripe_price varchar
+  quantity integer [null]
+  created_at timestamp
+  updated_at timestamp
+}
+

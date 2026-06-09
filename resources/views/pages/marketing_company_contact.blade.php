@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $page['title'])
+@section('title', $page['title'] ?? __('pages.contact_page.title'))
 
 @section('content')
 @php
@@ -8,7 +8,7 @@
     $bullets = collect($page['bullets'] ?? [])->filter()->values();
     $cards = collect($page['cards'] ?? [])->filter()->values();
     $sections = collect($page['sections'] ?? [])->filter()->values();
-    $backLabel = $isArabic ? 'العودة للرئيسية' : 'Back to Home';
+    $backLabel = __('pages.common.back_home');
 @endphp
 
 <style>
@@ -258,8 +258,8 @@
 
     <!-- Header -->
     <div class="contact-header">
-        <h1>{{ $page['title'] ?? ($isArabic ? 'تواصل معنا' : 'Contact Us') }}</h1>
-        <p>{{ $page['subtitle'] ?? ($isArabic ? 'نحن هنا للإجابة على استفساراتكم ومناقشة كيف يمكن لـ Corewise دعم أهدافكم المعمارية والاستشارية.' : 'We are here to answer your questions and discuss how Corewise can support your goals.') }}</p>
+        <h1>{{ $page['title'] ?? __('pages.contact_page.title') }}</h1>
+        <p>{{ $page['subtitle'] ?? __('pages.contact_page.subtitle') }}</p>
     </div>
 
     <!-- Main Grid -->
@@ -268,10 +268,10 @@
         <!-- Left Column: Info -->
         <div class="info-col">
             <!-- Interactive Map -->
-            <iframe class="info-image" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14494.619149021957!2d46.675295!3d24.7135517!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e2f03890d489399%3A0xba974d1c98e79fd5!2sRiyadh%20Saudi%20Arabia!5e0!3m2!1sen!2seg!4v1718000000000!5m2!1sen!2seg" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <iframe class="info-image" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d55097.387140801824!2d30.985920399999997!3d30.560613200000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14f7d6eb757917cb%3A0xc68222a7f5b357f!2sShibin%20El%20Kom%2C%20Menofia%20Governorate!5e0!3m2!1sar!2seg!4v1700000000000!5m2!1sar!2seg" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             
             <div class="info-content">
-                <h2>{{ $isArabic ? 'معلومات الاتصال' : 'Contact Information' }}</h2>
+                <h2>{{ __('pages.contact_page.info.title') }}</h2>
                 
                 @if($cards->count() > 0)
                     @foreach($cards as $index => $card)
@@ -291,23 +291,21 @@
                     <div class="info-item">
                         <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
                         <div class="info-text">
-                            <h4>{{ $isArabic ? 'المقر الرئيسي' : 'Headquarters' }}</h4>
-                            <p>{{ $isArabic ? 'برج الابتكار، الطابق 42' : 'Innovation Tower, Floor 42' }}<br>
-                               {{ $isArabic ? 'شارع الملك فهد، الرياض 12214' : 'King Fahd Road, Riyadh 12214' }}<br>
-                               {{ $isArabic ? 'المملكة العربية السعودية' : 'Saudi Arabia' }}</p>
+                            <h4>{{ __('pages.contact_page.info.hq') }}</h4>
+                            <p>{!! nl2br(e(__('pages.contact_page.info.hq_address'))) !!}</p>
                         </div>
                     </div>
                     <div class="info-item">
                         <div class="info-icon"><i class="fa-solid fa-phone-volume"></i></div>
                         <div class="info-text">
-                            <h4>{{ $isArabic ? 'الهاتف المباشر' : 'Direct Phone' }}</h4>
+                            <h4>{{ __('pages.contact_page.info.phone') }}</h4>
                             <p dir="ltr" class="{{ $isArabic ? 'text-end' : 'text-start' }}">+966 11 234 5678</p>
                         </div>
                     </div>
                     <div class="info-item">
                         <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
                         <div class="info-text">
-                            <h4>{{ $isArabic ? 'الدعم والاستفسارات' : 'Support & Inquiries' }}</h4>
+                            <h4>{{ __('pages.contact_page.info.support') }}</h4>
                             <p>contact@corewise.com</p>
                         </div>
                     </div>
@@ -326,27 +324,27 @@
             <form action="{{ route('contact.submit') }}" method="POST">
                 @csrf
                 <div class="form-group">
-                    <label class="form-label">{{ $isArabic ? 'الاسم الكامل' : 'Full Name' }}</label>
-                    <input type="text" name="name" class="form-input" placeholder="{{ $isArabic ? 'محمد أحمد' : 'John Doe' }}" required>
+                    <label class="form-label">{{ __('pages.contact_page.form.name') }}</label>
+                    <input type="text" name="name" class="form-input" placeholder="{{ __('pages.contact_page.form.name_placeholder') }}" required>
                 </div>
                 
                 <div class="form-group">
-                    <label class="form-label">{{ $isArabic ? 'البريد الإلكتروني' : 'Email Address' }}</label>
+                    <label class="form-label">{{ __('pages.contact_page.form.email') }}</label>
                     <input type="email" name="email" class="form-input" placeholder="email@example.com" dir="ltr" style="text-align: {{ $isArabic ? 'right' : 'left' }}" required>
                 </div>
                 
                 <div class="form-group">
-                    <label class="form-label">{{ $isArabic ? 'الموضوع' : 'Subject' }}</label>
-                    <input type="text" name="subject" class="form-input" placeholder="{{ $isArabic ? 'استشارة معمارية' : 'General Inquiry' }}" required>
+                    <label class="form-label">{{ __('pages.contact_page.form.subject') }}</label>
+                    <input type="text" name="subject" class="form-input" placeholder="{{ __('pages.contact_page.form.subject_placeholder') }}" required>
                 </div>
                 
                 <div class="form-group">
-                    <label class="form-label">{{ $isArabic ? 'الرسالة' : 'Message' }}</label>
-                    <textarea name="message" class="form-input" placeholder="{{ $isArabic ? 'كيف يمكننا مساعدتك؟' : 'How can we help you?' }}" required></textarea>
+                    <label class="form-label">{{ __('pages.contact_page.form.message') }}</label>
+                    <textarea name="message" class="form-input" placeholder="{{ __('pages.contact_page.form.message_placeholder') }}" required></textarea>
                 </div>
                 
                 <button type="submit" class="btn-submit">
-                    {{ $isArabic ? 'إرسال الرسالة' : 'Send Message' }}
+                    {{ __('pages.contact_page.form.submit') }}
                     <i class="fa-regular fa-paper-plane {{ $isArabic ? 'mr-2' : 'ml-2' }}"></i>
                 </button>
             </form>

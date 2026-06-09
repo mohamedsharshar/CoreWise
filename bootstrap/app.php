@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'webhook/*',
             'webhook-test/*',
+            'stripe/*',
         ]);
 
         $middleware->redirectUsersTo(function () {
@@ -57,6 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
+            \Log::warning('CSRF Token Mismatch for URL: ' . $request->url());
             return redirect()->route('login')->with('error', 'انتهت الجلسة، يرجى تسجيل الدخول مجدداً.');
         });
     })->create();

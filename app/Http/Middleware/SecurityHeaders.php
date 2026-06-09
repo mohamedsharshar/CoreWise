@@ -40,9 +40,10 @@ class SecurityHeaders
             "media-src 'self' blob: data: https://ux4x.com",
             "connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* wss://127.0.0.1:* ws://localhost:* wss://localhost:* wss://*.pusher.com https://*.pusher.com https://emkc.org https://cdnjs.cloudflare.com",
             "worker-src 'self' blob: data:",
+            "frame-src 'self' https://www.google.com",
             "frame-ancestors 'none'",
             "base-uri 'self'",
-            "form-action 'self'",
+            "form-action 'self' https://checkout.stripe.com",
         ]);
         $response->headers->set('Content-Security-Policy', $csp);
 

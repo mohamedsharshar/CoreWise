@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $page['title'] ?? 'Our Team')
+@section('title', $page['title'] ?? __('pages.team_page.title'))
 
 @section('content')
 @php
@@ -8,7 +8,7 @@
     $bullets = collect($page['bullets'] ?? [])->filter()->values();
     $cards = collect($page['cards'] ?? [])->filter()->values();
     $sections = collect($page['sections'] ?? [])->filter()->values();
-    $backLabel = $isArabic ? 'العودة للرئيسية' : 'Back to Home';
+    $backLabel = __('pages.common.back_home');
 @endphp
 
 <style>
@@ -354,11 +354,10 @@
     <!-- 1. HERO SECTION -->
     <header class="team-hero">
         <h1>
-            {{ $isArabic ? 'نلتقي بالأشخاص خلف الابتكار' : 'Meet the People Behind the Innovation' }}
-            <span dir="ltr">{{ $isArabic ? 'Meet the People Behind the Innovation' : 'نلتقي بالأشخاص خلف الابتكار' }}</span>
+            {{ $page['title'] ?? __('pages.team_page.title') }}
         </h1>
         <p>
-            {{ $page['subtitle'] ?? ($isArabic ? 'فريقنا هو جوهر شركتنا المميزة. نجمع بين الخبرة العميقة والرؤية المستقبلية لبناء حلول مستدامة تعكس الشفافية والقوة المؤسسية.' : 'Our team is the core of our distinctive company. We combine deep expertise and future vision to build sustainable solutions reflecting transparency and institutional strength.') }}
+            {{ $page['subtitle'] ?? __('pages.team_page.subtitle') }}
         </p>
     </header>
 
@@ -372,7 +371,7 @@
             </div>
             <div class="t-card-info">
                 <h3>Elsadat</h3>
-                <p>Flutter Developer</p>
+                <p>{{ __('pages.team_page.roles.flutter') }}</p>
             </div>
         </div>
 
@@ -383,7 +382,7 @@
             </div>
             <div class="t-card-info">
                 <h3>Ahmed Elshrief</h3>
-                <p>N8n Automation</p>
+                <p>{{ __('pages.team_page.roles.n8n') }}</p>
             </div>
         </div>
 
@@ -394,7 +393,7 @@
             </div>
             <div class="t-card-info">
                 <h3>Mohamed Sharshar</h3>
-                <p>{{ $isArabic ? 'الرئيس التنفيذي | Chief Executive Officer' : 'Chief Executive Officer | الرئيس التنفيذي' }}</p>
+                <p>{{ __('pages.team_page.roles.ceo') }}</p>
             </div>
         </div>
 
@@ -405,7 +404,7 @@
             </div>
             <div class="t-card-info">
                 <h3>Shahd Alrashidy</h3>
-                <p>Design Lead</p>
+                <p>{{ __('pages.team_page.roles.design') }}</p>
             </div>
         </div>
 
@@ -416,7 +415,7 @@
             </div>
             <div class="t-card-info">
                 <h3>Mostafa Labib</h3>
-                <p>Data Engineer</p>
+                <p>{{ __('pages.team_page.roles.data') }}</p>
             </div>
         </div>
         
@@ -425,9 +424,8 @@
     <!-- 3. CLARITY SECTION -->
     <div class="clarity-section">
         <div class="clarity-text">
-            <h2>{{ $isArabic ? 'بيئة عمل مبنية على الوضوح' : 'A Workspace Built on Clarity' }}</h2>
-            <p dir="rtl" class="{{ $isArabic ? '' : 'hidden' }}">في Corewise، نؤمن بأن المساحات التي نعمل بها تعكس طريقة تفكيرنا. بيئتنا مصممة لتشجيع الشفافية والتفكير الهيكلي. و كتقليد دقيق، نحن لا نبني فقط برمجيات، نحن نؤسس بنى تحتية رقمية متينة.</p>
-            <p dir="ltr">Our workspace is a reflection of our brand—minimal, highly functional, and flooded with clarity. We prioritize structural integrity in our code, our relationships, and our daily operations.</p>
+            <h2>{{ __('pages.team_page.workspace.title') }}</h2>
+            <p>{{ __('pages.team_page.workspace.desc') }}</p>
         </div>
         <div class="clarity-image">
             <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80" alt="Office Workspace">
@@ -436,7 +434,7 @@
 
     <!-- 4. STRUCTURAL PILLARS (VALUES) -->
     <div class="pillars-section">
-        <h2 class="section-title">Our Structural Pillars</h2>
+        <h2 class="section-title">{{ __('pages.team_page.pillars.title') }}</h2>
         <div class="pillars-grid">
             @if($cards->count() > 0)
                 @foreach($cards as $index => $card)
@@ -448,21 +446,20 @@
                     </div>
                 @endforeach
             @else
-                <!-- Fallback Data matching the image -->
                 <div class="pillar-card animate-fade-up" style="animation-delay: 0.1s;">
                     <i class="fa-regular fa-lightbulb pillar-icon"></i>
-                    <h3>Clarity</h3>
-                    <p>Operating with complete transparency, illuminating the path forward for our partners.</p>
+                    <h3>{{ __('pages.team_page.pillars.clarity.title') }}</h3>
+                    <p>{{ __('pages.team_page.pillars.clarity.desc') }}</p>
                 </div>
                 <div class="pillar-card animate-fade-up" style="animation-delay: 0.2s;">
                     <i class="fa-solid fa-handshake-angle pillar-icon"></i>
-                    <h3>التعاون المشترك</h3>
-                    <p>نبني نجاحنا على أسس متينة من الثقة والشراكة الفعالة مع عملائنا وفريقنا.</p>
+                    <h3>{{ __('pages.team_page.pillars.collaboration.title') }}</h3>
+                    <p>{{ __('pages.team_page.pillars.collaboration.desc') }}</p>
                 </div>
                 <div class="pillar-card animate-fade-up" style="animation-delay: 0.3s;">
                     <i class="fa-solid fa-compass-drafting pillar-icon"></i>
-                    <h3>Precision</h3>
-                    <p>Every decision is measured, calculated, and executed with the highest level of detail.</p>
+                    <h3>{{ __('pages.team_page.pillars.precision.title') }}</h3>
+                    <p>{{ __('pages.team_page.pillars.precision.desc') }}</p>
                 </div>
             @endif
         </div>
@@ -470,8 +467,8 @@
 
     <!-- 5. CTA SECTION -->
     <div class="cta-section">
-        <h2>{{ $isArabic ? 'كن جزءاً من بنيتنا' : 'Become Part of Our Structure' }}</h2>
-        <p>We are always looking for visionary architects of the digital world.</p>
+        <h2>{{ __('pages.team_page.join.title') }}</h2>
+        <p>{{ __('pages.team_page.join.desc') }}</p>
         
         @if (!empty($page['primary']['href'] ?? null))
             <a href="{{ $page['primary']['href'] }}" class="btn-dark-teal mt-4">
@@ -480,7 +477,7 @@
         @else
             <a href="{{ route('careers.index') }}" class="btn-dark-teal mt-4">
                 <i class="fa-solid fa-arrow-{{ $isArabic ? 'left' : 'right' }}"></i> 
-                {{ $isArabic ? 'عرض الوظائف المتاحة' : 'See Open Roles' }}
+                {{ __('pages.team_page.join.btn') }}
             </a>
         @endif
     </div>

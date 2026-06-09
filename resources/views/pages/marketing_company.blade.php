@@ -318,10 +318,10 @@
         <!-- Hero Titles -->
         <div class="text-center mb-16 animate-fade-in">
             <h1 class="serif-heading text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 mb-4 tracking-tight">
-                {{ $page['title'] ?? 'COREWISE: Building the Future Together.' }}
+                {{ $page['title'] ?? __('pages.about_page.title') }}
             </h1>
             <p class="text-xl md:text-2xl text-slate-800 font-medium font-sans">
-                {{ $page['subtitle'] ?? 'Our Story, Our People, Our Commitment.' }}
+                {{ $page['subtitle'] ?? __('pages.about_page.subtitle') }}
             </p>
         </div>
 
@@ -332,11 +332,11 @@
             </div>
             <div class="j-text-box">
                 <div class="flex justify-between items-center mb-4">
-                    <h2 class="serif-heading text-2xl md:text-3xl font-bold uppercase text-slate-900">{{ $isArabic ? 'قصتنا' : 'OUR STORY' }}</h2>
+                    <h2 class="serif-heading text-2xl md:text-3xl font-bold uppercase text-slate-900">{{ __('pages.about_page.story.title') }}</h2>
                     <span class="serif-heading text-3xl md:text-4xl font-bold text-slate-900">01</span>
                 </div>
                 <div class="text-slate-600 text-sm md:text-base leading-relaxed">
-                    <p>{{ $isArabic ? 'تأسست شركتنا على الإيمان بأن الابتكار يبدأ بالناس. نحن مجموعة من المفكرين المبدعين المكرسين لبناء عالم أذكى وأكثر ترابطاً.' : 'Corewise was founded on the belief that innovation begins with people. We are a collective of forward-thinkers dedicated to shaping a smarter, more connected world.' }}</p>
+                    <p>{{ __('pages.about_page.story.desc') }}</p>
                 </div>
             </div>
         </div>
@@ -349,17 +349,17 @@
             <div class="j-text-box">
                 <div class="flex items-center gap-4 md:gap-6 mb-6">
                     <span class="serif-heading text-3xl md:text-4xl font-bold text-slate-900">02</span>
-                    <h2 class="serif-heading text-2xl md:text-3xl font-bold uppercase text-slate-900">{{ $isArabic ? 'قيمنا' : 'OUR VALUES' }}</h2>
+                    <h2 class="serif-heading text-2xl md:text-3xl font-bold uppercase text-slate-900">{{ __('pages.about_page.values.title') }}</h2>
                 </div>
                 <div class="flex flex-col">
                     <div class="py-3 border-b border-slate-200 text-sm text-slate-600">
-                        <strong class="text-slate-900">01 {{ $isArabic ? 'النزاهة' : 'INTEGRITY' }}.</strong> {{ $isArabic ? 'نلتزم بأعلى معايير الأخلاق.' : 'We uphold the highest standards of ethics.' }}
+                        <strong class="text-slate-900">01 {{ __('pages.about_page.values.integrity') }}.</strong> {{ __('pages.about_page.values.integrity_desc') }}
                     </div>
                     <div class="py-3 border-b border-slate-200 text-sm text-slate-600">
-                        <strong class="text-slate-900">02 {{ $isArabic ? 'التعاون' : 'COLLABORATION' }}.</strong> {{ $isArabic ? 'نعمل معاً لتلبية احتياجات عملائنا.' : 'We work together to meet the needs of our clients.' }}
+                        <strong class="text-slate-900">02 {{ __('pages.about_page.values.collaboration') }}.</strong> {{ __('pages.about_page.values.collaboration_desc') }}
                     </div>
                     <div class="py-3 text-sm text-slate-600">
-                        <strong class="text-slate-900">03 {{ $isArabic ? 'الابتكار' : 'INNOVATION' }}.</strong> {{ $isArabic ? 'نعزز ثقافة الإبداع والتطوير.' : 'We foster a culture of creativity and continuous improvement.' }}
+                        <strong class="text-slate-900">03 {{ __('pages.about_page.values.innovation') }}.</strong> {{ __('pages.about_page.values.innovation_desc') }}
                     </div>
                 </div>
             </div>
@@ -372,11 +372,11 @@
             </div>
             <div class="j-text-box">
                 <div class="flex justify-between items-center mb-4">
-                    <h2 class="serif-heading text-2xl md:text-3xl font-bold uppercase text-slate-900">{{ $isArabic ? 'انضم إلينا' : 'JOIN US' }}</h2>
+                    <h2 class="serif-heading text-2xl md:text-3xl font-bold uppercase text-slate-900">{{ __('pages.about_page.join.title') }}</h2>
                     <span class="serif-heading text-3xl md:text-4xl font-bold text-slate-900">03</span>
                 </div>
                 <div class="text-slate-600 text-sm md:text-base leading-relaxed">
-                    <p>{{ $isArabic ? 'كن جزءاً من فريق يقدّر خبراتك وشغفك. استكشف الفرص المتاحة في Corewise وساعدنا في بناء المستقبل.' : 'Be a part of a team that values your expertise and passion. Explore opportunities at Corewise.' }}</p>
+                    <p>{{ __('pages.about_page.join.desc') }}</p>
                 </div>
             </div>
         </div>
@@ -397,7 +397,7 @@
             <div>
                 <div class="section-heading-min">
                     <span class="section-num-min">01</span>
-                    <h2 class="section-title-min">{{ $isArabic ? 'قصتنا بالتفصيل' : 'OUR STORY' }}</h2>
+                    <h2 class="section-title-min">{{ __('pages.about_page.story.detailed_title') }}</h2>
                 </div>
                 <div class="story-text">
                     @foreach($sections as $section)
@@ -422,7 +422,7 @@
         <div class="values-container">
             <div class="section-heading-min">
                 <span class="section-num-min">02</span>
-                <h2 class="section-title-min">{{ $isArabic ? 'قيمنا الأساسية' : 'OUR CORE VALUES' }}</h2>
+                <h2 class="section-title-min">{{ __('pages.about_page.values.detailed_title') }}</h2>
             </div>
             <div class="values-grid">
                 @foreach($cards as $index => $card)
@@ -452,12 +452,10 @@
             <div>
                 <div class="section-heading-min" style="margin-bottom: 2rem;">
                     <span class="section-num-min">03</span>
-                    <h2 class="section-title-min">{{ $isArabic ? 'انضم إلينا' : 'JOIN US' }}</h2>
+                    <h2 class="section-title-min">{{ __('pages.about_page.join.title') }}</h2>
                 </div>
                 <p>
-                    {{ $isArabic 
-                        ? 'نحن دائماً نبحث عن مواهب جديدة تساهم في تحقيق رؤيتنا. إذا كنت مستعداً لتحدي جديد وبيئة عمل إيجابية، يسعدنا أن تنضم إلينا.' 
-                        : 'We are always looking for new talent to help achieve our vision. If you are ready for a new challenge in a positive environment, we would love to have you.' }}
+                    {{ __('pages.about_page.join.detailed_desc') }}
                 </p>
                 @if (!empty($page['primary']['href'] ?? null))
                     <a href="{{ $page['primary']['href'] }}" class="btn-join">
@@ -465,7 +463,7 @@
                     </a>
                 @else
                     <a href="{{ route('careers.index') }}" class="btn-join">
-                        {{ $isArabic ? 'استكشف الوظائف' : 'Explore Careers' }}
+                        {{ __('pages.about_page.join.btn') }}
                     </a>
                 @endif
             </div>

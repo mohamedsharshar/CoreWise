@@ -118,9 +118,13 @@ Route::post('/company/contact/submit', [PortalPageController::class, 'submitCont
 Route::get('/markets/{page}', [PortalPageController::class, 'market'])
     ->where('page', 'mena|saudi|egypt|uae|kuwait|iraq|jordan')
     ->name('markets.show');
-Route::get('/demo', [PortalPageController::class, 'demo'])->name('demo');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Subscription Checkout
+    Route::post('/subscription/checkout', [\App\Http\Controllers\SubscriptionController::class, 'checkout'])->name('subscription.checkout');
+    Route::get('/subscription/success', [\App\Http\Controllers\SubscriptionController::class, 'success'])->name('subscription.success');
+    Route::get('/subscription/cancel', [\App\Http\Controllers\SubscriptionController::class, 'cancel'])->name('subscription.cancel');
 
     // Profile Routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
