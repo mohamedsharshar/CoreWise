@@ -1,18 +1,9 @@
-// ╔══════════════════════════════════════════════╗
-// ║     Corewise HR System — Database Schema     ║
-// ║     Generated from actual DB dump            ║
-// ╚══════════════════════════════════════════════╝
-
-// ╔══════════════════════════════════════════════╗
-// ║  MODULE 1 — Users & Authentication           ║
-// ╚══════════════════════════════════════════════╝
-
 Table companies {
-  id bigint [pk, increment]
+  id bigint
   name varchar
-  slug varchar [unique]
+  slug varchar
   name_en varchar
-  join_code varchar [unique]
+  join_code varchar
   email varchar
   phone varchar
   website varchar
@@ -21,22 +12,28 @@ Table companies {
   industry varchar
   employee_count int
   is_active tinyint
+  stripe_id varchar [unique, note: 'Stripe customer ID']
+  pm_type varchar [note: 'Payment method type']
+  pm_last_four varchar [note: 'Payment method last four digits']
+  trial_ends_at timestamp [note: 'Trial period end date']
   created_at timestamp
   updated_at timestamp
 }
 
 Table users {
-  id bigint [pk, increment]
-  company_id bigint [ref: > companies.id]
+  id bigint
+  company_id bigint
   name varchar
   name_en varchar
-  username varchar [unique]
-  email varchar [unique]
+  username varchar
+  email varchar
   role varchar
   avatar varchar
   email_verified_at timestamp
   password varchar
   remember_token varchar
+  created_at timestamp
+  updated_at timestamp
   birth_date date
   nationality varchar
   gender enum
@@ -58,56 +55,16 @@ Table users {
   hire_date date
   employment_type enum
   employment_status enum
-  manager_id bigint [ref: > users.id]
+  manager_id bigint
   salary decimal
   salary_currency varchar
   vacation_balance int
   skills json
   bio text
-  created_at timestamp
-  updated_at timestamp
 }
-
-Table otps {
-  id bigint [pk, increment]
-  email varchar
-  otp varchar
-  type enum
-  verified tinyint
-  expires_at timestamp
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table social_accounts {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  provider varchar
-  provider_user_id varchar
-  email varchar
-  name varchar
-  nickname varchar
-  avatar text
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table contact_messages {
-  id bigint [pk, increment]
-  name varchar
-  email varchar
-  subject varchar
-  message text
-  created_at timestamp
-  updated_at timestamp
-}
-
-// ╔══════════════════════════════════════════════╗
-// ║  MODULE 2 — Permissions (Spatie)             ║
-// ╚══════════════════════════════════════════════╝
 
 Table permissions {
-  id bigint [pk, increment]
+  id bigint
   name varchar
   guard_name varchar
   created_at timestamp
@@ -115,170 +72,84 @@ Table permissions {
 }
 
 Table roles {
-  id bigint [pk, increment]
+  id bigint
   name varchar
   guard_name varchar
   created_at timestamp
   updated_at timestamp
 }
 
-Table model_has_permissions {
-  permission_id bigint [ref: > permissions.id]
-  model_type varchar
-  model_id bigint
-}
-
-Table model_has_roles {
-  role_id bigint [ref: > roles.id]
-  model_type varchar
-  model_id bigint
-}
-
-Table role_has_permissions {
-  permission_id bigint [ref: > permissions.id]
-  role_id bigint [ref: > roles.id]
-}
-
-// ╔══════════════════════════════════════════════╗
-// ║  MODULE 3 — Documents                        ║
-// ╚══════════════════════════════════════════════╝
-
-Table document_folders {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  parent_id bigint [ref: > document_folders.id]
-  created_by bigint [ref: > users.id]
+Table applicants {
+  id bigint
+  company_id bigint
   name varchar
-  slug varchar [unique]
-  description text
-  color varchar
-  icon varchar
-  order int
-  is_system tinyint
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table documents {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  uploaded_by bigint [ref: > users.id]
-  folder_id bigint [ref: > document_folders.id]
-  name varchar
-  file_name varchar
-  file_path varchar
-  file_type varchar
-  mime_type varchar
-  category enum
-  version int
-  parent_version_id bigint [ref: > documents.id]
-  file_size int
-  description text
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table document_access {
-  id bigint [pk, increment]
-  folder_id bigint [ref: > document_folders.id]
-  document_id bigint [ref: > documents.id]
-  user_id bigint [ref: > users.id]
-  granted_by bigint [ref: > users.id]
-  permission enum
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table document_logs {
-  id bigint [pk, increment]
-  document_id bigint [ref: > documents.id]
-  user_id bigint [ref: > users.id]
-  action varchar
-  description text
-  old_values json
-  new_values json
-  ip_address varchar
-  user_agent text
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table employee_documents {
-  id bigint [pk, increment]
-  employee_id bigint [ref: > users.id]
-  title varchar
-  document_type varchar
-  description text
-  file_path varchar
-  file_name varchar
-  file_type varchar
-  file_size int
+  email varchar
+  phone varchar
+  position varchar
+  resume_path varchar
+  cover_letter text
   status enum
-  issue_date date
-  expiry_date date
-  rejection_reason text
-  uploaded_by bigint [ref: > users.id]
-  reviewed_by bigint [ref: > users.id]
+  source varchar
+  notes text
+  applied_at timestamp
   reviewed_at timestamp
+  reviewed_by bigint
+  ai_score decimal
+  match_percentage decimal
+  ai_analysis json
+  skills json
+  experience_years int
+  education varchar
+  ranking_score decimal
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table asset_assignments {
+  id bigint
+  asset_id bigint
+  user_id bigint
+  assigned_by bigint
+  assigned_at timestamp
+  returned_at timestamp
+  condition_on_return varchar
+  notes text
   created_at timestamp
   updated_at timestamp
   deleted_at timestamp
 }
 
-Table employee_document_access {
-  id bigint [pk, increment]
-  document_id bigint [ref: > employee_documents.id]
-  user_id bigint [ref: > users.id]
-  permission enum
-  granted_by bigint [ref: > users.id]
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table employee_document_logs {
-  id bigint [pk, increment]
-  document_id bigint [ref: > employee_documents.id]
-  user_id bigint [ref: > users.id]
-  action varchar
-  description text
-  old_values json
-  new_values json
-  ip_address varchar
-  user_agent varchar
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table ocr_history {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  file_name varchar
-  file_type varchar
-  extracted_text text
-  file_size int
-  created_at timestamp
-  updated_at timestamp
-}
-
-// ╔══════════════════════════════════════════════╗
-// ║  MODULE 4 — Attendance                       ║
-// ╚══════════════════════════════════════════════╝
-
-Table work_locations {
-  id bigint [pk, increment]
+Table assets {
+  id bigint
+  company_id bigint
   name varchar
-  address text
-  latitude decimal
-  longitude decimal
-  radius_meters int
-  is_active tinyint
+  serial_number varchar
+  asset_type varchar
+  purchase_date date
+  warranty_expiry date
+  assigned_to bigint
+  status varchar
+  location varchar
+  notes text
+  created_by bigint
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+}
+
+Table attendance_settings {
+  id bigint
+  key varchar
+  value text
+  type varchar
+  description text
   created_at timestamp
   updated_at timestamp
 }
 
 Table attendances {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
+  id bigint
+  user_id bigint
   date date
   check_in_time datetime
   check_out_time datetime
@@ -299,193 +170,22 @@ Table attendances {
   check_out_location varchar
   check_out_latitude decimal
   check_out_longitude decimal
-  work_location_id bigint [ref: > work_locations.id]
+  work_location_id bigint
   notes text
   created_at timestamp
   updated_at timestamp
 }
 
-Table leave_requests {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  leave_type enum
-  start_date date
-  end_date date
-  days_count decimal
-  total_days decimal
-  reason text
-  attachment varchar
-  status enum
-  approved_by bigint [ref: > users.id]
-  approved_at timestamp
-  rejection_reason text
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table leave_balances {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  year int
-  annual_leave decimal
-  sick_leave decimal
-  personal_leave decimal
-  travel_allowance decimal
-  annual_used decimal
-  sick_used decimal
-  personal_used decimal
-  travel_used decimal
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table work_schedules {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  day_of_week tinyint
-  start_time time
-  end_time time
-  is_working_day tinyint
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table attendance_settings {
-  id bigint [pk, increment]
-  key varchar [unique]
-  value text
-  type varchar
-  description text
-  created_at timestamp
-  updated_at timestamp
-}
-
-// ╔══════════════════════════════════════════════╗
-// ║  MODULE 5 — Tasks                            ║
-// ╚══════════════════════════════════════════════╝
-
-Table tasks {
-  id bigint [pk, increment]
-  title varchar
-  description text
-  assigned_to bigint [ref: > users.id]
-  assigned_by bigint [ref: > users.id]
-  priority enum
-  status enum
-  order int
-  due_date date
-  estimated_hours decimal
-  actual_hours decimal
-  progress int
-  category varchar
-  tags json
-  started_at timestamp
-  completed_at timestamp
-  timer_running tinyint
-  timer_started_at timestamp
-  total_time_seconds int
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table subtasks {
-  id bigint [pk, increment]
-  task_id bigint [ref: > tasks.id]
-  title varchar
-  is_completed tinyint
-  order int
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table task_comments {
-  id bigint [pk, increment]
-  task_id bigint [ref: > tasks.id]
-  user_id bigint [ref: > users.id]
-  comment text
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table task_attachments {
-  id bigint [pk, increment]
-  task_id bigint [ref: > tasks.id]
-  uploaded_by bigint [ref: > users.id]
-  file_name varchar
-  file_path varchar
-  file_type varchar
-  file_size int
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table task_time_logs {
-  id bigint [pk, increment]
-  task_id bigint [ref: > tasks.id]
-  user_id bigint [ref: > users.id]
-  started_at timestamp
-  ended_at timestamp
-  duration_seconds int
-  note text
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table time_extension_requests {
-  id bigint [pk, increment]
-  task_id bigint [ref: > tasks.id]
-  user_id bigint [ref: > users.id]
-  requested_hours decimal
-  reason text
-  status enum
-  reviewed_by bigint [ref: > users.id]
-  reviewed_at timestamp
-  review_notes text
-  created_at timestamp
-  updated_at timestamp
-}
-
-// ╔══════════════════════════════════════════════╗
-// ║  MODULE 6 — Communication                    ║
-// ╚══════════════════════════════════════════════╝
-
-Table chat_messages {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  receiver_id bigint [ref: > users.id]
-  reply_to_id bigint [ref: > chat_messages.id]
-  forwarded_from_message_id bigint [ref: > chat_messages.id]
-  message text
-  attachment_path varchar
-  attachment_type varchar
-  attachment_name varchar
-  attachment_size int
-  is_read tinyint
-  read_at timestamp
-  deleted_by_sender_at timestamp
-  deleted_by_receiver_at timestamp
-  deleted_for_everyone_at timestamp
-  deleted_for_everyone_by bigint [ref: > users.id]
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table notifications {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  type varchar
-  title varchar
-  message text
-  icon varchar
-  link varchar
-  is_read tinyint
-  read_at timestamp
+Table calendar_event_user {
+  id bigint
+  calendar_event_id bigint
+  user_id bigint
   created_at timestamp
   updated_at timestamp
 }
 
 Table calendar_events {
-  id bigint [pk, increment]
+  id bigint
   title varchar
   type varchar
   description text
@@ -496,26 +196,45 @@ Table calendar_events {
   is_online tinyint
   meeting_link varchar
   color varchar
-  created_by bigint [ref: > users.id]
+  created_by bigint
   created_at timestamp
   updated_at timestamp
   deleted_at timestamp
 }
 
-Table calendar_event_user {
-  id bigint [pk, increment]
-  calendar_event_id bigint [ref: > calendar_events.id]
-  user_id bigint [ref: > users.id]
+Table chat_messages {
+  id bigint
+  user_id bigint
+  receiver_id bigint
+  reply_to_id bigint
+  forwarded_from_message_id bigint
+  message text
+  attachment_path varchar
+  attachment_type varchar
+  attachment_name varchar
+  attachment_size int
+  is_read tinyint
+  read_at timestamp
+  deleted_by_sender_at timestamp
+  deleted_by_receiver_at timestamp
+  deleted_for_everyone_at timestamp
+  deleted_for_everyone_by bigint
   created_at timestamp
   updated_at timestamp
 }
 
-// ╔══════════════════════════════════════════════╗
-// ║  MODULE 7 — Payroll                          ║
-// ╚══════════════════════════════════════════════╝
+Table contact_messages {
+  id bigint
+  name varchar
+  email varchar
+  subject varchar
+  message text
+  created_at timestamp
+  updated_at timestamp
+}
 
 Table country_tax_rules {
-  id bigint [pk, increment]
+  id bigint
   country_code varchar
   country_name varchar
   tax_threshold decimal
@@ -529,22 +248,90 @@ Table country_tax_rules {
   updated_at timestamp
 }
 
-Table salary_templates {
-  id bigint [pk, increment]
-  name varchar
-  job_title varchar
-  department varchar
-  country_code varchar
-  basic_salary decimal
+Table disciplinary_actions {
+  id bigint
+  company_id bigint
+  employee_id bigint
+  action_by bigint
+  action_type varchar
+  violation_type varchar
   description text
-  is_active tinyint
+  status varchar
+  acknowledged_at timestamp
+  employee_notes text
+  suspension_days int
+  suspension_start_date date
+  suspension_end_date date
+  hr_notes text
+  is_immediate tinyint
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+}
+
+Table document_access {
+  id bigint
+  folder_id bigint
+  document_id bigint
+  user_id bigint
+  granted_by bigint
+  permission enum
   created_at timestamp
   updated_at timestamp
 }
 
-Table salary_allowances {
-  id bigint [pk, increment]
-  template_id bigint [ref: > salary_templates.id]
+Table document_folders {
+  id bigint
+  user_id bigint
+  parent_id bigint
+  created_by bigint
+  name varchar
+  slug varchar
+  description text
+  color varchar
+  icon varchar
+  order int
+  is_system tinyint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table document_logs {
+  id bigint
+  document_id bigint
+  user_id bigint
+  action varchar
+  description text
+  old_values json
+  new_values json
+  ip_address varchar
+  user_agent text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table documents {
+  id bigint
+  user_id bigint
+  uploaded_by bigint
+  folder_id bigint
+  name varchar
+  file_name varchar
+  file_path varchar
+  file_type varchar
+  mime_type varchar
+  category enum
+  version int
+  parent_version_id bigint
+  file_size int
+  description text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table employee_allowances {
+  id bigint
+  employee_salary_id bigint
   name varchar
   type varchar
   amount decimal
@@ -554,9 +341,9 @@ Table salary_allowances {
   updated_at timestamp
 }
 
-Table salary_deductions {
-  id bigint [pk, increment]
-  template_id bigint [ref: > salary_templates.id]
+Table employee_deductions {
+  id bigint
+  employee_salary_id bigint
   name varchar
   type varchar
   amount decimal
@@ -565,10 +352,88 @@ Table salary_deductions {
   updated_at timestamp
 }
 
+Table employee_document_access {
+  id bigint
+  document_id bigint
+  user_id bigint
+  permission enum
+  granted_by bigint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table employee_document_logs {
+  id bigint
+  document_id bigint
+  user_id bigint
+  action varchar
+  description text
+  old_values json
+  new_values json
+  ip_address varchar
+  user_agent varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table employee_documents {
+  id bigint
+  employee_id bigint
+  title varchar
+  document_type varchar
+  description text
+  file_path varchar
+  file_name varchar
+  file_type varchar
+  file_size int
+  status enum
+  issue_date date
+  expiry_date date
+  rejection_reason text
+  uploaded_by bigint
+  reviewed_by bigint
+  reviewed_at timestamp
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+}
+
+Table employee_onboarding_tasks {
+  id bigint
+  employee_onboarding_id bigint
+  template_item_id bigint
+  title varchar
+  description text
+  is_required tinyint
+  is_completed tinyint
+  completed_at timestamp
+  completed_by bigint
+  notes text
+  order smallint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table employee_onboardings {
+  id bigint
+  company_id bigint
+  employee_id bigint
+  template_id bigint
+  type varchar
+  status varchar
+  start_date date
+  completed_date date
+  assigned_by bigint
+  notes text
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+}
+
 Table employee_salaries {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  template_id bigint [ref: > salary_templates.id]
+  id bigint
+  user_id bigint
+  template_id bigint
   basic_salary decimal
   gross_salary decimal
   net_salary decimal
@@ -587,31 +452,224 @@ Table employee_salaries {
   updated_at timestamp
 }
 
-Table employee_allowances {
-  id bigint [pk, increment]
-  employee_salary_id bigint [ref: > employee_salaries.id]
-  name varchar
+Table financial_transactions {
+  id bigint
+  user_id bigint
+  payroll_run_id bigint
   type varchar
+  category varchar
+  name varchar
   amount decimal
+  calculation_type varchar
   is_taxable tinyint
   is_social_insurance tinyint
+  is_recurring tinyint
+  status varchar
+  effective_date date
+  end_date date
+  notes text
+  source varchar
+  created_by bigint
+  approved_by bigint
+  approved_at timestamp
   created_at timestamp
   updated_at timestamp
 }
 
-Table employee_deductions {
-  id bigint [pk, increment]
-  employee_salary_id bigint [ref: > employee_salaries.id]
-  name varchar
+Table hr_letters {
+  id bigint
+  company_id bigint
+  employee_id bigint
+  issued_by bigint
+  letter_type enum
+  content text
+  status enum
+  issued_at timestamp
+  notes text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table leave_balances {
+  id bigint
+  user_id bigint
+  year int
+  annual_leave decimal
+  sick_leave decimal
+  personal_leave decimal
+  travel_allowance decimal
+  annual_used decimal
+  sick_used decimal
+  personal_used decimal
+  travel_used decimal
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table leave_requests {
+  id bigint
+  user_id bigint
+  leave_type enum
+  start_date date
+  end_date date
+  days_count decimal
+  total_days decimal
+  reason text
+  attachment varchar
+  status enum
+  approved_by bigint
+  approved_at timestamp
+  rejection_reason text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table n8n_applications {
+  id bigint
+  candidate_id bigint
+  job_id bigint
+  applicant_id int
+  resume_text longtext
+  ats_status varchar
+  overall_score int
+  recommendation varchar
+  created_at timestamp
+  ats_score int
+  status varchar
+}
+
+Table n8n_ats_evaluations {
+  id bigint
+  application_id bigint
+  candidate_id bigint
+  job_id bigint
+  applicant_id int
+  model varchar
+  overall_score int
+  skills_score int
+  experience_score int
+  education_score int
+  language_score int
+  recommendation varchar
+  match_percentage int
+  strengths text
+  gaps text
+  suggested_questions text
+  summary text
+  raw_json json
+  created_at timestamp
+}
+
+Table n8n_attendance_monthly_reports {
+  id bigint
+  company_id bigint
+  admin_id bigint
+  month varchar
+  trigger_source varchar
+  report_json json
+  created_at timestamp
+}
+
+Table n8n_candidates {
+  id bigint
+  full_name varchar
+  phone varchar
+  email varchar
+  created_at timestamp
+}
+
+Table n8n_jobs {
+  id bigint
+  title varchar
+  description text
+  requirements text
+  created_at timestamp
+}
+
+Table notifications {
+  id bigint
+  user_id bigint
   type varchar
-  amount decimal
-  is_mandatory tinyint
+  title varchar
+  message text
+  icon varchar
+  link varchar
+  is_read tinyint
+  read_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table ocr_history {
+  id bigint
+  user_id bigint
+  file_name varchar
+  file_type varchar
+  extracted_text text
+  file_size int
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table onboarding_template_items {
+  id bigint
+  template_id bigint
+  title varchar
+  description text
+  is_required tinyint
+  order smallint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table onboarding_templates {
+  id bigint
+  company_id bigint
+  title varchar
+  type varchar
+  description text
+  created_by bigint
+  is_active tinyint
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+}
+
+Table otps {
+  id bigint
+  email varchar
+  otp varchar
+  type enum
+  verified tinyint
+  expires_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table overtime_records {
+  id bigint
+  user_id bigint
+  payroll_run_id bigint
+  overtime_date date
+  start_time time
+  end_time time
+  hours decimal
+  overtime_type varchar
+  rate_multiplier decimal
+  hourly_rate decimal
+  total_amount decimal
+  status varchar
+  reason text
+  notes text
+  created_by bigint
+  approved_by bigint
+  approved_at timestamp
   created_at timestamp
   updated_at timestamp
 }
 
 Table payroll_runs {
-  id bigint [pk, increment]
+  id bigint
   period varchar
   branch varchar
   department varchar
@@ -626,22 +684,22 @@ Table payroll_runs {
   total_tax decimal
   total_insurance decimal
   employee_count int
-  approved_by bigint [ref: > users.id]
+  approved_by bigint
   approved_at timestamp
-  calculated_by bigint [ref: > users.id]
   calculated_at timestamp
   notes text
   calculation_summary json
   created_at timestamp
   updated_at timestamp
+  calculated_by bigint
 }
 
 Table payslips {
-  id bigint [pk, increment]
-  payroll_run_id bigint [ref: > payroll_runs.id]
-  user_id bigint [ref: > users.id]
-  employee_salary_id bigint [ref: > employee_salaries.id]
-  payslip_number varchar [unique]
+  id bigint
+  payroll_run_id bigint
+  user_id bigint
+  employee_salary_id bigint
+  payslip_number varchar
   basic_salary decimal
   total_allowances decimal
   total_deductions decimal
@@ -670,297 +728,312 @@ Table payslips {
   updated_at timestamp
 }
 
-Table financial_transactions {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  payroll_run_id bigint [ref: > payroll_runs.id]
-  type varchar
-  category varchar
+Table salary_allowances {
+  id bigint
+  template_id bigint
   name varchar
+  type varchar
   amount decimal
-  calculation_type varchar
   is_taxable tinyint
   is_social_insurance tinyint
-  is_recurring tinyint
-  status varchar
-  effective_date date
-  end_date date
-  notes text
-  source varchar
-  created_by bigint [ref: > users.id]
-  approved_by bigint [ref: > users.id]
-  approved_at timestamp
   created_at timestamp
   updated_at timestamp
 }
 
-Table overtime_records {
-  id bigint [pk, increment]
-  user_id bigint [ref: > users.id]
-  payroll_run_id bigint [ref: > payroll_runs.id]
-  overtime_date date
-  start_time time
-  end_time time
-  hours decimal
-  overtime_type varchar
-  rate_multiplier decimal
-  hourly_rate decimal
-  total_amount decimal
-  status varchar
-  reason text
-  notes text
-  created_by bigint [ref: > users.id]
-  approved_by bigint [ref: > users.id]
-  approved_at timestamp
-  created_at timestamp
-  updated_at timestamp
-}
-
-// ╔══════════════════════════════════════════════╗
-// ║  MODULE 8 — Assets & HR Letters             ║
-// ╚══════════════════════════════════════════════╝
-
-Table assets {
-  id bigint [pk, increment]
-  company_id bigint [ref: > companies.id]
+Table salary_deductions {
+  id bigint
+  template_id bigint
   name varchar
-  serial_number varchar [unique]
-  asset_type varchar
-  purchase_date date
-  warranty_expiry date
-  assigned_to bigint [ref: > users.id]
-  status varchar
-  location varchar
-  notes text
-  created_by bigint [ref: > users.id]
-  created_at timestamp
-  updated_at timestamp
-  deleted_at timestamp
-}
-
-Table asset_assignments {
-  id bigint [pk, increment]
-  asset_id bigint [ref: > assets.id]
-  user_id bigint [ref: > users.id]
-  assigned_by bigint [ref: > users.id]
-  assigned_at timestamp
-  returned_at timestamp
-  condition_on_return varchar
-  notes text
-  created_at timestamp
-  updated_at timestamp
-  deleted_at timestamp
-}
-
-Table hr_letters {
-  id bigint [pk, increment]
-  company_id bigint [ref: > companies.id]
-  employee_id bigint [ref: > users.id]
-  issued_by bigint [ref: > users.id]
-  letter_type enum
-  content text
-  status enum
-  issued_at timestamp
-  notes text
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table disciplinary_actions {
-  id bigint [pk, increment]
-  company_id bigint [ref: > companies.id]
-  employee_id bigint [ref: > users.id]
-  action_by bigint [ref: > users.id]
-  action_type varchar
-  violation_type varchar
-  description text
-  status varchar
-  acknowledged_at timestamp
-  employee_notes text
-  suspension_days int
-  suspension_start_date date
-  suspension_end_date date
-  hr_notes text
-  is_immediate tinyint
-  created_at timestamp
-  updated_at timestamp
-  deleted_at timestamp
-}
-
-// ╔══════════════════════════════════════════════╗
-// ║  MODULE 9 — Onboarding                       ║
-// ╚══════════════════════════════════════════════╝
-
-Table onboarding_templates {
-  id bigint [pk, increment]
-  company_id bigint [ref: > companies.id]
-  title varchar
   type varchar
+  amount decimal
+  is_mandatory tinyint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table salary_templates {
+  id bigint
+  name varchar
+  job_title varchar
+  department varchar
+  country_code varchar
+  basic_salary decimal
   description text
-  created_by bigint [ref: > users.id]
   is_active tinyint
   created_at timestamp
   updated_at timestamp
-  deleted_at timestamp
 }
 
-Table onboarding_template_items {
-  id bigint [pk, increment]
-  template_id bigint [ref: > onboarding_templates.id]
-  title varchar
-  description text
-  is_required tinyint
-  order smallint
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table employee_onboardings {
-  id bigint [pk, increment]
-  company_id bigint [ref: > companies.id]
-  employee_id bigint [ref: > users.id]
-  template_id bigint [ref: > onboarding_templates.id]
-  type varchar
-  status varchar
-  start_date date
-  completed_date date
-  assigned_by bigint [ref: > users.id]
-  notes text
-  created_at timestamp
-  updated_at timestamp
-  deleted_at timestamp
-}
-
-Table employee_onboarding_tasks {
-  id bigint [pk, increment]
-  employee_onboarding_id bigint [ref: > employee_onboardings.id]
-  template_item_id bigint [ref: > onboarding_template_items.id]
-  title varchar
-  description text
-  is_required tinyint
-  is_completed tinyint
-  completed_at timestamp
-  completed_by bigint [ref: > users.id]
-  notes text
-  order smallint
-  created_at timestamp
-  updated_at timestamp
-}
-
-// ╔══════════════════════════════════════════════╗
-// ║  MODULE 10 — ATS & N8n Automation            ║
-// ╚══════════════════════════════════════════════╝
-
-Table applicants {
-  id bigint [pk, increment]
-  company_id bigint [ref: > companies.id]
+Table social_accounts {
+  id bigint
+  user_id bigint
+  provider varchar
+  provider_user_id varchar
+  email varchar
   name varchar
-  email varchar
-  phone varchar
-  position varchar
-  resume_path varchar
-  cover_letter text
-  status enum
-  source varchar
-  notes text
-  applied_at timestamp
-  reviewed_at timestamp
-  reviewed_by bigint [ref: > users.id]
-  ai_score decimal
-  match_percentage decimal
-  ai_analysis json
-  skills json
-  experience_years int
-  education varchar
-  ranking_score decimal
+  nickname varchar
+  avatar text
   created_at timestamp
   updated_at timestamp
 }
 
-Table n8n_candidates {
-  id bigint [pk, increment]
-  full_name varchar
-  phone varchar [unique]
-  email varchar
+Table subtasks {
+  id bigint
+  task_id bigint
+  title varchar
+  is_completed tinyint
+  order int
   created_at timestamp
+  updated_at timestamp
 }
 
-Table n8n_jobs {
-  id bigint [pk, increment]
+Table task_attachments {
+  id bigint
+  task_id bigint
+  uploaded_by bigint
+  file_name varchar
+  file_path varchar
+  file_type varchar
+  file_size int
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table task_comments {
+  id bigint
+  task_id bigint
+  user_id bigint
+  comment text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table task_time_logs {
+  id bigint
+  task_id bigint
+  user_id bigint
+  started_at timestamp
+  ended_at timestamp
+  duration_seconds int
+  note text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table tasks {
+  id bigint
   title varchar
   description text
-  requirements text
+  assigned_to bigint
+  assigned_by bigint
+  priority enum
+  status enum
+  order int
+  due_date date
+  estimated_hours decimal
+  actual_hours decimal
+  progress int
+  category varchar
+  tags json
+  started_at timestamp
+  completed_at timestamp
+  timer_running tinyint
+  timer_started_at timestamp
+  total_time_seconds int
   created_at timestamp
+  updated_at timestamp
 }
 
-Table n8n_applications {
-  id bigint [pk, increment]
-  candidate_id bigint [ref: > n8n_candidates.id]
-  job_id bigint [ref: > n8n_jobs.id]
-  applicant_id int
-  resume_text longtext
-  ats_status varchar
-  overall_score int
-  recommendation varchar
-  ats_score int
-  status varchar
+Table time_extension_requests {
+  id bigint
+  task_id bigint
+  user_id bigint
+  requested_hours decimal
+  reason text
+  status enum
+  reviewed_by bigint
+  reviewed_at timestamp
+  review_notes text
   created_at timestamp
+  updated_at timestamp
 }
 
-Table n8n_ats_evaluations {
-  id bigint [pk, increment]
-  application_id bigint [ref: > n8n_applications.id]
-  candidate_id bigint [ref: > n8n_candidates.id]
-  job_id bigint [ref: > n8n_jobs.id]
-  applicant_id int
-  model varchar
-  overall_score int
-  skills_score int
-  experience_score int
-  education_score int
-  language_score int
-  recommendation varchar
-  match_percentage int
-  strengths text
-  gaps text
-  suggested_questions text
-  summary text
-  raw_json json
+Table work_locations {
+  id bigint
+  name varchar
+  address text
+  latitude decimal
+  longitude decimal
+  radius_meters int
+  is_active tinyint
   created_at timestamp
+  updated_at timestamp
 }
 
-Table n8n_attendance_monthly_reports {
-  id bigint [pk, increment]
-  company_id bigint [ref: > companies.id]
-  admin_id bigint [ref: > users.id]
-  month varchar
-  trigger_source varchar
-  report_json json
+Table work_schedules {
+  id bigint
+  user_id bigint
+  day_of_week tinyint
+  start_time time
+  end_time time
+  is_working_day tinyint
   created_at timestamp
+  updated_at timestamp
 }
 
 Table subscriptions {
-  id bigint [pk, increment]
-  company_id bigint [ref: > companies.id]
-  type varchar
+  id bigint
+  company_id bigint
+  name varchar
   stripe_id varchar [unique]
   stripe_status varchar
-  stripe_price varchar [null]
-  quantity integer [null]
-  trial_ends_at timestamp [null]
-  ends_at timestamp [null]
+  stripe_price varchar
+  quantity int
+  trial_ends_at timestamp
+  ends_at timestamp
   created_at timestamp
   updated_at timestamp
 }
 
 Table subscription_items {
-  id bigint [pk, increment]
-  subscription_id bigint [ref: > subscriptions.id]
+  id bigint
+  subscription_id bigint
   stripe_id varchar [unique]
   stripe_product varchar
   stripe_price varchar
-  quantity integer [null]
+  quantity int
   created_at timestamp
   updated_at timestamp
 }
 
+// ── Refs ──────────────────────────────────────────────
+
+Ref: users.company_id > companies.id
+Ref: users.manager_id > users.id
+
+Ref: applicants.company_id > companies.id
+Ref: applicants.reviewed_by > users.id
+
+Ref: asset_assignments.asset_id > assets.id
+Ref: asset_assignments.user_id > users.id
+Ref: asset_assignments.assigned_by > users.id
+
+Ref: attendances.user_id > users.id
+
+Ref: calendar_event_user.calendar_event_id > calendar_events.id
+Ref: calendar_event_user.user_id > users.id
+Ref: calendar_events.created_by > users.id
+
+Ref: chat_messages.user_id > users.id
+Ref: chat_messages.receiver_id > users.id
+Ref: chat_messages.reply_to_id > chat_messages.id
+Ref: chat_messages.forwarded_from_message_id > chat_messages.id
+Ref: chat_messages.deleted_for_everyone_by > users.id
+
+Ref: disciplinary_actions.employee_id > users.id
+
+Ref: document_access.document_id > documents.id
+Ref: document_access.folder_id > document_folders.id
+Ref: document_access.granted_by > users.id
+Ref: document_access.user_id > users.id
+
+Ref: document_folders.created_by > users.id
+Ref: document_folders.parent_id > document_folders.id
+Ref: document_folders.user_id > users.id
+
+Ref: document_logs.document_id > documents.id
+Ref: document_logs.user_id > users.id
+
+Ref: documents.folder_id > document_folders.id
+Ref: documents.parent_version_id > documents.id
+Ref: documents.uploaded_by > users.id
+Ref: documents.user_id > users.id
+
+Ref: employee_allowances.employee_salary_id > employee_salaries.id
+Ref: employee_deductions.employee_salary_id > employee_salaries.id
+
+Ref: employee_document_access.document_id > employee_documents.id
+Ref: employee_document_access.granted_by > users.id
+Ref: employee_document_access.user_id > users.id
+
+Ref: employee_document_logs.document_id > employee_documents.id
+Ref: employee_document_logs.user_id > users.id
+
+Ref: employee_documents.employee_id > users.id
+Ref: employee_documents.reviewed_by > users.id
+Ref: employee_documents.uploaded_by > users.id
+
+Ref: employee_onboarding_tasks.employee_onboarding_id > employee_onboardings.id
+Ref: employee_onboarding_tasks.template_item_id > onboarding_template_items.id
+
+Ref: employee_onboardings.employee_id > users.id
+Ref: employee_onboardings.template_id > onboarding_templates.id
+
+Ref: employee_salaries.template_id > salary_templates.id
+Ref: employee_salaries.user_id > users.id
+
+Ref: financial_transactions.approved_by > users.id
+Ref: financial_transactions.created_by > users.id
+Ref: financial_transactions.payroll_run_id > payroll_runs.id
+Ref: financial_transactions.user_id > users.id
+
+Ref: hr_letters.company_id > companies.id
+Ref: hr_letters.employee_id > users.id
+Ref: hr_letters.issued_by > users.id
+
+Ref: leave_balances.user_id > users.id
+
+Ref: leave_requests.approved_by > users.id
+Ref: leave_requests.user_id > users.id
+
+Ref: n8n_applications.candidate_id > n8n_candidates.id
+Ref: n8n_applications.job_id > n8n_jobs.id
+
+Ref: n8n_ats_evaluations.application_id > n8n_applications.id
+Ref: n8n_ats_evaluations.candidate_id > n8n_candidates.id
+Ref: n8n_ats_evaluations.job_id > n8n_jobs.id
+
+Ref: notifications.user_id > users.id
+Ref: ocr_history.user_id > users.id
+
+Ref: onboarding_template_items.template_id > onboarding_templates.id
+
+Ref: overtime_records.approved_by > users.id
+Ref: overtime_records.created_by > users.id
+Ref: overtime_records.payroll_run_id > payroll_runs.id
+Ref: overtime_records.user_id > users.id
+
+Ref: payroll_runs.approved_by > users.id
+Ref: payroll_runs.calculated_by > users.id
+
+Ref: payslips.employee_salary_id > employee_salaries.id
+Ref: payslips.payroll_run_id > payroll_runs.id
+Ref: payslips.user_id > users.id
+
+Ref: salary_allowances.template_id > salary_templates.id
+Ref: salary_deductions.template_id > salary_templates.id
+
+Ref: social_accounts.user_id > users.id
+
+Ref: subtasks.task_id > tasks.id
+
+Ref: task_attachments.task_id > tasks.id
+Ref: task_attachments.uploaded_by > users.id
+
+Ref: task_comments.task_id > tasks.id
+Ref: task_comments.user_id > users.id
+
+Ref: task_time_logs.task_id > tasks.id
+Ref: task_time_logs.user_id > users.id
+
+Ref: tasks.assigned_by > users.id
+Ref: tasks.assigned_to > users.id
+
+Ref: time_extension_requests.reviewed_by > users.id
+Ref: time_extension_requests.task_id > tasks.id
+Ref: time_extension_requests.user_id > users.id
+
+Ref: work_schedules.user_id > users.id
+
+Ref: subscriptions.company_id > companies.id
+Ref: subscription_items.subscription_id > subscriptions.id

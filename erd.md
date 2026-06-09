@@ -1,4 +1,4 @@
-﻿# Database DBML
+# Database DBML
 
 This ERD represents the current state of the database, generated in DBML format. You can copy the code below and paste it into [dbdiagram.io](https://dbdiagram.io/) to visualize the relationships.
 
@@ -302,6 +302,10 @@ Table companies {
   industry varchar
   employee_count int
   is_active tinyint
+  stripe_id varchar [unique, note: 'Stripe customer ID']
+  pm_type varchar [note: 'Payment method type']
+  pm_last_four varchar [note: 'Payment method last four digits']
+  trial_ends_at timestamp [note: 'Trial period end date']
   created_at timestamp
   updated_at timestamp
 }
@@ -1473,4 +1477,225 @@ Ref: users.manager_id > users.id
 Ref: users.company_id > companies.id
 Ref: users.manager_id > users.id
 
-``
+Table subscriptions {
+  id bigint
+  company_id bigint
+  name varchar
+  stripe_id varchar [unique]
+  stripe_status varchar
+  stripe_price varchar
+  quantity int
+  trial_ends_at timestamp
+  ends_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table subscription_items {
+  id bigint
+  subscription_id bigint
+  stripe_id varchar [unique]
+  stripe_product varchar
+  stripe_price varchar
+Table wp_wc_order_product_lookup {
+}
+
+Table wp_wc_order_stats {
+}
+
+Table wp_wc_order_tax_lookup {
+}
+
+Table wp_wc_orders {
+}
+
+Table wp_wc_orders_meta {
+}
+
+Table wp_wc_product_attributes_lookup {
+}
+
+Table wp_wc_product_download_directories {
+}
+
+Table wp_wc_product_meta_lookup {
+}
+
+Table wp_wc_rate_limits {
+}
+
+Table wp_wc_reserved_stock {
+}
+
+Table wp_wc_tax_rate_classes {
+}
+
+Table wp_wc_webhooks {
+}
+
+Table wp_woocommerce_api_keys {
+}
+
+Table wp_woocommerce_attribute_taxonomies {
+}
+
+Table wp_woocommerce_downloadable_product_permissions {
+}
+
+Table wp_woocommerce_log {
+}
+
+Table wp_woocommerce_order_itemmeta {
+}
+
+Table wp_woocommerce_order_items {
+}
+
+Table wp_woocommerce_payment_tokenmeta {
+}
+
+Table wp_woocommerce_payment_tokens {
+}
+
+Table wp_woocommerce_sessions {
+}
+
+Table wp_woocommerce_shipping_zone_locations {
+}
+
+Table wp_woocommerce_shipping_zone_methods {
+}
+
+Table wp_woocommerce_shipping_zones {
+}
+
+Table wp_woocommerce_tax_rate_locations {
+}
+
+Table wp_woocommerce_tax_rates {
+}
+
+Ref: users.company_id > companies.id
+Ref: users.manager_id > users.id
+Ref: users.company_id > companies.id
+Ref: users.manager_id > users.id
+Ref: applicants.company_id > companies.id
+Ref: applicants.reviewed_by > users.id
+Ref: asset_assignments.asset_id > assets.id
+Ref: attendances.user_id > users.id
+Ref: calendar_event_user.calendar_event_id > calendar_events.id
+Ref: calendar_event_user.user_id > users.id
+Ref: calendar_events.created_by > users.id
+Ref: chat_messages.deleted_for_everyone_by > users.id
+Ref: chat_messages.forwarded_from_message_id > chat_messages.id
+Ref: chat_messages.receiver_id > users.id
+Ref: chat_messages.reply_to_id > chat_messages.id
+Ref: chat_messages.user_id > users.id
+Ref: disciplinary_actions.employee_id > users.id
+Ref: document_access.document_id > documents.id
+Ref: document_access.folder_id > document_folders.id
+Ref: document_access.granted_by > users.id
+Ref: document_access.user_id > users.id
+Ref: document_folders.created_by > users.id
+Ref: document_folders.parent_id > document_folders.id
+Ref: document_folders.user_id > users.id
+Ref: document_logs.document_id > documents.id
+Ref: document_logs.user_id > users.id
+Ref: documents.folder_id > document_folders.id
+Ref: documents.parent_version_id > documents.id
+Ref: documents.uploaded_by > users.id
+Ref: documents.user_id > users.id
+Ref: employee_allowances.employee_salary_id > employee_salaries.id
+Ref: employee_deductions.employee_salary_id > employee_salaries.id
+Ref: employee_document_access.document_id > employee_documents.id
+Ref: employee_document_access.granted_by > users.id
+Ref: employee_document_access.user_id > users.id
+Ref: employee_document_logs.document_id > employee_documents.id
+Ref: employee_document_logs.user_id > users.id
+Ref: employee_documents.employee_id > users.id
+Ref: employee_documents.reviewed_by > users.id
+Ref: employee_documents.uploaded_by > users.id
+Ref: employee_onboarding_tasks.employee_onboarding_id > employee_onboardings.id
+Ref: employee_onboarding_tasks.template_item_id > onboarding_template_items.id
+Ref: employee_onboardings.employee_id > users.id
+Ref: employee_onboardings.template_id > onboarding_templates.id
+Ref: employee_salaries.template_id > salary_templates.id
+Ref: employee_salaries.user_id > users.id
+Ref: financial_transactions.approved_by > users.id
+Ref: financial_transactions.created_by > users.id
+Ref: financial_transactions.payroll_run_id > payroll_runs.id
+Ref: financial_transactions.user_id > users.id
+Ref: hr_letters.company_id > companies.id
+Ref: hr_letters.employee_id > users.id
+Ref: hr_letters.issued_by > users.id
+Ref: leave_balances.user_id > users.id
+Ref: leave_requests.approved_by > users.id
+Ref: leave_requests.user_id > users.id
+Ref: n8n_applications.candidate_id > n8n_candidates.id
+Ref: n8n_applications.job_id > n8n_jobs.id
+Ref: n8n_ats_evaluations.application_id > n8n_applications.id
+Ref: n8n_ats_evaluations.candidate_id > n8n_candidates.id
+Ref: n8n_ats_evaluations.job_id > n8n_jobs.id
+Ref: notifications.user_id > users.id
+Ref: ocr_history.user_id > users.id
+Ref: onboarding_template_items.template_id > onboarding_templates.id
+Ref: overtime_records.approved_by > users.id
+Ref: overtime_records.created_by > users.id
+Ref: overtime_records.payroll_run_id > payroll_runs.id
+Ref: overtime_records.user_id > users.id
+Ref: payroll_runs.approved_by > users.id
+Ref: payroll_runs.calculated_by > users.id
+Ref: payslips.employee_salary_id > employee_salaries.id
+Ref: payslips.payroll_run_id > payroll_runs.id
+Ref: payslips.user_id > users.id
+Ref: salary_allowances.template_id > salary_templates.id
+Ref: salary_deductions.template_id > salary_templates.id
+Ref: social_accounts.user_id > users.id
+Ref: subtasks.task_id > tasks.id
+Ref: task_attachments.task_id > tasks.id
+Ref: task_attachments.uploaded_by > users.id
+Ref: task_comments.task_id > tasks.id
+Ref: task_comments.user_id > users.id
+Ref: task_time_logs.task_id > tasks.id
+Ref: task_time_logs.user_id > users.id
+Ref: tasks.assigned_by > users.id
+Ref: tasks.assigned_to > users.id
+Ref: time_extension_requests.reviewed_by > users.id
+Ref: time_extension_requests.task_id > tasks.id
+Ref: time_extension_requests.user_id > users.id
+Ref: users.company_id > companies.id
+Ref: users.manager_id > users.id
+Ref: work_schedules.user_id > users.id
+Ref: users.company_id > companies.id
+Ref: users.manager_id > users.id
+Ref: users.company_id > companies.id
+Ref: users.manager_id > users.id
+
+Table subscriptions {
+  id bigint
+  company_id bigint
+  name varchar
+  stripe_id varchar [unique]
+  stripe_status varchar
+  stripe_price varchar
+  quantity int
+  trial_ends_at timestamp
+  ends_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table subscription_items {
+  id bigint
+  subscription_id bigint
+  stripe_id varchar [unique]
+  stripe_product varchar
+  stripe_price varchar
+  quantity int
+  created_at timestamp
+  updated_at timestamp
+}
+
+Ref: subscriptions.company_id > companies.id
+Ref: subscription_items.subscription_id > subscriptions.id
+```
