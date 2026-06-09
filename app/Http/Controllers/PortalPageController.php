@@ -70,6 +70,20 @@ class PortalPageController extends Controller
         return $this->renderMarketingPage('special', 'demo');
     }
 
+    public function submitContact(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'subject' => 'nullable|string|max:255',
+            'message' => 'required|string',
+        ]);
+
+        \App\Models\ContactMessage::create($validated);
+
+        return back()->with('success', app()->getLocale() === 'ar' ? 'تم إرسال رسالتك بنجاح، سنتواصل معك قريباً!' : 'Your message has been sent successfully. We will contact you soon!');
+    }
+
     public function reports(Request $request)
     {
         $month = $request->input('month');

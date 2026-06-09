@@ -14,7 +14,7 @@
 <style>
     :root {
         --primary: #0B7988;
-        --primary-dark: #064852; /* المطابق للون الزر في الصورة */
+        --primary-dark: #064852;
         --text-dark: #0f172a;
         --text-muted: #64748b;
         --border-color: #e2e8f0;
@@ -100,7 +100,7 @@
     }
 
     /* =========================================
-       2. BENTO GRID GALLERY (مطابق للصورة)
+       2. BENTO GRID GALLERY
        ========================================= */
     .bento-grid {
         display: grid;
@@ -120,12 +120,11 @@
     @media (min-width: 1024px) {
         .bento-grid {
             grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: auto auto;
+            grid-template-rows: 1fr 1fr;
         }
         .card-mohamed { grid-column: 3; grid-row: 1 / span 2; }
     }
 
-    /* كروت الأشخاص الموحدة */
     .t-card {
         background: white;
         border-radius: 16px;
@@ -134,28 +133,41 @@
         display: flex;
         flex-direction: column;
         border: 1px solid var(--border-color);
-        transition: transform 0.3s;
+        transition: transform 0.3s, box-shadow 0.3s;
+        height: 100%;
     }
 
     .t-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.08); }
 
-    .t-card img {
+    .img-wrapper {
         width: 100%;
         height: 250px;
-        object-fit: cover;
-        object-position: top;
+        overflow: hidden;
     }
 
-    /* الكارت الكبير */
-    .t-card.large-card img {
+    .t-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        transition: transform 0.5s ease;
+    }
+
+    .t-card:hover img {
+        transform: scale(1.05);
+    }
+
+    .t-card.large-card .img-wrapper {
         height: 100%;
         min-height: 400px;
+        flex-grow: 1;
     }
 
     .t-card-info {
         padding: 1.5rem;
         text-align: center;
         background: white;
+        flex-shrink: 0;
     }
 
     .t-card-info h3 {
@@ -169,37 +181,8 @@
         color: var(--text-muted);
         text-transform: uppercase;
         letter-spacing: 1px;
-        margin-top: 0.3rem;
+        margin-top: 0.4rem;
         font-weight: 700;
-    }
-
-    /* كارت النص فقط */
-    .text-only-card {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        padding: 2.5rem 2rem;
-        background: white;
-        border-radius: 16px;
-        text-align: center;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
-        border: 1px solid var(--border-color);
-    }
-
-    .text-only-card h3 { font-size: 1.2rem; font-weight: 800; color: var(--text-dark); }
-    .text-only-card .role { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin: 0.25rem 0 1rem; font-weight: 700; }
-    .text-only-card .quote { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; }
-
-    /* كارت الصورة فقط */
-    .img-only-card {
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
-        border: 1px solid var(--border-color);
-    }
-    .img-only-card img {
-        width: 100%; height: 100%; min-height: 250px; object-fit: cover; display: block;
     }
 
     /* =========================================
@@ -258,7 +241,6 @@
         position: relative;
     }
 
-    /* الخط الرفيع تحت العنوان */
     .section-title::after {
         content: '';
         position: absolute;
@@ -380,46 +362,64 @@
         </p>
     </header>
 
-    <!-- 2. BENTO GRID GALLERY -->
+    <!-- 2. BENTO GRID GALLERY (5 Team Members) -->
     <div class="bento-grid">
-        <!-- Card 1: Top Left -->
+        
+        <!-- Card 1: Elsadat -->
         <div class="t-card animate-fade-up" style="animation-delay: 0.1s;">
-            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80" alt="Ahmed Ali">
-            <div class="t-card-info">
-                <h3>Ahmed Ali</h3>
-                <p>Technical Director</p>
+            <div class="img-wrapper">
+                <img src="{{ asset('images/elsadat.jpeg') }}" onerror="this.src='https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=80'" alt="Elsadat">
             </div>
-        </div>
-
-        <!-- Card 2: Top Middle -->
-        <div class="t-card animate-fade-up" style="animation-delay: 0.2s;">
-            <img src="/images/Elsadat.jpeg" alt="El-Sadat">
             <div class="t-card-info">
-                <h3>El-Sadat</h3>
+                <h3>Elsadat</h3>
                 <p>Flutter Developer</p>
             </div>
         </div>
 
-        <!-- Card 3: Large Right (Spans 2 rows) -->
-        <div class="t-card large-card card-mohamed animate-fade-up" style="animation-delay: 0.3s;">
-            <img src="/images/mohamed_sharshar.jpeg" alt="Mohamed Sharshar">
+        <!-- Card 2: Ahmed Elshrief -->
+        <div class="t-card animate-fade-up" style="animation-delay: 0.2s;">
+            <div class="img-wrapper">
+                <img src="{{ asset('images/ahmed_elshrief.jpeg') }}" onerror="this.src='https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=500&q=80'" alt="Ahmed Elshrief">
+            </div>
             <div class="t-card-info">
-                <h3>Mohamed Sharshar</h3>
-                <p>Chief Executive Officer | الرئيس التنفيذي</p>
+                <h3>Ahmed Elshrief</h3>
+                <p>N8n Automation</p>
             </div>
         </div>
 
-        <!-- Card 4: Text Only -->
-        <div class="text-only-card animate-fade-up" style="animation-delay: 0.4s;">
-            <h3>Elena Rostova</h3>
-            <p class="role">Product Manager</p>
-            <p class="quote">Ensuring seamless execution and architectural precision across all our product lines.</p>
+        <!-- Card 3: Mohamed Sharshar (Large Right Spanning Card) -->
+        <div class="t-card large-card card-mohamed animate-fade-up" style="animation-delay: 0.3s;">
+            <div class="img-wrapper">
+                <img src="{{ asset('images/mohamed_sharshar.jpeg') }}" onerror="this.src='https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80'" alt="Mohamed Sharshar">
+            </div>
+            <div class="t-card-info">
+                <h3>Mohamed Sharshar</h3>
+                <p>{{ $isArabic ? 'الرئيس التنفيذي | Chief Executive Officer' : 'Chief Executive Officer | الرئيس التنفيذي' }}</p>
+            </div>
         </div>
 
-        <!-- Card 5: Image Only -->
-        <div class="img-only-card animate-fade-up" style="animation-delay: 0.5s;">
-            <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=500&q=80" alt="Elena Rostova">
+        <!-- Card 4: Shahd Alrashidy -->
+        <div class="t-card animate-fade-up" style="animation-delay: 0.4s;">
+            <div class="img-wrapper">
+                <img src="{{ asset('images/shahd_alrashidy.jpeg') }}" onerror="this.src='https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80'" alt="Shahd Alrashidy">
+            </div>
+            <div class="t-card-info">
+                <h3>Shahd Alrashidy</h3>
+                <p>Design Lead</p>
+            </div>
         </div>
+
+        <!-- Card 5: Mostafa Labib -->
+        <div class="t-card animate-fade-up" style="animation-delay: 0.5s;">
+            <div class="img-wrapper">
+                <img src="{{ asset('images/mostafa_labib.jpeg') }}" onerror="this.src='https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=500&q=80'" alt="Mostafa Labib">
+            </div>
+            <div class="t-card-info">
+                <h3>Mostafa Labib</h3>
+                <p>Data Engineer</p>
+            </div>
+        </div>
+        
     </div>
 
     <!-- 3. CLARITY SECTION -->

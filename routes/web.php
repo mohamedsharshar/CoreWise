@@ -113,6 +113,8 @@ Route::get('/solutions/{page}', [PortalPageController::class, 'solution'])
 Route::get('/company/{page}', [PortalPageController::class, 'company'])
     ->where('page', 'about|team|contact|partners')
     ->name('company.show');
+Route::post('/company/contact/submit', [PortalPageController::class, 'submitContact'])
+    ->name('contact.submit');
 Route::get('/markets/{page}', [PortalPageController::class, 'market'])
     ->where('page', 'mena|saudi|egypt|uae|kuwait|iraq|jordan')
     ->name('markets.show');
@@ -384,6 +386,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             // Reports - HR Only
             Route::get('/reports', [PortalPageController::class, 'reports'])->name('dashboard.reports');
+        });
+
+        // Contact Messages - Admin & HR Only
+        Route::middleware(['role:admin|super-admin|hr'])->prefix('contact-messages')->name('dashboard.contact-messages.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\ContactMessageController::class, 'index'])->name('index');
+            Route::delete('/{contactMessage}', [\App\Http\Controllers\ContactMessageController::class, 'destroy'])->name('destroy');
         });
 
         // Jobs - Available to all authenticated users

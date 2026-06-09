@@ -267,8 +267,8 @@
         
         <!-- Left Column: Info -->
         <div class="info-col">
-            <!-- Decorative Image -->
-            <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" alt="Office Space" class="info-image">
+            <!-- Interactive Map -->
+            <iframe class="info-image" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14494.619149021957!2d46.675295!3d24.7135517!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e2f03890d489399%3A0xba974d1c98e79fd5!2sRiyadh%20Saudi%20Arabia!5e0!3m2!1sen!2seg!4v1718000000000!5m2!1sen!2seg" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             
             <div class="info-content">
                 <h2>{{ $isArabic ? 'معلومات الاتصال' : 'Contact Information' }}</h2>
@@ -317,26 +317,32 @@
 
         <!-- Right Column: Form -->
         <div class="form-col">
-            <form action="#" method="POST">
+            @if(session('success'))
+                <div style="background-color: #d1fae5; color: #065f46; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 600;">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            <form action="{{ route('contact.submit') }}" method="POST">
                 @csrf
                 <div class="form-group">
                     <label class="form-label">{{ $isArabic ? 'الاسم الكامل' : 'Full Name' }}</label>
-                    <input type="text" class="form-input" placeholder="{{ $isArabic ? 'محمد أحمد' : 'John Doe' }}" required>
+                    <input type="text" name="name" class="form-input" placeholder="{{ $isArabic ? 'محمد أحمد' : 'John Doe' }}" required>
                 </div>
                 
                 <div class="form-group">
                     <label class="form-label">{{ $isArabic ? 'البريد الإلكتروني' : 'Email Address' }}</label>
-                    <input type="email" class="form-input" placeholder="email@example.com" dir="ltr" style="text-align: {{ $isArabic ? 'right' : 'left' }}" required>
+                    <input type="email" name="email" class="form-input" placeholder="email@example.com" dir="ltr" style="text-align: {{ $isArabic ? 'right' : 'left' }}" required>
                 </div>
                 
                 <div class="form-group">
                     <label class="form-label">{{ $isArabic ? 'الموضوع' : 'Subject' }}</label>
-                    <input type="text" class="form-input" placeholder="{{ $isArabic ? 'استشارة معمارية' : 'General Inquiry' }}" required>
+                    <input type="text" name="subject" class="form-input" placeholder="{{ $isArabic ? 'استشارة معمارية' : 'General Inquiry' }}" required>
                 </div>
                 
                 <div class="form-group">
                     <label class="form-label">{{ $isArabic ? 'الرسالة' : 'Message' }}</label>
-                    <textarea class="form-input" placeholder="{{ $isArabic ? 'كيف يمكننا مساعدتك؟' : 'How can we help you?' }}" required></textarea>
+                    <textarea name="message" class="form-input" placeholder="{{ $isArabic ? 'كيف يمكننا مساعدتك؟' : 'How can we help you?' }}" required></textarea>
                 </div>
                 
                 <button type="submit" class="btn-submit">

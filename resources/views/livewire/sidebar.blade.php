@@ -409,6 +409,10 @@
                 <i class="fa-regular fa-user text-lg"></i>
                 <span>{{ __('dashboard.nav.candidates') }}</span>
             </a>
+            <a href="{{ route('dashboard.contact-messages.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.contact-messages.*') ? 'active' : '' }}" title="{{ app()->getLocale() == 'ar' ? 'رسائل التواصل' : 'Contact Messages' }}">
+                <i class="fa-regular fa-envelope-open text-lg"></i>
+                <span>{{ app()->getLocale() == 'ar' ? 'رسائل التواصل' : 'Contact Messages' }}</span>
+            </a>
             @endif
 
             <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
