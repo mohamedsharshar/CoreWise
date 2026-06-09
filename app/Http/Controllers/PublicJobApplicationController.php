@@ -133,17 +133,14 @@ class PublicJobApplicationController extends Controller
                         $resumePath = $request->file('resume')->store('resumes', 'public');
                         $existingApplication->resume_path = $resumePath;
 
-                        // إعادة تحليل السيرة الذاتية
-                        $analysis = $this->aiAnalyzer->analyzeResume($resumePath, $validated['position']);
-                        $recommendedStatus = $this->aiAnalyzer->calculateRanking($analysis);
-
-                        $existingApplication->ai_score = $analysis['score'] ?? 0;
-                        $existingApplication->match_percentage = $analysis['match_percentage'] ?? 0;
-                        $existingApplication->ai_analysis = $analysis;
-                        $existingApplication->skills = $analysis['skills'] ?? [];
-                        $existingApplication->experience_years = $analysis['experience_years'] ?? 0;
-                        $existingApplication->education = $analysis['education'] ?? '';
-                        $existingApplication->ranking_score = ($analysis['score'] ?? 0) * 0.6 + ($analysis['match_percentage'] ?? 0) * 0.4;
+                        // تحديث حقول الـ AI بقيم فارغة (بدون تحليل بالذكاء الاصطناعي)
+                        $existingApplication->ai_score = 0;
+                        $existingApplication->match_percentage = 0;
+                        $existingApplication->ai_analysis = null;
+                        $existingApplication->skills = [];
+                        $existingApplication->experience_years = 0;
+                        $existingApplication->education = '';
+                        $existingApplication->ranking_score = 0;
                     }
 
                     $existingApplication->save();
@@ -208,21 +205,16 @@ class PublicJobApplicationController extends Controller
                 'applied_at' => now(),
             ]);
 
-            // تحليل السيرة الذاتية بالـ AI
-            $analysis = $this->aiAnalyzer->analyzeResume($resumePath, $validated['position']);
-
-            // تحديث المتقدم بنتائج التحليل
-            $recommendedStatus = $this->aiAnalyzer->calculateRanking($analysis);
-
+            // تحديث حقول الـ AI بقيم فارغة (بدون تحليل بالذكاء الاصطناعي)
             $applicant->update([
-                'ai_score' => $analysis['score'] ?? 0,
-                'match_percentage' => $analysis['match_percentage'] ?? 0,
-                'ai_analysis' => $analysis,
-                'skills' => $analysis['skills'] ?? [],
-                'experience_years' => $analysis['experience_years'] ?? 0,
-                'education' => $analysis['education'] ?? '',
-                'ranking_score' => ($analysis['score'] ?? 0) * 0.6 + ($analysis['match_percentage'] ?? 0) * 0.4,
-                'status' => $recommendedStatus,
+                'ai_score' => 0,
+                'match_percentage' => 0,
+                'ai_analysis' => null,
+                'skills' => [],
+                'experience_years' => 0,
+                'education' => '',
+                'ranking_score' => 0,
+                'status' => 'new',
             ]);
 
             // حفظ في الـ session

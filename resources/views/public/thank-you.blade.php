@@ -55,21 +55,21 @@
                 
                 <!-- Message -->
                 <p class="text-xl text-gray-600 mb-8">
-                    شكراً لتقديمك على الوظيفة. تم تحليل سيرتك الذاتية باستخدام الذكاء الاصطناعي.
+                    شكراً لتقديمك على الوظيفة. تم استلام طلبك بنجاح وسيقوم فريق التوظيف بمراجعته قريباً.
                 </p>
                 
                 <!-- Info Boxes -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                     <div class="bg-teal-50 rounded-xl p-4">
-                        <i class="fa-solid fa-robot text-3xl text-teal-600 mb-2"></i>
-                        <p class="text-sm text-gray-700 font-bold">تحليل تلقائي</p>
-                        <p class="text-xs text-gray-500">بالذكاء الاصطناعي</p>
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-teal-600 mb-2"></i>
+                        <p class="text-sm text-gray-700 font-bold">رفع ناجح</p>
+                        <p class="text-xs text-gray-500">للسيرة الذاتية</p>
                     </div>
                     
                     <div class="bg-blue-50 rounded-xl p-4">
-                        <i class="fa-solid fa-ranking-star text-3xl text-blue-600 mb-2"></i>
-                        <p class="text-sm text-gray-700 font-bold">ترتيب تلقائي</p>
-                        <p class="text-xs text-gray-500">حسب المهارات</p>
+                        <i class="fa-solid fa-circle-check text-3xl text-blue-600 mb-2"></i>
+                        <p class="text-sm text-gray-700 font-bold">تسجيل طلبك</p>
+                        <p class="text-xs text-gray-500">في قاعدة البيانات</p>
                     </div>
                     
                     <div class="bg-purple-50 rounded-xl p-4">
