@@ -65,6 +65,11 @@ class PortalPageController extends Controller
         return $this->renderMarketingPage('markets', $page);
     }
 
+    public function special(string $page = 'demo')
+    {
+        return $this->renderMarketingPage('special', $page);
+    }
+
     public function submitContact(Request $request)
     {
         $validated = $request->validate([

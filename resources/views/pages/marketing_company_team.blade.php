@@ -400,7 +400,7 @@
         <!-- Card 4: Shahd Alrashidy -->
         <div class="t-card animate-fade-up" style="animation-delay: 0.4s;">
             <div class="img-wrapper">
-                <img src="{{ asset('images/shahd_alrashidy.jpeg') }}" onerror="this.src='https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80'" alt="Shahd Alrashidy">
+                <img src="{{ asset('images/shahd_alrashidy.PNG') }}" onerror="this.src='https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80'" alt="Shahd Alrashidy">
             </div>
             <div class="t-card-info">
                 <h3>Shahd Alrashidy</h3>

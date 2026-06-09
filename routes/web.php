@@ -119,6 +119,8 @@ Route::get('/markets/{page}', [PortalPageController::class, 'market'])
     ->where('page', 'mena|saudi|egypt|uae|kuwait|iraq|jordan')
     ->name('markets.show');
 
+Route::get('/demo', [PortalPageController::class, 'special'])->defaults('page', 'demo')->name('demo');
+
 Route::middleware(['auth', 'verified'])->group(function () {
 
     // Subscription Checkout

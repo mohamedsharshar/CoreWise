@@ -474,7 +474,7 @@
         {{-- Header --}}
         <div class="flex items-center justify-between p-6 border-b border-gray-200">
             <div class="flex items-center gap-3">
-                <img src="{{ asset('images/logoV1.svg') }}" alt="Corewise" class="h-10 w-10">
+                <img src="{{ asset('images/logo/icon1.svg') }}" alt="Corewise" class="h-10 w-10">
                 <span class="text-xl font-black text-gray-800">
                     Core<span class="text-[#00838f]">wise</span>
                 </span>

@@ -100,7 +100,7 @@
         };
     </script>
 
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo/icon1.svg') }}">
     <title>@yield('title', 'Dashboard')</title>
 
     <!-- DNS Prefetch -->

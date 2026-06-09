@@ -6,9 +6,9 @@
     <title>{{ __('auth.verify_otp_title') }}</title>
     
     {{-- Favicon --}}
-    <link rel="icon" type="image/png" href="{{ asset('images/logo2.png') }}">
-    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo2.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo/icon1.svg') }}">
+    <link rel="shortcut icon" type="image/svg+xml" href="{{ asset('images/logo/icon1.svg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo/icon1.svg') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 

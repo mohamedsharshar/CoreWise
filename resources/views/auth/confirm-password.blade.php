@@ -36,7 +36,7 @@
             <!-- Logo Section -->
             <div class="flex justify-center mb-2">
                 <div class="text-center">
-                    <img src="/images/logo.png" alt="Corewise" class="h-12 mx-auto">
+                    <img src="/images/logo/icon1.svg" alt="Corewise" class="h-12 mx-auto">
                 </div>
             </div>
 

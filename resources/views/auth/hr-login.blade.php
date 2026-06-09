@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ __('auth.hr_login_title') }}</title>
     
-    <link rel="icon" type="image/png" href="{{ asset('images/logo2.png') }}">
-    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo2.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo/icon1.svg') }}">
+    <link rel="shortcut icon" type="image/svg+xml" href="{{ asset('images/logo/icon1.svg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo/icon1.svg') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -57,7 +57,7 @@
 
             <div class="flex justify-center mb-6">
                 <div class="text-center">
-                    <img src="{{ asset('images/logo2.png') }}" alt="Corewise" class="h-16 w-16 rounded-full object-contain mx-auto">
+                    <img src="{{ asset('images/logo/icon1.svg') }}" alt="Corewise" class="h-16 w-16 rounded-full object-contain mx-auto">
                 </div>
             </div>
 

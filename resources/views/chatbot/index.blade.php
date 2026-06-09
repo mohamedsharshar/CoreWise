@@ -8,11 +8,8 @@
         <aside class="chatbot-sidebar" id="chatbot-sidebar">
             <div class="chatbot-sidebar-head">
                 <button type="button" id="chatbot-new-chat" class="chatbot-new-chat">
-                    <i class="fa-solid fa-pen-to-square"></i>
-                    <span>{{ __('chatbot.new_chat') }}</span>
-                </button>
-                <button type="button" class="chatbot-head-icon-btn chatbot-settings-btn" data-open-chatbot-settings aria-label="{{ __('chatbot.settings') }}">
-                    <i class="fa-solid fa-sliders"></i>
+                    <i class="fa-solid fa-plus"></i>
+                    <span>{{ __('chatbot.new_chat', [], app()->getLocale()) !== 'chatbot.new_chat' ? __('chatbot.new_chat') : 'محادثة جديدة' }}</span>
                 </button>
                 <button type="button" id="chatbot-close-sidebar" class="chatbot-head-icon-btn chatbot-close-sidebar" aria-label="{{ __('chatbot.close_sidebar') }}">
                     <i class="fa-solid fa-xmark"></i>
@@ -20,13 +17,15 @@
             </div>
 
             <div class="chatbot-sidebar-body">
-                <p class="chatbot-sidebar-label">{{ __('chatbot.chats') }}</p>
+                <p class="chatbot-sidebar-label">اليوم</p>
                 <ul id="chatbot-history-list" class="chatbot-history-list"></ul>
             </div>
 
             <div class="chatbot-sidebar-foot">
-                <p>{{ __('chatbot.assistant_name') }}</p>
-                <small>{{ filled(config('services.hr_genie_rag.url')) ? __('chatbot.rag_connected') : __('chatbot.rag_ready') }}</small>
+                <button type="button" class="chatbot-settings-btn" data-open-chatbot-settings aria-label="{{ __('chatbot.settings') }}">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>الإعدادات</span>
+                </button>
             </div>
         </aside>
 
@@ -67,19 +66,15 @@
 
             <footer class="chatbot-composer-wrap">
                 <form id="rag-chat-form" class="chatbot-composer">
-                    <textarea id="rag-chat-input" rows="1" placeholder="{{ __('chatbot.input_placeholder') }}"></textarea>
-
-                    <div class="chatbot-composer-actions">
-                        <button type="button" class="chatbot-attach-btn">
-                            <i class="fa-solid fa-paperclip"></i>
-                            <span>{{ __('chatbot.attach') }}</span>
-                        </button>
-                        <button type="submit" id="rag-send-btn" class="chatbot-send-btn" aria-label="{{ __('chatbot.send') }}">
-                            <i class="fa-solid fa-arrow-up"></i>
-                        </button>
-                    </div>
+                    <button type="button" class="chatbot-attach-btn">
+                        <i class="fa-solid fa-paperclip"></i>
+                    </button>
+                    <textarea id="rag-chat-input" rows="1" placeholder="{{ __('chatbot.input_placeholder', [], app()->getLocale()) !== 'chatbot.input_placeholder' ? __('chatbot.input_placeholder') : 'اكتب استفسارك هنا...' }}"></textarea>
+                    <button type="submit" id="rag-send-btn" class="chatbot-send-btn" aria-label="{{ __('chatbot.send') }}">
+                        <i class="fa-solid fa-caret-left"></i>
+                    </button>
                 </form>
-                <p class="chatbot-disclaimer">{{ __('chatbot.disclaimer') }}</p>
+                <p class="chatbot-disclaimer">{{ __('chatbot.disclaimer', [], app()->getLocale()) !== 'chatbot.disclaimer' ? __('chatbot.disclaimer') : 'Corewise يعتمد على الذكاء الاصطناعي وقد يخطئ.' }}</p>
             </footer>
         </main>
     </div>
@@ -579,8 +574,8 @@
     }
 
     .chatbot-composer:focus-within {
-        border-color: rgba(217, 236, 240, 0.26) !important;
-        box-shadow: none !important;
+        border-color: #0a6270 !important;
+        box-shadow: 0 6px 24px rgba(13, 126, 140, 0.15) !important;
     }
 
     .chatbot-composer textarea::placeholder {
@@ -1188,10 +1183,19 @@
             const row = document.createElement('article');
             row.className = `chatbot-message ${role}`;
 
+            const avatar = document.createElement('div');
+            avatar.className = 'chatbot-avatar';
+            if (role === 'assistant') {
+                avatar.innerHTML = '<i class="fa-solid fa-robot"></i>';
+            } else {
+                avatar.textContent = 'أنا';
+            }
+
             const bubble = document.createElement('div');
             bubble.className = 'bubble';
             bubble.textContent = text;
 
+            row.appendChild(avatar);
             row.appendChild(bubble);
             return row;
         };
@@ -1541,4 +1545,267 @@
         }
     })();
 </script>
+
+<style>
+    /* UI Overrides for new design */
+    .chatbot-shell {
+        --chatbot-bg: #f8fafc !important;
+        --chatbot-surface: #ffffff !important;
+        --chatbot-border: #e2e8f0 !important;
+        --chatbot-text: #1e293b !important;
+        --chatbot-muted: #64748b !important;
+        --chatbot-primary: #0d7e8c !important;
+        --chatbot-primary-dark: #0a6270 !important;
+        --chatbot-accent: #0d7e8c !important;
+        --chatbot-sidebar-bg: #ffffff !important;
+        --chatbot-sidebar-text: #1e293b !important;
+        --chatbot-sidebar-muted: #64748b !important;
+        background: var(--chatbot-bg) !important;
+    }
+
+    .chatbot-sidebar {
+        background: var(--chatbot-sidebar-bg) !important;
+        border-inline-end: 1px solid var(--chatbot-border) !important;
+    }
+
+    .chatbot-sidebar-head {
+        padding: 24px 16px 16px !important;
+    }
+
+    .chatbot-new-chat {
+        background: var(--chatbot-primary) !important;
+        color: #fff !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        padding: 12px !important;
+        font-weight: 700 !important;
+    }
+
+    .chatbot-history-select {
+        color: var(--chatbot-sidebar-text) !important;
+        border-radius: 8px !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+
+    .chatbot-history-select::before {
+        content: "\f0e5"; /* fa-message */
+        font-family: "Font Awesome 6 Free";
+        font-weight: 400;
+        color: var(--chatbot-sidebar-muted);
+    }
+
+    .chatbot-history-select.active {
+        background: #f1f5f9 !important;
+        font-weight: 700 !important;
+        color: var(--chatbot-primary) !important;
+    }
+    .chatbot-history-select.active::before {
+        color: var(--chatbot-primary) !important;
+    }
+
+    .chatbot-history-select:hover {
+        background: #f8fafc !important;
+    }
+
+    .chatbot-sidebar-foot {
+        background: transparent !important;
+        border-top: 1px solid var(--chatbot-border) !important;
+        padding: 16px !important;
+    }
+
+    .chatbot-settings-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 0;
+        background: transparent;
+        color: var(--chatbot-sidebar-text);
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 12px;
+        border-radius: 8px;
+        transition: background 0.2s ease;
+    }
+
+    .chatbot-settings-btn:hover {
+        background: #f1f5f9;
+    }
+
+    .chatbot-main {
+        background-color: var(--chatbot-bg) !important;
+        background-image: 
+            linear-gradient(to right, #f1f5f9 1px, transparent 1px),
+            linear-gradient(to bottom, #f1f5f9 1px, transparent 1px) !important;
+        background-size: 40px 40px !important;
+    }
+
+    .chatbot-main-top {
+        background: transparent !important;
+        border-bottom: 0 !important;
+    }
+
+    .chatbot-main-title {
+        display: none !important;
+    }
+
+    .chatbot-message {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .chatbot-message.user {
+        flex-direction: row-reverse;
+    }
+
+    .chatbot-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .chatbot-message.assistant .chatbot-avatar {
+        background: #ffffff;
+        color: var(--chatbot-primary);
+        border: 1px solid var(--chatbot-border);
+    }
+
+    .chatbot-message.user .chatbot-avatar {
+        background: var(--chatbot-primary);
+        color: #ffffff;
+    }
+
+    .chatbot-message .bubble {
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
+        border-radius: 12px !important;
+        border: 1px solid transparent;
+    }
+
+    .chatbot-message.assistant .bubble {
+        background: #ffffff !important;
+        color: var(--chatbot-text) !important;
+        border-color: var(--chatbot-border) !important;
+    }
+
+    [dir="rtl"] .chatbot-message.assistant .bubble {
+        border-top-right-radius: 12px !important;
+        border-top-left-radius: 0 !important;
+    }
+
+    .chatbot-message.user .bubble {
+        background: var(--chatbot-primary) !important;
+        color: #ffffff !important;
+    }
+
+    [dir="rtl"] .chatbot-message.user .bubble {
+        border-top-left-radius: 12px !important;
+        border-top-right-radius: 0 !important;
+    }
+
+    .chatbot-composer-wrap {
+        background: transparent !important;
+        border-top: 0 !important;
+    }
+
+    .chatbot-composer {
+        border-radius: 32px !important;
+        border: 1.5px solid #0d7e8c !important;
+        background: #ffffff !important;
+        padding: 8px 12px !important;
+        box-shadow: 0 6px 20px rgba(13, 126, 140, 0.08) !important;
+        display: flex !important;
+        align-items: flex-end !important;
+        gap: 12px !important;
+    }
+
+    .chatbot-composer textarea {
+        flex: 1 !important;
+        padding: 0 !important;
+        margin: 8px 0 !important;
+        line-height: 1.5 !important;
+        min-height: 24px !important;
+    }
+
+    .chatbot-send-btn,
+    .chatbot-attach-btn {
+        width: 40px !important;
+        height: 40px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        flex-shrink: 0 !important;
+    }
+
+    .chatbot-send-btn {
+        border-radius: 12px !important;
+        background: var(--chatbot-primary) !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+    }
+
+    [dir="rtl"] .chatbot-send-btn i {
+        transform: none !important;
+    }
+
+    .chatbot-attach-btn {
+        color: var(--chatbot-sidebar-muted) !important;
+        font-size: 1.2rem !important;
+        background: transparent !important;
+        border: 0 !important;
+    }
+
+    .chatbot-disclaimer {
+        color: #0d7e8c !important;
+    }
+
+    /* Fix visibility of empty state and header on white background */
+    .chatbot-empty-state h2 {
+        color: var(--chatbot-primary-dark) !important;
+    }
+
+    .chatbot-empty-state p {
+        color: var(--chatbot-muted) !important;
+    }
+
+    .chatbot-suggestion {
+        background: #0d7e8c !important;
+        color: #ffffff !important;
+        border-color: #0a6270 !important;
+        box-shadow: 0 4px 6px -1px rgba(13, 126, 140, 0.2) !important;
+    }
+
+    .chatbot-suggestion:hover {
+        background: #0a6270 !important;
+        border-color: #084c56 !important;
+    }
+
+    .chatbot-back-btn {
+        color: var(--chatbot-sidebar-text) !important;
+        border-color: var(--chatbot-border) !important;
+    }
+
+    .chatbot-back-btn:hover {
+        background: #f1f5f9 !important;
+    }
+
+    .chatbot-open-sidebar {
+        color: var(--chatbot-sidebar-text) !important;
+        border-color: var(--chatbot-border) !important;
+    }
+
+    .chatbot-open-sidebar:hover {
+        background: #f1f5f9 !important;
+    }
+</style>
 @endsection

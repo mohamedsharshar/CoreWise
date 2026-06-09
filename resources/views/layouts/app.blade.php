@@ -7,9 +7,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     {{-- Favicon --}}
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
-    <link rel="shortcut icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo.svg') }}?v={{ config('app.version', '1.0') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo/icon1.svg') }}?v={{ config('app.version', '1.0') }}">
+    <link rel="shortcut icon" type="image/svg+xml" href="{{ asset('images/logo/icon1.svg') }}?v={{ config('app.version', '1.0') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo/icon1.svg') }}?v={{ config('app.version', '1.0') }}">
 
     {{-- SEO Meta Tags --}}
     <title>@yield('title', 'Corewise - Smart Company Management')</title>
@@ -22,7 +22,7 @@
     <meta property="og:description" content="@yield('meta_description', 'Intelligent Company Management System')">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('images/logo.svg') }}">
+    <meta property="og:image" content="{{ asset('images/logo/icon1.svg') }}">
     <meta property="og:locale" content="{{ app()->getLocale() }}">
 
     {{-- Twitter Card --}}
@@ -69,7 +69,7 @@
         {{-- Sidebar --}}
         <aside class="w-64 bg-white border-r hidden md:block">
             <div class="p-4 flex items-center gap-3">
-                <img src="{{ asset('images/logo.svg') }}" alt="Corewise Logo" class="w-10 h-10">
+                <img src="{{ asset('images/logo/icon1.svg') }}" alt="Corewise Logo" class="w-10 h-10">
                 <span class="font-bold text-xl">Corewise</span>
             </div>
             <nav class="px-2 space-y-1">

@@ -56,11 +56,11 @@
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    @if(file_exists(public_path('images/logo2.png')))
-    <link rel="icon" type="image/png" href="{{ asset('images/logo2.png') }}">
+    @if(file_exists(public_path('images/logo/icon1.svg')))
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo/icon1.svg') }}">
     @endif
-    @if(file_exists(public_path('images/logo2.png')))
-    <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}">
+    @if(file_exists(public_path('images/logo/icon1.svg')))
+    <link rel="apple-touch-icon" href="{{ asset('images/logo/icon1.svg') }}">
     @endif
     {{-- Temporarily disabled until icons are created
     @if(file_exists(public_path('manifest.json')))
@@ -452,7 +452,7 @@
             height: 100%;
             border-radius: 2.75rem;
             overflow: hidden;
-            background-image: url('{{ asset('images/mobile_img2.png') }}');
+            background-image: url('{{ asset('images/mobile_img2.jpeg') }}');
             background-size: cover;
             background-position: center top;
             position: relative;
@@ -554,7 +554,7 @@
             },
             "description": "{{ __('home.schema_description') }}",
             "url": "{{ url('/') }}",
-            "image": "{{ asset('images/logo.svg') }}",
+            "image": "{{ asset('images/logo/icon1.svg') }}",
             "author": {
                 "@@type": "Organization",
                 "name": "Corewise"
@@ -585,7 +585,7 @@
             "@@type": "Organization",
             "name": "Corewise",
             "url": "{{ url('/') }}",
-            "logo": "{{ asset('images/logo.svg') }}",
+            "logo": "{{ asset('images/logo/icon1.svg') }}",
             "description": "نظام إدارة الشركات الذكي",
             "address": {
                 "@@type": "PostalAddress",
@@ -716,7 +716,7 @@
                                 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                                     <div class="flex items-center gap-3">
                                         <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0b7d88] shadow-lg shadow-[#0b7d88]/20">
-                                            <img src="{{ asset('images/logo2.png') }}" alt="{{ __('home.brand_name') }}" class="h-7 w-7 rounded-full object-contain">
+                                            <img src="{{ asset('images/logo/icon1-white.svg') }}" alt="{{ __('home.brand_name') }}" class="h-7 w-7 rounded-full object-contain">
                                         </div>
                                         <div>
                                             <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#0b7d88]/70">{{ __('home.product_canvas') }}</p>

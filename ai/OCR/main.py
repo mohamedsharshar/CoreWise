@@ -30,20 +30,47 @@ try:
 except ImportError:
     PDF_AVAILABLE = False
 
+# دعم النص العربي - إعادة الترتيب والـ BiDi
+try:
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+    ARABIC_RESHAPER_AVAILABLE = True
+except ImportError:
+    ARABIC_RESHAPER_AVAILABLE = False
+    print("Warning: arabic_reshaper or python-bidi not installed. Arabic text may appear reversed.")
+
 # -------------------- Global OCR Models --------------------
 paddle_detector = None
-paddle_recognizer = None
+paddle_recognizer = None       # Arabic recognizer (primary)
+paddle_en_recognizer = None    # English recognizer (secondary)
 model_load_error = None
 
 DETECTOR_CANDIDATES = [
     "PP-OCRv5_mobile_det",
     "PP-OCRv5_server_det",
+    "PP-OCRv4_mobile_det",
+    "PP-OCRv3_mobile_det",
 ]
 
 RECOGNIZER_CANDIDATES = [
     "arabic_PP-OCRv5_mobile_rec",
+    "arabic_PP-OCRv4_mobile_rec",
+    "arabic_PP-OCRv3_mobile_rec",
+    "PP-OCRv4_mobile_rec",
+    "PP-OCRv3_mobile_rec",
     "PP-OCRv5_mobile_rec",
 ]
+
+EN_RECOGNIZER_CANDIDATES = [
+    "PP-OCRv5_mobile_rec",
+    "PP-OCRv4_mobile_rec",
+    "PP-OCRv3_mobile_rec",
+]
+
+# اسم الموديل اللي اتحمل فعلاً
+_loaded_detector_name = None
+_loaded_recognizer_name = None
+_loaded_en_recognizer_name = None
 
 app = FastAPI(title="OCR Scan Vision API", version="1.2.0")
 
@@ -55,22 +82,32 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+def fix_arabic_text(text: str) -> str:
+    """إصلاح اتجاه النص العربي باستخدام reshaper و BiDi."""
+    if not text or not ARABIC_RESHAPER_AVAILABLE:
+        return text
+    try:
+        reshaped = arabic_reshaper.reshape(text)
+        bidi_text = get_display(reshaped)
+        return bidi_text
+    except Exception as e:
+        print(f"Arabic reshaping error: {e}")
+        return text
+
 # -------------------- Arabic Text Cleaning --------------------
 def smart_clean_arabic_text(text: str) -> str:
     if not text:
         return ""
 
-    text = re.sub(r"[:\-_\/]", " ", text)
-    text = re.sub(r"([اأإآ])\s+([ل])", r"\1\2", text)
-    text = re.sub(r"([اأإآدذرزو])\s+([\u0600-\u06FF])", r"\1\2", text)
-    text = re.sub(r"[«»“”‘’]", "", text)
-    text = re.sub(r"\s*([.,;?!])\s*", r"\1 ", text)
-    text = re.sub(r"\s*([()])\s*", r" \1 ", text)
-    text = re.sub(r"\s*-\s*", "-", text)
+    # إزالة التشكيل فقط
     text = re.sub(r"[\u064B-\u065F]", "", text)
-    text = re.sub(r"[^\u0600-\u06FFA-Za-z0-9\s]", "", text)
+    # الحفاظ على العربي والأرقام وعلامات الترقيم - حذف رموز غير مفيدة فقط
+    text = re.sub(r"[^\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFFa-zA-Z0-9\s\.,;:!?()\-/\u0660-\u0669]", "", text)
+    # تنظيف المسافات الزائدة
     text = re.sub(r"\s+", " ", text)
 
+    text = fix_arabic_text(text)
     return text.strip()
 
 # -------------------- Helpers --------------------
@@ -153,50 +190,79 @@ def save_temp_image(img: np.ndarray, suffix: str = ".png") -> str:
     return tmp_path
 
 def get_models():
-    global paddle_detector, paddle_recognizer, model_load_error
+    global paddle_detector, paddle_recognizer, paddle_en_recognizer, model_load_error
+
+    if paddle_detector is not None and paddle_recognizer is not None:
+        return paddle_detector, paddle_recognizer, paddle_en_recognizer
 
     if model_load_error is not None:
         raise HTTPException(status_code=500, detail=model_load_error)
 
-    if paddle_detector is None or paddle_recognizer is None:
+    try:
+        ensure_runtime_dirs()
+        print("Loading PaddleX OCR models...")
+
+        import paddle
+        from paddlex import create_model
+
         try:
-            ensure_runtime_dirs()
-            print("Loading PaddleX OCR models...")
+            paddle.set_num_threads(1)
+        except Exception as thread_error:
+            print(f"Warning: failed to set Paddle threads to 1: {thread_error}")
 
-            import paddle
-            from paddlex import create_model
+        paddle_detector, detector_name = load_first_available_model(
+            create_model, "detector", DETECTOR_CANDIDATES
+        )
 
-            try:
-                paddle.set_num_threads(1)
-            except Exception as thread_error:
-                print(f"Warning: failed to set Paddle threads to 1: {thread_error}")
+        # Arabic recognizer
+        paddle_recognizer, recognizer_name = load_first_available_model(
+            create_model, "recognizer", RECOGNIZER_CANDIDATES
+        )
 
-            paddle_detector, detector_name = load_first_available_model(
-                create_model, "detector", DETECTOR_CANDIDATES
+        # English recognizer (separate model for better Latin text accuracy)
+        try:
+            paddle_en_recognizer, en_recognizer_name = load_first_available_model(
+                create_model, "en_recognizer", EN_RECOGNIZER_CANDIDATES
             )
-            paddle_recognizer, recognizer_name = load_first_available_model(
-                create_model, "recognizer", RECOGNIZER_CANDIDATES
-            )
+        except Exception as en_err:
+            print(f"Warning: English recognizer failed to load: {en_err}. Bilingual OCR will use Arabic model only.")
+            paddle_en_recognizer = None
+            en_recognizer_name = None
 
-            print(
-                "Models loaded successfully.",
-                {
-                    "detector": detector_name,
-                    "recognizer": recognizer_name,
-                },
-            )
+        global _loaded_detector_name, _loaded_recognizer_name, _loaded_en_recognizer_name
+        _loaded_detector_name = detector_name
+        _loaded_recognizer_name = recognizer_name
+        _loaded_en_recognizer_name = en_recognizer_name
 
-        except Exception as e:
-            traceback.print_exc()
-            model_load_error = {
-                "message": "OCR models failed to load",
-                "error": str(e),
-                "hint": "Likely PaddleX resource/font permission, thread configuration, or runtime compatibility issue.",
-                "versions": get_versions_info(),
-            }
-            raise HTTPException(status_code=500, detail=model_load_error)
+        is_arabic = "arabic" in recognizer_name.lower()
+        if not is_arabic:
+            print(f"WARNING: Loaded recognizer '{recognizer_name}' is NOT an Arabic model!")
+            print("Arabic OCR quality will be poor. Check paddlex version for arabic models.")
 
-    return paddle_detector, paddle_recognizer
+        print(
+            "Models loaded successfully.",
+            {
+                "detector": detector_name,
+                "ar_recognizer": recognizer_name,
+                "en_recognizer": en_recognizer_name,
+                "arabic_recognizer": is_arabic,
+            },
+        )
+
+    except Exception as e:
+        traceback.print_exc()
+        paddle_detector = None
+        paddle_recognizer = None
+        paddle_en_recognizer = None
+        model_load_error = {
+            "message": "OCR models failed to load",
+            "error": str(e),
+            "hint": "Likely PaddleX resource/font permission, thread configuration, or runtime compatibility issue.",
+            "versions": get_versions_info(),
+        }
+        raise HTTPException(status_code=500, detail=model_load_error)
+
+    return paddle_detector, paddle_recognizer, paddle_en_recognizer
 
 def safe_result_get(result: Any, key: str, default: Any = None) -> Any:
     if result is None:
@@ -386,7 +452,67 @@ def run_recognizer(recognizer, roi: np.ndarray) -> Dict[str, Any]:
         except OSError:
             pass
 
-def process_image(img: np.ndarray, detector, recognizer, min_conf: float) -> List[Dict]:
+def detect_script(text: str) -> str:
+    """Detect whether text is primarily Arabic or Latin."""
+    if not text:
+        return "unknown"
+    arabic_chars = sum(1 for c in text if "؀" <= c <= "ۿ")
+    latin_chars = sum(1 for c in text if c.isalpha() and c.isascii())
+    if arabic_chars == 0 and latin_chars == 0:
+        return "unknown"
+    return "arabic" if arabic_chars >= latin_chars else "latin"
+
+
+def recognize_roi_bilingual(roi: np.ndarray, ar_recognizer, en_recognizer) -> dict:
+    """
+    Run both Arabic and English recognizers on an ROI and pick the best result.
+    Falls back to Arabic-only if English recognizer is unavailable.
+    """
+    # Arabic result
+    try:
+        ar_rec = run_recognizer(ar_recognizer, roi)
+        ar_payload = extract_recognition_payload(ar_rec)
+    except Exception as e:
+        print(f"Arabic recognizer error: {e}")
+        ar_payload = {"raw_text": "", "score": 0.0}
+
+    # English result (if available)
+    en_payload = {"raw_text": "", "score": 0.0}
+    if en_recognizer is not None:
+        try:
+            en_rec = run_recognizer(en_recognizer, roi)
+            en_payload = extract_recognition_payload(en_rec)
+        except Exception as e:
+            print(f"English recognizer error: {e}")
+
+    ar_text = ar_payload["raw_text"].strip()
+    en_text = en_payload["raw_text"].strip()
+    ar_score = float(ar_payload["score"])
+    en_score = float(en_payload["score"])
+
+    # If only one has text, use it
+    if ar_text and not en_text:
+        return {"raw_text": ar_text, "score": ar_score, "script": "arabic"}
+    if en_text and not ar_text:
+        return {"raw_text": en_text, "score": en_score, "script": "latin"}
+
+    # Both have text: pick by script detection + confidence
+    ar_script = detect_script(ar_text)
+    en_script = detect_script(en_text)
+
+    # Prefer Arabic recognizer for Arabic text, English for Latin
+    if ar_script == "arabic" and ar_score >= en_score * 0.8:
+        return {"raw_text": ar_text, "score": ar_score, "script": "arabic"}
+    if en_script == "latin" and en_score >= ar_score * 0.8:
+        return {"raw_text": en_text, "score": en_score, "script": "latin"}
+
+    # Fallback: use whichever has higher confidence
+    if ar_score >= en_score:
+        return {"raw_text": ar_text, "score": ar_score, "script": ar_script}
+    return {"raw_text": en_text, "score": en_score, "script": en_script}
+
+
+def process_image(img: np.ndarray, detector, recognizer, min_conf: float, en_recognizer=None) -> List[Dict]:
     validate_image_array(img)
 
     h_img, w_img = img.shape[:2]
@@ -438,22 +564,23 @@ def process_image(img: np.ndarray, detector, recognizer, min_conf: float) -> Lis
 
     for i, roi in enumerate(all_rois):
         try:
-            rec = run_recognizer(recognizer, roi)
-            payload = extract_recognition_payload(rec)
+            payload = recognize_roi_bilingual(roi, recognizer, en_recognizer)
             raw_text = payload["raw_text"]
             score = float(payload["score"])
+            script = payload.get("script", "unknown")
             text = smart_clean_arabic_text(raw_text)
 
         except Exception as e:
             raw_text = ""
             text = ""
             score = 0.0
+            script = "unknown"
             print(f"Recognition failed for ROI #{i + 1}: {e}")
 
         if i == 0:
             print(
-                f"Recognition sample #{i + 1}: raw_text_len={len(raw_text)}, score={score}, "
-                f"result_shape={describe_result_shape(rec) if 'rec' in locals() else 'n/a'}"
+                f"Recognition sample #{i + 1}: raw_text_len={len(raw_text)}, "
+                f"score={score}, script={script}"
             )
 
         if score >= min_conf and text:
@@ -461,7 +588,8 @@ def process_image(img: np.ndarray, detector, recognizer, min_conf: float) -> Lis
                 "box_id": i + 1,
                 "text": text,
                 "confidence": round(score, 4),
-                "bbox": all_bboxes[i]
+                "bbox": all_bboxes[i],
+                "script": script,
             })
 
     # من أعلى لأسفل، ومن اليمين لليسار
@@ -491,6 +619,7 @@ def read_uploaded_image(contents: bytes) -> np.ndarray:
 # -------------------- Events --------------------
 @app.on_event("startup")
 def startup_event():
+    global model_load_error
     ensure_runtime_dirs()
     print("Application startup complete.")
     print("Versions:", get_versions_info())
@@ -507,7 +636,9 @@ def startup_event():
         get_models()
         print("Startup warmup completed successfully.")
     except Exception as e:
-        print(f"Startup warmup failed: {e}")
+        # Reset error so first real request can retry instead of getting permanent 500
+        model_load_error = None
+        print(f"Startup warmup failed (will retry on first request): {e}")
         traceback.print_exc()
 
 # -------------------- Endpoints --------------------
@@ -533,13 +664,31 @@ def versions():
 
 @app.api_route("/load-models", methods=["GET", "POST"])
 def load_models():
-    detector, recognizer = get_models()
+    detector, recognizer, en_recognizer = get_models()
     return {
         "message": "Models loaded successfully",
         "detector_loaded": detector is not None,
-        "recognizer_loaded": recognizer is not None,
+        "ar_recognizer_loaded": recognizer is not None,
+        "en_recognizer_loaded": en_recognizer is not None,
+        "detector_name": _loaded_detector_name,
+        "ar_recognizer_name": _loaded_recognizer_name,
+        "en_recognizer_name": _loaded_en_recognizer_name,
+        "arabic_recognizer": "arabic" in (_loaded_recognizer_name or "").lower(),
         "versions": get_versions_info(),
     }
+
+@app.api_route("/reset-models", methods=["GET", "POST"])
+def reset_models():
+    global paddle_detector, paddle_recognizer, paddle_en_recognizer, model_load_error
+    global _loaded_detector_name, _loaded_recognizer_name, _loaded_en_recognizer_name
+    paddle_detector = None
+    paddle_recognizer = None
+    paddle_en_recognizer = None
+    model_load_error = None
+    _loaded_detector_name = None
+    _loaded_recognizer_name = None
+    _loaded_en_recognizer_name = None
+    return {"message": "Model state reset. Call /load-models to reload."}
 
 @app.post("/ocr")
 async def ocr_image(
@@ -549,10 +698,10 @@ async def ocr_image(
     contents = await file.read()
     img = read_uploaded_image(contents)
 
-    detector, recognizer = get_models()
+    detector, recognizer, en_recognizer = get_models()
 
     try:
-        ocr_results = process_image(img, detector, recognizer, min_conf)
+        ocr_results = process_image(img, detector, recognizer, min_conf, en_recognizer)
     except Exception as e:
         traceback.print_exc()
         raise HTTPException(
@@ -599,7 +748,7 @@ async def ocr_pdf(
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Invalid PDF file: {str(e)}")
 
-    detector, recognizer = get_models()
+    detector, recognizer, en_recognizer = get_models()
 
     all_results = []
     all_text = []
@@ -609,7 +758,7 @@ async def ocr_pdf(
             img = cv2.cvtColor(np.array(pil_img.convert("RGB")), cv2.COLOR_RGB2BGR)
             validate_image_array(img)
 
-            page_results = process_image(img, detector, recognizer, min_conf)
+            page_results = process_image(img, detector, recognizer, min_conf, en_recognizer)
 
             for item in page_results:
                 item["page"] = page_num
