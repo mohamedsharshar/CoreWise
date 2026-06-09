@@ -35,7 +35,8 @@ class AtsController extends Controller
             'reviewing' => Applicant::where('company_id', $companyId)->where('status', 'reviewing')->count(),
             'shortlisted' => Applicant::where('company_id', $companyId)->where('status', 'shortlisted')->count(),
             'rejected' => Applicant::where('company_id', $companyId)->where('status', 'rejected')->count(),
-            'avg_score' => Applicant::where('company_id', $companyId)->avg('ai_score') ?? 0,
+            'interviews_today' => Applicant::where('company_id', $companyId)->where('status', 'interview')->count(),
+            'avg_score' => round(Applicant::where('company_id', $companyId)->avg('ai_score') ?? 0),
         ];
 
         // جلب الوظائف المتاحة

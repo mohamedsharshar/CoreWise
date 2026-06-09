@@ -225,4 +225,17 @@ return [
     'unknown' => 'غير معروف',
     'no_cv_documents' => 'لا توجد سير ذاتية',
     'no_cv_documents_desc' => 'لم يقم المستخدمون برفع أي سير ذاتية بعد',
+    
+    // Dashboard Stats and Redesign Labels
+    'active_jobs' => 'الوظائف النشطة',
+    'new_applicants_card' => 'المتقدمين الجدد',
+    'interviews_today' => 'مقابلات اليوم',
+    'view_all' => 'عرض الكل',
+    'recruitment_dept_full_time' => 'قسم التوظيف • دوام كامل',
+    'general_dept' => 'القسم العام',
+    'applicants_word' => 'متقدمين',
+    'new_applicants_title' => 'المتقدمين الجدد',
+    'search_candidates' => 'بحث عن مرشحين...',
+    'filter' => 'تصفية',
+    'manage' => 'إدارة',
 ];

@@ -40,37 +40,20 @@ except ImportError:
     print("Warning: arabic_reshaper or python-bidi not installed. Arabic text may appear reversed.")
 
 # -------------------- Global OCR Models --------------------
-paddle_detector = None
-paddle_recognizer = None       # Arabic recognizer (primary)
-paddle_en_recognizer = None    # English recognizer (secondary)
+# PaddleOCR instances
+ocr_ar = None   # Arabic OCR engine
+ocr_en = None   # English OCR engine
 model_load_error = None
 
-DETECTOR_CANDIDATES = [
-    "PP-OCRv5_mobile_det",
-    "PP-OCRv5_server_det",
-    "PP-OCRv4_mobile_det",
-    "PP-OCRv3_mobile_det",
-]
+# للتوافق مع /load-models response
+_loaded_detector_name = "PP-OCRv4 (built-in)"
+_loaded_recognizer_name = "arabic (lang=ar)"
+_loaded_en_recognizer_name = "en (lang=en)"
 
-RECOGNIZER_CANDIDATES = [
-    "arabic_PP-OCRv5_mobile_rec",
-    "arabic_PP-OCRv4_mobile_rec",
-    "arabic_PP-OCRv3_mobile_rec",
-    "PP-OCRv4_mobile_rec",
-    "PP-OCRv3_mobile_rec",
-    "PP-OCRv5_mobile_rec",
-]
-
-EN_RECOGNIZER_CANDIDATES = [
-    "PP-OCRv5_mobile_rec",
-    "PP-OCRv4_mobile_rec",
-    "PP-OCRv3_mobile_rec",
-]
-
-# اسم الموديل اللي اتحمل فعلاً
-_loaded_detector_name = None
-_loaded_recognizer_name = None
-_loaded_en_recognizer_name = None
+# aliases للتوافق مع الكود القديم
+paddle_detector = None
+paddle_recognizer = None
+paddle_en_recognizer = None
 
 app = FastAPI(title="OCR Scan Vision API", version="1.2.0")
 
@@ -84,16 +67,40 @@ app.add_middleware(
 
 
 def fix_arabic_text(text: str) -> str:
-    """إصلاح اتجاه النص العربي باستخدام reshaper و BiDi."""
+    """
+    إصلاح النص العربي القادم من OCR:
+    - arabic_reshaper: يحوّل presentation forms لـ Unicode عربي معياري
+    - بدون get_display: لأنها للـ rendering فقط وتعكس الكلمات في الـ storage
+    """
     if not text or not ARABIC_RESHAPER_AVAILABLE:
         return text
     try:
-        reshaped = arabic_reshaper.reshape(text)
-        bidi_text = get_display(reshaped)
-        return bidi_text
+        config = arabic_reshaper.ArabicReshaper(configuration={
+            'delete_tatweel': False,
+            'support_ligatures': True,    # مهم لتركيب الحروف العربية صح
+            'RIAL SIGN': True,
+            'support_zwj': True,
+        })
+        # reshape كلمة كلمة للحفاظ على المسافات بين الكلمات
+        words = text.split(' ')
+        reshaped_words = [config.reshape(w) for w in words]
+        return ' '.join(reshaped_words)
     except Exception as e:
         print(f"Arabic reshaping error: {e}")
         return text
+
+# -------------------- Script Detection --------------------
+def detect_script(text: str) -> str:
+    """تحديد لغة النص: arabic أو latin أو mixed."""
+    if not text:
+        return "unknown"
+    arabic_chars = len(re.findall(r'[\u0600-\u06FF]', text))
+    latin_chars  = len(re.findall(r'[a-zA-Z]', text))
+    if arabic_chars == 0 and latin_chars == 0:
+        return "unknown"
+    if arabic_chars >= latin_chars:
+        return "arabic"
+    return "latin"
 
 # -------------------- Arabic Text Cleaning --------------------
 def smart_clean_arabic_text(text: str) -> str:
@@ -159,23 +166,8 @@ def ensure_runtime_dirs():
             os.makedirs(p, exist_ok=True)
 
 def load_first_available_model(create_model_fn, role: str, candidates: List[str]):
-    errors = []
-
-    for model_name in candidates:
-        try:
-            print(f"Loading {role} model: {model_name}")
-            model = create_model_fn(model_name)
-            print(f"{role.capitalize()} model loaded successfully: {model_name}")
-            return model, model_name
-        except Exception as e:
-            traceback.print_exc()
-            errors.append({
-                "model": model_name,
-                "error": str(e),
-            })
-            print(f"Failed to load {role} model {model_name}: {e}")
-
-    raise RuntimeError(f"All {role} model candidates failed: {errors}")
+    """Kept for compatibility but not used with PaddleOCR backend."""
+    raise RuntimeError(f"load_first_available_model not used with PaddleOCR backend")
 
 def save_temp_image(img: np.ndarray, suffix: str = ".png") -> str:
     validate_image_array(img)
@@ -190,79 +182,85 @@ def save_temp_image(img: np.ndarray, suffix: str = ".png") -> str:
     return tmp_path
 
 def get_models():
-    global paddle_detector, paddle_recognizer, paddle_en_recognizer, model_load_error
+    global ocr_ar, ocr_en, paddle_detector, paddle_recognizer, paddle_en_recognizer, model_load_error
 
-    if paddle_detector is not None and paddle_recognizer is not None:
-        return paddle_detector, paddle_recognizer, paddle_en_recognizer
+    if ocr_ar is not None:
+        return ocr_ar, ocr_ar, ocr_en  # compat tuple
 
     if model_load_error is not None:
         raise HTTPException(status_code=500, detail=model_load_error)
 
     try:
         ensure_runtime_dirs()
-        print("Loading PaddleX OCR models...")
+        print("Loading PaddleOCR models...")
 
-        import paddle
-        from paddlex import create_model
-
-        try:
-            paddle.set_num_threads(1)
-        except Exception as thread_error:
-            print(f"Warning: failed to set Paddle threads to 1: {thread_error}")
-
-        paddle_detector, detector_name = load_first_available_model(
-            create_model, "detector", DETECTOR_CANDIDATES
+        from paddleocr import PaddleOCR
+        import paddleocr as _paddleocr_module
+        _paddleocr_version = tuple(
+            int(x) for x in
+            getattr(_paddleocr_module, "__version__", "2.0.0").split(".")[:2]
         )
+        _new_api = _paddleocr_version >= (2, 9)  # API تغيّر من 2.9+
+        print(f"PaddleOCR version: {_paddleocr_version}, new_api={_new_api}")
 
-        # Arabic recognizer
-        paddle_recognizer, recognizer_name = load_first_available_model(
-            create_model, "recognizer", RECOGNIZER_CANDIDATES
-        )
-
-        # English recognizer (separate model for better Latin text accuracy)
-        try:
-            paddle_en_recognizer, en_recognizer_name = load_first_available_model(
-                create_model, "en_recognizer", EN_RECOGNIZER_CANDIDATES
+        # Arabic OCR engine
+        if _new_api:
+            ocr_ar = PaddleOCR(lang='ar')
+        else:
+            paddlex_home = os.environ.get("PADDLEX_HOME", "/home/user/.paddlex")
+            ocr_ar = PaddleOCR(
+                lang='ar',
+                use_angle_cls=True,
+                use_gpu=False,
+                show_log=False,
+                det_model_dir=os.path.join(paddlex_home, "ar_det"),
+                rec_model_dir=os.path.join(paddlex_home, "ar_rec"),
+                cls_model_dir=os.path.join(paddlex_home, "cls"),
             )
+
+        # English OCR engine
+        try:
+            if _new_api:
+                ocr_en = PaddleOCR(lang='en')
+            else:
+                paddlex_home = os.environ.get("PADDLEX_HOME", "/home/user/.paddlex")
+                ocr_en = PaddleOCR(
+                    lang='en',
+                    use_angle_cls=False,
+                    use_gpu=False,
+                    show_log=False,
+                    det_model_dir=os.path.join(paddlex_home, "en_det"),
+                    rec_model_dir=os.path.join(paddlex_home, "en_rec"),
+                )
         except Exception as en_err:
-            print(f"Warning: English recognizer failed to load: {en_err}. Bilingual OCR will use Arabic model only.")
-            paddle_en_recognizer = None
-            en_recognizer_name = None
+            print(f"Warning: English OCR engine failed: {en_err}")
+            ocr_en = None
 
-        global _loaded_detector_name, _loaded_recognizer_name, _loaded_en_recognizer_name
-        _loaded_detector_name = detector_name
-        _loaded_recognizer_name = recognizer_name
-        _loaded_en_recognizer_name = en_recognizer_name
+        # compat aliases
+        paddle_detector = ocr_ar
+        paddle_recognizer = ocr_ar
+        paddle_en_recognizer = ocr_en
 
-        is_arabic = "arabic" in recognizer_name.lower()
-        if not is_arabic:
-            print(f"WARNING: Loaded recognizer '{recognizer_name}' is NOT an Arabic model!")
-            print("Arabic OCR quality will be poor. Check paddlex version for arabic models.")
-
-        print(
-            "Models loaded successfully.",
-            {
-                "detector": detector_name,
-                "ar_recognizer": recognizer_name,
-                "en_recognizer": en_recognizer_name,
-                "arabic_recognizer": is_arabic,
-            },
-        )
+        print("PaddleOCR models loaded successfully. ar={} en={}".format(
+            ocr_ar is not None, ocr_en is not None
+        ))
 
     except Exception as e:
         traceback.print_exc()
+        ocr_ar = None
+        ocr_en = None
         paddle_detector = None
         paddle_recognizer = None
         paddle_en_recognizer = None
         model_load_error = {
             "message": "OCR models failed to load",
             "error": str(e),
-            "hint": "Likely PaddleX resource/font permission, thread configuration, or runtime compatibility issue.",
+            "hint": "PaddleOCR init failed. Check paddleocr installation and model download.",
             "versions": get_versions_info(),
         }
         raise HTTPException(status_code=500, detail=model_load_error)
 
-    return paddle_detector, paddle_recognizer, paddle_en_recognizer
+    return ocr_ar, ocr_ar, ocr_en
 
 def safe_result_get(result: Any, key: str, default: Any = None) -> Any:
     if result is None:
@@ -405,207 +403,152 @@ def extract_recognition_payload(result: Any) -> Dict[str, Any]:
         "score": score,
     }
 
-def run_detector(detector, img: np.ndarray) -> List[Dict[str, Any]]:
-    temp_path = save_temp_image(img, suffix=".png")
-
-    try:
-        results = detector.predict(temp_path)
-        return list(results)
-    except Exception as path_error:
-        print(f"Detector path inference failed, retrying with ndarray input: {path_error}")
-        traceback.print_exc()
-        try:
-            results = detector.predict(img)
-            return list(results)
-        except Exception as direct_error:
-            traceback.print_exc()
-            raise RuntimeError(
-                f"Detector inference failed. path_error={path_error}; direct_error={direct_error}"
-            )
-    finally:
-        try:
-            os.remove(temp_path)
-        except OSError:
-            pass
-
-def run_recognizer(recognizer, roi: np.ndarray) -> Dict[str, Any]:
-    try:
-        rec_gen = recognizer.predict(roi)
-        return next(rec_gen, {})
-    except Exception as direct_error:
-        print(f"Recognizer ndarray inference failed, retrying with temp file: {direct_error}")
-        traceback.print_exc()
-
-    temp_path = save_temp_image(roi, suffix=".png")
-
-    try:
-        rec_gen = recognizer.predict(temp_path)
-        return next(rec_gen, {})
-    except Exception as path_error:
-        traceback.print_exc()
-        raise RuntimeError(
-            f"Recognizer inference failed. direct_error={direct_error}; path_error={path_error}"
-        )
-    finally:
-        try:
-            os.remove(temp_path)
-        except OSError:
-            pass
-
-def detect_script(text: str) -> str:
-    """Detect whether text is primarily Arabic or Latin."""
-    if not text:
-        return "unknown"
-    arabic_chars = sum(1 for c in text if "؀" <= c <= "ۿ")
-    latin_chars = sum(1 for c in text if c.isalpha() and c.isascii())
-    if arabic_chars == 0 and latin_chars == 0:
-        return "unknown"
-    return "arabic" if arabic_chars >= latin_chars else "latin"
-
-
-def recognize_roi_bilingual(roi: np.ndarray, ar_recognizer, en_recognizer) -> dict:
+def run_paddleocr(ocr_engine, img: np.ndarray) -> list:
     """
-    Run both Arabic and English recognizers on an ROI and pick the best result.
-    Falls back to Arabic-only if English recognizer is unavailable.
+    تشغيل PaddleOCR على صورة وإرجاع النتايج.
+    يدعم API القديم (< 2.9) والجديد (>= 2.9).
+    الناتج دايمًا: list of [bbox, (text, score)]
     """
-    # Arabic result
     try:
-        ar_rec = run_recognizer(ar_recognizer, roi)
-        ar_payload = extract_recognition_payload(ar_rec)
+        result = ocr_engine.ocr(img)
+        if result is None:
+            return []
+
+        # --- API القديم (< 2.9) ---
+        # result = [ [ [bbox, (text, score)], ... ] ]
+        if (
+            isinstance(result, list)
+            and result
+            and isinstance(result[0], list)
+            and result[0]
+            and isinstance(result[0][0], (list, tuple))
+            and len(result[0][0]) == 2
+            and isinstance(result[0][0][1], (list, tuple))
+        ):
+            page = result[0] or []
+            return page
+
+        # --- API الجديد (>= 2.9) ---
+        # result هو list of OCRResult objects أو dicts
+        lines = []
+        items = result if isinstance(result, list) else [result]
+        for item in items:
+            # لو OCRResult object
+            if hasattr(item, "rec_texts") and hasattr(item, "dt_polys"):
+                texts  = item.rec_texts  or []
+                scores = item.rec_scores or []
+                boxes  = item.dt_polys   or []
+                for bbox, text, score in zip(boxes, texts, scores):
+                    if text:
+                        lines.append([bbox, (text, float(score) if score else 0.0)])
+            # لو dict
+            elif isinstance(item, dict):
+                texts  = item.get("rec_texts",  item.get("texts",  []))
+                scores = item.get("rec_scores", item.get("scores", []))
+                boxes  = item.get("dt_polys",   item.get("boxes",  []))
+                for bbox, text, score in zip(boxes, texts, scores):
+                    if text:
+                        lines.append([bbox, (text, float(score) if score else 0.0)])
+            # fallback: old-style single page
+            elif isinstance(item, list) and item and isinstance(item[0], (list, tuple)):
+                lines.extend(item)
+
+        return lines
+
     except Exception as e:
-        print(f"Arabic recognizer error: {e}")
-        ar_payload = {"raw_text": "", "score": 0.0}
-
-    # English result (if available)
-    en_payload = {"raw_text": "", "score": 0.0}
-    if en_recognizer is not None:
-        try:
-            en_rec = run_recognizer(en_recognizer, roi)
-            en_payload = extract_recognition_payload(en_rec)
-        except Exception as e:
-            print(f"English recognizer error: {e}")
-
-    ar_text = ar_payload["raw_text"].strip()
-    en_text = en_payload["raw_text"].strip()
-    ar_score = float(ar_payload["score"])
-    en_score = float(en_payload["score"])
-
-    # If only one has text, use it
-    if ar_text and not en_text:
-        return {"raw_text": ar_text, "score": ar_score, "script": "arabic"}
-    if en_text and not ar_text:
-        return {"raw_text": en_text, "score": en_score, "script": "latin"}
-
-    # Both have text: pick by script detection + confidence
-    ar_script = detect_script(ar_text)
-    en_script = detect_script(en_text)
-
-    # Prefer Arabic recognizer for Arabic text, English for Latin
-    if ar_script == "arabic" and ar_score >= en_score * 0.8:
-        return {"raw_text": ar_text, "score": ar_score, "script": "arabic"}
-    if en_script == "latin" and en_score >= ar_score * 0.8:
-        return {"raw_text": en_text, "score": en_score, "script": "latin"}
-
-    # Fallback: use whichever has higher confidence
-    if ar_score >= en_score:
-        return {"raw_text": ar_text, "score": ar_score, "script": ar_script}
-    return {"raw_text": en_text, "score": en_score, "script": en_script}
+        print(f"PaddleOCR inference error: {e}")
+        traceback.print_exc()
+        return []
 
 
-def process_image(img: np.ndarray, detector, recognizer, min_conf: float, en_recognizer=None) -> List[Dict]:
+def process_image(img: np.ndarray, ar_ocr, recognizer, min_conf: float, en_ocr=None) -> List[Dict]:
+    """
+    معالجة صورة باستخدام PaddleOCR ثنائي اللغة (عربي + إنجليزي).
+    ar_ocr: PaddleOCR instance للعربي
+    en_ocr: PaddleOCR instance للإنجليزي (اختياري)
+    """
     validate_image_array(img)
-
     h_img, w_img = img.shape[:2]
 
-    # Detection
-    try:
-        results = run_detector(detector, img)
-    except Exception as e:
-        raise RuntimeError(f"Detector inference failed: {str(e)}")
+    # Arabic OCR
+    ar_lines = run_paddleocr(ar_ocr, img)
 
-    print(f"Detector returned {len(results)} result item(s)")
-    if results:
-        print("First detector result shape:", describe_result_shape(results[0]))
+    # English OCR — بس لو في موديل إنجليزي
+    en_lines = []
+    if en_ocr is not None:
+        en_lines = run_paddleocr(en_ocr, img)
 
-    all_rois = []
-    all_bboxes = []
+    print(f"AR lines: {len(ar_lines)}, EN lines: {len(en_lines)}")
 
-    try:
-        for result in results:
-            boxes = extract_boxes_from_detection_result(result)
+    # دمج النتايج — كل line عبارة عن [bbox, (text, score)]
+    # بناء dict بـ bbox key لتفادي التكرار
+    combined: dict = {}
 
-            for box in boxes:
-                pts = np.array(box, dtype=np.int32)
-                if pts.size == 0:
+    def add_lines(lines, script_hint):
+        for line in lines:
+            if not line or len(line) < 2:
+                continue
+            try:
+                bbox_raw, (text, score) = line[0], line[1]
+                text = (text or "").strip()
+                score = float(score) if score else 0.0
+                if not text or score < min_conf:
                     continue
 
+                # تحويل bbox لـ [x1,y1,x2,y2]
+                pts = np.array(bbox_raw, dtype=np.int32)
                 x, y, w, h = cv2.boundingRect(pts)
-
                 x1 = max(int(x), 0)
                 y1 = max(int(y), 0)
                 x2 = min(int(x + w), w_img)
                 y2 = min(int(y + h), h_img)
+                if x2 <= x1 or y2 <= y1:
+                    continue
 
-                if x2 > x1 and y2 > y1:
-                    roi = img[y1:y2, x1:x2]
-                    if roi is not None and roi.size > 0:
-                        all_rois.append(roi)
-                        all_bboxes.append([x1, y1, x2, y2])
+                key = (x1, y1, x2, y2)
 
-    except Exception as e:
-        raise RuntimeError(f"Detection post-processing failed: {str(e)}")
+                # تحديد اللغة
+                script = detect_script(text)
+                cleaned = smart_clean_arabic_text(text)
+                if not cleaned:
+                    continue
 
-    if not all_rois:
-        print("Detector produced no usable ROIs. Falling back to full-image recognition.")
-        all_rois.append(img)
-        all_bboxes.append([0, 0, w_img, h_img])
+                # لو الـ bbox موجود بالفعل، خد الأعلى confidence
+                if key in combined:
+                    if score > combined[key]["confidence"]:
+                        combined[key] = {
+                            "text": cleaned,
+                            "confidence": round(score, 4),
+                            "bbox": list(key),
+                            "script": script,
+                        }
+                else:
+                    combined[key] = {
+                        "text": cleaned,
+                        "confidence": round(score, 4),
+                        "bbox": list(key),
+                        "script": script,
+                    }
+            except Exception as e:
+                print(f"Line parse error: {e}")
+                continue
 
-    ocr_results = []
+    add_lines(ar_lines, "arabic")
+    add_lines(en_lines, "latin")
 
-    for i, roi in enumerate(all_rois):
-        try:
-            payload = recognize_roi_bilingual(roi, recognizer, en_recognizer)
-            raw_text = payload["raw_text"]
-            score = float(payload["score"])
-            script = payload.get("script", "unknown")
-            text = smart_clean_arabic_text(raw_text)
-
-        except Exception as e:
-            raw_text = ""
-            text = ""
-            score = 0.0
-            script = "unknown"
-            print(f"Recognition failed for ROI #{i + 1}: {e}")
-
-        if i == 0:
-            print(
-                f"Recognition sample #{i + 1}: raw_text_len={len(raw_text)}, "
-                f"score={score}, script={script}"
-            )
-
-        if score >= min_conf and text:
-            ocr_results.append({
-                "box_id": i + 1,
-                "text": text,
-                "confidence": round(score, 4),
-                "bbox": all_bboxes[i],
-                "script": script,
-            })
-
-    # من أعلى لأسفل، ومن اليمين لليسار
-    ocr_results.sort(
-        key=lambda x: (
-            x["bbox"][1],
-            -x["bbox"][0]
-        )
+    # ترتيب من أعلى لأسفل، ومن اليمين لليسار
+    ocr_results = sorted(
+        combined.values(),
+        key=lambda x: (x["bbox"][1], -x["bbox"][0])
     )
 
-    print(
-        f"OCR produced {len(ocr_results)} accepted item(s) from {len(all_rois)} ROI(s) "
-        f"with min_conf={min_conf}"
-    )
+    # إضافة box_id
+    for i, item in enumerate(ocr_results):
+        item["box_id"] = i + 1
 
+    print(f"OCR produced {len(ocr_results)} item(s) with min_conf={min_conf}")
     return ocr_results
+
 
 def read_uploaded_image(contents: bytes) -> np.ndarray:
     try:

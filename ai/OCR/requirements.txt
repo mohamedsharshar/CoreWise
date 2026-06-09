@@ -6,8 +6,7 @@ numpy<2.0.0
 opencv-python-headless
 pdf2image
 paddlepaddle==3.0.0
-paddlex==3.0.0
-opencv-contrib-python
+paddleocr>=2.9.0
 pypdfium2
 pyclipper
 shapely

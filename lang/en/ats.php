@@ -225,4 +225,17 @@ return [
     'unknown' => 'Unknown',
     'no_cv_documents' => 'No CV Documents',
     'no_cv_documents_desc' => 'Users have not uploaded any CVs yet',
+
+    // Dashboard Stats and Redesign Labels
+    'active_jobs' => 'Active Jobs',
+    'new_applicants_card' => 'New Applicants',
+    'interviews_today' => 'Interviews Today',
+    'view_all' => 'View All',
+    'recruitment_dept_full_time' => 'Recruitment Dept • Full Time',
+    'general_dept' => 'General Dept',
+    'applicants_word' => 'Applicants',
+    'new_applicants_title' => 'New Applicants',
+    'search_candidates' => 'Search candidates...',
+    'filter' => 'Filter',
+    'manage' => 'Manage',
 ];
