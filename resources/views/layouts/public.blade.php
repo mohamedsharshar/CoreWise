@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
 
     {{-- SEO --}}
-    <title>{{ config('app.name', 'Corewise') }} - @yield('title', 'الوظائف')</title>
+    <title>@yield('title', 'الوظائف')</title>
     <meta name="description" content="Corewise - Smart Company Management System. Browse and apply for jobs.">
     <link rel="canonical" href="{{ url()->current() }}">
 

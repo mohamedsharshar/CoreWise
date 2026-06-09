@@ -76,51 +76,7 @@
             </a>
             @endauth
 
-            {{-- Menu Item 2: Resources --}}
-            <div class="relative group cursor-pointer">
-                <button
-                    class="flex items-center gap-1.5 text-gray-700 hover:text-[#00838f] font-medium text-sm transition-colors">
-                    {{ __('navbar.resources') }}
-                    <i class="fa-solid fa-chevron-down text-[10px] pt-0.5 opacity-60 group-hover:rotate-180 transition-transform"></i>
-                </button>
 
-                {{-- Resources Dropdown --}}
-                <div class="absolute {{ app()->getLocale() == 'ar' ? 'right-0' : 'left-0' }} top-full mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[100]">
-                    <div class="p-4">
-                        <div class="grid grid-cols-1 gap-2">
-                            <a href="{{ route('resources.show', ['page' => 'blog']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-blog text-[#0F696D]"></i>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-bold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.resources_menu.blog') }}</p>
-                                    <p class="text-xs text-gray-500 mt-0.5">{{ __('navbar.resources_menu.blog_desc') }}</p>
-                                </div>
-                            </a>
-
-                            <a href="{{ route('resources.show', ['page' => 'guides']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-book text-[#0F696D]"></i>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-bold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.resources_menu.guides') }}</p>
-                                    <p class="text-xs text-gray-500 mt-0.5">{{ __('navbar.resources_menu.guides_desc') }}</p>
-                                </div>
-                            </a>
-
-                            <a href="{{ route('resources.show', ['page' => 'videos']) }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-video text-[#0F696D]"></i>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-bold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.resources_menu.videos') }}</p>
-                                    <p class="text-xs text-gray-500 mt-0.5">{{ __('navbar.resources_menu.videos_desc') }}</p>
-                                </div>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             {{-- Menu Item 3: About --}}
             <div class="relative group cursor-pointer">
@@ -200,15 +156,6 @@
                                 </div>
                             </a>
 
-                            <a href="{{ route('register') }}" class="flex items-start gap-3 p-3 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
-                                <div class="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-gift text-[#0F696D]"></i>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-bold text-gray-800 group-hover/item:text-[#00838f]">{{ __('navbar.market_menu.free_trial') }}</p>
-                                    <p class="text-xs text-gray-500 mt-0.5">{{ __('navbar.market_menu.free_trial_desc') }}</p>
-                                </div>
-                            </a>
                         </div>
                     </div>
                 </div>

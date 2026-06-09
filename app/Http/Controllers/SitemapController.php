@@ -28,9 +28,7 @@ class SitemapController extends Controller
             $urls[] = ['loc' => route('solutions.show', ['page' => $slug]), 'changefreq' => 'weekly', 'priority' => '0.8'];
         }
 
-        foreach (array_keys($pages['resources']) as $slug) {
-            $urls[] = ['loc' => route('resources.show', ['page' => $slug]), 'changefreq' => 'weekly', 'priority' => '0.7'];
-        }
+
 
         foreach (array_keys($pages['company']) as $slug) {
             $urls[] = ['loc' => route('company.show', ['page' => $slug]), 'changefreq' => 'monthly', 'priority' => '0.7'];

@@ -1,6 +1,6 @@
 <footer class="bg-[#0B1A1E] text-slate-300 pt-20 pb-10">
     <div class="max-w-7xl mx-auto px-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
             <div class="lg:col-span-2">
                 <div class="flex items-center gap-2 mb-6">
                     <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl">
@@ -37,22 +37,13 @@
             </div>
 
             <div>
-                <h4 class="text-white font-bold mb-6 text-lg">{{ __('home.footer.resources') }}</h4>
-                <ul class="space-y-4 text-sm font-medium">
-                    <li><a href="{{ route('resources.show', ['page' => 'blog']) }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.blog') }}</a></li>
-                    <li><a href="{{ route('help') }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.help_center') }}</a></li>
-                    <li><a href="{{ route('resources.show', ['page' => 'regulations']) }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.regulations') }}</a></li>
-                    <li><a href="{{ route('resources.show', ['page' => 'guides']) }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.user_guide') }}</a></li>
-                </ul>
-            </div>
-
-            <div>
                 <h4 class="text-white font-bold mb-6 text-lg">{{ __('home.footer.company') }}</h4>
                 <ul class="space-y-4 text-sm font-medium">
                     <li><a href="{{ route('company.show', ['page' => 'about']) }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.about') }}</a></li>
                     <li><a href="{{ route('company.show', ['page' => 'contact']) }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.contact') }}</a></li>
                     <li><a href="{{ route('careers.index') }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.careers') }}</a></li>
                     <li><a href="{{ route('company.show', ['page' => 'partners']) }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.partners') }}</a></li>
+                    <li><a href="{{ route('help') }}" class="text-slate-400 hover:text-primary transition-colors inline-flex items-center gap-2"><i class="fa-solid fa-angle-{{ app()->getLocale() == 'ar' ? 'right' : 'left' }} text-[10px] text-primary"></i> {{ __('home.footer.help_center') }}</a></li>
                 </ul>
             </div>
         </div>

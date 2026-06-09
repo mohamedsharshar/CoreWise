@@ -72,7 +72,5 @@ return [
         'pricing_desc' => 'Flexible plans and pricing',
         'demo' => 'Book a Demo',
         'demo_desc' => 'See how Corewise fits your workflow',
-        'free_trial' => 'Free Trial',
-        'free_trial_desc' => '14 days free trial',
     ],
 ];

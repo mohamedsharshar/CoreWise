@@ -8,7 +8,6 @@ class PortalMarketingPages
     {
         return [
             'solutions' => self::solutions(),
-            'resources' => self::resources(),
             'company' => self::company(),
             'markets' => self::markets(),
             'special' => self::special(),
@@ -179,131 +178,7 @@ class PortalMarketingPages
                 'secondary' => ['label' => self::t('افتح مركز المساعدة', 'Open help center'), 'href' => route('help')],
             ],
         ];
-    }
-
-    private static function resources(): array
-    {
-        return [
-            'blog' => [
-                'eyebrow' => self::t('الموارد', 'Resources'),
-                'title' => __('navbar.resources_menu.blog'),
-                'subtitle' => self::t(
-                    'صفحة مستقلة تجمع رؤية Corewise حول إدارة الموارد البشرية والتشغيل اليومي والامتثال والنمو.',
-                    'A dedicated page for Corewise insights on HR operations, compliance, and team growth.'
-                ),
-                'bullets' => [
-                    self::t('مقالات عملية مرتبطة بتحديات الشركات في المنطقة وليست محتوى عام فقط.', 'Practical articles tied to real regional company workflows, not generic content.'),
-                    self::t('طرح واضح لكيفية استخدام المنصة في الرواتب والحضور والتوظيف وإدارة الأداء.', 'Clear explanations of how the platform is used across payroll, attendance, recruitment, and performance.'),
-                    self::t('رابط مباشر يمكن مشاركته مع العملاء والمهتمين لفهم توجه الشركة ومنهجها.', 'A direct URL you can share with prospects to explain the company direction and approach.'),
-                ],
-                'stats' => [
-                    ['value' => 'Weekly', 'label' => self::t('إيقاع نشر', 'Publishing rhythm')],
-                    ['value' => 'HR', 'label' => self::t('تركيز تخصصي', 'Focused domain')],
-                    ['value' => 'MENA', 'label' => self::t('سياق إقليمي', 'Regional context')],
-                ],
-                'cards' => [
-                    ['title' => self::t('محتوى تنفيذي', 'Operational content'), 'text' => self::t('نكتب بما يفيد صاحب القرار وفرق الموارد البشرية والتنفيذ اليومي داخل الشركات.', 'We write for decision makers, HR teams, and day-to-day operators inside companies.')],
-                    ['title' => self::t('صوت الشركة', 'Company voice'), 'text' => self::t('هذه الصفحة تعرف الزائر على طريقة Corewise في التفكير والمنتجات والامتثال.', 'This page introduces how Corewise thinks about products, compliance, and operations.')],
-                    ['title' => self::t('مشاركة أسهل', 'Easier sharing'), 'text' => self::t('بدلاً من الإحالة إلى المساعدة، أصبح للمدونة رابط مستقل وواضح.', 'Instead of redirecting to help, the blog now has its own clear landing page.')],
-                ],
-                'sections' => [
-                    ['title' => self::t('ماذا ستجد هنا', 'What you will find here'), 'body' => self::t('محتوى يشرح الحالات العملية، أفضل الممارسات، وتحديثات التفكير المنتجّي داخل Corewise.', 'Content that explains practical scenarios, best practices, and product thinking inside Corewise.')],
-                    ['title' => self::t('لمن هذه الصفحة', 'Who this page is for'), 'body' => self::t('للمهتمين بفهم الشركة قبل الشراء أو قبل حجز عرض توضيحي، وللفرق التي تريد مرجعاً سريعاً يشرح التوجه العام.', 'For visitors who want to understand the company before buying or booking a demo, and for teams that want a quick reference.')],
-                ],
-                'primary' => ['label' => self::t('احجز عرضاً توضيحياً', 'Book a demo'), 'href' => route('demo')],
-                'secondary' => ['label' => self::t('تواصل معنا', 'Contact us'), 'href' => route('company.show', ['page' => 'contact'])],
-            ],
-            'guides' => [
-                'eyebrow' => self::t('الموارد', 'Resources'),
-                'title' => __('navbar.resources_menu.guides'),
-                'subtitle' => self::t(
-                    'صفحة تعريفية تجمع أدلة الاستخدام الرئيسية الخاصة بـ Corewise بشكل منفصل عن مركز المساعدة.',
-                    'A dedicated landing page for the main Corewise guides, separate from the help center.'
-                ),
-                'bullets' => [
-                    self::t('دليل واضح لمسارات الرواتب والحضور والتوظيف والمهام والجوال.', 'Clear guide coverage for payroll, attendance, recruitment, tasks, and mobile workflows.'),
-                    self::t('مناسبة للعرض على العميل أو الفريق كصفحة تعريف سريعة قبل الدخول للتفاصيل.', 'Useful as a quick introduction page before diving into detailed documentation.'),
-                    self::t('توضح كيف تنقسم الأدلة داخل المنصة وما الذي يخدم كل احتياج.', 'Shows how guides are organized inside the platform and what each one is meant to solve.'),
-                ],
-                'stats' => [
-                    ['value' => '5+', 'label' => self::t('مسارات رئيسية', 'Core tracks')],
-                    ['value' => 'Step', 'label' => self::t('شرح تدريجي', 'Step-by-step')],
-                    ['value' => 'Live', 'label' => self::t('مرجع مستمر', 'Living reference')],
-                ],
-                'cards' => [
-                    ['title' => self::t('قبل التطبيق', 'Before rollout'), 'text' => self::t('تساعد الصفحة العميل على فهم نطاق النظام قبل التفعيل أو التدريب.', 'The page helps clients understand platform scope before activation or training.')],
-                    ['title' => self::t('أثناء التشغيل', 'During operations'), 'text' => self::t('يمكن استخدامها كمرجع سريع للفرق بدل البحث داخل صفحات متفرقة.', 'It can serve as a quick team reference instead of searching through scattered pages.')],
-                    ['title' => self::t('رابط مستقل', 'Dedicated URL'), 'text' => self::t('أصبح للدليل الرئيسي صفحة منفصلة يمكن إرسالها مباشرة.', 'The guide collection now has its own page you can send directly.')],
-                ],
-                'sections' => [
-                    ['title' => self::t('كيف نستخدمها', 'How we use it'), 'body' => self::t('نستخدم هذه الصفحة كبوابة تعريفية للأدلة، ثم ينتقل الزائر منها إلى مركز المساعدة عند الحاجة للتفاصيل التنفيذية.', 'We use this page as an introduction to the guides, then direct visitors to the help center for detailed instructions.')],
-                    ['title' => self::t('ما الفرق عن المساعدة', 'How this differs from help'), 'body' => self::t('مركز المساعدة مخصص للدعم والتفاصيل، أما هذه الصفحة فمخصصة لتعريف الأدلة نفسها داخل قصة الشركة والمنتج.', 'The help center is for support and details, while this page introduces the guides within the broader product story.')],
-                ],
-                'primary' => ['label' => self::t('افتح مركز المساعدة', 'Open help center'), 'href' => route('help')],
-                'secondary' => ['label' => self::t('استعرض الحلول', 'Explore solutions'), 'href' => route('solutions.show', ['page' => 'hr-system'])],
-            ],
-            'videos' => [
-                'eyebrow' => self::t('الموارد', 'Resources'),
-                'title' => __('navbar.resources_menu.videos'),
-                'subtitle' => self::t(
-                    'مكتبة مرئية تشرح تجربة Corewise بصورة سريعة ومباشرة للعميل والفريق.',
-                    'A visual library page that explains the Corewise experience quickly and clearly.'
-                ),
-                'bullets' => [
-                    self::t('تقديم مرئي لمسارات النظام الأساسية بدون الحاجة إلى شرح طويل.', 'Visual walkthroughs of the main product flows without requiring long explanations.'),
-                    self::t('مناسبة للعروض البيعية والتعريف الداخلي والتدريب السريع.', 'Useful for sales walkthroughs, internal onboarding, and fast training.'),
-                    self::t('صفحة منفصلة توضح جانب الشرح المرئي بدلاً من إحالته للمساعدة العامة.', 'A dedicated page for visual content instead of sending people to generic help.'),
-                ],
-                'stats' => [
-                    ['value' => 'Video', 'label' => self::t('تنسيق مرئي', 'Visual format')],
-                    ['value' => 'Fast', 'label' => self::t('استيعاب سريع', 'Fast learning')],
-                    ['value' => 'Demo', 'label' => self::t('مناسب للعروض', 'Demo-friendly')],
-                ],
-                'cards' => [
-                    ['title' => self::t('للعميل', 'For prospects'), 'text' => self::t('تسهل على العميل فهم المنتج من نظرة أولى قبل الدخول في التفاصيل.', 'It helps prospects understand the product at a glance before going deeper.')],
-                    ['title' => self::t('للفريق الداخلي', 'For internal teams'), 'text' => self::t('تفيد فرق المبيعات والدعم في تقديم شرح موحد وسريع.', 'It gives sales and support teams a consistent, fast way to explain the platform.')],
-                    ['title' => self::t('هوية أوضح', 'Clearer positioning'), 'text' => self::t('وجود صفحة مستقلة للفيديوهات يبرز أن المحتوى المرئي جزء من تجربة المنتج.', 'A separate videos page shows that visual explainers are part of the product experience.')],
-                ],
-                'sections' => [
-                    ['title' => self::t('متى نستخدم هذه الصفحة', 'When to use this page'), 'body' => self::t('عند الحاجة إلى تعريف سريع بالمنصة أو عند مشاركة شرح أولي مع عميل محتمل أو فريق جديد.', 'Use this page when you need a fast product introduction for a prospect or a new internal team member.')],
-                    ['title' => self::t('ما الذي يميزها', 'What makes it useful'), 'body' => self::t('الشرح المرئي يقلل الاحتكاك ويختصر وقت الوصول إلى الفهم، خصوصاً في العروض الأولية.', 'Visual explanation reduces friction and shortens the time to understanding, especially in early-stage demos.')],
-                ],
-                'primary' => ['label' => self::t('احجز عرضاً توضيحياً', 'Book a demo'), 'href' => route('demo')],
-                'secondary' => ['label' => self::t('تواصل معنا', 'Contact us'), 'href' => route('company.show', ['page' => 'contact'])],
-            ],
-            'regulations' => [
-                'eyebrow' => self::t('الموارد', 'Resources'),
-                'title' => self::t('اللوائح والامتثال الإقليمي', 'Regional regulations and compliance'),
-                'subtitle' => self::t(
-                    'صفحة مستقلة تعرف بطريقة Corewise في الامتثال للأسواق العربية وربط اللوائح بالتشغيل اليومي.',
-                    'A dedicated page explaining how Corewise approaches compliance across Arab markets and daily operations.'
-                ),
-                'bullets' => [
-                    self::t('شرح واضح لكيفية ربط الرواتب والحضور والإجازات بالمتطلبات المحلية.', 'Clear explanation of how payroll, attendance, and leave connect to local requirements.'),
-                    self::t('ربط مباشر بصفحات الأسواق المنفصلة لكل دولة بدل صفحة مساعدة عامة.', 'Direct links to dedicated market pages for each country instead of a generic help page.'),
-                    self::t('محتوى مناسب للعروض التجارية والتعريف بالشركة في أسواق متعددة.', 'Useful content for commercial discussions and company positioning across multiple markets.'),
-                ],
-                'stats' => [
-                    ['value' => '6+', 'label' => self::t('أسواق مدعومة', 'Supported markets')],
-                    ['value' => 'Local', 'label' => self::t('امتثال محلي', 'Local compliance')],
-                    ['value' => 'HR', 'label' => self::t('تشغيل الشركات', 'Company operations')],
-                ],
-                'cards' => [
-                    ['title' => self::t('صفحات سوق مستقلة', 'Dedicated market pages'), 'text' => self::t('كل سوق أصبح له رابط مستقل يشرح ملاءمة Corewise له بوضوح.', 'Each market now has its own URL explaining how Corewise fits it clearly.')],
-                    ['title' => self::t('استخدام عملي', 'Practical framing'), 'text' => self::t('لا نعرض اللوائح كقائمة جامدة، بل كجزء من تشغيل الموارد البشرية اليومي.', 'We frame regulations as part of day-to-day HR operations, not as a static checklist.')],
-                    ['title' => self::t('قيمة بيعية', 'Commercial value'), 'text' => self::t('تسهل الصفحة شرح الامتثال للعميل قبل التعمق في التفاصيل التقنية أو القانونية.', 'This page makes it easier to explain compliance before diving into technical or legal detail.')],
-                ],
-                'sections' => [
-                    ['title' => self::t('كيف نبني الرسالة', 'How we present it'), 'body' => self::t('نوضح امتثال Corewise داخل كل سوق بلغة تشغيلية مرتبطة بالحضور والرواتب والمستندات وسير العمل.', 'We present Corewise compliance in each market through operational language tied to attendance, payroll, documents, and workflows.')],
-                    ['title' => self::t('الخطوة التالية', 'Next step'), 'body' => self::t('بعد الصفحة العامة يمكن الانتقال إلى صفحة السوق المناسبة أو التواصل معنا حسب احتياج الشركة.', 'After this overview, visitors can move to the relevant market page or contact us based on company needs.')],
-                ],
-                'primary' => ['label' => self::t('استعرض أسواقنا', 'Explore our markets'), 'href' => route('markets.show', ['page' => 'mena'])],
-                'secondary' => ['label' => self::t('تواصل معنا', 'Contact us'), 'href' => route('company.show', ['page' => 'contact'])],
-            ],
-        ];
-    }
-
-    private static function company(): array
+    }private static function company(): array
     {
         return [
             'about' => [

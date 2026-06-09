@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}?v={{ config('app.version', '1.0') }}">
 
     {{-- SEO --}}
-    <title>{{ config('app.name', 'Corewise') }} - @yield('title', __('auth.login'))</title>
+    <title>@yield('title', __('auth.login'))</title>
     <meta name="description" content="Corewise - Smart Company Management System. Login to manage your company operations.">
     <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="{{ url()->current() }}">

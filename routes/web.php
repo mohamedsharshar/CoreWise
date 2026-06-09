@@ -109,9 +109,7 @@ Route::get('/security', [PortalPageController::class, 'security'])->name('securi
 Route::get('/solutions/{page}', [PortalPageController::class, 'solution'])
     ->where('page', 'hr-system|payroll|attendance|ats|mobile|performance')
     ->name('solutions.show');
-Route::get('/resources/{page}', [PortalPageController::class, 'resource'])
-    ->where('page', 'blog|guides|videos|regulations')
-    ->name('resources.show');
+
 Route::get('/company/{page}', [PortalPageController::class, 'company'])
     ->where('page', 'about|team|contact|partners')
     ->name('company.show');

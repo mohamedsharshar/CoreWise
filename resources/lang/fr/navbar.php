@@ -62,8 +62,6 @@ return [
         'pricing_desc' => 'Plans et tarifs flexibles',
         'demo' => 'Demander une Démo',
         'demo_desc' => 'Essayez le système gratuitement',
-        'free_trial' => 'Essai Gratuit',
-        'free_trial_desc' => '14 jours d\'essai gratuit',
         'compare' => 'Comparer les Plans',
         'compare_desc' => 'Comparez les différents plans',
         'industries' => 'Secteurs',
