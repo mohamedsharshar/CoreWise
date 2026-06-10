@@ -41,7 +41,7 @@ class HrDashboardTest extends TestCase
         $user->assignRole('admin');
 
         $response = $this->actingAs($user)->get('/dashboard/hr');
-        $response->assertRedirect(route('dashboard.admin'));
+        $response->assertOk();
     }
 
     public function test_regular_user_cannot_access_hr_dashboard(): void

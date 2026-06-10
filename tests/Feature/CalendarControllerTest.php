@@ -123,7 +123,7 @@ class CalendarControllerTest extends TestCase
 
         $response = $this->actingAs($user)->delete("/dashboard/calendar/{$event->id}");
         $response->assertRedirect();
-        $this->assertDatabaseMissing('calendar_events', ['id' => $event->id]);
+        $this->assertSoftDeleted('calendar_events', ['id' => $event->id]);
     }
 
     public function test_meeting_creation_sends_email_to_attendees(): void

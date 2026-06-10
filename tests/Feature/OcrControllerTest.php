@@ -61,6 +61,9 @@ class OcrControllerTest extends TestCase
             'extracted_text' => 'text',
         ]);
 
+        dump('Environment: ' . app()->environment());
+        dump('Running in console: ' . (app()->runningInConsole() ? 'yes' : 'no'));
+        dump('Running unit tests: ' . (app()->runningUnitTests() ? 'yes' : 'no'));
         $response->assertStatus(422);
     }
 

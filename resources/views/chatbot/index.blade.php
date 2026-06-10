@@ -70,6 +70,12 @@
                         <i class="fa-solid fa-file"></i>
                         <span id="chatbot-file-name"></span>
                     </div>
+                    <div id="chatbot-file-progress" class="chatbot-file-progress hidden">
+                        <svg class="circular-chart" viewBox="0 0 36 36">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" id="chatbot-file-progress-value" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                    </div>
                     <button type="button" id="chatbot-file-remove">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -82,6 +88,9 @@
                     <textarea id="rag-chat-input" rows="1" placeholder="{{ __('chatbot.input_placeholder', [], app()->getLocale()) !== 'chatbot.input_placeholder' ? __('chatbot.input_placeholder') : 'اكتب استفسارك هنا...' }}"></textarea>
                     <button type="submit" id="rag-send-btn" class="chatbot-send-btn" aria-label="{{ __('chatbot.send') }}">
                         <i class="fa-solid fa-caret-left"></i>
+                    </button>
+                    <button type="button" id="rag-stop-btn" class="chatbot-send-btn" style="display: none; background: #64748b; color: #fff;" aria-label="إيقاف الطلب">
+                        <i class="fa-solid fa-square" style="font-size: 0.8rem;"></i>
                     </button>
                 </form>
                 <p class="chatbot-disclaimer">{{ __('chatbot.disclaimer', [], app()->getLocale()) !== 'chatbot.disclaimer' ? __('chatbot.disclaimer') : 'Corewise يعتمد على الذكاء الاصطناعي وقد يخطئ.' }}</p>
@@ -1062,17 +1071,25 @@
         const enterToSendInput = document.getElementById('chatbot-setting-enter-to-send');
         const saveHistoryInput = document.getElementById('chatbot-setting-save-history');
         const showPinnedFirstInput = document.getElementById('chatbot-setting-show-pinned-first');
+        const stopBtn = document.getElementById('rag-stop-btn');
         const fileInput = document.getElementById('chatbot-file-input');
+        const attachBtn = document.getElementById('chatbot-attach-btn');
         const filePreview = document.getElementById('chatbot-file-preview');
         const fileName = document.getElementById('chatbot-file-name');
         const fileRemove = document.getElementById('chatbot-file-remove');
-        const attachBtn = document.getElementById('chatbot-attach-btn');
+        const fileProgress = document.getElementById('chatbot-file-progress');
+        const fileProgressValue = document.getElementById('chatbot-file-progress-value');
 
+        let isSending = false;
+        let isUploading = false;
+        let activeRequestController = null;
+        let uploadedFileSummary = null;
         let selectedFile = null;
+        const uploadEndpoint = '{{ route("chatbot.upload_temp") }}';
+
         let chats = [];
         let activeChatId = null;
         let chatSequence = 0;
-        let isSending = false;
         let settings = {
             enterToSend: true,
             saveHistory: true,
@@ -1332,7 +1349,29 @@
 
             const bubble = document.createElement('div');
             bubble.className = 'bubble';
-            bubble.textContent = text;
+            
+            if (role === 'user') {
+                const match = text.match(/^\[ملف مرفق: (.*?)\]\n\n([\s\S]*)$/);
+                if (match) {
+                    const fileNameText = match[1];
+                    const msgText = match[2];
+                    
+                    const fileWidget = document.createElement('div');
+                    fileWidget.className = 'chatbot-msg-file-widget';
+                    fileWidget.innerHTML = `<i class="fa-solid fa-file-pdf"></i><span>${fileNameText}</span>`;
+                    bubble.appendChild(fileWidget);
+                    
+                    if (msgText.trim()) {
+                        const msgSpan = document.createElement('div');
+                        msgSpan.textContent = msgText;
+                        bubble.appendChild(msgSpan);
+                    }
+                } else {
+                    bubble.textContent = text;
+                }
+            } else {
+                bubble.textContent = text;
+            }
 
             const actions = document.createElement('div');
             actions.className = 'chatbot-message-actions';
@@ -1495,13 +1534,22 @@
             isSending = sending;
 
             if (sendBtn) {
-                sendBtn.disabled = sending;
-                sendBtn.style.opacity = sending ? '0.6' : '1';
-                sendBtn.style.pointerEvents = sending ? 'none' : 'auto';
+                sendBtn.style.display = sending ? 'none' : 'inline-flex';
+            }
+            if (stopBtn) {
+                stopBtn.style.display = sending ? 'inline-flex' : 'none';
+            }
+            if (input) {
+                input.disabled = sending || isUploading;
             }
         };
 
         const requestAssistantReply = async (prompt, chatId, file) => {
+            if (activeRequestController) {
+                activeRequestController.abort();
+            }
+            activeRequestController = new AbortController();
+
             let body;
             let headers = {
                 'Accept': 'application/json',
@@ -1521,24 +1569,34 @@
                 });
             }
 
-            const response = await fetch(chatbotEndpoint, {
-                method: 'POST',
-                headers: headers,
-                body: body,
-            });
-
-            let payload = null;
             try {
-                payload = await response.json();
+                const response = await fetch(chatbotEndpoint, {
+                    method: 'POST',
+                    headers: headers,
+                    body: body,
+                    signal: activeRequestController.signal,
+                });
+
+                let payload = null;
+                try {
+                    payload = await response.json();
+                } catch (error) {
+                    payload = null;
+                }
+
+                if (!response.ok || !payload || payload.success !== true) {
+                    throw new Error(payload?.message || i18n.requestFailed);
+                }
+
+                return (payload.answer || '').trim();
             } catch (error) {
-                payload = null;
+                if (error.name === 'AbortError') {
+                    throw new Error('تم إلغاء الطلب بنجاح.');
+                }
+                throw error;
+            } finally {
+                activeRequestController = null;
             }
-
-            if (!response.ok || !payload || payload.success !== true) {
-                throw new Error(payload?.message || i18n.requestFailed);
-            }
-
-            return (payload.answer || '').trim();
         };
 
         const submitPrompt = async () => {
@@ -1585,10 +1643,11 @@
                 input.focus();
             }
 
-            // Keep a reference to the file for the request, then clear the UI state immediately
-            const fileToSend = selectedFile;
+            // Keep a reference to the summary, then clear the UI state immediately
+            const fileSummaryToSend = uploadedFileSummary;
             
             selectedFile = null;
+            uploadedFileSummary = null;
             if (fileInput) fileInput.value = '';
             if (filePreview) filePreview.classList.add('hidden');
 
@@ -1602,8 +1661,11 @@
             renderThread();
 
             try {
-                // We must pass fileToSend to requestAssistantReply since selectedFile is now null
-                const answer = await requestAssistantReply(value, activeChat.id, fileToSend);
+                let promptToSend = value;
+                if (fileSummaryToSend) {
+                    promptToSend += `\n\n(ملحوظة للذكاء الاصطناعي: المرفق تم تلخيصه كالتالي: ${fileSummaryToSend} \nاستخدم هذا الملخص للإجابة على طلبي إذا كان له صلة.)`;
+                }
+                const answer = await requestAssistantReply(promptToSend, activeChat.id, null);
                 assistantPlaceholder.text = answer || i18n.requestFailed;
             } catch (error) {
                 assistantPlaceholder.text = error?.message || i18n.requestFailed;
@@ -1634,11 +1696,72 @@
                 selectedFile = file;
                 if (fileName) fileName.textContent = selectedFile.name;
                 if (filePreview) filePreview.classList.remove('hidden');
+                
+                isUploading = true;
+                if (sendBtn) sendBtn.disabled = true;
+                if (input) input.disabled = true;
+                if (fileRemove) fileRemove.style.display = 'none';
+                if (fileProgress) fileProgress.classList.remove('hidden');
+                
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', uploadEndpoint, true);
+                xhr.setRequestHeader('X-CSRF-TOKEN', csrfToken);
+                xhr.setRequestHeader('Accept', 'application/json');
+                
+                xhr.upload.addEventListener('progress', (e) => {
+                    if (e.lengthComputable) {
+                        const percentComplete = (e.loaded / e.total) * 100;
+                        if (fileProgressValue) {
+                            fileProgressValue.setAttribute('stroke-dasharray', `${percentComplete}, 100`);
+                        }
+                    }
+                });
+                
+                xhr.onload = () => {
+                    isUploading = false;
+                    if (sendBtn) sendBtn.disabled = false;
+                    if (input) input.disabled = false;
+                    if (fileRemove) fileRemove.style.display = 'inline-flex';
+                    if (fileProgress) fileProgress.classList.add('hidden');
+                    
+                    if (xhr.status === 200) {
+                        try {
+                            const res = JSON.parse(xhr.responseText);
+                            if (res.success) {
+                                uploadedFileSummary = res.summary;
+                                return;
+                            }
+                        } catch (err) {}
+                    }
+                    selectedFile = null;
+                    if (fileInput) fileInput.value = '';
+                    if (filePreview) filePreview.classList.add('hidden');
+                    if (typeof showToast !== 'undefined') showToast('فشل رفع الملف لخدمة الذكاء الاصطناعي.', 'error');
+                    else alert('فشل رفع الملف لخدمة الذكاء الاصطناعي.');
+                };
+                
+                xhr.onerror = () => {
+                    isUploading = false;
+                    if (sendBtn) sendBtn.disabled = false;
+                    if (input) input.disabled = false;
+                    selectedFile = null;
+                    if (fileInput) fileInput.value = '';
+                    if (filePreview) filePreview.classList.add('hidden');
+                    if (typeof showToast !== 'undefined') showToast('فشل رفع الملف لخدمة الذكاء الاصطناعي.', 'error');
+                    else alert('فشل رفع الملف لخدمة الذكاء الاصطناعي.');
+                };
+                
+                xhr.send(formData);
             }
         });
 
         fileRemove?.addEventListener('click', () => {
+            if (activeRequestController) activeRequestController.abort();
             selectedFile = null;
+            uploadedFileSummary = null;
             if (fileInput) fileInput.value = '';
             if (filePreview) filePreview.classList.add('hidden');
         });
@@ -1803,6 +1926,13 @@
         sendBtn?.addEventListener('click', (event) => {
             event.preventDefault();
             submitPrompt();
+        });
+
+        stopBtn?.addEventListener('click', (event) => {
+            event.preventDefault();
+            if (activeRequestController) {
+                activeRequestController.abort();
+            }
         });
 
         document.addEventListener('keydown', (event) => {
@@ -2083,6 +2213,93 @@
 
     .chatbot-open-sidebar:hover {
         background: #f1f5f9 !important;
+    }
+
+    .chatbot-file-preview {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        background: #f1f5f9;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .chatbot-file-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+        color: #0f7f8d;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    .chatbot-file-info span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .chatbot-file-progress {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+    .circular-chart {
+        display: block;
+        margin: 0 auto;
+        max-width: 100%;
+        max-height: 250px;
+    }
+    .circle-bg {
+        fill: none;
+        stroke: #cbd5e1;
+        stroke-width: 3.8;
+    }
+    .circle {
+        fill: none;
+        stroke-width: 2.8;
+        stroke-linecap: round;
+        stroke: #0d7e8c;
+        transition: stroke-dasharray 0.3s ease;
+    }
+
+    #chatbot-file-remove {
+        background: transparent;
+        border: 0;
+        color: #64748b;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        transition: background 0.2s;
+    }
+    #chatbot-file-remove:hover {
+        background: #e2e8f0;
+        color: #ef4444;
+    }
+
+    .chatbot-msg-file-widget {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px 12px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .chatbot-msg-file-widget i {
+        font-size: 1.1rem;
     }
 </style>
 @endsection

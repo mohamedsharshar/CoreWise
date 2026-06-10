@@ -18,20 +18,15 @@ from sentence_transformers import SentenceTransformer
 MODEL_NAME = os.getenv("OPENROUTER_MODEL", "deepseek/deepseek-chat-v3-0324")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 
-KNOWLEDGE_URL = os.getenv(
-    "KNOWLEDGE_URL",
-    "https://huggingface.co/datasets/sharshar1/arabic-hr-rag-dataset/resolve/main/knowledge_chunks.jsonl",
-)
-FAQ_URL = os.getenv(
-    "FAQ_URL",
-    "https://huggingface.co/datasets/sharshar1/arabic-hr-rag-dataset/resolve/main/faq_pairs.jsonl",
-)
+EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+KNOWLEDGE_URL = os.getenv("KNOWLEDGE_URL", "https://huggingface.co/datasets/sharshar1/arabic-hr-rag-dataset/resolve/main/knowledge_chunks.jsonl")
+FAQ_URL = os.getenv("FAQ_URL", "https://huggingface.co/datasets/sharshar1/arabic-hr-rag-dataset/resolve/main/faq_pairs.jsonl")
 
 app = FastAPI(title="HR Genie RAG API", version="2.0.0")
 
-# Minimum cosine-similarity score for RAG context to be considered relevant.
-# Queries whose top retrieved chunk scores below this are treated as out-of-scope.
-MIN_VECTOR_SCORE: float = float(os.getenv("MIN_VECTOR_SCORE", "0.28"))
+MIN_VECTOR_SCORE: float = float(os.getenv("MIN_VECTOR_SCORE", "0.10"))
+VECTOR_WEIGHT: float = float(os.getenv("VECTOR_WEIGHT", "0.65"))
+BM25_WEIGHT: float = float(os.getenv("BM25_WEIGHT", "0.35"))
 
 # ─────────────────────────── Schemas ───────────────────────────
 class ChatRequest(BaseModel):
@@ -112,31 +107,6 @@ def source_label_for_style(style: str) -> str:
     return "Source" if style == "english" else "المصدر"
 
 
-# ─────────────────────────── Greeting detection ───────────────────────────
-_GREETING_TOKENS = {
-    # Arabic
-    "اهل", "اهلا", "اهلاً", "أهلا", "أهلاً",
-    "مرحب", "مرحبا", "مرحباً",
-    "هاي", "هلو", "هلا",
-    "سلام", "السلام",
-    "صباح", "مساء",
-    "ازيك", "عامل", "كيفك",
-    "اخبار", "الاخبار", "ايه", "اي", "شالاخبار", "شخبارك",
-    # English
-    "hi", "hello", "hey", "howdy", "greetings",
-}
-
-def is_greeting(text: str) -> bool:
-    """Return True when the message is a short social greeting with no HR question."""
-    text = text.strip()
-    # Never treat long messages as pure greetings
-    if len(text.split()) > 7:
-        return False
-    norm = normalize_ar(text.lower())
-    tokens = set(re.sub(r"[^\w\s]", " ", norm).split())
-    return bool(tokens & _GREETING_TOKENS)
-
-
 def sanitize_model_output(text: str) -> str:
     text = str(text or "")
     text = re.sub(r"[\u4e00-\u9fff]+", " ", text)
@@ -145,75 +115,43 @@ def sanitize_model_output(text: str) -> str:
 
 
 # ─────────────────────────── Source formatting ───────────────────────────
-def format_source_display(source_file: str, page: Optional[int] = None) -> str:
+def format_source_display(source_file: str, page: Optional[int] = None, record_type: str = "") -> str:
     """
     Convert raw source_file value into a human-readable label.
-    Examples:
-      'hr_policy_2024.pdf'  + page=3  → 'hr_policy_2024.pdf (صفحة 3)'
-      'knowledge_chunks.jsonl'         → 'قاعدة المعرفة HR'
-      'faq_pairs.jsonl'                → 'الأسئلة الشائعة HR'
-      'uploaded_cv.pdf'               → 'uploaded_cv.pdf'
+    Page numbers are ONLY shown for uploaded PDFs (record_type='pdf_upload').
     """
     if not source_file or source_file in ("", "nan", "None"):
         return "قاعدة المعرفة"
 
     name = str(source_file).strip()
 
-    # Map known internal dataset files to friendly names
-    friendly_map = {
-        # Dataset files
-        "knowledge_chunks.jsonl":        "قاعدة المعرفة HR",
-        "faq_pairs.jsonl":               "الأسئلة الشائعة HR",
-        "knowledge_chunks":              "قاعدة المعرفة HR",
-        "faq_pairs":                     "الأسئلة الشائعة HR",
-        # Common HR policy files
-        "resignation_termination.json":  "سياسة الاستقالة والإنهاء",
-        "resignation_termination.jsonl": "سياسة الاستقالة والإنهاء",
-        "resignation_termination":       "سياسة الاستقالة والإنهاء",
-        "leave_policy.json":             "سياسة الإجازات",
-        "leave_policy.jsonl":            "سياسة الإجازات",
-        "leave_policy":                  "سياسة الإجازات",
-        "salary_policy.json":            "سياسة الرواتب",
-        "salary_policy.jsonl":           "سياسة الرواتب",
-        "salary_policy":                 "سياسة الرواتب",
-        "hr_policy.json":                "السياسة العامة HR",
-        "hr_policy.jsonl":               "السياسة العامة HR",
-        "hr_policy":                     "السياسة العامة HR",
-        "attendance_policy.json":        "سياسة الحضور والانصراف",
-        "attendance_policy.jsonl":       "سياسة الحضور والانصراف",
-        "attendance_policy":             "سياسة الحضور والانصراف",
-        "benefits_policy.json":          "سياسة المزايا والمكافآت",
-        "benefits_policy.jsonl":         "سياسة المزايا والمكافآت",
-        "benefits_policy":               "سياسة المزايا والمكافآت",
-        "recruitment_policy.json":       "سياسة التوظيف",
-        "recruitment_policy.jsonl":      "سياسة التوظيف",
-        "recruitment_policy":            "سياسة التوظيف",
-        "performance_policy.json":       "سياسة تقييم الأداء",
-        "performance_policy.jsonl":      "سياسة تقييم الأداء",
-        "performance_policy":            "سياسة تقييم الأداء",
+    fallback_map = {
+        "knowledge_chunks": "قاعدة المعرفة HR",
+        "faq_pairs": "الأسئلة الشائعة HR",
+        "resignation_termination": "سياسة الاستقالة والإنهاء",
+        "leave_policy": "سياسة الإجازات",
+        "salary_policy": "سياسة الرواتب",
+        "hr_policy": "السياسة العامة HR",
+        "attendance_policy": "سياسة الحضور والانصراف",
+        "benefits_policy": "سياسة المزايا والمكافآت",
+        "recruitment_policy": "سياسة التوظيف",
+        "performance_policy": "سياسة تقييم الأداء",
     }
 
-    # Also check without extension for any file not in the explicit map
-    name_no_ext = re.sub(r"\.(json|jsonl|pdf|csv|xlsx)$", "", name, flags=re.IGNORECASE)
-    if name in friendly_map:
-        return friendly_map[name]
-    if name_no_ext in friendly_map:
-        return friendly_map[name_no_ext]
+    base = os.path.basename(name)
+    name_no_ext = re.sub(r"\.(json|jsonl|pdf|csv|xlsx)$", "", base, flags=re.IGNORECASE)
 
-    # Convert snake_case filenames to readable Arabic-friendly label
-    # e.g.  "some_policy_2024.json" → "Some Policy 2024"
-    name = os.path.basename(name)
-    readable = re.sub(r"\.(json|jsonl|pdf|csv|xlsx)$", "", name, flags=re.IGNORECASE)
-    readable = readable.replace("_", " ").replace("-", " ").strip()
+    if name_no_ext in fallback_map:
+        friendly = fallback_map[name_no_ext]
+    else:
+        friendly = name_no_ext.replace("_", " ").replace("-", " ").title()
 
-    # Append page number if present
-    if page and page > 0:
-        return f"{readable} (صفحة {page})"
+    if record_type == "pdf_upload" and page and page > 0:
+        return f"{friendly} (صفحة {page})"
 
-    return readable
+    return friendly
 
 
-# ─────────────────────────── OpenRouter ───────────────────────────
 def openrouter_chat(
     messages: List[dict],
     temperature: float = 0.2,
@@ -305,9 +243,7 @@ def build_indexes() -> None:
     search_df = load_data()
     print(f"[startup] Loaded {len(search_df)} records.")
 
-    embedding_model = SentenceTransformer(
-        "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-    )
+    embedding_model = SentenceTransformer(EMBEDDING_MODEL_NAME)
 
     search_texts = search_df["search_text"].apply(normalize_ar).tolist()
     vectors = embedding_model.encode(
@@ -349,14 +285,27 @@ def retrieve(query: str, top_k: int = 3) -> List[dict]:
 
     query_norm = normalize_ar(query)
 
+    # ── Query expansion: strip meta-task prefixes so retrieval focuses on topic ──
+    # e.g. "لخص سياسة الإجازات" → "سياسة الإجازات" for better embedding match
+    expansion_prefixes = [
+        r"^(لخص|اشرح|اذكر|وضح|اعطني|أعطني|قولي|اخبرني|أخبرني|ممكن\s+تقولي|ممكن\s+تشرحلي)"
+        r"\s+(لي|لنا|ل)?\s*",
+        r"^(summarize|explain|describe|tell me about|what is|what are)\s+",
+    ]
+    query_for_retrieval = query_norm
+    for pattern in expansion_prefixes:
+        query_for_retrieval = re.sub(pattern, "", query_for_retrieval, flags=re.IGNORECASE | re.UNICODE).strip()
+    if not query_for_retrieval:
+        query_for_retrieval = query_norm
+
     query_vec = embedding_model.encode(
-        [query_norm],
+        [query_for_retrieval],
         convert_to_numpy=True,
         normalize_embeddings=True,
     ).astype("float32")
 
     vector_scores, vector_indices = faiss_index.search(query_vec, 8)
-    bm25_scores = bm25.get_scores(simple_ar_tokenize(query_norm))
+    bm25_scores = bm25.get_scores(simple_ar_tokenize(query_for_retrieval))
     bm25_top_idx = np.argsort(bm25_scores)[::-1][:8]
 
     merged: dict = {}
@@ -367,11 +316,13 @@ def retrieve(query: str, top_k: int = 3) -> List[dict]:
         merged.setdefault(idx, {"vector_rank": None, "vector_score": 0.0, "bm25_rank": None})
         merged[idx]["bm25_rank"] = rank
 
+  # استبدل حلقة الـ for الخاصة بحساب الـ hybrid في دالة retrieve بهذا الكود:
     items = []
     for idx, s in merged.items():
-        v = 1.0 / s["vector_rank"] if s["vector_rank"] else 0.0
-        b = 1.0 / s["bm25_rank"]   if s["bm25_rank"]   else 0.0
-        hybrid = 0.65 * v + 0.35 * b
+        # استخدام RRF القياسي لتقليل حدة الفروق بين المراكز
+        v = 1.0 / (10 + s["vector_rank"]) if s["vector_rank"] else 0.0
+        b = 1.0 / (10 + s["bm25_rank"])   if s["bm25_rank"]   else 0.0
+        hybrid = VECTOR_WEIGHT * v + BM25_WEIGHT * b
         row = search_df.iloc[idx]
 
         # Resolve page number safely
@@ -399,39 +350,46 @@ def retrieve(query: str, top_k: int = 3) -> List[dict]:
 def build_prompt(query: str, chunks: List[dict]) -> str:
     style = detect_response_style(query)
 
-    context_parts = []
-    for i, c in enumerate(chunks, start=1):
-        src_display = format_source_display(c["source_file"], c.get("page_number"))
-        context_parts.append(
-            f"[المصدر {i}]\n"
-            f"النوع: {c['record_type']}\n"
-            f"الفئة: {c['category_ar']}\n"
-            f"العنوان: {c['display_title']}\n"
-            f"المحتوى: {c['answer_text']}\n"
-            f"المرجع: {src_display}"
-        )
+    if not chunks:
+        context_text = "لا توجد مصادر متاحة (No sources available)."
+    else:
+        context_parts = []
+        for i, c in enumerate(chunks, start=1):
+            src_display = format_source_display(c["source_file"], c.get("page_number"), c.get("record_type", ""))
+            context_parts.append(
+                f"[المصدر {i}]\n"
+                f"النوع: {c['record_type']}\n"
+                f"الفئة: {c['category_ar']}\n"
+                f"العنوان: {c['display_title']}\n"
+                f"المحتوى: {c['answer_text']}\n"
+                f"المرجع: {src_display}"
+            )
+        context_text = "\n\n".join(context_parts)
 
-    context_text = "\n\n".join(context_parts)
+    system_instruction = (
+        "أنت مساعد موارد بشرية (HR Genie) ذكي وودود.\n\n"
+        f"{style_instruction(style)}\n\n"
+        "تعليمات هامة:\n"
+        "1. إذا كانت رسالة المستخدم مجرد تحية (مثل: مرحبا، ازيك، صباح الخير)، فرد عليه بترحيب مناسب وودود.\n"
+        "2. إذا كان المستخدم يطلب تلخيصاً، فقم بصياغة ملخص شامل ومنظم للمعلومات المتاحة في المصادر.\n"
+        "3. إذا كان المستخدم يطرح سؤالاً، أجب عليه بناءً على المصادر المرفقة فقط.\n"
+        "4. إذا كانت المصادر لا تحتوي على أي معلومات مفيدة للإجابة، اعتذر للمستخدم بلباقة وأخبره أنك لا تملك معلومات حول هذا الموضوع (صغ الرد بطريقة طبيعية ومختلفة كل مرة).\n"
+        "5. لا تجب أبداً من معرفتك العامة خارج نطاق المصادر.\n"
+        "6. ⚠️ مهم جداً: لا تكتب أي سطر مصدر أو مرجع في نهاية إجابتك. النظام سيضيف المصدر تلقائياً.\n"
+    )
 
     return (
-        "أنت مساعد HR ذكي داخل شركة.\n\n"
-        f"{style_instruction(style)}\n\n"
-        "استخدم المصادر المقدمة فقط للإجابة.\n"
-        "⚠️ إذا كانت المصادر غير ذات صلة بالسؤال، قل بوضوح: 'عذراً، لا أملك معلومات حول هذا الموضوع في قاعدة بياناتي.' ولا تضف أي شيء آخر.\n"
-        "لا تجب أبداً من معرفتك العامة، ولا تخترع معلومات.\n"
-        "لا تذكر عملية الاسترجاع أو أي استدلال خفي.\n"
-        "اجعل الإجابات قصيرة وواضحة وعملية.\n"
-        "⚠️ مهم جداً: لا تكتب أي سطر مصدر أو مرجع في نهاية إجابتك. لا تكتب كلمة 'المصدر' أو 'Source' أو أي اسم ملف أو مسار. النظام سيضيف المصدر تلقائياً.\n\n"
-        f"المصادر:\n{context_text}\n\n"
-        f"سؤال المستخدم:\n{query}\n\n"
-        "الإجابة النهائية (بدون أي سطر مصدر):"
-    )
+        f"{system_instruction}\n\n"
+        f"المصادر المسترجعة:\n{context_text}\n\n"
+        f"رسالة المستخدم:\n{query}\n\n"
+        "الرد النهائي:"
+    ), 600
 
 
 # ─────────────────────────── PDF processing ───────────────────────────
-def extract_pdf_text(file_bytes: bytes) -> List[dict]:
+def extract_pdf_text(file_bytes: bytes) -> tuple[List[dict], str]:
     """
-    Extract text from PDF pages. Returns list of {page, text} dicts.
+    Extract text from PDF pages and attempt to extract title. Returns (pages, title).
     Requires PyMuPDF (fitz) installed.
     """
     try:
@@ -440,13 +398,15 @@ def extract_pdf_text(file_bytes: bytes) -> List[dict]:
         raise RuntimeError("PyMuPDF غير مثبت. أضف 'pymupdf' لـ requirements.txt")
 
     doc = fitz.open(stream=file_bytes, filetype="pdf")
+    doc_title = doc.metadata.get("title", "").strip() if doc.metadata else ""
+    
     pages = []
     for i, page in enumerate(doc, start=1):
         text = page.get_text("text").strip()
         if text:
             pages.append({"page": i, "text": text})
     doc.close()
-    return pages
+    return pages, doc_title
 
 
 def chunk_text(text: str, chunk_size: int = 400, overlap: int = 80) -> List[str]:
@@ -467,68 +427,33 @@ def summarize_text(text: str, filename: str, style: str = "fusha_ar") -> str:
     """Ask the LLM to summarize extracted PDF content."""
     prompt = (
         f"{style_instruction(style)}\n\n"
-        f"لديك محتوى مستخرج من ملف '{filename}'.\n"
+        f"لديك محتوى مستخرج من مستند '{filename}'.\n"
         "اكتب ملخصاً موجزاً في 3-5 جمل يوضح أهم النقاط.\n\n"
         f"المحتوى:\n{text[:3000]}\n\n"
         "الملخص:"
     )
-    return openrouter_chat(
-        [{"role": "user", "content": prompt}],
-        temperature=0.2,
-        max_tokens=400,
-    )
+    return openrouter_chat([{"role": "user", "content": prompt}], temperature=0.2, max_tokens=400)
 
 
 # ─────────────────────────── Core logic ───────────────────────────
 def ask_assistant(query: str) -> dict:
     style = detect_response_style(query)
 
-    # ── 1. Greeting / small-talk – no RAG needed ─────────────────
-    if is_greeting(query):
-        greet_responses = {
-            "english":     "Hello! 👋 I'm HR Genie, your HR assistant. How can I help you today?",
-            "egyptian_ar": "أهلاً وسهلاً! 👋 أنا مساعد الموارد البشرية. أقدر أساعدك بإيه النهارده؟",
-            "fusha_ar":    "أهلاً وسهلاً! 👋 أنا مساعد الموارد البشرية. كيف يمكنني مساعدتك اليوم؟",
-        }
-        return {
-            "answer":  greet_responses.get(style, greet_responses["fusha_ar"]),
-            "mode":    "greeting",
-            "sources": [],
-        }
-
-    # ── 2. Retrieve from knowledge base ──────────────────────────
-    chunks = retrieve(query, top_k=3)
+    retrieval_top_k = 5
+    chunks = retrieve(query, top_k=retrieval_top_k)
     source_label = source_label_for_style(style)
 
-    if not chunks:
-        # Index not ready or empty dataset
-        fallback = {
-            "english":     "I'm sorry, I couldn't find relevant information right now.",
-            "egyptian_ar": "آسف، ملقتش معلومات مناسبة دلوقتي.",
-            "fusha_ar":    "عذراً، لم أتمكن من إيجاد معلومات مناسبة في الوقت الحالي.",
-        }
-        return {"answer": fallback.get(style, fallback["fusha_ar"]), "mode": "no_data", "sources": []}
+    max_vector_score = max((c.get("raw_vector_score", 0.0) for c in chunks), default=0.0)
+    
+    if max_vector_score < MIN_VECTOR_SCORE and (not chunks or chunks[0].get("score", 0.0) < 0.02):
+        chunks_to_use = []
+    else:
+        chunks_to_use = chunks
 
-    # ── 3. Relevance threshold – reject out-of-scope queries ──────
-    top_vector_score = chunks[0].get("raw_vector_score", 0.0)
-    if top_vector_score < MIN_VECTOR_SCORE:
-        out_of_scope = {
-            "english":     "I'm sorry, I don't have information about this topic in my knowledge base. I'm specialized in HR matters only.",
-            "egyptian_ar": "آسف، معنديش معلومات عن الموضوع ده في قاعدة معرفتي. أنا بتخصص في شؤون الموارد البشرية بس.",
-            "fusha_ar":    "عذراً، لا أملك معلومات حول هذا الموضوع في قاعدة بياناتي. أنا متخصص في شؤون الموارد البشرية فقط.",
-        }
-        return {
-            "answer":  out_of_scope.get(style, out_of_scope["fusha_ar"]),
-            "mode":    "out_of_scope",
-            "sources": [],
-        }
-
-    # ── 4. RAG answer ─────────────────────────────────────────────
-    prompt = build_prompt(query, chunks)
-    answer = openrouter_chat([{"role": "user", "content": prompt}], temperature=0.15, max_tokens=350)
+    prompt, max_tok = build_prompt(query, chunks_to_use)
+    answer = openrouter_chat([{"role": "user", "content": prompt}], temperature=0.25, max_tokens=max_tok)
     answer = sanitize_model_output(answer)
 
-    # Strip any source/reference lines the LLM wrote despite instructions
     source_line_pattern = re.compile(
         r"\n?[\-\u2013\u2014\s]*("
         r"المصدر|Source|المرجع|المصادر|الملف|اسم الملف|المستند"
@@ -536,32 +461,30 @@ def ask_assistant(query: str) -> dict:
         re.IGNORECASE,
     )
     answer = source_line_pattern.sub("", answer).strip()
-    # Strip any raw filenames that leaked (e.g. something.json / something.pdf)
     answer = re.sub(r"\n?[^\n]*\.(json|jsonl|pdf|csv|xlsx)[^\n]*", "", answer, flags=re.IGNORECASE).strip()
 
-    # If the LLM itself said it has no info (after the context check), honour it – no source footer
-    no_info_phrases = ["لا أملك معلومات", "ليس لدي معلومات", "لا تتوفر", "I don't have information", "معنديش معلومات"]
-    if any(p in answer for p in no_info_phrases):
-        return {"answer": answer, "mode": "out_of_scope", "sources": []}
-
-    # System-controlled source footer
-    top = chunks[0]
-    top_src_display = format_source_display(top["source_file"], top.get("page_number"))
-    if top_src_display:
-        answer = f"{answer}\n\n{source_label}: {top_src_display}"
+    if chunks_to_use:
+        unique_sources = []
+        for c in chunks_to_use:
+            src = format_source_display(c["source_file"], None, c.get("record_type", ""))
+            if src and src not in unique_sources:
+                unique_sources.append(src)
+                
+        unique_sources = unique_sources[:3]
+        if unique_sources:
+            answer = f"{answer}\n\n{source_label}: {'، '.join(unique_sources)}"
 
     sources = [
         {
             "title":       c["display_title"],
-            "source_file": format_source_display(c["source_file"], c.get("page_number")),
+            "source_file": format_source_display(c["source_file"], c.get("page_number"), c.get("record_type", "")),
             "page":        c.get("page_number"),
             "score":       round(c["score"], 4),
         }
-        for c in chunks
+        for c in chunks_to_use
     ]
 
-    return {"answer": answer, "mode": "rag", "sources": sources}
-
+    return {"answer": answer, "mode": "chat", "sources": sources}
 
 # ─────────────────────────── FastAPI routes ───────────────────────────
 @app.on_event("startup")
@@ -631,7 +554,8 @@ async def upload_pdf(file: UploadFile = File(...)) -> UploadResponse:
         raise HTTPException(status_code=413, detail="حجم الملف يتجاوز 50 MB.")
 
     try:
-        pages = extract_pdf_text(file_bytes)
+        pages, doc_title = extract_pdf_text(file_bytes)
+        source_name = doc_title if doc_title else file.filename
     except RuntimeError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -644,13 +568,13 @@ async def upload_pdf(file: UploadFile = File(...)) -> UploadResponse:
         for chunk in chunk_text(p["text"]):
             rows.append({
                 "category_ar":   "مستند مرفوع",
-                "source_file":   file.filename,
+                "source_file":   source_name,
                 "page_number":   p["page"],
                 "record_type":   "pdf_upload",
-                "display_title": f"{file.filename} — صفحة {p['page']}",
+                "display_title": f"{source_name} — صفحة {p['page']}",
                 "answer_text":   chunk,
                 "search_text":   (
-                    f"المستند: {file.filename}\n"
+                    f"المستند: {source_name}\n"
                     f"الصفحة: {p['page']}\n"
                     f"المحتوى: {chunk}"
                 ),

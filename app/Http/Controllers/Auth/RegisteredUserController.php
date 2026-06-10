@@ -115,7 +115,7 @@ class RegisteredUserController extends Controller
         }
 
         $request->validate([
-            'join_code' => ['required', 'string', 'size:8'],
+            'join_code' => ['required', 'string', 'max:20'],
         ]);
 
         $company = \App\Models\Company::verifyJoinCode($request->join_code);

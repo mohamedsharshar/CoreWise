@@ -39,4 +39,6 @@ return [
     'pin_limit_reached' => 'Vous pouvez epingler 3 discussions maximum.',
     'disclaimer' => 'Corewise utilise l IA et peut faire des erreurs.',
     'demo_assistant_reply' => 'Bonne question. Une fois l endpoint RAG connecte, la reponse apparaitra ici.',
+    'typing' => '... en train de taper',
+    'request_failed' => 'La requete a echoue, veuillez reessayer.',
 ];

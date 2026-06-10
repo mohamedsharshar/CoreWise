@@ -11,6 +11,49 @@ use Illuminate\Support\Facades\Log;
 
 class ChatbotProxyController extends Controller
 {
+    public function uploadTemp(Request $request): JsonResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:pdf', 'max:51200'],
+        ]);
+
+        $apiBaseUrl = rtrim((string) config('services.hr_genie_rag.url', 'http://localhost:5678/webhook/corewise-chat'), '/');
+        $apiToken = (string) config('services.hr_genie_rag.token');
+        $timeout = (int) config('services.hr_genie_rag.timeout', 180);
+
+        if ($apiBaseUrl === '') {
+            return response()->json(['success' => false, 'message' => 'Chatbot service is not configured.'], 503);
+        }
+
+        try {
+            $httpUpload = Http::timeout($timeout);
+            if ($apiToken !== '') {
+                $httpUpload = $httpUpload->withToken($apiToken);
+            }
+
+            $file = $request->file('file');
+            $uploadResponse = $httpUpload->attach(
+                'file', file_get_contents($file->path()), $file->getClientOriginalName()
+            )->post($apiBaseUrl.'/upload-pdf');
+
+            if ($uploadResponse->failed()) {
+                $responseData = $uploadResponse->json();
+                $errorMessage = is_array($responseData) ? ($responseData['detail'] ?? 'فشل رفع الملف لخدمة الذكاء الاصطناعي.') : 'فشل رفع الملف لخدمة الذكاء الاصطناعي.';
+                return response()->json(['success' => false, 'message' => $errorMessage], 502);
+            }
+
+            $uploadData = $uploadResponse->json();
+            return response()->json([
+                'success' => true,
+                'summary' => $uploadData['summary'] ?? '',
+                'filename' => $file->getClientOriginalName(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Chatbot upload proxy exception', ['message' => $e->getMessage()]);
+            return response()->json(['success' => false, 'message' => 'Chatbot service is temporarily unavailable.'], 503);
+        }
+    }
+
     public function message(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -21,7 +64,7 @@ class ChatbotProxyController extends Controller
 
         $apiBaseUrl = rtrim((string) config('services.hr_genie_rag.url', 'http://localhost:5678/webhook/corewise-chat'), '/');
         $apiToken = (string) config('services.hr_genie_rag.token');
-        $timeout = (int) config('services.hr_genie_rag.timeout', 45);
+        $timeout = (int) config('services.hr_genie_rag.timeout', 180);
 
         if ($apiBaseUrl === '') {
             return response()->json([

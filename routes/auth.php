@@ -18,6 +18,7 @@ Route::middleware('guest')->group(function () {
         ->name('register');
 
     Route::post('register/send-otp', [RegisteredUserController::class, 'sendOtp'])
+        ->middleware('throttle:3,1')
         ->name('register.send-otp');
 
     // Registration with OTP - Step 2: Verify OTP
@@ -28,6 +29,7 @@ Route::middleware('guest')->group(function () {
         ->name('register.verify.submit');
 
     Route::post('register/resend-otp', [RegisteredUserController::class, 'resendOtp'])
+        ->middleware('throttle:3,1')
         ->name('register.resend-otp');
 
     // Registration with OTP - Step 3: Company Join Code

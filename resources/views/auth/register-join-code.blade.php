@@ -125,7 +125,7 @@
                                 {{ __('auth.join_code_required') }} <span class="text-red-500">*</span>
                             </label>
                             <div class="relative">
-                                <input type="text" id="join_code" name="join_code" value="{{ old('join_code') }}" maxlength="8"
+                                <input type="text" id="join_code" name="join_code" value="{{ old('join_code') }}" maxlength="20"
                                        class="block w-full {{ app()->getLocale() == 'ar' ? 'pr-11 pl-4' : 'pl-11 pr-4' }} py-3 border border-gray-200 rounded-2xl focus:outline-none focus:border-[#00a896] focus:ring-2 focus:ring-[#00a896]/10 transition-all font-semibold text-[#023a37] placeholder-gray-300 text-sm uppercase"
                                        placeholder="{{ __('auth.join_code_placeholder_required') }}" required>
                                 <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-4' : 'left-0 pl-4' }} flex items-center pointer-events-none">

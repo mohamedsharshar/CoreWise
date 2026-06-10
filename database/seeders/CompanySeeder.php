@@ -13,7 +13,7 @@ class CompanySeeder extends Seeder
     public function run(): void
     {
         Company::updateOrCreate(
-            ['join_code' => 'DEMO2026'],
+            ['join_code' => 'COREWISE1'],
             [
                 'name' => 'شركة Corewise للتكنولوجيا',
                 'name_en' => 'Corewise Technology Company',
@@ -43,7 +43,7 @@ class CompanySeeder extends Seeder
         );
 
         $this->command->info('✅ تم إنشاء الشركات التجريبية بنجاح!');
-        $this->command->info('📌 كود الانضمام للشركة الأولى: DEMO2024');
+        $this->command->info('📌 كود الانضمام للشركة الأولى: COREWISE1');
         $this->command->info('📌 كود الانضمام للشركة الثانية: SUCCESS1');
     }
 }

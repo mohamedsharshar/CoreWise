@@ -28,7 +28,7 @@ class AttendanceManagerTest extends TestCase
         $this->actingAs($user);
 
         Livewire::test(AttendanceManager::class)
-            ->assertSee(__('attendance.checked_out'))
+            ->assertSee(__('attendance.day_completed'))
             ->assertSee(__('attendance.cancel_checkout'));
     }
 

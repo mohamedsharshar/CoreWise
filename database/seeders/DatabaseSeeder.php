@@ -53,6 +53,10 @@ class DatabaseSeeder extends Seeder
         $this->call(ApplicantSeeder::class);
         $this->command->newLine();
 
+        $this->command->info('10. Creating comprehensive dummy data...');
+        $this->call(DummyDataSeeder::class);
+        $this->command->newLine();
+
         $this->command->info('Base data seeded successfully!');
         $this->command->newLine();
         $this->command->info('Login accounts:');

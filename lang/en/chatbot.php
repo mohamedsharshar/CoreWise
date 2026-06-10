@@ -39,4 +39,6 @@ return [
     'pin_limit_reached' => 'You can pin up to 3 chats only.',
     'disclaimer' => 'Corewise is AI and can make mistakes.',
     'demo_assistant_reply' => 'Great prompt. Once the RAG endpoint is connected, the answer will appear here.',
+    'typing' => '... typing',
+    'request_failed' => 'Request failed, please try again.',
 ];

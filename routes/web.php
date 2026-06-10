@@ -138,6 +138,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Standalone Corewise Chatbot page (no dashboard sidebar)
     Route::view('/chatbot', 'chatbot.index')->name('chatbot.index');
+    Route::post('/chatbot/upload-temp', [ChatbotProxyController::class, 'uploadTemp'])
+        ->name('chatbot.upload_temp');
     Route::post('/chatbot/message', [ChatbotProxyController::class, 'message'])
         ->middleware('throttle:60,1')
         ->name('chatbot.message');
