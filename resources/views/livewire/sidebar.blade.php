@@ -357,10 +357,16 @@
             {{-- Attendance --}}
             @if($isAdmin)
             <a href="{{ route('admin.attendance.management') }}"
-               class="sidebar-item-text {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}"
+               class="sidebar-item-text {{ request()->routeIs('admin.attendance.management') ? 'active' : '' }}"
                title="{{ __('dashboard.nav.attendance_management') }}">
                 <i class="fa-solid fa-clipboard-user text-lg"></i>
                 <span>{{ __('dashboard.nav.attendance_management') }}</span>
+            </a>
+            <a href="{{ route('admin.leave.requests') }}"
+               class="sidebar-item-text {{ request()->routeIs('admin.leave.requests') ? 'active' : '' }}"
+               title="إدارة الإجازات">
+                <i class="fa-solid fa-calendar-xmark text-lg"></i>
+                <span>إدارة الإجازات</span>
             </a>
             @else
             <a href="{{ route('dashboard.attendance') }}"

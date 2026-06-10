@@ -465,7 +465,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/attendance/update-checkout', [AttendanceController::class, 'updateCheckOut'])->name('dashboard.attendance.update.checkout');
             Route::get('/attendance/last-activity', [AttendanceController::class, 'getLastActivity'])->name('dashboard.attendance.last.activity');
 
-            // Leave approval - Admin Only
+            // Leave management - Admin Only
+            Route::get('/attendance/leave-requests', [AttendanceController::class, 'leaveRequests'])->name('admin.leave.requests');
             Route::post('/attendance/leave/approve/{id}', [AttendanceController::class, 'approveLeave'])->name('dashboard.attendance.leave.approve');
             Route::post('/attendance/leave/reject/{id}', [AttendanceController::class, 'rejectLeave'])->name('dashboard.attendance.leave.reject');
         });

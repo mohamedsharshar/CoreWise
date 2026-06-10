@@ -796,4 +796,73 @@ class AttendanceController extends Controller
 
         return $attendance->user()->where('company_id', $manager->company_id)->exists();
     }
+
+    /**
+     * Show leave requests management page (Admin/HR)
+     */
+    public function leaveRequests(Request $request)
+    {
+        $guardError = $this->ensureAttendanceManagerAccess();
+        if ($guardError) {
+            return $guardError;
+        }
+
+        $companyId = Auth::user()->company_id;
+        $status = $request->input('status', 'all');
+
+        $query = \App\Models\LeaveRequest::with('user')
+            ->whereHas('user', function ($q) use ($companyId) {
+                $q->where('company_id', $companyId);
+            });
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        $leaveRequests = $query->orderBy('created_at', 'desc')->paginate(15);
+
+        return view('hr.leave-requests', compact('leaveRequests', 'status'));
+    }
+
+    /**
+     * Approve leave request
+     */
+    public function approveLeave($id)
+    {
+        $guardError = $this->ensureAttendanceManagerAccess();
+        if ($guardError) {
+            return $guardError;
+        }
+
+        $companyId = Auth::user()->company_id;
+        $leave = \App\Models\LeaveRequest::whereHas('user', function ($q) use ($companyId) {
+                $q->where('company_id', $companyId);
+            })->findOrFail($id);
+
+        $leave->status = 'approved';
+        $leave->save();
+
+        return back()->with('success', 'تمت الموافقة على طلب الإجازة بنجاح.');
+    }
+
+    /**
+     * Reject leave request
+     */
+    public function rejectLeave($id, Request $request)
+    {
+        $guardError = $this->ensureAttendanceManagerAccess();
+        if ($guardError) {
+            return $guardError;
+        }
+
+        $companyId = Auth::user()->company_id;
+        $leave = \App\Models\LeaveRequest::whereHas('user', function ($q) use ($companyId) {
+                $q->where('company_id', $companyId);
+            })->findOrFail($id);
+
+        $leave->status = 'rejected';
+        $leave->save();
+
+        return back()->with('success', 'تم رفض طلب الإجازة بنجاح.');
+    }
 }
