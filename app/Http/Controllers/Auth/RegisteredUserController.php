@@ -28,29 +28,19 @@ class RegisteredUserController extends Controller
      */
     public function sendOtp(Request $request): RedirectResponse
     {
+        $request->merge(['email' => strtolower($request->email)]);
+
         $request->validate([
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'join_code' => ['required', 'string', 'size:8'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
         ]);
-
-        // Verify join code
-        $company = \App\Models\Company::verifyJoinCode($request->join_code);
-
-        if (! $company) {
-            return back()->withErrors([
-                'join_code' => 'كود الانضمام غير صحيح أو غير نشط',
-            ])->withInput();
-        }
 
         // Generate and send OTP
         $otp = Otp::generate($request->email, 'registration');
         Otp::sendEmail($request->email, $otp, 'registration');
 
-        // Store email and company in session for next step
+        // Store email in session for next step
         session([
             'registration_email' => $request->email,
-            'registration_company_id' => $company->id,
-            'registration_join_code' => $request->join_code,
         ]);
 
         return redirect()->route('register.verify')
@@ -90,9 +80,91 @@ class RegisteredUserController extends Controller
             return back()->with('error', 'كود التحقق غير صحيح أو منتهي الصلاحية');
         }
 
-        // OTP verified, proceed to complete registration
-        return redirect()->route('register.complete')
-            ->with('success', 'تم التحقق بنجاح! أكمل بياناتك');
+        // OTP verified, proceed to company join code step
+        return redirect()->route('register.join_code')
+            ->with('success', 'تم التحقق بنجاح! أدخل كود الشركة الآن');
+    }
+
+    /**
+     * Show Company Join Code Form (Step 3)
+     */
+    public function showJoinCodeForm(): View|RedirectResponse
+    {
+        $email = session('registration_email');
+
+        if (! $email || ! $this->isEmailVerified($email)) {
+            return redirect()->route('register')
+                ->with('error', 'يرجى التحقق من بريدك الإلكتروني أولاً');
+        }
+
+        return view('auth.register-join-code', [
+            'email' => $email,
+        ]);
+    }
+
+    /**
+     * Verify Company Join Code (Step 3)
+     */
+    public function verifyJoinCodeSubmit(Request $request): RedirectResponse
+    {
+        $email = session('registration_email');
+
+        if (! $email || ! $this->isEmailVerified($email)) {
+            return redirect()->route('register')
+                ->with('error', 'انتهت صلاحية التحقق. يرجى البدء من جديد');
+        }
+
+        $request->validate([
+            'join_code' => ['required', 'string', 'size:8'],
+        ]);
+
+        $company = \App\Models\Company::verifyJoinCode($request->join_code);
+
+        if (! $company || ! $company->is_active) {
+            return back()->withErrors([
+                'join_code' => 'كود الانضمام غير صحيح أو الشركة غير نشطة',
+            ])->withInput();
+        }
+
+        session([
+            'registration_join_code' => $request->join_code,
+        ]);
+
+        if (session('registration_is_social') && session('social_registration_pending')) {
+            $pending = session('social_registration_pending');
+            $user = User::create([
+                'name' => $pending['name'] ?: $pending['nickname'] ?: \Illuminate\Support\Str::before($email, '@'),
+                'username' => $this->makeUniqueUsername($pending['nickname'], $email, $pending['name']),
+                'email' => $email,
+                'email_verified_at' => now(),
+                'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(40)),
+                'company_id' => $company->id,
+            ]);
+
+            $user->assignRole('employee');
+
+            \App\Models\SocialAccount::create([
+                'user_id' => $user->id,
+                'provider' => $pending['provider'],
+                'provider_user_id' => $pending['provider_user_id'],
+                'email' => $email,
+                'name' => $pending['name'],
+                'nickname' => $pending['nickname'],
+                'avatar' => $pending['avatar'],
+            ]);
+
+            $company->updateEmployeeCount();
+            event(new \Illuminate\Auth\Events\Registered($user));
+            \Illuminate\Support\Facades\Auth::login($user);
+
+            session()->forget(['registration_email', 'registration_join_code', 'registration_is_social', 'social_registration_pending']);
+            session()->forget(['is_admin_session', 'is_hr_session']);
+            session()->put('is_employee_session', true);
+
+            return redirect()->route('home')->with('success', 'تم إنشاء حسابك بنجاح! مرحباً بك في '.$company->name);
+        }
+
+        return redirect()->route('register.complete');
     }
 
     /**
@@ -101,14 +173,24 @@ class RegisteredUserController extends Controller
     public function showComplete(): View
     {
         $email = session('registration_email');
-        $companyId = session('registration_company_id');
 
-        if (! $email || ! $companyId || ! Otp::isValid($email, 'registration')) {
+        if (! $email || ! $this->isEmailVerified($email)) {
             return redirect()->route('register')
                 ->with('error', 'يرجى التحقق من بريدك الإلكتروني أولاً');
         }
 
-        $company = \App\Models\Company::find($companyId);
+        $joinCode = session('registration_join_code');
+        if (! $joinCode) {
+            return redirect()->route('register.join_code')
+                ->with('error', 'يرجى إدخال كود الشركة أولاً');
+        }
+
+        $company = \App\Models\Company::verifyJoinCode($joinCode);
+        if (! $company || ! $company->is_active) {
+            session()->forget('registration_join_code');
+            return redirect()->route('register.join_code')
+                ->with('error', 'كود الانضمام غير صحيح أو الشركة غير نشطة');
+        }
 
         return view('auth.complete-registration', [
             'email' => $email,
@@ -124,19 +206,17 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $email = session('registration_email');
-        $companyId = session('registration_company_id');
 
-        // Verify OTP is still valid and company exists
-        if (! $email || ! $companyId || ! Otp::isValid($email, 'registration')) {
+        // Verify OTP is still valid
+        if (! $email || ! $this->isEmailVerified($email)) {
             return redirect()->route('register')
                 ->with('error', 'انتهت صلاحية التحقق. يرجى البدء من جديد');
         }
 
-        $company = \App\Models\Company::find($companyId);
-
-        if (! $company || ! $company->is_active) {
-            return redirect()->route('register')
-                ->with('error', 'الشركة غير نشطة. يرجى التواصل مع الإدارة');
+        $joinCode = session('registration_join_code');
+        if (! $joinCode) {
+            return redirect()->route('register.join_code')
+                ->with('error', 'يرجى إدخال كود الشركة أولاً');
         }
 
         $request->validate([
@@ -145,6 +225,15 @@ class RegisteredUserController extends Controller
             'username' => ['required', 'string', 'max:255', 'unique:'.User::class],
             'password' => ['required', Rules\Password::defaults()->min(8)],
         ]);
+
+        // Verify join code
+        $company = \App\Models\Company::verifyJoinCode($joinCode);
+
+        if (! $company || ! $company->is_active) {
+            session()->forget('registration_join_code');
+            return redirect()->route('register.join_code')
+                ->with('error', 'كود الانضمام غير صحيح أو الشركة غير نشطة');
+        }
 
         $user = User::create([
             'name' => $request->first_name.' '.$request->last_name,
@@ -157,6 +246,20 @@ class RegisteredUserController extends Controller
         // Assign employee role
         $user->assignRole('employee');
 
+        // Check if social registration and create social account
+        if (session('registration_is_social') && session('social_registration_pending')) {
+            $pending = session('social_registration_pending');
+            \App\Models\SocialAccount::create([
+                'user_id' => $user->id,
+                'provider' => $pending['provider'],
+                'provider_user_id' => $pending['provider_user_id'],
+                'email' => $email,
+                'name' => $pending['name'],
+                'nickname' => $pending['nickname'],
+                'avatar' => $pending['avatar'],
+            ]);
+        }
+
         // Update company employee count
         $company->updateEmployeeCount();
 
@@ -165,7 +268,7 @@ class RegisteredUserController extends Controller
         Auth::login($user);
 
         // Clear session
-        session()->forget(['registration_email', 'registration_company_id', 'registration_join_code']);
+        session()->forget(['registration_email', 'registration_join_code', 'registration_is_social', 'social_registration_pending']);
 
         // Set employee session
         session()->forget(['is_admin_session', 'is_hr_session']);
@@ -191,5 +294,39 @@ class RegisteredUserController extends Controller
         Otp::sendEmail($email, $otp, 'registration');
 
         return back()->with('success', 'تم إعادة إرسال كود التحقق');
+    }
+
+    /**
+     * Check if email is verified (either via OTP or Social)
+     */
+    private function isEmailVerified($email): bool
+    {
+        // For both Google Auth and Manual Registration, the user requires OTP verification
+        return \App\Models\Otp::isValid($email, 'registration');
+    }
+
+    private function makeUniqueUsername(?string $nickname, string $email, ?string $name): string
+    {
+        $candidate = $nickname ?: \Illuminate\Support\Str::before($email, '@') ?: $name ?: 'user';
+        $base = \Illuminate\Support\Str::of($candidate)
+            ->lower()
+            ->replaceMatches('/[^a-z0-9_]+/', '_')
+            ->trim('_')
+            ->limit(40, '')
+            ->value();
+
+        if ($base === '') {
+            $base = 'user';
+        }
+
+        $username = $base;
+        $counter = 1;
+
+        while (User::where('username', $username)->exists()) {
+            $username = $base.'_'.$counter;
+            $counter++;
+        }
+
+        return $username;
     }
 }

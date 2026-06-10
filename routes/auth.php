@@ -30,6 +30,13 @@ Route::middleware('guest')->group(function () {
     Route::post('register/resend-otp', [RegisteredUserController::class, 'resendOtp'])
         ->name('register.resend-otp');
 
+    // Registration with OTP - Step 3: Company Join Code
+    Route::get('register/join-code', [RegisteredUserController::class, 'showJoinCodeForm'])
+        ->name('register.join_code');
+
+    Route::post('register/join-code', [RegisteredUserController::class, 'verifyJoinCodeSubmit'])
+        ->name('register.join_code.submit');
+
     // Registration with OTP - Step 3: Complete Registration
     Route::get('register/complete', [RegisteredUserController::class, 'showComplete'])
         ->name('register.complete');
@@ -37,9 +44,6 @@ Route::middleware('guest')->group(function () {
     Route::post('register/complete', [RegisteredUserController::class, 'store'])
         ->name('register.store');
 
-    Route::post('auth/{provider}/register', [SocialAuthController::class, 'redirectForRegistration'])
-        ->whereIn('provider', ['google', 'github'])
-        ->name('social.register.redirect');
 
     // Regular User Login
     Route::get('login', [AuthenticatedSessionController::class, 'create'])

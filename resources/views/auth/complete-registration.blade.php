@@ -86,15 +86,13 @@
                 <!-- Verified email & company info block -->
                 <div class="mt-4 mb-6 bg-[#f0f9f9] border border-[#00a896]/10 rounded-2xl p-4 max-w-[420px] mx-auto text-xs text-gray-500 flex flex-col gap-2 font-medium">
                     <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-envelope text-[#00a896] text-base"></i>
+                        @if(session('social_registration_pending.avatar'))
+                            <img src="{{ session('social_registration_pending.avatar') }}" class="w-5 h-5 rounded-full" alt="avatar">
+                        @else
+                            <i class="fa-solid fa-envelope text-[#00a896] text-base"></i>
+                        @endif
                         <span class="break-all font-bold text-gray-700">{{ $email }}</span>
                     </div>
-                    @if(isset($company))
-                        <div class="flex items-center gap-2.5 border-t border-gray-100 pt-2">
-                            <i class="fa-solid fa-building text-[#00a896] text-base"></i>
-                            <span class="font-bold text-gray-700">{{ $company->name }}</span>
-                        </div>
-                    @endif
                 </div>
 
                 <!-- Session & Alert Messages -->
@@ -119,7 +117,35 @@
                     <form method="POST" action="{{ route('register.store') }}">
                         @csrf
 
+                        <!-- Company Badge -->
+                        @if(isset($company))
+                            <div class="mb-6 flex items-center justify-between bg-white border border-[#00a896]/20 rounded-2xl p-3 shadow-sm">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-[#eaf7f7] rounded-xl flex items-center justify-center text-[#00a896]">
+                                        <i class="fa-solid fa-building text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">تم الانضمام إلى شركة</p>
+                                        <p class="text-sm font-extrabold text-[#023a37]">{{ $company->name }}</p>
+                                    </div>
+                                </div>
+                                <div class="text-[#00a896]">
+                                    <i class="fa-solid fa-circle-check text-xl"></i>
+                                </div>
+                            </div>
+                        @endif
+
                         <!-- Row 1: First Name & Last Name -->
+                        @php
+                            $firstName = old('first_name');
+                            $lastName = old('last_name');
+                            if (!$firstName && !$lastName && session('social_registration_pending')) {
+                                $pending = session('social_registration_pending');
+                                $names = explode(' ', $pending['name'] ?? $pending['nickname'] ?? '');
+                                $firstName = $names[0] ?? '';
+                                $lastName = count($names) > 1 ? end($names) : '';
+                            }
+                        @endphp
                         <div class="grid grid-cols-2 gap-4 mb-4">
                             <!-- First Name -->
                             <div>
@@ -127,7 +153,7 @@
                                     {{ __('auth.first_name') }}
                                 </label>
                                 <div class="relative">
-                                    <input type="text" id="first_name" name="first_name" value="{{ old('first_name') }}"
+                                    <input type="text" id="first_name" name="first_name" value="{{ $firstName }}"
                                            class="block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-3' : 'pl-10 pr-3' }} py-3 border border-gray-200 rounded-2xl focus:outline-none focus:border-[#00a896] focus:ring-2 focus:ring-[#00a896]/10 transition-all font-medium text-[#023a37] placeholder-gray-300 text-sm"
                                            placeholder="{{ __('auth.first_name_placeholder') }}" required autofocus>
                                     <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3.5' : 'left-0 pl-3.5' }} flex items-center pointer-events-none">
@@ -145,7 +171,7 @@
                                     {{ __('auth.last_name') }}
                                 </label>
                                 <div class="relative">
-                                    <input type="text" id="last_name" name="last_name" value="{{ old('last_name') }}"
+                                    <input type="text" id="last_name" name="last_name" value="{{ $lastName }}"
                                            class="block w-full {{ app()->getLocale() == 'ar' ? 'pr-10 pl-3' : 'pl-10 pr-3' }} py-3 border border-gray-200 rounded-2xl focus:outline-none focus:border-[#00a896] focus:ring-2 focus:ring-[#00a896]/10 transition-all font-medium text-[#023a37] placeholder-gray-300 text-sm"
                                            placeholder="{{ __('auth.last_name_placeholder') }}" required>
                                     <div class="absolute inset-y-0 {{ app()->getLocale() == 'ar' ? 'right-0 pr-3.5' : 'left-0 pl-3.5' }} flex items-center pointer-events-none">

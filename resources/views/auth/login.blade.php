@@ -1,6 +1,7 @@
 @php
     $activeTab = Request::routeIs('register') ? 'register' : 'login';
-    if ($errors->has('join_code') || old('join_code') !== null) {
+    // If there are validation errors from the register form, keep it open
+    if (session('errors') && Request::routeIs('login') && old('email') && !old('password')) {
         $activeTab = 'register';
     }
     $isRtl = app()->getLocale() == 'ar';
@@ -272,22 +273,18 @@
                           class="space-y-4 absolute w-full top-0 {{ $isRtl ? 'right-0' : 'left-0' }} form-transition {{ $activeTab == 'register' ? 'opacity-100' : 'opacity-0 hidden' }}">
                         @csrf
 
-                        <!-- Social Buttons inside register form (formaction) -->
+                        <!-- Social Buttons inside register form -->
                         <div class="grid grid-cols-2 gap-3 mb-2">
-                            <button type="submit"
-                                    formaction="{{ route('social.register.redirect', 'google') }}"
-                                    formmethod="POST" formnovalidate
-                                    class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors font-semibold text-sm text-gray-700">
+                            <a href="{{ route('social.redirect', 'google') }}"
+                               class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors font-semibold text-sm text-gray-700">
                                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4">
                                 Google
-                            </button>
-                            <button type="submit"
-                                    formaction="{{ route('social.register.redirect', 'github') }}"
-                                    formmethod="POST" formnovalidate
-                                    class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0d1117] hover:bg-[#161b22] transition-colors font-semibold text-sm text-white border border-[#0d1117]">
+                            </a>
+                            <a href="{{ route('social.redirect', 'github') }}"
+                               class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0d1117] hover:bg-[#161b22] transition-colors font-semibold text-sm text-white border border-[#0d1117]">
                                 <i class="fa-brands fa-github text-lg"></i>
                                 GitHub
-                            </button>
+                            </a>
                         </div>
 
                         <!-- Divider -->
@@ -313,27 +310,7 @@
                             @enderror
                         </div>
 
-                        <!-- Join Code -->
-                        <div>
-                            <label for="register-join-code" class="block text-xs font-bold text-gray-700 mb-1.5 px-1">
-                                {{ __('auth.join_code_required') }} <span class="text-red-500">*</span>
-                            </label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 {{ $isRtl ? 'right-0 pr-4' : 'left-0 pl-4' }} flex items-center pointer-events-none text-primary">
-                                    <i class="fa-solid fa-key text-sm"></i>
-                                </div>
-                                <input type="text" id="register-join-code" name="join_code" value="{{ old('join_code') }}" maxlength="8"
-                                    class="block w-full {{ $isRtl ? 'pr-11 pl-4' : 'pl-11 pr-4' }} py-3 text-sm font-semibold text-gray-900 bg-white rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none uppercase"
-                                    placeholder="{{ __('auth.join_code_placeholder_required') }}" required>
-                            </div>
-                            @error('join_code')
-                                <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span>
-                            @enderror
-                            <p class="text-[10px] text-gray-400 mt-1.5 flex items-center gap-1">
-                                <i class="fa-solid fa-circle-info text-primary"></i>
-                                <span>{{ __('auth.join_code_help') }}</span>
-                            </p>
-                        </div>
+
 
                         <!-- Submit -->
                         <button type="submit"

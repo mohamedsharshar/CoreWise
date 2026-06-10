@@ -31,30 +31,7 @@ class SocialAuthController extends Controller
         return Socialite::driver($provider)->redirect();
     }
 
-    public function redirectForRegistration(Request $request, string $provider): RedirectResponse
-    {
-        $this->ensureSupportedProvider($provider);
 
-        $request->validate([
-            'join_code' => ['required', 'string', 'size:8'],
-        ]);
-
-        $company = Company::verifyJoinCode($request->join_code);
-
-        if (! $company) {
-            return back()->withErrors([
-                'join_code' => 'كود الانضمام غير صحيح أو غير نشط',
-            ])->withInput();
-        }
-
-        session([
-            'social_auth_intent' => 'register',
-            'social_registration_company_id' => $company->id,
-            'social_registration_join_code' => $request->join_code,
-        ]);
-
-        return Socialite::driver($provider)->redirect();
-    }
 
     public function callback(Request $request, string $provider): RedirectResponse
     {
@@ -90,28 +67,23 @@ class SocialAuthController extends Controller
         $user = User::where('email', $email)->first();
 
         if (! $user) {
-            $company = $this->registrationCompany();
-
-            if (! $company) {
-                $this->clearSocialRegistrationSession();
-
-                return redirect()->route('register')
-                    ->with('error', 'لإنشاء حساب باستخدام '.$this->providerLabel($provider).' يجب إدخال كود الشركة أولا.');
-            }
-
-            $user = User::create([
-                'name' => $socialUser->getName() ?: $socialUser->getNickname() ?: Str::before($email, '@'),
-                'username' => $this->makeUniqueUsername($socialUser->getNickname(), $email, $socialUser->getName()),
-                'email' => $email,
-                'email_verified_at' => now(),
-                'password' => Hash::make(Str::random(40)),
-                'company_id' => $company->id,
+            session([
+                'registration_email' => $email,
+                'registration_is_social' => true,
+                'social_registration_pending' => [
+                    'provider' => $provider,
+                    'provider_user_id' => $providerUserId,
+                    'name' => $socialUser->getName(),
+                    'nickname' => $socialUser->getNickname(),
+                    'avatar' => $socialUser->getAvatar(),
+                ]
             ]);
 
-            $user->assignRole('employee');
-            $company->updateEmployeeCount();
+            // Generate and send OTP
+            $otp = \App\Models\Otp::generate($email, 'registration');
+            \App\Models\Otp::sendEmail($email, $otp, 'registration');
 
-            event(new Registered($user));
+            return redirect()->route('register.verify')->with('success', 'تم إرسال كود التحقق إلى بريدك الإلكتروني');
         }
 
         SocialAccount::updateOrCreate([

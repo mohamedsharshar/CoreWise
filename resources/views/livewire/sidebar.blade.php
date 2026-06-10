@@ -399,6 +399,30 @@
                 </a>
             @endif
 
+            {{-- Documents --}}
+            @if($isAdmin || $isHr || $isFileManager)
+                <a href="{{ route('dashboard.employee-documents.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.employee-documents*') || request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
+                    <i class="fa-solid fa-file-contract text-lg"></i>
+                    <span>{{ __('dashboard.employee_documents') }}</span>
+                </a>
+            @endif
+            @if($isAdmin)
+                <a href="{{ route('admin.assets.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.assets.*') ? 'active' : '' }}" title="{{ __('hr_assets.sidebar_label') }}">
+                    <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                    <span>{{ __('hr_assets.sidebar_label') }}</span>
+                </a>
+            @endif
+            @if(!$isAdmin)
+                <a href="{{ route('documents.index') }}" class="sidebar-item-text {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
+                    <i class="fa-solid fa-file-lines text-lg"></i>
+                    <span>{{ __('dashboard.my_documents') }}</span>
+                </a>
+                <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
+                    <i class="fa-regular fa-folder text-lg"></i>
+                    <span>{{ __('dashboard.file_manager') }}</span>
+                </a>
+            @endif
+
             {{-- ATS - HR / Admin --}}
             @if($isHr || $isAdmin)
             <a href="{{ route($atsRoutePrefix . '.index') }}" class="sidebar-item-text {{ request()->routeIs('hr.ats.*') || request()->routeIs('admin.ats.*') ? 'active' : '' }}" title="{{ __('ats.sidebar_label') }}">
@@ -431,29 +455,7 @@
                 <span id="sidebar-chat-badge" class="hidden absolute top-1 {{ app()->getLocale() == 'ar' ? 'left-1' : 'right-1' }} bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold"></span>
             </a>
 
-            {{-- Documents --}}
-            @if($isAdmin || $isHr || $isFileManager)
-                <a href="{{ route('dashboard.employee-documents.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.employee-documents*') || request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
-                    <i class="fa-solid fa-file-contract text-lg"></i>
-                    <span>{{ __('dashboard.employee_documents') }}</span>
-                </a>
-            @endif
-            @if($isAdmin)
-                <a href="{{ route('admin.assets.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.assets.*') ? 'active' : '' }}" title="{{ __('hr_assets.sidebar_label') }}">
-                    <i class="fa-solid fa-boxes-stacked text-lg"></i>
-                    <span>{{ __('hr_assets.sidebar_label') }}</span>
-                </a>
-            @endif
-            @if(!$isAdmin)
-                <a href="{{ route('documents.index') }}" class="sidebar-item-text {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
-                    <i class="fa-solid fa-file-lines text-lg"></i>
-                    <span>{{ __('dashboard.my_documents') }}</span>
-                </a>
-                <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
-                    <i class="fa-regular fa-folder text-lg"></i>
-                    <span>{{ __('dashboard.file_manager') }}</span>
-                </a>
-            @endif
+
 
             <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}" title="OCR">
                 <i class="fa-solid fa-file-image text-lg"></i>
