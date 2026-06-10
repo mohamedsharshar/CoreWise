@@ -87,9 +87,11 @@
                 <div class="mt-4 mb-6 bg-[#f0f9f9] border border-[#00a896]/10 rounded-2xl p-4 max-w-[420px] mx-auto text-xs text-gray-500 flex flex-col gap-2 font-medium">
                     <div class="flex items-center gap-2.5">
                         @if(session('social_registration_pending.avatar'))
-                            <img src="{{ session('social_registration_pending.avatar') }}" class="w-5 h-5 rounded-full" alt="avatar">
+                            <img src="{{ session('social_registration_pending.avatar') }}" class="w-8 h-8 rounded-full shadow-sm border-2 border-white" alt="avatar">
                         @else
-                            <i class="fa-solid fa-envelope text-[#00a896] text-base"></i>
+                            <div class="w-8 h-8 rounded-full bg-[#00a896]/10 flex items-center justify-center border border-[#00a896]/20">
+                                <i class="fa-solid fa-envelope text-[#00a896] text-xs"></i>
+                            </div>
                         @endif
                         <span class="break-all font-bold text-gray-700">{{ $email }}</span>
                     </div>

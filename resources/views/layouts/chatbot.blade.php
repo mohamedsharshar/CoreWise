@@ -19,6 +19,7 @@
 
 <body class="m-0 p-0 overflow-hidden font-['Almarai'] bg-[#d8e8eb] text-gray-900">
     @yield('content')
+    <x-toast />
 </body>
 
 </html>

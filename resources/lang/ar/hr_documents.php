@@ -63,11 +63,15 @@ return [
     'file' => 'الملف',
 
     // Actions Buttons
+    'actions' => 'الإجراءات',
     'view' => 'عرض',
     'download' => 'تحميل',
     'approve' => 'قبول',
     'reject' => 'رفض',
     'review' => 'مراجعة',
+    'delete' => 'حذف',
+    'edit' => 'تعديل',
+    'logs' => 'سجل الحركات',
 
     // Upload Modal
     'upload_new_document' => 'رفع مستند جديد',
@@ -136,4 +140,13 @@ return [
     // Employee Card
     'no_department' => 'لا يوجد قسم',
     'documents_count_label' => 'مستند',
+    'department' => 'القسم',
+    'last_updated' => 'آخر تحديث',
+    'last_upload' => 'آخر رفع',
+    'expand_all' => 'توسيع الكل',
+    'collapse_all' => 'طي الكل',
+    'analyze_prompt' => 'يرجى كتابة المسمى الوظيفي المستهدف للتحليل بالذكاء الاصطناعي:',
+    'analyze_sending' => 'جاري إرسال المستند للتحليل بالذكاء الاصطناعي...',
+    'analyze_failed' => 'فشل تحليل المستند بالذكاء الاصطناعي',
+    'analyze_success' => 'تم تحليل المستند بالذكاء الاصطناعي بنجاح',
 ];

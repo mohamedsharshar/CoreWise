@@ -11,6 +11,7 @@ return [
     'view_list' => 'قائمة',
 
     // Actions
+    'actions' => 'الإجراءات',
     'upload_document' => 'رفع مستند',
     'add_document' => 'إضافة مستند',
     'upload_now' => 'رفع مستند الآن',
@@ -135,5 +136,14 @@ return [
 
     // Employee Card
     'no_department' => 'لا يوجد قسم',
-    'documents_count_label' => 'مستند',
+    'documents_count_label' => 'مستندات',
+    'department' => 'القسم',
+    'last_updated' => 'آخر تحديث',
+    'last_upload' => 'آخر رفع',
+    'expand_all' => 'توسيع الكل',
+    'collapse_all' => 'طي الكل',
+    'analyze_prompt' => 'يرجى كتابة المسمى الوظيفي المستهدف للتحليل بالذكاء الاصطناعي:',
+    'analyze_sending' => 'جاري إرسال المستند للتحليل بالذكاء الاصطناعي...',
+    'analyze_failed' => 'فشل تحليل المستند بالذكاء الاصطناعي',
+    'analyze_success' => 'تم تحليل المستند بالذكاء الاصطناعي بنجاح',
 ];

@@ -16,6 +16,7 @@ class ChatbotProxyController extends Controller
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:2000'],
             'chat_id' => ['nullable', 'string', 'max:120'],
+            'file'    => ['nullable', 'file', 'mimes:pdf', 'max:10240'], // 10MB max, PDF only
         ]);
 
         $apiBaseUrl = rtrim((string) config('services.hr_genie_rag.url', 'http://localhost:5678/webhook/corewise-chat'), '/');
@@ -30,14 +31,45 @@ class ChatbotProxyController extends Controller
         }
 
         try {
-            $http = Http::acceptJson()->timeout($timeout);
+            $httpUpload = Http::timeout($timeout);
+            $httpChat = Http::timeout($timeout);
 
             if ($apiToken !== '') {
-                $http = $http->withToken($apiToken);
+                $httpUpload = $httpUpload->withToken($apiToken);
+                $httpChat = $httpChat->withToken($apiToken);
             }
 
-            /** @var Response $response */
-            $response = $http->post($apiBaseUrl.'/chat', [
+            if ($request->hasFile('file')) {
+                $file = $request->file('file');
+                $uploadResponse = $httpUpload->attach(
+                    'file', file_get_contents($file->path()), $file->getClientOriginalName()
+                )->post($apiBaseUrl.'/upload-pdf');
+
+                if ($uploadResponse->failed()) {
+                    $responseData = $uploadResponse->json();
+                    $errorMessage = is_array($responseData)
+                        ? ($responseData['detail'] ?? 'فشل رفع الملف إلى خدمة الذكاء الاصطناعي.')
+                        : 'فشل رفع الملف إلى خدمة الذكاء الاصطناعي.';
+
+                    Log::warning('Chatbot upload request failed', [
+                        'status' => $uploadResponse->status(),
+                        'body' => $uploadResponse->body(),
+                    ]);
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => is_string($errorMessage) ? $errorMessage : json_encode($errorMessage),
+                    ], 502);
+                }
+
+                $uploadData = $uploadResponse->json();
+                if (!empty($uploadData['summary'])) {
+                    // Append the file summary to the user's prompt so FAISS can find it
+                    $validated['message'] .= "\n\n(ملحوظة للذكاء الاصطناعي: المرفق تم تلخيصه كالتالي: " . $uploadData['summary'] . " \nاستخدم هذا الملخص للإجابة على طلبي إذا كان له صلة.)";
+                }
+            }
+
+            $response = $httpChat->acceptJson()->post($apiBaseUrl.'/chat', [
                 'message' => $validated['message'],
                 'session_id' => $validated['chat_id'] ?? null,
                 'user_id' => Auth::id(),
@@ -56,7 +88,7 @@ class ChatbotProxyController extends Controller
 
                 return response()->json([
                     'success' => false,
-                    'message' => $errorMessage,
+                    'message' => is_string($errorMessage) ? $errorMessage : json_encode($errorMessage),
                 ], 502);
             }
 

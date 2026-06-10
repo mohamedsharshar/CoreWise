@@ -11,6 +11,7 @@ return [
     'view_list' => 'List',
 
     // Actions
+    'actions' => 'Actions',
     'upload_document' => 'Upload Document',
     'add_document' => 'Add Document',
     'upload_now' => 'Upload Now',
@@ -136,4 +137,13 @@ return [
     // Employee Card
     'no_department' => 'No Department',
     'documents_count_label' => 'documents',
+    'department' => 'Department',
+    'last_updated' => 'Last Updated',
+    'last_upload' => 'Last Upload',
+    'expand_all' => 'Expand All',
+    'collapse_all' => 'Collapse All',
+    'analyze_prompt' => 'Please enter the target position for AI analysis:',
+    'analyze_sending' => 'Sending document for AI analysis...',
+    'analyze_failed' => 'AI document analysis failed',
+    'analyze_success' => 'AI document analysis succeeded',
 ];

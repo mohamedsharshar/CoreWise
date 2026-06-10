@@ -65,8 +65,18 @@
             </div>
 
             <footer class="chatbot-composer-wrap">
+                <div id="chatbot-file-preview" class="chatbot-file-preview hidden">
+                    <div class="chatbot-file-info">
+                        <i class="fa-solid fa-file"></i>
+                        <span id="chatbot-file-name"></span>
+                    </div>
+                    <button type="button" id="chatbot-file-remove">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
                 <form id="rag-chat-form" class="chatbot-composer">
-                    <button type="button" class="chatbot-attach-btn">
+                    <input type="file" id="chatbot-file-input" style="display: none;" accept="application/pdf,.pdf">
+                    <button type="button" class="chatbot-attach-btn" id="chatbot-attach-btn">
                         <i class="fa-solid fa-paperclip"></i>
                     </button>
                     <textarea id="rag-chat-input" rows="1" placeholder="{{ __('chatbot.input_placeholder', [], app()->getLocale()) !== 'chatbot.input_placeholder' ? __('chatbot.input_placeholder') : 'اكتب استفسارك هنا...' }}"></textarea>
@@ -268,9 +278,28 @@
 
     .chatbot-history-row {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 6px;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 4px;
         align-items: center;
+    }
+
+    .chatbot-history-delete {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #d15c5c;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .chatbot-history-delete:hover {
+        background: rgba(209, 92, 92, 0.14);
+        color: #a83d3d;
+        transform: translateY(-1px);
     }
 
     .chatbot-history-select {
@@ -492,8 +521,22 @@
         display: flex;
     }
 
-    .chatbot-message .bubble {
+    .bubble-wrap {
+        display: flex;
+        flex-direction: column;
         max-width: min(82%, 760px);
+        width: 100%;
+    }
+
+    .chatbot-message.user .bubble-wrap {
+        align-items: flex-end;
+    }
+
+    .chatbot-message.assistant .bubble-wrap {
+        align-items: flex-start;
+    }
+
+    .chatbot-message .bubble {
         border-radius: 16px;
         padding: 12px 14px;
         line-height: 1.5;
@@ -501,6 +544,38 @@
         white-space: pre-wrap;
         word-wrap: break-word;
         border: 1px solid rgba(213, 232, 236, 0.3);
+    }
+
+    .chatbot-message-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .chatbot-message:hover .chatbot-message-actions {
+        opacity: 1;
+    }
+
+    .chatbot-msg-action-btn {
+        background: transparent;
+        border: none;
+        color: #8faeb3;
+        cursor: pointer;
+        font-size: 0.85rem;
+        padding: 4px 6px;
+        border-radius: 4px;
+        transition: color 0.2s, background 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chatbot-msg-action-btn:hover {
+        background: rgba(0, 0, 0, 0.05);
+        color: #0d7e8c;
     }
 
     .chatbot-message.user {
@@ -879,9 +954,16 @@
             padding: 0;
         }
 
-        .chatbot-message .bubble {
+        .bubble-wrap {
             max-width: 92%;
+        }
+
+        .chatbot-message .bubble {
             font-size: 0.94rem;
+        }
+
+        .chatbot-message-actions {
+            opacity: 1; /* Always visible on mobile */
         }
 
         .chatbot-settings-actions {
@@ -892,6 +974,46 @@
         .chatbot-setting-row {
             grid-template-columns: 1fr;
         }
+    }
+
+    .chatbot-file-preview {
+        width: min(920px, 100%);
+        margin: 0 auto 8px;
+        background: rgba(255, 255, 255, 0.4);
+        border: 1px solid rgba(13, 126, 140, 0.2);
+        border-radius: 12px;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .chatbot-file-preview.hidden {
+        display: none;
+    }
+    .chatbot-file-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #0f7f8d;
+        font-size: 0.9rem;
+        font-weight: 600;
+        overflow: hidden;
+    }
+    .chatbot-file-info span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #chatbot-file-remove {
+        background: transparent;
+        border: none;
+        color: #0f7f8d;
+        cursor: pointer;
+        padding: 4px;
+        border-radius: 4px;
+    }
+    #chatbot-file-remove:hover {
+        background: rgba(15, 127, 141, 0.1);
     }
 </style>
 
@@ -940,7 +1062,13 @@
         const enterToSendInput = document.getElementById('chatbot-setting-enter-to-send');
         const saveHistoryInput = document.getElementById('chatbot-setting-save-history');
         const showPinnedFirstInput = document.getElementById('chatbot-setting-show-pinned-first');
+        const fileInput = document.getElementById('chatbot-file-input');
+        const filePreview = document.getElementById('chatbot-file-preview');
+        const fileName = document.getElementById('chatbot-file-name');
+        const fileRemove = document.getElementById('chatbot-file-remove');
+        const attachBtn = document.getElementById('chatbot-attach-btn');
 
+        let selectedFile = null;
         let chats = [];
         let activeChatId = null;
         let chatSequence = 0;
@@ -1172,8 +1300,16 @@
                 pinButton.title = chat.pinned ? i18n.unpinChat : i18n.pinChat;
                 pinButton.innerHTML = '<i class="fa-solid fa-thumbtack"></i>';
 
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'chatbot-history-delete';
+                deleteButton.setAttribute('data-delete-chat-id', chat.id);
+                deleteButton.title = 'حذف المحادثة';
+                deleteButton.innerHTML = '<i class="fa-regular fa-trash-can"></i>';
+
                 row.appendChild(button);
                 row.appendChild(pinButton);
+                row.appendChild(deleteButton);
                 item.appendChild(row);
                 historyList.appendChild(item);
             });
@@ -1191,12 +1327,56 @@
                 avatar.textContent = 'أنا';
             }
 
+            const bubbleWrap = document.createElement('div');
+            bubbleWrap.className = 'bubble-wrap';
+
             const bubble = document.createElement('div');
             bubble.className = 'bubble';
             bubble.textContent = text;
 
+            const actions = document.createElement('div');
+            actions.className = 'chatbot-message-actions';
+
+            if (role === 'user') {
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'chatbot-msg-action-btn';
+                editBtn.innerHTML = '<i class="fa-solid fa-pen"></i>';
+                editBtn.title = 'تعديل';
+                editBtn.onclick = () => {
+                    const input = document.getElementById('rag-chat-input');
+                    if (input) {
+                        input.value = text;
+                        input.focus();
+                        input.dispatchEvent(new Event('input'));
+                    }
+                };
+                actions.appendChild(editBtn);
+            }
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'chatbot-msg-action-btn';
+            copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i>';
+            copyBtn.title = 'نسخ';
+            copyBtn.onclick = () => {
+                navigator.clipboard.writeText(text).then(() => {
+                    const icon = copyBtn.querySelector('i');
+                    icon.className = 'fa-solid fa-check';
+                    setTimeout(() => {
+                        icon.className = 'fa-regular fa-copy';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+            };
+            actions.appendChild(copyBtn);
+
+            bubbleWrap.appendChild(bubble);
+            bubbleWrap.appendChild(actions);
+
             row.appendChild(avatar);
-            row.appendChild(bubble);
+            row.appendChild(bubbleWrap);
             return row;
         };
 
@@ -1321,18 +1501,30 @@
             }
         };
 
-        const requestAssistantReply = async (prompt, chatId) => {
-            const response = await fetch(chatbotEndpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken,
-                },
-                body: JSON.stringify({
+        const requestAssistantReply = async (prompt, chatId, file) => {
+            let body;
+            let headers = {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            };
+
+            if (file) {
+                body = new FormData();
+                body.append('message', prompt);
+                if (chatId) body.append('chat_id', chatId);
+                body.append('file', file);
+            } else {
+                headers['Content-Type'] = 'application/json';
+                body = JSON.stringify({
                     message: prompt,
                     chat_id: chatId,
-                }),
+                });
+            }
+
+            const response = await fetch(chatbotEndpoint, {
+                method: 'POST',
+                headers: headers,
+                body: body,
             });
 
             let payload = null;
@@ -1369,7 +1561,14 @@
             }
 
             setSendingState(true);
-            appendMessageToActiveChat(value, 'user');
+
+            // Create a display message that includes the filename if a file is attached
+            let displayMessage = value;
+            if (selectedFile) {
+                displayMessage = `[📄 ملف مرفق: ${selectedFile.name}]\n\n${value}`;
+            }
+
+            appendMessageToActiveChat(displayMessage, 'user');
 
             if (activeChat.messages.filter((message) => message.role === 'user').length === 1) {
                 activeChat.title = cropTitle(value);
@@ -1386,6 +1585,13 @@
                 input.focus();
             }
 
+            // Keep a reference to the file for the request, then clear the UI state immediately
+            const fileToSend = selectedFile;
+            
+            selectedFile = null;
+            if (fileInput) fileInput.value = '';
+            if (filePreview) filePreview.classList.add('hidden');
+
             const assistantPlaceholder = {
                 role: 'assistant',
                 text: i18n.thinking,
@@ -1396,7 +1602,8 @@
             renderThread();
 
             try {
-                const answer = await requestAssistantReply(value, activeChat.id);
+                // We must pass fileToSend to requestAssistantReply since selectedFile is now null
+                const answer = await requestAssistantReply(value, activeChat.id, fileToSend);
                 assistantPlaceholder.text = answer || i18n.requestFailed;
             } catch (error) {
                 assistantPlaceholder.text = error?.message || i18n.requestFailed;
@@ -1407,6 +1614,34 @@
                 renderThread();
             }
         };
+
+        attachBtn?.addEventListener('click', () => {
+            fileInput?.click();
+        });
+
+        fileInput?.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                const file = e.target.files[0];
+                if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                    if (typeof showToast !== 'undefined') {
+                        showToast('عذراً، يمكنك إرفاق ملفات PDF فقط.', 'error');
+                    } else {
+                        alert('عذراً، يمكنك إرفاق ملفات PDF فقط.');
+                    }
+                    e.target.value = '';
+                    return;
+                }
+                selectedFile = file;
+                if (fileName) fileName.textContent = selectedFile.name;
+                if (filePreview) filePreview.classList.remove('hidden');
+            }
+        });
+
+        fileRemove?.addEventListener('click', () => {
+            selectedFile = null;
+            if (fileInput) fileInput.value = '';
+            if (filePreview) filePreview.classList.add('hidden');
+        });
 
         openSidebarBtn?.addEventListener('click', openSidebar);
         closeSidebarBtn?.addEventListener('click', closeSidebar);
@@ -1427,7 +1662,49 @@
             button.addEventListener('click', closeSettings);
         });
 
+        const deleteChat = (chatId) => {
+            if (typeof showConfirm !== 'undefined') {
+                showConfirm('هل أنت متأكد من أنك تريد حذف هذه المحادثة بشكل نهائي؟', () => {
+                    chats = chats.filter((chat) => chat.id !== chatId);
+                    if (activeChatId === chatId) {
+                        activeChatId = chats.length > 0 ? chats[0].id : null;
+                    }
+                    if (chats.length === 0) {
+                        startNewChat();
+                    } else {
+                        persistChats();
+                        renderHistory();
+                        renderThread();
+                    }
+                }, { type: 'danger', title: 'حذف المحادثة', confirmText: 'حذف', cancelText: 'إلغاء' });
+            } else {
+                if (!confirm('هل أنت متأكد من أنك تريد حذف هذه المحادثة بشكل نهائي؟')) {
+                    return;
+                }
+                chats = chats.filter((chat) => chat.id !== chatId);
+                if (activeChatId === chatId) {
+                    activeChatId = chats.length > 0 ? chats[0].id : null;
+                }
+                if (chats.length === 0) {
+                    startNewChat();
+                } else {
+                    persistChats();
+                    renderHistory();
+                    renderThread();
+                }
+            }
+        };
+
         historyList?.addEventListener('click', (event) => {
+            const deleteButton = event.target.closest('button[data-delete-chat-id]');
+            if (deleteButton) {
+                const deleteChatId = deleteButton.getAttribute('data-delete-chat-id');
+                if (deleteChatId) {
+                    deleteChat(deleteChatId);
+                }
+                return;
+            }
+
             const pinButton = event.target.closest('button[data-pin-chat-id]');
             if (pinButton) {
                 const pinChatId = pinButton.getAttribute('data-pin-chat-id');

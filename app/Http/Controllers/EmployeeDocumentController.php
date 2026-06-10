@@ -25,7 +25,7 @@ class EmployeeDocumentController extends Controller
     public function index(Request $request)
     {
         // Check if we want grouped view (by employee)
-        $viewMode = $request->get('view', 'grouped'); // 'grouped' or 'list'
+        $viewMode = $request->get('view', 'list'); // 'grouped' or 'list'
 
         if ($viewMode === 'grouped') {
             return $this->groupedView($request);
@@ -702,8 +702,8 @@ class EmployeeDocumentController extends Controller
         // Log the download
         $document->logAction('downloaded', 'Document downloaded by '.Auth::user()->name);
 
-        // Sanitize filename before download
-        $safeFilename = $securityService->sanitizeFilename($document->file_name);
+        // Sanitize filename before download, fallback to title or basename if file_name is null
+        $safeFilename = $securityService->sanitizeFilename($document->file_name ?? $document->title ?? basename($document->file_path));
 
         return Storage::disk('private')->download(
             $document->file_path,

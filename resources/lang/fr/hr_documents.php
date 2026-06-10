@@ -104,4 +104,13 @@ return [
     'access_revoked_successfully' => 'Accès révoqué avec succès',
     'file_not_found' => 'Fichier non trouvé',
     'unauthorized' => 'Vous n\'êtes pas autorisé pour cette action',
+    'department' => 'Département',
+    'last_updated' => 'Dernière mise à jour',
+    'last_upload' => 'Dernier téléversement',
+    'expand_all' => 'Tout développer',
+    'collapse_all' => 'Tout réduire',
+    'analyze_prompt' => 'Veuillez saisir le poste cible pour l\'analyse IA :',
+    'analyze_sending' => 'Envoi du document pour analyse IA...',
+    'analyze_failed' => 'L\'analyse IA du document a échoué',
+    'analyze_success' => 'L\'analyse IA du document a réussi',
 ];

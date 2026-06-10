@@ -10,7 +10,7 @@ class AssetPolicy
     /** Determine whether the user can view any assets. */
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'super-admin', 'hr', 'file_manager']);
+        return $user->hasAnyRole(['admin', 'super-admin']);
     }
 
     /** Determine whether the user can view the asset. */
@@ -22,25 +22,25 @@ class AssetPolicy
     /** Determine whether the user can create assets. */
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'super-admin', 'hr', 'file_manager']) && $user->company_id !== null;
+        return $user->hasAnyRole(['admin', 'super-admin']) && $user->company_id !== null;
     }
 
     /** Determine whether the user can update the asset. */
     public function update(User $user, Asset $asset): bool
     {
-        return $user->company_id === $asset->company_id && $user->hasAnyRole(['admin', 'super-admin', 'hr', 'file_manager']);
+        return $user->company_id === $asset->company_id && $user->hasAnyRole(['admin', 'super-admin']);
     }
 
     /** Determine whether the user can delete the asset. */
     public function delete(User $user, Asset $asset): bool
     {
-        return $user->company_id === $asset->company_id && $user->hasAnyRole(['admin', 'super-admin', 'hr', 'file_manager']);
+        return $user->company_id === $asset->company_id && $user->hasAnyRole(['admin', 'super-admin']);
     }
 
     /** Determine whether the user can assign the asset. */
     public function assign(User $user, Asset $asset): bool
     {
-        return $user->company_id === $asset->company_id && $user->hasAnyRole(['admin', 'super-admin', 'hr', 'file_manager']);
+        return $user->company_id === $asset->company_id && $user->hasAnyRole(['admin', 'super-admin']);
     }
 
     /** Determine whether the user can unassign the asset. */

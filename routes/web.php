@@ -389,6 +389,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             // Regular Documents Audit - HR Only
             Route::get('/hr/document-logs', [DocumentController::class, 'hrLogs'])->name('hr.document-logs');
+            
+            // Manage Regular Documents - HR Only
+            Route::prefix('hr/regular-documents')->name('hr.regular-documents.')->group(function () {
+                Route::patch('/{document}', [DocumentController::class, 'update'])->name('update');
+                Route::post('/{document}/approve', [DocumentController::class, 'approve'])->name('approve');
+                Route::post('/{document}/reject', [DocumentController::class, 'reject'])->name('reject');
+                Route::post('/{document}/analyze-resume', [DocumentController::class, 'analyzeResume'])->name('analyze-resume');
+                Route::get('/{document}/logs', [DocumentController::class, 'logs'])->name('logs');
+                Route::delete('/{document}', [DocumentController::class, 'destroy'])->name('destroy');
+                Route::get('/{document}', [DocumentController::class, 'show'])->name('show');
+            });
 
             // Reports - HR Only
             Route::get('/reports', [PortalPageController::class, 'reports'])->name('dashboard.reports');

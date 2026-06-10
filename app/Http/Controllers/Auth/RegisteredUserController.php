@@ -132,26 +132,36 @@ class RegisteredUserController extends Controller
 
         if (session('registration_is_social') && session('social_registration_pending')) {
             $pending = session('social_registration_pending');
-            $user = User::create([
-                'name' => $pending['name'] ?: $pending['nickname'] ?: \Illuminate\Support\Str::before($email, '@'),
-                'username' => $this->makeUniqueUsername($pending['nickname'], $email, $pending['name']),
-                'email' => $email,
-                'email_verified_at' => now(),
-                'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(40)),
-                'company_id' => $company->id,
-            ]);
+            $name = $pending['name'] ?: $pending['nickname'] ?: \Illuminate\Support\Str::before($email, '@');
+            
+            // Limit name length to avoid db constraints
+            $name = \Illuminate\Support\Str::limit($name, 50, '');
 
-            $user->assignRole('employee');
+            try {
+                $user = User::create([
+                    'name' => $name,
+                    'username' => $this->makeUniqueUsername($pending['nickname'], $email, $name),
+                    'email' => $email,
+                    'email_verified_at' => now(),
+                    'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(40)),
+                    'company_id' => $company->id,
+                ]);
 
-            \App\Models\SocialAccount::create([
-                'user_id' => $user->id,
-                'provider' => $pending['provider'],
-                'provider_user_id' => $pending['provider_user_id'],
-                'email' => $email,
-                'name' => $pending['name'],
-                'nickname' => $pending['nickname'],
-                'avatar' => $pending['avatar'],
-            ]);
+                $user->assignRole('employee');
+
+                \App\Models\SocialAccount::create([
+                    'user_id' => $user->id,
+                    'provider' => $pending['provider'],
+                    'provider_user_id' => $pending['provider_user_id'],
+                    'email' => $email,
+                    'name' => $pending['name'],
+                    'nickname' => $pending['nickname'],
+                    'avatar' => $pending['avatar'],
+                ]);
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('Social registration failed: ' . $e->getMessage());
+                return back()->with('error', 'حدث خطأ أثناء إنشاء الحساب. يرجى المحاولة مرة أخرى.');
+            }
 
             $company->updateEmployeeCount();
             event(new \Illuminate\Auth\Events\Registered($user));

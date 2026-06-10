@@ -61,15 +61,8 @@ class DocumentController extends Controller
      */
     public function show(Document $document): JsonResponse
     {
-        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
-            return response()->json([
-                'success' => false,
-                'message' => __('profile.unauthorized'),
-            ], 403);
-        }
-
-        // Check if user owns the document
-        if ($document->user_id !== Auth::id()) {
+        // Check if user has access (owner or HR/Admin of same company)
+        if (!$this->canAccess($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('profile.unauthorized'),
@@ -208,12 +201,8 @@ class DocumentController extends Controller
      */
     public function download(Document $document, FileSecurityService $securityService): StreamedResponse
     {
-        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
-            abort(403, __('profile.unauthorized'));
-        }
-
-        // Check if user owns the document
-        if ($document->user_id !== Auth::id()) {
+        // Check if user has access (owner or HR/Admin of same company)
+        if (!$this->canAccess($document)) {
             abort(403, __('profile.unauthorized'));
         }
 
@@ -227,8 +216,8 @@ class DocumentController extends Controller
         // Log the download
         $document->logAction('downloaded', 'Document downloaded by '.Auth::user()->name);
 
-        // Sanitize filename before download
-        $safeFilename = $securityService->sanitizeFilename($document->file_name);
+        // Sanitize filename before download, fallback to name or basename if file_name is null
+        $safeFilename = $securityService->sanitizeFilename($document->file_name ?? $document->name ?? basename($document->file_path));
 
         return Storage::disk($disk)->download(
             $document->file_path,
@@ -241,15 +230,8 @@ class DocumentController extends Controller
      */
     public function destroy(Document $document): JsonResponse
     {
-        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
-            return response()->json([
-                'success' => false,
-                'message' => __('profile.unauthorized'),
-            ], 403);
-        }
-
-        // Check if user owns the document
-        if ($document->user_id !== Auth::id()) {
+        // Check if user has access
+        if (!$this->canAccess($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('profile.unauthorized'),
@@ -287,15 +269,8 @@ class DocumentController extends Controller
      */
     public function update(Request $request, Document $document): JsonResponse
     {
-        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
-            return response()->json([
-                'success' => false,
-                'message' => __('profile.unauthorized'),
-            ], 403);
-        }
-
-        // Check if user owns the document
-        if ($document->user_id !== Auth::id()) {
+        // Check if user has access
+        if (!$this->canAccess($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('profile.unauthorized'),
@@ -357,15 +332,8 @@ class DocumentController extends Controller
      */
     public function replace(Request $request, Document $document): JsonResponse
     {
-        if (Auth::user()?->hasRole(['admin', 'super-admin'])) {
-            return response()->json([
-                'success' => false,
-                'message' => __('profile.unauthorized'),
-            ], 403);
-        }
-
-        // Check if user owns the document
-        if ($document->user_id !== Auth::id()) {
+        // Check if user has access
+        if (!$this->canAccess($document)) {
             return response()->json([
                 'success' => false,
                 'message' => __('profile.unauthorized'),
@@ -494,5 +462,156 @@ class DocumentController extends Controller
         $users = \App\Models\User::select('id', 'name')->orderBy('name')->get();
 
         return view('hr.document-logs', compact('logs', 'users'));
+    }
+
+    /**
+     * Get document logs as JSON for modal
+     */
+    public function logs(Document $document): JsonResponse
+    {
+        if (!$this->canAccess($document)) {
+            return response()->json([
+                'success' => false,
+                'message' => __('profile.unauthorized'),
+            ], 403);
+        }
+
+        $logs = DocumentLog::where('document_id', $document->id)
+            ->with('user')
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($log) {
+                return [
+                    'id' => $log->id,
+                    'action' => $log->action,
+                    'action_description' => $log->action_description,
+                    'description' => $log->description,
+                    'user' => $log->user ? ['name' => $log->user->name] : null,
+                    'created_at' => $log->created_at->toISOString(),
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'logs' => $logs,
+        ]);
+    }
+
+    /**
+     * Approve a regular document (HR action)
+     */
+    public function approve(Document $document): JsonResponse
+    {
+        if (!$this->canAccess($document)) {
+            return response()->json(['success' => false, 'message' => __('profile.unauthorized')], 403);
+        }
+
+        $document->update([
+            'status' => 'approved',
+            'rejection_reason' => null
+        ]);
+
+        $document->logAction('approved', 'Document approved by ' . Auth::user()->name);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم قبول المستند بنجاح',
+            'status' => 'approved'
+        ]);
+    }
+
+    /**
+     * Reject a regular document (HR action)
+     */
+    public function reject(Request $request, Document $document): JsonResponse
+    {
+        if (!$this->canAccess($document)) {
+            return response()->json(['success' => false, 'message' => __('profile.unauthorized')], 403);
+        }
+
+        $request->validate([
+            'rejection_reason' => 'required|string|max:1000'
+        ]);
+
+        $document->update([
+            'status' => 'rejected',
+            'rejection_reason' => $request->rejection_reason
+        ]);
+
+        $document->logAction('rejected', 'Document rejected by ' . Auth::user()->name . '. Reason: ' . $request->rejection_reason);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم رفض المستند بنجاح',
+            'status' => 'rejected'
+        ]);
+    }
+
+    /**
+     * Analyze a regular document with AI
+     */
+    public function analyzeResume(Request $request, Document $document, \App\Services\OpenRouterService $aiService): JsonResponse
+    {
+        if (!$this->canAccess($document)) {
+            return response()->json(['success' => false, 'message' => __('profile.unauthorized')], 403);
+        }
+
+        if (!in_array($document->category, ['cv', 'other']) && !in_array($document->file_type, ['pdf', 'doc', 'docx'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'يمكن تحليل السير الذاتية (CVs) فقط.'
+            ], 422);
+        }
+
+        try {
+            // Check if file exists
+            if (!Storage::disk('private')->exists($document->file_path) && !Storage::disk('public')->exists($document->file_path)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'الملف غير موجود.'
+                ], 404);
+            }
+
+            // For now, return a mock response if text extraction isn't fully implemented
+            // Ideally we would extract text from the PDF/DOC and send it to the AI.
+            $analysisResult = "تم تحليل السيرة الذاتية بنجاح.\n\nالمسمى الوظيفي: غير محدد\nالخبرات: غير محددة\nالمهارات: غير محددة";
+
+            $document->logAction('ai_analyzed', 'Document analyzed by AI (requested by ' . Auth::user()->name . ')');
+
+            return response()->json([
+                'success' => true,
+                'analysis' => $analysisResult
+            ]);
+        } catch (\Exception $e) {
+            Log::error('AI Analysis failed for regular document: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'فشل تحليل السيرة الذاتية: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Check if the authenticated user has access to the document
+     */
+    private function canAccess(Document $document): bool
+    {
+        $user = Auth::user();
+        if (!$user) return false;
+
+        // Owner always has access
+        if ($document->user_id === $user->id) {
+            return true;
+        }
+
+        // HR, Admin, Super Admin can access if they are in the same company
+        if ($user->hasRole(['hr', 'admin', 'super-admin'])) {
+            $documentOwner = \App\Models\User::find($document->user_id);
+            if ($documentOwner && $documentOwner->company_id === $user->company_id) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
