@@ -1,4 +1,4 @@
-﻿@extends('layouts.dashboard')
+@extends('layouts.dashboard')
 
 @section('title', __('dashboard.file_manager'))
 @section('page_title', __('dashboard.file_manager'))
@@ -781,7 +781,12 @@
                     <div class="text-5xl mb-3" style="color: {{ $folder->color ?? '#00838f' }}">
                         <i class="fa-solid fa-folder"></i>
                     </div>
-                    <h4 class="file-manager-card-title text-sm font-bold text-gray-800 text-center w-full">{{ $folder->name }}</h4>
+                    <h4 class="file-manager-card-title text-sm font-bold text-gray-800 text-center w-full">
+                        {{ $folder->name }}
+                        @if($folder->user_id !== Auth::id() && $folder->user)
+                            <br><span class="text-xs text-gray-500 font-normal">({{ $folder->user->name }})</span>
+                        @endif
+                    </h4>
                 </div>
                 <div class="absolute top-3 {{ app()->getLocale() == 'ar' ? 'left-3' : 'right-3' }} opacity-0 group-hover:opacity-100 transition">
                     <button onclick="event.stopPropagation(); showFolderMenu({{ $folder->id }}, event)" class="w-7 h-7 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-gray-600">
@@ -1184,7 +1189,12 @@
                                 data-type="folder"
                                 onchange="toggleItemSelection(this)">
                             <i class="fa-solid fa-folder text-2xl" style="color: {{ $folder->color ?? '#00838f' }}"></i>
-                            <span class="flex-1 text-sm font-medium text-gray-900">{{ $folder->name }}</span>
+                            <span class="flex-1 text-sm font-medium text-gray-900">
+                                {{ $folder->name }}
+                                @if($folder->user_id !== Auth::id() && $folder->user)
+                                    <span class="text-xs text-gray-500 font-normal">({{ $folder->user->name }})</span>
+                                @endif
+                            </span>
                         </label>
                         @endforeach
 

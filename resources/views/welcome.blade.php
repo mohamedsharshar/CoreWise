@@ -683,7 +683,7 @@
 
                     <div class="flex w-full flex-col gap-3 sm:flex-row {{ $isArabic ? 'sm:justify-end' : 'sm:justify-start' }}">
                         @auth
-                        <a href="{{ route('dashboard') }}" class="inline-flex items-center justify-center gap-3 rounded-2xl bg-white px-7 py-4 text-base font-black text-slate-900 transition hover:-translate-y-1 hover:bg-cyan-50">
+                        <a href="{{ Auth::user()->dashboard_route }}" class="inline-flex items-center justify-center gap-3 rounded-2xl bg-white px-7 py-4 text-base font-black text-slate-900 transition hover:-translate-y-1 hover:bg-cyan-50">
                             {{ __('home.hero.cta_dashboard') }}
                             <i class="fa-solid fa-arrow-{{ $isArabic ? 'right' : 'left' }}"></i>
                         </a>

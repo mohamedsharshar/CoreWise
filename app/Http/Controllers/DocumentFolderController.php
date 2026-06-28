@@ -125,7 +125,7 @@ class DocumentFolderController extends Controller
         }
 
         // Get folders - owned by user OR user has access to OR all if HR/File manager
-        $foldersQuery = DocumentFolder::query();
+        $foldersQuery = DocumentFolder::with('user');
 
         if (! $canManageCompanyDocs) {
             $foldersQuery->where(function ($query) use ($user) {

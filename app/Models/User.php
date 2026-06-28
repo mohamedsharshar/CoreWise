@@ -98,6 +98,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the correct dashboard route for the user based on their role.
+     */
+    public function getDashboardRouteAttribute(): string
+    {
+        if ($this->hasRole(['admin', 'super-admin'])) {
+            return route('dashboard.admin');
+        }
+
+        if ($this->hasRole('hr')) {
+            return route('dashboard.hr');
+        }
+
+        return route('dashboard');
+    }
+
+    /**
      * Get the users managed by this user.
      */
     public function subordinates()
