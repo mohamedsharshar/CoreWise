@@ -47,13 +47,15 @@ class AssetController extends Controller
         $this->authorize('create', Asset::class);
 
         $data = $request->validate([
-            'name' => 'required|string|max:255',
+            'name.ar' => 'required|string|max:255',
+            'name.en' => 'required|string|max:255',
             'serial_number' => 'nullable|string|max:255',
             'asset_type' => 'nullable|string|max:100',
             'purchase_date' => 'nullable|date',
             'warranty_expiry' => 'nullable|date',
             'location' => 'nullable|string|max:255',
-            'notes' => 'nullable|string',
+            'notes.ar' => 'nullable|string',
+            'notes.en' => 'nullable|string',
         ]);
 
         $data['company_id'] = $companyId;
@@ -82,13 +84,15 @@ class AssetController extends Controller
         $this->authorize('update', $asset);
 
         $data = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
+            'name.ar' => 'required|string|max:255',
+            'name.en' => 'required|string|max:255',
             'serial_number' => 'nullable|string|max:255',
             'asset_type' => 'nullable|string|max:100',
             'purchase_date' => 'nullable|date',
             'warranty_expiry' => 'nullable|date',
             'location' => 'nullable|string|max:255',
-            'notes' => 'nullable|string',
+            'notes.ar' => 'nullable|string',
+            'notes.en' => 'nullable|string',
             'status' => 'nullable|in:available,assigned,maintenance,lost',
         ]);
 
@@ -121,7 +125,9 @@ class AssetController extends Controller
 
         $data = $request->validate([
             'user_id' => 'required|exists:users,id',
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|array',
+            'notes.en' => 'nullable|string',
+            'notes.ar' => 'nullable|string',
         ]);
 
         $user = User::find($data['user_id']);
@@ -158,7 +164,9 @@ class AssetController extends Controller
 
         $data = $request->validate([
             'condition_on_return' => 'nullable|string|max:255',
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|array',
+            'notes.en' => 'nullable|string',
+            'notes.ar' => 'nullable|string',
         ]);
 
         // Find latest active assignment

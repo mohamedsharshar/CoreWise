@@ -36,8 +36,8 @@ class CompanyController extends Controller
         $company = Company::findOrFail($user->company_id);
 
         $request->validate([
-            'name' => 'required|string|max:255',
-            'name_en' => 'nullable|string|max:255',
+            'name.ar' => 'required|string|max:255',
+            'name.en' => 'required|string|max:255',
             'email' => 'nullable|email|max:255',
             'phone' => 'nullable|string|max:20',
             'industry' => 'nullable|string|max:100',
@@ -45,7 +45,6 @@ class CompanyController extends Controller
 
         $company->update([
             'name' => $request->name,
-            'name_en' => $request->name_en,
             'email' => $request->email,
             'phone' => $request->phone,
             'industry' => $request->industry,

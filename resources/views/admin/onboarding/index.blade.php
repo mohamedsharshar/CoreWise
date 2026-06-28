@@ -248,9 +248,15 @@ $currentCompanyId = Auth::user()->company_id;
             @csrf
             <div class="modal-body">
                 <div class="modal-form-grid">
-                    <div>
-                        <label class="ob-label" for="tmpl-title">{{ __('onboarding.template_name') }} <span class="text-red-500">*</span></label>
-                        <input id="tmpl-title" name="title" class="ob-input" required placeholder="{{ __('onboarding.template_name') }}">
+                    <div class="full-width grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="ob-label" for="tmpl-title-ar">{{ __('onboarding.template_name') }} (العربية) <span class="text-red-500">*</span></label>
+                            <input id="tmpl-title-ar" name="title[ar]" class="ob-input" required placeholder="أدخل اسم النموذج">
+                        </div>
+                        <div>
+                            <label class="ob-label" for="tmpl-title-en">{{ __('onboarding.template_name') }} (English) <span class="text-red-500">*</span></label>
+                            <input id="tmpl-title-en" name="title[en]" class="ob-input" required placeholder="Enter template name">
+                        </div>
                     </div>
                     <div>
                         <label class="ob-label" for="tmpl-type">{{ __('onboarding.template_type') }}</label>
@@ -394,7 +400,8 @@ $currentCompanyId = Auth::user()->company_id;
             .then(r => r.json())
             .then(t => {
                 document.getElementById('templateModalTitle').textContent = '{{ __("onboarding.edit_template") }}';
-                document.getElementById('tmpl-title').value = t.title;
+                document.getElementById('tmpl-title-ar').value = t.title?.ar || t.title || '';
+                document.getElementById('tmpl-title-en').value = t.title?.en || '';
                 document.getElementById('tmpl-type').value = t.type;
                 document.getElementById('tmpl-desc').value = t.description || '';
                 document.getElementById('templateMethod').value = 'PATCH';

@@ -1,4 +1,4 @@
-﻿@extends('layouts.dashboard')
+@extends('layouts.dashboard')
 
 @section('title', __('documents.title'))
 @section('page_title', __('documents.resources_documents'))
@@ -641,13 +641,25 @@
                         <p class="text-xs text-gray-400">{{ __('documents.max_size') }}</p>
                     </div>
                 </div>
-                <div class="mb-4">
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_title') }}</label>
-                    <input type="text" name="title" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.file_title_placeholder') }}">
+                <div class="space-y-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_title') }} (عربي)</label>
+                        <input type="text" name="title[ar]" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.file_title_placeholder') }} (عربي)">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_title') }} (English)</label>
+                        <input type="text" name="title[en]" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.file_title_placeholder') }} (English)">
+                    </div>
                 </div>
-                <div class="mb-4">
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }}</label>
-                    <textarea name="description" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.file_description_placeholder') }}"></textarea>
+                <div class="space-y-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }} (عربي)</label>
+                        <textarea name="description[ar]" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.file_description_placeholder') }} (عربي)"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }} (English)</label>
+                        <textarea name="description[en]" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.file_description_placeholder') }} (English)"></textarea>
+                    </div>
                 </div>
                 <div class="flex gap-3 justify-end">
                     <button type="button" onclick="closeUploadModal()" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition font-semibold">

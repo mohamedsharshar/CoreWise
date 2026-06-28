@@ -51,12 +51,24 @@
             <div class="mb-5">
                 <label for="title" class="block text-sm font-bold text-gray-700 mb-2">
                     <i class="fa-solid fa-heading text-[#00838f] ml-1"></i>
-                    عنوان المهمة
+                    عنوان المهمة (عربي)
                 </label>
-                <input type="text" id="title" name="title" value="{{ old('title', $task->title) }}" required
+                <input type="text" id="title_ar" name="title[ar]" value="{{ old('title.ar', $task->getTranslation('title', 'ar', false) ?? '') }}" required
                        class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition"
-                       placeholder="أدخل عنوان المهمة">
-                @error('title')
+                       placeholder="أدخل عنوان المهمة (عربي)">
+                @error('title.ar')
+                    <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+            <div class="mb-5">
+                <label for="title" class="block text-sm font-bold text-gray-700 mb-2">
+                    <i class="fa-solid fa-heading text-[#00838f] ml-1"></i>
+                    عنوان المهمة (English)
+                </label>
+                <input type="text" id="title_en" name="title[en]" value="{{ old('title.en', $task->getTranslation('title', 'en', false) ?? '') }}" required
+                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition"
+                       placeholder="أدخل عنوان المهمة (English)">
+                @error('title.en')
                     <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
                 @enderror
             </div>
@@ -65,12 +77,24 @@
             <div class="mb-5">
                 <label for="description" class="block text-sm font-bold text-gray-700 mb-2">
                     <i class="fa-solid fa-align-left text-[#00838f] ml-1"></i>
-                    الوصف
+                    الوصف (عربي)
                 </label>
-                <textarea id="description" name="description" rows="4"
+                <textarea id="description_ar" name="description[ar]" rows="4"
                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition"
-                          placeholder="أدخل وصف تفصيلي للمهمة">{{ old('description', $task->description) }}</textarea>
-                @error('description')
+                          placeholder="أدخل وصف تفصيلي للمهمة (عربي)">{{ old('description.ar', $task->getTranslation('description', 'ar', false) ?? '') }}</textarea>
+                @error('description.ar')
+                    <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+            <div class="mb-5">
+                <label for="description" class="block text-sm font-bold text-gray-700 mb-2">
+                    <i class="fa-solid fa-align-left text-[#00838f] ml-1"></i>
+                    الوصف (English)
+                </label>
+                <textarea id="description_en" name="description[en]" rows="4"
+                          class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition"
+                          placeholder="أدخل وصف تفصيلي للمهمة (English)">{{ old('description.en', $task->getTranslation('description', 'en', false) ?? '') }}</textarea>
+                @error('description.en')
                     <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
                 @enderror
             </div>

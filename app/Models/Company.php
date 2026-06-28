@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Laravel\Cashier\Billable;
+use Spatie\Translatable\HasTranslations;
 
 class Company extends Model
 {
-    use Billable;
+    use Billable, HasTranslations;
 
     protected $fillable = [
         'name',
@@ -24,6 +25,8 @@ class Company extends Model
         'employee_count',
         'is_active',
     ];
+
+    public $translatable = ['name'];
 
     protected $casts = [
         'is_active' => 'boolean',

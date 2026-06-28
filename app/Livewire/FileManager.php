@@ -52,9 +52,9 @@ class FileManager extends Component
     public $allDocuments = [];
 
     // Folder Form
-    public $folderName = '';
+    public $folderName = ['ar' => '', 'en' => ''];
 
-    public $folderDescription = '';
+    public $folderDescription = ['ar' => '', 'en' => ''];
 
     public $folderColor = '#00838f';
 
@@ -125,20 +125,23 @@ class FileManager extends Component
     public function closeCreateFolderModal()
     {
         $this->showCreateFolderModal = false;
-        $this->folderName = '';
-        $this->folderDescription = '';
+        $this->folderName = ['ar' => '', 'en' => ''];
+        $this->folderDescription = ['ar' => '', 'en' => ''];
         $this->folderColor = '#00838f';
     }
 
     public function createFolder()
     {
         $this->validate([
-            'folderName' => 'required|string|max:255',
-            'folderDescription' => 'nullable|string|max:500',
-            'folderColor' => 'required|string',
+            'folderName.ar' => 'required|string|max:255',
+            'folderName.en' => 'required|string|max:255',
+            'folderDescription.ar' => 'nullable|string|max:500',
+            'folderDescription.en' => 'nullable|string|max:500',
+            'folderColor' => 'required|string|max:20',
         ]);
 
         DocumentFolder::create([
+            'company_id' => auth()->user()->company_id,
             'name' => $this->folderName,
             'description' => $this->folderDescription,
             'color' => $this->folderColor,

@@ -15,8 +15,12 @@ class TaskController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
+            'title' => 'required|array',
+            'title.en' => 'required|string|max:255',
+            'title.ar' => 'required|string|max:255',
+            'description' => 'nullable|array',
+            'description.en' => 'nullable|string',
+            'description.ar' => 'nullable|string',
             'assigned_to' => 'required|exists:users,id',
             'priority' => 'required|in:low,medium,high,urgent',
             'due_date' => 'required|date',
@@ -55,8 +59,12 @@ class TaskController extends Controller
     public function update(Request $request, Task $task)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
+            'title' => 'required|array',
+            'title.en' => 'required|string|max:255',
+            'title.ar' => 'required|string|max:255',
+            'description' => 'nullable|array',
+            'description.en' => 'nullable|string',
+            'description.ar' => 'nullable|string',
             'assigned_to' => 'required|exists:users,id',
             'priority' => 'required|in:low,medium,high,urgent',
             'due_date' => 'required|date',

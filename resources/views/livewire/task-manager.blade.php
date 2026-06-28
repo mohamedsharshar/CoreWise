@@ -977,15 +977,28 @@
 
             {{-- Body --}}
             <div class="p-6 overflow-y-auto space-y-5 custom-scrollbar">
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.task_title') }} <span class="text-red-500">*</span></label>
-                    <input type="text" wire:model="taskTitle" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all placeholder-gray-400" placeholder="{{ __('tasks.enter_task_title') }}">
-                    @error('taskTitle') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.task_title') }} (العربية) <span class="text-red-500">*</span></label>
+                        <input type="text" wire:model="taskTitle.ar" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all placeholder-gray-400" placeholder="العنوان بالعربية">
+                        @error('taskTitle.ar') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.task_title') }} (English) <span class="text-red-500">*</span></label>
+                        <input type="text" wire:model="taskTitle.en" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all placeholder-gray-400" placeholder="Title in English">
+                        @error('taskTitle.en') <span class="text-xs text-red-500 mt-1 block"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ $message }}</span> @enderror
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.description') }}</label>
-                    <textarea wire:model="taskDescription" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all placeholder-gray-400 resize-none" placeholder="{{ __('tasks.enter_description') }}"></textarea>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.description') }} (العربية)</label>
+                        <textarea wire:model="taskDescription.ar" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all placeholder-gray-400 resize-none" placeholder="الوصف بالعربية"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.description') }} (English)</label>
+                        <textarea wire:model="taskDescription.en" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all placeholder-gray-400 resize-none" placeholder="Description in English"></textarea>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1155,14 +1168,26 @@
 
             {{-- Body --}}
             <div class="p-6 overflow-y-auto space-y-5 custom-scrollbar">
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.task_title') }} <span class="text-red-500">*</span></label>
-                    <input type="text" wire:model="taskTitle" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.task_title') }} (العربية) <span class="text-red-500">*</span></label>
+                        <input type="text" wire:model="taskTitle.ar" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.task_title') }} (English) <span class="text-red-500">*</span></label>
+                        <input type="text" wire:model="taskTitle.en" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800">
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.description') }}</label>
-                    <textarea wire:model="taskDescription" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800 resize-none"></textarea>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.description') }} (العربية)</label>
+                        <textarea wire:model="taskDescription.ar" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800 resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.description') }} (English)</label>
+                        <textarea wire:model="taskDescription.en" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all text-gray-800 resize-none"></textarea>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">

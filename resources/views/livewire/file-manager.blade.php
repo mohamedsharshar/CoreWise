@@ -424,15 +424,30 @@
                         {{ __('documents.create_folder') }}
                     </h3>
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.folder_name') }} <span class="text-red-500">*</span></label>
-                        <input type="text" wire:model="folderName" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.folder_name_placeholder') }}">
-                        @error('folderName') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                    <div class="mb-4 space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">اسم المجلد (العربية)</label>
+                            <input type="text" wire:model="folderName.ar" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="العنوان بالعربية">
+                            @error('folderName.ar') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Folder Name (English)</label>
+                            <input type="text" wire:model="folderName.en" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="Folder Name in English">
+                            @error('folderName.en') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                        </div>
                     </div>
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }}</label>
-                        <textarea wire:model="folderDescription" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.folder_description_placeholder') }}"></textarea>
+                    <div class="mb-5 space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">وصف المجلد (العربية)</label>
+                            <textarea wire:model="folderDescription.ar" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="الوصف بالعربية"></textarea>
+                            @error('folderDescription.ar') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Folder Description (English)</label>
+                            <textarea wire:model="folderDescription.en" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="Description in English"></textarea>
+                            @error('folderDescription.en') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                        </div>
                     </div>
 
                     <div class="mb-6">

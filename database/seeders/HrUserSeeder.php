@@ -13,7 +13,6 @@ class HrUserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create HR User
         $company = \App\Models\Company::first();
 
         if (! $company) {
@@ -32,7 +31,6 @@ class HrUserSeeder extends Seeder
             ]
         );
 
-        // Assign HR role
         if (! $hrUser->hasRole('hr')) {
             $hrUser->assignRole('hr');
         }

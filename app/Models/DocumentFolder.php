@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
+use Spatie\Translatable\HasTranslations;
 
 class DocumentFolder extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTranslations;
 
     protected $fillable = [
         'user_id',
@@ -23,6 +24,8 @@ class DocumentFolder extends Model
         'icon',
         'is_system',
     ];
+
+    public $translatable = ['name', 'description'];
 
     protected $casts = [
         'is_system' => 'boolean',

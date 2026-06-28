@@ -86,6 +86,32 @@ class PayrollRun extends Model
             'approved_by' => $userId,
             'approved_at' => now(),
         ]);
+
+        $webhookUrl = config('services.n8n.payroll_webhook_url');
+
+        if ($webhookUrl) {
+            try {
+                \Illuminate\Support\Facades\Http::post($webhookUrl, [
+                    'payroll_run_id' => $this->id,
+                    'period' => $this->period,
+                    'company_name' => config('app.name', 'HR Genie'),
+                    'laravel_base_url' => url('/'),
+                    'api_token' => config('services.n8n.automation_token'),
+                    'hr_email' => auth()->user()?->email ?? 'hr@corewise.com',
+                    'employees' => $this->payslips->map(function ($payslip) {
+                        return [
+                            'id' => $payslip->id,
+                            'name' => $payslip->user?->name,
+                            'email' => $payslip->user?->email,
+                            'payslip_url' => "/webhook/payroll/payslip/{$payslip->id}/pdf",
+                            'net_salary' => $payslip->net_salary,
+                        ];
+                    })->toArray(),
+                ]);
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('Failed to trigger payroll-approved webhook: ' . $e->getMessage());
+            }
+        }
     }
 
     public function sendPayslips()
@@ -93,6 +119,7 @@ class PayrollRun extends Model
         $webhookUrl = config('services.n8n.payroll_webhook_url');
 
         if ($webhookUrl) {
+            // Already handled by webhook in approve(), but keep here if triggered manually
             \Illuminate\Support\Facades\Http::post($webhookUrl, [
                 'payroll_run_id' => $this->id,
                 'period' => $this->period,
@@ -117,6 +144,8 @@ class PayrollRun extends Model
             $payslip->send();
         }
     }
+
+
 
     public function buildAccountingSummary(): array
     {

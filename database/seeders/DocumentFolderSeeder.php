@@ -116,8 +116,8 @@ class DocumentFolderSeeder extends Seeder
             DocumentFolder::updateOrCreate(
                 ['slug' => $folder['slug']],
                 [
-                    'name' => $folder['name'],
-                    'description' => $folder['description'],
+                    'name' => ['en' => $folder['name'], 'ar' => $folder['name_ar']],
+                    'description' => ['en' => $folder['description'], 'ar' => $folder['description']],
                     'color' => $folder['color'],
                     'icon' => $folder['icon'],
                     'order' => $folder['order'],

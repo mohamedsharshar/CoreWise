@@ -15,8 +15,7 @@ class CompanySeeder extends Seeder
         Company::updateOrCreate(
             ['join_code' => 'COREWISE1'],
             [
-                'name' => 'شركة Corewise للتكنولوجيا',
-                'name_en' => 'Corewise Technology Company',
+                'name' => ['en' => 'Corewise Technology Company', 'ar' => 'شركة Corewise للتكنولوجيا'],
                 'email' => 'info@corewise.com',
                 'phone' => '+20123456789',
                 'website' => 'https://corewise.com',
@@ -30,8 +29,7 @@ class CompanySeeder extends Seeder
         Company::updateOrCreate(
             ['join_code' => 'SUCCESS1'],
             [
-                'name' => 'شركة النجاح للتجارة',
-                'name_en' => 'Success Trading Company',
+                'name' => ['en' => 'Success Trading Company', 'ar' => 'شركة النجاح للتجارة'],
                 'email' => 'info@success.com',
                 'phone' => '+20111222333',
                 'website' => 'https://success.com',

@@ -114,18 +114,20 @@ class DocumentController extends Controller
             }
 
             // Get or create "Documents" folder in File Manager
-            $documentsFolder = DocumentFolder::firstOrCreate(
-                [
+            $documentsFolder = DocumentFolder::where('user_id', $user->id)
+                ->where('is_system', true)
+                ->first();
+
+            if (!$documentsFolder) {
+                $documentsFolder = DocumentFolder::create([
                     'user_id' => $user->id,
-                    'name' => 'Documents',
+                    'name' => ['en' => 'Documents', 'ar' => 'المستندات'],
                     'is_system' => true,
-                ],
-                [
                     'created_by' => $user->id,
-                    'description' => __('profile.auto_created_docs_folder'),
+                    'description' => ['en' => __('profile.auto_created_docs_folder'), 'ar' => __('profile.auto_created_docs_folder')],
                     'color' => '#00838f',
-                ]
-            );
+                ]);
+            }
 
             // Securely store file
             $storeResult = $securityService->secureStore(
@@ -278,9 +280,13 @@ class DocumentController extends Controller
         }
 
         $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'required|array',
+            'title.en' => 'required|string|max:255',
+            'title.ar' => 'required|string|max:255',
             'category' => 'required|in:cv,certificate,contract,id,passport,training,other',
-            'description' => 'nullable|string|max:1000',
+            'description' => 'nullable|array',
+            'description.en' => 'nullable|string|max:1000',
+            'description.ar' => 'nullable|string|max:1000',
         ]);
 
         try {

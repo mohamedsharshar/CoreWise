@@ -218,14 +218,24 @@
                 <h3 class="text-lg font-semibold mb-4">{{ __('documents.new_folder') }}</h3>
 
                 <form wire:submit.prevent="createFolder">
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium mb-2">{{ __('documents.folder_name') }}</label>
-                        <input type="text"
-                               wire:model="folderName"
-                               class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-teal-500"
-                               placeholder="{{ __('documents.enter_folder_name') }}">
-                        @error('folderName') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                    </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">اسم المجلد (العربية)</label>
+                                <input type="text"
+                                       wire:model="folderName.ar"
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-[#00838f] transition-shadow"
+                                       placeholder="أدخل اسم المجلد بالعربية">
+                                @error('folderName.ar') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Folder Name (English)</label>
+                                <input type="text"
+                                       wire:model="folderName.en"
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#00838f] focus:border-[#00838f] transition-shadow"
+                                       placeholder="Enter folder name in English">
+                                @error('folderName.en') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
 
                     <div class="mb-4">
                         <label class="block text-sm font-medium mb-2">{{ __('documents.color') }}</label>

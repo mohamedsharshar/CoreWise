@@ -60,9 +60,9 @@ class TaskManager extends Component
 
     public $showEditModal = false;
 
-    public $taskTitle = '';
+    public $taskTitle = ['ar' => '', 'en' => ''];
 
-    public $taskDescription = '';
+    public $taskDescription = ['ar' => '', 'en' => ''];
 
     public $taskPriority = 'medium';
 
@@ -1101,16 +1101,22 @@ class TaskManager extends Component
         }
 
         $rules = [
-            'taskTitle' => 'required|string|min:3|max:255',
-            'taskDescription' => 'nullable|string|max:1000',
+            'taskTitle' => 'required|array',
+            'taskTitle.ar' => 'required|string|min:3|max:255',
+            'taskTitle.en' => 'required|string|min:3|max:255',
+            'taskDescription' => 'nullable|array',
+            'taskDescription.ar' => 'nullable|string|max:1000',
+            'taskDescription.en' => 'nullable|string|max:1000',
             'taskPriority' => 'required|in:low,medium,high,urgent',
             'taskDueDate' => 'required|date|after:today',
             'taskEstimatedHours' => 'nullable|numeric|min:0|max:999',
         ];
 
         $messages = [
-            'taskTitle.required' => 'عنوان المهمة مطلوب',
-            'taskTitle.min' => 'يجب أن يكون العنوان على الأقل 3 أحرف',
+            'taskTitle.ar.required' => 'عنوان المهمة مطلوب (عربي)',
+            'taskTitle.en.required' => 'عنوان المهمة مطلوب (English)',
+            'taskTitle.ar.min' => 'يجب أن يكون العنوان على الأقل 3 أحرف',
+            'taskTitle.en.min' => 'يجب أن يكون العنوان على الأقل 3 أحرف',
             'taskDueDate.required' => 'تاريخ الاستحقاق مطلوب',
             'taskDueDate.after' => 'يجب أن يكون تاريخ الاستحقاق في المستقبل',
             'taskAssignedTo.required' => 'يجب اختيار موظف',
@@ -1332,15 +1338,21 @@ class TaskManager extends Component
         }
 
         $this->validate([
-            'taskTitle' => 'required|string|min:3|max:255',
-            'taskDescription' => 'nullable|string|max:1000',
+            'taskTitle' => 'required|array',
+            'taskTitle.ar' => 'required|string|min:3|max:255',
+            'taskTitle.en' => 'required|string|min:3|max:255',
+            'taskDescription' => 'nullable|array',
+            'taskDescription.ar' => 'nullable|string|max:1000',
+            'taskDescription.en' => 'nullable|string|max:1000',
             'taskPriority' => 'required|in:low,medium,high,urgent',
             'taskDueDate' => 'required|date',
             'taskAssignedTo' => 'required|exists:users,id',
             'taskEstimatedHours' => 'nullable|numeric|min:0|max:999',
         ], [
-            'taskTitle.required' => 'عنوان المهمة مطلوب',
-            'taskTitle.min' => 'يجب أن يكون العنوان على الأقل 3 أحرف',
+            'taskTitle.ar.required' => 'عنوان المهمة مطلوب (عربي)',
+            'taskTitle.en.required' => 'عنوان المهمة مطلوب (English)',
+            'taskTitle.ar.min' => 'يجب أن يكون العنوان على الأقل 3 أحرف',
+            'taskTitle.en.min' => 'يجب أن يكون العنوان على الأقل 3 أحرف',
             'taskDueDate.required' => 'تاريخ الاستحقاق مطلوب',
             'taskAssignedTo.required' => 'يجب اختيار موظف',
         ]);

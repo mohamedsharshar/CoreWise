@@ -11,7 +11,7 @@
     $unreadNotifications = \App\Models\Notification::forUser($user?->id)->unread()->count();
     $workStartTime = \App\Models\AttendanceSetting::getValue('work_start_time', '09:00');
     $workEndTime = \App\Models\AttendanceSetting::getValue('work_end_time', '17:00');
-    $langNames = ['ar' => __('profile.arabic'), 'en' => 'English', 'fr' => 'Français'];
+    $langNames = ['ar' => __('profile.arabic'), 'en' => 'English'];
 @endphp
 
 @push('styles')

@@ -17,7 +17,7 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $availableLocales = config('app.available_locales', ['ar', 'en', 'fr']);
+        $availableLocales = config('app.available_locales', ['ar', 'en']);
 
         // Check cookie first (persists across sessions and logout)
         if ($request->hasCookie('locale')) {

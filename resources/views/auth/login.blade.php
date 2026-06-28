@@ -260,7 +260,6 @@
                                         class="bg-transparent border-none text-[11px] cursor-pointer focus:outline-none font-bold outline-none ring-0 {{ $isRtl ? 'pr-0' : 'pl-0' }}">
                                     <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>العربية</option>
                                     <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
-                                    <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
                                 </select>
                             </div>
                         </div>
@@ -331,7 +330,6 @@
                                         class="bg-transparent border-none text-[11px] cursor-pointer focus:outline-none font-bold outline-none ring-0 {{ $isRtl ? 'pr-0' : 'pl-0' }}">
                                     <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>العربية</option>
                                     <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
-                                    <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
                                 </select>
                             </div>
                         </div>

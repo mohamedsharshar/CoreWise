@@ -180,7 +180,6 @@
                     <select onchange="window.location.href='/locale/' + this.value" class="bg-transparent border-none text-xs cursor-pointer focus:outline-none">
                         <option value="ar" {{ app()->getLocale() == 'ar' ? 'selected' : '' }}>{{ __('auth.arabic') }}</option>
                         <option value="en" {{ app()->getLocale() == 'en' ? 'selected' : '' }}>English</option>
-                        <option value="fr" {{ app()->getLocale() == 'fr' ? 'selected' : '' }}>Français</option>
                     </select>
                 </div>
             </div>

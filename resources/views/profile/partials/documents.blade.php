@@ -86,13 +86,30 @@
                     </div>
 
                     {{-- Document Title --}}
-                    <div class="mb-4">
-                        <label for="doc-title" class="block text-sm font-semibold text-gray-700 mb-2">{{ __('profile.document_title') }} <span class="text-red-500">*</span></label>
-                        <input type="text" id="doc-title" name="title" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f]/20" placeholder="{{ __('profile.document_title_placeholder') }}" required>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('profile.document_title') }} (عربي) <span class="text-red-500">*</span></label>
+                            <input type="text" id="doc-title-ar" name="title[ar]" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f]/20" placeholder="{{ __('profile.document_title_placeholder') }} (عربي)" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('profile.document_title') }} (English) <span class="text-red-500">*</span></label>
+                            <input type="text" id="doc-title-en" name="title[en]" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f]/20" placeholder="{{ __('profile.document_title_placeholder') }} (English)" required>
+                        </div>
                     </div>
 
+                    <div class="space-y-4 mt-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('profile.description') }} (عربي)</label>
+                            <textarea id="doc-desc-ar" name="description[ar]" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f]/20" placeholder="{{ __('profile.description_optional') }} (عربي)"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('profile.description') }} (English)</label>
+                            <textarea id="doc-desc-en" name="description[en]" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f]/20" placeholder="{{ __('profile.description_optional') }} (English)"></textarea>
+                        </div>
+                    </div>        
+
                     {{-- Category --}}
-                    <div class="mb-4">
+                    <div class="mb-4 mt-4">
                         <label for="doc-category" class="block text-sm font-semibold text-gray-700 mb-2">{{ __('profile.document_category') }} <span class="text-red-500">*</span></label>
                         <select id="doc-category" name="category" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] focus:ring-2 focus:ring-[#00838f]/20" required>
                             <option value="">{{ __('profile.select_category') }}</option>

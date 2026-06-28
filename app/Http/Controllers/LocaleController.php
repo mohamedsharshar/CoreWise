@@ -9,7 +9,7 @@ class LocaleController extends Controller
 {
     public function switch(Request $request, $locale)
     {
-        $availableLocales = config('app.available_locales', ['ar', 'en', 'fr']);
+        $availableLocales = config('app.available_locales', ['ar', 'en']);
 
         if (in_array($locale, $availableLocales)) {
             $cookie = Cookie::make('locale', $locale, 60 * 24 * 365, '/', null, false, false);

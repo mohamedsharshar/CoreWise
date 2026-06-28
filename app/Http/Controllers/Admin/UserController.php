@@ -16,9 +16,12 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $companyId = Auth::user()->company_id;
+        $query = User::with('roles');
 
-        $query = User::where('company_id', $companyId)->with('roles');
+        if (!Auth::user()->hasRole('super-admin')) {
+            $companyId = Auth::user()->company_id;
+            $query->where('company_id', $companyId);
+        }
 
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
@@ -46,6 +49,7 @@ class UserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
+            'name_en' => 'nullable|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
             'role' => 'required|string|exists:roles,name',
@@ -53,6 +57,7 @@ class UserController extends Controller
 
         $user = User::create([
             'name' => $request->name,
+            'name_en' => $request->name_en,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'company_id' => Auth::user()->company_id,
@@ -69,19 +74,21 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
-        // Ensure the user belongs to the same company
-        if ($user->company_id !== Auth::user()->company_id) {
+        // Ensure the user belongs to the same company or the current user is super-admin
+        if (!Auth::user()->hasRole('super-admin') && $user->company_id !== Auth::user()->company_id) {
             abort(403, 'غير مصرح لك بتعديل هذا المستخدم.');
         }
 
         $request->validate([
             'name' => 'required|string|max:255',
+            'name_en' => 'nullable|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
             'role' => 'required|string|exists:roles,name',
             'password' => 'nullable|string|min:8',
         ]);
 
         $user->name = $request->name;
+        $user->name_en = $request->name_en;
         $user->email = $request->email;
         
         if ($request->filled('password')) {
@@ -105,8 +112,8 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
-        // Ensure the user belongs to the same company
-        if ($user->company_id !== Auth::user()->company_id) {
+        // Ensure the user belongs to the same company or the current user is super-admin
+        if (!Auth::user()->hasRole('super-admin') && $user->company_id !== Auth::user()->company_id) {
             abort(403, 'غير مصرح لك بحذف هذا المستخدم.');
         }
 

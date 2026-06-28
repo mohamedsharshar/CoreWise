@@ -27,7 +27,7 @@ class DocumentManager extends Component
     public $showDeleteModal = false;
 
     // Folder data
-    public $folderName;
+    public $folderName = ['ar' => '', 'en' => ''];
 
     public $folderColor = '#00838f';
 
@@ -157,13 +157,15 @@ class DocumentManager extends Component
     public function closeCreateFolderModal()
     {
         $this->showCreateFolderModal = false;
-        $this->reset(['folderName', 'folderColor']);
+        $this->reset(['folderColor']);
+        $this->folderName = ['ar' => '', 'en' => ''];
     }
 
     public function createFolder()
     {
         $this->validate([
-            'folderName' => 'required|string|max:255',
+            'folderName.ar' => 'required|string|max:255',
+            'folderName.en' => 'required|string|max:255',
         ]);
 
         DocumentFolder::create([

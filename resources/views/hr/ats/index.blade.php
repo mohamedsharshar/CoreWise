@@ -454,7 +454,7 @@
                         {{ __('ats.manage') }}
                     </button>
                     
-                    <button onclick="editJob({{ $job->id }}, '{{ addslashes($job->title) }}', '{{ addslashes($job->description) }}', '{{ addslashes($job->requirements ?? '') }}')"
+                    <button onclick="editJob({{ $job->id }}, {{ htmlspecialchars(json_encode($job->getTranslations('title') ?? ['ar'=>'','en'=>''])) }}, {{ htmlspecialchars(json_encode($job->getTranslations('description') ?? ['ar'=>'','en'=>''])) }}, '{{ addslashes($job->requirements ?? '') }}')"
                         class="ats-btn ats-btn--outline" style="width: 45px; padding: 0;">
                         <i class="fa-solid fa-pen"></i>
                     </button>
@@ -765,12 +765,20 @@
         <form id="jobForm" class="ats-modal__body" style="padding-bottom: 0;">
             <input type="hidden" id="jobId">
             <div class="ats-field">
-                <label class="ats-field__label">{{ __("ats.job_title_label") }} <span class="text-red-500">*</span></label>
-                <input type="text" id="jobTitle" class="ats-field__input" required placeholder="{{ __('ats.job_title_placeholder') }}">
+                <label class="ats-field__label">{{ __("ats.job_title_label") }} (العربية) <span class="text-red-500">*</span></label>
+                <input type="text" id="jobTitleAr" class="ats-field__input" required placeholder="المسمى الوظيفي">
             </div>
             <div class="ats-field">
-                <label class="ats-field__label">{{ __("ats.job_description_label") }} <span class="text-red-500">*</span></label>
-                <textarea id="jobDescription" rows="4" class="ats-field__input ats-field__textarea" required placeholder="{{ __('ats.job_description_placeholder') }}"></textarea>
+                <label class="ats-field__label">{{ __("ats.job_title_label") }} (English) <span class="text-red-500">*</span></label>
+                <input type="text" id="jobTitleEn" class="ats-field__input" required placeholder="Job Title">
+            </div>
+            <div class="ats-field">
+                <label class="ats-field__label">{{ __("ats.job_description_label") }} (العربية) <span class="text-red-500">*</span></label>
+                <textarea id="jobDescriptionAr" rows="4" class="ats-field__input ats-field__textarea" required placeholder="الوصف الوظيفي"></textarea>
+            </div>
+            <div class="ats-field">
+                <label class="ats-field__label">{{ __("ats.job_description_label") }} (English) <span class="text-red-500">*</span></label>
+                <textarea id="jobDescriptionEn" rows="4" class="ats-field__input ats-field__textarea" required placeholder="Job Description"></textarea>
             </div>
             <div class="ats-field mb-0">
                 <label class="ats-field__label">{{ __("ats.job_requirements_label") }}</label>
@@ -1193,8 +1201,10 @@
     function openAddJobModal() {
         document.getElementById('jobFormTitle').textContent = '{{ __("ats.add_job") }}';
         document.getElementById('jobId').value = '';
-        document.getElementById('jobTitle').value = '';
-        document.getElementById('jobDescription').value = '';
+        document.getElementById('jobTitleAr').value = '';
+        document.getElementById('jobTitleEn').value = '';
+        document.getElementById('jobDescriptionAr').value = '';
+        document.getElementById('jobDescriptionEn').value = '';
         document.getElementById('jobRequirements').value = '';
         document.getElementById('jobFormModal').classList.remove('hidden');
     }
@@ -1202,8 +1212,10 @@
     function editJob(jobId, title, description, requirements) {
         document.getElementById('jobFormTitle').textContent = '{{ __("ats.edit_job") }}';
         document.getElementById('jobId').value = jobId;
-        document.getElementById('jobTitle').value = title;
-        document.getElementById('jobDescription').value = description;
+        document.getElementById('jobTitleAr').value = title?.ar || title || '';
+        document.getElementById('jobTitleEn').value = title?.en || '';
+        document.getElementById('jobDescriptionAr').value = description?.ar || description || '';
+        document.getElementById('jobDescriptionEn').value = description?.en || '';
         document.getElementById('jobRequirements').value = requirements || '';
         document.getElementById('jobFormModal').classList.remove('hidden');
     }
@@ -1215,8 +1227,14 @@
     document.getElementById('jobForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         const jobId = document.getElementById('jobId').value;
-        const title = document.getElementById('jobTitle').value;
-        const description = document.getElementById('jobDescription').value;
+        const title = {
+            ar: document.getElementById('jobTitleAr').value,
+            en: document.getElementById('jobTitleEn').value
+        };
+        const description = {
+            ar: document.getElementById('jobDescriptionAr').value,
+            en: document.getElementById('jobDescriptionEn').value
+        };
         const requirements = document.getElementById('jobRequirements').value;
         const url = jobId ? `${atsBaseUrl}/jobs/${jobId}` : `${atsBaseUrl}/jobs/create`;
         const method = jobId ? 'PUT' : 'POST';

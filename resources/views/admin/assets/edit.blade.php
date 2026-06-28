@@ -83,8 +83,12 @@
 
                 <div class="asset-form-grid">
                     <div>
-                        <label class="asset-label" for="asset-name">{{ __('hr_assets.name') }} <span class="text-red-500">*</span></label>
-                        <input id="asset-name" name="name" value="{{ old('name', $asset->name) }}" class="asset-input" required>
+                        <label class="asset-label" for="asset-name-ar">{{ __('hr_assets.name') }} (العربية) <span class="text-red-500">*</span></label>
+                        <input id="asset-name-ar" name="name[ar]" value="{{ old('name.ar', $asset->getTranslation('name', 'ar', false)) }}" class="asset-input" required>
+                    </div>
+                    <div>
+                        <label class="asset-label" for="asset-name-en">{{ __('hr_assets.name') }} (English) <span class="text-red-500">*</span></label>
+                        <input id="asset-name-en" name="name[en]" value="{{ old('name.en', $asset->getTranslation('name', 'en', false)) }}" class="asset-input" required>
                     </div>
                     <div>
                         <label class="asset-label" for="asset-serial">{{ __('hr_assets.serial_number') }}</label>
@@ -108,17 +112,22 @@
                     </div>
                     <div>
                         <label class="asset-label" for="asset-status">{{ __('hr_assets.status') }}</label>
-                        <select id="asset-status" name="status" class="asset-select">
-                            <option value="available" @selected(old('status', $asset->status) === 'available')>{{ $statusLabels['available'] }}</option>
-                            <option value="assigned" @selected(old('status', $asset->status) === 'assigned')>{{ $statusLabels['assigned'] }}</option>
-                            <option value="maintenance" @selected(old('status', $asset->status) === 'maintenance')>{{ $statusLabels['maintenance'] }}</option>
-                            <option value="lost" @selected(old('status', $asset->status) === 'lost')>{{ $statusLabels['lost'] }}</option>
-                            <option value="returned" @selected(old('status', $asset->status) === 'returned')>{{ $statusLabels['returned'] }}</option>
+                        <select id="asset-status" name="status" class="asset-input">
+                            <option value="available" {{ old('status', $asset->status) == 'available' ? 'selected' : '' }}>{{ __('hr_assets.available') }}</option>
+                            <option value="assigned" {{ old('status', $asset->status) == 'assigned' ? 'selected' : '' }}>{{ __('hr_assets.assigned') }}</option>
+                            <option value="maintenance" {{ old('status', $asset->status) == 'maintenance' ? 'selected' : '' }}>{{ __('hr_assets.maintenance') }}</option>
+                            <option value="lost" {{ old('status', $asset->status) == 'lost' ? 'selected' : '' }}>{{ __('hr_assets.lost') }}</option>
                         </select>
                     </div>
-                    <div class="full-width">
-                        <label class="asset-label" for="asset-notes">{{ __('hr_assets.notes') }}</label>
-                        <textarea id="asset-notes" name="notes" class="asset-input" rows="4">{{ old('notes', $asset->notes) }}</textarea>
+                    <div class="full-width grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="asset-label" for="asset-notes-ar">{{ __('hr_assets.notes') }} (العربية)</label>
+                            <textarea id="asset-notes-ar" name="notes[ar]" class="asset-input" rows="3">{{ old('notes.ar', $asset->getTranslation('notes', 'ar', false)) }}</textarea>
+                        </div>
+                        <div>
+                            <label class="asset-label" for="asset-notes-en">{{ __('hr_assets.notes') }} (English)</label>
+                            <textarea id="asset-notes-en" name="notes[en]" class="asset-input" rows="3">{{ old('notes.en', $asset->getTranslation('notes', 'en', false)) }}</textarea>
+                        </div>
                     </div>
                     <div class="full-width flex justify-end gap-2">
                         <a href="{{ route('admin.assets.show', $asset) }}" class="asset-btn asset-btn-outline">

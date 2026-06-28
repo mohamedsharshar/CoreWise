@@ -192,9 +192,15 @@
             @csrf
             <div class="modal-body">
                 <div class="modal-grid">
-                    <div class="full-width">
-                        <label class="d-label">اسم المستخدم <span class="text-red-500">*</span></label>
-                        <input type="text" name="name" class="d-input" required placeholder="أدخل اسم المستخدم">
+                    <div class="full-width grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="d-label">اسم المستخدم (العربية) <span class="text-red-500">*</span></label>
+                            <input type="text" name="name" class="d-input" required placeholder="أدخل اسم المستخدم">
+                        </div>
+                        <div>
+                            <label class="d-label">اسم المستخدم (English)</label>
+                            <input type="text" name="name_en" class="d-input" placeholder="Enter username in English" dir="ltr">
+                        </div>
                     </div>
                     <div class="full-width">
                         <label class="d-label">البريد الإلكتروني <span class="text-red-500">*</span></label>
@@ -236,9 +242,15 @@
             @method('PUT')
             <div class="modal-body">
                 <div class="modal-grid">
-                    <div class="full-width">
-                        <label class="d-label">اسم المستخدم <span class="text-red-500">*</span></label>
-                        <input type="text" name="name" id="edit_name" class="d-input" required>
+                    <div class="full-width grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="d-label">اسم المستخدم (العربية) <span class="text-red-500">*</span></label>
+                            <input type="text" name="name" id="edit_name" class="d-input" required>
+                        </div>
+                        <div>
+                            <label class="d-label">اسم المستخدم (English)</label>
+                            <input type="text" name="name_en" id="edit_name_en" class="d-input" dir="ltr">
+                        </div>
                     </div>
                     <div class="full-width">
                         <label class="d-label">البريد الإلكتروني <span class="text-red-500">*</span></label>
@@ -283,6 +295,7 @@
     function openEditModal(user, currentRole) {
         document.getElementById('editForm').action = `{{ url('dashboard/admin/users') }}/${user.id}`;
         document.getElementById('edit_name').value = user.name || '';
+        document.getElementById('edit_name_en').value = user.name_en || '';
         document.getElementById('edit_email').value = user.email || '';
         
         // Select current role

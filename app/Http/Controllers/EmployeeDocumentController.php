@@ -327,9 +327,13 @@ class EmployeeDocumentController extends Controller
                     }
                 },
             ],
-            'title' => 'required|string|max:255',
+            'title' => 'required|array',
+            'title.en' => 'required|string|max:255',
+            'title.ar' => 'required|string|max:255',
             'document_type' => 'required|string',
-            'description' => 'nullable|string',
+            'description' => 'nullable|array',
+            'description.en' => 'nullable|string',
+            'description.ar' => 'nullable|string',
             'issue_date' => 'nullable|date',
             'expiry_date' => 'nullable|date|after:issue_date',
         ]);
@@ -439,9 +443,13 @@ class EmployeeDocumentController extends Controller
         }
 
         $request->validate([
-            'title' => 'sometimes|required|string|max:255',
+            'title' => 'sometimes|required|array',
+            'title.en' => 'sometimes|required|string|max:255',
+            'title.ar' => 'sometimes|required|string|max:255',
             'document_type' => 'sometimes|required|string',
-            'description' => 'nullable|string',
+            'description' => 'nullable|array',
+            'description.en' => 'nullable|string',
+            'description.ar' => 'nullable|string',
             'issue_date' => 'nullable|date',
             'expiry_date' => 'nullable|date',
         ]);

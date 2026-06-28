@@ -86,8 +86,12 @@ class TaskController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
+            'title' => 'required|array',
+            'title.en' => 'required|string|max:255',
+            'title.ar' => 'required|string|max:255',
+            'description' => 'nullable|array',
+            'description.en' => 'nullable|string',
+            'description.ar' => 'nullable|string',
             'assigned_to' => 'required|exists:users,id',
             'priority' => 'required|in:low,medium,high,urgent',
             'due_date' => 'nullable|date',
@@ -135,8 +139,12 @@ class TaskController extends Controller
         $this->authorizeTaskAccess($task, $request->user());
 
         $validated = $request->validate([
-            'title' => 'sometimes|required|string|max:255',
-            'description' => 'nullable|string',
+            'title' => 'sometimes|required|array',
+            'title.en' => 'sometimes|required|string|max:255',
+            'title.ar' => 'sometimes|required|string|max:255',
+            'description' => 'nullable|array',
+            'description.en' => 'nullable|string',
+            'description.ar' => 'nullable|string',
             'assigned_to' => 'sometimes|required|exists:users,id',
             'priority' => 'sometimes|required|in:low,medium,high,urgent',
             'due_date' => 'nullable|date',

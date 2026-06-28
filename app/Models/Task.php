@@ -3,12 +3,16 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Translatable\HasTranslations;
 
 class Task extends Model
 {
+    use HasFactory, HasTranslations;
+
     protected $fillable = [
         'title',
         'description',
@@ -30,8 +34,10 @@ class Task extends Model
         'order',
     ];
 
+    public $translatable = ['title', 'description'];
+
     protected $casts = [
-        'due_date' => 'date',
+        'due_date' => 'datetime',
         'estimated_hours' => 'decimal:2',
         'actual_hours' => 'decimal:2',
         'progress' => 'integer',

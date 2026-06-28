@@ -89,13 +89,15 @@
                         @method('PUT')
                         
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="d-label">اسم الشركة (العربية) <span class="text-red-500">*</span></label>
-                                <input type="text" name="name" class="d-input" required value="{{ old('name', $company->name) }}">
-                            </div>
-                            <div>
-                                <label class="d-label">اسم الشركة (الإنجليزية)</label>
-                                <input type="text" name="name_en" class="d-input" value="{{ old('name_en', $company->name_en) }}">
+                            <div class="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="d-label">{{ __('companies.name') }} (العربية) <span class="text-red-500">*</span></label>
+                                    <input type="text" name="name[ar]" class="d-input" required value="{{ old('name.ar', $company->getTranslation('name', 'ar', false)) }}">
+                                </div>
+                                <div>
+                                    <label class="d-label">{{ __('companies.name') }} (English)</label>
+                                    <input type="text" name="name[en]" class="d-input" required value="{{ old('name.en', $company->getTranslation('name', 'en', false)) }}">
+                                </div>
                             </div>
                             <div>
                                 <label class="d-label">البريد الإلكتروني</label>

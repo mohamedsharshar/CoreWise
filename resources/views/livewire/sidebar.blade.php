@@ -312,10 +312,7 @@
                    class="dashboard-sidebar-mobile-lang {{ app()->getLocale() == 'en' ? 'active' : '' }}">
                     EN
                 </a>
-                <a href="{{ route('locale.switch', 'fr') }}"
-                   class="dashboard-sidebar-mobile-lang {{ app()->getLocale() == 'fr' ? 'active' : '' }}">
-                    FR
-                </a>
+                
             </div>
         </div>
 

@@ -1,0 +1,76 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('companies', function (Blueprint $table) {
+            $table->json('name')->change();
+        });
+
+        Schema::table('tasks', function (Blueprint $table) {
+            $table->json('title')->change();
+            $table->json('description')->nullable()->change();
+        });
+
+        Schema::table('assets', function (Blueprint $table) {
+            $table->json('name')->change();
+            $table->json('notes')->nullable()->change();
+        });
+
+        Schema::table('document_folders', function (Blueprint $table) {
+            $table->json('name')->change();
+            $table->json('description')->nullable()->change();
+        });
+
+        Schema::table('onboarding_templates', function (Blueprint $table) {
+            $table->json('title')->change();
+        });
+
+        Schema::table('n8n_jobs', function (Blueprint $table) {
+            $table->json('title')->change();
+            $table->json('description')->nullable()->change();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('companies', function (Blueprint $table) {
+            $table->string('name')->change();
+        });
+
+        Schema::table('tasks', function (Blueprint $table) {
+            $table->string('title')->change();
+            $table->text('description')->nullable()->change();
+        });
+
+        Schema::table('assets', function (Blueprint $table) {
+            $table->string('name')->change();
+            $table->text('notes')->nullable()->change();
+        });
+
+        Schema::table('document_folders', function (Blueprint $table) {
+            $table->string('name')->change();
+            $table->text('description')->nullable()->change();
+        });
+
+        Schema::table('onboarding_templates', function (Blueprint $table) {
+            $table->string('title')->change();
+        });
+
+        Schema::table('n8n_jobs', function (Blueprint $table) {
+            $table->string('title')->change();
+            $table->text('description')->nullable()->change();
+        });
+    }
+};

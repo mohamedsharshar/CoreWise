@@ -24,18 +24,21 @@ class AssetSeeder extends Seeder
             if ($users->isEmpty()) continue;
 
             $assetTypes = ['laptop', 'monitor', 'phone', 'furniture', 'vehicle'];
+            $adminId = User::where('company_id', $company->id)->whereHas('roles', fn($q) => $q->where('name', 'admin'))->first()->id ?? 1;
+
             $assets = [];
 
             // Create 30 assets for the company
             for ($i = 1; $i <= 30; $i++) {
                 $assets[] = Asset::create([
                     'company_id' => $company->id,
-                    'name' => $faker->randomElement(['MacBook Pro', 'Dell XPS', 'LG Monitor', 'iPhone 13', 'Office Desk', 'Toyota Corolla']) . ' - ' . $faker->bothify('??-####'),
-                    'asset_type' => $faker->randomElement($assetTypes),
-                    'serial_number' => strtoupper($faker->bothify('SN-####-????')),
-                    'purchase_date' => Carbon::now()->subMonths(rand(1, 24)),
-                    'status' => 'available', // available, assigned, maintenance, retired
-                    'notes' => $faker->sentence(),
+                    'name' => ['en' => 'Asset ' . $faker->word, 'ar' => 'أصل ' . $faker->word],
+                    'asset_type' => $faker->randomElement(['laptop', 'phone', 'monitor', 'furniture', 'vehicle', 'other']),
+                    'serial_number' => strtoupper($faker->bothify('???-####-???')),
+                    'status' => $faker->randomElement(['available', 'assigned', 'maintenance', 'retired', 'lost']),
+                    'purchase_date' => $faker->dateTimeBetween('-2 years', 'now')->format('Y-m-d'),
+                    'notes' => ['en' => 'Notes ' . $faker->sentence, 'ar' => 'ملاحظات ' . $faker->sentence],
+                    'created_by' => $adminId,
                 ]);
             }
 

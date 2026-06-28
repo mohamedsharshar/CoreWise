@@ -15,13 +15,12 @@ use App\Models\DisciplinaryAction;
 use App\Models\HrLetter;
 use App\Models\EmployeeSalary;
 use Carbon\Carbon;
-use Spatie\Permission\Models\Role;
 
 class DummyDataSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->command->info('Creating comprehensive dummy data for COREWISE...');
+        $this->command->info('Creating manager and employee dummy data for COREWISE...');
         $faker = \Faker\Factory::create('ar_SA');
         $company = Company::where('join_code', 'COREWISE1')->first();
 
@@ -30,27 +29,48 @@ class DummyDataSeeder extends Seeder
             return;
         }
 
-        $roles = ['employee', 'hr', 'admin'];
+        $usersToCreate = [
+            [
+                'email' => 'manager@corewise.com',
+                'name' => 'Line Manager',
+                'username' => 'line_manager',
+                'role' => 'manager',
+            ],
+            [
+                'email' => 'employee@corewise.com',
+                'name' => 'Staff Employee',
+                'username' => 'staff_employee',
+                'role' => 'employee',
+            ]
+        ];
 
-        $users = [];
-        // Create 20 random employees
-        for ($i = 1; $i <= 20; $i++) {
-            $user = User::create([
-                'name' => $faker->name,
-                'username' => 'user_' . strtolower(\Illuminate\Support\Str::random(6)),
-                'email' => "employee{$i}@corewise.com",
-                'password' => Hash::make('password'),
-                'company_id' => $company->id,
-                'email_verified_at' => now(),
-            ]);
-            $user->assignRole('employee');
-            $users[] = $user;
+        $createdUsers = [];
+
+        foreach ($usersToCreate as $userData) {
+            $user = User::firstOrCreate(
+                ['email' => $userData['email']],
+                [
+                    'name' => $userData['name'],
+                    'username' => $userData['username'],
+                    'password' => Hash::make('password'),
+                    'company_id' => $company->id,
+                    'role' => $userData['role'],
+                    'email_verified_at' => now(),
+                ]
+            );
+            
+            if (!$user->hasRole($userData['role'])) {
+                $user->assignRole($userData['role']);
+            }
+            
+            $createdUsers[] = $user;
 
             // Work Schedule
             for ($day = 0; $day <= 4; $day++) { // Sunday to Thursday
-                WorkSchedule::create([
+                WorkSchedule::firstOrCreate([
                     'user_id' => $user->id,
                     'day_of_week' => $day,
+                ], [
                     'start_time' => '09:00:00',
                     'end_time' => '17:00:00',
                     'is_working_day' => true,
@@ -58,18 +78,20 @@ class DummyDataSeeder extends Seeder
             }
 
             // Employee Salary
-            $basic = $faker->randomFloat(2, 5000, 20000);
-            $allowances = $faker->randomFloat(2, 1000, 5000);
-            EmployeeSalary::create([
-                'user_id' => $user->id,
-                'basic_salary' => $basic,
-                'total_allowances' => $allowances,
-                'total_deductions' => 0,
-                'gross_salary' => $basic + $allowances,
-                'net_salary' => $basic + $allowances,
-                'effective_date' => now()->subMonths(6)->toDateString(),
-                'is_active' => true,
-            ]);
+            $basic = $userData['role'] === 'manager' ? 15000 : 8000;
+            $allowances = $userData['role'] === 'manager' ? 5000 : 2000;
+            EmployeeSalary::firstOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'basic_salary' => $basic,
+                    'total_allowances' => $allowances,
+                    'total_deductions' => 0,
+                    'gross_salary' => $basic + $allowances,
+                    'net_salary' => $basic + $allowances,
+                    'effective_date' => now()->subMonths(6)->toDateString(),
+                    'is_active' => true,
+                ]
+            );
 
             // Attendance Data (last 30 days)
             for ($d = 1; $d <= 30; $d++) {
@@ -79,9 +101,10 @@ class DummyDataSeeder extends Seeder
                 $checkIn = $date->copy()->setTime(rand(8, 9), rand(0, 59));
                 $checkOut = $checkIn->copy()->addHours(8)->addMinutes(rand(0, 60));
 
-                Attendance::create([
+                Attendance::firstOrCreate([
                     'user_id' => $user->id,
                     'date' => $date->toDateString(),
+                ], [
                     'check_in_time' => $checkIn,
                     'check_out_time' => $checkOut,
                     'status' => 'present',
@@ -93,8 +116,8 @@ class DummyDataSeeder extends Seeder
             // Tasks
             for ($t = 1; $t <= 5; $t++) {
                 Task::create([
-                    'title' => 'مهمة ' . $faker->catchPhrase,
-                    'description' => $faker->realText,
+                    'title' => ['en' => 'Task ' . $faker->word, 'ar' => 'مهمة ' . $faker->catchPhrase],
+                    'description' => ['en' => $faker->realText, 'ar' => $faker->realText],
                     'assigned_to' => $user->id,
                     'assigned_by' => 1, // assuming admin is id 1
                     'priority' => $faker->randomElement(['low', 'medium', 'high', 'urgent']),
@@ -117,30 +140,26 @@ class DummyDataSeeder extends Seeder
                 'status' => $faker->randomElement(['pending', 'approved', 'rejected']),
             ]);
 
-            // Disciplinary Action (randomly)
-            if (rand(1, 10) > 8) {
-                DisciplinaryAction::create([
-                    'company_id' => $company->id,
-                    'employee_id' => $user->id,
-                    'action_by' => 1,
-                    'violation_type' => $faker->randomElement(['late_attendance', 'unauthorized_absence', 'misconduct']),
-                    'action_type' => $faker->randomElement(['verbal_warning', 'written_warning', 'final_warning']),
-                    'description' => $faker->sentence,
-                    'status' => 'draft',
-                ]);
-            }
+            // Disciplinary Action
+            DisciplinaryAction::create([
+                'company_id' => $company->id,
+                'employee_id' => $user->id,
+                'action_by' => 1,
+                'violation_type' => $faker->randomElement(['late_attendance', 'unauthorized_absence', 'misconduct']),
+                'action_type' => $faker->randomElement(['verbal_warning', 'written_warning']),
+                'description' => $faker->sentence,
+                'status' => 'draft',
+            ]);
 
-            // HR Letters (randomly)
-            if (rand(1, 10) > 7) {
-                HrLetter::create([
-                    'company_id' => $company->id,
-                    'employee_id' => $user->id,
-                    'issued_by' => 1,
-                    'letter_type' => $faker->randomElement(['introduction', 'salary', 'experience']),
-                    'content' => $faker->realText,
-                    'status' => $faker->randomElement(['draft', 'issued']),
-                ]);
-            }
+            // HR Letters
+            HrLetter::create([
+                'company_id' => $company->id,
+                'employee_id' => $user->id,
+                'issued_by' => 1,
+                'letter_type' => $faker->randomElement(['introduction', 'salary', 'experience']),
+                'content' => $faker->realText,
+                'status' => 'issued',
+            ]);
         }
 
         // Add some Calendar Events
@@ -158,6 +177,6 @@ class DummyDataSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('Dummy data seeded successfully!');
+        $this->command->info('✅ Manager and Employee data seeded successfully!');
     }
 }

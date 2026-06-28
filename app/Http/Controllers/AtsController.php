@@ -117,7 +117,9 @@ class AtsController extends Controller
 
         $validated = $request->validate([
             'status' => 'required|in:new,reviewing,shortlisted,interview,rejected,hired',
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|array',
+            'notes.en' => 'nullable|string',
+            'notes.ar' => 'nullable|string',
         ]);
 
         $applicant->update([
@@ -481,8 +483,10 @@ class AtsController extends Controller
     public function createJob(Request $request)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
+            'title.ar' => 'required|string|max:255',
+            'title.en' => 'required|string|max:255',
+            'description.ar' => 'required|string',
+            'description.en' => 'required|string',
             'requirements' => 'nullable|string',
         ]);
 
@@ -510,8 +514,10 @@ class AtsController extends Controller
     public function updateJob(Request $request, $jobId)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
+            'title.ar' => 'required|string|max:255',
+            'title.en' => 'required|string|max:255',
+            'description.ar' => 'required|string',
+            'description.en' => 'required|string',
             'requirements' => 'nullable|string',
         ]);
 
@@ -647,7 +653,9 @@ class AtsController extends Controller
                     'resume_path' => $document->file_path,
                     'status' => 'reviewing',
                     'applied_at' => now(),
-                    'notes' => 'مستخرج من مستندات المستخدم - ملف: '.$document->name,
+                    'notes' => 'array',
+            'notes.en' => 'مستخرج من مستندات المستخدم - ملف: ',
+            'notes.ar' => 'مستخرج من مستندات المستخدم - ملف: '.$document->name,
                 ]
             );
 
@@ -709,7 +717,9 @@ class AtsController extends Controller
         $validated = $request->validate([
             'template_id' => 'required|exists:onboarding_templates,id',
             'start_date' => 'nullable|date',
-            'notes' => 'nullable|string|max:1000',
+            'notes' => 'nullable|array',
+            'notes.en' => 'nullable|string|max:1000',
+            'notes.ar' => 'nullable|string|max:1000',
         ]);
 
         $template = OnboardingTemplate::where('company_id', $companyId)->findOrFail($validated['template_id']);

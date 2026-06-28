@@ -50,12 +50,24 @@
             <div class="mb-5">
                 <label for="title" class="block text-sm font-bold text-gray-700 mb-2">
                     <i class="fa-solid fa-heading text-[#00838f] ml-1"></i>
-                    {{ __('tasks.task_title') }}
+                    {{ __('tasks.task_title') }} (عربي)
                 </label>
-                <input type="text" id="title" name="title" required
+                <input type="text" id="title_ar" name="title[ar]" required
                        class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition"
-                       placeholder="{{ __('tasks.enter_task_title') }}">
-                @error('title')
+                       placeholder="{{ __('tasks.enter_task_title') }} (عربي)">
+                @error('title.ar')
+                    <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+            <div class="mb-5">
+                <label for="title" class="block text-sm font-bold text-gray-700 mb-2">
+                    <i class="fa-solid fa-heading text-[#00838f] ml-1"></i>
+                    {{ __('tasks.task_title') }} (English)
+                </label>
+                <input type="text" id="title_en" name="title[en]" required
+                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition"
+                       placeholder="{{ __('tasks.enter_task_title') }} (English)">
+                @error('title.en')
                     <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
                 @enderror
             </div>
@@ -64,12 +76,24 @@
             <div class="mb-5">
                 <label for="description" class="block text-sm font-bold text-gray-700 mb-2">
                     <i class="fa-solid fa-align-left text-[#00838f] ml-1"></i>
-                    {{ __('tasks.description') }}
+                    {{ __('tasks.description') }} (عربي)
                 </label>
-                <textarea id="description" name="description" rows="4"
+                <textarea id="description_ar" name="description[ar]" rows="4"
                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition"
-                          placeholder="{{ __('tasks.enter_detailed_description') }}"></textarea>
-                @error('description')
+                          placeholder="{{ __('tasks.enter_detailed_description') }} (عربي)"></textarea>
+                @error('description.ar')
+                    <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+            <div class="mb-5">
+                <label for="description" class="block text-sm font-bold text-gray-700 mb-2">
+                    <i class="fa-solid fa-align-left text-[#00838f] ml-1"></i>
+                    {{ __('tasks.description') }} (English)
+                </label>
+                <textarea id="description_en" name="description[en]" rows="4"
+                          class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00838f] focus:border-transparent transition"
+                          placeholder="{{ __('tasks.enter_detailed_description') }} (English)"></textarea>
+                @error('description.en')
                     <span class="text-red-500 text-sm mt-1 block">{{ $message }}</span>
                 @enderror
             </div>

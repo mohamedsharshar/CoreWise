@@ -52,7 +52,8 @@ class OnboardingController extends Controller
         $companyId = Auth::user()->company_id;
 
         $data = $request->validate([
-            'title' => 'required|string|max:255',
+            'title.ar' => 'required|string|max:255',
+            'title.en' => 'required|string|max:255',
             'type' => 'required|in:onboarding,offboarding',
             'description' => 'nullable|string',
             'items' => 'required|array|min:1',
@@ -86,7 +87,8 @@ class OnboardingController extends Controller
         $this->authorizeTemplate($template);
 
         $data = $request->validate([
-            'title' => 'required|string|max:255',
+            'title.ar' => 'required|string|max:255',
+            'title.en' => 'required|string|max:255',
             'type' => 'required|in:onboarding,offboarding',
             'description' => 'nullable|string',
             'is_active' => 'boolean',

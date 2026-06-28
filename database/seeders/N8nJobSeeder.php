@@ -28,10 +28,11 @@ class N8nJobSeeder extends Seeder
         ];
 
         foreach ($jobs as $job) {
-            N8nJob::updateOrCreate(
-                ['title' => $job['title']],
-                $job
-            );
+            N8nJob::create([
+                'title' => ['en' => $job['title'], 'ar' => $job['title']],
+                'description' => ['en' => $job['description'], 'ar' => $job['description']],
+                'requirements' => $job['requirements']
+            ]);
         }
 
         $this->command->info('Created '.count($jobs).' test jobs.');

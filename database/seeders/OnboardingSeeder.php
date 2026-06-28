@@ -25,16 +25,14 @@ class OnboardingSeeder extends Seeder
             // Create Templates
             $template1 = OnboardingTemplate::create([
                 'company_id' => $company->id,
-                'title' => 'General Employee Onboarding',
-                'description' => 'Standard onboarding process for all new hires.',
-                'type' => 'onboarding',
+                'title' => ['en' => 'Standard Employee Onboarding', 'ar' => 'نموذج الإعداد الأساسي للموظف'],
+                'is_active' => true,
             ]);
 
             $template2 = OnboardingTemplate::create([
                 'company_id' => $company->id,
-                'title' => 'Engineering Onboarding',
-                'description' => 'Specific onboarding for software engineers.',
-                'type' => 'onboarding',
+                'title' => ['en' => 'Management Onboarding', 'ar' => 'إعداد المديرين'],
+                'is_active' => true,
             ]);
 
             // Create Items for Template 1

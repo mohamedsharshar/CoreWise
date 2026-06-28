@@ -152,13 +152,23 @@ class TaskSeeder extends Seeder
         foreach ($tasks as $taskData) {
             // Assign to random user
             $assignedTo = $users->random();
+            $status = $taskData['status'];
+            $dueDate = $taskData['due_date'];
+            $timerRunning = in_array($status, ['in_progress', 'review']);
+            $timerStartedAt = $timerRunning ? Carbon::now()->subHours(2) : null;
+            $completedAt = ($status === 'done') ? $taskData['completed_at'] ?? Carbon::now() : null;
 
+            $faker = \Faker\Factory::create('ar_SA');
             Task::create(array_merge($taskData, [
-                'assigned_to' => $assignedTo->id,
+                'title' => ['en' => 'Task ' . $taskData['title'], 'ar' => $taskData['title']],
+                'description' => ['en' => 'Description for ' . $taskData['title'], 'ar' => $faker->paragraph()],
                 'assigned_by' => $manager->id,
-                'started_at' => in_array($taskData['status'], ['in_progress', 'review', 'done'])
-                    ? Carbon::now()->subDays(rand(1, 5))
-                    : null,
+                'assigned_to' => $assignedTo->id,
+                'due_date' => $dueDate,
+                'status' => $status,
+                'timer_running' => $timerRunning,
+                'timer_started_at' => $timerStartedAt,
+                'completed_at' => $completedAt,
             ]));
         }
 

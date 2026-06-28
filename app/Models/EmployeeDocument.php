@@ -6,10 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Spatie\Translatable\HasTranslations;
 
 class EmployeeDocument extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, HasFactory, HasTranslations;
+
+    public $translatable = ['title', 'description'];
 
     protected $fillable = [
         'employee_id',

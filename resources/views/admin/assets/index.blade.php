@@ -197,9 +197,15 @@
             @csrf
             <div class="modal-body">
                 <div class="asset-form-grid">
-                    <div>
-                        <label class="asset-label" for="modal-asset-name">{{ __('hr_assets.name') }} <span class="text-red-500">*</span></label>
-                        <input id="modal-asset-name" name="name" value="{{ old('name') }}" class="asset-input" placeholder="{{ __('hr_assets.name') }}" required>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="asset-label" for="modal-asset-name-ar">{{ __('hr_assets.name') }} (العربية) <span class="text-red-500">*</span></label>
+                            <input id="modal-asset-name-ar" name="name[ar]" value="{{ old('name.ar') }}" class="asset-input" placeholder="أدخل الاسم بالعربية" required>
+                        </div>
+                        <div>
+                            <label class="asset-label" for="modal-asset-name-en">{{ __('hr_assets.name') }} (English) <span class="text-red-500">*</span></label>
+                            <input id="modal-asset-name-en" name="name[en]" value="{{ old('name.en') }}" class="asset-input" placeholder="Enter name in English" required>
+                        </div>
                     </div>
                     <div>
                         <label class="asset-label" for="modal-asset-serial">{{ __('hr_assets.serial_number') }}</label>
@@ -221,9 +227,15 @@
                         <label class="asset-label" for="modal-asset-location">{{ __('hr_assets.location') }}</label>
                         <input id="modal-asset-location" name="location" value="{{ old('location') }}" class="asset-input" placeholder="{{ __('hr_assets.location') }}">
                     </div>
-                    <div class="full-width">
-                        <label class="asset-label" for="modal-asset-notes">{{ __('hr_assets.notes') }}</label>
-                        <textarea id="modal-asset-notes" name="notes" class="asset-input" rows="3" placeholder="{{ __('hr_assets.notes') }}">{{ old('notes') }}</textarea>
+                    <div class="full-width grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="asset-label" for="modal-asset-notes-ar">{{ __('hr_assets.notes') }} (العربية)</label>
+                            <textarea id="modal-asset-notes-ar" name="notes[ar]" class="asset-input" rows="3" placeholder="ملاحظات بالعربية">{{ old('notes.ar') }}</textarea>
+                        </div>
+                        <div>
+                            <label class="asset-label" for="modal-asset-notes-en">{{ __('hr_assets.notes') }} (English)</label>
+                            <textarea id="modal-asset-notes-en" name="notes[en]" class="asset-input" rows="3" placeholder="Notes in English">{{ old('notes.en') }}</textarea>
+                        </div>
                     </div>
                 </div>
             </div>

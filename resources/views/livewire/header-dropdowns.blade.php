@@ -13,7 +13,7 @@
             <div data-header-dropdown-panel class="absolute top-full right-0 mt-2 w-32 bg-white rounded-xl shadow-lg border z-50 {{ app()->getLocale() == 'ar' ? 'sm:left-0 sm:right-auto' : 'sm:right-0 sm:left-auto' }}">
                 <a href="{{ route('locale.switch', 'ar') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-t-xl {{ app()->getLocale() == 'ar' ? 'text-teal-600 font-bold' : '' }}">العربية</a>
                 <a href="{{ route('locale.switch', 'en') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 {{ app()->getLocale() == 'en' ? 'text-teal-600 font-bold' : '' }}">English</a>
-                <a href="{{ route('locale.switch', 'fr') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 rounded-b-xl {{ app()->getLocale() == 'fr' ? 'text-teal-600 font-bold' : '' }}">Français</a>
+                
             </div>
         @endif
     </div>
