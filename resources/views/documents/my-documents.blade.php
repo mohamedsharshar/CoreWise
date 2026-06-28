@@ -379,8 +379,12 @@
         <form id="uploadForm" class="doc-modal-body">
             @csrf
             <div class="doc-field">
-                <label>{{ __('profile.document_title') }} <span class="required">*</span></label>
-                <input type="text" name="title" required placeholder="{{ __('documents.file_title_placeholder') }}">
+                <label>{{ __('profile.document_title') }} ({{ __('profile.english') }}) <span class="required">*</span></label>
+                <input type="text" name="title[en]" required placeholder="{{ __('documents.file_title_placeholder') }} (EN)">
+            </div>
+            <div class="doc-field">
+                <label>{{ __('profile.document_title') }} ({{ __('profile.arabic') }}) <span class="required">*</span></label>
+                <input type="text" name="title[ar]" required placeholder="{{ __('documents.file_title_placeholder') }} (AR)">
             </div>
             <div class="doc-field">
                 <label>{{ __('profile.category') }} <span class="required">*</span></label>
@@ -396,8 +400,12 @@
                 </select>
             </div>
             <div class="doc-field">
-                <label>{{ __('profile.description') }}</label>
-                <textarea name="description" rows="2" placeholder="{{ __('documents.file_description_placeholder') }}"></textarea>
+                <label>{{ __('profile.description') }} ({{ __('profile.english') }})</label>
+                <textarea name="description[en]" rows="2" placeholder="{{ __('documents.file_description_placeholder') }} (EN)"></textarea>
+            </div>
+            <div class="doc-field">
+                <label>{{ __('profile.description') }} ({{ __('profile.arabic') }})</label>
+                <textarea name="description[ar]" rows="2" placeholder="{{ __('documents.file_description_placeholder') }} (AR)"></textarea>
             </div>
             <div class="doc-field">
                 <label>{{ __('profile.file') }} <span class="required">*</span></label>
@@ -429,8 +437,12 @@
             @method('PATCH')
             <input type="hidden" name="document_id" id="editDocumentId">
             <div class="doc-field">
-                <label>{{ __('profile.document_title') }} <span class="required">*</span></label>
-                <input type="text" name="title" id="editTitle" required>
+                <label>{{ __('profile.document_title') }} ({{ __('profile.english') }}) <span class="required">*</span></label>
+                <input type="text" name="title_en" id="editTitleEn" required>
+            </div>
+            <div class="doc-field">
+                <label>{{ __('profile.document_title') }} ({{ __('profile.arabic') }}) <span class="required">*</span></label>
+                <input type="text" name="title_ar" id="editTitleAr" required>
             </div>
             <div class="doc-field">
                 <label>{{ __('profile.category') }} <span class="required">*</span></label>
@@ -445,8 +457,12 @@
                 </select>
             </div>
             <div class="doc-field">
-                <label>{{ __('profile.description') }}</label>
-                <textarea name="description" id="editDescription" rows="2"></textarea>
+                <label>{{ __('profile.description') }} ({{ __('profile.english') }})</label>
+                <textarea name="description_en" id="editDescriptionEn" rows="2"></textarea>
+            </div>
+            <div class="doc-field">
+                <label>{{ __('profile.description') }} ({{ __('profile.arabic') }})</label>
+                <textarea name="description_ar" id="editDescriptionAr" rows="2"></textarea>
             </div>
             <div class="doc-modal-actions">
                 <button type="button" onclick="closeEditModal()" class="doc-btn doc-btn-secondary">{{ __('profile.cancel') }}</button>
@@ -566,7 +582,7 @@
     async function editDocument(id){
         try{
             const r=await fetch(`/documents/${id}`),d=await r.json();
-            if(d.success){const doc=d.document;document.getElementById('editDocumentId').value=doc.id;document.getElementById('editTitle').value=doc.name;document.getElementById('editCategory').value=doc.category;document.getElementById('editDescription').value=doc.description||'';openModal('editModal');}
+            if(d.success){const doc=d.document;document.getElementById('editDocumentId').value=doc.id;document.getElementById('editTitleEn').value=doc.name?.en||doc.name||'';document.getElementById('editTitleAr').value=doc.name?.ar||doc.name||'';document.getElementById('editCategory').value=doc.category;document.getElementById('editDescriptionEn').value=doc.description?.en||doc.description||'';document.getElementById('editDescriptionAr').value=doc.description?.ar||doc.description||'';openModal('editModal');}
             else{showToast('{{ __("profile.load_document_error") }}','error');}
         }catch(err){console.error(err);showToast('{{ __("profile.load_document_error") }}','error');}
     }
@@ -575,9 +591,10 @@
         const id=document.getElementById('editDocumentId').value,fd=new FormData(this),btn=this.querySelector('button[type="submit"]'),orig=btn.innerHTML;
         btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> {{ __("profile.saving") }}';
         try{
-            const r=await fetch(`/documents/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({title:fd.get('title'),category:fd.get('category'),description:fd.get('description')})});
+            const r=await fetch(`/documents/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({title:{en:fd.get('title_en'),ar:fd.get('title_ar')},category:fd.get('category'),description:{en:fd.get('description_en'),ar:fd.get('description_ar')}})});
             const d=await r.json();
             if(d.success){showToast(d.message,'success');closeEditModal();setTimeout(()=>location.reload(),800);}
+            else if(d.errors){showToast(Object.values(d.errors).flat().join('\n')||'{{ __("profile.update_error") }}','error');}
             else{showToast(d.message||'{{ __("profile.update_error") }}','error');}
         }catch(err){console.error(err);showToast('{{ __("profile.update_error") }}','error');}
         finally{btn.disabled=false;btn.innerHTML=orig;}
@@ -611,6 +628,7 @@
             const r=await fetch(`/documents/${id}/replace`,{method:'POST',headers:{'Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},body:fd});
             const d=await r.json();
             if(d.success){showToast(d.message,'success');closeReplaceModal();setTimeout(()=>location.reload(),800);}
+            else if(d.errors){showToast(Object.values(d.errors).flat().join('\n')||'{{ __("profile.replace_error") }}','error');}
             else{showToast(d.message||'{{ __("profile.replace_error") }}','error');}
         }catch(err){console.error(err);showToast('{{ __("profile.replace_error") }}','error');}
         finally{btn.disabled=false;btn.innerHTML=orig;}

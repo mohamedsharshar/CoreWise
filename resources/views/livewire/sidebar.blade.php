@@ -321,13 +321,19 @@
             @php
                 $sidebarUser = Auth::user();
                 $isAdmin = $sidebarUser?->hasRole(['admin', 'super-admin']) ?? false;
+                $isSuperAdmin = $sidebarUser?->hasRole('super-admin') ?? false;
                 $isHr = !$isAdmin && ($sidebarUser?->hasRole('hr') ?? false);
                 $isFileManager = !$isAdmin && !$isHr && ($sidebarUser?->hasRole('file_manager') ?? false);
                 $isEmployee = $sidebarUser && !$isAdmin && !$isHr;
+                $isManager = $sidebarUser && ($sidebarUser->hasRole('manager') || $sidebarUser->subordinates()->exists());
                 $atsRoutePrefix = $isAdmin ? 'admin.ats' : 'hr.ats';
                 $candidatesRoute = $isAdmin ? 'admin.candidates' : 'hr.candidates';
             @endphp
 
+            {{-- القسم الأساسي --}}
+            <div class="mt-2 mb-1 px-3">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">أساسي</span>
+            </div>
             <a href="{{ route('home') }}" class="sidebar-item-text {{ request()->routeIs('home') ? 'active' : '' }}" title="{{ __('navbar.home') }}">
                 <i class="fa-solid fa-house text-lg"></i>
                 <span>{{ __('navbar.home') }}</span>
@@ -350,9 +356,33 @@
                     <span>{{ __('dashboard.nav.dashboard') }}</span>
                 </a>
             @endif
+            <div class="my-2 border-t border-gray-200"></div>
+
+            {{-- Team Management (Manager Only) --}}
+            @if($isManager)
+            <div class="mt-2 mb-1 px-3">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">إدارة الفريق</span>
+            </div>
+            <a href="{{ route('manager.team.attendance') }}"
+               class="sidebar-item-text {{ request()->routeIs('manager.team.attendance') ? 'active' : '' }}"
+               title="حضور فريقي">
+                <i class="fa-solid fa-users text-lg"></i>
+                <span>حضور فريقي</span>
+            </a>
+            <a href="{{ route('manager.team.leaves') }}"
+               class="sidebar-item-text {{ request()->routeIs('manager.team.leaves') ? 'active' : '' }}"
+               title="طلبات إجازة فريقي">
+                <i class="fa-solid fa-calendar-check text-lg"></i>
+                <span>طلبات إجازة فريقي</span>
+            </a>
+            <div class="my-2 border-t border-gray-200"></div>
+            @endif
 
             {{-- Attendance --}}
-            @if($isAdmin)
+            <div class="mt-2 mb-1 px-3">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">الحضور والانصراف</span>
+            </div>
+            @if($isAdmin || $isHr)
             <a href="{{ route('admin.attendance.management') }}"
                class="sidebar-item-text {{ request()->routeIs('admin.attendance.management') ? 'active' : '' }}"
                title="{{ __('dashboard.nav.attendance_management') }}">
@@ -365,28 +395,36 @@
                 <i class="fa-solid fa-calendar-xmark text-lg"></i>
                 <span>إدارة الإجازات</span>
             </a>
-            @else
+            @endif
             <a href="{{ route('dashboard.attendance') }}"
                class="sidebar-item-text {{ request()->routeIs('dashboard.attendance*') ? 'active' : '' }}"
                title="{{ __('dashboard.attendance') }}">
                 <i class="fa-regular fa-clock text-lg"></i>
                 <span>{{ __('dashboard.attendance') }}</span>
             </a>
-            @endif
+            <div class="my-2 border-t border-gray-200"></div>
 
             {{-- Payroll --}}
+            <div class="mt-2 mb-1 px-3">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">الرواتب والأجور</span>
+            </div>
             @if($isAdmin)
             <a href="{{ route('admin.payroll.salaries') }}" class="sidebar-item-text {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.payroll_management') }}">
                 <i class="fa-solid fa-money-check-dollar text-lg"></i>
                 <span>{{ __('payroll.payroll_management') }}</span>
             </a>
-            @elseif($isEmployee)
+            @endif
             <a href="{{ route('payroll.index') }}" class="sidebar-item-text {{ request()->routeIs('payroll.*') && !request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.my_salary') }}">
                 <i class="fa-solid fa-money-bill-wave text-lg"></i>
                 <span>{{ __('payroll.my_salary') }}</span>
             </a>
-            @endif
+            <div class="my-2 border-t border-gray-200"></div>
 
+            {{-- HR Management --}}
+            @if($isAdmin || $isHr || $isFileManager)
+            <div class="mt-2 mb-1 px-3">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">الموارد البشرية</span>
+            </div>
             @if($isAdmin)
                 <a href="{{ route('admin.onboarding.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.onboarding.*') ? 'active' : '' }}" title="{{ __('onboarding.sidebar_label') }}">
                     <i class="fa-solid fa-user-plus text-lg"></i>
@@ -400,34 +438,41 @@
                     <i class="fa-solid fa-envelope-open-text text-lg"></i>
                     <span>{{ __('hr_letters.sidebar_label') }}</span>
                 </a>
-            @endif
-
-            {{-- Documents --}}
-            @if($isAdmin || $isHr || $isFileManager)
-                <a href="{{ route('dashboard.employee-documents.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.employee-documents*') || request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
-                    <i class="fa-solid fa-file-contract text-lg"></i>
-                    <span>{{ __('dashboard.employee_documents') }}</span>
-                </a>
-            @endif
-            @if($isAdmin)
                 <a href="{{ route('admin.assets.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.assets.*') ? 'active' : '' }}" title="{{ __('hr_assets.sidebar_label') }}">
                     <i class="fa-solid fa-boxes-stacked text-lg"></i>
                     <span>{{ __('hr_assets.sidebar_label') }}</span>
                 </a>
             @endif
-            @if(!$isAdmin)
-                <a href="{{ route('documents.index') }}" class="sidebar-item-text {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
-                    <i class="fa-solid fa-file-lines text-lg"></i>
-                    <span>{{ __('dashboard.my_documents') }}</span>
-                </a>
-                <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
-                    <i class="fa-regular fa-folder text-lg"></i>
-                    <span>{{ __('dashboard.file_manager') }}</span>
-                </a>
+            <a href="{{ route('dashboard.employee-documents.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.employee-documents*') || request()->routeIs('hr.documents*') ? 'active' : '' }}" title="{{ __('dashboard.employee_documents') }}">
+                <i class="fa-solid fa-file-contract text-lg"></i>
+                <span>{{ __('dashboard.employee_documents') }}</span>
+            </a>
+            <div class="my-2 border-t border-gray-200"></div>
             @endif
+
+            @if(!$isAdmin || $isSuperAdmin)
+            {{-- My Files --}}
+            <div class="mt-2 mb-1 px-3">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">ملفاتي</span>
+            </div>
+            <a href="{{ route('documents.index') }}" class="sidebar-item-text {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
+                <i class="fa-solid fa-file-lines text-lg"></i>
+                <span>{{ __('dashboard.my_documents') }}</span>
+            </a>
+            @endif
+            @if(!$isAdmin)
+            <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
+                <i class="fa-regular fa-folder text-lg"></i>
+                <span>{{ __('dashboard.file_manager') }}</span>
+            </a>
+            @endif
+            <div class="my-2 border-t border-gray-200"></div>
 
             {{-- ATS - HR / Admin --}}
             @if($isHr || $isAdmin)
+            <div class="mt-2 mb-1 px-3">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">التوظيف</span>
+            </div>
             <a href="{{ route($atsRoutePrefix . '.index') }}" class="sidebar-item-text {{ request()->routeIs('hr.ats.*') || request()->routeIs('admin.ats.*') ? 'active' : '' }}" title="{{ __('ats.sidebar_label') }}">
                 <i class="fa-solid fa-user-check text-lg"></i>
                 <span>{{ __('ats.sidebar_label') }}</span>
@@ -440,8 +485,13 @@
                 <i class="fa-regular fa-envelope-open text-lg"></i>
                 <span>{{ app()->getLocale() == 'ar' ? 'رسائل التواصل' : 'Contact Messages' }}</span>
             </a>
+            <div class="my-2 border-t border-gray-200"></div>
             @endif
 
+            {{-- Tools & Tasks --}}
+            <div class="mt-2 mb-1 px-3">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">أدوات ومهام</span>
+            </div>
             <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
                 <i class="fa-solid fa-list-check text-lg"></i>
                 <span>{{ __('dashboard.nav.jobs') }}</span>
@@ -458,14 +508,17 @@
                 <span id="sidebar-chat-badge" class="hidden absolute top-1 {{ app()->getLocale() == 'ar' ? 'left-1' : 'right-1' }} bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold"></span>
             </a>
 
-
-
             <a href="{{ route('dashboard.ocr') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.ocr*') ? 'active' : '' }}" title="OCR">
                 <i class="fa-solid fa-file-image text-lg"></i>
                 <span>{{ __('dashboard.ocr') }}</span>
             </a>
+            <div class="my-2 border-t border-gray-200"></div>
 
             {{-- Reports - role-specific routes --}}
+            @if($isAdmin || $isHr)
+            <div class="mt-2 mb-1 px-3">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">التقارير</span>
+            </div>
             @if($isAdmin)
             <a href="{{ route('admin.reports.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" title="{{ __('dashboard.reports') }}">
                 <i class="fa-solid fa-chart-pie text-lg"></i>
@@ -476,6 +529,8 @@
                 <i class="fa-solid fa-chart-pie text-lg"></i>
                 <span>{{ __('dashboard.reports') }}</span>
             </a>
+            @endif
+            <div class="my-2 border-t border-gray-200"></div>
             @endif
 
             @if($isAdmin)
@@ -503,3 +558,18 @@
         </div>
     </div>
 </aside>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebarMenu = document.querySelector('.dashboard-sidebar-menu');
+        if (sidebarMenu) {
+            const scrollPos = sessionStorage.getItem('sidebarScrollPosition');
+            if (scrollPos) {
+                sidebarMenu.scrollTop = parseInt(scrollPos, 10);
+            }
+            sidebarMenu.addEventListener('scroll', function() {
+                sessionStorage.setItem('sidebarScrollPosition', sidebarMenu.scrollTop);
+            });
+        }
+    });
+</script>

@@ -224,10 +224,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // Candidates - Admin Only
             Route::get('/admin/candidates', [\App\Http\Controllers\CandidatesController::class, 'index'])->name('admin.candidates');
 
-            // Attendance Management - Admin Only
+        }); // End of admin.session group temporarily for HR access
+
+        Route::middleware(['role:admin|super-admin|hr'])->group(function () {
+            // Attendance Management - Admin & HR
             Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
             Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');
             Route::get('/admin/attendance/export/monthly', [HrDashboardController::class, 'exportMonthlyReport'])->name('admin.attendance.monthly-export');
+        });
+
+        Route::middleware(['admin.session'])->group(function () {
 
             // Manual trigger for monthly attendance reports (admin only)
             Route::post('/admin/attendance/trigger-monthly', [AttendanceAutomationController::class, 'manualTrigger'])
@@ -462,16 +468,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/attendance/history', [AttendanceController::class, 'history'])->name('dashboard.attendance.history');
         Route::post('/attendance/leave-request', [AttendanceController::class, 'submitLeaveRequest'])->name('dashboard.attendance.leave.request');
 
-        // Admin attendance management (moved from HR)
-        Route::middleware(['admin.session'])->group(function () {
+        // HR & Admin attendance management
+        Route::middleware(['role:admin|super-admin|hr'])->group(function () {
             Route::post('/attendance/manual-checkout', [AttendanceController::class, 'manualCheckOut'])->name('dashboard.attendance.manual.checkout');
             Route::post('/attendance/update-checkout', [AttendanceController::class, 'updateCheckOut'])->name('dashboard.attendance.update.checkout');
             Route::get('/attendance/last-activity', [AttendanceController::class, 'getLastActivity'])->name('dashboard.attendance.last.activity');
 
-            // Leave management - Admin Only
+            // Leave management
             Route::get('/attendance/leave-requests', [AttendanceController::class, 'leaveRequests'])->name('admin.leave.requests');
             Route::post('/attendance/leave/approve/{id}', [AttendanceController::class, 'approveLeave'])->name('dashboard.attendance.leave.approve');
             Route::post('/attendance/leave/reject/{id}', [AttendanceController::class, 'rejectLeave'])->name('dashboard.attendance.leave.reject');
+        });
+
+        // Manager Team Management
+        Route::prefix('team')->name('manager.team.')->group(function () {
+            Route::get('/attendance', [\App\Http\Controllers\ManagerTeamController::class, 'attendance'])->name('attendance');
+            Route::get('/attendance/report/{userId}', [\App\Http\Controllers\ManagerTeamController::class, 'monthlyReport'])->name('monthly-report');
+            Route::get('/leaves', [\App\Http\Controllers\ManagerTeamController::class, 'leaveRequests'])->name('leaves');
+            Route::post('/leave/{id}/approve', [\App\Http\Controllers\ManagerTeamController::class, 'approveLeave'])->name('leave.approve');
+            Route::post('/leave/{id}/reject', [\App\Http\Controllers\ManagerTeamController::class, 'rejectLeave'])->name('leave.reject');
         });
 
         // Calendar

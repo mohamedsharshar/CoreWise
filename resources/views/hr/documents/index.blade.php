@@ -679,8 +679,13 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">{{ __('hr_documents.document_title') }} <span style="color:red">*</span></label>
-                        <input type="text" name="title" required class="form-input" placeholder="{{ __('hr_documents.document_title_placeholder') }}">
+                        <label class="form-label">{{ __('hr_documents.document_title') }} ({{ __('profile.english') }}) <span style="color:red">*</span></label>
+                        <input type="text" name="title[en]" required class="form-input" placeholder="{{ __('hr_documents.document_title_placeholder') }} (EN)">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">{{ __('hr_documents.document_title') }} ({{ __('profile.arabic') }}) <span style="color:red">*</span></label>
+                        <input type="text" name="title[ar]" required class="form-input" placeholder="{{ __('hr_documents.document_title_placeholder') }} (AR)">
                     </div>
 
                     <div class="form-group">
@@ -694,8 +699,13 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">{{ __('hr_documents.description') }}</label>
-                        <textarea name="description" class="form-input" rows="2" placeholder="{{ __('hr_documents.description_placeholder') }}"></textarea>
+                        <label class="form-label">{{ __('hr_documents.description') }} ({{ __('profile.english') }})</label>
+                        <textarea name="description[en]" class="form-input" rows="2" placeholder="{{ __('hr_documents.description_placeholder') }} (EN)"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">{{ __('hr_documents.description') }} ({{ __('profile.arabic') }})</label>
+                        <textarea name="description[ar]" class="form-input" rows="2" placeholder="{{ __('hr_documents.description_placeholder') }} (AR)"></textarea>
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
@@ -735,8 +745,13 @@
                 <input type="hidden" id="editDocumentId" value="">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label class="form-label">{{ __('hr_documents.document_title') }} <span style="color:red">*</span></label>
-                        <input type="text" name="title" id="editTitle" required class="form-input">
+                        <label class="form-label">{{ __('hr_documents.document_title') }} ({{ __('profile.english') }}) <span style="color:red">*</span></label>
+                        <input type="text" name="title[en]" id="editTitleEn" required class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">{{ __('hr_documents.document_title') }} ({{ __('profile.arabic') }}) <span style="color:red">*</span></label>
+                        <input type="text" name="title[ar]" id="editTitleAr" required class="form-input">
                     </div>
 
                     <div class="form-group">
@@ -750,8 +765,13 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">{{ __('hr_documents.description') }}</label>
-                        <textarea name="description" id="editDescription" class="form-input" rows="2"></textarea>
+                        <label class="form-label">{{ __('hr_documents.description') }} ({{ __('profile.english') }})</label>
+                        <textarea name="description[en]" id="editDescriptionEn" class="form-input" rows="2"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">{{ __('hr_documents.description') }} ({{ __('profile.arabic') }})</label>
+                        <textarea name="description[ar]" id="editDescriptionAr" class="form-input" rows="2"></textarea>
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
@@ -1016,9 +1036,11 @@
                     const form = document.getElementById('editForm');
                     form.dataset.updateUrl = type === 'employee_document' ? `/dashboard/hr/documents/${docId}` : `/dashboard/hr/regular-documents/${docId}`;
                     
-                    document.getElementById('editTitle').value = doc.title || doc.name || '';
+                    document.getElementById('editTitleEn').value = doc.title?.en || doc.title || doc.name?.en || doc.name || '';
+                    document.getElementById('editTitleAr').value = doc.title?.ar || doc.title || doc.name?.ar || doc.name || '';
                     document.getElementById('editDocumentType').value = doc.document_type || doc.category || '';
-                    document.getElementById('editDescription').value = doc.description || '';
+                    document.getElementById('editDescriptionEn').value = doc.description?.en || doc.description || '';
+                    document.getElementById('editDescriptionAr').value = doc.description?.ar || doc.description || '';
                     document.getElementById('editIssueDate').value = doc.issue_date ? doc.issue_date.substring(0, 10) : '';
                     document.getElementById('editExpiryDate').value = doc.expiry_date ? doc.expiry_date.substring(0, 10) : '';
                     editModal.classList.add('active');

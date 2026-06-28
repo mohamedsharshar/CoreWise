@@ -516,9 +516,9 @@
                                         ];
                                     @endphp
                                     <div class="flex items-center justify-center gap-2">
-                                        @if(!$attendance->check_out_time)
+                                        @if($attendance->check_in_time && !$attendance->check_out_time)
                                         <button
-                                            onclick="openManualCheckoutModal({{ $attendance->id }}, '{{ $attendance->user->name }}', '{{ $attendance->date->format('Y-m-d') }}')"
+                                            onclick="openManualCheckoutModal('{{ $attendance->id }}', '{{ $attendance->user->name }}', '{{ $attendance->date->format('Y-m-d') }}')"
                                             class="text-teal-600 hover:bg-teal-50 p-2 rounded-lg transition"
                                             title="تسجيل انصراف يدوي">
                                             <i class="fa-solid fa-right-from-bracket text-sm"></i>
@@ -558,8 +558,10 @@
                                         <span class="text-gray-700 num-font">
                                             {{ \Carbon\Carbon::parse($attendance->check_out_time)->format('h:i A') }}
                                         </span>
-                                    @else
+                                    @elseif($attendance->check_in_time)
                                         <span class="text-orange-500 text-sm font-semibold">لم ينصرف</span>
+                                    @else
+                                        <span class="text-gray-400 text-sm">-</span>
                                     @endif
                                 </td>
                                 <td class="text-center">
@@ -574,15 +576,16 @@
                                 <td class="text-center">
                                     @php
                                         $statusConfig = [
-                                            'present' => ['class' => 'status-present', 'icon' => 'fa-check', 'label' => 'حاضر'],
-                                            'late' => ['class' => 'status-late', 'icon' => 'fa-clock', 'label' => 'متأخر'],
-                                            'partial' => ['class' => 'status-partial', 'icon' => 'fa-stopwatch-20', 'label' => 'جزئي'],
-                                            'half_day' => ['class' => 'status-half_day', 'icon' => 'fa-clock-rotate-left', 'label' => 'نصف يوم'],
-                                            'full_day' => ['class' => 'status-full_day', 'icon' => 'fa-circle-check', 'label' => 'يوم كامل'],
+                                            'present' => ['class' => 'status-present bg-emerald-100 text-emerald-700', 'icon' => 'fa-check', 'label' => 'حاضر'],
+                                            'late' => ['class' => 'status-late bg-orange-100 text-orange-700', 'icon' => 'fa-clock', 'label' => 'متأخر'],
+                                            'partial' => ['class' => 'status-partial bg-blue-100 text-blue-700', 'icon' => 'fa-stopwatch-20', 'label' => 'جزئي'],
+                                            'half_day' => ['class' => 'status-half_day bg-blue-100 text-blue-700', 'icon' => 'fa-clock-rotate-left', 'label' => 'نصف يوم'],
+                                            'full_day' => ['class' => 'status-full_day bg-emerald-100 text-emerald-700', 'icon' => 'fa-circle-check', 'label' => 'يوم كامل'],
+                                            'absent' => ['class' => 'bg-red-100 text-red-700', 'icon' => 'fa-xmark', 'label' => 'غائب'],
                                         ];
                                         $config = $statusConfig[$attendance->status] ?? ['class' => 'bg-gray-100 text-gray-600', 'icon' => 'fa-question', 'label' => $attendance->status];
                                     @endphp
-                                    <span class="status-badge {{ $config['class'] }}">
+                                    <span class="status-badge {{ $config['class'] }} px-2 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1">
                                         <i class="fa-solid {{ $config['icon'] }}"></i>
                                         {{ $config['label'] }}
                                     </span>

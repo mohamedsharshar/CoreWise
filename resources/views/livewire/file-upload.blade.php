@@ -2,6 +2,20 @@
     <form wire:submit.prevent="upload">
         <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                {{ __('profile.document_title') }} ({{ __('profile.english') }}) <span class="text-red-500">*</span>
+            </label>
+            <input type="text" wire:model="title_en" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white" required>
+            @error('title_en') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+        </div>
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                {{ __('profile.document_title') }} ({{ __('profile.arabic') }}) <span class="text-red-500">*</span>
+            </label>
+            <input type="text" wire:model="title_ar" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white" required>
+            @error('title_ar') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+        </div>
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 {{ __('documents.select_file') }}
             </label>
             

@@ -38,8 +38,12 @@ class FileUploadRequest extends FormRequest
                     }
                 },
             ],
-            'title' => 'sometimes|required|string|max:255',
-            'description' => 'nullable|string|max:1000',
+            'title' => 'required|array',
+            'title.en' => 'required|string|max:255',
+            'title.ar' => 'required|string|max:255',
+            'description' => 'nullable|array',
+            'description.en' => 'nullable|string|max:1000',
+            'description.ar' => 'nullable|string|max:1000',
             'category' => 'sometimes|required|string',
         ];
     }
@@ -54,8 +58,12 @@ class FileUploadRequest extends FormRequest
             'file.file' => 'الملف المرفوع غير صالح.',
             'file.max' => 'حجم الملف كبير جداً. الحد الأقصى 10 ميجابايت.',
             'title.required' => 'الرجاء إدخال عنوان للملف.',
-            'title.max' => 'العنوان طويل جداً.',
-            'description.max' => 'الوصف طويل جداً.',
+            'title.en.required' => 'الرجاء إدخال العنوان باللغة الإنجليزية.',
+            'title.ar.required' => 'الرجاء إدخال العنوان باللغة العربية.',
+            'title.en.max' => 'العنوان الإنجليزي طويل جداً.',
+            'title.ar.max' => 'العنوان العربي طويل جداً.',
+            'description.en.max' => 'الوصف الإنجليزي طويل جداً.',
+            'description.ar.max' => 'الوصف العربي طويل جداً.',
         ];
     }
 

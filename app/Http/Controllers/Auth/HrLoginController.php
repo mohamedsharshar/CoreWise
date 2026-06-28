@@ -50,14 +50,14 @@ class HrLoginController extends Controller
                 $request->session()->forget(['is_hr_session', 'is_employee_session']);
                 $request->session()->put('is_admin_session', true);
 
-                return redirect()->route('home');
+                return redirect()->route('dashboard.admin');
             }
 
             if ($user->hasRole('hr')) {
                 $request->session()->forget(['is_admin_session', 'is_employee_session']);
                 $request->session()->put('is_hr_session', true);
 
-                return redirect()->route('home');
+                return redirect()->route('dashboard.hr');
             }
 
             // Regular employee logging in from HR portal — send to employee dashboard

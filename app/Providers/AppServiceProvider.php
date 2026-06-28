@@ -29,8 +29,8 @@ class AppServiceProvider extends ServiceProvider
         // Exclude locale cookie from encryption so it can be read easily
         EncryptCookies::except(['locale']);
 
-        // Force HTTPS in production
-        if (config('app.env') === 'production') {
+        // Force HTTPS in production or when behind a proxy (like localtunnel/ngrok)
+        if (config('app.env') === 'production' || request()->header('x-forwarded-proto') === 'https') {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 

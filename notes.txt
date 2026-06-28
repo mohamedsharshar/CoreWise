@@ -9,6 +9,8 @@ php artisan schedule:work
 .\tools\stripe-cli\stripe.exe listen --forward-to localhost/HR-Genie/web/public/stripe/webhook
 .\tools\stripe-cli\stripe.exe listen --forward-to 127.0.0.1:8000/stripe/webhook
 
+npx localtunnel --port 8000
+
 api key openrouter:
 [redacted - keep outside git]
 

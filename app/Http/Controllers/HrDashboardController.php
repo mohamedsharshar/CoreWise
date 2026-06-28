@@ -180,97 +180,116 @@ class HrDashboardController extends Controller
 
         $isSuperAdmin = auth()->user()->hasRole('super-admin');
 
-        // Get all employees
-        $employeesQuery = User::where('employment_status', 'active')
-            ->orderBy('name');
-            
+        // Get all active employees for this company
+        $employeesQuery = User::where('employment_status', 'active')->orderBy('name');
         if (!$isSuperAdmin) {
             $employeesQuery->where('company_id', $companyId);
         }
         $employees = $employeesQuery->get();
+        $activeEmployees = $employees->count();
 
-        // Build attendance query
-        $query = Attendance::with('user');
+        // Get all real attendances for the given date
+        $attendancesQuery = Attendance::with('user')->whereDate('date', $date);
         if (!$isSuperAdmin) {
-            $query->whereHas('user', function ($q) use ($companyId) {
+            $attendancesQuery->whereHas('user', function ($q) use ($companyId) {
                 $q->where('company_id', $companyId);
             });
         }
+        $realAttendances = $attendancesQuery->get()->keyBy('user_id');
 
-        // Apply filters
-        if ($date) {
-            $query->whereDate('date', $date);
+        $allAttendances = collect();
+        foreach ($employees as $employee) {
+            if ($realAttendances->has($employee->id)) {
+                $allAttendances->push($realAttendances->get($employee->id));
+            } else {
+                $fake = new Attendance();
+                $fake->id = null;
+                $fake->user_id = $employee->id;
+                $fake->setRelation('user', $employee);
+                $fake->date = Carbon::parse($date);
+                $fake->status = 'absent';
+                $fake->check_in_time = null;
+                $fake->check_out_time = null;
+                $fake->total_hours = null;
+                $fake->late_minutes = 0;
+                $fake->early_leave_minutes = 0;
+                $fake->overtime_hours = 0;
+                $fake->is_late = false;
+                $fake->is_early_leave = false;
+                $fake->has_overtime = false;
+                $fake->notes = null;
+                $allAttendances->push($fake);
+            }
         }
 
+        // Apply filters on the collection
         if ($userId) {
-            $query->where('user_id', $userId);
+            $allAttendances = $allAttendances->where('user_id', $userId);
         }
-
         if ($status === 'late') {
-            $query->where('is_late', true);
+            $allAttendances = $allAttendances->where('is_late', true);
         } elseif ($status === 'attended') {
-            $query->whereIn('status', Attendance::ATTENDED_STATUSES);
+            $allAttendances = $allAttendances->whereIn('status', Attendance::ATTENDED_STATUSES);
         } elseif ($status) {
-            $query->where('status', $status);
+            $allAttendances = $allAttendances->where('status', $status);
         }
 
         if ($checkOutState === 'missing') {
-            $query->whereNotNull('check_in_time')->whereNull('check_out_time');
+            $allAttendances = $allAttendances->filter(function($a) {
+                return $a->check_in_time !== null && $a->check_out_time === null;
+            });
         } elseif ($checkOutState === 'completed') {
-            $query->whereNotNull('check_out_time');
+            $allAttendances = $allAttendances->whereNotNull('check_out_time');
         }
 
         if ($hoursMin !== null) {
-            $query->whereNotNull('total_hours')->where('total_hours', '>=', $hoursMin);
+            $allAttendances = $allAttendances->filter(function($a) use ($hoursMin) {
+                return $a->total_hours !== null && $a->total_hours >= $hoursMin;
+            });
         }
-
         if ($hoursMax !== null) {
-            $query->whereNotNull('total_hours')->where('total_hours', '<=', $hoursMax);
-        }
-
-        if ($request->input('export') === 'csv') {
-            return $this->exportAttendanceCsv(clone $query, $date);
+            $allAttendances = $allAttendances->filter(function($a) use ($hoursMax) {
+                return $a->total_hours !== null && $a->total_hours <= $hoursMax;
+            });
         }
 
         switch ($sortBy) {
             case 'oldest':
-                $query->orderBy('date')->orderBy('check_in_time');
+                $allAttendances = $allAttendances->sortBy(function($a) { return $a->check_in_time ?? '9999-99-99'; });
                 break;
             case 'hours_desc':
-                $query->orderByDesc('total_hours')->orderByDesc('date');
+                $allAttendances = $allAttendances->sortByDesc('total_hours');
                 break;
             case 'late_desc':
-                $query->orderByDesc('late_minutes')->orderByDesc('date');
+                $allAttendances = $allAttendances->sortByDesc('late_minutes');
                 break;
             case 'pending_checkout':
-                $query->orderByRaw('CASE WHEN check_in_time IS NOT NULL AND check_out_time IS NULL THEN 0 ELSE 1 END')
-                    ->orderByDesc('date')
-                    ->orderByDesc('check_in_time');
+                $allAttendances = $allAttendances->sortByDesc(function($a) {
+                    return ($a->check_in_time !== null && $a->check_out_time === null) ? 1 : 0;
+                });
                 break;
             case 'latest':
             default:
-                $query->orderBy('date', 'desc')->orderBy('check_in_time', 'desc');
+                $allAttendances = $allAttendances->sortByDesc(function($a) { return $a->check_in_time ?? '0000-00-00'; });
                 break;
         }
 
-        // Get attendance records
-        $attendances = $query->paginate(20)->appends($request->query());
-
-        $activeEmployeesQuery = User::where('employment_status', 'active');
-        if (!$isSuperAdmin) {
-            $activeEmployeesQuery->where('company_id', $companyId);
+        if ($request->input('export') === 'csv') {
+            return $this->exportAttendanceCsvCollection($allAttendances, $date);
         }
-        $activeEmployees = $activeEmployeesQuery->count();
 
-        $dailyAttendancesQuery = Attendance::where('date', $date);
-        if (!$isSuperAdmin) {
-            $dailyAttendancesQuery->whereHas('user', function ($q) use ($companyId) {
-                $q->where('company_id', $companyId);
-            });
-        }
-        $dailyAttendances = $dailyAttendancesQuery->get();
+        // Paginate the collection
+        $page = $request->input('page', 1);
+        $perPage = 20;
+        $attendances = new \Illuminate\Pagination\LengthAwarePaginator(
+            $allAttendances->forPage($page, $perPage)->values(),
+            $allAttendances->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
 
-        $presentEmployeeCount = $dailyAttendances
+        $presentEmployeeCount = $realAttendances
             ->whereIn('status', Attendance::ATTENDED_STATUSES)
             ->pluck('user_id')
             ->unique()
@@ -279,19 +298,19 @@ class HrDashboardController extends Controller
         // Calculate statistics for the selected date
         $stats = [
             'active_employees' => $activeEmployees,
-            'total' => $dailyAttendances->count(),
-            'present' => $dailyAttendances->whereIn('status', Attendance::ATTENDED_STATUSES)->count(),
-            'late' => $dailyAttendances->where('is_late', true)->count(),
+            'total' => $realAttendances->count(),
+            'present' => $presentEmployeeCount,
+            'late' => $realAttendances->where('is_late', true)->count(),
             'absent' => max(0, $activeEmployees - $presentEmployeeCount),
-            'pending_checkout' => $dailyAttendances
+            'pending_checkout' => $realAttendances
                 ->whereNotNull('check_in_time')
                 ->whereNull('check_out_time')
                 ->count(),
-            'checked_out' => $dailyAttendances->whereNotNull('check_out_time')->count(),
-            'early_leave' => $dailyAttendances->where('is_early_leave', true)->count(),
-            'overtime' => $dailyAttendances->where('has_overtime', true)->count(),
-            'total_hours' => round((float) $dailyAttendances->sum('total_hours'), 2),
-            'average_hours' => round((float) ($dailyAttendances->whereNotNull('total_hours')->avg('total_hours') ?? 0), 2),
+            'checked_out' => $realAttendances->whereNotNull('check_out_time')->count(),
+            'early_leave' => $realAttendances->where('is_early_leave', true)->count(),
+            'overtime' => $realAttendances->where('has_overtime', true)->count(),
+            'total_hours' => round((float) $realAttendances->sum('total_hours'), 2),
+            'average_hours' => round((float) ($realAttendances->whereNotNull('total_hours')->avg('total_hours') ?? 0), 2),
             'attendance_rate' => $activeEmployees > 0 ? round(($presentEmployeeCount / $activeEmployees) * 100, 1) : 0,
         ];
 
@@ -311,13 +330,8 @@ class HrDashboardController extends Controller
         ));
     }
 
-    private function exportAttendanceCsv($query, string $date)
+    private function exportAttendanceCsvCollection($records, string $date)
     {
-        $records = $query
-            ->orderBy('date', 'desc')
-            ->orderBy('check_in_time', 'desc')
-            ->get();
-
         $fileName = 'attendance-'.$date.'-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($records) {

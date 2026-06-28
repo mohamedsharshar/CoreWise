@@ -23,14 +23,8 @@ class EnsureEmployeeSession
 
         $user = Auth::user();
 
-        // Admin/HR should not access employee-only pages — redirect them to their respective dashboards
-        if ($user->hasRole(['admin', 'super-admin'])) {
-            return redirect()->route('dashboard.admin');
-        }
-
-        if ($user->hasRole('hr')) {
-            return redirect()->route('dashboard.hr');
-        }
+        // Admin/HR are allowed to access employee-only pages (like My Salary, My Documents)
+        // so we don't redirect them away.
 
         $request->session()->forget(['is_admin_session', 'is_hr_session']);
         $request->session()->put('is_employee_session', true);

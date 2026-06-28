@@ -24,25 +24,27 @@ class DocumentController extends Controller
     {
         $user = Auth::user();
 
-        // Admin users should not have personal document uploads.
+        // Admin users should not have personal document uploads (unless they are super-admin).
         // Redirect them to employee documents management.
-        if ($user?->hasRole(['admin', 'super-admin'])) {
+        if ($user?->hasRole('admin') && !$user?->hasRole('super-admin')) {
             return redirect()->route('dashboard.employee-documents.index');
         }
 
         // Get or create "Documents" folder
-        $documentsFolder = DocumentFolder::firstOrCreate(
-            [
+        $documentsFolder = DocumentFolder::where('user_id', $user->id)
+            ->where('is_system', true)
+            ->first();
+
+        if (!$documentsFolder) {
+            $documentsFolder = DocumentFolder::create([
                 'user_id' => $user->id,
-                'name' => 'Documents',
+                'name' => ['en' => 'Documents', 'ar' => 'المستندات'],
                 'is_system' => true,
-            ],
-            [
                 'created_by' => $user->id,
-                'description' => __('profile.auto_created_docs_folder'),
+                'description' => ['en' => __('profile.auto_created_docs_folder'), 'ar' => __('profile.auto_created_docs_folder')],
                 'color' => '#00838f',
-            ]
-        );
+            ]);
+        }
 
         // Get user's documents ONLY from Documents folder, grouped by category
         $documents = Document::where('user_id', $user->id)
@@ -73,9 +75,9 @@ class DocumentController extends Controller
             'success' => true,
             'document' => [
                 'id' => $document->id,
-                'name' => $document->name,
+                'name' => $document->getTranslations('name'),
                 'file_name' => $document->file_name,
-                'description' => $document->description,
+                'description' => $document->getTranslations('description'),
                 'category' => $document->category,
                 'category_label' => $document->category_label,
                 'file_type' => $document->file_type,
@@ -153,9 +155,9 @@ class DocumentController extends Controller
                 'user_id' => $user->id,
                 'folder_id' => $documentsFolder->id,
                 'uploaded_by' => $user->id,
-                'name' => $request->title,
+                'name' => $request->input('title'), // it's already an array from request
                 'file_name' => $securityService->sanitizeFilename($metadata['original_name']),
-                'description' => $request->description,
+                'description' => $request->input('description'),
                 'file_path' => $path,
                 'file_type' => strtolower($metadata['extension']),
                 'file_size' => $metadata['size'],
@@ -319,10 +321,10 @@ class DocumentController extends Controller
                 'message' => __('profile.document_updated'),
                 'document' => [
                     'id' => $document->id,
-                    'name' => $document->name,
+                    'name' => $document->getTranslations('name'),
                     'category' => $document->category,
                     'category_label' => $document->category_label,
-                    'description' => $document->description,
+                    'description' => $document->getTranslations('description'),
                 ],
             ]);
         } catch (\Exception $e) {

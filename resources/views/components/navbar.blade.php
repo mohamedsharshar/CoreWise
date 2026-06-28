@@ -326,23 +326,7 @@
                                 @endif
                             </a>
 
-                            {{-- French --}}
-                            <a href="{{ route('locale.switch', 'fr') }}"
-                                class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item {{ app()->getLocale() == 'fr' ? 'bg-[#e0f2f1]' : '' }}">
-                                <div
-                                    class="w-6 h-6 rounded-full {{ app()->getLocale() == 'fr' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
-                                    <span
-                                        class="{{ app()->getLocale() == 'fr' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">FR</span>
-                                </div>
-                                <div class="flex-1">
-                                    <p
-                                        class="text-sm font-semibold {{ app()->getLocale() == 'fr' ? 'text-[#00838f]' : 'text-gray-800 group-hover/item:text-[#00838f]' }}">
-                                        Français</p>
-                                </div>
-                                @if(app()->getLocale() == 'fr')
-                                <i class="fa-solid fa-check text-[#00838f] text-sm"></i>
-                                @endif
-                            </a>
+
                         </div>
                     </div>
                 </div>
@@ -623,19 +607,7 @@
                         <i class="fa-solid fa-check text-[#00838f] text-sm mr-auto"></i>
                         @endif
                     </a>
-                    <a href="{{ route('locale.switch', 'fr') }}"
-                        class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#e0f2f1] transition-colors {{ app()->getLocale() == 'fr' ? 'bg-[#e0f2f1]' : '' }}">
-                        <div
-                            class="w-8 h-8 rounded-full {{ app()->getLocale() == 'fr' ? 'bg-[#00838f]' : 'bg-gray-200' }} flex items-center justify-center">
-                            <span
-                                class="{{ app()->getLocale() == 'fr' ? 'text-white' : 'text-gray-700' }} text-xs font-bold">FR</span>
-                        </div>
-                        <span
-                            class="text-sm font-semibold {{ app()->getLocale() == 'fr' ? 'text-[#00838f]' : 'text-gray-800' }}">Français</span>
-                        @if(app()->getLocale() == 'fr')
-                        <i class="fa-solid fa-check text-[#00838f] text-sm mr-auto"></i>
-                        @endif
-                    </a>
+
                 </div>
             </div>
 

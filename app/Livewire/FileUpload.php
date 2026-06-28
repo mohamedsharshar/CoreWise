@@ -19,8 +19,13 @@ class FileUpload extends Component
 
     public $uploadProgress = 0;
 
+    public $title_en;
+    public $title_ar;
+
     protected $rules = [
         'file' => 'required|file|max:10240', // 10MB max
+        'title_en' => 'required|string|max:255',
+        'title_ar' => 'required|string|max:255',
     ];
 
     public function mount($folderId = null)
@@ -53,7 +58,7 @@ class FileUpload extends Component
             Document::create([
                 'user_id' => auth()->id(),
                 'folder_id' => $this->folderId,
-                'name' => $originalName,
+                'name' => ['en' => $this->title_en, 'ar' => $this->title_ar],
                 'file_path' => $path,
                 'file_type' => $extension,
                 'file_size' => $this->file->getSize(),
@@ -61,7 +66,7 @@ class FileUpload extends Component
 
             session()->flash('success', __('documents.upload_success'));
 
-            $this->reset(['file', 'uploading', 'uploadProgress']);
+            $this->reset(['file', 'title_en', 'title_ar', 'uploading', 'uploadProgress']);
             $this->dispatch('fileUploaded');
             $this->dispatch('closeModal', 'upload-modal');
 
