@@ -19,62 +19,109 @@ class RolePermissionSeeder extends Seeder
 
         $guardName = 'web';
 
-        // Create Permissions
+        // 1. Define Permissions Categorized
         $permissions = [
-            // Admin Permissions
+            // System Administration (Super Admin only)
+            'manage-companies',
+            'manage-subscriptions',
+            'manage-system-settings',
+
+            // Company Administration (Admin)
             'access-admin-dashboard',
-            'manage-payroll',
-            'manage-attendance',
-            'approve-leaves',
-            'manage-tasks',
             'manage-roles',
             'manage-permissions',
-            'access-all-features',
-
-            // HR Permissions
-            'access-hr-dashboard',
-            'manage-candidates',
+            'manage-departments',
+            'manage-company-settings',
+            
+            // Employee Management
             'manage-employees',
-            'view-all-attendance',
-            'view-reports',
+            'view-employees',
             'manage-onboarding',
             'manage-disciplinary',
-
-            // Employee Permissions
-            'view-own-profile',
-            'edit-own-profile',
+            
+            // Time & Attendance
+            'manage-attendance',
+            'view-all-attendance',
+            'view-team-attendance',
             'view-own-attendance',
+            
+            // Leaves
+            'approve-all-leaves',
+            'approve-team-leaves',
             'request-leave',
+            
+            // Payroll & Financials
+            'manage-payroll',
+            'view-reports',
+            
+            // Recruitment (ATS)
+            'manage-jobs',
+            'manage-candidates',
+            
+            // Tasks & Assets
+            'manage-tasks',
+            'manage-assets',
+            
+            // Documents
+            'manage-all-documents',
             'view-own-documents',
             'upload-documents',
+
+            // Profile
+            'view-own-profile',
+            'edit-own-profile',
         ];
 
+        // Create Permissions
         foreach ($permissions as $permission) {
             Permission::findOrCreate($permission, $guardName);
         }
 
-        // Create Roles and Assign Permissions
+        // 2. Define Roles & Assign Permissions
 
-        // Employee Role
-        $employeeRole = Role::findOrCreate('employee', $guardName);
-        $employeePermissions = Permission::whereIn('name', [
-            'view-own-profile',
-            'edit-own-profile',
-            'view-own-attendance',
-            'request-leave',
-            'view-own-documents',
-            'upload-documents',
+        // --- Super Admin Role (Platform Owner) ---
+        $superAdminRole = Role::findOrCreate('super-admin', $guardName);
+        // Super admin generally gets all permissions or bypasses them via Gate::before in AuthServiceProvider.
+        // But let's explicitly give system level permissions
+        $superAdminRole->syncPermissions(Permission::all());
+
+
+        // --- Admin Role (Company Owner/Manager) ---
+        $adminRole = Role::findOrCreate('admin', $guardName);
+        $adminPermissions = Permission::whereNotIn('name', [
+            'manage-companies',
+            'manage-subscriptions',
+            'manage-system-settings',
         ])->where('guard_name', $guardName)->get();
-        $employeeRole->syncPermissions($employeePermissions);
+        $adminRole->syncPermissions($adminPermissions);
 
-        // HR Role
+
+        // --- HR Role (Human Resources Manager) ---
         $hrRole = Role::findOrCreate('hr', $guardName);
         $hrPermissions = Permission::whereIn('name', [
-            'access-hr-dashboard',
-            'manage-candidates',
-            'manage-employees',
-            'view-all-attendance',
+            // Dashboards & Reports
+            'access-admin-dashboard',
             'view-reports',
+            // Core HR
+            'manage-employees',
+            'view-employees',
+            'manage-departments',
+            'manage-onboarding',
+            'manage-disciplinary',
+            // Time & Attendance
+            'manage-attendance',
+            'view-all-attendance',
+            'approve-all-leaves',
+            // Payroll
+            'manage-payroll', // HR typically generates/manages payroll runs for admin approval
+            // ATS
+            'manage-jobs',
+            'manage-candidates',
+            // Misc
+            'manage-tasks',
+            'manage-assets',
+            'manage-all-documents',
+            // Personal
             'view-own-profile',
             'edit-own-profile',
             'view-own-attendance',
@@ -84,26 +131,41 @@ class RolePermissionSeeder extends Seeder
         ])->where('guard_name', $guardName)->get();
         $hrRole->syncPermissions($hrPermissions);
 
-        // Admin Role
-        $adminRole = Role::findOrCreate('admin', $guardName);
-        $adminPermissions = Permission::whereIn('name', [
-            'access-admin-dashboard',
-            'manage-payroll',
-            'manage-attendance',
-            'approve-leaves',
+
+        // --- Manager Role (Line Manager / Supervisor) ---
+        $managerRole = Role::findOrCreate('manager', $guardName);
+        $managerPermissions = Permission::whereIn('name', [
+            'view-employees',
+            'view-team-attendance',
+            'approve-team-leaves',
             'manage-tasks',
-            'manage-roles',
-            'manage-permissions',
-            'view-reports',
+            // Personal
             'view-own-profile',
             'edit-own-profile',
+            'view-own-attendance',
+            'request-leave',
             'view-own-documents',
             'upload-documents',
         ])->where('guard_name', $guardName)->get();
-        $adminRole->syncPermissions($adminPermissions);
+        $managerRole->syncPermissions($managerPermissions);
+
+
+        // --- Employee Role (Standard User) ---
+        $employeeRole = Role::findOrCreate('employee', $guardName);
+        $employeePermissions = Permission::whereIn('name', [
+            // Personal
+            'view-own-profile',
+            'edit-own-profile',
+            'view-own-attendance',
+            'request-leave',
+            'view-own-documents',
+            'upload-documents',
+        ])->where('guard_name', $guardName)->get();
+        $employeeRole->syncPermissions($employeePermissions);
+
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $this->command->info('Roles and Permissions created successfully!');
+        $this->command->info('Roles and Permissions created and assigned successfully!');
     }
 }

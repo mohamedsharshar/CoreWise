@@ -57,6 +57,42 @@ class DatabaseSeeder extends Seeder
         $this->call(DummyDataSeeder::class);
         $this->command->newLine();
 
+        $this->command->info('11. Creating tasks...');
+        $this->call(TaskSeeder::class);
+        $this->command->newLine();
+
+        $this->command->info('12. Creating notifications...');
+        $this->call(NotificationSeeder::class);
+        $this->command->newLine();
+
+        $this->command->info('13. Creating assets...');
+        $this->call(AssetSeeder::class);
+        $this->command->newLine();
+
+        $this->command->info('14. Creating onboarding templates and assignments...');
+        $this->call(OnboardingSeeder::class);
+        $this->command->newLine();
+
+        $this->command->info('15. Creating financial transactions and overtime...');
+        $this->call(FinancialTransactionSeeder::class);
+        $this->command->newLine();
+
+        $this->command->info('16. Creating disciplinary actions and HR letters...');
+        $this->call(DisciplinaryAndLetterSeeder::class);
+        $this->command->newLine();
+
+        $this->command->info('17. Creating documents...');
+        $this->call(DocumentSeeder::class);
+        $this->command->newLine();
+
+        $this->command->info('18. Creating chat messages...');
+        $this->call(ChatSeeder::class);
+        $this->command->newLine();
+
+        $this->command->info('19. Creating ATS data...');
+        $this->call(AtsSeeder::class);
+        $this->command->newLine();
+
         $this->command->info('Base data seeded successfully!');
         $this->command->newLine();
         $this->command->info('Login accounts:');

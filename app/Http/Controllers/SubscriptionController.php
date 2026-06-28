@@ -41,16 +41,16 @@ class SubscriptionController extends Controller
         // These should ideally be in config/services.php or .env, but hardcoded here for the initial setup
         $prices = [
             'starter' => [
-                'monthly' => env('STRIPE_PRICE_STARTER_MONTHLY', 'price_starter_m_dummy'),
-                'annually' => env('STRIPE_PRICE_STARTER_YEARLY', 'price_starter_y_dummy'),
+                'monthly' => config('services.stripe.prices.starter_monthly'),
+                'annually' => config('services.stripe.prices.starter_yearly'),
             ],
             'growth' => [
-                'monthly' => env('STRIPE_PRICE_GROWTH_MONTHLY', 'price_growth_m_dummy'),
-                'annually' => env('STRIPE_PRICE_GROWTH_YEARLY', 'price_growth_y_dummy'),
+                'monthly' => config('services.stripe.prices.growth_monthly'),
+                'annually' => config('services.stripe.prices.growth_yearly'),
             ],
             'enterprise' => [
-                'monthly' => env('STRIPE_PRICE_ENTERPRISE_MONTHLY', 'price_enterprise_m_dummy'),
-                'annually' => env('STRIPE_PRICE_ENTERPRISE_YEARLY', 'price_enterprise_y_dummy'),
+                'monthly' => config('services.stripe.prices.enterprise_monthly'),
+                'annually' => config('services.stripe.prices.enterprise_yearly'),
             ],
         ];
 

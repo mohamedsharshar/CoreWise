@@ -23,10 +23,17 @@ class ProfileController extends Controller
             ->orderBy('order')
             ->get();
 
+        $user = $request->user();
+
         return view('profile.index', [
-            'user' => $request->user()->load('manager'),
-            'pendingTasks' => 0, // TODO: Get from tasks table
-            'documents' => collect(), // TODO: Get from documents table
+            'user' => $user->load('manager'),
+            'pendingTasks' => \App\Models\Task::where('assigned_to', $user->id)
+                ->whereIn('status', ['pending', 'in_progress'])
+                ->count(),
+            'documents' => \App\Models\Document::where('user_id', $user->id)
+                ->latest()
+                ->limit(10)
+                ->get(),
             'folders' => $folders,
         ]);
     }

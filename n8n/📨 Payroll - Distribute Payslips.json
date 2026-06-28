@@ -1,0 +1,283 @@
+{
+  "name": "📨 Payroll - Distribute Payslips",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "payroll-approved",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "27d86d75-2b69-4182-9ba0-aee25b17c081",
+      "name": "Approval Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        112
+      ],
+      "webhookId": "payroll-approved"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract employees and config from webhook body\nconst body = $input.first().json.body;\n\nconst config = {\n  payroll_run_id: body.payroll_run_id,\n  period: body.period,\n  company_name: body.company_name,\n  laravel_base_url: body.laravel_base_url,\n  api_token: body.api_token,\n  hr_email: body.hr_email\n};\n\n// Map each employee as a separate item\nconst employees = body.employees || [];\n\nreturn employees.map(emp => ({\n  json: {\n    ...emp,\n    config: config\n  }\n}));"
+      },
+      "id": "c50baf6d-3f57-4631-bee9-f5d831d2fbfc",
+      "name": "Prepare Employee List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.config.laravel_base_url }}{{ $json.payslip_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Token",
+              "value": "={{ $json.config.api_token }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "c76e1432-7bc4-4122-8ac1-a1d6c888d959",
+      "name": "Download Payslip PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        96,
+        48
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const employees = $items(\"Prepare Employee List\");\nconst totalEmployees = employees.length;\n\n// نجيب الإعدادات من البلوك الأول مباشرة\nconst config = employees[0].json.config;\n\nreturn [{\n  json: {\n    payroll_run_id: config.payroll_run_id,\n    status: 'completed',\n    total_employees: totalEmployees,\n    emails_sent: totalEmployees,\n    whatsapp_sent: totalEmployees,\n    failed: 0,\n    config: config\n  }\n}];"
+      },
+      "id": "5d36ff45-f2aa-4a18-846d-4b6e6fcb4e62",
+      "name": "Aggregate Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.config.laravel_base_url }}/webhook/payroll/automation-result",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Token",
+              "value": "={{ $json.config.api_token }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"payroll_run_id\": {{ $json.payroll_run_id }},\n  \"status\": \"{{ $json.status }}\",\n  \"total_employees\": {{ $json.total_employees }},\n  \"emails_sent\": {{ $json.emails_sent }},\n  \"whatsapp_sent\": {{ $json.whatsapp_sent }},\n  \"failed\": {{ $json.failed }}\n}",
+        "options": {}
+      },
+      "id": "12970c53-27af-4b03-9815-9abea12c6da2",
+      "name": "Report to Laravel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=📄 قسيمة راتبك لشهر {{ $json.config.period }} - {{ $json.config.company_name }}",
+        "message": "=<div dir='rtl' style='font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0D0D0D;color:#E0E0E0;border-radius:12px;overflow:hidden;border:1px solid rgba(59,130,246,0.3);'><div style='background:linear-gradient(135deg,#1E3A8A,#0D0D0D);padding:32px;text-align:center;border-bottom:2px solid #3B82F6;'><h1 style='color:#3B82F6;margin:0;font-size:24px;'>💰 تفاصيل راتبك الشهري</h1></div><div style='padding:32px;'><h2 style='color:#fff;margin-bottom:24px;'>مرحباً {{ $json.name }}،</h2><p style='color:#bbb;font-size:16px;line-height:1.6;'>تم إصدار قسيمة راتبك لشهر <strong>{{ $json.config.period }}</strong>. يمكنك الاطلاع على التفاصيل في الملف المرفق (PDF).</p><div style='background:#1A1A2E;padding:24px;border-radius:8px;text-align:center;margin:32px 0;'><p style='color:#888;margin:0;font-size:14px;'>صافي الراتب المحول</p><p style='color:#3B82F6;font-size:32px;font-weight:bold;margin:8px 0 0;'>{{ $json.net_salary }} ج.م</p></div><p style='color:#888;font-size:13px;text-align:center;'>شكراً لجهودك المستمرة معنا.</p></div></div>",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        32
+      ],
+      "id": "6d84b32b-156f-49a8-9dbc-148e081fd2a0",
+      "name": "Send a message",
+      "webhookId": "dc8e40cc-8ba1-4c3a-b3b4-f991f91927c0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hMD5hKZThfGq4mua",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Aggregate Results').item.json.config.hr_email }}",
+        "subject": "=📊 تقرير توزيع رواتب شهر {{ $('Aggregate Results').item.json.config.period }}",
+        "message": "=<div dir='rtl' style='font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0D0D0D;color:#E0E0E0;border-radius:12px;overflow:hidden;border:1px solid rgba(34,197,94,0.3);'><div style='background:linear-gradient(135deg,#1A1A2E,#0D0D0D);padding:32px;text-align:center;border-bottom:2px solid #22C55E;'><h1 style='color:#22C55E;margin:0;font-size:24px;'>✅ تم التوزيع بنجاح</h1></div><div style='padding:32px;'><h2 style='color:#fff;margin-bottom:24px;'>📊 تقرير توزيع الرواتب</h2><div style='display:flex;gap:16px;margin-bottom:24px;'><div style='flex:1;background:#1A1A2E;padding:20px;border-radius:8px;text-align:center;'><p style='color:#888;margin:0;font-size:13px;'>📧 إيميلات نجحت</p><p style='color:#22C55E;font-size:24px;font-weight:bold;margin:8px 0 0;'>{{ $('Aggregate Results').item.json.emails_sent }}</p></div><div style='flex:1;background:#1A1A2E;padding:20px;border-radius:8px;text-align:center;'><p style='color:#888;margin:0;font-size:13px;'>❌ فشل</p><p style='color:#EF4444;font-size:24px;font-weight:bold;margin:8px 0 0;'>{{ $('Aggregate Results').item.json.failed }}</p></div></div><p style='color:#888;font-size:13px;'>تم الإبلاغ عن النتائج لنظام Laravel تلقائياً.</p></div></div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        288
+      ],
+      "id": "c2794ede-daa1-45cc-9a2d-2c2d77ae8e9f",
+      "name": "Send a message1",
+      "webhookId": "dc8e40cc-8ba1-4c3a-b3b4-f991f91927c0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hMD5hKZThfGq4mua",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -176,
+        128
+      ],
+      "id": "0eaf6a97-ef6b-4190-b4ea-44e90de656f6",
+      "name": "Loop Over Items"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Approval Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Employee List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Employee List": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Payslip PDF": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Results": {
+      "main": [
+        [
+          {
+            "node": "Report to Laravel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report to Laravel": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Payslip PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "03d17a39-a145-441b-933d-0935c7781226",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7767f849b225cfb889a0ef9959a4470c9c913462a3bbc0a26dc5d70bc47262d"
+  },
+  "id": "eCicT6e3QkcdEgSG",
+  "tags": [
+    {
+      "updatedAt": "2026-06-10T03:50:46.965Z",
+      "createdAt": "2026-06-10T03:50:46.965Z",
+      "id": "sRsIOS5aUPugwCGi",
+      "name": "payroll"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ namespace App\Support;
 
 use App\Models\Attendance;
 use App\Models\User;
-use Barryvdh\DomPDF\Facade\Pdf;
+use Mccarlosen\LaravelMpdf\Facades\LaravelMpdf;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 
@@ -187,9 +187,9 @@ class MonthlyAttendanceReportExporter
 
     public static function buildPdf(array $reportData): string
     {
-        return Pdf::loadView('exports.monthly-attendance-report-pdf', [
+        return LaravelMpdf::loadView('exports.monthly-attendance-report-pdf', [
             'reportData' => $reportData,
-        ])->setPaper('a4', 'landscape')->output();
+        ], [], ['orientation' => 'L'])->output();
     }
 
     public static function storeForArchive(array $reportData): array

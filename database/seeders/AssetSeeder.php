@@ -1,0 +1,62 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use App\Models\Company;
+use App\Models\User;
+use App\Models\Asset;
+use App\Models\AssetAssignment;
+use Carbon\Carbon;
+
+class AssetSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $this->command->info('Creating assets and assignments...');
+        $faker = \Faker\Factory::create('ar_SA');
+        
+        $companies = Company::all();
+        if ($companies->isEmpty()) return;
+
+        foreach ($companies as $company) {
+            $users = User::where('company_id', $company->id)->get();
+            if ($users->isEmpty()) continue;
+
+            $assetTypes = ['laptop', 'monitor', 'phone', 'furniture', 'vehicle'];
+            $assets = [];
+
+            // Create 30 assets for the company
+            for ($i = 1; $i <= 30; $i++) {
+                $assets[] = Asset::create([
+                    'company_id' => $company->id,
+                    'name' => $faker->randomElement(['MacBook Pro', 'Dell XPS', 'LG Monitor', 'iPhone 13', 'Office Desk', 'Toyota Corolla']) . ' - ' . $faker->bothify('??-####'),
+                    'asset_type' => $faker->randomElement($assetTypes),
+                    'serial_number' => strtoupper($faker->bothify('SN-####-????')),
+                    'purchase_date' => Carbon::now()->subMonths(rand(1, 24)),
+                    'status' => 'available', // available, assigned, maintenance, retired
+                    'notes' => $faker->sentence(),
+                ]);
+            }
+
+            // Assign some assets to users
+            $assignedCount = 0;
+            foreach ($users as $user) {
+                if ($assignedCount >= 20) break; // Don't assign all
+
+                $asset = $assets[$assignedCount];
+                
+                AssetAssignment::create([
+                    'asset_id' => $asset->id,
+                    'user_id' => $user->id,
+                    'assigned_at' => Carbon::now()->subDays(rand(1, 100)),
+                    'assigned_by' => User::where('company_id', $company->id)->whereHas('roles', fn($q) => $q->where('name', 'admin'))->first()->id ?? 1,
+                    'notes' => 'Initial assignment',
+                ]);
+
+                $asset->update(['status' => 'assigned']);
+                $assignedCount++;
+            }
+        }
+    }
+}

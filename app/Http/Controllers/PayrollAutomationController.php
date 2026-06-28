@@ -382,7 +382,32 @@ class PayrollAutomationController extends Controller
     }
 
     /**
-     * Receive automation result (Callback)
+     * Send calculation request from Laravel backend to n8n webhook (Avoids CORS)
+     */
+    public function triggerN8nCalculation(Request $request)
+    {
+        $webhookUrl = config('services.n8n.calculate_webhook_url');
+        
+        $data = $request->all();
+        $data['company_id'] = auth()->user()->company_id ?? 1;
+        $data['admin_id'] = auth()->id() ?? 1;
+        $data['dry_run'] = false;
+        
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(5)->post($webhookUrl, $data);
+            
+            if ($response->successful()) {
+                return redirect()->route('admin.payroll.runs')->with('success', 'تم إرسال الطلب بنجاح إلى n8n وجاري الحساب');
+            } else {
+                return back()->with('error', 'حدث خطأ من جهة n8n: ' . $response->status());
+            }
+        } catch (\Exception $e) {
+            return back()->with('error', 'فشل الاتصال بـ n8n: يرجى التأكد من تشغيل الـ Webhook الخاص بك');
+        }
+    }
+
+    /**
+     * Receive payslips sending result from n8n(Callback)
      */
     public function receiveAutomationResult(Request $request)
     {
@@ -411,5 +436,19 @@ class PayrollAutomationController extends Controller
         }
 
         return $workingDays;
+    }
+
+    /**
+     * Download Payslip PDF for n8n
+     */
+    public function downloadPayslipPdf(Request $request, $id)
+    {
+        $this->authenticate($request);
+
+        $payslip = \App\Models\Payslip::with(['payrollRun', 'user'])->findOrFail($id);
+
+        $pdf = \Mccarlosen\LaravelMpdf\Facades\LaravelMpdf::loadView('payroll.payslip-pdf', compact('payslip'));
+        
+        return $pdf->download("payslip_{$payslip->payslip_number}.pdf");
     }
 }

@@ -15,7 +15,7 @@ class CorewiseChatController extends Controller
     public function sendMessage(Request $request)
     {
         $n8nUrl = rtrim((string) config('n8n.corewise_chat_webhook_url'), '/');
-        $apiKey = env('N8N_INTEGRATION_KEY');
+        $apiKey = config('n8n.integration_key');
 
         if (!$n8nUrl) {
             return response()->json(['error' => 'N8N CoreWise webhook URL not configured. Set N8N_COREWISE_CHAT_WEBHOOK_URL in .env'], 500);

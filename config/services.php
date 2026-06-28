@@ -56,6 +56,19 @@ return [
     'n8n' => [
         'attendance_report_webhook' => env('N8N_ATTENDANCE_REPORT_WEBHOOK'),
         'automation_token' => env('N8N_AUTOMATION_TOKEN'),
+        'payroll_webhook_url' => env('N8N_PAYROLL_WEBHOOK_URL', 'http://localhost:5678/webhook/payroll-approved'),
+        'calculate_webhook_url' => env('N8N_CALCULATE_WEBHOOK_URL', 'http://localhost:5678/webhook/payroll/full-calculation'),
+    ],
+
+    'stripe' => [
+        'prices' => [
+            'starter_monthly' => env('STRIPE_PRICE_STARTER_MONTHLY', 'price_starter_m_dummy'),
+            'starter_yearly' => env('STRIPE_PRICE_STARTER_YEARLY', 'price_starter_y_dummy'),
+            'growth_monthly' => env('STRIPE_PRICE_GROWTH_MONTHLY', 'price_growth_m_dummy'),
+            'growth_yearly' => env('STRIPE_PRICE_GROWTH_YEARLY', 'price_growth_y_dummy'),
+            'enterprise_monthly' => env('STRIPE_PRICE_ENTERPRISE_MONTHLY', 'price_enterprise_m_dummy'),
+            'enterprise_yearly' => env('STRIPE_PRICE_ENTERPRISE_YEARLY', 'price_enterprise_y_dummy'),
+        ],
     ],
 
 ];

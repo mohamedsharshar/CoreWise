@@ -90,6 +90,29 @@ class PayrollRun extends Model
 
     public function sendPayslips()
     {
+        $webhookUrl = config('services.n8n.payroll_webhook_url');
+
+        if ($webhookUrl) {
+            \Illuminate\Support\Facades\Http::post($webhookUrl, [
+                'payroll_run_id' => $this->id,
+                'period' => $this->period,
+                'company_name' => config('app.name', 'HR Genie'),
+                'laravel_base_url' => url('/'),
+                'api_token' => config('services.n8n.automation_token'),
+                'hr_email' => auth()->user()?->email ?? 'hr@corewise.com',
+                'employees' => $this->payslips->map(function ($payslip) {
+                    return [
+                        'id' => $payslip->id,
+                        'name' => $payslip->user?->name,
+                        'email' => $payslip->user?->email,
+                        'payslip_url' => "/webhook/payroll/payslip/{$payslip->id}/pdf",
+                        'net_salary' => $payslip->net_salary,
+                    ];
+                })->toArray(),
+            ]);
+            return;
+        }
+
         foreach ($this->payslips as $payslip) {
             $payslip->send();
         }

@@ -82,11 +82,13 @@ Route::prefix('/webhook/payroll')->name('payroll.webhook.')->group(function () {
     Route::post('/approve', [PayrollAutomationController::class, 'approveRun'])->name('approve');
     Route::post('/send-payslips', [PayrollAutomationController::class, 'sendPayslips'])->name('send-payslips');
     Route::post('/automation-result', [PayrollAutomationController::class, 'receiveAutomationResult'])->name('automation-result');
+    Route::get('/payslip/{id}/pdf', [PayrollAutomationController::class, 'downloadPayslipPdf'])->name('payslip-pdf');
 });
 
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
 
 // Careers & Jobs
 Route::get('/careers', [\App\Http\Controllers\PublicJobApplicationController::class, 'listJobs'])->name('careers.index');
@@ -278,7 +280,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
                 // Calculate Payroll
                 Route::get('/calculate', [\App\Http\Controllers\PayrollController::class, 'calculate'])->name('calculate');
-                Route::post('/calculate', [\App\Http\Controllers\PayrollController::class, 'processCalculation'])->name('calculate.process');
+                Route::post('/calculate', [\App\Http\Controllers\PayrollAutomationController::class, 'triggerN8nCalculation'])->name('calculate.n8n');
+                Route::post('/calculate-local', [\App\Http\Controllers\PayrollController::class, 'processCalculation'])->name('calculate.process');
 
                 // Payroll Runs
                 Route::get('/runs', [\App\Http\Controllers\PayrollController::class, 'runs'])->name('runs');

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\HrLetter;
 use App\Models\User;
-use Barryvdh\DomPDF\Facade\Pdf;
+use Mccarlosen\LaravelMpdf\Facades\LaravelMpdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -170,7 +170,7 @@ class HrLetterController extends Controller
             'experience' => __('hr_letters.experience_filename'),
         };
 
-        $pdf = Pdf::loadView('admin.hr-letters.pdf.letter', compact('letter', 'locale'));
+        $pdf = LaravelMpdf::loadView('admin.hr-letters.pdf.letter', compact('letter', 'locale'));
         return $pdf->download("{$filename}_{$letter->employee->name}.pdf");
     }
 
@@ -180,7 +180,7 @@ class HrLetterController extends Controller
         $letter = $hrLetter->load(['employee.company', 'issuer']);
         $locale = app()->getLocale();
 
-        $pdf = Pdf::loadView('admin.hr-letters.pdf.letter', compact('letter', 'locale'));
+        $pdf = LaravelMpdf::loadView('admin.hr-letters.pdf.letter', compact('letter', 'locale'));
         return $pdf->stream("letter_{$letter->id}.pdf");
     }
 
