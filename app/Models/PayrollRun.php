@@ -90,6 +90,7 @@ class PayrollRun extends Model
         $webhookUrl = config('services.n8n.payroll_webhook_url');
 
         if ($webhookUrl) {
+            $this->loadMissing('payslips.user');
             try {
                 \Illuminate\Support\Facades\Http::post($webhookUrl, [
                     'payroll_run_id' => $this->id,
@@ -119,6 +120,7 @@ class PayrollRun extends Model
         $webhookUrl = config('services.n8n.payroll_webhook_url');
 
         if ($webhookUrl) {
+            $this->loadMissing('payslips.user');
             // Already handled by webhook in approve(), but keep here if triggered manually
             \Illuminate\Support\Facades\Http::post($webhookUrl, [
                 'payroll_run_id' => $this->id,

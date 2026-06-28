@@ -453,10 +453,13 @@ class PayrollController extends Controller
         ]);
 
         // Get employees
-        $query = User::where('company_id', auth()->user()->company_id)
-            ->whereHas('employeeSalary', function ($q) {
+        $query = User::whereHas('employeeSalary', function ($q) {
                 $q->where('is_active', true);
             });
+
+        if (!auth()->user()->hasRole('super-admin')) {
+            $query->where('company_id', auth()->user()->company_id);
+        }
 
         if (! empty($validated['user_ids'])) {
             $query->whereIn('id', $validated['user_ids']);
@@ -546,10 +549,13 @@ class PayrollController extends Controller
         ]);
 
         // Get employees
-        $query = User::where('company_id', auth()->user()->company_id)
-            ->whereHas('employeeSalary', function ($q) {
+        $query = User::whereHas('employeeSalary', function ($q) {
                 $q->where('is_active', true);
             });
+
+        if (!auth()->user()->hasRole('super-admin')) {
+            $query->where('company_id', auth()->user()->company_id);
+        }
 
         if (! empty($validated['user_ids'])) {
             $query->whereIn('id', $validated['user_ids']);

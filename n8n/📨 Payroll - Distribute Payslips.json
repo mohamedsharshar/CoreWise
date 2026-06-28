@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Extract employees and config from webhook body\nconst body = $input.first().json.body;\n\nconst config = {\n  payroll_run_id: body.payroll_run_id,\n  period: body.period,\n  company_name: body.company_name,\n  laravel_base_url: body.laravel_base_url,\n  api_token: body.api_token,\n  hr_email: body.hr_email\n};\n\n// Map each employee as a separate item\nconst employees = body.employees || [];\n\nreturn employees.map(emp => ({\n  json: {\n    ...emp,\n    config: config\n  }\n}));"
+        "jsCode": "// Extract employees and config from webhook body\nconst body = $input.first().json.body || $input.first().json;\n\nconst config = {\n  payroll_run_id: body.payroll_run_id,\n  period: body.period,\n  company_name: body.company_name,\n  laravel_base_url: body.laravel_base_url,\n  api_token: body.api_token,\n  hr_email: body.hr_email\n};\n\n// Map each employee as a separate item\nconst employees = body.employees || [];\n\nreturn employees.map(emp => ({\n  json: {\n    ...emp,\n    config: config\n  }\n}));"
       },
       "id": "c50baf6d-3f57-4631-bee9-f5d831d2fbfc",
       "name": "Prepare Employee List",

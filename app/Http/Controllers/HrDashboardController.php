@@ -178,16 +178,24 @@ class HrDashboardController extends Controller
         $sortBy = $request->input('sort_by', 'latest');
         $month = $request->input('month', now()->format('Y-m'));
 
-        // Get all employees in company
-        $employees = User::where('company_id', $companyId)
-            ->where('employment_status', 'active')
-            ->orderBy('name')
-            ->get();
+        $isSuperAdmin = auth()->user()->hasRole('super-admin');
+
+        // Get all employees
+        $employeesQuery = User::where('employment_status', 'active')
+            ->orderBy('name');
+            
+        if (!$isSuperAdmin) {
+            $employeesQuery->where('company_id', $companyId);
+        }
+        $employees = $employeesQuery->get();
 
         // Build attendance query
-        $query = Attendance::whereHas('user', function ($q) use ($companyId) {
-            $q->where('company_id', $companyId);
-        })->with('user');
+        $query = Attendance::with('user');
+        if (!$isSuperAdmin) {
+            $query->whereHas('user', function ($q) use ($companyId) {
+                $q->where('company_id', $companyId);
+            });
+        }
 
         // Apply filters
         if ($date) {
@@ -248,15 +256,19 @@ class HrDashboardController extends Controller
         // Get attendance records
         $attendances = $query->paginate(20)->appends($request->query());
 
-        $activeEmployees = User::where('company_id', $companyId)
-            ->where('employment_status', 'active')
-            ->count();
+        $activeEmployeesQuery = User::where('employment_status', 'active');
+        if (!$isSuperAdmin) {
+            $activeEmployeesQuery->where('company_id', $companyId);
+        }
+        $activeEmployees = $activeEmployeesQuery->count();
 
-        $dailyAttendances = Attendance::where('date', $date)
-            ->whereHas('user', function ($q) use ($companyId) {
+        $dailyAttendancesQuery = Attendance::where('date', $date);
+        if (!$isSuperAdmin) {
+            $dailyAttendancesQuery->whereHas('user', function ($q) use ($companyId) {
                 $q->where('company_id', $companyId);
-            })
-            ->get();
+            });
+        }
+        $dailyAttendances = $dailyAttendancesQuery->get();
 
         $presentEmployeeCount = $dailyAttendances
             ->whereIn('status', Attendance::ATTENDED_STATUSES)
@@ -361,9 +373,11 @@ class HrDashboardController extends Controller
         $endDate = Carbon::createFromFormat('Y-m', $month)->endOfMonth();
         $effectiveEndDate = $endDate->isFuture() ? now()->endOfDay() : $endDate->copy()->endOfDay();
 
-        $employees = User::where('company_id', $companyId)
-            ->where('employment_status', 'active')
-            ->get();
+        $employeesQuery = User::where('employment_status', 'active');
+        if (!auth()->user()->hasRole('super-admin')) {
+            $employeesQuery->where('company_id', $companyId);
+        }
+        $employees = $employeesQuery->get();
 
         $workingDays = $this->countWorkingDaysInRange($startDate->copy(), $effectiveEndDate->copy());
 

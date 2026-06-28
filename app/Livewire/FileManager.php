@@ -60,6 +60,8 @@ class FileManager extends Component
 
     // File Upload
     public $uploadedFile = null;
+    public $fileTitle = ['ar' => '', 'en' => ''];
+    public $fileDescription = ['ar' => '', 'en' => ''];
 
     protected $queryString = ['currentFolderId' => ['except' => null], 'sort' => ['except' => 'newest']];
 
@@ -162,6 +164,34 @@ class FileManager extends Component
     {
         $this->showUploadModal = false;
         $this->uploadedFile = null;
+        $this->fileTitle = ['ar' => '', 'en' => ''];
+        $this->fileDescription = ['ar' => '', 'en' => ''];
+    }
+
+    public function uploadFile()
+    {
+        $this->validate([
+            'uploadedFile' => 'required|file|max:10240', // 10MB max
+            'fileTitle.ar' => 'required|string|max:255',
+            'fileTitle.en' => 'nullable|string|max:255',
+        ]);
+
+        $path = $this->uploadedFile->store('documents', 'public');
+
+        $document = Document::create([
+            'title' => $this->fileTitle,
+            'description' => $this->fileDescription,
+            'file_name' => $this->uploadedFile->getClientOriginalName(),
+            'file_path' => $path,
+            'file_type' => $this->uploadedFile->getClientOriginalExtension(),
+            'file_size' => $this->uploadedFile->getSize(),
+            'user_id' => Auth::id(),
+            'folder_id' => $this->currentFolderId,
+            'status' => 'approved',
+        ]);
+
+        session()->flash('success', __('documents.file_uploaded'));
+        $this->closeUploadModal();
     }
 
     public function openCreateFileModal()

@@ -263,7 +263,7 @@
                                     {{-- Row 1: Title + badges --}}
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <span class="text-sm leading-snug {{ $task->status === 'done' ? 'line-through text-gray-400' : 'font-medium text-gray-800' }}">
-                                            {{ $task->title }}
+                                            {{ is_array($task->title) ? ($task->title[app()->getLocale()] ?? collect($task->title)->first()) : $task->title }}
                                         </span>
                                         @if($subTotal > 0)
                                         <span class="text-[10px] text-gray-400 num-font">({{ $subComp }}/{{ $subTotal }})</span>
@@ -462,7 +462,7 @@
                                     </div>
                                     @endif
                                 </div>
-                                <h4 class="font-bold text-sm text-gray-800 text-right leading-relaxed flex-1 overflow-hidden" dir="rtl">{{ $task->title }}</h4>
+                                <h4 class="font-bold text-sm text-gray-800 text-right leading-relaxed flex-1 overflow-hidden" dir="rtl">{{ is_array($task->title) ? ($task->title[app()->getLocale()] ?? collect($task->title)->first()) : $task->title }}</h4>
                             </div>
 
                             {{-- Middle Row: Description & Tag --}}
@@ -1296,3 +1296,4 @@
     </div>
     @endif
 </div>
+

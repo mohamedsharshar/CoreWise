@@ -1,0 +1,1 @@
+﻿<?php require 'vendor/autoload.php'; \ = require_once 'bootstrap/app.php'; \ = \->make(Illuminate\Contracts\Console\Kernel::class); \->bootstrap(); try { \ = App\Models\PayrollRun::with('payslips')->first(); if(\) \->execute(); echo 'SUCCESS'; } catch (\Throwable \) { echo \->getMessage(); } ?>
