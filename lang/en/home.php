@@ -376,6 +376,7 @@ return [
         'title_1' => 'Flexible plans that grow with',
         'title_2' => 'your company\'s ambition',
         'subtitle' => 'Transparent pricing with no hidden fees. Choose the plan that fits your team\'s needs today, and upgrade anytime.',
+        'trial_text' => 'All plans include a 14-day free trial. No credit card required.',
         'monthly' => 'Monthly billing',
         'annual' => 'Annual billing',
         'save' => 'Save 20%',

@@ -95,7 +95,7 @@ class PayrollRun extends Model
                 \Illuminate\Support\Facades\Http::post($webhookUrl, [
                     'payroll_run_id' => $this->id,
                     'period' => $this->period,
-                    'company_name' => config('app.name', 'HR Genie'),
+                    'company_name' => config('app.name', 'CoreWise'),
                     'laravel_base_url' => url('/'),
                     'api_token' => config('services.n8n.automation_token'),
                     'hr_email' => auth()->user()?->email ?? 'hr@corewise.com',
@@ -125,7 +125,7 @@ class PayrollRun extends Model
             \Illuminate\Support\Facades\Http::post($webhookUrl, [
                 'payroll_run_id' => $this->id,
                 'period' => $this->period,
-                'company_name' => config('app.name', 'HR Genie'),
+                'company_name' => config('app.name', 'CoreWise'),
                 'laravel_base_url' => url('/'),
                 'api_token' => config('services.n8n.automation_token'),
                 'hr_email' => auth()->user()?->email ?? 'hr@corewise.com',

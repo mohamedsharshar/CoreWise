@@ -58,6 +58,9 @@ Route::get('/robots.txt', function () {
 // Language Switcher
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 
+// Currency Switcher
+Route::get('/currency/{country}', [\App\Http\Controllers\CurrencyController::class, 'switch'])->name('currency.switch');
+
 // CSRF Token Refresh
 Route::get('/refresh-csrf', function () {
     return response()->json(['token' => csrf_token()]);
@@ -123,9 +126,15 @@ Route::get('/markets/{page}', [PortalPageController::class, 'market'])
 
 Route::get('/demo', [PortalPageController::class, 'special'])->defaults('page', 'demo')->name('demo');
 
+// Stripe Webhook
+Route::post('/stripe/webhook', [\App\Http\Controllers\SubscriptionController::class, 'stripeWebhook'])->name('stripe.webhook');
+
 Route::middleware(['auth', 'verified'])->group(function () {
 
     // Subscription Checkout
+    Route::get('/subscription/billing', function () {
+        return view('subscription.billing');
+    })->name('subscription.billing');
     Route::post('/subscription/checkout', [\App\Http\Controllers\SubscriptionController::class, 'checkout'])->name('subscription.checkout');
     Route::get('/subscription/success', [\App\Http\Controllers\SubscriptionController::class, 'success'])->name('subscription.success');
     Route::get('/subscription/cancel', [\App\Http\Controllers\SubscriptionController::class, 'cancel'])->name('subscription.cancel');

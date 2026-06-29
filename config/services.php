@@ -61,6 +61,12 @@ return [
     ],
 
     'stripe' => [
+        'key' => env('STRIPE_KEY'),
+        'secret' => env('STRIPE_SECRET'),
+        'webhook' => [
+            'secret' => env('STRIPE_WEBHOOK_SECRET'),
+            'tolerance' => env('STRIPE_WEBHOOK_TOLERANCE', 300),
+        ],
         'prices' => [
             'starter_monthly' => env('STRIPE_PRICE_STARTER_MONTHLY', 'price_starter_m_dummy'),
             'starter_yearly' => env('STRIPE_PRICE_STARTER_YEARLY', 'price_starter_y_dummy'),

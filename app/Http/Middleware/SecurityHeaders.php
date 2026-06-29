@@ -43,7 +43,7 @@ class SecurityHeaders
             "frame-src 'self' https://www.google.com",
             "frame-ancestors 'none'",
             "base-uri 'self'",
-            "form-action 'self' https://checkout.stripe.com",
+            "form-action 'self' http://localhost:* http://127.0.0.1:* https://checkout.stripe.com",
         ]);
         $response->headers->set('Content-Security-Policy', $csp);
 

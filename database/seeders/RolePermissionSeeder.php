@@ -36,6 +36,7 @@ class RolePermissionSeeder extends Seeder
             // Employee Management
             'manage-employees',
             'view-employees',
+            'view-team-employees',
             'manage-onboarding',
             'manage-disciplinary',
             
@@ -135,7 +136,7 @@ class RolePermissionSeeder extends Seeder
         // --- Manager Role (Line Manager / Supervisor) ---
         $managerRole = Role::findOrCreate('manager', $guardName);
         $managerPermissions = Permission::whereIn('name', [
-            'view-employees',
+            'view-team-employees',
             'view-team-attendance',
             'approve-team-leaves',
             'manage-tasks',

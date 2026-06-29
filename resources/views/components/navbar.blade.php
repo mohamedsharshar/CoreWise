@@ -183,7 +183,7 @@
 
                         <div class="space-y-1 max-h-72 overflow-y-auto">
                             {{-- UAE --}}
-                            <a href="{{ route('markets.show', ['page' => 'uae']) }}"
+                            <a href="{{ route('currency.switch', 'uae') }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050ea0f413f2695ebc39_uae-flag-32.webp"
                                     alt="UAE" class="w-6 h-6 rounded-sm object-cover">
@@ -195,7 +195,7 @@
                             </a>
 
                             {{-- Saudi Arabia --}}
-                            <a href="{{ route('markets.show', ['page' => 'saudi']) }}"
+                            <a href="{{ route('currency.switch', 'saudi') }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050da4bd408ef8efa17a_saudi-flag-32.webp"
                                     alt="Saudi" class="w-6 h-6 rounded-sm object-cover">
@@ -207,7 +207,7 @@
                             </a>
 
                             {{-- Egypt --}}
-                            <a href="{{ route('markets.show', ['page' => 'egypt']) }}"
+                            <a href="{{ route('currency.switch', 'egypt') }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d809a3e529cea2377_egypt-flag-32.webp"
                                     alt="Egypt" class="w-6 h-6 rounded-sm object-cover">
@@ -219,7 +219,7 @@
                             </a>
 
                             {{-- Jordan --}}
-                            <a href="{{ route('markets.show', ['page' => 'jordan']) }}"
+                            <a href="{{ route('currency.switch', 'jordan') }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d75eaf45083632b30_jordan-flag-32.webp"
                                     alt="Jordan" class="w-6 h-6 rounded-sm object-cover">
@@ -231,7 +231,7 @@
                             </a>
 
                             {{-- Kuwait --}}
-                            <a href="{{ route('markets.show', ['page' => 'kuwait']) }}"
+                            <a href="{{ route('currency.switch', 'kuwait') }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d608741b4a2232cd0_kuwait-flag-32.webp"
                                     alt="Kuwait" class="w-6 h-6 rounded-sm object-cover">
@@ -243,7 +243,7 @@
                             </a>
 
                             {{-- Iraq --}}
-                            <a href="{{ route('markets.show', ['page' => 'iraq']) }}"
+                            <a href="{{ route('currency.switch', 'iraq') }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item">
                                 <img src="https://cdn.prod.website-files.com/6512cbc4fa8d0ecb482a233b/6964050d1c7325da5123cca9_iraq-flag-32.webp"
                                     alt="Iraq" class="w-6 h-6 rounded-sm object-cover">
@@ -255,7 +255,7 @@
                             </a>
 
                             {{-- Middle East (General) --}}
-                            <a href="{{ route('markets.show', ['page' => 'mena']) }}"
+                            <a href="{{ route('currency.switch', 'mena') }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#e0f2f1] transition-colors group/item border-t border-gray-100 mt-2 pt-3">
                                 <div
                                     class="w-6 h-6 rounded-sm bg-gradient-to-br from-[#00838f] to-[#006064] flex items-center justify-center">

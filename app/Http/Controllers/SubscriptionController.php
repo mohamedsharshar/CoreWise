@@ -4,93 +4,132 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Company;
+use App\Models\Plan;
+use Stripe\Stripe;
+use Stripe\Checkout\Session;
 
 class SubscriptionController extends Controller
 {
     /**
-     * Start the checkout process
+     * Start the checkout process using Stripe
      */
     public function checkout(Request $request)
     {
-        // 1. Get the authenticated user's company
         $user = $request->user();
         if (!$user) {
             return redirect()->route('login')->with('error', 'Please login first.');
         }
 
-        // We assume the user has a company_id or relationship to Company
-        // If your users table has company_id: $company = Company::find($user->company_id);
-        // Let's check how user is linked to company.
         $company = $user->company;
 
         if (!$company) {
             return redirect()->route('dashboard')->with('error', 'You do not have a company associated with your account.');
         }
 
-        $plan = $request->input('plan', 'starter'); // starter, growth, enterprise
-        $billing = $request->input('billing', 'monthly'); // monthly, annually
-        
-        \Log::info("Checkout hit!", [
-            'user' => $user->id, 
-            'company' => $company ? $company->id : 'none', 
-            'plan' => $plan, 
-            'billing' => $billing
-        ]);
+        $planSlug = $request->input('plan', 'essential'); // updated default
+        $plan = Plan::where('slug', $planSlug)->first();
 
-        // Define your Stripe Price IDs here
-        // These should ideally be in config/services.php or .env, but hardcoded here for the initial setup
-        $prices = [
-            'starter' => [
-                'monthly' => config('services.stripe.prices.starter_monthly'),
-                'annually' => config('services.stripe.prices.starter_yearly'),
-            ],
-            'growth' => [
-                'monthly' => config('services.stripe.prices.growth_monthly'),
-                'annually' => config('services.stripe.prices.growth_yearly'),
-            ],
-            'enterprise' => [
-                'monthly' => config('services.stripe.prices.enterprise_monthly'),
-                'annually' => config('services.stripe.prices.enterprise_yearly'),
-            ],
-        ];
-
-        if (!isset($prices[$plan][$billing])) {
+        if (!$plan) {
             return back()->with('error', 'Invalid plan selected.');
         }
 
-        $priceId = $prices[$plan][$billing];
+        // Get Currency from Session or Default
+        $currency = \Illuminate\Support\Facades\Session::get('currency', 'EGP');
+        $billing = $request->input('billing', 'monthly');
 
-        // Ensure company is a Stripe customer
-        if (!$company->hasStripeId()) {
-            $company->createAsStripeCustomer();
-        }
-
-        // Calculate the number of active employees to set as the quantity
+        // Calculate quantity (active users)
         $quantity = max(1, $company->active_users_count);
+        
+        // Price array handling
+        $priceData = $billing === 'yearly' ? $plan->price_yearly : $plan->price_monthly;
+        $priceArray = is_array($priceData) ? $priceData : json_decode($priceData, true);
+        $unitPrice = $priceArray[$currency] ?? $priceArray['EGP'] ?? 0;
+        
+        $amountCents = intval($unitPrice * 100);
 
-        // Return the Cashier checkout redirect
-        return $company->newSubscription('default', $priceId)
-            ->quantity($quantity)
-            ->checkout([
-                'success_url' => route('subscription.success') . '?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => route('subscription.cancel'),
-            ]);
+        Stripe::setApiKey(config('services.stripe.secret'));
+
+        $checkoutSession = Session::create([
+            'payment_method_types' => ['card'],
+            'line_items' => [[
+                'price_data' => [
+                    'currency' => strtolower($currency),
+                    'product_data' => [
+                        'name' => 'CoreWise - ' . ucfirst($plan->name) . ' Plan',
+                    ],
+                    'unit_amount' => $amountCents,
+                ],
+                'quantity' => $quantity,
+            ]],
+            'mode' => 'payment',
+            'success_url' => route('subscription.success'),
+            'cancel_url' => route('subscription.cancel'),
+            'client_reference_id' => $company->id,
+            'metadata' => [
+                'company_id' => $company->id,
+                'plan_id' => $plan->id,
+                'billing' => $billing,
+            ]
+        ]);
+
+        return redirect()->away($checkoutSession->url);
     }
 
     /**
-     * Successful payment
+     * Webhook Callback from Stripe
+     */
+    public function stripeWebhook(Request $request)
+    {
+        $payload = $request->getContent();
+        $sigHeader = $request->header('Stripe-Signature');
+        $endpointSecret = config('services.stripe.webhook.secret');
+
+        try {
+            $event = \Stripe\Webhook::constructEvent(
+                $payload, $sigHeader, $endpointSecret
+            );
+        } catch (\UnexpectedValueException $e) {
+            return response()->json(['error' => 'Invalid payload'], 400);
+        } catch (\Stripe\Exception\SignatureVerificationException $e) {
+            return response()->json(['error' => 'Invalid signature'], 400);
+        }
+
+        if ($event->type === 'checkout.session.completed') {
+            $session = $event->data->object;
+            
+            $companyId = $session->metadata->company_id ?? null;
+            $planId = $session->metadata->plan_id ?? null;
+            $billing = $session->metadata->billing ?? 'monthly';
+
+            if ($companyId) {
+                $company = Company::find($companyId);
+                if ($company) {
+                    $company->update([
+                        'subscription_status' => 'active',
+                        'plan_id' => $planId,
+                        'subscription_ends_at' => $billing === 'yearly' ? now()->addYear() : now()->addMonth(),
+                        'trial_ends_at' => null, // Remove trial upon payment
+                    ]);
+                }
+            }
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Successful payment (Return URL)
      */
     public function success(Request $request)
     {
-        // Get the Stripe session ID from the URL if needed: $request->query('session_id')
         return view('subscription.success');
     }
 
     /**
-     * Cancelled payment
+     * Cancelled payment (Return URL)
      */
     public function cancel(Request $request)
     {
-        return redirect()->route('pricing')->with('error', 'Payment was cancelled.');
+        return redirect()->route('pricing')->with('error', 'Payment was cancelled or failed.');
     }
 }

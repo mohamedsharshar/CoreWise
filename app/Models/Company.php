@@ -24,6 +24,11 @@ class Company extends Model
         'industry',
         'employee_count',
         'is_active',
+        'plan_id',
+        'subscription_status',
+        'trial_ends_at',
+        'subscription_ends_at',
+        'paymob_order_id',
     ];
 
     public $translatable = ['name'];
@@ -31,7 +36,19 @@ class Company extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'employee_count' => 'integer',
+        'trial_ends_at' => 'datetime',
+        'subscription_ends_at' => 'datetime',
     ];
+
+    protected static function booted()
+    {
+        static::creating(function ($company) {
+            // Set 14-day free trial on creation
+            if (empty($company->trial_ends_at)) {
+                $company->trial_ends_at = now()->addDays(14);
+            }
+        });
+    }
 
     /**
      * Get all users belonging to this company
@@ -87,5 +104,33 @@ class Company extends Model
         $this->update([
             'employee_count' => $this->users()->count(),
         ]);
+    }
+
+    /**
+     * Subscription Methods
+     */
+    public function plan()
+    {
+        return $this->belongsTo(Plan::class);
+    }
+
+    public function hasFeature($featureSlug)
+    {
+        if (!$this->plan) return false;
+        
+        return $this->plan->features()->where('slug', $featureSlug)->exists();
+    }
+    
+    public function isOnTrial()
+    {
+        return $this->trial_ends_at && $this->trial_ends_at->isFuture();
+    }
+    
+    public function hasActiveSubscription()
+    {
+        if ($this->isOnTrial()) return true;
+        
+        return $this->subscription_status === 'active' && 
+               ($this->subscription_ends_at === null || $this->subscription_ends_at->isFuture());
     }
 }

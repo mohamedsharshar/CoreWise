@@ -542,6 +542,10 @@
                     <i class="fa-solid fa-users text-lg"></i>
                     <span>إدارة المستخدمين</span>
                 </a>
+                <a href="{{ route('subscription.billing') }}" class="sidebar-item-text {{ request()->routeIs('subscription.*') ? 'active' : '' }}" title="إدارة الاشتراك والدفع">
+                    <i class="fa-solid fa-credit-card text-lg"></i>
+                    <span>إدارة الاشتراك والدفع</span>
+                </a>
             @endif
         </nav>
 

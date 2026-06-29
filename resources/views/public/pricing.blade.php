@@ -4,6 +4,32 @@
 
 @section('content')
 
+@php
+    $currency = session('currency', 'EGP');
+    
+    // Fetch plans from DB
+    $essentialPlan = \App\Models\Plan::where('slug', 'essential')->first();
+    $growthPlan = \App\Models\Plan::where('slug', 'growth')->first();
+    $premiumPlan = \App\Models\Plan::where('slug', 'premium')->first();
+
+    // Helper function to extract price
+    $getPrice = function($plan, $type) use ($currency) {
+        if (!$plan) return 0;
+        $priceData = $type == 'monthly' ? $plan->price_monthly : $plan->price_yearly;
+        $priceArray = is_array($priceData) ? $priceData : json_decode($priceData, true);
+        return $priceArray[$currency] ?? $priceArray['EGP'] ?? 0;
+    };
+
+    $essentialMonthly = $getPrice($essentialPlan, 'monthly');
+    $essentialYearly = $getPrice($essentialPlan, 'yearly');
+
+    $growthMonthly = $getPrice($growthPlan, 'monthly');
+    $growthYearly = $getPrice($growthPlan, 'yearly');
+
+    $premiumMonthly = $getPrice($premiumPlan, 'monthly');
+    $premiumYearly = $getPrice($premiumPlan, 'yearly');
+@endphp
+
 <style>
     body {
         overflow-x: hidden;
@@ -90,9 +116,12 @@
             {{ __('home.pricing.title_1') }} <br>
             <span class="gradient-text">{{ __('home.pricing.title_2') }}</span>
         </h1>
-        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-12 px-4">
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-6 px-4">
             {{ __('home.pricing.subtitle') }}
         </p>
+        <div class="inline-block bg-teal-50 text-teal-700 px-4 py-2 rounded-full font-medium text-sm mb-12">
+            ✨ {{ __('home.pricing.trial_text') ?? 'All plans include a 14-day free trial. No credit card required.' }}
+        </div>
 
         <!-- Error Alert -->
         @if(session('error'))
@@ -133,7 +162,7 @@
 
                 <div class="mb-8">
                     <div class="flex items-end gap-1 mb-2">
-                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="6" data-annual="6">$6</span>
+                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="{{ $essentialMonthly }}" data-annual="{{ $essentialYearly }}">{{ $essentialYearly }}</span>
                         <span class="text-slate-500 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
                     </div>
                     <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-500 font-bold">{{ __('home.pricing.annually') }}</span></p>
@@ -141,7 +170,7 @@
 
                 <form action="{{ route('subscription.checkout') }}" method="POST" class="w-full mb-8">
                     @csrf
-                    <input type="hidden" name="plan" value="starter">
+                    <input type="hidden" name="plan" value="essential">
                     <input type="hidden" name="billing" value="monthly" class="billing-input">
                     <button type="submit" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold py-4 rounded-2xl border border-slate-200 transition-colors">
                         {{ __('home.pricing.starter_cta') }}
@@ -176,7 +205,7 @@
 
                 <div class="mb-8 border-b border-white/10 pb-8">
                     <div class="flex items-end gap-1 mb-2 text-white">
-                        <span class="text-5xl font-black plan-price" data-monthly="12" data-annual="12">$12</span>
+                        <span class="text-5xl font-black plan-price" data-monthly="{{ $growthMonthly }}" data-annual="{{ $growthYearly }}">{{ $growthYearly }}</span>
                         <span class="text-slate-400 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
                     </div>
                     <p class="text-slate-500 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-400 font-bold">{{ __('home.pricing.annually') }}</span></p>
@@ -215,7 +244,7 @@
 
                 <div class="mb-8 border-b border-slate-100 pb-8">
                     <div class="flex items-end gap-1 mb-2">
-                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="25" data-annual="20">$20</span>
+                        <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="{{ $premiumMonthly }}" data-annual="{{ $premiumYearly }}">{{ $premiumYearly }}</span>
                         <span class="text-slate-500 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
                     </div>
                     <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-500 font-bold">{{ __('home.pricing.annually') }}</span></p>
@@ -223,7 +252,7 @@
 
                 <form action="{{ route('subscription.checkout') }}" method="POST" class="w-full mb-8">
                     @csrf
-                    <input type="hidden" name="plan" value="enterprise">
+                    <input type="hidden" name="plan" value="premium">
                     <input type="hidden" name="billing" value="monthly" class="billing-input">
                     <button type="submit" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold py-4 rounded-2xl border border-slate-200 transition-colors">
                         {{ __('home.pricing.enterprise_cta') }}
@@ -382,7 +411,7 @@
             monthly: @json(__('home.pricing.monthly_period')),
         };
 
-        const currencySymbol = '$';
+        const currencySymbol = '{{ $currency }} ';
         const isRTL = {{ app()->getLocale() == 'ar' ? 'true' : 'false' }};
         const billingInputs = document.querySelectorAll('.billing-input');
 
