@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Document;
 use App\Models\DocumentFolder;
 use App\Services\CodeExecutionService;
+use App\Http\Requests\DocumentFolder\StoreFolderRequest;
+use App\Http\Requests\DocumentFolder\UpdateFolderRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -199,14 +201,9 @@ class DocumentFolderController extends Controller
     /**
      * Store a new folder.
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreFolderRequest $request): JsonResponse
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'parent_id' => 'nullable|exists:document_folders,id',
-            'description' => 'nullable|string|max:1000',
-            'color' => 'nullable|string|max:20',
-        ]);
+        $data = $request->validated();
 
         try {
             $user = Auth::user();
@@ -260,7 +257,7 @@ class DocumentFolderController extends Controller
     /**
      * Update a folder.
      */
-    public function update(Request $request, DocumentFolder $folder): JsonResponse
+    public function update(UpdateFolderRequest $request, DocumentFolder $folder): JsonResponse
     {
         if (! $this->canEditFolder($folder)) {
             return response()->json([
@@ -276,11 +273,7 @@ class DocumentFolderController extends Controller
             ], 403);
         }
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:1000',
-            'color' => 'nullable|string|max:20',
-        ]);
+        $data = $request->validated();
 
         try {
             $folder->update([
@@ -396,8 +389,10 @@ class DocumentFolderController extends Controller
                 'max:10240', // 10MB
             ],
             'folder_id' => 'nullable|exists:document_folders,id',
-            'title' => 'nullable|string|max:255',
-            'description' => 'nullable|string|max:1000',
+            'title.ar' => 'nullable|string|max:255',
+            'title.en' => 'nullable|string|max:255',
+            'description.ar' => 'nullable|string|max:1000',
+            'description.en' => 'nullable|string|max:1000',
         ]);
 
         try {
@@ -444,8 +439,14 @@ class DocumentFolderController extends Controller
             $document = Document::create([
                 'user_id' => $ownerId,
                 'folder_id' => $request->folder_id,
-                'name' => $request->title ?? $file->getClientOriginalName(),
-                'description' => $request->description,
+                'name' => [
+                    'en' => $request->input('title.en') ?? $file->getClientOriginalName(),
+                    'ar' => $request->input('title.ar') ?? $file->getClientOriginalName(),
+                ],
+                'description' => [
+                    'en' => $request->input('description.en'),
+                    'ar' => $request->input('description.ar'),
+                ],
                 'file_path' => $path,
                 'file_type' => strtolower($file->getClientOriginalExtension()),
                 'file_size' => $file->getSize(),

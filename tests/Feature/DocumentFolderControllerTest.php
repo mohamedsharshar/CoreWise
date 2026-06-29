@@ -42,10 +42,10 @@ class DocumentFolderControllerTest extends TestCase
         ]);
 
         $response->assertStatus(200)->assertJson(['success' => true]);
-        $this->assertDatabaseHas('document_folders', [
-            'name' => 'My New Folder',
-            'user_id' => $user->id,
-        ]);
+        
+        $folder = DocumentFolder::where('user_id', $user->id)->first();
+        $this->assertNotNull($folder);
+        $this->assertEquals('My New Folder', $folder->getTranslation('name', app()->getLocale()));
     }
 
     public function test_create_folder_requires_name(): void
@@ -69,7 +69,9 @@ class DocumentFolderControllerTest extends TestCase
         ]);
 
         $response->assertOk();
-        $this->assertDatabaseHas('document_folders', ['name' => 'New Name']);
+        
+        $folder->refresh();
+        $this->assertEquals('New Name', $folder->getTranslation('name', app()->getLocale()));
     }
 
     public function test_user_can_delete_own_folder(): void

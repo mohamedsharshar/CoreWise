@@ -119,9 +119,21 @@
         <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-6 px-4">
             {{ __('home.pricing.subtitle') }}
         </p>
+        @php
+            $showTrialText = true;
+            if (auth()->check() && auth()->user()->company) {
+                $company = auth()->user()->company;
+                if ($company->subscription_status === 'active' || ($company->trial_ends_at && $company->trial_ends_at->isPast())) {
+                    $showTrialText = false;
+                }
+            }
+        @endphp
+        
+        @if($showTrialText)
         <div class="inline-block bg-teal-50 text-teal-700 px-4 py-2 rounded-full font-medium text-sm mb-12">
-            ✨ {{ __('home.pricing.trial_text') ?? 'All plans include a 14-day free trial. No credit card required.' }}
+            ✨ {{ __('home.pricing.trial_text') }}
         </div>
+        @endif
 
         <!-- Error Alert -->
         @if(session('error'))
@@ -189,26 +201,26 @@
             </div>
 
             <!-- Plan 2: Growth (Highlighted) -->
-            <div class="bg-[#0B1A1E] rounded-[2.5rem] p-6 lg:p-8 border-4 border-[#00838f] shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col relative z-20 transform md:scale-105 w-full mx-auto max-w-md md:max-w-none">
+            <div class="bg-white rounded-[2.5rem] p-6 lg:p-8 border-4 border-[#00838f] shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col relative z-20 transform md:scale-105 w-full mx-auto max-w-md md:max-w-none">
                 <!-- Badge -->
                 <div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-[#00838f] text-white px-6 py-1.5 rounded-full text-sm font-black tracking-wide shadow-lg">
                     {{ __('home.pricing.growth_badge') }}
                 </div>
 
                 <div class="mb-8 mt-2">
-                    <div class="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl text-teal-300 mb-6 border border-white/10">
+                    <div class="w-14 h-14 bg-teal-50 rounded-2xl flex items-center justify-center text-2xl text-[#00838f] mb-6 border border-teal-100">
                         <i class="fa-solid fa-rocket"></i>
                     </div>
-                    <h3 class="text-2xl font-black text-white mb-2">{{ __('home.pricing.growth_name') }}</h3>
-                    <p class="text-slate-400 text-sm min-h-[2.5rem]">{{ __('home.pricing.growth_desc') }}</p>
+                    <h3 class="text-2xl font-black text-slate-800 mb-2">{{ __('home.pricing.growth_name') }}</h3>
+                    <p class="text-slate-500 text-sm min-h-[2.5rem]">{{ __('home.pricing.growth_desc') }}</p>
                 </div>
 
-                <div class="mb-8 border-b border-white/10 pb-8">
-                    <div class="flex items-end gap-1 mb-2 text-white">
+                <div class="mb-8 border-b border-slate-100 pb-8">
+                    <div class="flex items-end gap-1 mb-2 text-slate-900">
                         <span class="text-5xl font-black plan-price" data-monthly="{{ $growthMonthly }}" data-annual="{{ $growthYearly }}">{{ $growthYearly }}</span>
-                        <span class="text-slate-400 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
+                        <span class="text-slate-500 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
                     </div>
-                    <p class="text-slate-500 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-400 font-bold">{{ __('home.pricing.annually') }}</span></p>
+                    <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-500 font-bold">{{ __('home.pricing.annually') }}</span></p>
                 </div>
 
                 <form action="{{ route('subscription.checkout') }}" method="POST" class="w-full mb-8">
@@ -220,14 +232,14 @@
                     </button>
                 </form>
 
-                <div class="space-y-4 flex-1 text-slate-300">
-                    <p class="font-bold text-white mb-4 text-sm">{{ __('home.pricing.growth_includes') }}</p>
+                <div class="space-y-4 flex-1 text-slate-600">
+                    <p class="font-bold text-slate-800 mb-4 text-sm">{{ __('home.pricing.growth_includes') }}</p>
                     <ul class="space-y-3 text-sm">
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-teal-400 mt-1"></i> {{ __('home.pricing.growth_f1') }}</li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-teal-400 mt-1"></i> {{ __('home.pricing.growth_f2') }}</li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-teal-400 mt-1"></i> {{ __('home.pricing.growth_f3') }}</li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-teal-400 mt-1"></i> {{ __('home.pricing.growth_f4') }}</li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-teal-400 mt-1"></i> {{ __('home.pricing.growth_f5') }}</li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> {{ __('home.pricing.growth_f1') }}</li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> {{ __('home.pricing.growth_f2') }}</li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> {{ __('home.pricing.growth_f3') }}</li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> {{ __('home.pricing.growth_f4') }}</li>
+                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> {{ __('home.pricing.growth_f5') }}</li>
                     </ul>
                 </div>
             </div>

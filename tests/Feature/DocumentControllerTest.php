@@ -40,7 +40,10 @@ class DocumentControllerTest extends TestCase
 
         $response = $this->actingAs($user)->post('/documents', [
             'file' => $file,
-            'title' => 'Test Document',
+            'title' => [
+                'en' => 'Test Document',
+                'ar' => 'مستند اختباري',
+            ],
             'category' => 'other',
         ]);
 
@@ -52,7 +55,10 @@ class DocumentControllerTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->postJson('/documents', [
-            'title' => 'Bad Upload',
+            'title' => [
+                'en' => 'Bad Upload',
+                'ar' => 'رفع سيء',
+            ],
         ]);
 
         $response->assertStatus(422);

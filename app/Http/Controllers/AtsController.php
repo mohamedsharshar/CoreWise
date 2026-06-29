@@ -8,6 +8,13 @@ use App\Models\EmployeeOnboarding;
 use App\Models\N8nJob;
 use App\Models\OnboardingTemplate;
 use App\Models\User;
+use App\Http\Requests\Ats\JobRequest;
+use App\Http\Requests\Ats\ScheduleInterviewRequest;
+use App\Http\Requests\Ats\StartOnboardingRequest;
+use App\Http\Requests\Ats\UpdateApplicantStatusRequest;
+use App\Http\Requests\Ats\UpdateScoresRequest;
+use App\Http\Requests\Ats\UploadResumeRequest;
+use App\Http\Requests\Ats\WebhookApplyRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -57,20 +64,12 @@ class AtsController extends Controller
     /**
      * Handle webhook from automation
      */
-    public function webhookApply(Request $request)
+    public function webhookApply(WebhookApplyRequest $request)
     {
         try {
             Log::info('ATS Webhook received', $request->all());
 
-            $validated = $request->validate([
-                'name' => 'required|string|max:255',
-                'email' => 'required|email|max:255',
-                'phone' => 'nullable|string|max:50',
-                'position' => 'required|string|max:255',
-                'resume' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
-                'cover_letter' => 'nullable|string',
-                'company_id' => 'required|exists:companies,id',
-            ]);
+            $validated = $request->validated();
 
             // Handle resume upload
             $resumePath = null;
@@ -110,17 +109,12 @@ class AtsController extends Controller
     /**
      * Update applicant status
      */
-    public function updateStatus(Request $request, $id)
+    public function updateStatus(UpdateApplicantStatusRequest $request, $id)
     {
         $applicant = Applicant::where('company_id', auth()->user()->company_id)
             ->findOrFail($id);
 
-        $validated = $request->validate([
-            'status' => 'required|in:new,reviewing,shortlisted,interview,rejected,hired',
-            'notes' => 'nullable|array',
-            'notes.en' => 'nullable|string',
-            'notes.ar' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         $applicant->update([
             'status' => $validated['status'],
@@ -288,22 +282,12 @@ class AtsController extends Controller
     /**
      * Update applicant AI scores from n8n
      */
-    public function updateScores(Request $request)
+    public function updateScores(UpdateScoresRequest $request)
     {
         try {
             Log::info('Received n8n response', $request->all());
 
-            $validated = $request->validate([
-                'applicant_id' => 'nullable|integer|exists:applicants,id',
-                'company_id' => 'nullable|integer',
-                'phone' => 'nullable|string',
-                'email' => 'nullable|email',
-                'job_id' => 'nullable|integer',
-                'job_position' => 'nullable|string|max:255',
-                'ats_score' => 'required|numeric|min:0|max:100',
-                'recommendation' => 'required|string',
-                'summary' => 'nullable|string',
-            ]);
+            $validated = $request->validated();
 
             // Find applicant by explicit ID first. Fallback to contact info.
             $applicant = null;
@@ -427,14 +411,10 @@ class AtsController extends Controller
     /**
      * Upload resume for applicant
      */
-    public function uploadResume(Request $request, $id)
+    public function uploadResume(UploadResumeRequest $request, $id)
     {
         $applicant = Applicant::where('company_id', auth()->user()->company_id)
             ->findOrFail($id);
-
-        $request->validate([
-            'resume' => 'required|file|mimes:pdf,doc,docx|max:5120',
-        ]);
 
         try {
             // Delete old resume if exists
@@ -480,15 +460,9 @@ class AtsController extends Controller
     /**
      * Create new job
      */
-    public function createJob(Request $request)
+    public function createJob(JobRequest $request)
     {
-        $validated = $request->validate([
-            'title.ar' => 'required|string|max:255',
-            'title.en' => 'required|string|max:255',
-            'description.ar' => 'required|string',
-            'description.en' => 'required|string',
-            'requirements' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         try {
             $job = N8nJob::create($validated);
@@ -511,15 +485,9 @@ class AtsController extends Controller
     /**
      * Update job
      */
-    public function updateJob(Request $request, $jobId)
+    public function updateJob(JobRequest $request, $jobId)
     {
-        $validated = $request->validate([
-            'title.ar' => 'required|string|max:255',
-            'title.en' => 'required|string|max:255',
-            'description.ar' => 'required|string',
-            'description.en' => 'required|string',
-            'requirements' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         try {
             $job = N8nJob::findOrFail($jobId);
@@ -566,14 +534,12 @@ class AtsController extends Controller
     /**
      * Schedule interview for candidate
      */
-    public function scheduleInterview(Request $request, $id)
+    public function scheduleInterview(ScheduleInterviewRequest $request, $id)
     {
         $applicant = Applicant::where('company_id', auth()->user()->company_id)
             ->findOrFail($id);
 
-        $validated = $request->validate([
-            'interview_datetime' => 'required|date',
-        ]);
+        $validated = $request->validated();
 
         try {
             $applicant->update([
@@ -701,7 +667,7 @@ class AtsController extends Controller
     /**
      * Start onboarding for a hired candidate
      */
-    public function startOnboarding(Request $request, $id)
+    public function startOnboarding(StartOnboardingRequest $request, $id)
     {
         $companyId = auth()->user()->company_id;
 
@@ -714,13 +680,7 @@ class AtsController extends Controller
             ], 422);
         }
 
-        $validated = $request->validate([
-            'template_id' => 'required|exists:onboarding_templates,id',
-            'start_date' => 'nullable|date',
-            'notes' => 'nullable|array',
-            'notes.en' => 'nullable|string|max:1000',
-            'notes.ar' => 'nullable|string|max:1000',
-        ]);
+        $validated = $request->validated();
 
         $template = OnboardingTemplate::where('company_id', $companyId)->findOrFail($validated['template_id']);
 

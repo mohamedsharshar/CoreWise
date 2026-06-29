@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Asset;
 use App\Models\AssetAssignment;
 use App\Models\User;
+use App\Http\Requests\Asset\StoreAssetRequest;
+use App\Http\Requests\Asset\UpdateAssetRequest;
+use App\Http\Requests\Asset\AssignAssetRequest;
+use App\Http\Requests\Asset\UnassignAssetRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -40,23 +44,13 @@ class AssetController extends Controller
         return view('admin.assets.edit', compact('asset', 'users'));
     }
 
-    public function store(Request $request)
+    public function store(StoreAssetRequest $request)
     {
         $companyId = Auth::user()->company_id;
 
         $this->authorize('create', Asset::class);
 
-        $data = $request->validate([
-            'name.ar' => 'required|string|max:255',
-            'name.en' => 'required|string|max:255',
-            'serial_number' => 'nullable|string|max:255',
-            'asset_type' => 'nullable|string|max:100',
-            'purchase_date' => 'nullable|date',
-            'warranty_expiry' => 'nullable|date',
-            'location' => 'nullable|string|max:255',
-            'notes.ar' => 'nullable|string',
-            'notes.en' => 'nullable|string',
-        ]);
+        $data = $request->validated();
 
         $data['company_id'] = $companyId;
         $data['created_by'] = Auth::id();
@@ -79,22 +73,11 @@ class AssetController extends Controller
         return view('admin.assets.show', compact('asset', 'users'));
     }
 
-    public function update(Request $request, Asset $asset)
+    public function update(UpdateAssetRequest $request, Asset $asset)
     {
         $this->authorize('update', $asset);
 
-        $data = $request->validate([
-            'name.ar' => 'required|string|max:255',
-            'name.en' => 'required|string|max:255',
-            'serial_number' => 'nullable|string|max:255',
-            'asset_type' => 'nullable|string|max:100',
-            'purchase_date' => 'nullable|date',
-            'warranty_expiry' => 'nullable|date',
-            'location' => 'nullable|string|max:255',
-            'notes.ar' => 'nullable|string',
-            'notes.en' => 'nullable|string',
-            'status' => 'nullable|in:available,assigned,maintenance,lost',
-        ]);
+        $data = $request->validated();
 
         $asset->update($data);
 
@@ -119,16 +102,11 @@ class AssetController extends Controller
     }
 
     // Assign asset to a user
-    public function assign(Request $request, Asset $asset)
+    public function assign(AssignAssetRequest $request, Asset $asset)
     {
         $this->authorize('assign', $asset);
 
-        $data = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'notes' => 'nullable|array',
-            'notes.en' => 'nullable|string',
-            'notes.ar' => 'nullable|string',
-        ]);
+        $data = $request->validated();
 
         $user = User::find($data['user_id']);
         if (! $user || $user->company_id !== $asset->company_id) {
@@ -158,16 +136,11 @@ class AssetController extends Controller
     }
 
     // Unassign asset
-    public function unassign(Request $request, Asset $asset)
+    public function unassign(UnassignAssetRequest $request, Asset $asset)
     {
         $this->authorize('unassign', $asset);
 
-        $data = $request->validate([
-            'condition_on_return' => 'nullable|string|max:255',
-            'notes' => 'nullable|array',
-            'notes.en' => 'nullable|string',
-            'notes.ar' => 'nullable|string',
-        ]);
+        $data = $request->validated();
 
         // Find latest active assignment
         $assignment = $asset->assignments()->whereNull('returned_at')->latest()->first();

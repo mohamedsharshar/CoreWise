@@ -11,6 +11,9 @@ use App\Models\PayrollRun;
 use App\Models\Payslip;
 use App\Models\User;
 use Carbon\Carbon;
+use App\Http\Requests\Payroll\StorePayrollRequest;
+use App\Http\Requests\Payroll\UpdatePayrollRequest;
+use App\Http\Requests\Payroll\ProcessPayrollRequest;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -39,21 +42,10 @@ class PayrollController extends Controller
     /**
      * Store employee salary
      */
-    public function storeSalary(Request $request)
+    public function storeSalary(StorePayrollRequest $request)
     {
         try {
-            $validated = $request->validate([
-                'user_id' => 'required|exists:users,id',
-                'basic_salary' => 'required|numeric|min:0',
-                'total_allowances' => 'nullable|numeric|min:0',
-                'total_deductions' => 'nullable|numeric|min:0',
-                'currency' => 'nullable|string|max:3',
-                'payment_method' => 'nullable|string',
-                'bank_name' => 'nullable|string',
-                'bank_account' => 'nullable|string',
-                'iban' => 'nullable|string',
-                'effective_date' => 'required|date',
-            ]);
+            $validated = $request->validated();
 
             // Calculate gross and net salary
             $basicSalary = $validated['basic_salary'];
@@ -106,21 +98,11 @@ class PayrollController extends Controller
     /**
      * Update employee salary
      */
-    public function updateSalary(Request $request, $id)
+    public function updateSalary(UpdatePayrollRequest $request, $id)
     {
         $salary = EmployeeSalary::findOrFail($id);
 
-        $validated = $request->validate([
-            'basic_salary' => 'required|numeric|min:0',
-            'total_allowances' => 'nullable|numeric|min:0',
-            'total_deductions' => 'nullable|numeric|min:0',
-            'currency' => 'nullable|string|max:3',
-            'payment_method' => 'nullable|string',
-            'bank_name' => 'nullable|string',
-            'bank_account' => 'nullable|string',
-            'iban' => 'nullable|string',
-            'effective_date' => 'required|date',
-        ]);
+        $validated = $request->validated();
 
         // Calculate gross and net salary
         $basicSalary = $validated['basic_salary'];
@@ -426,16 +408,9 @@ class PayrollController extends Controller
     /**
      * Process payroll calculation
      */
-    public function processCalculation(Request $request)
+    public function processCalculation(ProcessPayrollRequest $request)
     {
-        $validated = $request->validate([
-            'period' => 'required|date_format:Y-m',
-            'branch_id' => 'nullable|exists:branches,id',
-            'department' => 'nullable|string',
-            'user_ids' => 'nullable|array',
-            'user_ids.*' => 'exists:users,id',
-            'move_pending' => 'boolean',
-        ]);
+        $validated = $request->validated();
 
         $period = $validated['period'];
         $startDate = Carbon::parse($period)->startOfMonth();
@@ -538,16 +513,9 @@ class PayrollController extends Controller
     /**
      * Process payroll calculation via API
      */
-    public function processCalculationApi(Request $request)
+    public function processCalculationApi(ProcessPayrollRequest $request)
     {
-        $validated = $request->validate([
-            'period' => 'required|date_format:Y-m',
-            'branch_id' => 'nullable|exists:branches,id',
-            'department' => 'nullable|string',
-            'user_ids' => 'nullable|array',
-            'user_ids.*' => 'exists:users,id',
-            'move_pending' => 'boolean',
-        ]);
+        $validated = $request->validated();
 
         $period = $validated['period'];
         $startDate = Carbon::parse($period)->startOfMonth();

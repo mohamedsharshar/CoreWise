@@ -1007,12 +1007,20 @@
                 @csrf
                 <input type="hidden" name="parent_id" value="{{ $currentFolder?->id }}">
                 <div class="mb-4">
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.folder_name') }} <span class="text-red-500">*</span></label>
-                    <input type="text" name="name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.folder_name_placeholder') }}" required>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.folder_name') }} (العربية) <span class="text-red-500">*</span></label>
+                    <input type="text" name="name[ar]" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.folder_name_placeholder') }}" required>
                 </div>
                 <div class="mb-4">
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }}</label>
-                    <textarea name="description" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.folder_description_placeholder') }}"></textarea>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.folder_name') }} (English) <span class="text-red-500">*</span></label>
+                    <input type="text" name="name[en]" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.folder_name_placeholder') }}" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }} (العربية)</label>
+                    <textarea name="description[ar]" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.folder_description_placeholder') }}"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }} (English)</label>
+                    <textarea name="description[en]" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.folder_description_placeholder') }}"></textarea>
                 </div>
                 <div class="mb-4">
                     <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.folder_color') }}</label>
@@ -1073,12 +1081,20 @@
                     </div>
                 </div>
                 <div class="mb-4">
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_title') }}</label>
-                    <input type="text" name="title" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.file_title_placeholder') }}">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_title') }} (العربية)</label>
+                    <input type="text" name="title[ar]" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.file_title_placeholder') }}">
                 </div>
                 <div class="mb-4">
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }}</label>
-                    <textarea name="description" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.file_description_placeholder') }}"></textarea>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.file_title') }} (English)</label>
+                    <input type="text" name="title[en]" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f]" placeholder="{{ __('documents.file_title_placeholder') }}">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }} (العربية)</label>
+                    <textarea name="description[ar]" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.file_description_placeholder') }}"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">{{ __('documents.description') }} (English)</label>
+                    <textarea name="description[en]" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-[#00838f] resize-none" placeholder="{{ __('documents.file_description_placeholder') }}"></textarea>
                 </div>
                 <div class="flex gap-3 justify-end">
                     <button type="button" onclick="closeUploadModal()" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition font-semibold">
@@ -1306,9 +1322,14 @@
                     {{ __('documents.create_file') }}
                 </h3>
                 {{-- File Name Input --}}
-                <input type="text" name="name" id="file-name-input" form="create-file-form"
-                    class="file-editor-field px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none focus:border-purple-500"
-                    placeholder="{{ __('documents.file_name_placeholder') }}" required>
+                <div class="flex gap-2">
+                    <input type="text" name="name[ar]" form="create-file-form"
+                        class="file-editor-field px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none focus:border-purple-500"
+                        placeholder="اسم الملف (العربية)" required>
+                    <input type="text" name="name[en]" form="create-file-form"
+                        class="file-editor-field px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none focus:border-purple-500"
+                        placeholder="File Name (English)" required>
+                </div>
                 {{-- Language Select --}}
                 <select id="language-select" name="type" form="create-file-form"
                     class="file-editor-select px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none focus:border-purple-500"
