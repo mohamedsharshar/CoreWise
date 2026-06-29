@@ -11,6 +11,14 @@ use Stripe\Checkout\Session;
 class SubscriptionController extends Controller
 {
     /**
+     * Show the billing page
+     */
+    public function billing()
+    {
+        return view('subscription.billing');
+    }
+
+    /**
      * Start the checkout process using Stripe
      */
     public function checkout(Request $request)

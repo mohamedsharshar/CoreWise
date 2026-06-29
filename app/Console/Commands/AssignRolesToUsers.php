@@ -28,24 +28,24 @@ class AssignRolesToUsers extends Command
     {
         $this->info('Assigning roles to users...');
 
-        $users = User::all();
+        User::chunk(100, function ($users) {
+            foreach ($users as $user) {
+                // Remove all existing roles first
+                $user->syncRoles([]);
 
-        foreach ($users as $user) {
-            // Remove all existing roles first
-            $user->syncRoles([]);
-
-            // Assign role based on role column
-            if ($user->role === 'admin') {
-                $user->assignRole('admin');
-                $this->info("Assigned 'admin' role to {$user->name}");
-            } elseif ($user->role === 'hr') {
-                $user->assignRole('hr');
-                $this->info("Assigned 'hr' role to {$user->name}");
-            } else {
-                $user->assignRole('employee');
-                $this->info("Assigned 'employee' role to {$user->name}");
+                // Assign role based on role column
+                if ($user->role === 'admin') {
+                    $user->assignRole('admin');
+                    $this->info("Assigned 'admin' role to {$user->name}");
+                } elseif ($user->role === 'hr') {
+                    $user->assignRole('hr');
+                    $this->info("Assigned 'hr' role to {$user->name}");
+                } else {
+                    $user->assignRole('employee');
+                    $this->info("Assigned 'employee' role to {$user->name}");
+                }
             }
-        }
+        });
 
         $this->info('Done! All users have been assigned roles.');
     }

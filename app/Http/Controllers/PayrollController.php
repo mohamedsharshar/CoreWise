@@ -473,7 +473,23 @@ class PayrollController extends Controller
             $query->where('department', $validated['department']);
         }
 
-        $employees = $query->with('employeeSalary')->get();
+        $employees = $query->with([
+            'employeeSalary',
+            'attendances' => function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('date', [$startDate, $endDate]);
+            },
+            'overtimeRecords' => function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('overtime_date', [$startDate, $endDate])
+                  ->where('status', 'approved')
+                  ->whereNull('payroll_run_id');
+            },
+            'financialTransactions' => function ($q) use ($startDate, $endDate) {
+                $q->whereMonth('effective_date', $startDate->month)
+                  ->whereYear('effective_date', $startDate->year)
+                  ->where('status', 'approved')
+                  ->whereNull('payroll_run_id');
+            }
+        ])->get();
 
         $totalGross = 0;
         $totalNet = 0;
@@ -569,7 +585,23 @@ class PayrollController extends Controller
             $query->where('department', $validated['department']);
         }
 
-        $employees = $query->with('employeeSalary')->get();
+        $employees = $query->with([
+            'employeeSalary',
+            'attendances' => function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('date', [$startDate, $endDate]);
+            },
+            'overtimeRecords' => function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('overtime_date', [$startDate, $endDate])
+                  ->where('status', 'approved')
+                  ->whereNull('payroll_run_id');
+            },
+            'financialTransactions' => function ($q) use ($startDate, $endDate) {
+                $q->whereMonth('effective_date', $startDate->month)
+                  ->whereYear('effective_date', $startDate->year)
+                  ->where('status', 'approved')
+                  ->whereNull('payroll_run_id');
+            }
+        ])->get();
 
         $totalGross = 0;
         $totalNet = 0;
@@ -638,21 +670,25 @@ class PayrollController extends Controller
 
         $salary = $employee->employeeSalary;
 
-        // Get attendance data
-        $attendances = Attendance::where('user_id', $employee->id)
-            ->whereBetween('date', [$startDate, $endDate])
-            ->get();
+        // Get attendance data from eager loaded relation or query fallback
+        $attendances = $employee->relationLoaded('attendances') 
+            ? $employee->attendances 
+            : Attendance::where('user_id', $employee->id)
+                ->whereBetween('date', [$startDate, $endDate])
+                ->get();
 
         $workingDays = $attendances->where('status', 'present')->count();
         $absentDays = $attendances->where('status', 'absent')->count();
         $lateDays = $attendances->where('late_minutes', '>', 0)->count();
 
-        // Calculate overtime
-        $overtimeRecords = OvertimeRecord::where('user_id', $employee->id)
-            ->whereBetween('overtime_date', [$startDate, $endDate])
-            ->where('status', 'approved')
-            ->whereNull('payroll_run_id')
-            ->get();
+        // Calculate overtime from eager loaded relation or query fallback
+        $overtimeRecords = $employee->relationLoaded('overtimeRecords')
+            ? $employee->overtimeRecords
+            : OvertimeRecord::where('user_id', $employee->id)
+                ->whereBetween('overtime_date', [$startDate, $endDate])
+                ->where('status', 'approved')
+                ->whereNull('payroll_run_id')
+                ->get();
 
         $overtimeHours = $overtimeRecords->sum('hours');
         $overtimeAmount = $overtimeRecords->sum('total_amount');
@@ -664,13 +700,15 @@ class PayrollController extends Controller
             ]);
         });
 
-        // Get financial transactions
-        $transactions = FinancialTransaction::where('user_id', $employee->id)
-            ->whereMonth('effective_date', $startDate->month)
-            ->whereYear('effective_date', $startDate->year)
-            ->where('status', 'approved')
-            ->whereNull('payroll_run_id')
-            ->get();
+        // Get financial transactions from eager loaded relation or query fallback
+        $transactions = $employee->relationLoaded('financialTransactions')
+            ? $employee->financialTransactions
+            : FinancialTransaction::where('user_id', $employee->id)
+                ->whereMonth('effective_date', $startDate->month)
+                ->whereYear('effective_date', $startDate->year)
+                ->where('status', 'approved')
+                ->whereNull('payroll_run_id')
+                ->get();
 
         $transactionTotals = $this->collectTransactionTotals($transactions);
         $additionalIncome = $transactionTotals['allowance_transactions']

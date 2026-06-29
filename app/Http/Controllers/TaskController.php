@@ -10,6 +10,14 @@ use Illuminate\Support\Facades\Auth;
 class TaskController extends Controller
 {
     /**
+     * Show the form for creating a new task
+     */
+    public function create()
+    {
+        return view('jobs.create');
+    }
+
+    /**
      * Store a newly created task
      */
     public function store(Request $request)
@@ -51,6 +59,15 @@ class TaskController extends Controller
         $this->broadcastTask($task, 'task.created');
 
         return redirect()->route('dashboard.jobs')->with('success', __('tasks.task_created_successfully'));
+    }
+
+    /**
+     * Show the form for editing the specified task
+     */
+    public function edit($taskId)
+    {
+        $task = Task::findOrFail($taskId);
+        return view('jobs.edit', compact('task'));
     }
 
     /**

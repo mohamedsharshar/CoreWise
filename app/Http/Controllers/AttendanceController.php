@@ -39,26 +39,38 @@ class AttendanceController extends Controller
             ->orderBy('date', 'desc')
             ->paginate(5, ['*'], 'recent_page');
 
+        // Pre-fetch time logs for the recent attendance dates to avoid N+1 queries
+        $attendanceDates = $recentAttendance->pluck('date');
+        $minDate = $attendanceDates->min();
+        $maxDate = $attendanceDates->max();
+
+        $timeLogs = collect();
+        if ($minDate && $maxDate) {
+            $timeLogs = TaskTimeLog::where('user_id', $user->id)
+                ->whereBetween('started_at', [
+                    Carbon::parse($minDate)->startOfDay(), 
+                    Carbon::parse($maxDate)->endOfDay()
+                ])->get();
+        }
+
         // Calculate logged time for each attendance record
-        $recentAttendance->getCollection()->transform(function ($record) use ($user) {
-            // Get completed logs
-            $completedLoggedTime = TaskTimeLog::where('user_id', $user->id)
-                ->whereDate('started_at', $record->date)
-                ->whereNotNull('ended_at')
-                ->sum('duration_seconds');
+        $recentAttendance->getCollection()->transform(function ($record) use ($timeLogs) {
+            $dateString = $record->date->format('Y-m-d');
+            
+            // Filter logs for this specific date
+            $logsForDate = $timeLogs->filter(function($log) use ($dateString) {
+                return $log->started_at && $log->started_at->format('Y-m-d') === $dateString;
+            });
+
+            // Get completed logs duration
+            $completedLoggedTime = $logsForDate->whereNotNull('ended_at')->sum('duration_seconds');
 
             // Add time from active timers if it's today
             $activeTimerTime = 0;
             if ($record->date->isToday()) {
-                $activeLogs = TaskTimeLog::where('user_id', $user->id)
-                    ->whereDate('started_at', $record->date)
-                    ->whereNull('ended_at')
-                    ->get();
-
+                $activeLogs = $logsForDate->whereNull('ended_at');
                 foreach ($activeLogs as $log) {
-                    if ($log->started_at) {
-                        $activeTimerTime += $log->started_at->diffInSeconds(now());
-                    }
+                    $activeTimerTime += $log->started_at->diffInSeconds(now());
                 }
             }
 
@@ -426,26 +438,39 @@ class AttendanceController extends Controller
             ->orderBy('date', 'desc')
             ->paginate(20);
 
+        // Pre-fetch time logs for the given attendances
+        $attendanceDates = collect($attendances->items())->pluck('date');
+        $minDate = $attendanceDates->min();
+        $maxDate = $attendanceDates->max();
+
+        $timeLogs = collect();
+        if ($minDate && $maxDate) {
+            $timeLogs = TaskTimeLog::where('user_id', $user->id)
+                ->whereBetween('started_at', [
+                    Carbon::parse($minDate)->startOfDay(), 
+                    Carbon::parse($maxDate)->endOfDay()
+                ])->get();
+        }
+
         // Calculate logged time for each attendance record
         foreach ($attendances as $record) {
+            $dateString = $record->date->format('Y-m-d');
+            
+            // Filter logs for this specific date
+            $logsForDate = $timeLogs->filter(function($log) use ($dateString) {
+                return $log->started_at && $log->started_at->format('Y-m-d') === $dateString;
+            });
+
             // Get completed logs
-            $completedLoggedTime = TaskTimeLog::where('user_id', $user->id)
-                ->whereDate('started_at', $record->date)
-                ->whereNotNull('ended_at')
-                ->sum('duration_seconds');
+            $completedLoggedTime = $logsForDate->whereNotNull('ended_at')->sum('duration_seconds');
 
             // Add time from active timers if it's today
             $activeTimerTime = 0;
             if ($record->date->isToday()) {
-                $activeLogs = TaskTimeLog::where('user_id', $user->id)
-                    ->whereDate('started_at', $record->date)
-                    ->whereNull('ended_at')
-                    ->get();
+                $activeLogs = $logsForDate->whereNull('ended_at');
 
                 foreach ($activeLogs as $log) {
-                    if ($log->started_at) {
-                        $activeTimerTime += $log->started_at->diffInSeconds(now());
-                    }
+                    $activeTimerTime += $log->started_at->diffInSeconds(now());
                 }
             }
 

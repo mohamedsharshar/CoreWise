@@ -20,40 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Robots.txt
-Route::get('/robots.txt', function () {
-    $content = "# Robots.txt for Corewise - Smart HR Management System\n";
-    $content .= '# Website: '.url('/')."\n\n";
-    $content .= "User-agent: *\n";
-    $content .= "Allow: /\n";
-    $content .= "Crawl-delay: 10\n\n";
-    $content .= "# Disallow admin and sensitive areas\n";
-    $content .= "Disallow: /dashboard/\n";
-    $content .= "Disallow: /admin/\n";
-    $content .= "Disallow: /api/\n";
-    $content .= "Disallow: /livewire/\n";
-    $content .= "Disallow: /storage/\n";
-    $content .= "Disallow: /vendor/\n";
-    $content .= "Disallow: /login\n";
-    $content .= "Disallow: /register\n";
-    $content .= "Disallow: /password/\n";
-    $content .= "Disallow: /logout\n\n";
-    $content .= "# Allow public assets\n";
-    $content .= "Allow: /css/\n";
-    $content .= "Allow: /js/\n";
-    $content .= "Allow: /images/\n";
-    $content .= "Allow: /fonts/\n\n";
-    $content .= "# Disallow search parameters\n";
-    $content .= "Disallow: /*?*\n";
-    $content .= "Allow: /*?lang=*\n\n";
-    $content .= "# Sitemap\n";
-    $content .= 'Sitemap: '.url('/sitemap.xml')."\n\n";
-    $content .= "# Host (preferred domain)\n";
-    $content .= 'Host: '.parse_url(url('/'), PHP_URL_HOST)."\n";
-
-    return response($content)
-        ->header('Content-Type', 'text/plain')
-        ->header('Cache-Control', 'public, max-age=86400');
-});
+Route::get('/robots.txt', [PortalPageController::class, 'robots']);
 
 // Language Switcher
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
@@ -62,9 +29,7 @@ Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('local
 Route::get('/currency/{country}', [\App\Http\Controllers\CurrencyController::class, 'switch'])->name('currency.switch');
 
 // CSRF Token Refresh
-Route::get('/refresh-csrf', function () {
-    return response()->json(['token' => csrf_token()]);
-})->middleware('web');
+Route::get('/refresh-csrf', [PortalPageController::class, 'refreshCsrf'])->middleware('web');
 
 // ATS Webhook - Public endpoint for automation
 Route::post('/webhook-test/ats/apply', [\App\Http\Controllers\AtsController::class, 'webhookApply'])->name('ats.webhook.apply');
@@ -88,9 +53,7 @@ Route::prefix('/webhook/payroll')->name('payroll.webhook.')->group(function () {
     Route::get('/payslip/{id}/pdf', [PayrollAutomationController::class, 'downloadPayslipPdf'])->name('payslip-pdf');
 });
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', [PortalPageController::class, 'home'])->name('home');
 
 
 // Careers & Jobs
@@ -102,9 +65,7 @@ Route::post('/careers/check-application', [\App\Http\Controllers\PublicJobApplic
 Route::get('/careers/thank-you', [\App\Http\Controllers\PublicJobApplicationController::class, 'thankYou'])->name('public.apply.thanks');
 
 // Pricing Page
-Route::get('/pricing', function () {
-    return view('public.pricing');
-})->name('pricing');
+Route::get('/pricing', [PortalPageController::class, 'pricing'])->name('pricing');
 
 // Shared pages
 Route::get('/help', [PortalPageController::class, 'help'])->name('help');
@@ -132,9 +93,7 @@ Route::post('/stripe/webhook', [\App\Http\Controllers\SubscriptionController::cl
 Route::middleware(['auth', 'verified'])->group(function () {
 
     // Subscription Checkout
-    Route::get('/subscription/billing', function () {
-        return view('subscription.billing');
-    })->name('subscription.billing');
+    Route::get('/subscription/billing', [\App\Http\Controllers\SubscriptionController::class, 'billing'])->name('subscription.billing');
     Route::post('/subscription/checkout', [\App\Http\Controllers\SubscriptionController::class, 'checkout'])->name('subscription.checkout');
     Route::get('/subscription/success', [\App\Http\Controllers\SubscriptionController::class, 'success'])->name('subscription.success');
     Route::get('/subscription/cancel', [\App\Http\Controllers\SubscriptionController::class, 'cancel'])->name('subscription.cancel');
@@ -256,17 +215,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->name('admin.reports.attendance.print');
 
             // Task CRUD - Admin Only
-            Route::get('/admin/tasks/create', function () {
-                return view('jobs.create');
-            })->name('tasks.create');
+            Route::get('/admin/tasks/create', [\App\Http\Controllers\TaskController::class, 'create'])->name('tasks.create');
 
             Route::post('/admin/tasks', [\App\Http\Controllers\TaskController::class, 'store'])->name('tasks.store');
 
-            Route::get('/admin/tasks/{task}/edit', function ($taskId) {
-                $task = \App\Models\Task::findOrFail($taskId);
-
-                return view('jobs.edit', compact('task'));
-            })->name('tasks.edit');
+            Route::get('/admin/tasks/{task}/edit', [\App\Http\Controllers\TaskController::class, 'edit'])->name('tasks.edit');
 
             Route::put('/admin/tasks/{task}', [\App\Http\Controllers\TaskController::class, 'update'])->name('tasks.update');
             Route::delete('/admin/tasks/{task}', [\App\Http\Controllers\TaskController::class, 'destroy'])->name('tasks.destroy');

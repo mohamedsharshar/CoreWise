@@ -44,10 +44,10 @@ class EmployeeDocumentController extends Controller
         $query = User::where('company_id', $companyId)
             ->with([
                 'employeeDocuments' => function ($q) {
-                    $q->latest();
+                    $q->with(['uploadedBy', 'reviewedBy'])->latest();
                 },
                 'documents' => function ($q) {
-                    $q->latest();
+                    $q->with('uploader')->latest();
                 },
             ]);
 

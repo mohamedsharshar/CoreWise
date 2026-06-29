@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\HrLoginRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -25,25 +26,12 @@ class HrLoginController extends Controller
     /**
      * Handle HR/Admin login
      */
-    public function login(Request $request)
+    public function login(HrLoginRequest $request)
     {
-        $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-        ]);
-
         // Attempt to log in
         if (Auth::attempt($request->only('email', 'password'), $request->filled('remember'))) {
             $user = Auth::user();
             $request->session()->regenerate();
-
-            // Log the login attempt
-            \Log::info('HR/Admin login successful', [
-                'user_id' => $user->id,
-                'email' => $user->email,
-                'ip' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-            ]);
 
             // Smart redirect based on role
             if ($user->hasRole(['admin', 'super-admin'])) {
@@ -70,14 +58,8 @@ class HrLoginController extends Controller
             return redirect()->route('home');
         }
 
-        // Login failed
-        \Log::warning('Failed HR login attempt', [
-            'email' => $request->email,
-            'ip' => $request->ip(),
-        ]);
-
         throw ValidationException::withMessages([
-            'email' => 'بيانات الاعتماد غير صحيحة.',
+            'email' => __('auth.failed'),
         ]);
     }
 
@@ -86,13 +68,6 @@ class HrLoginController extends Controller
      */
     public function logout(Request $request)
     {
-        $user = Auth::user();
-
-        \Log::info('HR/Admin logout', [
-            'user_id' => $user->id,
-            'email' => $user->email,
-        ]);
-
         Auth::logout();
 
         $request->session()->invalidate();
