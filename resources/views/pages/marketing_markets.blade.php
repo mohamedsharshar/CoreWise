@@ -16,9 +16,12 @@
     $themeSurface = '#eaf4f5';
     $themeSurfaceAlt = '#f6fbfb';
     
-    if ($pageSlug === 'egypt') { $themePrimary = '#183B3F'; $themeAccent = '#2F636A'; $bgImg = 'https://images.unsplash.com/photo-1553913861-c0fddf2619ee?auto=format&fit=crop&w=1600&q=80'; }
-    elseif ($pageSlug === 'saudi') { $themePrimary = '#0E3237'; $themeAccent = '#24464A'; $bgImg = 'https://images.unsplash.com/photo-1588614959060-4d144f28b207?auto=format&fit=crop&w=1600&q=80'; }
-    elseif ($pageSlug === 'uae') { $themePrimary = '#183B3F'; $themeAccent = '#24464A'; $bgImg = 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1600&q=80'; }
+    if ($pageSlug === 'egypt') { $themePrimary = '#183B3F'; $themeAccent = '#2F636A'; $bgImg = 'https://flagcdn.com/w1280/eg.png'; }
+    elseif ($pageSlug === 'saudi') { $themePrimary = '#0E3237'; $themeAccent = '#24464A'; $bgImg = 'https://flagcdn.com/w1280/sa.png'; }
+    elseif ($pageSlug === 'uae') { $themePrimary = '#183B3F'; $themeAccent = '#24464A'; $bgImg = 'https://flagcdn.com/w1280/ae.png'; }
+    elseif ($pageSlug === 'kuwait') { $themePrimary = '#0E3237'; $themeAccent = '#24464A'; $bgImg = 'https://flagcdn.com/w1280/kw.png'; }
+    elseif ($pageSlug === 'iraq') { $themePrimary = '#0E3237'; $themeAccent = '#24464A'; $bgImg = 'https://flagcdn.com/w1280/iq.png'; }
+    elseif ($pageSlug === 'jordan') { $themePrimary = '#0E3237'; $themeAccent = '#24464A'; $bgImg = 'https://flagcdn.com/w1280/jo.png'; }
     else { $bgImg = 'https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1600&q=80'; }
 @endphp
 
@@ -59,7 +62,7 @@
         background-image: url('{{ $bgImg }}');
         background-size: cover;
         background-position: center;
-        opacity: 0.09;
+        opacity: 0.15;
         z-index: 0;
         pointer-events: none;
     }

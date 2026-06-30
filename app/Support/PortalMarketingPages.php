@@ -436,8 +436,8 @@ class PortalMarketingPages
                     ),
                 ],
             ],
-            'primary' => ['label' => self::t('اطلب عرضًا لهذا السوق', 'Request a demo for this market'), 'href' => route('demo')],
-            'secondary' => ['label' => self::t('تواصل معنا', 'Contact us'), 'href' => route('company.show', ['page' => 'contact'])],
+            'primary' => ['label' => self::t('اطلب عرضًا لهذا السوق', 'Request an offer for this market'), 'href' => route('pricing')],
+            'secondary' => ['label' => self::t('عودة لجميع الأسواق', 'Back to all markets'), 'href' => route('markets.show', ['page' => 'mena'])],
         ];
     }
 }
