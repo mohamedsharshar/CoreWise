@@ -159,7 +159,11 @@ class AdminDashboardController extends Controller
             ->sortByDesc('created_at')
             ->take(10);
 
+        // Company & Plan Info
+        $company = \App\Models\Company::with('plan')->find($companyId);
+
         return view('admin.dashboard', compact(
+            'company',
             'totalEmployees',
             'activeEmployees',
             'presentToday',

@@ -33,7 +33,7 @@
         @endphp
         
         @if($company)
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div class="p-4 bg-gray-50 border border-gray-200 rounded-lg">
                     <p class="text-sm text-gray-500">الباقة الحالية</p>
                     <p class="font-semibold text-gray-900 capitalize">{{ $company->plan->name ?? 'فترة تجريبية مجانية' }}</p>
@@ -42,11 +42,21 @@
                     <p class="text-sm text-gray-500">حالة الاشتراك</p>
                     <p class="font-semibold text-gray-900 capitalize">
                         @if($company->isOnTrial())
-                            <span class="text-yellow-600"><i class="fa-solid fa-clock mr-1"></i> فترة تجريبية (تنتهي في {{ $company->trial_ends_at->format('Y-m-d') }})</span>
+                            <span class="text-yellow-600"><i class="fa-solid fa-clock mr-1"></i> فترة تجريبية</span>
                         @else
                             <span class="{{ $company->subscription_status == 'active' ? 'text-green-600' : 'text-red-600' }}">
                                 <i class="fa-solid fa-circle text-[10px] mr-1"></i> {{ ucfirst($company->subscription_status) }}
                             </span>
+                        @endif
+                    </p>
+                </div>
+                <div class="p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                    <p class="text-sm text-gray-500">تاريخ الانتهاء</p>
+                    <p class="font-semibold text-gray-900 num-font">
+                        @if($company->isOnTrial())
+                            {{ $company->trial_ends_at ? $company->trial_ends_at->format('Y-m-d') : 'غير محدد' }}
+                        @else
+                            {{ $company->subscription_ends_at ? $company->subscription_ends_at->format('Y-m-d') : 'غير محدد' }}
                         @endif
                     </p>
                 </div>

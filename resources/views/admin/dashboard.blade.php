@@ -438,6 +438,39 @@ $pendingTotal = $pendingLeaveRequests + $pendingDocuments;
         {{-- ── الشريط الجانبي (1/3): مراجعة + ملخص ── --}}
         <div class="admin-sidebar-col xl:col-span-1">
 
+            {{-- Subscription Package --}}
+            <div class="white-card">
+                <div class="card-header">
+                    <h3>
+                        <span class="dot bg-gradient-to-b from-blue-500 to-indigo-500"></span>
+                        الباقة والاشتراك
+                    </h3>
+                    <span class="text-xs font-bold px-2 py-1 rounded-full {{ $company->subscription_status == 'active' || $company->isOnTrial() ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
+                        {{ $company->isOnTrial() ? 'فترة تجريبية' : ($company->subscription_status == 'active' ? 'نشط' : 'غير نشط') }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="flex flex-col gap-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500 font-bold">اسم الباقة</span>
+                            <span class="text-sm font-extrabold text-indigo-700">
+                                {{ $company->plan ? $company->plan->name : 'باقة مخصصة' }}
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500 font-bold">تاريخ الانتهاء</span>
+                            <span class="text-sm font-extrabold text-gray-800 num-font">
+                                @if($company->isOnTrial())
+                                    {{ $company->trial_ends_at ? $company->trial_ends_at->format('Y-m-d') : 'N/A' }}
+                                @else
+                                    {{ $company->subscription_ends_at ? $company->subscription_ends_at->format('Y-m-d') : 'غير محدد' }}
+                                @endif
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             {{-- عناصر تحتاج مراجعة --}}
             <div class="white-card">
                 <div class="card-header">

@@ -154,7 +154,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-500 text-sm sm:text-base" id="annual-label">{{ __('home.pricing.annual') }}</span>
+                <span class="font-bold text-slate-600 text-sm sm:text-base" id="annual-label">{{ __('home.pricing.annual') }}</span>
                 <span class="bg-green-100 text-green-700 text-xs font-black px-2 sm:px-3 py-1 rounded-full border border-green-200 whitespace-nowrap">{{ __('home.pricing.save') }}</span>
             </div>
         </div>
@@ -169,15 +169,15 @@
                         <i class="fa-solid fa-seedling"></i>
                     </div>
                     <h3 class="text-2xl font-black text-slate-800 mb-2">{{ __('home.pricing.starter_name') }}</h3>
-                    <p class="text-slate-500 text-sm min-h-[2.5rem]">{{ __('home.pricing.starter_desc') }}</p>
+                    <p class="text-slate-600 text-sm min-h-[2.5rem]">{{ __('home.pricing.starter_desc') }}</p>
                 </div>
 
                 <div class="mb-8">
                     <div class="flex items-end gap-1 mb-2">
                         <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="{{ $essentialMonthly }}" data-annual="{{ $essentialYearly }}">{{ $essentialYearly }}</span>
-                        <span class="text-slate-500 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
+                        <span class="text-slate-600 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
                     </div>
-                    <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-500 font-bold">{{ __('home.pricing.annually') }}</span></p>
+                    <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-600 font-bold">{{ __('home.pricing.annually') }}</span></p>
                 </div>
 
                 <form action="{{ route('subscription.checkout') }}" method="POST" class="w-full mb-8">
@@ -212,15 +212,15 @@
                         <i class="fa-solid fa-rocket"></i>
                     </div>
                     <h3 class="text-2xl font-black text-slate-800 mb-2">{{ __('home.pricing.growth_name') }}</h3>
-                    <p class="text-slate-500 text-sm min-h-[2.5rem]">{{ __('home.pricing.growth_desc') }}</p>
+                    <p class="text-slate-600 text-sm min-h-[2.5rem]">{{ __('home.pricing.growth_desc') }}</p>
                 </div>
 
                 <div class="mb-8 border-b border-slate-100 pb-8">
                     <div class="flex items-end gap-1 mb-2 text-slate-900">
                         <span class="text-5xl font-black plan-price" data-monthly="{{ $growthMonthly }}" data-annual="{{ $growthYearly }}">{{ $growthYearly }}</span>
-                        <span class="text-slate-500 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
+                        <span class="text-slate-600 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
                     </div>
-                    <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-500 font-bold">{{ __('home.pricing.annually') }}</span></p>
+                    <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-600 font-bold">{{ __('home.pricing.annually') }}</span></p>
                 </div>
 
                 <form action="{{ route('subscription.checkout') }}" method="POST" class="w-full mb-8">
@@ -251,15 +251,15 @@
                         <i class="fa-solid fa-building"></i>
                     </div>
                     <h3 class="text-2xl font-black text-slate-800 mb-2">{{ __('home.pricing.enterprise_name') }}</h3>
-                    <p class="text-slate-500 text-sm min-h-[2.5rem]">{{ __('home.pricing.enterprise_desc') }}</p>
+                    <p class="text-slate-600 text-sm min-h-[2.5rem]">{{ __('home.pricing.enterprise_desc') }}</p>
                 </div>
 
                 <div class="mb-8 border-b border-slate-100 pb-8">
                     <div class="flex items-end gap-1 mb-2">
                         <span class="text-5xl font-black text-slate-900 plan-price" data-monthly="{{ $premiumMonthly }}" data-annual="{{ $premiumYearly }}">{{ $premiumYearly }}</span>
-                        <span class="text-slate-500 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
+                        <span class="text-slate-600 font-bold mb-1">{{ __('home.pricing.per_employee') }}</span>
                     </div>
-                    <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-500 font-bold">{{ __('home.pricing.annually') }}</span></p>
+                    <p class="text-slate-400 text-xs">{{ __('home.pricing.billed') }} <span class="billing-period text-slate-600 font-bold">{{ __('home.pricing.annually') }}</span></p>
                 </div>
 
                 <form action="{{ route('subscription.checkout') }}" method="POST" class="w-full mb-8">
@@ -436,8 +436,8 @@
                 });
                 periods.forEach(p => p.textContent = translations.annually);
                 billingInputs.forEach(i => i.value = 'annually');
-                aLabel.classList.replace('text-slate-500', 'text-slate-800');
-                mLabel.classList.replace('text-slate-800', 'text-slate-500');
+                aLabel.classList.replace('text-slate-600', 'text-slate-800');
+                mLabel.classList.replace('text-slate-800', 'text-slate-600');
             } else {
                 // Monthly
                 prices.forEach(p => {
@@ -446,8 +446,8 @@
                 });
                 periods.forEach(p => p.textContent = translations.monthly);
                 billingInputs.forEach(i => i.value = 'monthly');
-                mLabel.classList.replace('text-slate-500', 'text-slate-800');
-                aLabel.classList.replace('text-slate-800', 'text-slate-500');
+                mLabel.classList.replace('text-slate-600', 'text-slate-800');
+                aLabel.classList.replace('text-slate-800', 'text-slate-600');
             }
         };
 

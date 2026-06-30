@@ -340,7 +340,7 @@ return [
         'badge' => 'Available on iOS & Android',
         'title' => 'HR in Your Pocket.',
         'subtitle' => 'Anytime, Anywhere.',
-        'description' => 'Genie mobile app gives your team the freedom they deserve. Check in via GPS, request leave, and view your payslips on the go.',
+        'description' => 'Corewise mobile app gives your team the freedom they deserve. Check in via GPS, request leave, and view your payslips on the go.',
         'app_store' => 'App Store',
         'play_store' => 'Play Store',
     ],
