@@ -195,7 +195,7 @@ class AttendanceAutomationController extends Controller
     public function manualTrigger(Request $request)
     {
         $user = $request->user();
-        if (! $user || ! method_exists($user, 'hasRole') || ! $user->hasRole('admin')) {
+        if (! $user || ! method_exists($user, 'hasRole') || ! $user->hasRole(['admin', 'super-admin', 'hr'])) {
             abort(403, 'Forbidden');
         }
 

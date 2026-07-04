@@ -199,13 +199,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/admin/attendance', [HrDashboardController::class, 'attendanceManagement'])->name('admin.attendance.management');
             Route::get('/admin/attendance/report/{userId}', [HrDashboardController::class, 'monthlyReport'])->name('admin.attendance.monthly-report');
             Route::get('/admin/attendance/export/monthly', [HrDashboardController::class, 'exportMonthlyReport'])->name('admin.attendance.monthly-export');
+            Route::post('/admin/attendance/trigger-monthly', [AttendanceAutomationController::class, 'manualTrigger'])
+                ->name('admin.attendance.trigger-monthly');
         });
 
         Route::middleware(['admin.session'])->group(function () {
 
-            // Manual trigger for monthly attendance reports (admin only)
-            Route::post('/admin/attendance/trigger-monthly', [AttendanceAutomationController::class, 'manualTrigger'])
-                ->name('admin.attendance.trigger-monthly');
+
 
             // Reports Management - Admin Only
             Route::get('/admin/reports', [AdminReportsController::class, 'index'])->name('admin.reports.index');
