@@ -1785,7 +1785,7 @@
             button.addEventListener('click', closeSettings);
         });
 
-        const deleteChat = (chatId) => {
+        const deleteChat = async (chatId) => {
             if (typeof showConfirm !== 'undefined') {
                 showConfirm('هل أنت متأكد من أنك تريد حذف هذه المحادثة بشكل نهائي؟', () => {
                     chats = chats.filter((chat) => chat.id !== chatId);

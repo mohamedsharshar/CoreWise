@@ -468,8 +468,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::view('/settings', 'settings.index')->name('dashboard.settings');
 
         // File Manager
-        Route::middleware(['block.admin.employee-tools'])
-            ->group(function () {
                 Route::get('/file-manager', [DocumentFolderController::class, 'index'])->name('dashboard.file-manager');
                 Route::post('/file-manager/execute', [DocumentFolderController::class, 'executeCode'])->name('dashboard.file-manager.execute');
                 Route::post('/file-manager/upload', [DocumentFolderController::class, 'uploadDocument'])->name('dashboard.file-manager.upload');
@@ -494,8 +492,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::get('/folders/{folder}/download', [DocumentFolderController::class, 'downloadFolder'])->name('dashboard.folders.download');
                 Route::get('/folders/{folder}/access', [DocumentFolderController::class, 'getFolderAccess'])->name('dashboard.folders.access');
                 Route::post('/folders/{folder}/access', [DocumentFolderController::class, 'updateFolderAccess'])->name('dashboard.folders.access.update');
-
-            });
 
         // User Search for Sharing (Needs to be accessible to admins too for calendar)
         Route::get('/users/search', [DocumentFolderController::class, 'searchUsers'])->name('dashboard.users.search');

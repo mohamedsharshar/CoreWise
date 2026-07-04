@@ -140,7 +140,7 @@ class AttendanceAutomationController extends Controller
                                 'recommendation' => $recommendation,
                             ]));
                         } catch (\Exception $e) {
-                            Log::error('Failed to send attendance email to ' . $user->email . ': ' . $e->getMessage());
+                            \Log::error("Failed to send attendance email to {$user->email}: " . $e->getMessage());
                         }
                     }
                     $wouldSendCount++; // Keep count of valid emails processed

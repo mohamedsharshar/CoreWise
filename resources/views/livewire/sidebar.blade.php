@@ -460,12 +460,10 @@
                 <span>{{ __('dashboard.my_documents') }}</span>
             </a>
             @endif
-            @if(!$isAdmin)
             <a href="{{ route('dashboard.file-manager') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.file-manager*') || request()->routeIs('dashboard.folders*') ? 'active' : '' }}" title="{{ __('dashboard.file_manager') }}">
                 <i class="fa-regular fa-folder text-lg"></i>
                 <span>{{ __('dashboard.file_manager') }}</span>
             </a>
-            @endif
             <div class="my-2 border-t border-gray-200"></div>
 
             {{-- ATS - HR / Admin --}}
