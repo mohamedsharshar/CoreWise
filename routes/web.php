@@ -523,8 +523,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 require __DIR__.'/auth.php';
 
-Route::get('/debug-tools', function () {
-    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
-    $otp = \App\Models\Otp::orderBy('id', 'desc')->first();
-    return 'Seeder ran! Latest OTP: ' . ($otp ? $otp->otp : 'None');
-});
+
