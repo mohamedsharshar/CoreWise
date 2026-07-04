@@ -1,5 +1,5 @@
 [phases.setup]
-nixPkgs = ["php83", "php83Extensions.bcmath", "php83Extensions.gd", "php83Extensions.pdo_mysql", "php83Extensions.mbstring", "php83Extensions.xml", "php83Extensions.curl", "php83Extensions.zip", "php83Packages.composer", "nodejs_20", "zlib", "libpng", "libjpeg", "freetype"]
+nixPkgs = ["php83", "php83Extensions.bcmath", "php83Extensions.gd", "php83Extensions.pdo_mysql", "php83Extensions.mbstring", "php83Extensions.xml", "php83Extensions.curl", "php83Extensions.zip", "php83Extensions.pcntl", "php83Extensions.sockets", "php83Packages.composer", "nodejs_20", "zlib", "libpng", "libjpeg", "freetype"]
 
 [phases.install]
 cmds = [
