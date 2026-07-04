@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "Attendance Monthly Report - Auto + Icon Trigger",
     "nodes":  [
                   {
@@ -69,9 +69,9 @@
                   {
                       "parameters":  {
                                          "operation":  "executeQuery",
-                                         "query":  "SELECT\n  u.id AS user_id,\n  u.name,\n  COALESCE(u.job_title, \u0027Employee\u0027) AS job_title,\n  COUNT(a.id) AS total_days,\n  SUM(CASE WHEN a.status IN (\u0027present\u0027,\u0027late\u0027,\u0027partial\u0027,\u0027half_day\u0027,\u0027full_day\u0027) THEN 1 ELSE 0 END) AS present_days,\n  SUM(CASE WHEN a.is_late = 1 THEN 1 ELSE 0 END) AS late_days,\n  SUM(COALESCE(a.total_hours, 0)) AS total_hours,\n  SUM(COALESCE(a.late_minutes, 0)) AS late_minutes,\n  SUM(COALESCE(a.early_leave_minutes, 0)) AS early_leave_minutes,\n  SUM(COALESCE(a.overtime_hours, 0)) AS overtime_hours\nFROM users u\nLEFT JOIN attendances a\n  ON a.user_id = u.id\n  AND DATE_FORMAT(a.date, \u0027%Y-%m\u0027) = $1\nWHERE ($2 IS NULL OR u.company_id = $2)\nGROUP BY u.id, u.name, u.job_title\nORDER BY total_hours DESC, u.id ASC;",
+                                         "query":  "SELECT\n  u.id AS user_id,\n  u.name,\n  COALESCE(u.job_title, 'Employee') AS job_title,\n  COUNT(a.id) AS total_days,\n  SUM(CASE WHEN a.status IN ('present','late','partial','half_day','full_day') THEN 1 ELSE 0 END) AS present_days,\n  SUM(CASE WHEN a.is_late = 1 THEN 1 ELSE 0 END) AS late_days,\n  SUM(COALESCE(a.total_hours, 0)) AS total_hours,\n  SUM(COALESCE(a.late_minutes, 0)) AS late_minutes,\n  SUM(COALESCE(a.early_leave_minutes, 0)) AS early_leave_minutes,\n  SUM(COALESCE(a.overtime_hours, 0)) AS overtime_hours\nFROM users u\nLEFT JOIN attendances a\n  ON a.user_id = u.id\n  AND DATE_FORMAT(a.date, '%Y-%m') = $1\nWHERE ($2 IS NULL OR u.company_id = $2)\n  AND ($3 IS NULL OR u.id = $3)\nGROUP BY u.id, u.name, u.job_title\nORDER BY total_hours DESC, u.id ASC;",
                                          "options":  {
-                                                         "queryReplacement":  "={{ [ $(\u0027Normalize Input\u0027).item.json.month, $(\u0027Normalize Input\u0027).item.json.company_id ] }}"
+                                                         "queryReplacement":  "={{ [ $('Normalize Input').item.json.month, $('Normalize Input').item.json.company_id, $('Normalize Input').item.json.user_id ] }}"
                                                      }
                                      },
                       "id":  "fae47572-3c32-4c9d-bb82-20e150590462",

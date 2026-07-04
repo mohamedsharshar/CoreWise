@@ -122,22 +122,26 @@ class AttendanceAutomationController extends Controller
                     route('dashboard.attendance')
                 );
 
-                // Only send emails if triggered by n8n (to avoid duplicates)
-                $triggerSource = $validated['trigger_source'] ?? 'n8n';
+                // Only send emails if triggered by n8n cron (to avoid duplicates)
+                $triggerSource = $validated['trigger_source'] ?? $request->input('mode', 'n8n');
                 if (! empty($user->email)) {
-                    if ($triggerSource === 'n8n') {
-                        Mail::to($user->email)->send(new MonthlyAttendanceInsightMail([
-                            'employee_name' => $user->name,
-                            'month' => $month,
-                            'month_label' => $monthLabel,
-                            'attendance_rate' => $attendanceRate,
-                            'efficiency_score' => $efficiencyScore,
-                            'performance_status' => $performanceStatus,
-                            'present_days' => $presentDays,
-                            'late_days' => $lateDays,
-                            'absent_days' => $absentDays,
-                            'recommendation' => $recommendation,
-                        ]));
+                    if (in_array($triggerSource, ['n8n', 'monthly_cron'])) {
+                        try {
+                            Mail::to($user->email)->send(new MonthlyAttendanceInsightMail([
+                                'employee_name' => $user->name,
+                                'month' => $month,
+                                'month_label' => $monthLabel,
+                                'attendance_rate' => $attendanceRate,
+                                'efficiency_score' => $efficiencyScore,
+                                'performance_status' => $performanceStatus,
+                                'present_days' => $presentDays,
+                                'late_days' => $lateDays,
+                                'absent_days' => $absentDays,
+                                'recommendation' => $recommendation,
+                            ]));
+                        } catch (\Exception $e) {
+                            Log::error('Failed to send attendance email to ' . $user->email . ': ' . $e->getMessage());
+                        }
                     }
                     $wouldSendCount++; // Keep count of valid emails processed
                 }
@@ -183,12 +187,13 @@ class AttendanceAutomationController extends Controller
         }
 
         // Trigger n8n webhook if not a dry run and not triggered by n8n
-        $triggerSource = $validated['trigger_source'] ?? 'n8n';
-        if (! $isDryRun && $triggerSource !== 'n8n') {
+        $triggerSource = $validated['trigger_source'] ?? $request->input('mode', 'n8n');
+        if (! $isDryRun && !in_array($triggerSource, ['n8n', 'monthly_cron'])) {
             $webhookUrl = config('services.n8n.attendance_report_webhook', 'http://localhost:5678/webhook/attendance/monthly-report');
             try {
-                Http::timeout(10)->post($webhookUrl, [
+                Http::timeout(5)->post($webhookUrl, [
                     'company_id' => $companyId,
+                    'user_id' => $validated['user_id'] ?? null,
                     'month' => $month,
                     'trigger_source' => $triggerSource,
                     'summary' => $summary,

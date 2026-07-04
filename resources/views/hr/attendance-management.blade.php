@@ -1318,13 +1318,13 @@ function setMonthlyExportLinks(month, userId = null) {
     pdfBtn.classList.remove('hidden');
 }
 
-async function triggerN8nMonthlyReport(userId, userName, month, userEmail = null) {
+async function triggerN8nMonthlyReport(userId, userName, month, userEmail = null, triggerSource = 'icon_click', isDryRun = true) {
     if (!n8nAttendanceReportWebhook) {
         return;
     }
 
     const payload = {
-        trigger_source: 'icon_click',
+        trigger_source: triggerSource,
         company_id: authCompanyId,
         admin_id: authUserId,
         user_id: userId,
@@ -1334,7 +1334,7 @@ async function triggerN8nMonthlyReport(userId, userName, month, userEmail = null
         month,
         notify_url: monthlyInsightsWebhookUrl,
         approved: true,
-        dry_run: false
+        dry_run: isDryRun
     };
 
     try {
@@ -1427,30 +1427,13 @@ async function sendMonthlyToUser(userId, userName, userEmail = null) {
         const month = monthFromUrl || new Date().toISOString().slice(0,7);
 
         try {
-            const response = await fetch('{{ route('admin.attendance.trigger-monthly') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: JSON.stringify({
-                    user_id: userId,
-                    month,
-                    trigger_source: 'admin_manual',
-                    approved: true,
-                    dry_run: false
-                })
-            });
-
-            const result = await response.json();
-            if (result.success) {
-                showSuccessModal('تم إرسال التقرير بنجاح');
-            } else {
-                showErrorModal(result.message || 'فشل إرسال التقرير');
-            }
-        } catch (err) {
-            console.error(err);
-            showErrorModal('حدث خطأ أثناء محاولة الإرسال');
+            // Call n8n directly instead of going through Laravel to avoid deadlock
+            await triggerN8nMonthlyReport(userId, userName, month, userEmail, 'admin_manual', false);
+            
+            showSuccessModal(`تم إرسال طلب التقرير لـ ${userName} بنجاح. سيصله إيميل قريباً.`);
+        } catch (error) {
+            console.error('Error triggering manual report:', error);
+            showErrorModal('حدث خطأ أثناء محاولة إرسال التقرير.');
         }
     });
 }
@@ -1462,30 +1445,12 @@ async function sendMonthlyToAll() {
         const month = monthFromUrl || new Date().toISOString().slice(0,7);
 
         try {
-            const response = await fetch('{{ route('admin.attendance.trigger-monthly') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: JSON.stringify({
-                    company_id: authCompanyId,
-                    month,
-                    trigger_source: 'admin_manual_all',
-                    approved: true,
-                    dry_run: false
-                })
-            });
-
-            const result = await response.json();
-            if (result.success) {
-                showSuccessModal(`تم إرسال التقرير إلى ${result.processed} مستلم`);
-            } else {
-                showErrorModal(result.message || 'فشل إرسال التقارير');
-            }
-        } catch (err) {
-            console.error(err);
-            showErrorModal('حدث خطأ أثناء محاولة الإرسال');
+            await triggerN8nMonthlyReport(null, null, month, null, 'admin_manual_all', false);
+            
+            showSuccessModal(`تم إرسال طلب التقرير لجميع الموظفين بنجاح. سيصلهم إيميل قريباً.`);
+        } catch (error) {
+            console.error('Error triggering manual report:', error);
+            showErrorModal('حدث خطأ أثناء محاولة إرسال التقارير.');
         }
     });
 }
