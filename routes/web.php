@@ -172,6 +172,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // ATS - Admin Only
             Route::prefix('admin/ats')->name('admin.ats.')->group(function () {
                 Route::get('/', [\App\Http\Controllers\AtsController::class, 'index'])->name('index');
+                Route::post('/store', [\App\Http\Controllers\AtsController::class, 'store'])->name('store');
                 Route::get('/{id}', [\App\Http\Controllers\AtsController::class, 'show'])->name('show');
                 Route::post('/{id}/status', [\App\Http\Controllers\AtsController::class, 'updateStatus'])->name('status');
                 Route::post('/{id}/schedule-interview', [\App\Http\Controllers\AtsController::class, 'scheduleInterview'])->name('schedule-interview');
@@ -319,6 +320,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // ATS - HR Only
             Route::prefix('hr/ats')->name('hr.ats.')->group(function () {
                 Route::get('/', [\App\Http\Controllers\AtsController::class, 'index'])->name('index');
+                Route::post('/store', [\App\Http\Controllers\AtsController::class, 'store'])->name('store');
                 Route::get('/{id}', [\App\Http\Controllers\AtsController::class, 'show'])->name('show');
                 Route::post('/{id}/status', [\App\Http\Controllers\AtsController::class, 'updateStatus'])->name('status');
                 Route::post('/{id}/schedule-interview', [\App\Http\Controllers\AtsController::class, 'scheduleInterview'])->name('schedule-interview');
@@ -493,9 +495,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::get('/folders/{folder}/access', [DocumentFolderController::class, 'getFolderAccess'])->name('dashboard.folders.access');
                 Route::post('/folders/{folder}/access', [DocumentFolderController::class, 'updateFolderAccess'])->name('dashboard.folders.access.update');
 
-                // User Search for Sharing
-                Route::get('/users/search', [DocumentFolderController::class, 'searchUsers'])->name('dashboard.users.search');
             });
+
+        // User Search for Sharing (Needs to be accessible to admins too for calendar)
+        Route::get('/users/search', [DocumentFolderController::class, 'searchUsers'])->name('dashboard.users.search');
 
         // Company Information
         Route::get('/company', [\App\Http\Controllers\CompanyController::class, 'index'])->name('dashboard.company');

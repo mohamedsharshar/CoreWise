@@ -738,6 +738,7 @@
 
     @stack('scripts')
 
+    @include('components.ui.custom-modals')
 </body>
 
 </html>

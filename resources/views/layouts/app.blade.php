@@ -116,6 +116,8 @@
         </main>
     </div>
     @livewireScripts
+    
+    @include('components.ui.custom-modals')
 </body>
 
 </html>

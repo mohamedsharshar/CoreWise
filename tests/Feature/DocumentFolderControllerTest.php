@@ -38,14 +38,17 @@ class DocumentFolderControllerTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->postJson('/dashboard/folders', [
-            'name' => 'My New Folder',
+            'name' => [
+                'en' => 'My New Folder',
+                'ar' => 'مجلدي الجديد'
+            ],
         ]);
 
         $response->assertStatus(200)->assertJson(['success' => true]);
         
         $folder = DocumentFolder::where('user_id', $user->id)->first();
         $this->assertNotNull($folder);
-        $this->assertEquals('My New Folder', $folder->getTranslation('name', app()->getLocale()));
+        $this->assertEquals('My New Folder', $folder->getTranslation('name', 'en'));
     }
 
     public function test_create_folder_requires_name(): void
@@ -60,25 +63,28 @@ class DocumentFolderControllerTest extends TestCase
     {
         $user = User::factory()->create();
         $folder = DocumentFolder::create([
-            'name' => 'Old Name',
+            'name' => ['en' => 'Old Name', 'ar' => 'الاسم القديم'],
             'user_id' => $user->id,
         ]);
 
         $response = $this->actingAs($user)->patchJson("/dashboard/folders/{$folder->id}", [
-            'name' => 'New Name',
+            'name' => [
+                'en' => 'New Name',
+                'ar' => 'الاسم الجديد'
+            ],
         ]);
 
         $response->assertOk();
         
         $folder->refresh();
-        $this->assertEquals('New Name', $folder->getTranslation('name', app()->getLocale()));
+        $this->assertEquals('New Name', $folder->getTranslation('name', 'en'));
     }
 
     public function test_user_can_delete_own_folder(): void
     {
         $user = User::factory()->create();
         $folder = DocumentFolder::create([
-            'name' => 'Delete Me',
+            'name' => ['en' => 'Delete Me', 'ar' => 'احذفني'],
             'user_id' => $user->id,
         ]);
 
@@ -91,7 +97,7 @@ class DocumentFolderControllerTest extends TestCase
     {
         $user = User::factory()->create();
         $folder = DocumentFolder::create([
-            'name' => 'Uploads',
+            'name' => ['en' => 'Uploads', 'ar' => 'مرفوعات'],
             'user_id' => $user->id,
         ]);
         $file = UploadedFile::fake()->create('report.pdf', 500, 'application/pdf');

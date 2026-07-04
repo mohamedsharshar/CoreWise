@@ -1025,17 +1025,25 @@
 
                 <div class="rounded-xl border border-[#0A6270]/10 bg-[#0A6270]/5 p-3">
                     <label class="flex items-center justify-between gap-3 text-sm font-semibold text-gray-700">
-                        <span>توزيع تلقائي بدون تحيز</span>
+                        <span>{{ __('tasks.auto_distribute_fair') }}</span>
                         <input type="checkbox" wire:model="autoDistributeEnabled" class="h-4 w-4 rounded border-gray-300 text-[#0A6270] focus:ring-[#0A6270]/20">
                     </label>
-                    <p class="mt-1 text-[11px] text-gray-500">لو مفعّل، المهمة هتتوزع تلقائيًا عبر الويب هوك بدون اختيار موظف يدوي.</p>
+                    <p class="mt-1 text-[11px] text-gray-500">{{ __('tasks.auto_distribute_desc') }}</p>
 
                     @if($autoDistributeEnabled)
                     <div class="mt-3">
-                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">نمط التوزيع</label>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">{{ __('tasks.distribution_mode') }}</label>
                         <select wire:model="autoDistributionMode" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white">
-                            <option value="balanced">متوازن حسب الحمل</option>
-                            <option value="random">عشوائي بين الأقل حملاً</option>
+                            <option value="balanced">{{ __('tasks.balanced_load') }}</option>
+                            <option value="random">{{ __('tasks.random_least_loaded') }}</option>
+                        </select>
+                    </div>
+                    <div class="mt-3">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">{{ __('tasks.target_role') }}</label>
+                        <select wire:model="autoDistributionTargetRole" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white">
+                            <option value="any">{{ __('tasks.any_role') }}</option>
+                            <option value="hr">{{ __('tasks.hr_only') }}</option>
+                            <option value="employee">{{ __('tasks.employee_only') }}</option>
                         </select>
                     </div>
                     @endif
@@ -1129,16 +1137,26 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">نمط التوزيع</label>
-                    <select wire:model="bulkDistributionMode" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white">
-                        <option value="balanced">متوازن حسب الحمل</option>
-                        <option value="random">عشوائي بين الأقل حملاً</option>
-                    </select>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.distribution_mode') }}</label>
+                        <select wire:model="bulkDistributionMode" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white">
+                            <option value="balanced">{{ __('tasks.balanced_load') }}</option>
+                            <option value="random">{{ __('tasks.random_least_loaded') }}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.target_role') }}</label>
+                        <select wire:model="bulkTargetRole" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white">
+                            <option value="any">{{ __('tasks.any_role') }}</option>
+                            <option value="hr">{{ __('tasks.hr_only') }}</option>
+                            <option value="employee">{{ __('tasks.employee_only') }}</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-[11px] text-amber-700">
-                    سيتم توزيع المهام تلقائيًا بالتساوي بدون تحيز، ويمكنك دائمًا استخدام الإنشاء اليدوي عند الحاجة.
+                    {{ __('tasks.auto_distribute_notice') }}
                 </div>
             </div>
 

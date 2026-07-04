@@ -1010,7 +1010,7 @@
     }
 
     async function analyzeEmployeeDocument(documentId, employeeName = '', type = 'employee_document') {
-        const targetPositionInput = prompt(`${translations.analyze_prompt}${employeeName ? `\nالموظف: ${employeeName}` : ''}`, '');
+        const targetPositionInput = await customPrompt(`${translations.analyze_prompt}${employeeName ? `\nالموظف: ${employeeName}` : ''}`, '');
         if (targetPositionInput === null) return;
         showToast(translations.analyze_sending, 'info');
         try {

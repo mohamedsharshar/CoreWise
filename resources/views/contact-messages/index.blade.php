@@ -42,7 +42,7 @@
                             <i class="fa-solid fa-eye"></i>
                         </button>
 
-                        <form action="{{ route('dashboard.contact-messages.destroy', $message) }}" method="POST" class="inline-block" onsubmit="return confirm('{{ app()->getLocale() == 'ar' ? 'هل أنت متأكد من مسح هذه الرسالة؟' : 'Are you sure you want to delete this message?' }}');">
+                        <form action="{{ route('dashboard.contact-messages.destroy', $message) }}" method="POST" class="inline-block" onsubmit="event.preventDefault(); customConfirm('{{ app()->getLocale() == 'ar' ? 'هل أنت متأكد من مسح هذه الرسالة؟' : 'Are you sure you want to delete this message?' }}').then(res => { if (res) this.submit(); });">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-rose-500 hover:text-rose-700 p-2 rounded-lg hover:bg-rose-50 transition" title="{{ app()->getLocale() == 'ar' ? 'حذف' : 'Delete' }}">

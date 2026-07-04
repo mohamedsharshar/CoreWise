@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Support\MonthlyAttendanceReportExporter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class AttendanceAutomationController extends Controller
@@ -120,19 +122,24 @@ class AttendanceAutomationController extends Controller
                     route('dashboard.attendance')
                 );
 
+                // Only send emails if triggered by n8n (to avoid duplicates)
+                $triggerSource = $validated['trigger_source'] ?? 'n8n';
                 if (! empty($user->email)) {
-                    Mail::to($user->email)->send(new MonthlyAttendanceInsightMail([
-                        'employee_name' => $user->name,
-                        'month' => $month,
-                        'month_label' => $monthLabel,
-                        'attendance_rate' => $attendanceRate,
-                        'efficiency_score' => $efficiencyScore,
-                        'performance_status' => $performanceStatus,
-                        'present_days' => $presentDays,
-                        'late_days' => $lateDays,
-                        'absent_days' => $absentDays,
-                        'recommendation' => $recommendation,
-                    ]));
+                    if ($triggerSource === 'n8n') {
+                        Mail::to($user->email)->send(new MonthlyAttendanceInsightMail([
+                            'employee_name' => $user->name,
+                            'month' => $month,
+                            'month_label' => $monthLabel,
+                            'attendance_rate' => $attendanceRate,
+                            'efficiency_score' => $efficiencyScore,
+                            'performance_status' => $performanceStatus,
+                            'present_days' => $presentDays,
+                            'late_days' => $lateDays,
+                            'absent_days' => $absentDays,
+                            'recommendation' => $recommendation,
+                        ]));
+                    }
+                    $wouldSendCount++; // Keep count of valid emails processed
                 }
             } else {
                 // dry-run: count how many emails would be sent
@@ -145,6 +152,7 @@ class AttendanceAutomationController extends Controller
             $summary[] = [
                 'user_id' => $user->id,
                 'name' => $user->name,
+                'email' => $user->email,
                 'attendance_rate' => $attendanceRate,
                 'efficiency_score' => $efficiencyScore,
                 'performance_status' => $performanceStatus,
@@ -174,6 +182,23 @@ class AttendanceAutomationController extends Controller
             }
         }
 
+        // Trigger n8n webhook if not a dry run and not triggered by n8n
+        $triggerSource = $validated['trigger_source'] ?? 'n8n';
+        if (! $isDryRun && $triggerSource !== 'n8n') {
+            $webhookUrl = config('services.n8n.attendance_report_webhook', 'http://localhost:5678/webhook/attendance/monthly-report');
+            try {
+                Http::timeout(10)->post($webhookUrl, [
+                    'company_id' => $companyId,
+                    'month' => $month,
+                    'trigger_source' => $triggerSource,
+                    'summary' => $summary,
+                    'archive' => $archive ?? null,
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to trigger n8n attendance webhook: ' . $e->getMessage());
+            }
+        }
+
         $response = [
             'success' => true,
             'processed' => $processed,
@@ -181,7 +206,7 @@ class AttendanceAutomationController extends Controller
             'month' => $month,
             'trigger_source' => $validated['trigger_source'] ?? 'n8n',
             'summary' => $summary,
-            'archive' => $archive,
+            'archive' => $archive ?? null,
             'dry_run' => $isDryRun,
         ];
 
@@ -195,7 +220,7 @@ class AttendanceAutomationController extends Controller
     public function manualTrigger(Request $request)
     {
         $user = $request->user();
-        if (! $user || ! method_exists($user, 'hasRole') || ! $user->hasRole(['admin', 'super-admin', 'hr'])) {
+        if (! $user || ! method_exists($user, 'hasAnyRole') || ! $user->hasAnyRole(['admin', 'super-admin', 'hr'])) {
             abort(403, 'Forbidden');
         }
 

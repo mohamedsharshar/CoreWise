@@ -122,14 +122,14 @@ class TaskController extends Controller
      */
     public function destroy(Task $task)
     {
-        $user = Auth::user();
-
-        if (! $user instanceof \App\Models\User) {
-            abort(403, 'غير مصرح لك بحذف المهام');
+        $user = auth()->user();
+        
+        if (! $user->company_id) {
+            abort(403, 'ليس لديك صلاحية لإدارة المهام');
         }
 
-        if (! $user->hasRole('admin')) {
-            abort(403, 'غير مصرح لك بحذف المهام');
+        if (! $user->hasRole(['admin', 'super-admin'])) {
+            abort(403, 'ليس لديك صلاحية لإدارة المهام');
         }
 
         // Protect against cross-company deletion.

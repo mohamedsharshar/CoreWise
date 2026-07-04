@@ -181,7 +181,7 @@
         "operation": "executeQuery",
         "query": "INSERT INTO tasks (\n  title,\n  description,\n  assigned_to,\n  assigned_by,\n  priority,\n  status,\n  due_date,\n  estimated_hours,\n  progress,\n  category,\n  created_at,\n  updated_at\n) VALUES (\n  $1,\n  $2,\n  $3,\n  $4,\n  $5,\n  'todo',\n  $6,\n  $7,\n  0,\n  $8,\n  NOW(),\n  NOW()\n);",
         "options": {
-          "queryReplacement": "={{ [\n  $json.title,\n  $json.description,\n  $json.assigned_to,\n  $json.assigned_by,\n  $json.priority,\n  $json.due_date,\n  $json.estimated_hours,\n  $json.category\n] }}"
+          "queryReplacement": "={{ [\n  JSON.stringify({ ar: $json.title, en: $json.title }),\n  JSON.stringify({ ar: $json.description, en: $json.description }),\n  $json.assigned_to,\n  $json.assigned_by,\n  $json.priority,\n  $json.due_date,\n  $json.estimated_hours,\n  $json.category\n] }}"
         }
       },
       "id": "bc6f2f18-dffd-425f-9b94-c5e3d5f8ec85",
@@ -270,27 +270,11 @@
             "node": "Get Eligible Users",
             "type": "main",
             "index": 0
-          },
-          {
-            "node": "Merge Input + Users",
-            "type": "main",
-            "index": 0
           }
         ]
       ]
     },
     "Get Eligible Users": {
-      "main": [
-        [
-          {
-            "node": "Merge Input + Users",
-            "type": "main",
-            "index": 1
-          }
-        ]
-      ]
-    },
-    "Merge Input + Users": {
       "main": [
         [
           {

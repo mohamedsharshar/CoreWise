@@ -968,7 +968,7 @@ function renderMonthlyData(data) {
 // Refresh ALL functionality
 async function refreshAllMonthlyRecords() {
     try {
-        alert('تحديث البيانات جاري');
+        customAlert('تحديث البيانات جاري');
     } catch(e) {
         console.error(e);
     }

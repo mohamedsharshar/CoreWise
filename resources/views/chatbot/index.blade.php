@@ -1688,7 +1688,7 @@
                     if (typeof showToast !== 'undefined') {
                         showToast('عذراً، يمكنك إرفاق ملفات PDF فقط.', 'error');
                     } else {
-                        alert('عذراً، يمكنك إرفاق ملفات PDF فقط.');
+                        customAlert('عذراً، يمكنك إرفاق ملفات PDF فقط.');
                     }
                     e.target.value = '';
                     return;
@@ -1740,7 +1740,7 @@
                     if (fileInput) fileInput.value = '';
                     if (filePreview) filePreview.classList.add('hidden');
                     if (typeof showToast !== 'undefined') showToast('فشل رفع الملف لخدمة الذكاء الاصطناعي.', 'error');
-                    else alert('فشل رفع الملف لخدمة الذكاء الاصطناعي.');
+                    else customAlert('فشل رفع الملف لخدمة الذكاء الاصطناعي.');
                 };
                 
                 xhr.onerror = () => {
@@ -1751,7 +1751,7 @@
                     if (fileInput) fileInput.value = '';
                     if (filePreview) filePreview.classList.add('hidden');
                     if (typeof showToast !== 'undefined') showToast('فشل رفع الملف لخدمة الذكاء الاصطناعي.', 'error');
-                    else alert('فشل رفع الملف لخدمة الذكاء الاصطناعي.');
+                    else customAlert('فشل رفع الملف لخدمة الذكاء الاصطناعي.');
                 };
                 
                 xhr.send(formData);
@@ -1801,7 +1801,8 @@
                     }
                 }, { type: 'danger', title: 'حذف المحادثة', confirmText: 'حذف', cancelText: 'إلغاء' });
             } else {
-                if (!confirm('هل أنت متأكد من أنك تريد حذف هذه المحادثة بشكل نهائي؟')) {
+                const isConfirmed = await customConfirm('هل أنت متأكد من أنك تريد حذف هذه المحادثة بشكل نهائي؟');
+                if (!isConfirmed) {
                     return;
                 }
                 chats = chats.filter((chat) => chat.id !== chatId);

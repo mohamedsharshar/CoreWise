@@ -84,6 +84,10 @@ class TaskManager extends Component
 
     public $bulkDistributionMode = 'random';
 
+    public $autoDistributionTargetRole = 'any';
+
+    public $bulkTargetRole = 'any';
+
     public $editingTaskId = null;
 
     // Timer
@@ -1146,6 +1150,7 @@ class TaskManager extends Component
                     'priority' => $this->taskPriority,
                     'category' => 'automation',
                     'due_date' => $this->taskDueDate,
+                    'preferred_role' => $this->autoDistributionTargetRole,
                     'estimated_hours' => null,
                 ]],
             ];
@@ -1209,6 +1214,7 @@ class TaskManager extends Component
             'bulkDueDate' => 'required|date|after:today',
             'bulkPriority' => 'required|in:low,medium,high,urgent',
             'bulkDistributionMode' => 'required|in:balanced,random',
+            'bulkTargetRole' => 'required|string',
         ], [
             'bulkTasksText.required' => 'يرجى إدخال قائمة المهام',
             'bulkDueDate.required' => 'تاريخ الاستحقاق مطلوب',
@@ -1231,6 +1237,7 @@ class TaskManager extends Component
                     'priority' => $this->bulkPriority,
                     'category' => 'automation',
                     'due_date' => $this->bulkDueDate,
+                    'preferred_role' => $this->bulkTargetRole,
                     'estimated_hours' => null,
                 ];
             }

@@ -1120,7 +1120,8 @@
 
             // إرسال للتحليل
             async function sendToAnalysis() {
-                if (!confirm('{{ __("ats.confirm_analyze") }}')) return;
+                const isConfirmed = await customConfirm('{{ __("ats.confirm_analyze") }}');
+                if (!isConfirmed) return;
 
                 showLoadingPopup('{{ __("ats.analyzing_loading") }}', '{{ __("ats.analyzing_loading_desc") }}');
                 const applicantData = {

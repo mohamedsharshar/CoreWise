@@ -107,6 +107,43 @@ class AtsController extends Controller
     }
 
     /**
+     * Store new applicant
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'nullable|string|max:20',
+            'position' => 'required|string|max:255',
+            'resume' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
+        ]);
+
+        $resumePath = null;
+        if ($request->hasFile('resume')) {
+            $resumePath = $request->file('resume')->store('resumes', 'public');
+        }
+
+        $applicant = Applicant::create([
+            'company_id' => auth()->user()->company_id,
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'position' => $validated['position'],
+            'status' => 'new',
+            'source' => 'manual',
+            'resume_path' => $resumePath,
+            'applied_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم استلام الطلب بنجاح',
+            'applicant_id' => $applicant->id,
+        ], 201);
+    }
+
+    /**
      * Update applicant status
      */
     public function updateStatus(UpdateApplicantStatusRequest $request, $id)

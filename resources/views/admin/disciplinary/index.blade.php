@@ -303,7 +303,7 @@ $actionLevels = [
     function viewAction(id) {
         openModal('viewModal');
         document.getElementById('viewModalBody').innerHTML = '<p class="text-sm text-gray-400 text-center py-8"><i class="fa-solid fa-spinner fa-spin"></i> {{ __("messages.loading") ?? "Loading..." }}</p>';
-        fetch(`/admin/disciplinary/${id}`)
+        fetch(`/dashboard/admin/disciplinary/${id}`)
             .then(r => r.json())
             .then(a => {
                 const actionLabels = {
@@ -390,7 +390,7 @@ $actionLevels = [
                 if (a.status === 'pending_acknowledgment' && a.employee_id === {{ Auth::id() }}) {
                     html += `
                     <div class="border-t border-gray-100 pt-4 mt-4">
-                        <form method="POST" action="/admin/disciplinary/${a.id}/acknowledge" onsubmit="event.preventDefault(); showConfirm('{{ __("disciplinary.acknowledge_confirm") }}', () => this.submit(), { type: 'success' });">
+                        <form method="POST" action="/dashboard/admin/disciplinary/${a.id}/acknowledge" onsubmit="event.preventDefault(); showConfirm('{{ __("disciplinary.acknowledge_confirm") }}', () => this.submit(), { type: 'success' });">
                             @csrf
                             <div class="space-y-3">
                                 <div>

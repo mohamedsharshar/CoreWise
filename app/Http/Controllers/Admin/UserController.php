@@ -55,10 +55,17 @@ class UserController extends Controller
             'role' => 'required|string|exists:roles,name',
         ]);
 
+        $baseUsername = explode('@', $request->email)[0];
+        $username = $baseUsername . rand(100, 999);
+        while (\App\Models\User::where('username', $username)->exists()) {
+            $username = $baseUsername . rand(1000, 9999);
+        }
+
         $user = User::create([
             'name' => $request->name,
             'name_en' => $request->name_en,
             'email' => $request->email,
+            'username' => $username,
             'password' => Hash::make($request->password),
             'company_id' => Auth::user()->company_id,
             'employment_status' => 'active',

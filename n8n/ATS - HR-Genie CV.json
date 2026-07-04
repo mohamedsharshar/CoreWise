@@ -443,7 +443,7 @@
             {
               "parameterType": "formBinaryData",
               "name": "file",
-              "inputDataFieldName": "=resume0"
+              "inputDataFieldName": "resume0"
             }
           ]
         },
