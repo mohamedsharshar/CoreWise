@@ -222,7 +222,7 @@
 
     <header class="ats-header">
         <span class="ats-tag">{{ $page['eyebrow'] }}</span>
-        <h1 class="ats-title">{!! str_replace(' ', ' <span>', $page['title'], 1) !!}</span></h1>
+        <h1 class="ats-title">{!! preg_replace('/ /', ' <span>', $page['title'], 1) !!}</span></h1>
         <p class="ats-subtitle">{{ $page['subtitle'] }}</p>
         
         @if (!empty($page['primary']['href'] ?? null))
