@@ -1332,7 +1332,7 @@
             });
         };
 
-        const createMessage = (text, role) => {
+        const createMessage = (text, role, messageObj) => {
             const row = document.createElement('article');
             row.className = `chatbot-message ${role}`;
 
@@ -1370,7 +1370,42 @@
                     bubble.textContent = text;
                 }
             } else {
-                bubble.textContent = text;
+                const textSpan = document.createElement('div');
+                textSpan.textContent = text;
+                bubble.appendChild(textSpan);
+                
+                if (messageObj && messageObj.sources && messageObj.sources.length > 0) {
+                    const uniqueCategories = new Set();
+                    messageObj.sources.forEach(source => {
+                        if (source.metadata && source.metadata.category) {
+                            uniqueCategories.add(source.metadata.category);
+                        }
+                    });
+                    
+                    if (uniqueCategories.size > 0) {
+                        const sourcesContainer = document.createElement('div');
+                        sourcesContainer.className = 'chatbot-sources-container';
+                        sourcesContainer.style.marginTop = '10px';
+                        
+                        uniqueCategories.forEach(category => {
+                            const badge = document.createElement('span');
+                            badge.className = 'chatbot-source-badge';
+                            badge.textContent = `المصدر: ${category}`;
+                            badge.style.display = 'inline-block';
+                            badge.style.backgroundColor = 'rgba(15, 127, 141, 0.15)';
+                            badge.style.color = '#0f7f8d';
+                            badge.style.padding = '4px 8px';
+                            badge.style.borderRadius = '6px';
+                            badge.style.fontSize = '0.8rem';
+                            badge.style.fontWeight = '600';
+                            badge.style.marginRight = '6px';
+                            badge.style.marginBottom = '6px';
+                            sourcesContainer.appendChild(badge);
+                        });
+                        
+                        bubble.appendChild(sourcesContainer);
+                    }
+                }
             }
 
             const actions = document.createElement('div');
@@ -1435,7 +1470,7 @@
             }
 
             activeChat.messages.forEach((message) => {
-                thread.appendChild(createMessage(message.text, message.role));
+                thread.appendChild(createMessage(message.text, message.role, message));
             });
 
             scrollThreadToBottom();
@@ -1588,7 +1623,10 @@
                     throw new Error(payload?.message || i18n.requestFailed);
                 }
 
-                return (payload.answer || '').trim();
+                return {
+                    text: (payload.answer || '').trim(),
+                    sources: payload.sources || []
+                };
             } catch (error) {
                 if (error.name === 'AbortError') {
                     throw new Error('تم إلغاء الطلب بنجاح.');
@@ -1665,10 +1703,12 @@
                 if (fileSummaryToSend) {
                     promptToSend += `\n\n(ملحوظة للذكاء الاصطناعي: المرفق تم تلخيصه كالتالي: ${fileSummaryToSend} \nاستخدم هذا الملخص للإجابة على طلبي إذا كان له صلة.)`;
                 }
-                const answer = await requestAssistantReply(promptToSend, activeChat.id, null);
-                assistantPlaceholder.text = answer || i18n.requestFailed;
+                const reply = await requestAssistantReply(promptToSend, activeChat.id, null);
+                assistantPlaceholder.text = reply.text || i18n.requestFailed;
+                assistantPlaceholder.sources = reply.sources || [];
             } catch (error) {
                 assistantPlaceholder.text = error?.message || i18n.requestFailed;
+                assistantPlaceholder.sources = [];
             } finally {
                 setSendingState(false);
                 persistChats();

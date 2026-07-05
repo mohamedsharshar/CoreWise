@@ -1323,12 +1323,9 @@
                 </h3>
                 {{-- File Name Input --}}
                 <div class="flex gap-2">
-                    <input type="text" name="name[ar]" form="create-file-form"
+                    <input type="text" name="name" id="file-name-input" form="create-file-form"
                         class="file-editor-field px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none focus:border-purple-500"
-                        placeholder="اسم الملف (العربية)" required>
-                    <input type="text" name="name[en]" form="create-file-form"
-                        class="file-editor-field px-3 py-1.5 bg-[#3c3c3c] border border-[#555] text-white text-sm focus:outline-none focus:border-purple-500"
-                        placeholder="File Name (English)" required>
+                        placeholder="اسم الملف / File Name" required>
                 </div>
                 {{-- Language Select --}}
                 <select id="language-select" name="type" form="create-file-form"

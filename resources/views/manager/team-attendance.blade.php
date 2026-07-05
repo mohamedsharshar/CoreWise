@@ -638,7 +638,7 @@
         </div>
 
         {{-- Monthly Summary Tab --}}
-        <div id="monthlyTab" class="tab-content" x-show="activeTab === 'monthly'" style="display: none;">
+        <div id="monthlyTab" class="tab-content">
             <div class="mb-6">
                 <form method="GET" action="{{ route('manager.team.attendance') }}" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-end">
                     <input type="hidden" name="tab" value="monthly">

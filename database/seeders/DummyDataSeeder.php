@@ -35,12 +35,28 @@ class DummyDataSeeder extends Seeder
                 'name' => 'Line Manager',
                 'username' => 'line_manager',
                 'role' => 'manager',
+                'attendance_type' => 'good'
             ],
             [
                 'email' => 'employee@corewise.com',
                 'name' => 'Staff Employee',
                 'username' => 'staff_employee',
                 'role' => 'employee',
+                'attendance_type' => 'average'
+            ],
+            [
+                'email' => 'good@corewise.com',
+                'name' => 'Good Employee',
+                'username' => 'good_employee',
+                'role' => 'employee',
+                'attendance_type' => 'good'
+            ],
+            [
+                'email' => 'bad@corewise.com',
+                'name' => 'Bad Employee',
+                'username' => 'bad_employee',
+                'role' => 'employee',
+                'attendance_type' => 'bad'
             ]
         ];
 
@@ -98,8 +114,30 @@ class DummyDataSeeder extends Seeder
                 $date = Carbon::now()->subDays($d);
                 if ($date->isFriday() || $date->isSaturday()) continue;
 
-                $checkIn = $date->copy()->setTime(rand(8, 9), rand(0, 59));
-                $checkOut = $checkIn->copy()->addHours(8)->addMinutes(rand(0, 60));
+                if ($userData['attendance_type'] === 'good') {
+                    $checkIn = $date->copy()->setTime(8, rand(45, 59));
+                    $status = 'present';
+                } elseif ($userData['attendance_type'] === 'bad') {
+                    if (rand(1, 10) > 7) { // 30% absence
+                        $status = 'absent';
+                        $checkIn = null;
+                        $checkOut = null;
+                    } else {
+                        $checkIn = $date->copy()->setTime(9, rand(15, 59));
+                        $status = 'present';
+                    }
+                } else {
+                    $checkIn = $date->copy()->setTime(rand(8, 9), rand(0, 59));
+                    $status = 'present';
+                }
+
+                if ($status === 'present') {
+                    $checkOut = $checkIn->copy()->addHours(8)->addMinutes(rand(0, 60));
+                    $lateMinutes = $checkIn->format('H:i') > '09:00' ? $checkIn->diffInMinutes($date->copy()->setTime(9, 0)) : 0;
+                } else {
+                    $checkOut = null;
+                    $lateMinutes = 0;
+                }
 
                 Attendance::firstOrCreate([
                     'user_id' => $user->id,
@@ -107,8 +145,8 @@ class DummyDataSeeder extends Seeder
                 ], [
                     'check_in_time' => $checkIn,
                     'check_out_time' => $checkOut,
-                    'status' => 'present',
-                    'late_minutes' => $checkIn->format('H:i') > '09:00' ? $checkIn->diffInMinutes($date->copy()->setTime(9, 0)) : 0,
+                    'status' => $status,
+                    'late_minutes' => $lateMinutes,
                     'early_leave_minutes' => 0,
                 ]);
             }

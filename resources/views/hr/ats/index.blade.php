@@ -454,7 +454,7 @@
                         {{ __('ats.manage') }}
                     </button>
                     
-                    <button onclick="editJob({{ $job->id }}, {{ htmlspecialchars(json_encode($job->getTranslations('title') ?? ['ar'=>'','en'=>''])) }}, {{ htmlspecialchars(json_encode($job->getTranslations('description') ?? ['ar'=>'','en'=>''])) }}, '{{ addslashes($job->requirements ?? '') }}')"
+                    <button onclick="editJob({{ $job->id }}, JSON.parse('{{ addslashes(json_encode($job->getTranslations('title') ?? ['ar'=>'','en'=>''])) }}'), JSON.parse('{{ addslashes(json_encode($job->getTranslations('description') ?? ['ar'=>'','en'=>''])) }}'), '{{ addslashes($job->requirements ?? '') }}')"
                         class="ats-btn ats-btn--outline" style="width: 45px; padding: 0;">
                         <i class="fa-solid fa-pen"></i>
                     </button>

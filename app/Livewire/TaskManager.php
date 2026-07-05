@@ -166,7 +166,7 @@ class TaskManager extends Component
 
     public function openAutoDistributeModal()
     {
-        if (! $this->isAdminUser()) {
+        if (! $this->isAdminUser() && ! $this->isManagerUser()) {
             session()->flash('error', 'غير مصرح لك بهذا الإجراء');
             return;
         }
@@ -313,7 +313,7 @@ class TaskManager extends Component
 
     public function quickCreateTask()
     {
-        if (! $this->isAdminUser()) {
+        if (! $this->isAdminUser() && ! $this->isManagerUser()) {
             session()->flash('error', 'غير مصرح لك بإنشاء المهام');
             return;
         }
@@ -1045,15 +1045,17 @@ class TaskManager extends Component
         return $this->getRemainingTime() <= 0 && ($this->selectedTask->estimated_hours ?? 0) > 0;
     }
 
-    public function confirmDeleteTask($taskId)
+
+    public function confirmDelete($taskId)
     {
-        if (! $this->isAdminUser()) {
+        $task = Task::findOrFail($taskId);
+        if (! $this->canEditOrDeleteTask($task)) {
             session()->flash('error', 'غير مصرح لك بحذف المهام');
 
             return;
         }
 
-        $this->taskToDelete = Task::findOrFail($taskId);
+        $this->taskToDelete = $task;
         $this->showDeleteModal = true;
     }
 
@@ -1063,7 +1065,7 @@ class TaskManager extends Component
             return;
         }
 
-        if (! $this->isAdminUser()) {
+        if (! $this->canEditOrDeleteTask($this->taskToDelete)) {
             session()->flash('error', 'غير مصرح لك بحذف المهام');
             $this->closeDeleteModal();
 
@@ -1098,7 +1100,7 @@ class TaskManager extends Component
 
     public function createTask()
     {
-        if (! $this->isAdminUser()) {
+        if (! $this->isAdminUser() && ! $this->isManagerUser()) {
             session()->flash('error', 'غير مصرح لك بإنشاء المهام');
 
             return;
@@ -1283,13 +1285,13 @@ class TaskManager extends Component
     // Edit Task Methods
     public function openEditModal($taskId)
     {
-        if (! $this->isAdminUser()) {
+        $task = Task::with('subtasks')->findOrFail($taskId);
+
+        if (! $this->canEditOrDeleteTask($task)) {
             session()->flash('error', 'غير مصرح لك بتعديل المهام');
 
             return;
         }
-
-        $task = Task::with('subtasks')->findOrFail($taskId);
 
         $this->editingTaskId = $task->id;
         $this->taskTitle = $task->title;
@@ -1338,7 +1340,9 @@ class TaskManager extends Component
 
     public function updateTask()
     {
-        if (! $this->isAdminUser()) {
+        $task = Task::findOrFail($this->editingTaskId);
+
+        if (! $this->canEditOrDeleteTask($task)) {
             session()->flash('error', 'غير مصرح لك بتعديل المهام');
 
             return;
@@ -1363,8 +1367,6 @@ class TaskManager extends Component
             'taskDueDate.required' => 'تاريخ الاستحقاق مطلوب',
             'taskAssignedTo.required' => 'يجب اختيار موظف',
         ]);
-
-        $task = Task::findOrFail($this->editingTaskId);
 
         $task->update([
             'title' => $this->taskTitle,
@@ -1469,7 +1471,18 @@ class TaskManager extends Component
             return false;
         }
 
-        return $user->hasRole('admin');
+        return $user->hasRole('admin') || $user->hasRole('hr') || $user->hasRole('super-admin');
+    }
+
+    private function isManagerUser($user = null): bool
+    {
+        $user = $user ?? Auth::user();
+
+        if (! $user instanceof \App\Models\User) {
+            return false;
+        }
+
+        return $user->hasRole('manager');
     }
 
     private function canAccessTask(Task $task, $user = null): bool
@@ -1480,7 +1493,42 @@ class TaskManager extends Component
             return false;
         }
 
-        return $this->isAdminUser($user) || (int) $task->assigned_to === (int) $user->id;
+        if ($this->isAdminUser($user) || (int) $task->assigned_to === (int) $user->id) {
+            return true;
+        }
+
+        if ($this->isManagerUser($user)) {
+            if ((int) $task->assigned_by === (int) $user->id) {
+                return true;
+            }
+            $assignedUser = \App\Models\User::find($task->assigned_to);
+            if ($assignedUser && (int) $assignedUser->manager_id === (int) $user->id) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function canEditOrDeleteTask(Task $task): bool
+    {
+        $user = Auth::user();
+        
+        if ($this->isAdminUser($user)) {
+            return true;
+        }
+
+        if ($this->isManagerUser($user)) {
+            if ((int) $task->assigned_by === (int) $user->id) {
+                return true;
+            }
+            $assignedUser = \App\Models\User::find($task->assigned_to);
+            if ($assignedUser && (int) $assignedUser->manager_id === (int) $user->id) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function canControlTimer(Task $task): bool
@@ -1579,17 +1627,32 @@ class TaskManager extends Component
         $user = Auth::user();
         $isAdmin = $this->isAdminUser($user);
 
+        $isManager = $this->isManagerUser($user);
+
         // Scope: Scope filter (all / my)
-        $scopeQuery = $isAdmin
-            ? Task::query()
-            : Task::query()->assignedToUser($user->id);
+        if ($isAdmin) {
+            $scopeQuery = Task::query();
+        } elseif ($isManager) {
+            $scopeQuery = Task::query()->where(function ($q) use ($user) {
+                $q->where('assigned_to', $user->id)
+                  ->orWhere('assigned_by', $user->id)
+                  ->orWhereHas('assignedTo', function ($sq) use ($user) {
+                      $sq->where('manager_id', $user->id);
+                  });
+            });
+        } else {
+            $scopeQuery = Task::query()->assignedToUser($user->id);
+        }
 
         // Build base query
-        $baseQuery = (clone $scopeQuery)
-            ->with($isAdmin ? ['assignedBy', 'assignedTo', 'subtasks'] : ['assignedBy', 'subtasks']);
-
-        if ($this->scope === 'my' && $isAdmin) {
-            $baseQuery->assignedToUser($user->id);
+        if ($isAdmin || $isManager) {
+            $baseQuery = clone $scopeQuery;
+            $baseQuery->with(['assignedBy', 'assignedTo', 'subtasks']);
+            if ($this->scope === 'my') {
+                $baseQuery->assignedToUser($user->id);
+            }
+        } else {
+            $baseQuery = (clone $scopeQuery)->with(['assignedBy', 'subtasks']);
         }
 
         // Apply status filter
@@ -1678,7 +1741,7 @@ class TaskManager extends Component
         $recordedTotalSeconds = $this->calculateRecordedSummarySeconds($summaryTasks);
 
         // Sidebar stats
-        $suffix = fn($q) => $isAdmin ? $q : $q->assignedToUser($user->id);
+        $suffix = fn($q) => $isAdmin ? $q : ($isManager ? clone $scopeQuery : $q->assignedToUser($user->id));
         $stats = [
             'total' => $suffix(Task::query())->count(),
             'todo' => $suffix(Task::query())->where('status', 'todo')->count(),
@@ -1686,7 +1749,7 @@ class TaskManager extends Component
             'review' => $suffix(Task::query())->where('status', 'review')->count(),
             'done' => $suffix(Task::query())->where('status', 'done')->count(),
             'overdue' => $suffix(Task::query())->overdue()->count(),
-            'my' => $isAdmin ? Task::query()->assignedToUser($user->id)->count() : $suffix(Task::query())->count(),
+            'my' => ($isAdmin || $isManager) ? Task::query()->assignedToUser($user->id)->count() : $suffix(Task::query())->count(),
         ];
         $priorityCounts = [
             'urgent' => $suffix(Task::query())->where('priority', 'urgent')->count(),
@@ -1694,12 +1757,23 @@ class TaskManager extends Component
             'medium' => $suffix(Task::query())->where('priority', 'medium')->count(),
             'low' => $suffix(Task::query())->where('priority', 'low')->count(),
         ];
+        
+        $assignableUsers = collect();
+        if ($isAdmin) {
+            $assignableUsers = \App\Models\User::where('company_id', $user->company_id)->orderBy('name')->get();
+        } elseif ($isManager) {
+            $assignableUsers = \App\Models\User::where('company_id', $user->company_id)->where('manager_id', $user->id)->orderBy('name')->get();
+            $assignableUsers->push($user); // Allow manager to assign tasks to themselves
+            $assignableUsers = $assignableUsers->unique('id');
+        }
 
         return view('livewire.task-manager', [
             'groupedTasks' => $groupedTasks,
             'stats' => $stats,
             'priorityCounts' => $priorityCounts,
             'isHR' => $isAdmin,
+            'isManager' => $isManager,
+            'assignableUsers' => $assignableUsers,
             'activeSummaryTask' => $activeSummaryTask,
             'recordedTotalSeconds' => $recordedTotalSeconds,
             'boardTasks' => $boardTasks,

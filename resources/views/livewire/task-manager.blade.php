@@ -191,7 +191,7 @@
                         </div>
 
                         {{-- New Task --}}
-                        @if($isHR)
+                        @if($isHR || $isManager)
                         <button wire:click="openCreateModal" class="bg-[#00838f] hover:bg-[#006064] text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
                             <i class="fa-solid fa-plus"></i> {{ __('tasks.add_task') }}
                         </button>
@@ -347,7 +347,7 @@
                 @endforelse
 
                 {{-- Quick Add --}}
-                @if($isHR)
+                @if($isHR || $isManager)
                 <div class="border-t border-gray-100">
                     @if($quickAddShow)
                     <div class="px-4 py-3 bg-gray-50/50 space-y-2" @click.away="$wire.quickAddToggle()">
@@ -365,7 +365,7 @@
                             <input type="date" wire:model="quickAddDueDate" class="text-xs border border-gray-200 rounded-lg px-2 py-1.5">
                             <select wire:model="quickAddAssignedTo" class="text-xs border border-gray-200 rounded-lg px-2 py-1.5 max-w-[120px]">
                                 <option value="">{{ __('tasks.select_employee') }}</option>
-                                @foreach(\App\Models\User::where('company_id', auth()->user()->company_id)->orderBy('name')->get() as $u)
+                                @foreach($assignableUsers as $u)
                                 <option value="{{ $u->id }}">{{ $u->name }}</option>
                                 @endforeach
                             </select>
@@ -451,7 +451,7 @@
                                     <span class="px-2.5 py-1 text-[10px] rounded-[6px] font-bold border {{ $priorityStyle }}">
                                         {{ __('tasks.' . $task->priority) }}
                                     </span>
-                                    @if(auth()->user() && auth()->user()->hasRole('admin'))
+                                    @if(auth()->user() && (auth()->user()->hasRole('admin') || auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('hr')))
                                     <div class="flex items-center gap-1 mt-1">
                                         <button wire:click.stop="openEditModal({{ $task->id }})" class="w-6 h-6 flex items-center justify-center rounded bg-gray-50 hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition" title="{{ __('tasks.edit') }}">
                                             <i class="fa-solid fa-pen text-[9px]"></i>
@@ -539,7 +539,7 @@
         $subComp = count(array_filter($subtasks, fn($s) => $s['is_completed']));
         $subTot = count($subtasks);
         $timePct = $estS > 0 ? min(100, round(($dispS / $estS) * 100)) : 0;
-        $isAdmin = auth()->user() && auth()->user()->hasRole('admin');
+        $isAdmin = auth()->user() && (auth()->user()->hasRole('admin') || auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('hr'));
     @endphp
     <div class="fixed inset-0 z-50 bg-black/20 backdrop-blur-sm" wire:click="closeTaskPanel"></div>
     <div class="task-panel fixed top-0 {{ app()->getLocale() === 'ar' ? 'left-0' : 'right-0' }} z-50 h-full w-full max-w-lg bg-white shadow-2xl overflow-hidden flex flex-col">
@@ -1054,7 +1054,7 @@
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.assign_to') }} <span class="text-red-500">*</span></label>
                     <select wire:model="taskAssignedTo" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white">
                         <option value="">{{ __('tasks.select_employee') }}</option>
-                        @foreach(\App\Models\User::where('company_id', auth()->user()->company_id)->orderBy('name')->get() as $u)
+                        @foreach($assignableUsers as $u)
                         <option value="{{ $u->id }}">{{ $u->name }}</option>
                         @endforeach
                     </select>
@@ -1233,7 +1233,7 @@
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('tasks.assign_to') }}</label>
                     <select wire:model="taskAssignedTo" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#0A6270] focus:ring focus:ring-[#0A6270]/10 transition-all bg-white text-gray-800">
                         <option value="">{{ __('tasks.select_employee') }}</option>
-                        @foreach(\App\Models\User::where('company_id', auth()->user()->company_id)->orderBy('name')->get() as $u)
+                        @foreach($assignableUsers as $u)
                         <option value="{{ $u->id }}">{{ $u->name }}</option>
                         @endforeach
                     </select>
