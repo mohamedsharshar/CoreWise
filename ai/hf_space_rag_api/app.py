@@ -1,8 +1,11 @@
 import io
+import logging
 import os
 import re
+import threading
 import time
-from typing import List, Optional
+from contextlib import asynccontextmanager
+from typing import List, Optional, Tuple
 
 import faiss
 import numpy as np
@@ -10,9 +13,13 @@ import pandas as pd
 import requests
 from datasets import load_dataset
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
+
+logger = logging.getLogger("hr_genie_rag")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 # ─────────────────────────── Config ───────────────────────────
 MODEL_NAME = os.getenv("OPENROUTER_MODEL", "deepseek/deepseek-chat-v3-0324")
@@ -22,7 +29,24 @@ EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/parap
 KNOWLEDGE_URL = os.getenv("KNOWLEDGE_URL", "https://huggingface.co/datasets/sharshar1/arabic-hr-rag-dataset/resolve/main/knowledge_chunks.jsonl")
 FAQ_URL = os.getenv("FAQ_URL", "https://huggingface.co/datasets/sharshar1/arabic-hr-rag-dataset/resolve/main/faq_pairs.jsonl")
 
-app = FastAPI(title="HR Genie RAG API", version="2.0.0")
+
+# ─────────────────────────── Lifespan ───────────────────────────
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    """Modern lifespan handler — replaces deprecated @app.on_event('startup')."""
+    build_indexes()
+    yield
+
+app = FastAPI(title="HR Genie RAG API", version="2.0.0", lifespan=lifespan)
+
+# ─────────────────────────── CORS ───────────────────────────
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 MIN_VECTOR_SCORE: float = float(os.getenv("MIN_VECTOR_SCORE", "0.10"))
 VECTOR_WEIGHT: float = float(os.getenv("VECTOR_WEIGHT", "0.65"))
@@ -60,6 +84,7 @@ search_df: Optional[pd.DataFrame] = None
 embedding_model: Optional[SentenceTransformer] = None
 faiss_index = None
 bm25 = None
+_index_lock = threading.Lock()  # protects search_df, faiss_index, bm25
 
 
 # ─────────────────────────── Arabic helpers ───────────────────────────
@@ -156,6 +181,7 @@ def openrouter_chat(
     messages: List[dict],
     temperature: float = 0.2,
     max_tokens: int = 300,
+    _max_retries: int = 3,
 ) -> str:
     if not OPENROUTER_API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is missing.")
@@ -170,14 +196,35 @@ def openrouter_chat(
         "temperature": temperature,
         "max_tokens": max_tokens,
     }
-    response = requests.post(
-        "https://openrouter.ai/api/v1/chat/completions",
-        headers=headers,
-        json=payload,
-        timeout=60,
-    )
-    response.raise_for_status()
-    return sanitize_model_output(response.json()["choices"][0]["message"]["content"])
+
+    last_exc: Optional[Exception] = None
+    for attempt in range(1, _max_retries + 1):
+        try:
+            response = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers=headers,
+                json=payload,
+                timeout=60,
+            )
+            response.raise_for_status()
+            return sanitize_model_output(response.json()["choices"][0]["message"]["content"])
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
+            last_exc = exc
+            logger.warning(f"OpenRouter attempt {attempt}/{_max_retries} failed (transient): {exc}")
+        except requests.exceptions.HTTPError as exc:
+            # Retry on 429 (rate limit) and 5xx server errors
+            if exc.response is not None and exc.response.status_code in (429, 500, 502, 503, 504):
+                last_exc = exc
+                logger.warning(f"OpenRouter attempt {attempt}/{_max_retries} failed (HTTP {exc.response.status_code}): {exc}")
+            else:
+                raise  # non-retryable HTTP error (4xx)
+
+        if attempt < _max_retries:
+            backoff = 2 ** (attempt - 1)  # 1s, 2s
+            logger.info(f"Retrying in {backoff}s...")
+            time.sleep(backoff)
+
+    raise RuntimeError(f"OpenRouter API failed after {_max_retries} retries: {last_exc}")
 
 
 # ─────────────────────────── Data loading ───────────────────────────
@@ -261,10 +308,8 @@ def build_indexes() -> None:
 
 
 def _add_rows_to_index(new_df: pd.DataFrame) -> None:
-    """Append new rows to the live indexes without full rebuild."""
+    """Append new rows to the live indexes without full rebuild (thread-safe)."""
     global search_df, faiss_index, bm25
-
-    search_df = pd.concat([search_df, new_df], ignore_index=True)
 
     texts = new_df["search_text"].apply(normalize_ar).tolist()
     vectors = embedding_model.encode(
@@ -273,9 +318,11 @@ def _add_rows_to_index(new_df: pd.DataFrame) -> None:
         convert_to_numpy=True,
         normalize_embeddings=True,
     ).astype("float32")
-    faiss_index.add(vectors)
 
-    bm25 = BM25Okapi([simple_ar_tokenize(t) for t in search_df["search_text"].tolist()])
+    with _index_lock:
+        search_df = pd.concat([search_df, new_df], ignore_index=True)
+        faiss_index.add(vectors)
+        bm25 = BM25Okapi([simple_ar_tokenize(t) for t in search_df["search_text"].tolist()])
 
 
 # ─────────────────────────── Retrieval ───────────────────────────
@@ -285,7 +332,7 @@ def retrieve(query: str, top_k: int = 3) -> List[dict]:
 
     query_norm = normalize_ar(query)
 
-    # ── Query expansion: strip meta-task prefixes so retrieval focuses on topic ──
+    # Query expansion: strip meta-task prefixes so retrieval focuses on topic
     # e.g. "لخص سياسة الإجازات" → "سياسة الإجازات" for better embedding match
     expansion_prefixes = [
         r"^(لخص|اشرح|اذكر|وضح|اعطني|أعطني|قولي|اخبرني|أخبرني|ممكن\s+تقولي|ممكن\s+تشرحلي)"
@@ -304,8 +351,13 @@ def retrieve(query: str, top_k: int = 3) -> List[dict]:
         normalize_embeddings=True,
     ).astype("float32")
 
-    vector_scores, vector_indices = faiss_index.search(query_vec, 8)
-    bm25_scores = bm25.get_scores(simple_ar_tokenize(query_for_retrieval))
+    with _index_lock:
+        local_df = search_df.copy()
+        local_faiss = faiss_index
+        local_bm25 = bm25
+
+    vector_scores, vector_indices = local_faiss.search(query_vec, 8)
+    bm25_scores = local_bm25.get_scores(simple_ar_tokenize(query_for_retrieval))
     bm25_top_idx = np.argsort(bm25_scores)[::-1][:8]
 
     merged: dict = {}
@@ -316,14 +368,13 @@ def retrieve(query: str, top_k: int = 3) -> List[dict]:
         merged.setdefault(idx, {"vector_rank": None, "vector_score": 0.0, "bm25_rank": None})
         merged[idx]["bm25_rank"] = rank
 
-  # استبدل حلقة الـ for الخاصة بحساب الـ hybrid في دالة retrieve بهذا الكود:
     items = []
     for idx, s in merged.items():
         # استخدام RRF القياسي لتقليل حدة الفروق بين المراكز
         v = 1.0 / (10 + s["vector_rank"]) if s["vector_rank"] else 0.0
         b = 1.0 / (10 + s["bm25_rank"])   if s["bm25_rank"]   else 0.0
         hybrid = VECTOR_WEIGHT * v + BM25_WEIGHT * b
-        row = search_df.iloc[idx]
+        row = local_df.iloc[idx]
 
         # Resolve page number safely
         raw_page = row.get("page_number", None)
@@ -347,7 +398,7 @@ def retrieve(query: str, top_k: int = 3) -> List[dict]:
 
 
 # ─────────────────────────── Prompt building ───────────────────────────
-def build_prompt(query: str, chunks: List[dict]) -> str:
+def build_prompt(query: str, chunks: List[dict]) -> Tuple[str, int]:
     style = detect_response_style(query)
 
     if not chunks:
@@ -376,6 +427,7 @@ def build_prompt(query: str, chunks: List[dict]) -> str:
         "4. إذا كانت المصادر لا تحتوي على أي معلومات مفيدة للإجابة، اعتذر للمستخدم بلباقة وأخبره أنك لا تملك معلومات حول هذا الموضوع (صغ الرد بطريقة طبيعية ومختلفة كل مرة).\n"
         "5. لا تجب أبداً من معرفتك العامة خارج نطاق المصادر.\n"
         "6. ⚠️ مهم جداً: لا تكتب أي سطر مصدر أو مرجع في نهاية إجابتك. النظام سيضيف المصدر تلقائياً.\n"
+        "7. ⚠️ مهم جداً: إذا كانت رسالة المستخدم مجرد تحية أو إذا كنت ستعتذر لعدم وجود معلومات في المصادر، يجب أن تبدأ إجابتك بكلمة [بدون_مصدر] لكي لا يضيف النظام المصدر.\n"
     )
 
     return (
@@ -454,6 +506,11 @@ def ask_assistant(query: str) -> dict:
     answer = openrouter_chat([{"role": "user", "content": prompt}], temperature=0.25, max_tokens=max_tok)
     answer = sanitize_model_output(answer)
 
+    hide_sources = False
+    if "[بدون_مصدر]" in answer:
+        hide_sources = True
+        answer = answer.replace("[بدون_مصدر]", "").strip()
+
     source_line_pattern = re.compile(
         r"\n?[\-\u2013\u2014\s]*("
         r"المصدر|Source|المرجع|المصادر|الملف|اسم الملف|المستند"
@@ -463,7 +520,7 @@ def ask_assistant(query: str) -> dict:
     answer = source_line_pattern.sub("", answer).strip()
     answer = re.sub(r"\n?[^\n]*\.(json|jsonl|pdf|csv|xlsx)[^\n]*", "", answer, flags=re.IGNORECASE).strip()
 
-    if chunks_to_use:
+    if chunks_to_use and not hide_sources:
         unique_sources = []
         for c in chunks_to_use:
             src = format_source_display(c["source_file"], None, c.get("record_type", ""))
@@ -487,9 +544,6 @@ def ask_assistant(query: str) -> dict:
     return {"answer": answer, "mode": "chat", "sources": sources}
 
 # ─────────────────────────── FastAPI routes ───────────────────────────
-@app.on_event("startup")
-def on_startup() -> None:
-    build_indexes()
 
 
 @app.get("/")
@@ -521,13 +575,16 @@ def health() -> dict:
 @app.post("/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest) -> ChatResponse:
     start = time.time()
+    logger.info(f"[chat] user_id={payload.user_id} session={payload.session_id} msg_len={len(payload.message)}")
     try:
         result = ask_assistant(payload.message.strip())
     except Exception as exc:
+        logger.error(f"[chat] error: {exc}")
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
     latency_ms = int((time.time() - start) * 1000)
     sources = [SourceItem(**src) for src in result.get("sources", [])]
+    logger.info(f"[chat] responded in {latency_ms}ms, sources={len(sources)}")
 
     return ChatResponse(
         answer=result.get("answer", ""),
@@ -543,6 +600,7 @@ async def upload_pdf(file: UploadFile = File(...)) -> UploadResponse:
     Upload a PDF file → extract text → chunk → add to live knowledge base → return summary.
     The uploaded content is available immediately for /chat queries.
     """
+    logger.info(f"[upload-pdf] filename={file.filename}")
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="فقط ملفات PDF مدعومة.")
 
