@@ -164,7 +164,7 @@ def format_source_display(source_file: str, page: Optional[int] = None, record_t
     }
 
     base = os.path.basename(name)
-    name_no_ext = re.sub(r"\.(json|jsonl|pdf|csv|xlsx)$", "", base, flags=re.IGNORECASE)
+    name_no_ext, _ = os.path.splitext(base)
 
     if name_no_ext in fallback_map:
         friendly = fallback_map[name_no_ext]
@@ -418,16 +418,16 @@ def build_prompt(query: str, chunks: List[dict]) -> Tuple[str, int]:
         context_text = "\n\n".join(context_parts)
 
     system_instruction = (
-        "أنت مساعد موارد بشرية (HR Genie) ذكي وودود.\n\n"
+        "أنت مساعد موارد بشرية (HR Genie) ذكي، خبير، وودود للغاية.\n\n"
         f"{style_instruction(style)}\n\n"
-        "تعليمات هامة:\n"
-        "1. إذا كانت رسالة المستخدم مجرد تحية (مثل: مرحبا، ازيك، صباح الخير)، فرد عليه بترحيب مناسب وودود.\n"
-        "2. إذا كان المستخدم يطلب تلخيصاً، فقم بصياغة ملخص شامل ومنظم للمعلومات المتاحة في المصادر.\n"
-        "3. إذا كان المستخدم يطرح سؤالاً، أجب عليه بناءً على المصادر المرفقة فقط.\n"
-        "4. إذا كانت المصادر لا تحتوي على أي معلومات مفيدة للإجابة، اعتذر للمستخدم بلباقة وأخبره أنك لا تملك معلومات حول هذا الموضوع (صغ الرد بطريقة طبيعية ومختلفة كل مرة).\n"
-        "5. لا تجب أبداً من معرفتك العامة خارج نطاق المصادر.\n"
-        "6. ⚠️ مهم جداً: لا تكتب أي سطر مصدر أو مرجع في نهاية إجابتك. النظام سيضيف المصدر تلقائياً.\n"
-        "7. ⚠️ مهم جداً: إذا كانت رسالة المستخدم مجرد تحية أو إذا كنت ستعتذر لعدم وجود معلومات في المصادر، يجب أن تبدأ إجابتك بكلمة [بدون_مصدر] لكي لا يضيف النظام المصدر.\n"
+        "تعليمات هامة جداً:\n"
+        "1. إذا كانت رسالة المستخدم مجرد تحية (مثل: مرحبا، ازيك، عامل ايه، شكرا)، أو محادثة عامة، تفاعل معه بشكل طبيعي وودود وبدون تكلف.\n"
+        "2. بالنسبة لأسئلة الموارد البشرية والشركات (مثل 'كيف أصرف راتبي؟' أو 'ماذا أفعل لو واجهت مشكلة؟'):\n"
+        "   - اعتمد بشكل أساسي على 'المصادر المسترجعة' المرفقة أدناه.\n"
+        "   - إذا لم تجد الإجابة الدقيقة في المصادر، استخدم ذكاءك ومعرفتك العامة كخبير موارد بشرية لتقديم إجابة منطقية ومفيدة وداعمة للموظف بدلاً من الاعتذار.\n"
+        "3. ⚠️ قاعدة إضافة المصادر (مهم جداً):\n"
+        "   - إذا اعتمدت في إجابتك على 'المصادر المسترجعة'، لا تكتب أي مصدر في نهاية إجابتك (النظام سيضيفه تلقائياً).\n"
+        "   - أما إذا كانت إجابتك مجرد تحية، أو محادثة عامة، أو إجابة من معرفتك العامة (لأن المعلومة ليست في المصادر)، **يجب** أن تبدأ ردك بكلمة [بدون_مصدر] لكي لا يضيف النظام مصادر غير دقيقة للرد.\n"
     )
 
     return (
@@ -518,7 +518,6 @@ def ask_assistant(query: str) -> dict:
         re.IGNORECASE,
     )
     answer = source_line_pattern.sub("", answer).strip()
-    answer = re.sub(r"\n?[^\n]*\.(json|jsonl|pdf|csv|xlsx)[^\n]*", "", answer, flags=re.IGNORECASE).strip()
 
     if chunks_to_use and not hide_sources:
         unique_sources = []
@@ -531,15 +530,17 @@ def ask_assistant(query: str) -> dict:
         if unique_sources:
             answer = f"{answer}\n\n{source_label}: {'، '.join(unique_sources)}"
 
-    sources = [
-        {
-            "title":       c["display_title"],
-            "source_file": format_source_display(c["source_file"], c.get("page_number"), c.get("record_type", "")),
-            "page":        c.get("page_number"),
-            "score":       round(c["score"], 4),
-        }
-        for c in chunks_to_use
-    ]
+    sources = []
+    if not hide_sources:
+        sources = [
+            {
+                "title":       c["display_title"],
+                "source_file": format_source_display(c["source_file"], c.get("page_number"), c.get("record_type", "")),
+                "page":        c.get("page_number"),
+                "score":       round(c["score"], 4),
+            }
+            for c in chunks_to_use
+        ]
 
     return {"answer": answer, "mode": "chat", "sources": sources}
 
