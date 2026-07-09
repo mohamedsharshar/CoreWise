@@ -1414,8 +1414,8 @@ class TaskManager extends Component
 
     private function resetTaskForm()
     {
-        $this->taskTitle = '';
-        $this->taskDescription = '';
+        $this->taskTitle = ['ar' => '', 'en' => ''];
+        $this->taskDescription = ['ar' => '', 'en' => ''];
         $this->taskPriority = 'medium';
         $this->taskDueDate = '';
         $this->taskAssignedTo = null;
@@ -1760,7 +1760,11 @@ class TaskManager extends Component
         
         $assignableUsers = collect();
         if ($isAdmin) {
-            $assignableUsers = \App\Models\User::where('company_id', $user->company_id)->orderBy('name')->get();
+            if ($user->hasRole('super-admin')) {
+                $assignableUsers = \App\Models\User::orderBy('name')->get();
+            } else {
+                $assignableUsers = \App\Models\User::where('company_id', $user->company_id)->orderBy('name')->get();
+            }
         } elseif ($isManager) {
             $assignableUsers = \App\Models\User::where('company_id', $user->company_id)->where('manager_id', $user->id)->orderBy('name')->get();
             $assignableUsers->push($user); // Allow manager to assign tasks to themselves

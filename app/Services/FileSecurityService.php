@@ -526,9 +526,19 @@ class FileSecurityService
      */
     public function getFileMetadata(UploadedFile $file): array
     {
+        $extension = $file->getClientOriginalExtension();
+        if (empty($extension)) {
+            $extension = $file->guessExtension() ?? '';
+        }
+
+        $originalName = $file->getClientOriginalName();
+        if (empty(pathinfo($originalName, PATHINFO_EXTENSION)) && !empty($extension)) {
+            $originalName .= '.' . $extension;
+        }
+
         return [
-            'original_name' => $file->getClientOriginalName(),
-            'extension' => $file->getClientOriginalExtension(),
+            'original_name' => $originalName,
+            'extension' => $extension,
             'mime_type' => $file->getMimeType(),
             'size' => $file->getSize(),
             'size_formatted' => $this->formatBytes($file->getSize()),

@@ -124,7 +124,7 @@ class TaskController extends Controller
     {
         $user = auth()->user();
         
-        if (! $user->company_id) {
+        if (! $user->company_id && ! $user->hasRole('super-admin')) {
             abort(403, 'ليس لديك صلاحية لإدارة المهام');
         }
 

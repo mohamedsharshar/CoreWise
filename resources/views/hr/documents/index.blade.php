@@ -1010,16 +1010,79 @@
     }
 
     async function analyzeEmployeeDocument(documentId, employeeName = '', type = 'employee_document') {
-        const targetPositionInput = await customPrompt(`${translations.analyze_prompt}${employeeName ? `\nالموظف: ${employeeName}` : ''}`, '');
-        if (targetPositionInput === null) return;
-        showToast(translations.analyze_sending, 'info');
-        try {
-            const url = type === 'employee_document' ? `/dashboard/hr/documents/${documentId}/analyze-resume` : `/dashboard/hr/regular-documents/${documentId}/analyze-resume`;
-            const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }, body: JSON.stringify({ target_position: targetPositionInput.trim() || null }) });
-            const data = await response.json();
-            if (data.success) { showToast(data.message, 'success'); return; }
-            showToast(data.message || translations.analyze_failed, 'error');
-        } catch (error) { console.error('Analyze error:', error); showToast(translations.analyze_failed, 'error'); }
+        const atsJobs = @json($atsJobs ?? []);
+        let optionsHtml = '<option value="">-- تحليل عام (بدون وظيفة محددة) --</option>';
+        atsJobs.forEach(job => {
+            optionsHtml += `<option value="${job.id}">${job.title?.ar || job.title}</option>`;
+        });
+
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.4); backdrop-filter:blur(3px); z-index:10001; display:flex; align-items:center; justify-content:center; opacity:0; transition:0.2s; font-family:"Tajawal",sans-serif;';
+        
+        const card = document.createElement('div');
+        card.style.cssText = 'background:white; border-radius:20px; width:100%; max-width:400px; text-align:start; transform:scale(0.9); transition:0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow:0 20px 25px -5px rgba(0,0,0,0.1); overflow:hidden;';
+        
+        card.innerHTML = `
+            <div style="background:var(--c-primary); padding:1rem 1.5rem; display:flex; align-items:center; gap:0.5rem; color:white;">
+                <i class="fa-solid fa-microchip text-lg"></i> <h3 style="margin:0; font-size:1.1rem; font-weight:800;">${translations.analyze_document || 'تحليل المستند'}</h3>
+            </div>
+            <div style="padding:1.5rem;">
+                <label style="display:block; font-size:0.85rem; font-weight:700; color:var(--c-text-main); margin-bottom:0.5rem;">
+                    ${employeeName ? `الموظف: ${employeeName}<br><br>` : ''}اختر الوظيفة المناسبة للتحليل (اختياري):
+                </label>
+                <select id="targetPositionSelect" style="width:100%; padding:0.75rem; border:1px solid var(--c-border); border-radius:10px; font-family:inherit; font-size:0.9rem; outline:none; background:white;">
+                    ${optionsHtml}
+                </select>
+                <div style="display:flex; gap:0.5rem; margin-top:1.5rem;">
+                    <button class="btn-cancel" style="flex:1; background:var(--c-bg); border:1px solid var(--c-border); padding:0.75rem; border-radius:10px; font-weight:700; color:var(--c-text-main); cursor:pointer;">${translations.cancel}</button>
+                    <button class="btn-confirm" style="flex:1; background:var(--c-primary); border:none; padding:0.75rem; border-radius:10px; font-weight:700; color:white; cursor:pointer;">تحليل</button>
+                </div>
+            </div>
+        `;
+        
+        overlay.appendChild(card);
+        document.body.appendChild(overlay);
+        
+        requestAnimationFrame(() => {
+            overlay.style.opacity = '1';
+            card.style.transform = 'scale(1)';
+        });
+        
+        const close = () => {
+            overlay.style.opacity = '0';
+            card.style.transform = 'scale(0.9)';
+            setTimeout(() => overlay.remove(), 200);
+        };
+        
+        overlay.querySelector('.btn-cancel').onclick = close;
+        
+        overlay.querySelector('.btn-confirm').onclick = async () => {
+            const select = document.getElementById('targetPositionSelect');
+            const val = select.value;
+            
+            const endpoint = type === 'employee_document' ? `/dashboard/hr/employee-documents/${documentId}/analyze-resume` : `/dashboard/hr/regular-documents/${documentId}/analyze-resume`;
+            
+            const btnConfirm = overlay.querySelector('.btn-confirm');
+            btnConfirm.disabled = true;
+            btnConfirm.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            showToast(translations.analyze_sending, 'info');
+            
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ job_id: val || null, target_position: val ? null : "" })
+                });
+                const data = await response.json();
+                close();
+                if (data.success) { showToast(data.message, 'success'); return; }
+                showToast(data.message || translations.analyze_failed, 'error');
+            } catch (error) { console.error('Analyze error:', error); showToast(translations.analyze_failed, 'error'); close(); }
+        };
     }
 
     // Edit Logic

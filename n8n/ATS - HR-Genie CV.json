@@ -13,10 +13,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        896,
-        224
+        -768,
+        240
       ],
-      "id": "a6f18b23-c258-4a6f-8139-4fbcb815bfc1",
+      "id": "d1f329a1-24a0-41a3-b697-112666ee547a",
       "url": "https://sharshar1-ocr.hf.space/ocr-pdf?dpi=200&max_pages=2&text_only=true",
       "sendQuery": true,
       "queryParameters": {
@@ -80,10 +80,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1488,
-        256
+        -176,
+        272
       ],
-      "id": "9f515714-ad57-4bf8-8adb-65427b5a0022",
+      "id": "9e88553e-a18e-4993-bb16-c2e34eb59573",
       "name": "Edit Fields"
     },
     {
@@ -95,10 +95,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1328,
-        256
+        -336,
+        272
       ],
-      "id": "327eb31c-fa68-45f3-835d-c920251bb52a",
+      "id": "645ce802-e91e-4103-8aa4-bee43925b9c7",
       "name": "Merge"
     },
     {
@@ -110,10 +110,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        1600,
-        -32
+        -64,
+        -16
       ],
-      "id": "4991d62d-5ecd-4c80-98fa-b4ef0ef2f470",
+      "id": "4d61eab7-d11d-4c70-b6e3-93153c0cb5a9",
       "name": "Create Tables",
       "alwaysOutputData": true,
       "credentials": {
@@ -134,10 +134,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        1584,
-        432
+        -80,
+        448
       ],
-      "id": "d1a40407-4fbf-46e5-974f-937afd745ea6",
+      "id": "606653d9-0592-4b05-9390-a1cbfa7bd5ef",
       "name": "Upsert Candidate",
       "credentials": {
         "mySql": {
@@ -157,10 +157,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        1808,
-        -32
+        144,
+        -16
       ],
-      "id": "ee12d63b-a6f3-4b87-923a-447d6ec4bf7a",
+      "id": "e03b4fca-9d4e-4242-b78f-726461072d52",
       "name": "Get Candidate ID",
       "alwaysOutputData": true,
       "credentials": {
@@ -175,16 +175,16 @@
         "operation": "executeQuery",
         "query": "INSERT INTO n8n_applications (candidate_id, job_id, resume_text)\nVALUES ($1, $2, $3);\nSELECT LAST_INSERT_ID() AS application_id;\n",
         "options": {
-          "queryReplacement": "={{\n  [\n    // 1. Candidate ID\n    $node[\"Get Candidate ID\"].json.id,\n\n    // 2. Job ID\n    $node[\"Edit Fields\"].json.job_id,\n\n    // 3. Resume Text (التعديل هنا)\n    // بدلاً من العقدة المحذوفة، نأخذ النص من عقدة Edit Fields المحدثة\n    $node[\"Edit Fields\"].json.text\n  ]\n}}"
+          "queryReplacement": "={{\n  [\n    // 1. Candidate ID\n    $node[\"Get Candidate ID\"].json.id,\n\n    // 2. Job ID\n    $node[\"Edit Fields\"].json.job_id,\n\n    // 3. Resume Text\n    $node[\"Edit Fields\"].json.text\n  ]\n}}"
         }
       },
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        1792,
-        432
+        128,
+        448
       ],
-      "id": "6d7459e6-bcc1-443e-a7ca-097ebf5fcc8d",
+      "id": "84bc0a9e-b72e-49d7-99f0-3e6378d6bb18",
       "name": "Insert Application",
       "alwaysOutputData": false,
       "credentials": {
@@ -201,10 +201,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        3072,
-        336
+        1408,
+        352
       ],
-      "id": "4ce3e822-4f7a-41a8-a5e3-2a4f1ad7cc28",
+      "id": "75b78899-50f7-4da3-bc12-01af63385530",
       "name": "Respond to Webhook"
     },
     {
@@ -272,10 +272,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2560,
-        -16
+        896,
+        0
       ],
-      "id": "a5d73ffd-f5ab-4a32-aa0b-59f62b4b67f6",
+      "id": "e68956c6-015b-4ab2-987f-8f9a5ecc4d05",
       "name": "Build Response"
     },
     {
@@ -289,10 +289,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2000,
-        -32
+        336,
+        -16
       ],
-      "id": "30c049f7-727e-4053-905f-957310d91cc9",
+      "id": "ff691d39-f8c8-4c96-bc16-7c18af84bab5",
       "name": "Get Job Details",
       "credentials": {
         "mySql": {
@@ -306,6 +306,8 @@
         "assignments": {
           "assignments": [
             {
+              "id": "e2a3b4c5-d6e7-8f9a-0b1c-2d3e4f5a6b7c",
+              "name": "prompt",
               "value": "={{ `\nYou are a highly advanced AI Applicant Tracking System (ATS) and Senior Technical Recruiter.\nYour goal is to deeply and strictly analyze the candidate's resume against the provided job description, calculate precise, objective scores, and extract actionable insights.\n\nCRITICAL INSTRUCTIONS:\n- The resume text might contain mixed languages (Arabic and English) or OCR artifacts. Interpret the content contextually and accurately.\n- Be extremely objective and STRICT. Do not assume or hallucinate skills or experiences not explicitly stated.\n- Provide all text output (strengths, gaps, questions, summary) in ARABIC, to match the HR portal's interface.\n\nSCORING RULES (0-100 integers):\n1. Skills Score: Match technical/soft skills in the resume vs. job requirements. Be rigorous. Deduct points for missing core skills.\n2. Experience Score: Evaluate relevance of past roles, achievements, and total years of experience. Deduct heavily if the experience is completely irrelevant.\n3. Education Score: Evaluate degrees, certifications, and educational background against requirements.\n4. Language Score: Evaluate languages. If no specific language requirements are given, base it on communication clarity in the resume.\n5. Overall Score: MUST be calculated as: (Skills * 0.45) + (Experience * 0.40) + (Education * 0.10) + (Language * 0.05). Round the final number to nearest integer.\n6. Recommendation: Must be EXACTLY one of [\"strong_yes\", \"yes\", \"maybe\", \"no\"]. \n   - >= 85: strong_yes\n   - >= 70: yes\n   - >= 50: maybe\n   - < 50: no\n\nIMPORTANT OUTPUT RULES:\n- You must ONLY return a valid JSON object. No markdown block framing, no extra conversational text before or after.\n- Ensure the JSON is properly escaped.\n\nJOB DETAILS:\n- job_id: ${$node[\"Get Job Details\"].json.id}\n- title: ${$node[\"Get Job Details\"].json.title}\n- description: ${$node[\"Get Job Details\"].json.description || \"\"}\n- requirements: ${$node[\"Get Job Details\"].json.requirements || \"\"}\n\nCANDIDATE DETAILS:\n- full_name: ${$node[\"Edit Fields\"].json.full_name}\n- phone: ${$node[\"Edit Fields\"].json.phone}\n\nRESUME TEXT (May contain OCR artifacts):\n${$node[\"Edit Fields\"].json.text}\n\nReturn JSON using EXACTLY this schema:\n{\n  \"overall_score\": 0,\n  \"skills_score\": 0,\n  \"experience_score\": 0,\n  \"education_score\": 0,\n  \"language_score\": 0,\n  \"recommendation\": \"strong_yes|yes|maybe|no\",\n  \"strengths\": [\"نقطة قوة 1\"],\n  \"gaps\": [\"فجوة 1\"],\n  \"suggested_questions\": [\"سؤال 1\"],\n  \"summary\": \"ملخص تحليلي باللغة العربية...\"\n}\n` }}\n",
               "type": "string"
             }
@@ -316,10 +318,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2000,
-        416
+        336,
+        432
       ],
-      "id": "cf235c97-e9f1-418e-9c5a-179a617f8991",
+      "id": "c96e1c24-fad8-454d-939a-c9fba61441d2",
       "name": "Build ATS Prompt"
     },
     {
@@ -348,29 +350,30 @@
           ]
         },
         "sendBody": true,
+        "specifyBody": "json",
         "jsonBody": "={{\n  {\n    \"model\": \"openai/gpt-4o\",\n    \"temperature\": 0.1,\n    \"max_tokens\": 1500,\n    \"messages\": [\n      {\n        \"role\": \"system\",\n        \"content\": \"You are an expert ATS and Senior Technical Recruiter. Evaluate objectively and return ONLY valid JSON.\"\n      },\n      {\n        \"role\": \"user\",\n        \"content\": $json.prompt\n      }\n    ]\n  }\n}}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        2176,
-        -32
+        512,
+        -16
       ],
-      "id": "5230544b-141b-43b7-9224-74b4de18ab3a",
+      "id": "7981729f-7c3a-4092-8a88-5fe90ddc61a0",
       "name": "ATS Model"
     },
     {
       "parameters": {
-        "jsCode": "const raw = $json;\nconst content = raw?.choices?.[0]?.message?.content ?? \"\";\n\nlet parsed;\ntry {\n  parsed = JSON.parse(content);\n} catch (e) {\n  // محاولة إنقاذ لو رجّع نص حوالي JSON\n  const start = content.indexOf(\"{\");\n  const end = content.lastIndexOf(\"}\");\n  if (start >= 0 && end > start) {\n    parsed = JSON.parse(content.slice(start, end + 1));\n  } else {\n    throw new Error(\"Model did not return valid JSON\");\n  }\n}\n\nreturn [{\n  json: {\n    ...parsed,\n    raw_json: parsed,\n    model: raw?.model || \"unknown\"\n  }\n}];\n"
+        "jsCode": "const raw = $json;\nconst content = raw?.choices?.[0]?.message?.content ?? \"\";\n\nlet parsed;\ntry {\n  parsed = JSON.parse(content);\n} catch (e) {\n  const start = content.indexOf(\"{\");\n  const end = content.lastIndexOf(\"}\");\n  if (start >= 0 && end > start) {\n    parsed = JSON.parse(content.slice(start, end + 1));\n  } else {\n    throw new Error(\"Model did not return valid JSON\");\n  }\n}\n\nreturn [{\n  json: {\n    ...parsed,\n    raw_json: parsed,\n    model: raw?.model || \"unknown\"\n  }\n}];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2176,
-        432
+        512,
+        448
       ],
-      "id": "285dfe39-31e1-4fee-832d-11d05ed666b2",
+      "id": "3f50fd15-a547-405e-a8b4-56039a83a497",
       "name": "Parse ATS JSON"
     },
     {
@@ -378,16 +381,16 @@
         "operation": "executeQuery",
         "query": "INSERT INTO n8n_ats_evaluations\n(application_id, candidate_id, job_id, model,\n overall_score, skills_score, experience_score, education_score, language_score,\n recommendation, strengths, gaps, suggested_questions, summary, raw_json)\nVALUES\n($1,$2,$3,$4,\n $5,$6,$7,$8,$9,\n $10,$11,$12,$13,$14,$15);\n",
         "options": {
-          "queryReplacement": "={{\n[\n  // 1. Application ID\n  Number($node[\"Insert Application\"].json.application_id),\n\n  // 2. Candidate ID\n  Number($node[\"Get Candidate ID\"].json.id),\n\n  // 3. Job ID\n  Number($node[\"Edit Fields\"].json.job_id),\n\n  // 4. Model Name\n  $node[\"Parse ATS JSON\"].json.model || \"unknown\",\n\n  // 5. Overall Score\n  Number($node[\"Parse ATS JSON\"].json.overall_score || 0),\n\n  // 6. Skills Score\n  Number($node[\"Parse ATS JSON\"].json.skills_score || 0),\n\n  // 7. Experience Score\n  Number($node[\"Parse ATS JSON\"].json.experience_score || 0),\n\n  // 8. Education Score\n  Number($node[\"Parse ATS JSON\"].json.education_score || 0),\n\n  // 9. Language Score\n  Number($node[\"Parse ATS JSON\"].json.language_score || 0),\n\n  // 10. Recommendation\n  $node[\"Parse ATS JSON\"].json.recommendation || \"no\",\n\n  // 11. Strengths (Array -> String)\n  JSON.stringify($node[\"Parse ATS JSON\"].json.strengths || []),\n\n  // 12. Gaps (Array -> String)\n  JSON.stringify($node[\"Parse ATS JSON\"].json.gaps || []),\n\n  // 13. Suggested Questions (Array -> String)\n  JSON.stringify($node[\"Parse ATS JSON\"].json.suggested_questions || []),\n\n  // 14. Summary\n  $node[\"Parse ATS JSON\"].json.summary || \"\",\n\n  // 15. Raw JSON (Object -> String)\n  JSON.stringify($node[\"Parse ATS JSON\"].json.raw_json || {})\n]\n}}"
+          "queryReplacement": "={{\n[\n  Number($node[\"Insert Application\"].json.application_id),\n  Number($node[\"Get Candidate ID\"].json.id),\n  Number($node[\"Edit Fields\"].json.job_id),\n  $node[\"Parse ATS JSON\"].json.model || \"unknown\",\n  Number($node[\"Parse ATS JSON\"].json.overall_score || 0),\n  Number($node[\"Parse ATS JSON\"].json.skills_score || 0),\n  Number($node[\"Parse ATS JSON\"].json.experience_score || 0),\n  Number($node[\"Parse ATS JSON\"].json.education_score || 0),\n  Number($node[\"Parse ATS JSON\"].json.language_score || 0),\n  $node[\"Parse ATS JSON\"].json.recommendation || \"no\",\n  JSON.stringify($node[\"Parse ATS JSON\"].json.strengths || []),\n  JSON.stringify($node[\"Parse ATS JSON\"].json.gaps || []),\n  JSON.stringify($node[\"Parse ATS JSON\"].json.suggested_questions || []),\n  $node[\"Parse ATS JSON\"].json.summary || \"\",\n  JSON.stringify($node[\"Parse ATS JSON\"].json.raw_json || {})\n]\n}}"
         }
       },
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2416,
-        432
+        752,
+        448
       ],
-      "id": "21b768cc-1dcc-4862-9134-ec3ca5c36b10",
+      "id": "df7a5722-b314-4ab1-b22e-725e695ac756",
       "name": "Save ATS Result",
       "credentials": {
         "mySql": {
@@ -401,16 +404,16 @@
         "operation": "executeQuery",
         "query": "UPDATE n8n_applications\nSET \n    ats_score = $1, \n    overall_score = $2, \n    status = $3,\n    ats_status = $4,\n    recommendation = $5\nWHERE id = $6;",
         "options": {
-          "queryReplacement": "={{\n  [\n    // $1: ats_score (رقم)\n    Number($node[\"Parse ATS JSON\"].json.overall_score || 0),\n\n    // $2: overall_score (رقم - تكرار لنفس الدرجة)\n    Number($node[\"Parse ATS JSON\"].json.overall_score || 0),\n\n    // $3: status (نص)\n    \"evaluated\",\n\n    // $4: ats_status (نص - لتحديث العمودين سوا)\n    \"evaluated\",\n\n    // $5: recommendation (نص)\n    $node[\"Parse ATS JSON\"].json.recommendation || \"no\",\n\n    // $6: id (رقم - هو آخر واحد في المصفوفة عشان هو رقم 6 في الكود)\n    Number($node[\"Insert Application\"].json.application_id)\n  ]\n}}"
+          "queryReplacement": "={{\n  [\n    Number($node[\"Parse ATS JSON\"].json.overall_score || 0),\n    Number($node[\"Parse ATS JSON\"].json.overall_score || 0),\n    \"evaluated\",\n    \"evaluated\",\n    $node[\"Parse ATS JSON\"].json.recommendation || \"no\",\n    Number($node[\"Insert Application\"].json.application_id)\n  ]\n}}"
         }
       },
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        2368,
-        -16
+        704,
+        0
       ],
-      "id": "cc752bc0-68b3-4f01-8c5a-217e6f35e9cc",
+      "id": "b2716202-cb7f-4430-86da-d23b20ea53d5",
       "name": "Update Application",
       "credentials": {
         "mySql": {
@@ -454,10 +457,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        1120,
-        432
+        -544,
+        448
       ],
-      "id": "dff6cb31-afcb-46e3-9cc1-419cdd8cd67e",
+      "id": "6289714f-99b1-4f27-8466-9f911509a755",
       "name": "HTTP Request"
     },
     {
@@ -481,10 +484,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        2432,
-        176
+        768,
+        192
       ],
-      "id": "8dd13161-c8a4-4ce0-9585-aa003261a7a8",
+      "id": "938cd5ac-8486-4a7a-a630-5727aab96c20",
       "name": "Send to Laravel"
     },
     {
@@ -514,10 +517,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        2592,
-        320
+        928,
+        336
       ],
-      "id": "63487136-8041-46aa-bb91-6ec4110a3515",
+      "id": "d563e59e-cff2-4be7-9b14-d9360d84f2d6",
       "name": "If"
     },
     {
@@ -534,10 +537,10 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        2848,
-        272
+        1184,
+        288
       ],
-      "id": "fbb76ace-014b-435b-9da8-ba6fad3ae79c",
+      "id": "0654145e-b589-4ec5-9269-09b902e1d6c8",
       "name": "Send email",
       "webhookId": "80a87a4f-c85f-476d-84d9-c5d5db12bb3c",
       "credentials": {
@@ -559,10 +562,10 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        2864,
-        464
+        1200,
+        480
       ],
-      "id": "70cbe10e-3891-482b-9207-238256529500",
+      "id": "01715b26-b132-4195-b9e2-76db74355759",
       "name": "Send email1",
       "webhookId": "2dd482bf-81f0-4681-a62f-2c91af7ed6b1",
       "credentials": {
@@ -806,7 +809,7 @@
     "timezone": "Africa/Cairo",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "5bd8ae7e-1100-4431-87ad-b84538662357",
+  "versionId": "950e07bb-b002-4543-a969-43c9fdcb97e7",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "8c3d436d51dbc86a420c947bf2dbbb812e8c49cf87e469c3d82d4fc2d84b54aa"

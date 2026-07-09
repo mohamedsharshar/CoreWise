@@ -3515,7 +3515,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const fileNameInput = document.getElementById("file-name-input");
         const fileNameValue = fileNameInput
             ? fileNameInput.value.trim()
-            : "untitled";
+            : "";
 
         // Validate file name
         if (!fileNameValue) {

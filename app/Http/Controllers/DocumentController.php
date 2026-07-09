@@ -558,37 +558,107 @@ class DocumentController extends Controller
     /**
      * Analyze a regular document with AI
      */
-    public function analyzeResume(Request $request, Document $document, \App\Services\OpenRouterService $aiService): JsonResponse
+    public function analyzeResume(Request $request, Document $document): JsonResponse
     {
         if (!$this->canAccess($document)) {
             return response()->json(['success' => false, 'message' => __('profile.unauthorized')], 403);
         }
 
-        if (!in_array($document->category, ['cv', 'other']) && !in_array($document->file_type, ['pdf', 'doc', 'docx'])) {
+        if (!in_array(strtolower($document->file_type), ['pdf', 'doc', 'docx'])) {
             return response()->json([
                 'success' => false,
-                'message' => 'يمكن تحليل السير الذاتية (CVs) فقط.'
+                'message' => 'يمكن تحليل السير الذاتية (CVs) من نوع PDF أو DOC أو DOCX فقط.'
             ], 422);
         }
 
         try {
-            // Check if file exists
-            if (!Storage::disk('private')->exists($document->file_path) && !Storage::disk('public')->exists($document->file_path)) {
+            $disk = Storage::disk('private')->exists($document->file_path) ? 'private' : 'public';
+            if (!Storage::disk($disk)->exists($document->file_path)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'الملف غير موجود.'
                 ], 404);
             }
 
-            // For now, return a mock response if text extraction isn't fully implemented
-            // Ideally we would extract text from the PDF/DOC and send it to the AI.
-            $analysisResult = "تم تحليل السيرة الذاتية بنجاح.\n\nالمسمى الوظيفي: غير محدد\nالخبرات: غير محددة\nالمهارات: غير محددة";
+            $user = Auth::user();
+            $jobTitle = trim((string)$request->input('target_position', ''));
 
-            $document->logAction('ai_analyzed', 'Document analyzed by AI (requested by ' . Auth::user()->name . ')');
+            if ($jobTitle === '') {
+                $job = \App\Models\N8nJob::firstOrCreate(
+                    ['title' => 'تقييم عام للقدرات'],
+                    [
+                        'company_id' => $user->company_id ?? 1,
+                        'description' => 'تحليل عام للسيرة الذاتية لتقييم مهارات الموظف أو المتقدم بشكل شامل دون التقيد بوظيفة محددة.',
+                        'requirements' => 'لا توجد متطلبات محددة، قم بتقييم عام لنقاط القوة والضعف.',
+                        'status' => 'active'
+                    ]
+                );
+            } else {
+                $job = \App\Models\N8nJob::where('title', 'like', "%{$jobTitle}%")->first() 
+                    ?? \App\Models\N8nJob::firstOrCreate(
+                        ['title' => $jobTitle],
+                        [
+                            'company_id' => $user->company_id ?? 1,
+                            'description' => "الوظيفة: {$jobTitle}",
+                            'requirements' => 'لا توجد متطلبات محددة',
+                            'status' => 'active'
+                        ]
+                    );
+            }
+
+            $fileContent = Storage::disk($disk)->get($document->file_path);
+            $extension = strtolower($document->file_type);
+            $publicResumePath = 'resumes/user-doc-'.$document->id.'-'.\Illuminate\Support\Str::uuid().'.'.$extension;
+            Storage::disk('public')->put($publicResumePath, $fileContent);
+
+            $applicant = \App\Models\Applicant::updateOrCreate(
+                [
+                    'company_id' => $user->company_id ?? 1,
+                    'email' => $user->email,
+                    'position' => $job->title,
+                    'source' => 'user_document',
+                ],
+                [
+                    'name' => $user->name,
+                    'phone' => $user->phone ?? '',
+                    'resume_path' => $publicResumePath,
+                    'status' => 'reviewing',
+                    'applied_at' => now(),
+                    'notes' => 'Generated from user document #'.$document->id,
+                ]
+            );
+
+            $webhookUrl = config('n8n.webhook_url');
+
+            try {
+                \Illuminate\Support\Facades\Http::timeout(10)
+                    ->connectTimeout(5)
+                    ->attach('resume', $fileContent, basename($publicResumePath))
+                    ->post($webhookUrl, [
+                        'job_id' => $job->id,
+                        'job_position' => $job->title,
+                        'applicant_id' => $applicant->id,
+                        'company_id' => $applicant->company_id,
+                        'full_name' => $applicant->name,
+                        'phone' => $applicant->phone ?: $applicant->email,
+                        'email' => $applicant->email,
+                        'source' => 'user_document',
+                        'document_id' => $document->id,
+                    ]);
+            } catch (\Exception $e) {
+                Log::info('n8n document analysis request timed out or failed (expected - processing in background)', [
+                    'document_id' => $document->id,
+                    'applicant_id' => $applicant->id,
+                ]);
+            }
+
+            $document->logAction('ats_analyzed', 'Document sent to ATS AI analysis for job: '.$job->title);
 
             return response()->json([
                 'success' => true,
-                'analysis' => $analysisResult
+                'message' => 'تم إرسال السيرة للتحليل بنجاح على وظيفة: '.$job->title,
+                'applicant_id' => $applicant->id,
+                'job_title' => $job->title,
             ]);
         } catch (\Exception $e) {
             Log::error('AI Analysis failed for regular document: ' . $e->getMessage());

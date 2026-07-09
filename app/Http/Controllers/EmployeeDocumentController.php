@@ -199,6 +199,7 @@ class EmployeeDocumentController extends Controller
                 'document_type' => $doc->document_type,
                 'file_name' => $doc->file_name,
                 'file_size' => $doc->file_size,
+                'file_type' => strtolower($doc->file_type ?? pathinfo($doc->file_name, PATHINFO_EXTENSION)),
                 'status' => $doc->status,
                 'uploaded_by' => $doc->uploadedBy,
                 'reviewed_by' => $doc->reviewedBy,
@@ -219,6 +220,7 @@ class EmployeeDocumentController extends Controller
                 'document_type' => $doc->category,
                 'file_name' => $doc->file_name,
                 'file_size' => $doc->file_size,
+                'file_type' => strtolower($doc->file_type ?? pathinfo($doc->file_name, PATHINFO_EXTENSION)),
                 'status' => 'approved', // Regular documents don't have status
                 'uploaded_by' => $doc->uploader,
                 'reviewed_by' => null,
@@ -299,6 +301,9 @@ class EmployeeDocumentController extends Controller
                     $q->where('company_id', $companyId);
                 })->count(),
         ];
+
+        $atsJobs = N8nJob::orderBy('title')
+            ->get(['id', 'title']);
 
         return view('hr.documents.index', compact(
             'documents',
@@ -845,10 +850,12 @@ class EmployeeDocumentController extends Controller
      */
     private function resolveTargetJob(array $validated, ?string $employeeJobTitle): ?N8nJob
     {
+        // If a specific job ID is selected
         if (! empty($validated['job_id'])) {
             return N8nJob::find((int) $validated['job_id']);
         }
 
+        // If a specific target position string is provided
         if (! empty($validated['target_position'])) {
             $position = trim((string) $validated['target_position']);
 
@@ -866,24 +873,16 @@ class EmployeeDocumentController extends Controller
             }
         }
 
-        if (! empty($employeeJobTitle)) {
-            $employeePosition = trim((string) $employeeJobTitle);
-
-            $exactEmployee = N8nJob::where('title', $employeePosition)->first();
-            if ($exactEmployee) {
-                return $exactEmployee;
-            }
-
-            $likeEmployee = N8nJob::where('title', 'like', "%{$employeePosition}%")
-                ->orWhere('description', 'like', "%{$employeePosition}%")
-                ->first();
-
-            if ($likeEmployee) {
-                return $likeEmployee;
-            }
-        }
-
-        return N8nJob::orderBy('id')->first();
+        // Default to General Assessment if no specific job was selected
+        return \App\Models\N8nJob::firstOrCreate(
+            ['title' => 'تقييم عام للقدرات'],
+            [
+                'company_id' => \Illuminate\Support\Facades\Auth::user()->company_id ?? 1,
+                'description' => 'تحليل عام للسيرة الذاتية لتقييم مهارات الموظف أو المتقدم بشكل شامل دون التقيد بوظيفة محددة.',
+                'requirements' => 'لا توجد متطلبات محددة، قم بتقييم عام لنقاط القوة والضعف.',
+                'status' => 'active'
+            ]
+        );
     }
 
     /**

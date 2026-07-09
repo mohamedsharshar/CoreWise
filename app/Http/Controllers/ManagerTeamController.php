@@ -24,6 +24,10 @@ class ManagerTeamController extends Controller
             'status' => 'nullable|in:present,late,partial,half_day,full_day,absent,attended',
         ]);
 
+        if ($request->has('ajax') && $request->input('tab') === 'monthly') {
+            return $this->getMonthlyAttendanceData($request, $manager);
+        }
+
         $date = $request->input('date', today()->format('Y-m-d'));
         $userId = $request->input('user_id');
         $status = $request->input('status');
