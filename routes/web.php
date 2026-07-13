@@ -14,6 +14,8 @@ use App\Http\Controllers\PayrollAutomationController;
 use App\Http\Controllers\PortalPageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\ShiftController;
+
 use Illuminate\Support\Facades\Route;
 
 // Sitemap
@@ -202,6 +204,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/admin/attendance/export/monthly', [HrDashboardController::class, 'exportMonthlyReport'])->name('admin.attendance.monthly-export');
             Route::post('/admin/attendance/trigger-monthly', [AttendanceAutomationController::class, 'manualTrigger'])
                 ->name('admin.attendance.trigger-monthly');
+                
+            // Shift Management
+            Route::resource('admin/shifts', ShiftController::class)->names([
+                'index' => 'admin.shifts.index',
+                'create' => 'admin.shifts.create',
+                'store' => 'admin.shifts.store',
+                'show' => 'admin.shifts.show',
+                'edit' => 'admin.shifts.edit',
+                'update' => 'admin.shifts.update',
+                'destroy' => 'admin.shifts.destroy',
+            ]);
+            Route::post('/admin/users/{employee}/assign-shift', [ShiftController::class, 'assignToEmployee'])->name('admin.users.assign-shift');
         });
 
         Route::middleware(['admin.session'])->group(function () {

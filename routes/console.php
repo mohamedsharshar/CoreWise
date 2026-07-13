@@ -43,3 +43,6 @@ if (config('tasks.timer.end_of_day_pause_enabled', true)) {
 
 // Archive old calendar events - runs daily at 3 AM
 Schedule::command('calendar:archive-old-events')->daily()->at('03:00');
+
+// Mark absent employees based on their shift cutoff time - runs every 30 minutes
+Schedule::command('attendance:mark-absent')->everyThirtyMinutes();

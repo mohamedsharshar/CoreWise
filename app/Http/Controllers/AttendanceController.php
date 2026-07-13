@@ -161,15 +161,57 @@ class AttendanceController extends Controller
         }
 
         // Create or update attendance
+        $shift = $user->currentShift()->first();
+        
+        if (!$shift) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لم يتم تعيين شيفت لك بعد، يرجى مراجعة الـ HR.',
+            ], 403);
+        }
+
+        $todayIndex = $checkInTime->dayOfWeek; // Sunday = 0
+        if ($shift->working_days && !in_array($todayIndex, $shift->working_days)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'اليوم ليس من أيام عملك المحددة في الشيفت.',
+            ], 403);
+        }
+
+        $shiftStartTime = Carbon::createFromFormat('H:i', $shift->start_time);
+        $earliestCheckIn = $shiftStartTime->copy()->subMinutes($shift->grace_before);
+        $latestCheckIn = $shiftStartTime->copy()->addMinutes($shift->attendance_cutoff_minutes);
+
+        if ($checkInTime->lessThan($earliestCheckIn)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لا يمكنك تسجيل الحضور مبكراً جداً.',
+            ], 403);
+        }
+
+        if ($checkInTime->greaterThan($latestCheckIn)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لقد تجاوزت الوقت المسموح لتسجيل الحضور.',
+            ], 403);
+        }
+
+        $lateGraceEnd = $shiftStartTime->copy()->addMinutes($shift->late_grace_time);
+        $isLate = $checkInTime->greaterThan($lateGraceEnd);
+        $minutesLate = $isLate ? $checkInTime->diffInMinutes($shiftStartTime) : 0;
+
         $attendance = Attendance::updateOrCreate(
             [
                 'user_id' => $user->id,
                 'date' => $today,
             ],
             array_merge([
+                'shift_id' => $shift->id,
                 'check_in_time' => $checkInTime,
                 'check_in_ip' => $request->ip(),
                 'check_in_location' => $request->input('location'),
+                'is_late' => $isLate,
+                'late_minutes' => $minutesLate,
             ], $locationData)
         );
 
@@ -224,7 +266,8 @@ class AttendanceController extends Controller
             ], 400);
         }
 
-        $attendance->check_out_time = now();
+        $now = now();
+        $attendance->check_out_time = $now;
         $attendance->check_out_ip = $request->ip();
         $attendance->check_out_location = $request->input('location');
 
@@ -232,6 +275,30 @@ class AttendanceController extends Controller
         if ($request->has('latitude') && $request->has('longitude')) {
             $attendance->check_out_latitude = (float) $request->input('latitude');
             $attendance->check_out_longitude = (float) $request->input('longitude');
+        }
+
+        // Shift logic for Check Out
+        $shift = $user->currentShift()->first();
+        if ($shift) {
+            $shiftEndTime = Carbon::createFromFormat('H:i', $shift->end_time);
+            if ($shift->is_overnight && $now->format('H:i') < $shift->start_time) {
+                $shiftEndTime->addDay();
+            }
+
+            // Early Leave
+            $earlyLeaveLimit = $shiftEndTime->copy()->subMinutes($shift->early_leave_grace_time);
+            $attendance->is_early_leave = $now->lessThan($earlyLeaveLimit);
+            $attendance->early_leave_minutes = $attendance->is_early_leave ? $now->diffInMinutes($shiftEndTime) : 0;
+
+            // Overtime
+            if ($shift->is_overtime_allowed && $now->greaterThan($shiftEndTime)) {
+                $attendance->has_overtime = true;
+                $overtimeMinutes = $now->diffInMinutes($shiftEndTime);
+                $attendance->overtime_hours = round($overtimeMinutes / 60, 2);
+            } else {
+                $attendance->has_overtime = false;
+                $attendance->overtime_hours = 0;
+            }
         }
 
         $attendance->save();

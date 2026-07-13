@@ -281,4 +281,29 @@ class User extends Authenticatable
     {
         return $this->hasOne(LeaveBalance::class);
     }
+        /**
+     * كل الشيفتات التي تم تعيينها للموظف (الحالية والقديمة)
+     */
+    public function shifts()
+    {
+        return $this->belongsToMany(Shift::class, 'shift_user')
+                    ->withPivot(['start_date', 'end_date', 'is_active'])
+                    ->withTimestamps();
+    }
+
+    /**
+     * الشيفت الحالي النشط للموظف
+     */
+    public function currentShift()
+    {
+        return $this->shifts()
+                    ->wherePivot('is_active', true)
+                    ->where(function ($query) {
+                        $query->whereNull('shift_user.end_date')
+                              ->orWhere('shift_user.end_date', '>=', now()->toDateString());
+                    })
+                    ->latest('shift_user.start_date')
+                    ->limit(1);
+    }
+
 }
