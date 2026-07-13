@@ -327,7 +327,7 @@
                                     <button wire:click="openEditModal({{ $task->id }})" class="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-blue-50 hover:text-blue-600 transition" title="{{ __('tasks.edit') }}">
                                         <i class="fa-solid fa-pen text-[10px]"></i>
                                     </button>
-                                    <button wire:click="confirmDeleteTask({{ $task->id }})" class="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-500 transition" title="{{ __('tasks.delete') }}">
+                                    <button wire:click="confirmDelete({{ $task->id }})" class="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-500 transition" title="{{ __('tasks.delete') }}">
                                         <i class="fa-solid fa-trash text-[10px]"></i>
                                     </button>
                                     @endif
@@ -456,7 +456,7 @@
                                         <button wire:click.stop="openEditModal({{ $task->id }})" class="w-6 h-6 flex items-center justify-center rounded bg-gray-50 hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition" title="{{ __('tasks.edit') }}">
                                             <i class="fa-solid fa-pen text-[9px]"></i>
                                         </button>
-                                        <button wire:click.stop="confirmDeleteTask({{ $task->id }})" class="w-6 h-6 flex items-center justify-center rounded bg-gray-50 hover:bg-red-50 text-gray-400 hover:text-red-500 transition" title="{{ __('tasks.delete') }}">
+                                        <button wire:click.stop="confirmDelete({{ $task->id }})" class="w-6 h-6 flex items-center justify-center rounded bg-gray-50 hover:bg-red-50 text-gray-400 hover:text-red-500 transition" title="{{ __('tasks.delete') }}">
                                             <i class="fa-solid fa-trash text-[9px]"></i>
                                         </button>
                                     </div>
@@ -565,7 +565,7 @@
                     <button wire:click="openEditModal({{ $selectedTask->id }})" class="w-7 h-7 flex items-center justify-center rounded-lg bg-gray-50 hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition" title="{{ __('tasks.edit') }}">
                         <i class="fa-solid fa-pen text-xs"></i>
                     </button>
-                    <button wire:click="confirmDeleteTask({{ $selectedTask->id }})" class="w-7 h-7 flex items-center justify-center rounded-lg bg-gray-50 hover:bg-red-50 text-gray-400 hover:text-red-500 transition" title="{{ __('tasks.delete') }}">
+                    <button wire:click="confirmDelete({{ $selectedTask->id }})" class="w-7 h-7 flex items-center justify-center rounded-lg bg-gray-50 hover:bg-red-50 text-gray-400 hover:text-red-500 transition" title="{{ __('tasks.delete') }}">
                         <i class="fa-solid fa-trash text-xs"></i>
                     </button>
                 </div>

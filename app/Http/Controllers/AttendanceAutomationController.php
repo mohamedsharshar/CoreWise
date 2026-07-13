@@ -119,7 +119,20 @@ class AttendanceAutomationController extends Controller
                     'تقرير الحضور الشهري',
                     $message,
                     'fa-solid fa-chart-line',
-                    route('dashboard.attendance')
+                    null, // Remove the link so it doesn't navigate away, or keep it to navigate to attendance? Let's remove it and handle via modal
+                    [
+                        'is_report' => true,
+                        'report_data' => [
+                            'month_label' => $monthLabel,
+                            'attendance_rate' => $attendanceRate,
+                            'efficiency_score' => $efficiencyScore,
+                            'performance_status' => $performanceStatus,
+                            'present_days' => $presentDays,
+                            'late_days' => $lateDays,
+                            'absent_days' => $absentDays,
+                            'recommendation' => $recommendation,
+                        ]
+                    ]
                 );
 
                 // Only send emails if triggered by n8n cron (to avoid duplicates)

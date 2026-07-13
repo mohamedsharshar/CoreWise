@@ -6,7 +6,7 @@ use App\Models\Notification;
 
 class NotificationHelper
 {
-    public static function create($userId, $type, $title, $message, $icon = null, $link = null)
+    public static function create($userId, $type, $title, $message, $icon = null, $link = null, $data = null)
     {
         return Notification::create([
             'user_id' => $userId,
@@ -15,6 +15,7 @@ class NotificationHelper
             'message' => $message,
             'icon' => $icon ?? self::getDefaultIcon($type),
             'link' => $link,
+            'data' => $data,
             'is_read' => false,
         ]);
     }

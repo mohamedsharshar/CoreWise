@@ -153,4 +153,14 @@ return array (
   'back' => 'Back',
   'ocr' => 'OCR',
   'actions' => 'Actions',
+  
+  // Attendance Report Notifications
+  'month' => 'Month',
+  'attendance_rate' => 'Attendance Rate',
+  'efficiency' => 'Efficiency',
+  'present' => 'Present',
+  'late' => 'Late',
+  'absent' => 'Absent',
+  'recommendation' => 'Recommendation',
+  'hide_details' => 'Hide Details',
 );

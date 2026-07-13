@@ -14,6 +14,7 @@ class Notification extends Model
         'message',
         'icon',
         'link',
+        'data',
         'is_read',
         'read_at',
     ];
@@ -21,6 +22,7 @@ class Notification extends Model
     protected $casts = [
         'is_read' => 'boolean',
         'read_at' => 'datetime',
+        'data' => 'array',
     ];
 
     public function user(): BelongsTo

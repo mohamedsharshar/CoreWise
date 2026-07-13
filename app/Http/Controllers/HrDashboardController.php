@@ -596,6 +596,7 @@ class HrDashboardController extends Controller
         
         $totalHours = $checkOut ? round($checkOut->diffInMinutes($checkIn) / 60, 2) : 0;
 
+        $attendance->skip_metrics = true;
         $attendance->update([
             'check_in_time' => $checkIn,
             'check_out_time' => $checkOut,

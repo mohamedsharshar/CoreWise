@@ -152,4 +152,14 @@ return [
   'back' => 'رجوع',
   'ocr' => 'التعرف على النصوص',
   'actions' => 'إجراءات',
+  
+  // Attendance Report Notifications
+  'month' => 'الشهر',
+  'attendance_rate' => 'نسبة الحضور',
+  'efficiency' => 'الكفاءة',
+  'present' => 'حاضر',
+  'late' => 'متأخر',
+  'absent' => 'غائب',
+  'recommendation' => 'التوصية',
+  'hide_details' => 'إخفاء التفاصيل',
 ];

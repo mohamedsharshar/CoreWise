@@ -47,7 +47,7 @@
                             ? (app()->getLocale() == 'ar' ? 'border-r-4 border-r-blue-500' : 'border-l-4 border-l-blue-500')
                             : '';
                     @endphp
-                    <div class="p-4 border-b border-gray-100 hover:bg-gray-50 transition {{ !$notification->is_read ? 'bg-blue-50/50' : '' }} {{ $borderClass }}">
+                    <div x-data="{ expanded: false }" class="p-4 border-b border-gray-100 hover:bg-gray-50 transition {{ !$notification->is_read ? 'bg-blue-50/50' : '' }} {{ $borderClass }}">
                         <div class="flex gap-3">
                             <!-- Icon -->
                             <div class="shrink-0">
@@ -68,7 +68,7 @@
 
                             <!-- Content -->
                             <div class="flex-1 min-w-0">
-                                <div class="flex items-start justify-between gap-2 mb-1">
+                                <div class="flex items-start justify-between gap-2 mb-1" @if(isset($notification->data['is_report'])) @click="expanded = !expanded; if(!$wire.notifications.find(n => n.id === {{ $notification->id }}).is_read) $wire.markAsRead({{ $notification->id }})" class="cursor-pointer" @endif>
                                     <h4 class="text-sm text-gray-800 {{ !$notification->is_read ? 'font-bold' : 'font-semibold' }}">
                                         {{ $notification->title }}
                                     </h4>
@@ -76,14 +76,66 @@
                                         <span class="w-2.5 h-2.5 bg-blue-500 rounded-full shrink-0 mt-1"></span>
                                     @endif
                                 </div>
-                                <p class="text-xs text-gray-600 leading-relaxed line-clamp-2 mb-2">{{ $notification->message }}</p>
+                                <p class="text-xs text-gray-600 leading-relaxed mb-2" :class="expanded ? '' : 'line-clamp-2'">{{ $notification->message }}</p>
+                                
+                                @if(isset($notification->data['is_report']) && isset($notification->data['report_data']))
+                                    @php $report = $notification->data['report_data']; @endphp
+                                    <div x-show="expanded" class="mt-2 mb-3 bg-white border border-gray-100 rounded-xl p-3 shadow-sm text-xs space-y-2">
+                                        <div class="flex justify-between items-center border-b border-gray-50 pb-2">
+                                            <span class="text-gray-500">{{ __('dashboard.month') }}:</span>
+                                            <span class="font-bold text-gray-800">{{ $report['month_label'] ?? '' }}</span>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2 pb-2 border-b border-gray-50">
+                                            <div>
+                                                <span class="text-gray-500 block mb-1">{{ __('dashboard.attendance_rate') }}</span>
+                                                <div class="flex items-center gap-1">
+                                                    <span class="font-bold {{ ($report['attendance_rate'] ?? 0) >= 90 ? 'text-green-600' : (($report['attendance_rate'] ?? 0) >= 75 ? 'text-yellow-600' : 'text-red-600') }}">
+                                                        {{ $report['attendance_rate'] ?? 0 }}%
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="text-gray-500 block mb-1">{{ __('dashboard.efficiency') }}</span>
+                                                <span class="font-bold text-gray-800">{{ $report['efficiency_score'] ?? 0 }}/100</span>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-1 text-center py-1">
+                                            <div class="bg-green-50 rounded p-1">
+                                                <span class="block text-green-600 font-bold">{{ $report['present_days'] ?? 0 }}</span>
+                                                <span class="text-[9px] text-green-700">{{ __('dashboard.present') }}</span>
+                                            </div>
+                                            <div class="bg-yellow-50 rounded p-1">
+                                                <span class="block text-yellow-600 font-bold">{{ $report['late_days'] ?? 0 }}</span>
+                                                <span class="text-[9px] text-yellow-700">{{ __('dashboard.late') }}</span>
+                                            </div>
+                                            <div class="bg-red-50 rounded p-1">
+                                                <span class="block text-red-600 font-bold">{{ $report['absent_days'] ?? 0 }}</span>
+                                                <span class="text-[9px] text-red-700">{{ __('dashboard.absent') }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="pt-2">
+                                            <span class="text-gray-500 block mb-1">{{ __('dashboard.status') }}:</span>
+                                            <span class="inline-block px-2 py-1 rounded-md bg-gray-50 font-medium text-gray-700">{{ $report['performance_status'] ?? '' }}</span>
+                                        </div>
+                                        <div class="pt-2">
+                                            <span class="text-gray-500 block mb-1">{{ __('dashboard.recommendation') }}:</span>
+                                            <p class="text-gray-700 italic">{{ $report['recommendation'] ?? '' }}</p>
+                                        </div>
+                                    </div>
+                                @endif
                                 
                                 <div class="flex items-center justify-between mt-3 pt-2 border-t border-gray-100">
                                     <span class="text-[10px] text-gray-400 flex items-center gap-1">
                                         <i class="fa-regular fa-clock"></i>
                                         {{ $notification->created_at->diffForHumans() }}
                                     </span>
-                                    <div class="flex gap-2">
+                                    <div class="flex gap-2 items-center">
+                                        @if(isset($notification->data['is_report']))
+                                            <button @click="expanded = !expanded; if(!$wire.notifications.find(n => n.id === {{ $notification->id }}).is_read) $wire.markAsRead({{ $notification->id }})" class="text-[10px] text-teal-600 hover:text-teal-700 font-semibold px-2 py-1 rounded hover:bg-teal-50 transition flex items-center gap-1">
+                                                <span x-text="expanded ? '{{ __('dashboard.hide_details') }}' : '{{ __('dashboard.view_details') }}'"></span>
+                                                <i class="fa-solid" :class="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                                            </button>
+                                        @endif
                                         @if(!$notification->is_read)
                                             <button wire:click="markAsRead({{ $notification->id }})" 
                                                     class="text-[10px] text-teal-600 hover:text-teal-700 font-semibold px-2 py-1 rounded hover:bg-teal-50 transition"

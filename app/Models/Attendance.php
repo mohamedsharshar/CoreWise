@@ -280,6 +280,11 @@ class Attendance extends Model
     }
 
     /**
+     * Flag to skip automatic metrics calculation
+     */
+    public $skip_metrics = false;
+
+    /**
      * Auto-calculate metrics when checking in or out
      */
     public static function boot()
@@ -287,7 +292,9 @@ class Attendance extends Model
         parent::boot();
 
         static::saving(function ($attendance) {
-            $attendance->calculateAttendanceMetrics();
+            if (!$attendance->skip_metrics) {
+                $attendance->calculateAttendanceMetrics();
+            }
         });
 
         static::saved(function ($attendance) {

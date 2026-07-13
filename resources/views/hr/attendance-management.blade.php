@@ -569,54 +569,63 @@
         <div id="monthlyTab" class="tab-content">
             {{-- Monthly Filters --}}
             <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm mb-6">
-                <form method="GET" action="{{ route('admin.attendance.management') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 items-end">
+                <form method="GET" action="{{ route('admin.attendance.management') }}" class="flex flex-col gap-5">
                     <input type="hidden" name="tab" value="monthly">
 
-                    <div class="col-span-1">
-                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الشهر</label>
-                        <input type="month" name="month" value="{{ $month ?? request('month', now()->format('Y-m')) }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                    <!-- Filters Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="col-span-1">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الشهر</label>
+                            <input type="month" name="month" value="{{ $month ?? request('month', now()->format('Y-m')) }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                        </div>
+
+                        <div class="col-span-1">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">بحث باسم الموظف</label>
+                            <input type="text" id="monthlySearchInput" placeholder="اكتب اسم الموظف..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                        </div>
+
+                        <div class="col-span-1">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الحالة</label>
+                            <select id="monthlyFilterStatus" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                                <option value="all">الكل</option>
+                                <option value="excellent">ممتاز (90%+)</option>
+                                <option value="good">جيد (75-89%)</option>
+                                <option value="average">متوسط (60-74%)</option>
+                                <option value="poor">ضعيف (أقل من 60%)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-span-1">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الترتيب</label>
+                            <select id="monthlySortBy" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                                <option value="name">الاسم</option>
+                                <option value="percentage_desc">الأعلى حضوراً</option>
+                                <option value="percentage_asc">الأقل حضوراً</option>
+                                <option value="hours_desc">الأكثر ساعات</option>
+                                <option value="absent_desc">الأكثر غياباً</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <div class="col-span-1">
-                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">بحث باسم الموظف</label>
-                        <input type="text" id="monthlySearchInput" placeholder="اكتب اسم الموظف..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
-                    </div>
-
-                    <div class="col-span-1">
-                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الحالة</label>
-                        <select id="monthlyFilterStatus" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
-                            <option value="all">الكل</option>
-                            <option value="excellent">ممتاز (90%+)</option>
-                            <option value="good">جيد (75-89%)</option>
-                            <option value="average">متوسط (60-74%)</option>
-                            <option value="poor">ضعيف (أقل من 60%)</option>
-                        </select>
-                    </div>
-
-                    <div class="col-span-1">
-                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الترتيب</label>
-                        <select id="monthlySortBy" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
-                            <option value="name">الاسم</option>
-                            <option value="percentage_desc">الأعلى حضوراً</option>
-                            <option value="percentage_asc">الأقل حضوراً</option>
-                            <option value="hours_desc">الأكثر ساعات</option>
-                            <option value="absent_desc">الأكثر غياباً</option>
-                        </select>
-                    </div>
-
-                    <div class="col-span-1 xl:col-span-2 flex items-center gap-2 flex-wrap">
-                        <button type="submit" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-1.5 text-sm">
-                            <i class="fa-solid fa-search"></i> عرض
-                        </button>
-                        <button type="button" onclick="sendMonthlyToAll()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-2.5 px-3 rounded-xl shadow-sm transition-all flex items-center gap-1.5 text-sm" title="إرسال التقرير لكل الموظفين">
-                            <i class="fa-solid fa-paper-plane"></i> إرسال للجميع
-                        </button>
-                        <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'csv']) }}" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 font-bold py-2.5 px-3 rounded-xl transition-all text-sm" title="CSV">
-                            <i class="fa-solid fa-file-csv"></i>
-                        </a>
-                        <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'pdf']) }}" class="bg-red-50 hover:bg-red-100 text-red-500 font-bold py-2.5 px-3 rounded-xl transition-all text-sm" title="PDF">
-                            <i class="fa-solid fa-file-pdf"></i>
-                        </a>
+                    <!-- Actions Row -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-solid fa-search"></i> عرض
+                            </button>
+                            <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+                            <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'csv']) }}" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 font-bold py-2.5 px-4 rounded-xl transition-all text-sm flex items-center gap-2" title="تصدير CSV">
+                                <i class="fa-solid fa-file-csv text-lg"></i> <span class="hidden sm:inline">CSV</span>
+                            </a>
+                            <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'pdf']) }}" class="bg-red-50 hover:bg-red-100 text-red-500 font-bold py-2.5 px-4 rounded-xl transition-all text-sm flex items-center gap-2" title="تصدير PDF">
+                                <i class="fa-solid fa-file-pdf text-lg"></i> <span class="hidden sm:inline">PDF</span>
+                            </a>
+                        </div>
+                        <div class="flex items-center">
+                            <button type="button" onclick="sendMonthlyToAll()" style="background: linear-gradient(135deg, #0ea5e9, #2563eb);" class="text-white font-bold py-2.5 px-5 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-sm opacity-90 hover:opacity-100">
+                                <i class="fa-solid fa-paper-plane"></i> إرسال التقارير للجميع
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
