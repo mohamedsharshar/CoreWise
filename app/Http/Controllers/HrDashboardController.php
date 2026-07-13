@@ -534,4 +534,84 @@ class HrDashboardController extends Controller
             ]
         );
     }
+
+    public function storeAttendance(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'date' => 'required|date_format:Y-m-d',
+            'check_in_time' => 'required|date_format:H:i',
+            'check_out_time' => 'nullable|date_format:H:i',
+            'status' => 'required|in:present,late,partial,half_day,full_day,absent',
+            'notes' => 'nullable|string|max:255',
+        ]);
+
+        $user = User::findOrFail($validated['user_id']);
+        
+        // Prevent duplicate for the same date
+        if (Attendance::where('user_id', $user->id)->whereDate('date', $validated['date'])->exists()) {
+            return back()->with('error', 'يوجد سجل حضور مسبق لهذا الموظف في نفس اليوم.');
+        }
+
+        $checkIn = Carbon::parse($validated['date'] . ' ' . $validated['check_in_time']);
+        $checkOut = $validated['check_out_time'] ? Carbon::parse($validated['date'] . ' ' . $validated['check_out_time']) : null;
+        
+        if ($checkOut && $checkOut->lt($checkIn)) {
+            $checkOut->addDay(); // Handle overnight shifts
+        }
+
+        $totalHours = $checkOut ? round($checkOut->diffInMinutes($checkIn) / 60, 2) : 0;
+
+        Attendance::create([
+            'user_id' => $user->id,
+            'date' => $validated['date'],
+            'check_in_time' => $checkIn,
+            'check_out_time' => $checkOut,
+            'total_hours' => $totalHours,
+            'status' => $validated['status'],
+            'notes' => $validated['notes'],
+        ]);
+
+        return back()->with('success', 'تم إضافة الحضور بنجاح.');
+    }
+
+    public function updateAttendance(Request $request, $id)
+    {
+        $attendance = Attendance::findOrFail($id);
+
+        $validated = $request->validate([
+            'check_in_time' => 'required|date_format:H:i',
+            'check_out_time' => 'nullable|date_format:H:i',
+            'status' => 'required|in:present,late,partial,half_day,full_day,absent',
+            'notes' => 'nullable|string|max:255',
+        ]);
+
+        $date = Carbon::parse($attendance->date)->format('Y-m-d');
+        $checkIn = Carbon::parse($date . ' ' . $validated['check_in_time']);
+        $checkOut = $validated['check_out_time'] ? Carbon::parse($date . ' ' . $validated['check_out_time']) : null;
+        
+        if ($checkOut && $checkOut->lt($checkIn)) {
+            $checkOut->addDay(); // Handle overnight shifts
+        }
+        
+        $totalHours = $checkOut ? round($checkOut->diffInMinutes($checkIn) / 60, 2) : 0;
+
+        $attendance->update([
+            'check_in_time' => $checkIn,
+            'check_out_time' => $checkOut,
+            'total_hours' => $totalHours,
+            'status' => $validated['status'],
+            'notes' => $validated['notes'],
+        ]);
+
+        return back()->with('success', 'تم تحديث الحضور بنجاح.');
+    }
+
+    public function destroyAttendance($id)
+    {
+        $attendance = Attendance::findOrFail($id);
+        $attendance->delete();
+
+        return back()->with('success', 'تم حذف سجل الحضور بنجاح.');
+    }
 }

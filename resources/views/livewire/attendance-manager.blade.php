@@ -134,11 +134,6 @@ function liveCounter(startSeconds) {
                             </div>
                         </div>
                     </div>
-                    <button type="button" onclick="window.openAttendanceCancelModal()"
-                        class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-50 hover:bg-slate-100 rounded-xl transition">
-                        <i class="fa-solid fa-rotate-left me-1"></i>
-                        {{ __('attendance.cancel_checkout') }}
-                    </button>
                 </div>
             @else
                 <button type="button" onclick="window.handleAttendanceAction(this, 'checkIn')"
@@ -148,11 +143,6 @@ function liveCounter(startSeconds) {
                 </button>
             @endif
 
-            {{-- Early Departure Request --}}
-            <button type="button" onclick="openLeaveRequestModal()"
-                class="w-full py-3 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all">
-                {{ __('attendance.request_early_departure') }}
-            </button>
 
             {{-- Status Tags --}}
             @if($todayAttendance && $todayAttendance->check_in_time)

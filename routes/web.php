@@ -204,6 +204,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/admin/attendance/export/monthly', [HrDashboardController::class, 'exportMonthlyReport'])->name('admin.attendance.monthly-export');
             Route::post('/admin/attendance/trigger-monthly', [AttendanceAutomationController::class, 'manualTrigger'])
                 ->name('admin.attendance.trigger-monthly');
+            
+            // Attendance CRUD operations
+            Route::post('/admin/attendance/store', [HrDashboardController::class, 'storeAttendance'])->name('admin.attendance.store');
+            Route::put('/admin/attendance/{id}', [HrDashboardController::class, 'updateAttendance'])->name('admin.attendance.update');
+            Route::delete('/admin/attendance/{id}', [HrDashboardController::class, 'destroyAttendance'])->name('admin.attendance.destroy');
                 
             // Shift Management
             Route::get('admin/shifts/assign', function () {

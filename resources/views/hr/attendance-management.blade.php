@@ -380,6 +380,13 @@
 @section('content')
 <div class="attendance-page px-4 py-6">
 
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold text-slate-800">إدارة حضور الموظفين</h1>
+        <button type="button" onclick="openCreateModal()" class="d-btn btn-primary text-sm px-4 py-2 shadow-sm rounded-xl">
+            <i class="fa-solid fa-plus me-1.5"></i> تسجيل حضور يدوي
+        </button>
+    </div>
+
     {{-- Tabs Container --}}
     <div class="tabs-container">
         <div class="tabs-header">
@@ -542,6 +549,27 @@
                                             title="عرض التفاصيل">
                                             <i class="fa-solid fa-eye text-sm"></i>
                                         </button>
+                                        @if($attendance->id)
+                                        <button
+                                            onclick='openEditModal(@json($attendanceDetails))'
+                                            class="text-orange-600 hover:bg-orange-50 p-2 rounded-lg transition"
+                                            title="تعديل الحضور">
+                                            <i class="fa-solid fa-pen-to-square text-sm"></i>
+                                        </button>
+                                        <button
+                                            onclick='openDeleteModal({{ $attendance->id }})'
+                                            class="text-red-600 hover:bg-red-50 p-2 rounded-lg transition"
+                                            title="حذف الحضور">
+                                            <i class="fa-solid fa-trash text-sm"></i>
+                                        </button>
+                                        @else
+                                        <button
+                                            onclick="openCreateModalWithData({{ $attendance->user_id }}, '{{ $attendance->date->format('Y-m-d') }}')"
+                                            class="text-green-600 hover:bg-green-50 p-2 rounded-lg transition"
+                                            title="إضافة حضور">
+                                            <i class="fa-solid fa-plus text-sm"></i>
+                                        </button>
+                                        @endif
                                     </div>
                                 </td>
                                 <td class="text-center">
@@ -890,6 +918,133 @@
     </div>
 </div>
 
+{{-- Create Attendance Modal --}}
+<div id="createAttendanceModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
+    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-slate-800">تسجيل حضور يدوي</h3>
+            <button type="button" onclick="closeCreateModal()" class="text-slate-400 hover:text-slate-600 transition">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+        <form method="POST" action="{{ route('admin.attendance.store') }}">
+            @csrf
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">الموظف <span class="text-red-500">*</span></label>
+                    <select name="user_id" required class="form-input w-full">
+                        <option value="">اختر الموظف...</option>
+                        @foreach($employees as $emp)
+                            <option value="{{ $emp->id }}">{{ $emp->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">التاريخ <span class="text-red-500">*</span></label>
+                    <input type="date" name="date" required class="form-input w-full" value="{{ request('date', date('Y-m-d')) }}">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">وقت الحضور <span class="text-red-500">*</span></label>
+                        <input type="time" name="check_in_time" required class="form-input w-full">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">وقت الانصراف</label>
+                        <input type="time" name="check_out_time" class="form-input w-full">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">الحالة <span class="text-red-500">*</span></label>
+                    <select name="status" required class="form-input w-full">
+                        <option value="present">حاضر</option>
+                        <option value="late">متأخر</option>
+                        <option value="partial">نصف يوم</option>
+                        <option value="absent">غائب</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">ملاحظات</label>
+                    <textarea name="notes" class="form-input w-full" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" onclick="closeCreateModal()" class="px-5 py-2.5 rounded-xl text-slate-600 font-semibold hover:bg-slate-100 transition">إلغاء</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold transition">حفظ الحضور</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Edit Attendance Modal --}}
+<div id="editAttendanceModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
+    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-slate-800">تعديل الحضور</h3>
+            <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 transition">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+        <form method="POST" id="editAttendanceForm">
+            @csrf
+            @method('PUT')
+            <div class="space-y-4">
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                    <p class="text-sm font-semibold text-slate-800">الموظف: <span id="edit_employee_name" class="font-normal text-slate-600"></span></p>
+                    <p class="text-sm font-semibold text-slate-800">التاريخ: <span id="edit_attendance_date" class="font-normal text-slate-600 num-font"></span></p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">وقت الحضور <span class="text-red-500">*</span></label>
+                        <input type="time" id="edit_check_in" name="check_in_time" required class="form-input w-full">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">وقت الانصراف</label>
+                        <input type="time" id="edit_check_out" name="check_out_time" class="form-input w-full">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">الحالة <span class="text-red-500">*</span></label>
+                    <select id="edit_status" name="status" required class="form-input w-full">
+                        <option value="present">حاضر</option>
+                        <option value="late">متأخر</option>
+                        <option value="partial">نصف يوم</option>
+                        <option value="absent">غائب</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">ملاحظات</label>
+                    <textarea id="edit_notes" name="notes" class="form-input w-full" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" onclick="closeEditModal()" class="px-5 py-2.5 rounded-xl text-slate-600 font-semibold hover:bg-slate-100 transition">إلغاء</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold transition">حفظ التعديلات</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Delete Attendance Modal --}}
+<div id="deleteAttendanceModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" style="display: none;">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full mx-4 text-center">
+        <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4 text-red-500 text-3xl">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 class="text-xl font-bold text-slate-800 mb-2">تأكيد الحذف</h3>
+        <p class="text-slate-500 mb-6">هل أنت متأكد من حذف سجل الحضور هذا؟ هذا الإجراء لا يمكن التراجع عنه.</p>
+        <form method="POST" id="deleteAttendanceForm">
+            @csrf
+            @method('DELETE')
+            <div class="flex justify-center gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="px-6 py-2.5 rounded-xl text-slate-600 font-semibold hover:bg-slate-100 transition">إلغاء</button>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold transition">نعم، احذف</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
 <script>
 let pendingConfirmAction = null;
 
@@ -910,6 +1065,59 @@ function confirmAction() {
         closeConfirmModal();
     }
 }
+
+// CRUD Modal Functions
+function openCreateModal() {
+    document.getElementById('createAttendanceModal').style.display = 'flex';
+}
+
+function openCreateModalWithData(userId, date) {
+    document.querySelector('#createAttendanceModal select[name="user_id"]').value = userId;
+    document.querySelector('#createAttendanceModal input[name="date"]').value = date;
+    openCreateModal();
+}
+
+function closeCreateModal() {
+    document.getElementById('createAttendanceModal').style.display = 'none';
+}
+
+function openEditModal(attendance) {
+    document.getElementById('edit_employee_name').textContent = attendance.employee;
+    document.getElementById('edit_attendance_date').textContent = attendance.date;
+    
+    if (attendance.check_in_time) {
+        document.getElementById('edit_check_in').value = attendance.check_in_time.split(' ')[1].substring(0, 5);
+    } else {
+        document.getElementById('edit_check_in').value = '';
+    }
+    
+    if (attendance.check_out_time) {
+        document.getElementById('edit_check_out').value = attendance.check_out_time.split(' ')[1].substring(0, 5);
+    } else {
+        document.getElementById('edit_check_out').value = '';
+    }
+    
+    document.getElementById('edit_status').value = attendance.status;
+    document.getElementById('edit_notes').value = attendance.notes || '';
+    
+    document.getElementById('editAttendanceForm').action = `/admin/attendance/${attendance.id}`;
+    
+    document.getElementById('editAttendanceModal').style.display = 'flex';
+}
+
+function closeEditModal() {
+    document.getElementById('editAttendanceModal').style.display = 'none';
+}
+
+function openDeleteModal(id) {
+    document.getElementById('deleteAttendanceForm').action = `/admin/attendance/${id}`;
+    document.getElementById('deleteAttendanceModal').style.display = 'flex';
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteAttendanceModal').style.display = 'none';
+}
+
 </script>
 
 @push('scripts')
@@ -1417,6 +1625,9 @@ document.addEventListener('keydown', function(e) {
         closeErrorModal();
         closeInfoModal();
         closeConfirmModal();
+        if (typeof closeCreateModal === 'function') closeCreateModal();
+        if (typeof closeEditModal === 'function') closeEditModal();
+        if (typeof closeDeleteModal === 'function') closeDeleteModal();
     }
 });
 

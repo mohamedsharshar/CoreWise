@@ -178,7 +178,7 @@ class AttendanceController extends Controller
             ], 403);
         }
 
-        $shiftStartTime = Carbon::createFromFormat('H:i', $shift->start_time);
+        $shiftStartTime = Carbon::parse($shift->start_time);
         $earliestCheckIn = $shiftStartTime->copy()->subMinutes($shift->grace_before);
         $latestCheckIn = $shiftStartTime->copy()->addMinutes($shift->attendance_cutoff_minutes);
 
@@ -280,7 +280,7 @@ class AttendanceController extends Controller
         // Shift logic for Check Out
         $shift = $user->currentShift()->first();
         if ($shift) {
-            $shiftEndTime = Carbon::createFromFormat('H:i', $shift->end_time);
+            $shiftEndTime = Carbon::parse($shift->end_time);
             if ($shift->is_overnight && $now->format('H:i') < $shift->start_time) {
                 $shiftEndTime->addDay();
             }

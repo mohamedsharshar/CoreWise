@@ -339,19 +339,7 @@
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     }
 
-    .att-avatar {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: var(--att-primary);
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 0.875rem;
-        flex-shrink: 0;
-    }
+
 
     /* ============================================
        SECTION HEADER
@@ -481,7 +469,6 @@
                     $initials = mb_substr($nameParts[0], 0, 1) . ' ' . mb_substr(end($nameParts), 0, 1);
                 }
             @endphp
-            <div class="att-avatar">{{ $initials }}</div>
             <div class="att-date-badge">
                 <i class="fa-regular fa-calendar text-slate-400"></i>
                 {{ now()->translatedFormat('l، d F Y') }}
@@ -494,8 +481,10 @@
 
     {{-- Section 2: Leave Balance --}}
     <div class="att-animate-in">
-        <div class="att-section-header">
-            <div></div>
+        <div class="att-section-header flex-row-reverse">
+            <button type="button" onclick="openLeaveRequestModal()" class="d-btn bg-teal-600 hover:bg-teal-700 text-white border-none rounded-xl px-5 py-2.5 text-sm font-bold shadow hover:shadow-lg transition-all flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> {{ __('attendance.request_early_departure') }}
+            </button>
             <h3 class="att-section-title">{{ __('dashboard.leave_balance') }}</h3>
         </div>
         <div class="att-leave-grid">
