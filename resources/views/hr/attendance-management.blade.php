@@ -205,174 +205,61 @@
         box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
     }
 
-    /* Monthly summary cards */
-    .monthly-card-grid {
-        display: grid;
-        grid-template-columns: repeat(1, minmax(0, 1fr));
-        gap: 1rem;
-    }
-
-    @media (min-width: 768px) {
-        .monthly-card-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media (min-width: 1024px) {
-        .monthly-card-grid {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-    }
-
-    .monthly-card {
-        background: #ffffff;
-        border: 1px solid #e7eef4;
-        border-radius: 18px;
-        padding: 14px 16px 16px;
-        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        position: relative;
-        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-
-    .monthly-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
-        border-color: #cfe2e6;
-    }
-
-    .monthly-card__header {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .monthly-card__badge {
-        font-size: 0.7rem;
-        font-weight: 800;
-        padding: 3px 10px;
+    /* Monthly table progress bar */
+    .progress-bar-bg {
+        width: 100%;
+        height: 6px;
         border-radius: 999px;
-        background: var(--accent-soft, #eef2f7);
-        color: var(--accent, #0ea5e9);
-        border: 1px solid var(--accent-border, #dbeafe);
-        min-width: 46px;
-        text-align: center;
-    }
-
-    .monthly-card__identity {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .monthly-card__name {
-        font-size: 0.95rem;
-        font-weight: 800;
-        color: #0f172a;
-        line-height: 1.2;
-        margin: 0;
-    }
-
-    .monthly-card__role {
-        font-size: 0.72rem;
-        color: #94a3b8;
-        margin: 2px 0 0;
-    }
-
-    .monthly-card__avatar {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
-        background: var(--accent, #0ea5e9);
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        font-size: 0.78rem;
-        flex-shrink: 0;
-    }
-
-    .monthly-card__progress-bar {
-        height: 4px;
-        border-radius: 999px;
-        background: var(--accent-soft, #eef2f7);
+        background: #f1f5f9;
         overflow: hidden;
     }
 
-    .monthly-card__progress-fill {
+    .progress-bar-fill {
         height: 100%;
-        background: var(--accent, #0ea5e9);
         border-radius: 999px;
         transition: width 0.4s ease;
     }
 
-    .monthly-card__stats {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-    }
-
-    .monthly-card__stat {
-        text-align: center;
-        background: #f8fafc;
-        border: 1px solid #eef2f7;
-        border-radius: 12px;
-        padding: 8px 6px;
-    }
-
-    .monthly-card__stat-number {
-        font-weight: 800;
-        font-size: 0.95rem;
-        display: block;
-    }
-
-    .monthly-card__stat-label {
-        font-size: 0.7rem;
-        color: #94a3b8;
-    }
-
-    .stat-number--absent { color: #ef4444; }
-    .stat-number--late { color: #f59e0b; }
-    .stat-number--present { color: #10b981; }
-
-    .monthly-card__footer {
+    /* Monthly Pagination */
+    .monthly-pagination {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        font-size: 0.72rem;
-        color: #64748b;
+        justify-content: center;
+        gap: 4px;
     }
 
-    .monthly-card__actions {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .monthly-card__action {
-        width: 32px;
-        height: 32px;
+    .monthly-pagination button {
+        min-width: 36px;
+        height: 36px;
         border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: #f1f5f9;
-        color: #0f766e;
-        transition: all 0.2s ease;
-        border: none;
-        cursor: pointer;
     }
 
-    .monthly-card__action:hover {
-        background: #e0f2f1;
-        transform: translateY(-1px);
+    .monthly-pagination button:hover:not(.active):not(:disabled) {
+        background: #f0fdfa;
+        border-color: #99f6e4;
+        color: #00838f;
     }
 
-    [dir="ltr"] .monthly-card__identity {
-        text-align: left;
+    .monthly-pagination button.active {
+        background: linear-gradient(135deg, #00838f, #00acc1);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 2px 8px rgba(0,131,143,0.3);
+    }
+
+    .monthly-pagination button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
     }
 </style>
 @endpush
@@ -403,17 +290,13 @@
         {{-- Daily Attendance Tab --}}
         <div id="dailyTab" class="tab-content active">
             {{-- Filters --}}
-            <div class="filter-card">
-                <form method="GET" action="{{ route('admin.attendance.management') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm mb-6">
+                <form method="GET" action="{{ route('admin.attendance.management') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4 items-end">
                     <input type="hidden" name="tab" value="daily">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">التاريخ</label>
-                        <input type="date" name="date" value="{{ $date }}" class="form-input w-full">
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">الموظف</label>
-                        <select name="user_id" class="form-input w-full">
+                    
+                    <div class="col-span-1 xl:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الموظف</label>
+                        <select name="user_id" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
                             <option value="">جميع الموظفين</option>
                             @foreach($employees as $employee)
                                 <option value="{{ $employee->id }}" {{ $userId == $employee->id ? 'selected' : '' }}>
@@ -423,10 +306,15 @@
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">الحالة</label>
-                        <select name="status" class="form-input w-full">
-                            <option value="">جميع الحالات</option>
+                    <div class="col-span-1">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">التاريخ</label>
+                        <input type="date" name="date" value="{{ $date }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الحالة</label>
+                        <select name="status" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                            <option value="">الكل</option>
                             <option value="present" {{ $status == 'present' ? 'selected' : '' }}>حاضر</option>
                             <option value="late" {{ $status == 'late' ? 'selected' : '' }}>متأخر</option>
                             <option value="attended" {{ $status == 'attended' ? 'selected' : '' }}>كل الحاضرين</option>
@@ -437,53 +325,65 @@
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">الانصراف</label>
-                        <select name="check_out_state" class="form-input w-full">
-                            <option value="all" {{ $checkOutState === 'all' ? 'selected' : '' }}>الكل</option>
-                            <option value="missing" {{ $checkOutState === 'missing' ? 'selected' : '' }}>بدون انصراف</option>
-                            <option value="completed" {{ $checkOutState === 'completed' ? 'selected' : '' }}>انصراف مكتمل</option>
+                    <div class="col-span-1">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الترتيب</label>
+                        <select name="sort_by" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                            <option value="latest" {{ $sortBy === 'latest' ? 'selected' : '' }}>الأحدث</option>
+                            <option value="oldest" {{ $sortBy === 'oldest' ? 'selected' : '' }}>الأقدم</option>
+                            <option value="hours_desc" {{ $sortBy === 'hours_desc' ? 'selected' : '' }}>ساعات أكثر</option>
+                            <option value="late_desc" {{ $sortBy === 'late_desc' ? 'selected' : '' }}>تأخير أكثر</option>
+                            <option value="pending_checkout" {{ $sortBy === 'pending_checkout' ? 'selected' : '' }}>لم ينصرف</option>
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">أقل ساعات</label>
-                        <input type="number" min="0" max="24" step="0.25" name="hours_min" value="{{ $hoursMin ?? '' }}" class="form-input w-full" placeholder="مثال: 4">
+                    <div class="col-span-1 flex items-center justify-between gap-2">
+                        <div class="w-1/2">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">أقل ساعة</label>
+                            <input type="number" min="0" max="24" step="0.25" name="hours_min" value="{{ $hoursMin ?? '' }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-2 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none text-center" placeholder="0">
+                        </div>
+                        <div class="w-1/2">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">أعلى ساعة</label>
+                            <input type="number" min="0" max="24" step="0.25" name="hours_max" value="{{ $hoursMax ?? '' }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-2 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none text-center" placeholder="24">
+                        </div>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">أعلى ساعات</label>
-                        <input type="number" min="0" max="24" step="0.25" name="hours_max" value="{{ $hoursMax ?? '' }}" class="form-input w-full" placeholder="مثال: 10">
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">الترتيب</label>
-                        <select name="sort_by" class="form-input w-full">
-                            <option value="latest" {{ $sortBy === 'latest' ? 'selected' : '' }}>الأحدث أولاً</option>
-                            <option value="oldest" {{ $sortBy === 'oldest' ? 'selected' : '' }}>الأقدم أولاً</option>
-                            <option value="hours_desc" {{ $sortBy === 'hours_desc' ? 'selected' : '' }}>الأكثر ساعات</option>
-                            <option value="late_desc" {{ $sortBy === 'late_desc' ? 'selected' : '' }}>الأكثر تأخيراً</option>
-                            <option value="pending_checkout" {{ $sortBy === 'pending_checkout' ? 'selected' : '' }}>غير منصرف أولاً</option>
-                        </select>
-                    </div>
-
-                    <div class="flex items-end gap-2">
-                        <button type="submit" class="btn-action btn-primary flex-1">
-                            <i class="fa-solid fa-filter ml-2"></i>
-                            تصفية
+                    <div class="col-span-1 xl:col-span-1 flex items-center gap-2">
+                        <button type="submit" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-1.5 text-sm">
+                            <i class="fa-solid fa-filter"></i> تصفية
                         </button>
-                        <button type="submit" name="export" value="csv" class="btn-action bg-emerald-100 text-emerald-700 hover:bg-emerald-200" title="تصدير CSV">
-                            <i class="fa-solid fa-file-csv"></i>
-                        </button>
-                        <a href="{{ route('admin.attendance.management') }}" class="btn-action bg-gray-100 text-gray-700 hover:bg-gray-200">
+                        <a href="{{ route('admin.attendance.management') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-3 rounded-xl transition-all" title="إعادة ضبط">
                             <i class="fa-solid fa-rotate-right"></i>
                         </a>
+                        <button type="submit" name="export" value="csv" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 font-bold py-2.5 px-3 rounded-xl transition-all" title="تصدير CSV">
+                            <i class="fa-solid fa-file-csv"></i>
+                        </button>
                     </div>
                 </form>
             </div>
 
             {{-- Attendance Table --}}
             <div class="attendance-table">
+                @if(session('success'))
+                    <div class="m-6 p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl flex items-center gap-3">
+                        <i class="fa-solid fa-check-circle text-xl"></i>
+                        <span class="font-bold">{{ session('success') }}</span>
+                    </div>
+                @endif
+                
+                @if($errors->any())
+                    <div class="m-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl">
+                        <div class="flex items-center gap-3 mb-2">
+                            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                            <span class="font-bold">يرجى تصحيح الأخطاء التالية:</span>
+                        </div>
+                        <ul class="list-disc list-inside text-sm pr-2">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+                
                 <div class="overflow-x-auto">
                     <table class="w-full text-right">
                         <thead>
@@ -494,7 +394,7 @@
                                 <th class="text-center">وقت الحضور</th>
                                 <th class="text-center">الحالة</th>
                                 <th class="text-center">التاريخ</th>
-                                <th class="text-right">الموظف</th>
+                                <th class="text-center">الموظف</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -627,15 +527,10 @@
                                         {{ $attendance->date->locale('ar')->translatedFormat('l') }}
                                     </span>
                                 </td>
-                                <td class="text-right">
-                                    <div class="flex items-center justify-end gap-3">
-                                        <div>
-                                            <p class="text-sm font-bold text-gray-800">{{ $attendance->user->name }}</p>
-                                            <p class="text-xs text-gray-400">{{ $attendance->user->job_title ?? 'موظف' }}</p>
-                                        </div>
-                                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
-                                            {{ strtoupper(mb_substr($attendance->user->name, 0, 2)) }}
-                                        </div>
+                                <td class="text-center">
+                                    <div class="flex flex-col items-center justify-center">
+                                        <p class="text-sm font-bold text-gray-800">{{ $attendance->user->name }}</p>
+                                        <p class="text-xs text-gray-400 mt-0.5">{{ $attendance->user->job_title ?? 'موظف' }}</p>
                                     </div>
                                 </td>
                             </tr>
@@ -672,29 +567,57 @@
 
         {{-- Monthly Summary Tab --}}
         <div id="monthlyTab" class="tab-content">
-            <div class="mb-6">
-                <form method="GET" action="{{ route('admin.attendance.management') }}" class="flex gap-4 items-end">
+            {{-- Monthly Filters --}}
+            <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm mb-6">
+                <form method="GET" action="{{ route('admin.attendance.management') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 items-end">
                     <input type="hidden" name="tab" value="monthly">
-                    <div class="flex-1">
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">الشهر</label>
-                        <input type="month" name="month" value="{{ $month ?? request('month', now()->format('Y-m')) }}" class="form-input w-full">
+
+                    <div class="col-span-1">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الشهر</label>
+                        <input type="month" name="month" value="{{ $month ?? request('month', now()->format('Y-m')) }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
                     </div>
-                    <button type="submit" class="btn-action btn-primary">
-                        <i class="fa-solid fa-search ml-2"></i>
-                        عرض
-                    </button>
-                    <button type="button" onclick="sendMonthlyToAll()" class="btn-action bg-blue-600 text-white hover:bg-blue-700" title="إرسال التقرير لكل الموظفين في الشركة">
-                        <i class="fa-solid fa-paper-plane ml-2"></i>
-                        إرسال للجميع
-                    </button>
-                    <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'csv']) }}" class="btn-action bg-emerald-100 text-emerald-700 hover:bg-emerald-200" title="تحميل التقرير الشهري CSV">
-                        <i class="fa-solid fa-file-csv ml-2"></i>
-                        CSV
-                    </a>
-                    <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'pdf']) }}" class="btn-action bg-red-100 text-red-700 hover:bg-red-200" title="تحميل التقرير الشهري PDF">
-                        <i class="fa-solid fa-file-pdf ml-2"></i>
-                        PDF
-                    </a>
+
+                    <div class="col-span-1">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">بحث باسم الموظف</label>
+                        <input type="text" id="monthlySearchInput" placeholder="اكتب اسم الموظف..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الحالة</label>
+                        <select id="monthlyFilterStatus" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                            <option value="all">الكل</option>
+                            <option value="excellent">ممتاز (90%+)</option>
+                            <option value="good">جيد (75-89%)</option>
+                            <option value="average">متوسط (60-74%)</option>
+                            <option value="poor">ضعيف (أقل من 60%)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">الترتيب</label>
+                        <select id="monthlySortBy" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none">
+                            <option value="name">الاسم</option>
+                            <option value="percentage_desc">الأعلى حضوراً</option>
+                            <option value="percentage_asc">الأقل حضوراً</option>
+                            <option value="hours_desc">الأكثر ساعات</option>
+                            <option value="absent_desc">الأكثر غياباً</option>
+                        </select>
+                    </div>
+
+                    <div class="col-span-1 xl:col-span-2 flex items-center gap-2 flex-wrap">
+                        <button type="submit" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-1.5 text-sm">
+                            <i class="fa-solid fa-search"></i> عرض
+                        </button>
+                        <button type="button" onclick="sendMonthlyToAll()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-2.5 px-3 rounded-xl shadow-sm transition-all flex items-center gap-1.5 text-sm" title="إرسال التقرير لكل الموظفين">
+                            <i class="fa-solid fa-paper-plane"></i> إرسال للجميع
+                        </button>
+                        <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'csv']) }}" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 font-bold py-2.5 px-3 rounded-xl transition-all text-sm" title="CSV">
+                            <i class="fa-solid fa-file-csv"></i>
+                        </a>
+                        <a href="{{ route('admin.attendance.monthly-export', ['month' => ($month ?? request('month', now()->format('Y-m'))), 'format' => 'pdf']) }}" class="bg-red-50 hover:bg-red-100 text-red-500 font-bold py-2.5 px-3 rounded-xl transition-all text-sm" title="PDF">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </a>
+                    </div>
                 </form>
             </div>
 
@@ -1100,7 +1023,7 @@ function openEditModal(attendance) {
     document.getElementById('edit_status').value = attendance.status;
     document.getElementById('edit_notes').value = attendance.notes || '';
     
-    document.getElementById('editAttendanceForm').action = `/admin/attendance/${attendance.id}`;
+    document.getElementById('editAttendanceForm').action = `/dashboard/admin/attendance/${attendance.id}`;
     
     document.getElementById('editAttendanceModal').style.display = 'flex';
 }
@@ -1110,7 +1033,7 @@ function closeEditModal() {
 }
 
 function openDeleteModal(id) {
-    document.getElementById('deleteAttendanceForm').action = `/admin/attendance/${id}`;
+    document.getElementById('deleteAttendanceForm').action = `/dashboard/admin/attendance/${id}`;
     document.getElementById('deleteAttendanceModal').style.display = 'flex';
 }
 
@@ -1188,92 +1111,203 @@ async function loadMonthlyData(month) {
     }
 }
 
+// Monthly data storage for client-side filtering/pagination
+let allMonthlyEmployees = [];
+let monthlyCurrentPage = 1;
+const monthlyPerPage = 15;
+
 function renderMonthlyData(data) {
-    const content = document.getElementById('monthlyContent');
+    allMonthlyEmployees = data.employees || [];
+    monthlyCurrentPage = 1;
+    applyMonthlyFilters();
+}
 
-    const palette = {
-        emerald: { accent: '#10b981', soft: '#ecfdf5', border: '#bbf7d0' },
-        blue: { accent: '#0ea5e9', soft: '#eff6ff', border: '#bfdbfe' },
-        orange: { accent: '#f59e0b', soft: '#fff7ed', border: '#fed7aa' },
-        red: { accent: '#ef4444', soft: '#fef2f2', border: '#fecaca' }
-    };
+function applyMonthlyFilters() {
+    const searchTerm = (document.getElementById('monthlySearchInput')?.value || '').trim().toLowerCase();
+    const filterStatus = document.getElementById('monthlyFilterStatus')?.value || 'all';
+    const sortBy = document.getElementById('monthlySortBy')?.value || 'name';
 
-    const getInitials = (name) => {
-        if (!name) return '؟';
-        const parts = String(name).trim().split(/\s+/).filter(Boolean);
-        const letters = parts.slice(0, 2).map(part => part[0]);
-        return letters.join('');
-    };
+    let filtered = [...allMonthlyEmployees];
 
-    let html = '<div class="monthly-card-grid">';
-
-    data.employees.forEach(emp => {
-        const percentage = typeof emp.attendance_percentage === 'number'
-            ? emp.attendance_percentage
-            : (emp.working_days > 0 ? Math.round((emp.present_days / emp.working_days) * 100) : 0);
-        const statusColor = percentage >= 90 ? 'emerald' : percentage >= 75 ? 'blue' : percentage >= 60 ? 'orange' : 'red';
-
-        const theme = palette[statusColor] || palette.blue;
-        const initials = getInitials(emp.name).toUpperCase();
-
-        html += `
-            <div class="monthly-card" style="--accent: ${theme.accent}; --accent-soft: ${theme.soft}; --accent-border: ${theme.border};">
-                <div class="monthly-card__progress-bar">
-                    <div class="monthly-card__progress-fill" style="width: ${percentage}%"></div>
-                </div>
-
-                <div class="monthly-card__header">
-                    <span class="monthly-card__badge">${percentage}%</span>
-                    <div class="monthly-card__identity">
-                        <h4 class="monthly-card__name">${emp.name}</h4>
-                        <p class="monthly-card__role">${emp.job_title || 'موظف'}</p>
-                    </div>
-                    <div class="monthly-card__avatar">${initials}</div>
-                </div>
-
-                <div class="monthly-card__stats">
-                    <div class="monthly-card__stat">
-                        <span class="monthly-card__stat-number stat-number--absent num-font">${emp.absent_days}</span>
-                        <span class="monthly-card__stat-label">غائب</span>
-                    </div>
-                    <div class="monthly-card__stat">
-                        <span class="monthly-card__stat-number stat-number--late num-font">${emp.late_days}</span>
-                        <span class="monthly-card__stat-label">متأخر</span>
-                    </div>
-                    <div class="monthly-card__stat">
-                        <span class="monthly-card__stat-number stat-number--present num-font">${emp.present_days}</span>
-                        <span class="monthly-card__stat-label">حاضر</span>
-                    </div>
-                </div>
-
-                <div class="monthly-card__footer">
-                    <span class="num-font"><i class="fa-solid fa-clock ml-1"></i> ${Number(emp.total_hours || 0).toFixed(2)} ساعة</span>
-                    <div class="monthly-card__actions">
-                        <button onclick='viewMonthlyReport(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})' class="monthly-card__action" title="التقرير">
-                            <i class="fa-solid fa-chart-line"></i>
-                        </button>
-                        <button onclick='sendMonthlyToUser(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})' class="monthly-card__action" title="إرسال التقرير">
-                            <i class="fa-solid fa-paper-plane"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-    });
-
-    html += '</div>';
-
-    if (data.employees.length === 0) {
-        html = `
-            <div class="text-center py-16">
-                <i class="fa-solid fa-users text-5xl text-gray-200 mb-4"></i>
-                <p class="text-gray-500">لا توجد بيانات لهذا الشهر</p>
-            </div>
-        `;
+    // Search filter
+    if (searchTerm) {
+        filtered = filtered.filter(emp => {
+            const name = (emp.name || '').toLowerCase();
+            const job = (emp.job_title || '').toLowerCase();
+            return name.includes(searchTerm) || job.includes(searchTerm);
+        });
     }
 
-    content.innerHTML = html;
+    // Status filter
+    if (filterStatus !== 'all') {
+        filtered = filtered.filter(emp => {
+            const pct = emp.attendance_percentage ?? 0;
+            if (filterStatus === 'excellent') return pct >= 90;
+            if (filterStatus === 'good') return pct >= 75 && pct < 90;
+            if (filterStatus === 'average') return pct >= 60 && pct < 75;
+            if (filterStatus === 'poor') return pct < 60;
+            return true;
+        });
+    }
+
+    // Sort
+    filtered.sort((a, b) => {
+        switch (sortBy) {
+            case 'percentage_desc': return (b.attendance_percentage ?? 0) - (a.attendance_percentage ?? 0);
+            case 'percentage_asc': return (a.attendance_percentage ?? 0) - (b.attendance_percentage ?? 0);
+            case 'hours_desc': return (b.total_hours ?? 0) - (a.total_hours ?? 0);
+            case 'absent_desc': return (b.absent_days ?? 0) - (a.absent_days ?? 0);
+            default: return (a.name || '').localeCompare(b.name || '', 'ar');
+        }
+    });
+
+    renderMonthlyTable(filtered);
 }
+
+function renderMonthlyTable(employees) {
+    const content = document.getElementById('monthlyContent');
+    const totalPages = Math.max(1, Math.ceil(employees.length / monthlyPerPage));
+    if (monthlyCurrentPage > totalPages) monthlyCurrentPage = totalPages;
+    const start = (monthlyCurrentPage - 1) * monthlyPerPage;
+    const pageEmployees = employees.slice(start, start + monthlyPerPage);
+
+    if (employees.length === 0) {
+        content.innerHTML = `
+            <div class="attendance-table">
+                <div class="text-center py-16">
+                    <div class="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-3 mx-auto">
+                        <i class="fa-solid fa-users text-3xl text-gray-200"></i>
+                    </div>
+                    <p class="text-sm text-gray-500 font-medium">لا توجد بيانات لهذا الشهر</p>
+                    <p class="text-xs text-gray-400 mt-1">جرب تغيير الفلاتر</p>
+                </div>
+            </div>`;
+        return;
+    }
+
+    const getProgressColor = (pct) => {
+        if (pct >= 90) return '#10b981';
+        if (pct >= 75) return '#0ea5e9';
+        if (pct >= 60) return '#f59e0b';
+        return '#ef4444';
+    };
+
+    const getStatusBadge = (pct) => {
+        if (pct >= 90) return `<span class="status-badge bg-emerald-100 text-emerald-700"><i class="fa-solid fa-star"></i> ممتاز</span>`;
+        if (pct >= 75) return `<span class="status-badge bg-sky-100 text-sky-700"><i class="fa-solid fa-thumbs-up"></i> جيد</span>`;
+        if (pct >= 60) return `<span class="status-badge bg-orange-100 text-orange-700"><i class="fa-solid fa-minus"></i> متوسط</span>`;
+        return `<span class="status-badge bg-red-100 text-red-700"><i class="fa-solid fa-arrow-down"></i> ضعيف</span>`;
+    };
+
+    let rows = '';
+    pageEmployees.forEach(emp => {
+        const pct = emp.attendance_percentage ?? 0;
+        const color = getProgressColor(pct);
+
+        rows += `
+            <tr>
+                <td class="text-center">
+                    <div class="flex items-center justify-center gap-2">
+                        <button onclick='viewMonthlyReport(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})'
+                            class="text-teal-600 hover:bg-teal-50 p-2 rounded-lg transition" title="التقرير">
+                            <i class="fa-solid fa-chart-line text-sm"></i>
+                        </button>
+                        <button onclick='sendMonthlyToUser(${emp.id}, ${JSON.stringify(emp.name)}, ${JSON.stringify(emp.email || null)})'
+                            class="text-sky-600 hover:bg-sky-50 p-2 rounded-lg transition" title="إرسال التقرير">
+                            <i class="fa-solid fa-paper-plane text-sm"></i>
+                        </button>
+                    </div>
+                </td>
+                <td class="text-center">
+                    <span class="font-bold text-gray-800 num-font">${Number(emp.total_hours || 0).toFixed(1)}</span>
+                    <span class="text-xs text-gray-400">ساعة</span>
+                </td>
+                <td class="text-center"><span class="font-bold num-font text-red-500">${emp.absent_days}</span></td>
+                <td class="text-center"><span class="font-bold num-font text-orange-500">${emp.late_days}</span></td>
+                <td class="text-center"><span class="font-bold num-font text-emerald-600">${emp.present_days}</span></td>
+                <td class="text-center">
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="flex items-center gap-2 w-full max-w-[120px]">
+                            <span class="text-xs font-bold num-font" style="color: ${color}; min-width: 32px;">${pct}%</span>
+                            <div class="progress-bar-bg flex-1">
+                                <div class="progress-bar-fill" style="width: ${pct}%; background: ${color};"></div>
+                            </div>
+                        </div>
+                        ${getStatusBadge(pct)}
+                    </div>
+                </td>
+                <td class="text-center">
+                    <div class="flex flex-col items-center justify-center">
+                        <p class="text-sm font-bold text-gray-800">${emp.name}</p>
+                        <p class="text-xs text-gray-400 mt-0.5">${emp.job_title || 'موظف'}</p>
+                    </div>
+                </td>
+            </tr>`;
+    });
+
+    let paginationHtml = '';
+    if (totalPages > 1) {
+        paginationHtml = `
+        <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/30">
+            <span class="text-xs text-gray-400 font-medium">
+                عرض ${start + 1} - ${Math.min(start + monthlyPerPage, employees.length)} من أصل ${employees.length}
+            </span>
+            <div class="monthly-pagination">
+                <button onclick="monthlyGoToPage(${monthlyCurrentPage - 1})" ${monthlyCurrentPage === 1 ? 'disabled' : ''}>
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>`;
+        for (let i = 1; i <= totalPages; i++) {
+            if (totalPages <= 7 || i === 1 || i === totalPages || Math.abs(i - monthlyCurrentPage) <= 1) {
+                paginationHtml += `<button onclick="monthlyGoToPage(${i})" class="${i === monthlyCurrentPage ? 'active' : ''}">${i}</button>`;
+            } else if (i === monthlyCurrentPage - 2 || i === monthlyCurrentPage + 2) {
+                paginationHtml += `<span class="px-1 text-gray-400">...</span>`;
+            }
+        }
+        paginationHtml += `
+                <button onclick="monthlyGoToPage(${monthlyCurrentPage + 1})" ${monthlyCurrentPage === totalPages ? 'disabled' : ''}>
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+            </div>
+        </div>`;
+    }
+
+    content.innerHTML = `
+        <div class="attendance-table">
+            <div class="overflow-x-auto">
+                <table class="w-full text-right">
+                    <thead>
+                        <tr>
+                            <th class="text-center">إجراءات</th>
+                            <th class="text-center">إجمالي الساعات</th>
+                            <th class="text-center">غائب</th>
+                            <th class="text-center">متأخر</th>
+                            <th class="text-center">حاضر</th>
+                            <th class="text-center">نسبة الحضور</th>
+                            <th class="text-center">الموظف</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>
+            ${paginationHtml}
+        </div>`;
+}
+
+function monthlyGoToPage(page) {
+    monthlyCurrentPage = page;
+    applyMonthlyFilters();
+}
+
+// Attach live filter events
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('monthlySearchInput');
+    const filterStatus = document.getElementById('monthlyFilterStatus');
+    const sortBy = document.getElementById('monthlySortBy');
+
+    if (searchInput) searchInput.addEventListener('input', () => { monthlyCurrentPage = 1; applyMonthlyFilters(); });
+    if (filterStatus) filterStatus.addEventListener('change', () => { monthlyCurrentPage = 1; applyMonthlyFilters(); });
+    if (sortBy) sortBy.addEventListener('change', () => { monthlyCurrentPage = 1; applyMonthlyFilters(); });
+});
 
 // Check URL params on load
 document.addEventListener('DOMContentLoaded', function() {
