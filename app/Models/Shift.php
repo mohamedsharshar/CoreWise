@@ -13,6 +13,7 @@ class Shift extends Model
     protected $fillable = [
         'company_id',
         'name',
+        'name_en',
         'shift_type',
         'color',
         'start_time',

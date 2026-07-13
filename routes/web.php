@@ -206,6 +206,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->name('admin.attendance.trigger-monthly');
                 
             // Shift Management
+            Route::get('admin/shifts/assign', function () {
+                return view('admin.shifts.assign');
+            })->name('admin.shifts.assign');
             Route::resource('admin/shifts', ShiftController::class)->names([
                 'index' => 'admin.shifts.index',
                 'create' => 'admin.shifts.create',

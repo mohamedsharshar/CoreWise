@@ -332,7 +332,7 @@
 
             {{-- القسم الأساسي --}}
             <div class="mt-2 mb-1 px-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">أساسي</span>
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ __('dashboard.nav.basic') }}</span>
             </div>
             <a href="{{ route('home') }}" class="sidebar-item-text {{ request()->routeIs('home') ? 'active' : '' }}" title="{{ __('navbar.home') }}">
                 <i class="fa-solid fa-house text-lg"></i>
@@ -361,26 +361,26 @@
             {{-- Team Management (Manager Only) --}}
             @if($isManager)
             <div class="mt-2 mb-1 px-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">إدارة الفريق</span>
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ __('dashboard.nav.team_management') }}</span>
             </div>
             <a href="{{ route('manager.team.attendance') }}"
                class="sidebar-item-text {{ request()->routeIs('manager.team.attendance') ? 'active' : '' }}"
-               title="حضور فريقي">
+               title="{{ __('dashboard.nav.team_attendance') }}">
                 <i class="fa-solid fa-users text-lg"></i>
-                <span>حضور فريقي</span>
+                <span>{{ __('dashboard.nav.team_attendance') }}</span>
             </a>
             <a href="{{ route('manager.team.leaves') }}"
                class="sidebar-item-text {{ request()->routeIs('manager.team.leaves') ? 'active' : '' }}"
-               title="طلبات إجازة فريقي">
+               title="{{ __('dashboard.nav.team_leaves') }}">
                 <i class="fa-solid fa-calendar-check text-lg"></i>
-                <span>طلبات إجازة فريقي</span>
+                <span>{{ __('dashboard.nav.team_leaves') }}</span>
             </a>
             <div class="my-2 border-t border-gray-200"></div>
             @endif
 
             {{-- Attendance --}}
             <div class="mt-2 mb-1 px-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">الحضور والانصراف</span>
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ __('dashboard.nav.attendance_and_departure') }}</span>
             </div>
             @if($isAdmin || $isHr)
             <a href="{{ route('admin.attendance.management') }}"
@@ -391,9 +391,21 @@
             </a>
             <a href="{{ route('admin.leave.requests') }}"
                class="sidebar-item-text {{ request()->routeIs('admin.leave.requests') ? 'active' : '' }}"
-               title="إدارة الإجازات">
+               title="{{ __('dashboard.nav.leave_management') }}">
                 <i class="fa-solid fa-calendar-xmark text-lg"></i>
-                <span>إدارة الإجازات</span>
+                <span>{{ __('dashboard.nav.leave_management') }}</span>
+            </a>
+            <a href="{{ route('admin.shifts.index') }}"
+               class="sidebar-item-text {{ request()->routeIs('admin.shifts.index') ? 'active' : '' }}"
+               title="{{ __('dashboard.nav.shift_management') }}">
+                <i class="fa-solid fa-business-time text-lg"></i>
+                <span>{{ __('dashboard.nav.shift_management') }}</span>
+            </a>
+            <a href="{{ route('admin.shifts.assign') }}"
+               class="sidebar-item-text {{ request()->routeIs('admin.shifts.assign') ? 'active' : '' }}"
+               title="{{ __('shifts.assign_title') ?? 'تعيين شيفت' }}">
+                <i class="fa-solid fa-user-clock text-lg"></i>
+                <span>{{ __('shifts.assign_title') ?? 'تعيين شيفت' }}</span>
             </a>
             @endif
             <a href="{{ route('dashboard.attendance') }}"
@@ -406,7 +418,7 @@
 
             {{-- Payroll --}}
             <div class="mt-2 mb-1 px-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">الرواتب والأجور</span>
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ __('dashboard.nav.payroll_and_wages') }}</span>
             </div>
             @if($isAdmin)
             <a href="{{ route('admin.payroll.salaries') }}" class="sidebar-item-text {{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" title="{{ __('payroll.payroll_management') }}">
@@ -423,7 +435,7 @@
             {{-- HR Management --}}
             @if($isAdmin || $isHr || $isFileManager)
             <div class="mt-2 mb-1 px-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">الموارد البشرية</span>
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ __('dashboard.nav.hr_management') }}</span>
             </div>
             @if($isAdmin)
                 <a href="{{ route('admin.onboarding.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.onboarding.*') ? 'active' : '' }}" title="{{ __('onboarding.sidebar_label') }}">
@@ -453,7 +465,7 @@
             @if(!$isAdmin || $isSuperAdmin)
             {{-- My Files --}}
             <div class="mt-2 mb-1 px-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">ملفاتي</span>
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ __('dashboard.nav.my_files') }}</span>
             </div>
             <a href="{{ route('documents.index') }}" class="sidebar-item-text {{ request()->routeIs('documents.index') ? 'active' : '' }}" title="{{ __('dashboard.my_documents') }}">
                 <i class="fa-solid fa-file-lines text-lg"></i>
@@ -469,7 +481,7 @@
             {{-- ATS - HR / Admin --}}
             @if($isHr || $isAdmin)
             <div class="mt-2 mb-1 px-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">التوظيف</span>
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ __('dashboard.nav.recruitment') }}</span>
             </div>
             <a href="{{ route($atsRoutePrefix . '.index') }}" class="sidebar-item-text {{ request()->routeIs('hr.ats.*') || request()->routeIs('admin.ats.*') ? 'active' : '' }}" title="{{ __('ats.sidebar_label') }}">
                 <i class="fa-solid fa-user-check text-lg"></i>
@@ -479,16 +491,16 @@
                 <i class="fa-regular fa-user text-lg"></i>
                 <span>{{ __('dashboard.nav.candidates') }}</span>
             </a>
-            <a href="{{ route('dashboard.contact-messages.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.contact-messages.*') ? 'active' : '' }}" title="{{ app()->getLocale() == 'ar' ? 'رسائل التواصل' : 'Contact Messages' }}">
+            <a href="{{ route('dashboard.contact-messages.index') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.contact-messages.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.contact_messages') }}">
                 <i class="fa-regular fa-envelope-open text-lg"></i>
-                <span>{{ app()->getLocale() == 'ar' ? 'رسائل التواصل' : 'Contact Messages' }}</span>
+                <span>{{ __('dashboard.nav.contact_messages') }}</span>
             </a>
             <div class="my-2 border-t border-gray-200"></div>
             @endif
 
             {{-- Tools & Tasks --}}
             <div class="mt-2 mb-1 px-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">أدوات ومهام</span>
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ __('dashboard.nav.tools_and_tasks') }}</span>
             </div>
             <a href="{{ route('dashboard.jobs') }}" class="sidebar-item-text {{ request()->routeIs('dashboard.jobs*') ? 'active' : '' }}" title="{{ __('dashboard.nav.jobs') }}">
                 <i class="fa-solid fa-list-check text-lg"></i>
@@ -515,7 +527,7 @@
             {{-- Reports - role-specific routes --}}
             @if($isAdmin || $isHr)
             <div class="mt-2 mb-1 px-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">التقارير</span>
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ __('dashboard.nav.reports_section') }}</span>
             </div>
             @if($isAdmin)
             <a href="{{ route('admin.reports.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" title="{{ __('dashboard.reports') }}">
@@ -532,17 +544,17 @@
             @endif
 
             @if($isAdmin)
-                <a href="{{ route('admin.company.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.company.*') ? 'active' : '' }}" title="إعدادات الشركة">
+                <a href="{{ route('admin.company.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.company.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.company_settings') }}">
                     <i class="fa-solid fa-building text-lg"></i>
-                    <span>إعدادات الشركة</span>
+                    <span>{{ __('dashboard.nav.company_settings') }}</span>
                 </a>
-                <a href="{{ route('admin.users.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" title="إدارة المستخدمين">
+                <a href="{{ route('admin.users.index') }}" class="sidebar-item-text {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.user_management') }}">
                     <i class="fa-solid fa-users text-lg"></i>
-                    <span>إدارة المستخدمين</span>
+                    <span>{{ __('dashboard.nav.user_management') }}</span>
                 </a>
-                <a href="{{ route('subscription.billing') }}" class="sidebar-item-text {{ request()->routeIs('subscription.*') ? 'active' : '' }}" title="إدارة الاشتراك والدفع">
+                <a href="{{ route('subscription.billing') }}" class="sidebar-item-text {{ request()->routeIs('subscription.*') ? 'active' : '' }}" title="{{ __('dashboard.nav.subscription_and_billing') }}">
                     <i class="fa-solid fa-credit-card text-lg"></i>
-                    <span>إدارة الاشتراك والدفع</span>
+                    <span>{{ __('dashboard.nav.subscription_and_billing') }}</span>
                 </a>
             @endif
         </nav>

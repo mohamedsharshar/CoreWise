@@ -10,6 +10,14 @@ use Carbon\Carbon;
 class ShiftController extends Controller
 {
     /**
+     * Display a listing of the shifts.
+     */
+    public function index()
+    {
+        return view('admin.shifts.index');
+    }
+
+    /**
      * Create a new shift and calculate expected work minutes automatically.
      */
     public function store(Request $request)
