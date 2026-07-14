@@ -7,15 +7,48 @@ use App\Models\Attendance;
 use App\Models\AttendanceSetting;
 use App\Models\User;
 use App\Models\WorkSchedule;
+use App\Models\Shift;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 class AttendanceManagerTest extends TestCase
 {
+    protected function setupUserWithShift(string $startTime = '09:00', string $endTime = '17:00')
+    {
+        $company = \App\Models\Company::create([
+            'name' => ['en' => 'Test Company', 'ar' => 'شركة تجريبية'],
+            'email' => 'test@company.com',
+            'join_code' => \Illuminate\Support\Str::random(10),
+        ]);
+        $user = User::factory()->create(['company_id' => $company->id]);
+        
+        $shift = Shift::create([
+            'company_id' => $company->id,
+            'name' => 'Test Shift',
+            'start_time' => $startTime,
+            'end_time' => $endTime,
+            'expected_work_minutes' => 480,
+            'break_duration' => 60,
+            'working_days' => [0, 1, 2, 3, 4, 5, 6], // All days
+            'grace_before' => 60,
+            'attendance_cutoff_minutes' => 240,
+            'late_grace_time' => 15,
+            'early_leave_grace_time' => 15,
+            'is_overnight' => false,
+            'shift_type' => 'fixed',
+        ]);
+
+        $user->shifts()->attach($shift->id, [
+            'is_active' => true,
+            'start_date' => now()->subDay()->toDateString(),
+        ]);
+
+        return $user;
+    }
     public function test_livewire_renders_checked_out_state_with_cancel_action(): void
     {
         $this->configureAttendanceSettings();
-        $user = User::factory()->create();
+        $user = $this->setupUserWithShift('09:00', '17:00');
         $this->travelTo(now()->setDate(2026, 3, 19)->setTime(17, 15));
 
         Attendance::create([
@@ -35,17 +68,9 @@ class AttendanceManagerTest extends TestCase
     public function test_livewire_check_in_uses_model_derived_schedule_status(): void
     {
         $this->configureAttendanceSettings();
-        $user = User::factory()->create();
+        $user = $this->setupUserWithShift('10:00', '18:00');
 
         $this->travelTo(now()->setDate(2026, 3, 19)->setTime(9, 20));
-
-        WorkSchedule::create([
-            'user_id' => $user->id,
-            'day_of_week' => now()->dayOfWeek,
-            'start_time' => '10:00',
-            'end_time' => '18:00',
-            'is_working_day' => true,
-        ]);
 
         $this->actingAs($user);
 

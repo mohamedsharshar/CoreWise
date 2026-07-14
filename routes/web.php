@@ -227,6 +227,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
 
         Route::middleware(['admin.session'])->group(function () {
+            
+            // Work Locations Management - Admin Only
+            Route::get('admin/work-locations', [\App\Http\Controllers\WorkLocationController::class, 'index'])->name('work-locations.index');
 
 
 

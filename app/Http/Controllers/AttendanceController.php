@@ -170,30 +170,27 @@ class AttendanceController extends Controller
             ], 403);
         }
 
+        $shiftStartTime = Carbon::parse($today->format('Y-m-d').' '.($shift->start_time instanceof \Carbon\Carbon ? $shift->start_time->format('H:i') : $shift->start_time));
+        $earliestCheckIn = $shiftStartTime->copy()->subMinutes($shift->grace_before ?? 0);
+        $latestCheckIn = $shiftStartTime->copy()->addMinutes($shift->attendance_cutoff_minutes ?? 120);
+
         $todayIndex = $checkInTime->dayOfWeek; // Sunday = 0
-        if ($shift->working_days && !in_array($todayIndex, $shift->working_days)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'اليوم ليس من أيام عملك المحددة في الشيفت.',
-            ], 403);
-        }
+        $isWorkingDay = !$shift->working_days || in_array($todayIndex, $shift->working_days);
 
-        $shiftStartTime = Carbon::parse($shift->start_time);
-        $earliestCheckIn = $shiftStartTime->copy()->subMinutes($shift->grace_before);
-        $latestCheckIn = $shiftStartTime->copy()->addMinutes($shift->attendance_cutoff_minutes);
+        if ($isWorkingDay) {
+            if ($checkInTime->lessThan($earliestCheckIn)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'لا يمكنك تسجيل الحضور مبكراً جداً.',
+                ], 403);
+            }
 
-        if ($checkInTime->lessThan($earliestCheckIn)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'لا يمكنك تسجيل الحضور مبكراً جداً.',
-            ], 403);
-        }
-
-        if ($checkInTime->greaterThan($latestCheckIn)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'لقد تجاوزت الوقت المسموح لتسجيل الحضور.',
-            ], 403);
+            if ($checkInTime->greaterThan($latestCheckIn)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'لقد تأخرت كثيراً عن موعد الحضور. يرجى مراجعة إدارة الموارد البشرية.',
+                ], 403);
+            }
         }
 
         $lateGraceEnd = $shiftStartTime->copy()->addMinutes($shift->late_grace_time);

@@ -919,6 +919,7 @@ document.addEventListener('keydown', function(e) {
 const attendanceEndpoints = {
     checkIn: '{{ route("dashboard.attendance.checkin") }}',
     checkOut: '{{ route("dashboard.attendance.checkout") }}',
+    cancelCheckout: '{{ route("dashboard.attendance.cancel.checkout") }}',
 };
 
 window.handleAttendanceAction = function(button, action) {

@@ -389,6 +389,12 @@
                 <i class="fa-solid fa-clipboard-user text-lg"></i>
                 <span>{{ __('dashboard.nav.attendance_management') }}</span>
             </a>
+            <a href="{{ route('work-locations.index') }}"
+               class="sidebar-item-text {{ request()->routeIs('work-locations.*') ? 'active' : '' }}"
+               title="{{ __('نطاقات العمل') }}">
+                <i class="fa-solid fa-map-location-dot text-lg"></i>
+                <span>{{ __('نطاقات العمل') }}</span>
+            </a>
             <a href="{{ route('admin.leave.requests') }}"
                class="sidebar-item-text {{ request()->routeIs('admin.leave.requests') ? 'active' : '' }}"
                title="{{ __('dashboard.nav.leave_management') }}">

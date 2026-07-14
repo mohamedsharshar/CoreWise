@@ -126,7 +126,11 @@ class Attendance extends Model
 
         $dayOfWeek = $this->date->dayOfWeek; // 0 = Sunday, 6 = Saturday
         $schedule = $this->resolveScheduleForDate($dayOfWeek);
-        $gracePeriod = (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
+        $shift = $this->user->currentShift()->first();
+        $gracePeriod = $shift && $shift->late_grace_time !== null 
+            ? (int) $shift->late_grace_time 
+            : (int) AttendanceSetting::getValue('late_threshold_minutes', 15);
+            
         $halfDayHours = (float) AttendanceSetting::getValue('half_day_hours', 4);
         $fullDayHours = (float) AttendanceSetting::getValue('full_day_hours', 8);
 
@@ -136,9 +140,12 @@ class Attendance extends Model
             return;
         }
 
+        $startTimeStr = $schedule->start_time instanceof \Carbon\Carbon ? $schedule->start_time->format('H:i') : $schedule->start_time;
+        $endTimeStr = $schedule->end_time instanceof \Carbon\Carbon ? $schedule->end_time->format('H:i') : $schedule->end_time;
+        
         // Parse shift times
-        $shiftStart = Carbon::parse($this->date->format('Y-m-d').' '.$schedule->start_time);
-        $shiftEnd = Carbon::parse($this->date->format('Y-m-d').' '.$schedule->end_time);
+        $shiftStart = Carbon::parse($this->date->format('Y-m-d').' '.$startTimeStr);
+        $shiftEnd = Carbon::parse($this->date->format('Y-m-d').' '.$endTimeStr);
 
         // Handle overnight shifts
         if ($shiftEnd->lt($shiftStart)) {
@@ -394,6 +401,21 @@ class Attendance extends Model
      */
     private function resolveScheduleForDate(int $dayOfWeek): WorkSchedule
     {
+        $shift = $this->user->currentShift()->first();
+        
+        if ($shift) {
+            $workingDays = is_string($shift->working_days) ? json_decode($shift->working_days, true) : $shift->working_days;
+            $workingDays = is_array($workingDays) ? $workingDays : [];
+            
+            return new WorkSchedule([
+                'user_id' => $this->user_id,
+                'day_of_week' => $dayOfWeek,
+                'start_time' => $shift->start_time,
+                'end_time' => $shift->end_time,
+                'is_working_day' => in_array($dayOfWeek, $workingDays, true),
+            ]);
+        }
+        
         $schedule = WorkSchedule::where('user_id', $this->user_id)
             ->where('day_of_week', $dayOfWeek)
             ->first();

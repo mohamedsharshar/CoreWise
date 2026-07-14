@@ -7,6 +7,7 @@ use App\Models\AttendanceSetting;
 use App\Models\LeaveBalance;
 use App\Models\User;
 use App\Models\WorkSchedule;
+use App\Models\Shift;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Tests\TestCase;
@@ -14,6 +15,39 @@ use Tests\TestCase;
 class AttendanceControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setupUserWithShift(string $startTime = '09:00', string $endTime = '17:00')
+    {
+        $company = \App\Models\Company::create([
+            'name' => ['en' => 'Test Company', 'ar' => 'شركة تجريبية'],
+            'email' => 'test@company.com',
+            'join_code' => \Illuminate\Support\Str::random(10),
+        ]);
+        $user = User::factory()->create(['company_id' => $company->id]);
+        
+        $shift = Shift::create([
+            'company_id' => $company->id,
+            'name' => 'Test Shift',
+            'start_time' => $startTime,
+            'end_time' => $endTime,
+            'expected_work_minutes' => 480,
+            'break_duration' => 60,
+            'working_days' => [0, 1, 2, 3, 4, 5, 6],
+            'grace_before' => 60,
+            'attendance_cutoff_minutes' => 240,
+            'late_grace_time' => 15,
+            'early_leave_grace_time' => 15,
+            'is_overnight' => false,
+            'shift_type' => 'fixed',
+        ]);
+
+        $user->shifts()->attach($shift->id, [
+            'is_active' => true,
+            'start_date' => now()->subDay()->toDateString(),
+        ]);
+
+        return $user;
+    }
 
     public function test_guest_cannot_access_attendance(): void
     {
@@ -56,7 +90,8 @@ class AttendanceControllerTest extends TestCase
 
     public function test_user_can_check_in(): void
     {
-        $user = User::factory()->create();
+        $user = $this->setupUserWithShift('09:00', '17:00');
+        $this->travelTo(now()->setDate(2026, 3, 19)->setTime(9, 0));
 
         $response = $this->actingAs($user)->postJson('/dashboard/attendance/check-in', [
             'location' => 'Office',
@@ -70,7 +105,8 @@ class AttendanceControllerTest extends TestCase
 
     public function test_user_cannot_double_check_in(): void
     {
-        $user = User::factory()->create();
+        $user = $this->setupUserWithShift('09:00', '17:00');
+        $this->travelTo(now()->setDate(2026, 3, 19)->setTime(9, 0));
 
         $this->actingAs($user)->postJson('/dashboard/attendance/check-in');
 
@@ -82,7 +118,7 @@ class AttendanceControllerTest extends TestCase
     public function test_check_in_marks_user_late_using_default_settings_when_no_schedule_exists(): void
     {
         $this->configureAttendanceSettings();
-        $user = User::factory()->create();
+        $user = $this->setupUserWithShift('09:00', '17:00');
 
         $this->travelTo(now()->setDate(2026, 3, 19)->setTime(9, 20));
 
@@ -107,18 +143,15 @@ class AttendanceControllerTest extends TestCase
             'work_start_time' => '09:00',
         ]);
 
-        $user = User::factory()->create();
+        $user = clone $this->setupUserWithShift('10:00', '18:00');
+        
         $this->travelTo(now()->setDate(2026, 3, 19)->setTime(9, 20));
 
-        WorkSchedule::create([
-            'user_id' => $user->id,
-            'day_of_week' => now()->dayOfWeek,
-            'start_time' => '10:00',
-            'end_time' => '18:00',
-            'is_working_day' => true,
-        ]);
-
         $response = $this->actingAs($user)->postJson('/dashboard/attendance/check-in');
+        
+        if ($response->status() !== 200) {
+            dump($response->json());
+        }
 
         $response->assertOk()
             ->assertJsonPath('success', true)
@@ -135,9 +168,12 @@ class AttendanceControllerTest extends TestCase
 
     public function test_user_can_check_out_after_check_in(): void
     {
-        $user = User::factory()->create();
+        $user = $this->setupUserWithShift('09:00', '17:00');
+        $this->travelTo(now()->setDate(2026, 3, 19)->setTime(9, 0));
 
         $this->actingAs($user)->postJson('/dashboard/attendance/check-in');
+        
+        $this->travelTo(now()->setDate(2026, 3, 19)->setTime(17, 0));
         $response = $this->actingAs($user)->postJson('/dashboard/attendance/check-out');
 
         $response->assertOk()->assertJson(['success' => true]);
@@ -146,7 +182,7 @@ class AttendanceControllerTest extends TestCase
     public function test_short_attendance_is_marked_as_partial_after_check_out(): void
     {
         $this->configureAttendanceSettings();
-        $user = User::factory()->create();
+        $user = clone $this->setupUserWithShift('09:00', '17:00');
 
         $this->travelTo(now()->setDate(2026, 3, 19)->setTime(9, 0));
         $this->actingAs($user)->postJson('/dashboard/attendance/check-in');
@@ -168,7 +204,10 @@ class AttendanceControllerTest extends TestCase
     public function test_short_attendance_on_non_working_day_is_marked_as_partial_after_check_out(): void
     {
         $this->configureAttendanceSettings();
-        $user = User::factory()->create();
+        $user = clone $this->setupUserWithShift('09:00', '17:00');
+        
+        $shift = $user->currentShift()->first();
+        $shift->update(['working_days' => [0, 1, 2, 3, 4]]); // Exclude 5 (Friday) and 6 (Saturday)
 
         $this->travelTo(now()->setDate(2026, 3, 21)->setTime(14, 3));
         $this->actingAs($user)->postJson('/dashboard/attendance/check-in');
@@ -191,7 +230,7 @@ class AttendanceControllerTest extends TestCase
     public function test_cancel_check_out_restores_late_status(): void
     {
         $this->configureAttendanceSettings();
-        $user = User::factory()->create();
+        $user = clone $this->setupUserWithShift('09:00', '17:00');
 
         $this->travelTo(now()->setDate(2026, 3, 19)->setTime(9, 20));
         $this->actingAs($user)->postJson('/dashboard/attendance/check-in');

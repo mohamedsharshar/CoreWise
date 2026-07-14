@@ -134,6 +134,12 @@ function liveCounter(startSeconds) {
                             </div>
                         </div>
                     </div>
+                    
+                    <button type="button" onclick="window.handleAttendanceAction(this, 'cancelCheckout')"
+                        class="w-full py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-semibold rounded-xl transition-all shadow-sm">
+                        <i class="fa-solid fa-rotate-left me-1.5"></i>
+                        {{ __('attendance.cancel_checkout') }}
+                    </button>
                 </div>
             @else
                 <button type="button" onclick="window.handleAttendanceAction(this, 'checkIn')"

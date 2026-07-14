@@ -359,6 +359,7 @@
             animation: scaleIn 0.2s ease-out;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/dashboard-custom.css') }}?v={{ time() }}">
     @stack('styles')
 </head>
 
