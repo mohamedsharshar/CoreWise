@@ -5,6 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $annual_total
+ * @property int $sick_total
+ * @property int $personal_total
+ * @property int $travel_total
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\Company|null $company
+ */
 class LeaveBalance extends Model
 {
     protected $fillable = [

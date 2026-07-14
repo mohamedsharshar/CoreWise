@@ -5,6 +5,9 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin \App\Models\CalendarEvent
+ */
 class CalendarEventResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -30,13 +33,15 @@ class CalendarEventResource extends JsonResource
                 ] : null;
             }),
             'attendees' => $this->whenLoaded('attendees', function () {
-                return $this->attendees->map(function ($user) {
-                    return [
+                $mapped = [];
+                foreach ($this->attendees as $user) {
+                    $mapped[] = [
                         'id' => $user->id,
                         'name' => $user->name,
-                        'avatar' => $user->avatar_url ?? null,
+                        'avatar' => $user->avatar_url ? (string) $user->avatar_url : null,
                     ];
-                });
+                }
+                return $mapped;
             }),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
         ];

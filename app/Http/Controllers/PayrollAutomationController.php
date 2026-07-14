@@ -104,7 +104,7 @@ class PayrollAutomationController extends Controller
         foreach ($users as $userId) {
             $userAttendances = $attendances->where('user_id', $userId);
             
-            $presentDays = $userAttendances->whereIn('status', Attendance::ATTENDED_STATUSES ?? ['present', 'late', 'half_day'])->count();
+            $presentDays = $userAttendances->whereIn('status', Attendance::ATTENDED_STATUSES)->count();
             $lateDays = $userAttendances->where('is_late', true)->count();
             $lateMinutes = $userAttendances->sum('late_minutes');
             $absentDays = max(0, $workingDaysInMonth - $presentDays);
@@ -295,7 +295,7 @@ class PayrollAutomationController extends Controller
         ]);
 
         // Mock a request object to pass to PayrollController's API method
-        $calcRequest = new Request([
+        $calcRequest = new \App\Http\Requests\Payroll\ProcessPayrollRequest([
             'period' => $validated['period'],
             'branch_id' => $validated['branch'] ?? null,
             'department' => $validated['department'] ?? null,

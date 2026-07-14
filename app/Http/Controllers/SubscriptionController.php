@@ -50,7 +50,7 @@ class SubscriptionController extends Controller
         
         // Price array handling
         $priceData = $billing === 'yearly' ? $plan->price_yearly : $plan->price_monthly;
-        $priceArray = is_array($priceData) ? $priceData : json_decode($priceData, true);
+        $priceArray = is_array($priceData) ? $priceData : (is_string($priceData) ? json_decode($priceData, true) : []);
         $unitPrice = $priceArray[$currency] ?? $priceArray['EGP'] ?? 0;
         
         $amountCents = intval($unitPrice * 100);
@@ -72,11 +72,11 @@ class SubscriptionController extends Controller
             'mode' => 'payment',
             'success_url' => route('subscription.success'),
             'cancel_url' => route('subscription.cancel'),
-            'client_reference_id' => $company->id,
+            'client_reference_id' => (string) $company->id,
             'metadata' => [
-                'company_id' => $company->id,
-                'plan_id' => $plan->id,
-                'billing' => $billing,
+                'company_id' => (string) $company->id,
+                'plan_id' => (string) $plan->id,
+                'billing' => (string) $billing,
             ]
         ]);
 

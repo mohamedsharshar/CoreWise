@@ -9,6 +9,30 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Spatie\Translatable\HasTranslations;
 
+/**
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\User|null $creator
+ * @property-read \App\Models\DocumentFolder|null $parent
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DocumentFolder> $children
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Document> $documents
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DocumentAccess> $accessPermissions
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $sharedWith
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $sharedUsers
+ * @property-read int $total_files
+ * @property-read int $total_size
+ * @property-read string $formatted_size
+ * @property-read string $file_types
+ * @property-read array $breadcrumbs
+ * @property-read bool $is_uncategorized
+ */
+/**
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\User|null $creator
+ * @property-read \App\Models\DocumentFolder|null $parent
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DocumentFolder> $children
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Document> $documents
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DocumentAccess> $accessPermissions
+ */
 class DocumentFolder extends Model
 {
     use HasFactory, HasTranslations;
@@ -68,6 +92,8 @@ class DocumentFolder extends Model
 
     /**
      * Get the child folders.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\DocumentFolder, $this>
      */
     public function children(): HasMany
     {
@@ -84,6 +110,8 @@ class DocumentFolder extends Model
 
     /**
      * Get the access permissions for this folder.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\DocumentAccess, $this>
      */
     public function accessPermissions(): HasMany
     {
@@ -103,7 +131,7 @@ class DocumentFolder extends Model
     /**
      * Get users who have access to this folder (alias).
      */
-    public function sharedUsers()
+    public function sharedUsers(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
         return $this->belongsToMany(User::class, 'document_access', 'folder_id', 'user_id')
             ->withPivot('permission', 'granted_by')

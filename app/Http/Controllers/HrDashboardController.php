@@ -81,7 +81,7 @@ class HrDashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->limit(3)
             ->get()
-            ->map(function ($attendance) {
+            ->map(function (\App\Models\Attendance $attendance) {
                 return (object) [
                     'title' => $attendance->user->name.' - حضور',
                     'description' => 'تسجيل دخول في '.Carbon::parse($attendance->check_in_time)->format('h:i A'),
@@ -97,7 +97,7 @@ class HrDashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->limit(3)
             ->get()
-            ->map(function ($leave) {
+            ->map(function (\App\Models\LeaveRequest $leave) {
                 return (object) [
                     'title' => $leave->user->name.' - طلب إجازة',
                     'description' => 'من '.Carbon::parse($leave->start_date)->format('d/m').' إلى '.Carbon::parse($leave->end_date)->format('d/m'),
@@ -114,7 +114,7 @@ class HrDashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->limit(3)
             ->get()
-            ->map(function ($doc) {
+            ->map(function (\App\Models\EmployeeDocument $doc) {
                 return (object) [
                     'title' => $doc->employee->name.' - مستند جديد',
                     'description' => $doc->document_type ?? 'مستند',
@@ -203,7 +203,7 @@ class HrDashboardController extends Controller
                 $allAttendances->push($realAttendances->get($employee->id));
             } else {
                 $fake = new Attendance();
-                $fake->id = null;
+                // $fake->id is naturally null for new instances
                 $fake->user_id = $employee->id;
                 $fake->setRelation('user', $employee);
                 $fake->date = Carbon::parse($date);

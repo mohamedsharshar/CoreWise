@@ -173,7 +173,7 @@ class ScanUploadedFiles extends Command
         }
 
         // Check file permissions (if local storage)
-        if ($disk === 'private' || $disk === 'local') {
+        if ($disk === 'private') {
             $fullPath = Storage::disk($disk)->path($document->file_path);
             if (file_exists($fullPath)) {
                 $perms = substr(sprintf('%o', fileperms($fullPath)), -4);

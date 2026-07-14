@@ -18,7 +18,7 @@ class SocialAuthController extends Controller
 {
     private const PROVIDERS = ['google', 'github'];
 
-    public function redirect(string $provider): RedirectResponse
+    public function redirect(string $provider): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $this->ensureSupportedProvider($provider);
 
@@ -131,49 +131,6 @@ class SocialAuthController extends Controller
         $request->session()->put('is_employee_session', true);
 
         return redirect()->route('home')->with('success', 'تم تسجيل دخولك بنجاح');
-    }
-
-    private function registrationCompany(): ?Company
-    {
-        if (session('social_auth_intent') !== 'register') {
-            return null;
-        }
-
-        $companyId = session('social_registration_company_id');
-
-        if (! $companyId) {
-            return null;
-        }
-
-        return Company::query()
-            ->whereKey($companyId)
-            ->where('is_active', true)
-            ->first();
-    }
-
-    private function makeUniqueUsername(?string $nickname, string $email, ?string $name): string
-    {
-        $candidate = $nickname ?: Str::before($email, '@') ?: $name ?: 'user';
-        $base = Str::of($candidate)
-            ->lower()
-            ->replaceMatches('/[^a-z0-9_]+/', '_')
-            ->trim('_')
-            ->limit(40, '')
-            ->value();
-
-        if ($base === '') {
-            $base = 'user';
-        }
-
-        $username = $base;
-        $counter = 1;
-
-        while (User::where('username', $username)->exists()) {
-            $username = $base.'_'.$counter;
-            $counter++;
-        }
-
-        return $username;
     }
 
     private function syncSocialAccount(SocialAccount $socialAccount, $socialUser, string $email): void

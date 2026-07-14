@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property-read \App\Models\Company|null $company
+ * @property-read \App\Models\User|null $employee
+ * @property-read \App\Models\User|null $actionBy
+ */
 class DisciplinaryAction extends Model
 {
     use HasFactory, SoftDeletes;
@@ -39,12 +44,12 @@ class DisciplinaryAction extends Model
         return $this->belongsTo(Company::class);
     }
 
-    public function employee()
+    public function employee(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'employee_id');
     }
 
-    public function actionBy()
+    public function actionBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'action_by');
     }

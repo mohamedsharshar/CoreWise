@@ -26,7 +26,7 @@ class DocumentController extends Controller
 
         // Admin users should not have personal document uploads (unless they are super-admin).
         // Redirect them to employee documents management.
-        if ($user?->hasRole('admin') && !$user?->hasRole('super-admin')) {
+        if ($user && $user->hasRole('admin') && !$user->hasRole('super-admin')) {
             return redirect()->route('dashboard.employee-documents.index');
         }
 
@@ -488,7 +488,7 @@ class DocumentController extends Controller
             ->with('user')
             ->orderBy('created_at', 'desc')
             ->get()
-            ->map(function ($log) {
+            ->map(function (\App\Models\DocumentLog $log) {
                 return [
                     'id' => $log->id,
                     'action' => $log->action,

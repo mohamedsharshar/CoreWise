@@ -5,6 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property-read \App\Models\Company|null $company
+ * @property-read \App\Models\User|null $reviewer
+ * @property-read \App\Models\User|null $user
+ * @property-read string $avatar_url
+ */
 class Applicant extends Model
 {
     use HasFactory;
@@ -44,7 +50,7 @@ class Applicant extends Model
         return $this->belongsTo(Company::class);
     }
 
-    public function reviewer()
+    public function reviewer(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
     }
@@ -52,7 +58,7 @@ class Applicant extends Model
     /**
      * Get the user account associated with this applicant (if hired).
      */
-    public function user()
+    public function user(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(User::class, 'email', 'email');
     }

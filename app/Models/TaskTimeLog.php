@@ -59,7 +59,7 @@ class TaskTimeLog extends Model
     public function calculateDuration(): void
     {
         if ($this->started_at && $this->ended_at) {
-            $this->duration_seconds = $this->ended_at->diffInSeconds($this->started_at);
+            $this->duration_seconds = (int) $this->ended_at->diffInSeconds($this->started_at);
             $this->save();
         }
     }

@@ -638,7 +638,7 @@ class AtsController extends Controller
 
         $job = N8nJob::orderBy('created_at', 'desc')->first();
 
-        $position = $job?->title ?? ($user->job_title ?? 'General Application');
+        $position = $job->title ?? ($user->job_title ?? 'General Application');
 
         try {
             $publicPath = storage_path('app/public/'.$document->file_path);
@@ -719,7 +719,7 @@ class AtsController extends Controller
 
         $validated = $request->validated();
 
-        $template = OnboardingTemplate::where('company_id', $companyId)->findOrFail($validated['template_id']);
+        $template = OnboardingTemplate::where('company_id', $companyId)->findOrFail((int) $validated['template_id']);
 
         // Create user account if not exists
         $user = User::firstOrCreate(

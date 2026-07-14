@@ -9,6 +9,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
+/**
+ * @property-read \App\Models\User|null $assignedTo
+ * @property-read \App\Models\User|null $assignedBy
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TaskComment> $comments
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TaskAttachment> $attachments
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TaskTimeLog> $timeLogs
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Subtask> $subtasks
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TimeExtensionRequest> $extensionRequests
+ * @property-read \App\Models\TaskTimeLog|null $activeTimeLog
+ */
 class Task extends Model
 {
     use HasFactory, HasTranslations;
@@ -231,7 +241,6 @@ class Task extends Model
             'high' => 'orange',
             'medium' => 'yellow',
             'low' => 'green',
-            default => 'gray',
         };
     }
 
@@ -246,7 +255,6 @@ class Task extends Model
             'review' => 'purple',
             'done' => 'green',
             'cancelled' => 'red',
-            default => 'gray',
         };
     }
 

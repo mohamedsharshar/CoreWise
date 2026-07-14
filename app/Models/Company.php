@@ -8,6 +8,11 @@ use Illuminate\Support\Str;
 use Laravel\Cashier\Billable;
 use Spatie\Translatable\HasTranslations;
 
+/**
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $users
+ * @property-read \App\Models\Plan|null $plan
+ * @property-read int $active_users_count
+ */
 class Company extends Model
 {
     use Billable, HasTranslations;
@@ -109,7 +114,7 @@ class Company extends Model
     /**
      * Subscription Methods
      */
-    public function plan()
+    public function plan(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Plan::class);
     }

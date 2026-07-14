@@ -7,6 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
+/**
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\User|null $receiver
+ * @property-read \App\Models\ChatMessage|null $replyTo
+ * @property-read \App\Models\ChatMessage|null $forwardedFrom
+ */
 class ChatMessage extends Model
 {
     protected $fillable = [
@@ -228,9 +234,9 @@ class ChatMessage extends Model
             'is_audio' => $hasAttachment && $this->isAudio(),
             'reply_to' => $this->replyTo ? $this->replyTo->toReplyPayloadFor($viewerId) : null,
             'user' => [
-                'id' => $this->user?->id,
-                'name' => $this->user?->name,
-                'avatar' => $this->user?->avatar_url ?? null,
+                'id' => $this->user ? $this->user->id : null,
+                'name' => $this->user ? $this->user->name : null,
+                'avatar' => $this->user->avatar_url ?? null,
             ],
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'time' => $this->created_at->format('H:i'),

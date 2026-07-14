@@ -369,7 +369,7 @@ class DocumentFolderController extends Controller
                 'total_files' => $folder->total_files,
                 'formatted_size' => $folder->formatted_size,
                 'file_types' => $folder->file_types,
-                'created_by' => $folder->creator?->name ?? 'Unknown',
+                'created_by' => $folder->creator->name ?? 'Unknown',
                 'created_at' => $folder->created_at->format('Y/m/d'),
                 'is_system' => $folder->is_system,
                 'is_owner' => $folder->user_id === Auth::id(),
@@ -506,7 +506,7 @@ class DocumentFolderController extends Controller
                 'file_size' => $document->file_size_formatted,
                 'file_icon' => $document->file_icon,
                 'file_icon_color' => $document->file_icon_color,
-                'uploaded_by' => $document->user?->name ?? 'Unknown',
+                'uploaded_by' => $document->user->name ?? 'Unknown',
                 'created_at' => $document->created_at->format('Y/m/d'),
                 'is_owner' => $document->user_id === Auth::id(),
             ],
@@ -714,7 +714,7 @@ class DocumentFolderController extends Controller
         $accessList = $folder->accessPermissions()
             ->with('user:id,name,email,avatar')
             ->get()
-            ->map(function ($access) {
+            ->map(function (\App\Models\DocumentAccess $access) {
                 return [
                     'id' => $access->id,
                     'user_id' => $access->user_id,
@@ -807,6 +807,7 @@ class DocumentFolderController extends Controller
         $documents = $folder->documents()->get();
         Log::info('Documents in folder', ['count' => $documents->count()]);
 
+        /** @var \App\Models\Document $document */
         foreach ($documents as $document) {
             // Remove existing access for this document
             $document->accessPermissions()->delete();
@@ -827,6 +828,7 @@ class DocumentFolderController extends Controller
         $children = $folder->children()->get();
         Log::info('Subfolders', ['count' => $children->count()]);
 
+        /** @var \App\Models\DocumentFolder $child */
         foreach ($children as $child) {
             // Share the subfolder itself
             $child->accessPermissions()->delete();
@@ -866,7 +868,7 @@ class DocumentFolderController extends Controller
             ->select('id', 'name', 'email', 'avatar')
             ->orderBy('name')
             ->get()
-            ->map(function ($user) {
+            ->map(function (\App\Models\User $user) {
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
@@ -964,6 +966,7 @@ class DocumentFolderController extends Controller
         $filesAdded = 0;
 
         // Add documents
+        /** @var \App\Models\Document $document */
         foreach ($folder->documents()->get() as $document) {
             $filePath = Storage::disk('public')->path($document->file_path);
             if (file_exists($filePath)) {
@@ -973,6 +976,7 @@ class DocumentFolderController extends Controller
         }
 
         // Add child folders
+        /** @var \App\Models\DocumentFolder $child */
         foreach ($folder->children()->get() as $child) {
             $filesAdded += $this->addFolderToZip($zip, $child, $folderPath);
         }
@@ -1220,7 +1224,7 @@ class DocumentFolderController extends Controller
         $accessList = $document->accessPermissions()
             ->with('user:id,name,email,avatar')
             ->get()
-            ->map(function ($access) {
+            ->map(function (\App\Models\DocumentAccess $access) {
                 return [
                     'id' => $access->id,
                     'user_id' => $access->user_id,

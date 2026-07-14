@@ -4,6 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property-read \App\Models\User|null $employee
+ * @property-read \App\Models\User|null $issuer
+ * @property-read \App\Models\Company|null $company
+ */
 class HrLetter extends Model
 {
     protected $fillable = [
@@ -21,17 +26,17 @@ class HrLetter extends Model
         'issued_at' => 'datetime',
     ];
 
-    public function employee()
+    public function employee(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'employee_id');
     }
 
-    public function issuer()
+    public function issuer(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'issued_by');
     }
 
-    public function company()
+    public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Company::class);
     }

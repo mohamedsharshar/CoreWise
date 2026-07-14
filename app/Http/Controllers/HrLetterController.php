@@ -213,6 +213,7 @@ class HrLetterController extends Controller
                 'hire_date' => $hireDate,
                 'today' => $today,
             ]),
+            default => '',
         };
     }
 

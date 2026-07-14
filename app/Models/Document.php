@@ -7,6 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
+/**
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\DocumentFolder|null $folder
+ * @property-read \App\Models\User|null $uploader
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DocumentLog> $logs
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DocumentAccess> $accessPermissions
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $sharedUsers
+ * @property-read string $file_size_formatted
+ * @property-read string $category_label
+ * @property-read string $title
+ * @property-read string $file_url
+ * @property-read string $file_icon
+ * @property-read string $file_icon_color
+ */
 class Document extends Model
 {
     use HasFactory, HasTranslations;
@@ -33,30 +47,32 @@ class Document extends Model
         'file_size' => 'integer',
     ];
 
-    public function user()
+    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function folder()
+    public function folder(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(DocumentFolder::class, 'folder_id');
     }
 
-    public function uploader()
+    public function uploader(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 
-    public function logs()
+    public function logs(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(DocumentLog::class);
     }
 
     /**
-     * Get the access permissions for this document.
+     * Get the access permissions for the document.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\DocumentAccess, $this>
      */
-    public function accessPermissions()
+    public function accessPermissions(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(DocumentAccess::class, 'document_id');
     }
@@ -64,7 +80,7 @@ class Document extends Model
     /**
      * Get users who have access to this document.
      */
-    public function sharedUsers()
+    public function sharedUsers(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
         return $this->belongsToMany(User::class, 'document_access', 'document_id', 'user_id')
             ->withPivot('permission', 'granted_by')

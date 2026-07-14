@@ -116,12 +116,14 @@ class OnboardingController extends Controller
             ];
 
             if (!empty($item['id'])) {
-                $templateItem = $template->items()->find($item['id']);
+                /** @var \App\Models\OnboardingTemplateItem|null $templateItem */
+                $templateItem = $template->items()->find((int) $item['id']);
                 if ($templateItem) {
                     $templateItem->update($itemData);
                     $existingIds[] = $templateItem->id;
                 }
             } else {
+                /** @var \App\Models\OnboardingTemplateItem $new */
                 $new = $template->items()->create($itemData);
                 $existingIds[] = $new->id;
             }
@@ -163,8 +165,8 @@ class OnboardingController extends Controller
         $onboarding->load(['tasks.completedBy', 'employee', 'template']);
 
         return response()->json([
-            'employee_name' => $onboarding->employee?->name ?? '-',
-            'template_name' => $onboarding->template?->title ?? '-',
+            'assigner_name' => $onboarding->assigner->name ?? '-',
+            'template_name' => $onboarding->template->title ?? '-',
             'status' => $onboarding->status,
             'total_tasks' => $onboarding->tasks->count(),
             'done_tasks' => $onboarding->tasks->where('is_completed', true)->count(),
@@ -175,7 +177,7 @@ class OnboardingController extends Controller
                     'description' => $t->description,
                     'is_required' => $t->is_required,
                     'is_completed' => $t->is_completed,
-                    'completed_by_name' => $t->completedBy?->name ?? '-',
+                    'completed_by_name' => $t->completedBy->name ?? '-',
                     'completed_at_formatted' => $t->completed_at ? $t->completed_at->format('Y-m-d H:i') : '',
                 ];
             }),
@@ -204,7 +206,7 @@ class OnboardingController extends Controller
         $employee = User::findOrFail($data['employee_id']);
         abort_if($employee->company_id !== $companyId, 403);
 
-        $template = OnboardingTemplate::findOrFail($data['template_id']);
+        $template = OnboardingTemplate::findOrFail((int) $data['template_id']);
         abort_if($template->company_id !== $companyId, 403);
 
         $onboarding = EmployeeOnboarding::create([

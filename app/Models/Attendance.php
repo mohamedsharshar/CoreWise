@@ -6,6 +6,15 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\WorkLocation|null $workLocation
+ * @property int|null $logged_time_seconds
+ * @property string $status
+ * @property int|null $absent_days
+ * @property int|null $late_days
+ * @property int|null $late_minutes
+ */
 class Attendance extends Model
 {
     public const ATTENDED_STATUSES = ['present', 'late', 'partial', 'half_day', 'full_day'];
@@ -213,7 +222,7 @@ class Attendance extends Model
             $earlyLeaveMinutes = max(0, $checkOut->diffInMinutes($shiftEnd, false));
             if ($earlyLeaveMinutes > 0) {
                 $this->is_early_leave = true;
-                $this->early_leave_minutes = $earlyLeaveMinutes;
+                $this->early_leave_minutes = (int) $earlyLeaveMinutes;
             } else {
                 $this->is_early_leave = false;
                 $this->early_leave_minutes = 0;

@@ -46,8 +46,8 @@ class WorkLocation extends Model
     {
         $earthRadius = 6371000; // Earth's radius in meters
 
-        $latFrom = deg2rad($this->latitude);
-        $lonFrom = deg2rad($this->longitude);
+        $latFrom = deg2rad((float) $this->latitude);
+        $lonFrom = deg2rad((float) $this->longitude);
         $latTo = deg2rad($latitude);
         $lonTo = deg2rad($longitude);
 

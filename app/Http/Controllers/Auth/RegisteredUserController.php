@@ -50,7 +50,7 @@ class RegisteredUserController extends Controller
     /**
      * Show OTP verification page (Step 2)
      */
-    public function showVerify(): View
+    public function showVerify(): View|RedirectResponse
     {
         if (! session('registration_email')) {
             return redirect()->route('register');
@@ -180,7 +180,7 @@ class RegisteredUserController extends Controller
     /**
      * Show complete registration form (Step 3)
      */
-    public function showComplete(): View
+    public function showComplete(): View|RedirectResponse
     {
         $email = session('registration_email');
 

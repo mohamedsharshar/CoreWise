@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property-read \App\Models\User|null $creator
+ * @property-read \App\Models\Company|null $company
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $attendees
+ */
 class CalendarEvent extends Model
 {
     use SoftDeletes;
@@ -35,6 +40,9 @@ class CalendarEvent extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\User, $this>
+     */
     public function attendees(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'calendar_event_user');

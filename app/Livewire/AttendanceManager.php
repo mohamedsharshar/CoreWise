@@ -164,7 +164,7 @@ class AttendanceManager extends Component
         $this->loadAttendance();
 
         $totalHours = $attendance->total_hours;
-        $hours = floor($totalHours);
+        $hours = floor((float) $totalHours);
         $minutes = round(($totalHours - $hours) * 60);
         session()->flash('success', __('attendance.check_out_success')." - {$hours}h {$minutes}m");
     }

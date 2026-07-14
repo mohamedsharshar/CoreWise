@@ -4,6 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\PayrollRun|null $payrollRun
+ * @property-read \App\Models\User|null $creator
+ */
 class FinancialTransaction extends Model
 {
     public const INCOME_TYPES = ['income', 'allowance', 'bonus'];
@@ -41,17 +46,17 @@ class FinancialTransaction extends Model
         'approved_at' => 'datetime',
     ];
 
-    public function user()
+    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function payrollRun()
+    public function payrollRun(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(PayrollRun::class);
     }
 
-    public function creator()
+    public function creator(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }

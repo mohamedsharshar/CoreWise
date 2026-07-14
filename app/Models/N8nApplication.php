@@ -25,17 +25,17 @@ class N8nApplication extends Model
         'created_at' => 'datetime',
     ];
 
-    public function candidate()
+    public function candidate(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(N8nCandidate::class, 'candidate_id');
     }
 
-    public function job()
+    public function job(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(N8nJob::class, 'job_id');
     }
 
-    public function evaluation()
+    public function evaluation(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(N8nAtsEvaluation::class, 'application_id');
     }

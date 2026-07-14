@@ -28,17 +28,26 @@ class EmployeeOnboardingTask extends Model
         'completed_at' => 'datetime',
     ];
 
-    public function employeeOnboarding()
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\EmployeeOnboarding, $this>
+     */
+    public function employeeOnboarding(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(EmployeeOnboarding::class, 'employee_onboarding_id');
     }
 
-    public function templateItem()
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\OnboardingTemplateItem, $this>
+     */
+    public function templateItem(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(OnboardingTemplateItem::class, 'template_item_id');
     }
 
-    public function completedBy()
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, $this>
+     */
+    public function completedBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'completed_by');
     }

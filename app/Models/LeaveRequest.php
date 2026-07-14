@@ -5,6 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\User|null $approver
+ */
 class LeaveRequest extends Model
 {
     protected $fillable = [

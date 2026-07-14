@@ -9,6 +9,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Spatie\Translatable\HasTranslations;
 
+/**
+ * @property-read \App\Models\User|null $employee
+ * @property-read \App\Models\User|null $uploadedBy
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\EmployeeDocumentAccess> $accessPermissions
+ */
+/**
+ * @property-read \App\Models\User|null $employee
+ * @property-read \App\Models\User|null $creator
+ */
 class EmployeeDocument extends Model
 {
     use SoftDeletes, HasFactory, HasTranslations;

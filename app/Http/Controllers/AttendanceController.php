@@ -870,14 +870,6 @@ class AttendanceController extends Controller
         return null;
     }
 
-    private function isAdminUser(): bool
-    {
-        /** @var \App\Models\User|null $user */
-        $user = Auth::user();
-
-        return $user?->hasRole('admin') ?? false;
-    }
-
     private function canManageAttendanceRecord(Attendance $attendance): bool
     {
         $manager = Auth::user();

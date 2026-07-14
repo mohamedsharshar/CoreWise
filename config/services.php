@@ -77,4 +77,11 @@ return [
         ],
     ],
 
+    'paymob' => [
+        'api_key' => env('PAYMOB_API_KEY', 'dummy_api_key'),
+        'integration_id' => env('PAYMOB_INTEGRATION_ID', 'dummy_integration_id'),
+        'iframe_id' => env('PAYMOB_IFRAME_ID', 'dummy_iframe_id'),
+        'hmac_secret' => env('PAYMOB_HMAC_SECRET', 'dummy_hmac'),
+    ],
+
 ];

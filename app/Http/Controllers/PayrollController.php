@@ -458,7 +458,7 @@ class PayrollController extends Controller
                   ->where('status', 'approved')
                   ->whereNull('payroll_run_id');
             },
-            'financialTransactions' => function ($q) use ($startDate, $endDate) {
+            'financialTransactions' => function ($q) use ($startDate) {
                 $q->whereMonth('effective_date', $startDate->month)
                   ->whereYear('effective_date', $startDate->year)
                   ->where('status', 'approved')
@@ -563,7 +563,7 @@ class PayrollController extends Controller
                   ->where('status', 'approved')
                   ->whereNull('payroll_run_id');
             },
-            'financialTransactions' => function ($q) use ($startDate, $endDate) {
+            'financialTransactions' => function ($q) use ($startDate) {
                 $q->whereMonth('effective_date', $startDate->month)
                   ->whereYear('effective_date', $startDate->year)
                   ->where('status', 'approved')

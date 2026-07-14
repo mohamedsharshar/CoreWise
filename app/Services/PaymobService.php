@@ -13,10 +13,10 @@ class PaymobService
 
     public function __construct()
     {
-        $this->apiKey = env('PAYMOB_API_KEY', 'dummy_api_key');
-        $this->integrationId = env('PAYMOB_INTEGRATION_ID', 'dummy_integration_id');
-        $this->iframeId = env('PAYMOB_IFRAME_ID', 'dummy_iframe_id');
-        $this->hmacSecret = env('PAYMOB_HMAC_SECRET', 'dummy_hmac');
+        $this->apiKey = config('services.paymob.api_key', 'dummy_api_key');
+        $this->integrationId = config('services.paymob.integration_id', 'dummy_integration_id');
+        $this->iframeId = config('services.paymob.iframe_id', 'dummy_iframe_id');
+        $this->hmacSecret = config('services.paymob.hmac_secret', 'dummy_hmac');
     }
 
     public function getAuthToken()

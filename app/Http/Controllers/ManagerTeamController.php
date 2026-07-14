@@ -55,7 +55,7 @@ class ManagerTeamController extends Controller
                 $allAttendances->push($realAttendances->get($employee->id));
             } else {
                 $fake = new Attendance();
-                $fake->id = null;
+                // $fake->id is naturally null for new instances
                 $fake->user_id = $employee->id;
                 $fake->setRelation('user', $employee);
                 $fake->date = Carbon::parse($date);

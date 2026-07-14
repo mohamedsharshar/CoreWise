@@ -4,6 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property-read \App\Models\PayrollRun|null $payrollRun
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\EmployeeSalary|null $employeeSalary
+ */
 class Payslip extends Model
 {
     protected $fillable = [
@@ -60,17 +65,17 @@ class Payslip extends Model
         'viewed_at' => 'datetime',
     ];
 
-    public function payrollRun()
+    public function payrollRun(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(PayrollRun::class);
     }
 
-    public function user()
+    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function employeeSalary()
+    public function employeeSalary(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(EmployeeSalary::class);
     }

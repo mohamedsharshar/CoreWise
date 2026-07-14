@@ -4,6 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Payslip> $payslips
+ * @property-read \App\Models\User|null $approver
+ * @property-read \App\Models\User|null $calculator
+ */
 class PayrollRun extends Model
 {
     protected $fillable = [
@@ -44,12 +49,12 @@ class PayrollRun extends Model
         'calculation_summary' => 'array',
     ];
 
-    public function payslips()
+    public function payslips(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Payslip::class);
     }
 
-    public function approver()
+    public function approver(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
@@ -98,12 +103,12 @@ class PayrollRun extends Model
                     'company_name' => config('app.name', 'CoreWise'),
                     'laravel_base_url' => url('/'),
                     'api_token' => config('services.n8n.automation_token'),
-                    'hr_email' => auth()->user()?->email ?? 'hr@corewise.com',
+                    'hr_email' => auth()->user()->email ?? 'hr@corewise.com',
                     'employees' => $this->payslips->map(function ($payslip) {
                         return [
                             'id' => $payslip->id,
-                            'name' => $payslip->user?->name,
-                            'email' => $payslip->user?->email,
+                            'name' => $payslip->user->name ?? null,
+                            'email' => $payslip->user->email ?? null,
                             'payslip_url' => "/webhook/payroll/payslip/{$payslip->id}/pdf",
                             'net_salary' => $payslip->net_salary,
                         ];
@@ -128,12 +133,12 @@ class PayrollRun extends Model
                 'company_name' => config('app.name', 'CoreWise'),
                 'laravel_base_url' => url('/'),
                 'api_token' => config('services.n8n.automation_token'),
-                'hr_email' => auth()->user()?->email ?? 'hr@corewise.com',
+                'hr_email' => auth()->user()->email ?? 'hr@corewise.com',
                 'employees' => $this->payslips->map(function ($payslip) {
                     return [
                         'id' => $payslip->id,
-                        'name' => $payslip->user?->name,
-                        'email' => $payslip->user?->email,
+                        'name' => $payslip->user->name ?? null,
+                        'email' => $payslip->user->email ?? null,
                         'payslip_url' => "/webhook/payroll/payslip/{$payslip->id}/pdf",
                         'net_salary' => $payslip->net_salary,
                     ];

@@ -108,7 +108,7 @@ class AdminDashboardController extends Controller
             ->latest()
             ->take(3)
             ->get()
-            ->map(function ($leave) {
+            ->map(function (\App\Models\LeaveRequest $leave) {
                 return (object) [
                     'type' => 'leave',
                     'title' => 'طلب إجازة جديد',
@@ -125,7 +125,7 @@ class AdminDashboardController extends Controller
             ->latest()
             ->take(3)
             ->get()
-            ->map(function ($doc) {
+            ->map(function (\App\Models\EmployeeDocument $doc) {
                 return (object) [
                     'type' => 'document',
                     'title' => 'مستند جديد',
@@ -143,7 +143,7 @@ class AdminDashboardController extends Controller
             ->latest()
             ->take(3)
             ->get()
-            ->map(function ($att) {
+            ->map(function (\App\Models\Attendance $att) {
                 return (object) [
                     'type' => 'attendance',
                     'title' => 'تسجيل حضور',

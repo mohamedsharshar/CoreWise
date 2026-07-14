@@ -109,7 +109,7 @@ class ShiftManager extends Component
         $this->late_grace_time = $shift->late_grace_time;
         $this->early_leave_grace_time = $shift->early_leave_grace_time;
         $this->break_duration = $shift->break_duration;
-        $this->working_days = is_array($shift->working_days) ? $shift->working_days : json_decode($shift->working_days, true) ?? [];
+        $this->working_days = is_array($shift->working_days) ? $shift->working_days : json_decode((string) $shift->working_days, true) ?? [];
         $this->is_overtime_allowed = $shift->is_overtime_allowed;
         $this->is_active = $shift->is_active;
 

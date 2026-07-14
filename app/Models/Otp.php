@@ -32,7 +32,7 @@ class Otp extends Model
             ->delete();
 
         // Generate 6-digit OTP
-        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         // Create new OTP (expires in 10 minutes)
         self::create([

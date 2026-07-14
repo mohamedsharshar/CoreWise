@@ -1397,7 +1397,7 @@ class TaskManager extends Component
         // Add new subtasks
         $maxOrder = Subtask::where('task_id', $task->id)->max('order') ?? 0;
         foreach ($this->editSubtasks as $sub) {
-            if (! empty($sub['is_new']) && $sub['is_new']) {
+            if (! empty($sub['is_new'])) {
                 $maxOrder++;
                 Subtask::create([
                     'task_id' => $task->id,
@@ -1459,13 +1459,6 @@ class TaskManager extends Component
     {
         $this->perPage = max(1, (int) $value);
         $this->resetPage();
-    }
-
-    private function makeTaskScope(bool $isAdmin, int $userId)
-    {
-        return $isAdmin
-            ? Task::query()
-            : Task::query()->assignedToUser($userId);
     }
 
     private function isAdminUser($user = null): bool

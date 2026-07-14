@@ -12,6 +12,31 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * @property \Illuminate\Support\Carbon|null $birth_date
+ * @property \Illuminate\Support\Carbon|null $hire_date
+ * @property-read \App\Models\User|null $manager
+ * @property-read \App\Models\Company|null $company
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $subordinates
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\SocialAccount> $socialAccounts
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Document> $documents
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\EmployeeDocument> $employeeDocuments
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ChatMessage> $sentMessages
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ChatMessage> $receivedMessages
+ * @property-read \App\Models\EmployeeSalary|null $employeeSalary
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\EmployeeSalary> $employeeSalaries
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Payslip> $payslips
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\FinancialTransaction> $financialTransactions
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\OvertimeRecord> $overtimeRecords
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Attendance> $attendances
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\LeaveRequest> $leaveRequests
+ * @property-read \App\Models\LeaveBalance|null $leaveBalance
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Shift> $shifts
+ * @property-read string $initials
+ * @property-read string $avatar_url
+ * @property-read int|null $years_of_service
+ * @property-read string $dashboard_route
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
@@ -174,7 +199,7 @@ class User extends Authenticatable
     /**
      * Get years of service.
      */
-    public function getYearsOfServiceAttribute(): ?int
+    public function getYearsOfServiceAttribute(): ?float
     {
         if ($this->hire_date) {
             return $this->hire_date->diffInYears(now());
@@ -186,7 +211,7 @@ class User extends Authenticatable
     /**
      * Get the user's documents.
      */
-    public function documents()
+    public function documents(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Document::class);
     }
@@ -194,7 +219,7 @@ class User extends Authenticatable
     /**
      * Get the user's employee documents.
      */
-    public function employeeDocuments()
+    public function employeeDocuments(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(EmployeeDocument::class, 'employee_id');
     }
@@ -218,7 +243,7 @@ class User extends Authenticatable
     /**
      * Get the user's salary information.
      */
-    public function employeeSalary()
+    public function employeeSalary(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         // Always resolve the currently active salary to avoid showing stale historical records.
         return $this->hasOne(EmployeeSalary::class)
@@ -237,7 +262,7 @@ class User extends Authenticatable
     /**
      * Get the user's payslips.
      */
-    public function payslips()
+    public function payslips(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Payslip::class);
     }
@@ -245,7 +270,7 @@ class User extends Authenticatable
     /**
      * Get the user's financial transactions.
      */
-    public function financialTransactions()
+    public function financialTransactions(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(FinancialTransaction::class);
     }
@@ -253,7 +278,7 @@ class User extends Authenticatable
     /**
      * Get the user's overtime records.
      */
-    public function overtimeRecords()
+    public function overtimeRecords(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(OvertimeRecord::class);
     }
@@ -261,7 +286,7 @@ class User extends Authenticatable
     /**
      * Get the user's attendance records.
      */
-    public function attendances()
+    public function attendances(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Attendance::class);
     }
@@ -269,7 +294,7 @@ class User extends Authenticatable
     /**
      * Get the user's leave requests.
      */
-    public function leaveRequests()
+    public function leaveRequests(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(LeaveRequest::class);
     }
@@ -277,14 +302,14 @@ class User extends Authenticatable
     /**
      * Get the user's leave balance.
      */
-    public function leaveBalance()
+    public function leaveBalance(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(LeaveBalance::class);
     }
         /**
      * كل الشيفتات التي تم تعيينها للموظف (الحالية والقديمة)
      */
-    public function shifts()
+    public function shifts(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
         return $this->belongsToMany(Shift::class, 'shift_user')
                     ->withPivot(['start_date', 'end_date', 'is_active'])
