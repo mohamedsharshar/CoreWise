@@ -13,10 +13,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -768,
-        240
+        528,
+        384
       ],
-      "id": "d1f329a1-24a0-41a3-b697-112666ee547a",
+      "id": "f0dbe6bb-9320-4590-9f68-942c2385e37b",
       "url": "https://sharshar1-ocr.hf.space/ocr-pdf?dpi=200&max_pages=2&text_only=true",
       "sendQuery": true,
       "queryParameters": {
@@ -80,10 +80,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -176,
-        272
+        1120,
+        416
       ],
-      "id": "9e88553e-a18e-4993-bb16-c2e34eb59573",
+      "id": "40482253-5c53-4f7b-9752-9fa43bd2104d",
       "name": "Edit Fields"
     },
     {
@@ -95,10 +95,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        -336,
-        272
+        960,
+        416
       ],
-      "id": "645ce802-e91e-4103-8aa4-bee43925b9c7",
+      "id": "bf922c71-03b7-4145-9000-9cff2d2d16e1",
       "name": "Merge"
     },
     {
@@ -110,10 +110,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        -64,
-        -16
+        1232,
+        128
       ],
-      "id": "4d61eab7-d11d-4c70-b6e3-93153c0cb5a9",
+      "id": "0c4aec1c-fcb8-4106-a83c-f711f3fc971b",
       "name": "Create Tables",
       "alwaysOutputData": true,
       "credentials": {
@@ -134,10 +134,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        -80,
-        448
+        1216,
+        592
       ],
-      "id": "606653d9-0592-4b05-9390-a1cbfa7bd5ef",
+      "id": "3614efb1-e85c-4735-aa61-82d5d76f5534",
       "name": "Upsert Candidate",
       "credentials": {
         "mySql": {
@@ -157,10 +157,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        144,
-        -16
+        1440,
+        128
       ],
-      "id": "e03b4fca-9d4e-4242-b78f-726461072d52",
+      "id": "3fd12a92-5698-4b81-a6a2-ca3acb913141",
       "name": "Get Candidate ID",
       "alwaysOutputData": true,
       "credentials": {
@@ -181,10 +181,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        128,
-        448
+        1424,
+        592
       ],
-      "id": "84bc0a9e-b72e-49d7-99f0-3e6378d6bb18",
+      "id": "59fef3e4-60a8-4abf-b055-c4f88f2c6919",
       "name": "Insert Application",
       "alwaysOutputData": false,
       "credentials": {
@@ -201,10 +201,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1408,
-        352
+        2704,
+        496
       ],
-      "id": "75b78899-50f7-4da3-bc12-01af63385530",
+      "id": "4b100b1a-41bf-47e4-9c70-299719a468de",
       "name": "Respond to Webhook"
     },
     {
@@ -272,10 +272,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        896,
-        0
+        2192,
+        144
       ],
-      "id": "e68956c6-015b-4ab2-987f-8f9a5ecc4d05",
+      "id": "9bc1109e-753f-48bd-a41a-4ec55e641a44",
       "name": "Build Response"
     },
     {
@@ -289,10 +289,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        336,
-        -16
+        1632,
+        128
       ],
-      "id": "ff691d39-f8c8-4c96-bc16-7c18af84bab5",
+      "id": "10048e8f-a2e2-406a-a153-044b1a784d40",
       "name": "Get Job Details",
       "credentials": {
         "mySql": {
@@ -318,10 +318,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        336,
-        432
+        1632,
+        576
       ],
-      "id": "c96e1c24-fad8-454d-939a-c9fba61441d2",
+      "id": "376897a8-67fb-456f-a084-f8a5559f2f09",
       "name": "Build ATS Prompt"
     },
     {
@@ -333,7 +333,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer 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"
+              "value": "=Bearer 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"
             },
             {
               "name": "Content-Type",
@@ -357,10 +357,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        512,
-        -16
+        1808,
+        128
       ],
-      "id": "7981729f-7c3a-4092-8a88-5fe90ddc61a0",
+      "id": "f54cc6cb-ab0c-4f76-af0e-4005fd0184d5",
       "name": "ATS Model"
     },
     {
@@ -370,10 +370,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        512,
-        448
+        1808,
+        592
       ],
-      "id": "3f50fd15-a547-405e-a8b4-56039a83a497",
+      "id": "e7151ce8-1e3c-47b9-b1d8-94cf906301ae",
       "name": "Parse ATS JSON"
     },
     {
@@ -387,10 +387,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        752,
-        448
+        2048,
+        592
       ],
-      "id": "df7a5722-b314-4ab1-b22e-725e695ac756",
+      "id": "8ba853ee-c777-4cc4-b986-5494285ef88d",
       "name": "Save ATS Result",
       "credentials": {
         "mySql": {
@@ -410,10 +410,10 @@
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
       "position": [
-        704,
-        0
+        2000,
+        144
       ],
-      "id": "b2716202-cb7f-4430-86da-d23b20ea53d5",
+      "id": "bc15a08a-8d6f-40a4-92f2-be7182466098",
       "name": "Update Application",
       "credentials": {
         "mySql": {
@@ -425,13 +425,17 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://sharshar1-ocr.hf.space/ocr-pdf?dpi=200&max_pages=2&text_only=true",
+        "url": "https://sharshar1-ocr.hf.space/ocr-pdf",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
             {
+              "name": "dpi",
+              "value": "150"
+            },
+            {
               "name": "max_pages",
-              "value": "3"
+              "value": "2"
             },
             {
               "name": "text_only",
@@ -451,17 +455,20 @@
           ]
         },
         "options": {
-          "timeout": 180000
+          "timeout": 300000
         }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        -544,
-        448
+        912,
+        592
       ],
-      "id": "6289714f-99b1-4f27-8466-9f911509a755",
-      "name": "HTTP Request"
+      "id": "9b644f03-58a2-4952-92fe-9f78c94e31ed",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 10000
     },
     {
       "parameters": {
@@ -484,10 +491,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        768,
-        192
+        2064,
+        336
       ],
-      "id": "938cd5ac-8486-4a7a-a630-5727aab96c20",
+      "id": "45b5d685-bc81-462f-a2e1-52899e5890c4",
       "name": "Send to Laravel"
     },
     {
@@ -517,10 +524,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        928,
-        336
+        2224,
+        480
       ],
-      "id": "d563e59e-cff2-4be7-9b14-d9360d84f2d6",
+      "id": "637ceb49-17e7-41a2-a930-8557a02e7b94",
       "name": "If"
     },
     {
@@ -537,10 +544,10 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1184,
-        288
+        2480,
+        432
       ],
-      "id": "0654145e-b589-4ec5-9269-09b902e1d6c8",
+      "id": "495d1573-b9fe-4d81-8cbe-8f92fa36b702",
       "name": "Send email",
       "webhookId": "80a87a4f-c85f-476d-84d9-c5d5db12bb3c",
       "credentials": {
@@ -562,10 +569,10 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1200,
-        480
+        2496,
+        624
       ],
-      "id": "01715b26-b132-4195-b9e2-76db74355759",
+      "id": "f953b0b5-cb87-4811-b312-cad32beb6a7f",
       "name": "Send email1",
       "webhookId": "2dd482bf-81f0-4681-a62f-2c91af7ed6b1",
       "credentials": {
@@ -574,6 +581,41 @@
           "name": "SMTP account"
         }
       }
+    },
+    {
+      "parameters": {
+        "url": "https://sharshar1-ocr.hf.space/",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        592,
+        592
+      ],
+      "id": "977c96b5-c121-4b51-b2b8-9d4fa86e763c",
+      "name": "Wake Up OCR",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        752,
+        592
+      ],
+      "id": "3d994fe5-3dec-43cb-82a7-76f5e97a9864",
+      "name": "Sync After Wake Up"
     }
   ],
   "pinData": {},
@@ -587,7 +629,12 @@
             "index": 0
           },
           {
-            "node": "HTTP Request",
+            "node": "Wake Up OCR",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync After Wake Up",
             "type": "main",
             "index": 0
           }
@@ -798,6 +845,28 @@
           }
         ]
       ]
+    },
+    "Wake Up OCR": {
+      "main": [
+        [
+          {
+            "node": "Sync After Wake Up",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Sync After Wake Up": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -809,7 +878,7 @@
     "timezone": "Africa/Cairo",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "950e07bb-b002-4543-a969-43c9fdcb97e7",
+  "versionId": "0b3cdaa7-200c-4ed4-8a91-89af2b7e373f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "8c3d436d51dbc86a420c947bf2dbbb812e8c49cf87e469c3d82d4fc2d84b54aa"

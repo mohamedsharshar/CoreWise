@@ -1072,7 +1072,12 @@ class TaskManager extends Component
             return;
         }
 
+        $deletedId = $this->taskToDelete->id;
         $this->taskToDelete->delete();
+
+        if ($this->selectedTask && $this->selectedTask->id === $deletedId) {
+            $this->selectedTask = null;
+        }
 
         session()->flash('success', 'تم حذف المهمة بنجاح');
         $this->closeDeleteModal();
@@ -1294,8 +1299,8 @@ class TaskManager extends Component
         }
 
         $this->editingTaskId = $task->id;
-        $this->taskTitle = $task->title;
-        $this->taskDescription = $task->description;
+        $this->taskTitle = $task->getTranslations('title');
+        $this->taskDescription = $task->getTranslations('description') ?: ['ar' => '', 'en' => ''];
         $this->taskPriority = $task->priority;
         $this->taskDueDate = $task->due_date ? $task->due_date->format('Y-m-d') : '';
         $this->taskAssignedTo = $task->assigned_to;
