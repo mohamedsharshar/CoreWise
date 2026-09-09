@@ -47,10 +47,10 @@ return [
         'redirect' => env('GITHUB_REDIRECT_URI', env('APP_URL').'/auth/github/callback'),
     ],
 
-    'hr_genie_rag' => [
-        'url' => env('HR_GENIE_RAG_API_URL'),
-        'token' => env('HR_GENIE_RAG_API_TOKEN'),
-        'timeout' => (int) env('HR_GENIE_RAG_API_TIMEOUT', 45),
+    'corewise_rag' => [
+        'url' => env('COREWISE_RAG_API_URL'),
+        'token' => env('COREWISE_RAG_API_TOKEN'),
+        'timeout' => (int) env('COREWISE_RAG_API_TIMEOUT', 45),
     ],
 
     'n8n' => [

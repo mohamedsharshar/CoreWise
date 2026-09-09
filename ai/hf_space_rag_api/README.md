@@ -7,7 +7,6 @@ sdk: docker
 app_port: 7860
 pinned: false
 ---
-
 # HR Genie RAG API for Hugging Face Spaces
 
 دي نسخة API من RAG Assistant عشان ترفعها على Hugging Face Space وتستخدمها من Laravel.
@@ -70,9 +69,9 @@ Response JSON:
 
 في مشروع Laravel:
 
-- `HR_GENIE_RAG_API_URL=https://<username>-<space-name>.hf.space`
-- `HR_GENIE_RAG_API_TOKEN=` (لو Space private، حط HF token هنا)
-- `HR_GENIE_RAG_API_TIMEOUT=45`
+- `COREWISE_RAG_API_URL=https://<username>-<space-name>.hf.space`
+- `COREWISE_RAG_API_TOKEN=` (لو Space private، حط HF token هنا)
+- `_RAG_API_TIMEOUT=45`
 
 وبعدين:
 

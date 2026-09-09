@@ -17,9 +17,9 @@ class ChatbotProxyController extends Controller
             'file' => ['required', 'file', 'mimes:pdf', 'max:51200'],
         ]);
 
-        $apiBaseUrl = rtrim((string) config('services.hr_genie_rag.url', 'http://localhost:5678/webhook/corewise-chat'), '/');
-        $apiToken = (string) config('services.hr_genie_rag.token');
-        $timeout = (int) config('services.hr_genie_rag.timeout', 180);
+        $apiBaseUrl = rtrim((string) config('services.corewise_rag.url', 'http://localhost:5678/webhook/corewise-chat'), '/');
+        $apiToken = (string) config('services.corewise_rag.token');
+        $timeout = (int) config('services.corewise_rag.timeout', 180);
 
         if ($apiBaseUrl === '') {
             return response()->json(['success' => false, 'message' => 'Chatbot service is not configured.'], 503);
@@ -62,9 +62,9 @@ class ChatbotProxyController extends Controller
             'file'    => ['nullable', 'file', 'mimes:pdf', 'max:10240'], // 10MB max, PDF only
         ]);
 
-        $apiBaseUrl = rtrim((string) config('services.hr_genie_rag.url', 'http://localhost:5678/webhook/corewise-chat'), '/');
-        $apiToken = (string) config('services.hr_genie_rag.token');
-        $timeout = (int) config('services.hr_genie_rag.timeout', 180);
+        $apiBaseUrl = rtrim((string) config('services.corewise_rag.url', 'http://localhost:5678/webhook/corewise-chat'), '/');
+        $apiToken = (string) config('services.corewise_rag.token');
+        $timeout = (int) config('services.corewise_rag.timeout', 180);
 
         if ($apiBaseUrl === '') {
             return response()->json([

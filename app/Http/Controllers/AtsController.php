@@ -399,7 +399,7 @@ class AtsController extends Controller
 
                 return response()->json([
                     'success' => false,
-                    'message' => 'المتقدم غير موجود في hr_genie',
+                    'message' => 'المتقدم غير موجود في corewise',
                 ], 404);
             }
 
@@ -412,7 +412,7 @@ class AtsController extends Controller
                 default => 50,
             };
 
-            // Update applicant in hr_genie
+            // Update applicant in corewise
             $applicant->update([
                 'ai_score' => $validated['ats_score'],
                 'match_percentage' => $matchPercentage,

@@ -27,15 +27,15 @@
 
 ### ✨ Key Capabilities
 
-| Capability | Description |
-|---|---|
-| **Multi-Company** | Tenant-isolated architecture with unique join codes |
+| Capability                      | Description                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| **Multi-Company**         | Tenant-isolated architecture with unique join codes                              |
 | **Multi-Country Payroll** | Tax-compliant payroll for Egypt, Saudi Arabia, UAE, Kuwait, Qatar, Bahrain, Oman |
-| **AI-Powered ATS** | Automated resume scoring via n8n AI workflows |
-| **Real-Time Everything** | Live chat, instant notifications, live attendance updates |
-| **GPS Attendance** | Geo-fenced check-in/out with automatic calculations |
-| **Multi-Language** | Arabic (RTL), English, French — full interface translation |
-| **Document Management** | Versioned documents with access control and audit trails |
+| **AI-Powered ATS**        | Automated resume scoring via n8n AI workflows                                    |
+| **Real-Time Everything**  | Live chat, instant notifications, live attendance updates                        |
+| **GPS Attendance**        | Geo-fenced check-in/out with automatic calculations                              |
+| **Multi-Language**        | Arabic (RTL), English, French — full interface translation                      |
+| **Document Management**   | Versioned documents with access control and audit trails                         |
 
 ---
 
@@ -79,32 +79,35 @@
 ## 🛠️ Tech Stack
 
 ### Backend
-| Technology | Purpose |
-|---|---|
-| **PHP 8.3** + **Laravel 12** | MVC framework |
-| **Livewire 4.1** | Reactive UI components |
-| **Laravel Reverb** | WebSocket real-time |
-| **Laravel Sanctum** | API token auth |
-| **Spatie Permission** | RBAC (5 roles) |
-| **barryvdh/laravel-dompdf** | PDF generation |
-| **smalot/pdfparser** | PDF text extraction |
+
+| Technology                               | Purpose                |
+| ---------------------------------------- | ---------------------- |
+| **PHP 8.3** + **Laravel 12** | MVC framework          |
+| **Livewire 4.1**                   | Reactive UI components |
+| **Laravel Reverb**                 | WebSocket real-time    |
+| **Laravel Sanctum**                | API token auth         |
+| **Spatie Permission**              | RBAC (5 roles)         |
+| **barryvdh/laravel-dompdf**        | PDF generation         |
+| **smalot/pdfparser**               | PDF text extraction    |
 
 ### Frontend
-| Technology | Purpose |
-|---|---|
-| **Blade** | Server-side templating |
-| **Tailwind CSS 3** | Utility-first CSS |
-| **Alpine.js** | Client-side interactivity |
-| **Laravel Echo** + **Pusher** | WebSocket client |
-| **Vite 7** | Asset bundling |
+
+| Technology                                | Purpose                   |
+| ----------------------------------------- | ------------------------- |
+| **Blade**                           | Server-side templating    |
+| **Tailwind CSS 3**                  | Utility-first CSS         |
+| **Alpine.js**                       | Client-side interactivity |
+| **Laravel Echo** + **Pusher** | WebSocket client          |
+| **Vite 7**                          | Asset bundling            |
 
 ### Infrastructure
-| Technology | Purpose |
-|---|---|
-| **MySQL 8** | Database (60+ tables) |
-| **Redis** | Cache & queues (optional) |
-| **n8n** | AI workflow automation |
-| **Railway** / **Laravel Cloud** | Deployment |
+
+| Technology                                  | Purpose                   |
+| ------------------------------------------- | ------------------------- |
+| **MySQL 8**                           | Database (60+ tables)     |
+| **Redis**                             | Cache & queues (optional) |
+| **n8n**                               | AI workflow automation    |
+| **Railway** / **Laravel Cloud** | Deployment                |
 
 ---
 
@@ -155,6 +158,7 @@ Browser ─► Blade/Livewire ─► Controllers ─► Services ─► Models �
 ```
 
 **Key architectural decisions:**
+
 - **Monolithic MVC** with Livewire reactive components (no SPA)
 - **Three-tier session isolation:** Employee / HR / Admin dashboards via middleware
 - **Company-scoped multi-tenancy** — all queries filtered by `company_id`
@@ -167,11 +171,11 @@ Browser ─► Blade/Livewire ─► Controllers ─► Services ─► Models �
 
 Three authentication tiers:
 
-| Type | Method |
-|---|---|
-| **Web (Employees)** | Session-based, 3-step OTP registration |
-| **Web (HR/Admin)** | Hidden portal at `/secure-admin-portal-2026-hrgenie` |
-| **API (Mobile)** | Laravel Sanctum Bearer tokens |
+| Type                      | Method                                                |
+| ------------------------- | ----------------------------------------------------- |
+| **Web (Employees)** | Session-based, 3-step OTP registration                |
+| **Web (HR/Admin)**  | Hidden portal at`/secure-admin-portal-2026-hrgenie` |
+| **API (Mobile)**    | Laravel Sanctum Bearer tokens                         |
 
 **Roles:** `super-admin` › `admin` › `hr` › `file_manager` › `employee`
 
@@ -180,6 +184,7 @@ Three authentication tiers:
 ## 🚦 Quick Start
 
 ### Requirements
+
 - PHP 8.3+, Composer, Node 20+, MySQL 8.0+
 
 ### Installation
@@ -187,7 +192,7 @@ Three authentication tiers:
 ```bash
 # Clone & install
 git clone <repo-url> corewise
-cd hr-genie
+cd Corewise
 composer install
 npm install
 
@@ -196,7 +201,7 @@ cp .env.example .env
 php artisan key:generate
 
 # Database
-mysql -u root -p -e "CREATE DATABASE hr_genie CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mysql -u root -p -e "CREATE DATABASE corewise CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 php artisan migrate --seed
 
 # Storage & build
@@ -211,10 +216,10 @@ php artisan queue:work      # (optional) background jobs
 
 ### Default Credentials
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@hrgenie.com | password |
-| HR | hr@hrgenie.com | password |
+| Role  | Email              | Password |
+| ----- | ------------------ | -------- |
+| Admin | admin@corewise.com | password |
+| HR    | hr@corewise.com    | password |
 
 ---
 
@@ -222,16 +227,16 @@ php artisan queue:work      # (optional) background jobs
 
 Comprehensive documentation is available in the `docs/` directory:
 
-| Document | Description |
-|---|---|
-| `COMPLETE_ARCHITECTURE_DOCUMENTATION.md` | Full system architecture, features, API, DB docs |
-| `ERD.md` | Entity Relationship Diagram (Mermaid, 1125 lines) |
-| `PAYROLL_SYSTEM_DOCUMENTATION.md` | Payroll calculation engine docs |
-| `SRS_DOCUMENT.md` | Software Requirements Specification |
-| `SECURITY.md` | Security measures and best practices |
-| `SEO-GUIDE.md` | SEO optimization guide |
-| `PROJECT_DOCUMENTATION_AR.md` | Arabic project documentation |
-| `START_REVERB.md` | WebSocket server setup guide |
+| Document                                   | Description                                       |
+| ------------------------------------------ | ------------------------------------------------- |
+| `COMPLETE_ARCHITECTURE_DOCUMENTATION.md` | Full system architecture, features, API, DB docs  |
+| `ERD.md`                                 | Entity Relationship Diagram (Mermaid, 1125 lines) |
+| `PAYROLL_SYSTEM_DOCUMENTATION.md`        | Payroll calculation engine docs                   |
+| `SRS_DOCUMENT.md`                        | Software Requirements Specification               |
+| `SECURITY.md`                            | Security measures and best practices              |
+| `SEO-GUIDE.md`                           | SEO optimization guide                            |
+| `PROJECT_DOCUMENTATION_AR.md`            | Arabic project documentation                      |
+| `START_REVERB.md`                        | WebSocket server setup guide                      |
 
 ---
 
@@ -252,6 +257,7 @@ php artisan test --filter=AttendanceControllerTest
 ## 🌐 Deployment
 
 ### Production Checklist
+
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`
 - [ ] HTTPS enforced (SSL certificate)
 - [ ] Session encryption enabled
@@ -262,6 +268,7 @@ php artisan test --filter=AttendanceControllerTest
 - [ ] Database backups configured
 
 ### Supported Platforms
+
 - **Railway** — `nixpacks.toml` + `Procfile` configured
 - **Laravel Cloud** — `.env.laravel-cloud.example` template
 - **VPS** — Nginx/Apache with PHP 8.3-FPM

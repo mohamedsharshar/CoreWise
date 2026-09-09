@@ -1,6 +1,6 @@
 /* TEAM */
 Developer: Corewise Team
-Site: https://hrgenie.com
+Site: https://corewise.com
 Location: Cairo, Egypt
 
 /* THANKS */

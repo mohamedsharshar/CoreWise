@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 
-logger = logging.getLogger("hr_genie_rag")
+logger = logging.getLogger("corewise_rag")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 # ─────────────────────────── Config ───────────────────────────
